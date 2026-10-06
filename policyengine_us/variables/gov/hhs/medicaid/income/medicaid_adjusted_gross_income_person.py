@@ -2,12 +2,14 @@ from policyengine_us.model_api import *
 
 
 PERSON_LEVEL_MEDICAID_AGI_ALDS = [
+    "educator_expense_ald_person",
     "self_employment_tax_ald_person",
     "self_employed_health_insurance_ald_person",
     "self_employed_pension_contribution_ald_person",
 ]
 
 TAX_UNIT_AGI_ALDS_WITH_PERSON_LEVEL_EQUIVALENTS = (
+    "educator_expense_ald",
     "self_employment_tax_ald",
     "self_employed_health_insurance_ald",
     "self_employed_pension_contribution_ald",

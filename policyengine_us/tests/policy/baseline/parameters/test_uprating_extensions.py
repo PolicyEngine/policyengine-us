@@ -1,10 +1,17 @@
 """Test unified uprating extensions through 2100."""
 
+import math
+from pathlib import Path
+from types import SimpleNamespace
+
 import pytest
+import yaml
+from policyengine_core.parameters import Parameter, ParameterNode
 
 from policyengine_us.system import system
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
+    extend_educator_expense_cap,
     round_social_security_amount,
     round_social_security_payroll_cap,
 )
@@ -443,3 +450,121 @@ def test_retirement_contribution_limits_include_latest_explicit_irs_values():
 
     assert limits2027["401k"] >= limits2026["401k"]
     assert limits2027.annual_additions >= limits2026.annual_additions
+
+
+def statutory_educator_expense_cap(year):
+    """26 U.S.C. 62(d)(3): $250 plus its increase, to the nearest $50."""
+    index = PARAMETERS.gov.irs.uprating
+    cpi = PARAMETERS.gov.bls.cpi.cpi_u
+
+    def annual_cpi(year):
+        aug_dec = sum(cpi(f"{year - 1}-{m:02d}-01") for m in range(8, 13))
+        jan_jul = sum(cpi(f"{year}-{m:02d}-01") for m in range(1, 8))
+        return (aug_dec + jan_jul) / 12
+
+    denominator = index("2017-01-01") * annual_cpi(2014) / annual_cpi(2016)
+    increase = 250 * max(index(f"{year}-01-01") / denominator - 1, 0)
+    lower = math.floor(increase / 50) * 50
+    return 250 + (lower if increase - lower < 25 else lower + 50)
+
+
+def encoded_educator_expense_caps():
+    """The year: value pairs written in the educator expense cap YAML."""
+    path = (
+        Path(__file__).parents[4] / "parameters/gov/irs/ald/educator_expense/cap.yaml"
+    )
+    values = yaml.safe_load(path.read_text())["values"]
+    return {int(str(date)[:4]): value for date, value in values.items()}
+
+
+def test_irs_cola_reproduces_published_educator_expense_caps():
+    """The 62(d)(3) computation matches every IRS-published cap, 2016-2026."""
+    # Start the extension before the first indexed year so the formula
+    # itself has to reproduce the published values.
+    expense = ParameterNode(
+        "educator_expense", data={"cap": {"values": {"2015-01-01": 250}}}
+    )
+    parameters = SimpleNamespace(
+        gov=SimpleNamespace(
+            bls=PARAMETERS.gov.bls,
+            irs=SimpleNamespace(
+                uprating=PARAMETERS.gov.irs.uprating,
+                ald=SimpleNamespace(educator_expense=expense),
+            ),
+        )
+    )
+    extend_educator_expense_cap(parameters, 2026)
+    encoded = encoded_educator_expense_caps()
+    for year in range(2016, 2027):
+        assert expense.cap(f"{year}-01-01") == encoded[year], year
+
+
+def test_educator_expense_cap_encoded_values_take_precedence():
+    """The published caps in the YAML survive the statutory extension."""
+    cap = PARAMETERS.gov.irs.ald.educator_expense.cap
+    for year, value in encoded_educator_expense_caps().items():
+        assert cap(f"{year}-01-01") == value, year
+    # The 2002 value covers 2002-2015, before 62(d)(3) indexing.
+    for year in range(2002, 2016):
+        assert cap(f"{year}-01-01") == 250, year
+
+
+def test_educator_expense_cap_projections_follow_statute():
+    """Projected caps come from the $250 base, not the rounded 2026 $350."""
+    cap = PARAMETERS.gov.irs.ald.educator_expense.cap
+    last_encoded_year = max(encoded_educator_expense_caps())
+    previous = cap(f"{last_encoded_year}-01-01")
+    for year in range(last_encoded_year + 1, 2101):
+        value = cap(f"{year}-01-01")
+        assert value == statutory_educator_expense_cap(year), year
+        assert value % 50 == 0, year
+        assert value >= previous, year
+        previous = value
+    assert cap("2150-01-01") == cap("2100-01-01")
+
+    # The release index puts the unrounded increase at $124.09 in 2032,
+    # just below the $125 threshold for the next $50 step.
+    for year in range(2027, 2033):
+        assert cap(f"{year}-01-01") == 350, year
+    for year in range(2033, 2036):
+        assert cap(f"{year}-01-01") == 400, year
+
+
+def test_educator_expense_cap_extension_rounds_the_base_increase_to_nearest_50():
+    """Preserve the last published value and round subsequent increases."""
+    cpi = SimpleNamespace(
+        cpi_u=Parameter("cpi_u", data={"2013-08-01": 100, "2015-08-01": 200})
+    )
+    index = Parameter(
+        "uprating",
+        data={
+            "2017-01-01": 150,
+            "2031-01-01": 102,
+            "2032-01-01": 112.5,
+            "2033-01-01": 126,
+        },
+    )
+    educator_expense = ParameterNode(
+        "educator_expense",
+        data={"cap": {"values": {"2002-01-01": 250, "2030-01-01": 999}}},
+    )
+    parameters = SimpleNamespace(
+        gov=SimpleNamespace(
+            bls=SimpleNamespace(cpi=cpi),
+            irs=SimpleNamespace(
+                uprating=index,
+                ald=SimpleNamespace(educator_expense=educator_expense),
+            ),
+        )
+    )
+    extend_educator_expense_cap(parameters, 2033)
+
+    cap = educator_expense.cap
+    assert cap("2029-01-01") == 250
+    assert cap("2030-01-01") == 999
+    # The adjusted base index is 100 × 150 / 200 = 75. Increases of
+    # $90, $125 and $170 round to $100, $150 and $150 respectively.
+    assert cap("2031-01-01") == 350
+    assert cap("2032-01-01") == 400
+    assert cap("2033-01-01") == 400
+    assert cap("2040-01-01") == 400
