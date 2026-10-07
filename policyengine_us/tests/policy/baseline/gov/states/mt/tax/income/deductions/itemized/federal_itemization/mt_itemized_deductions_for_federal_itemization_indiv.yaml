@@ -30,7 +30,7 @@
   period: 2021
   input:
      charitable_deduction: 1_000
-     mortgage_interest: 34
+     deductible_mortgage_interest: 34
      mt_salt_deduction: 1_035
      mt_medical_expense_deduction_indiv: 3_000
      casualty_loss_deduction: 745
@@ -74,3 +74,25 @@
         state_code: MT
   output:
     mt_itemized_deductions_for_federal_itemization_indiv: [1_000, 700, 0]
+
+- name: Federal acquisition debt limit applies to individual interest for federal itemization
+  # Form 2 itemized deductions line 9: 30,000 * 750,000 / 1,500,000 = 15,000.
+  # All other itemized deductions are zero.
+  period: 2023
+  input:
+    people:
+      head:
+        home_mortgage_interest: 30_000
+        mt_federal_income_tax_deduction_for_federal_itemization_indiv: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_500_000
+        first_home_mortgage_origination_year: 2019
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    mt_itemized_deductions_for_federal_itemization_indiv: 15_000

@@ -2,7 +2,7 @@
   period: 2022
   input:
     filing_status: JOINT
-    mortgage_interest: 9_000
+    deductible_mortgage_interest: 9_000
     real_estate_taxes: 11_000
     charitable_deduction: 0
     medical_expense_deduction: 0
@@ -14,7 +14,7 @@
   period: 2022
   input:
     filing_status: SURVIVING_SPOUSE
-    mortgage_interest: 11_000
+    deductible_mortgage_interest: 11_000
     real_estate_taxes: 11_000
     charitable_deduction: 0
     medical_expense_deduction: 0
@@ -26,7 +26,7 @@
   period: 2022
   input:
     filing_status: SURVIVING_SPOUSE
-    mortgage_interest: 11_000
+    deductible_mortgage_interest: 11_000
     real_estate_taxes: 11_000
     charitable_deduction: 1_000
     medical_expense_deduction: 500
@@ -38,10 +38,56 @@
   period: 2022
   input:
     filing_status: SEPARATE
-    mortgage_interest: 9_000
+    deductible_mortgage_interest: 9_000
     real_estate_taxes: 11_000
     charitable_deduction: 0
     medical_expense_deduction: 0
     state_code: NC
   output:
     nc_itemized_deductions: 14_000
+
+- name: Federally limited mortgage interest stays below the combined cap
+  # D-400 Schedule A line 1: 30,000 * 750,000 / 1,500,000 = 15,000.
+  # Line 5: min(15,000 + 4,000 property taxes, 20,000) = 19,000.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 30_000
+        real_estate_taxes: 4_000
+      spouse: {}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        first_home_mortgage_balance: 1_500_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NC
+  output:
+    nc_itemized_deductions: 19_000
+
+- name: Combined cap still binds after the federal mortgage limit
+  # D-400 Schedule A line 1: 40,000 * 750,000 / 1,500,000 = 20,000.
+  # Line 5: min(20,000 + 4,000 property taxes, 20,000) = 20,000.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 40_000
+        real_estate_taxes: 4_000
+      spouse: {}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        first_home_mortgage_balance: 1_500_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NC
+  output:
+    nc_itemized_deductions: 20_000

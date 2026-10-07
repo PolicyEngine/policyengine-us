@@ -144,3 +144,77 @@
   output:
     # Post-TCJA cap: 45,000 x 750,000 / 900,000 = 37,500
     deductible_mortgage_interest_tax_unit: 37_500
+
+- name: Pre-TCJA single filer includes the home-equity allowance
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2015
+  output:
+    # 2017 Pub. 936 Table 1 lines 8 and 12: qualified limit =
+    # 1,000,000 + min(100,000, 200,000) = 1,100,000;
+    # deductible interest = 60,000 * 1,100,000 / 1,200,000 = 55,000.
+    deductible_mortgage_interest_tax_unit: 55_000
+
+- name: Pre-TCJA separate filer uses half the acquisition and home-equity limits
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        first_home_mortgage_balance: 600_000
+        first_home_mortgage_origination_year: 2015
+  output:
+    # 2017 Pub. 936 Table 1 lines 8 and 12: qualified limit =
+    # 500,000 + min(50,000, 100,000) = 550,000;
+    # deductible interest = 30,000 * 550,000 / 600,000 = 27,500.
+    deductible_mortgage_interest_tax_unit: 27_500
+
+- name: Pre-TCJA joint filer deducts acquisition debt within the combined limit
+  period: 2017
+  input:
+    people:
+      head:
+        home_mortgage_interest: 50_000
+      spouse: {}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        first_home_mortgage_balance: 1_050_000
+        first_home_mortgage_origination_year: 2015
+  output:
+    # 2017 Pub. 936 Table 1 lines 8-9: qualified limit =
+    # 1,000,000 + min(100,000, 50,000) = 1,050,000;
+    # the full 50,000 is deductible because the limit equals the balance.
+    deductible_mortgage_interest_tax_unit: 50_000
+
+- name: Post-TCJA federal deduction has no home-equity allowance
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+  output:
+    # Schedule A line 8a: the post-TCJA qualified limit is 750,000 + 0;
+    # deductible interest = 60,000 * 750,000 / 1,200,000 = 37,500.
+    deductible_mortgage_interest_tax_unit: 37_500

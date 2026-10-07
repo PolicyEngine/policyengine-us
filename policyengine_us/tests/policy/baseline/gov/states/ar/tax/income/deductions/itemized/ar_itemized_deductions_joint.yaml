@@ -78,3 +78,25 @@
     casualty_loss_deduction: 0
     ar_casualty_loss_deduction_joint: 14_900
     ar_itemized_deductions_joint: 14_900
+
+- name: Arkansas joint itemized deductions include pre-TCJA interest
+  # AR3 line 8: 60,000 * (1,000,000 + 100,000) / 1,200,000 = 55,000.
+  # All other AR3 deductions are zero; the head receives 55,000 and the spouse zero.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+      spouse: {}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_itemized_deductions_joint: [55_000, 0]

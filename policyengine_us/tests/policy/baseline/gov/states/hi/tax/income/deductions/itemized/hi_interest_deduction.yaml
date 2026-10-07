@@ -1,0 +1,62 @@
+- name: Hawaii includes the pre-TCJA home equity allowance
+  # N-11 Worksheet A-3 line 14 / Form N-11 line 21c:
+  # 60,000 * (1,000,000 + 100,000) / 1,200,000 + 500 investment interest = 55,500.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+        investment_interest_expense: 500
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head]
+        state_code: HI
+  output:
+    hi_interest_deduction: 55_500
+
+- name: Hawaii halves both pre-TCJA limits for separate filers
+  # N-11 Worksheet A-3 line 14 / Form N-11 line 21c:
+  # 30,000 * (500,000 + 50,000) / 600,000 = 27,500.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        first_home_mortgage_balance: 600_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head]
+        state_code: HI
+  output:
+    hi_interest_deduction: 27_500
+
+- name: Hawaii interest without a mortgage balance remains fully deductible
+  # N-11 Worksheet A-3 line 14 / Form N-11 line 21c:
+  # 12,000 fully deductible mortgage interest + 500 investment interest = 12,500.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 12_000
+        investment_interest_expense: 500
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: HI
+  output:
+    hi_interest_deduction: 12_500

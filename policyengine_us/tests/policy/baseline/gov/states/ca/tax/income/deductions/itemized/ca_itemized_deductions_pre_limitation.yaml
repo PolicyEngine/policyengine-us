@@ -15,3 +15,32 @@
     real_estate_taxes: 5_000
   output:
     ca_itemized_deductions_pre_limitation: 13_000
+
+- name: California restores interest under the pre-TCJA limits
+  # Schedule CA Part II line 8 column A: 60,000 * 750,000 / 1,200,000 = 37,500.
+  # Column C: 60,000 * 1,100,000 / 1,200,000 - 37,500 = 17,500.
+  # With property taxes and investment interest zero, the total is 55,000.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+        real_estate_taxes: 0
+        investment_interest_expense: 0
+        investment_expenses: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    itemized_deductions_less_salt: 37_500
+    real_estate_taxes: 0
+    investment_interest_expense: 0
+    ca_investment_interest_expense_deduction: 0
+    ca_itemized_deductions_pre_limitation: 55_000

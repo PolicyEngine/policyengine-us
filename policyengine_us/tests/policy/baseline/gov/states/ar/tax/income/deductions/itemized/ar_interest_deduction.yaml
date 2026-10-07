@@ -1,0 +1,20 @@
+- name: Arkansas uses the pre-TCJA mortgage interest limits
+  # AR3 line 8: 60,000 * (1,000,000 + 100,000) / 1,200,000 = 55,000.
+  # Federal interest is 37,500; the pre-TCJA adjustment adds 17,500.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head]
+        state_code: AR
+  output:
+    ar_interest_deduction: 55_000

@@ -1,0 +1,63 @@
+- name: Alabama uses federally limited mortgage interest
+  # Form 40 Schedule A lines 10a-14: mortgage interest is federally limited.
+  # 75,000 * 750,000 / 1,500,000 + 1,000 investment interest = 38,500.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 75_000
+        investment_interest_expense: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_500_000
+        first_home_mortgage_origination_year: 2021
+    households:
+      household:
+        members: [head]
+        state_code: AL
+  output:
+    al_interest_deduction: 38_500
+
+- name: Alabama interest without a mortgage balance remains fully deductible
+  # Form 40 Schedule A lines 10a-14: 12,000 + 500 investment interest = 12,500.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 12_000
+        investment_interest_expense: 500
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: AL
+  output:
+    al_interest_deduction: 12_500
+
+- name: Alabama follows the pre-2018 federal home equity allowance
+  # Form 40 Schedule A lines 10a-14 use the federal allowance.
+  # Pub. 936 (2017) Table 1 line 8: 1,000,000 + min(100,000, 200,000) = 1,100,000.
+  # 60,000 * 1,100,000 / 1,200,000 + 1,000 investment interest = 56,000.
+  period: 2017
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+        investment_interest_expense: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2015
+    households:
+      household:
+        members: [head]
+        state_code: AL
+  output:
+    al_interest_deduction: 56_000

@@ -1,0 +1,149 @@
+- name: Pre-TCJA adjustment restores the acquisition and home-equity allowances
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+  output:
+    # Schedule CA line 8 column C, using 2017 Pub. 936 Table 1 lines 8 and 12:
+    # pre-TCJA = 60,000 * 1,100,000 / 1,200,000 = 55,000;
+    # federal = 60,000 * 750,000 / 1,200,000 = 37,500;
+    # adjustment = 55,000 - 37,500 = 17,500.
+    pre_tcja_mortgage_interest_adjustment: 17_500
+
+- name: Pre-TCJA adjustment covers mixed-vintage joint mortgages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 65_000
+      spouse: {}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        first_home_mortgage_balance: 900_000
+        first_home_mortgage_origination_year: 2015
+        second_home_mortgage_balance: 400_000
+        second_home_mortgage_origination_year: 2021
+  output:
+    # Schedule CA line 8 column C, using 2017 Pub. 936 Table 1 lines 8 and 12:
+    # federal limit = 900,000 because old debt exhausts the 750,000 allowance;
+    # federal = 65,000 * 900,000 / 1,300,000 = 45,000;
+    # pre-TCJA = 65,000 * 1,100,000 / 1,300,000 = 55,000;
+    # adjustment = 55,000 - 45,000 = 10,000.
+    pre_tcja_mortgage_interest_adjustment: 10_000
+
+- name: Pre-TCJA adjustment uses separate-filer limits after OBBBA
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 25_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        first_home_mortgage_balance: 500_000
+        first_home_mortgage_origination_year: 2022
+  output:
+    # Schedule CA line 8 column C, using 2017 Pub. 936 Table 1 lines 8-9:
+    # pre-TCJA = 25,000 because 500,000 is below the 550,000 combined limit;
+    # federal = 25,000 * 375,000 / 500,000 = 18,750;
+    # adjustment = 25,000 - 18,750 = 6,250.
+    pre_tcja_mortgage_interest_adjustment: 6_250
+
+- name: No reported mortgage balance needs no pre-TCJA adjustment
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 40_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+  output:
+    # Schedule CA line 8 column C: without a balance both deductions are
+    # fully allowable, so the adjustment = 40,000 - 40,000 = 0.
+    pre_tcja_mortgage_interest_adjustment: 0
+
+- name: Mortgage below the federal limit needs no pre-TCJA adjustment
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 700_000
+        first_home_mortgage_origination_year: 2020
+  output:
+    # Schedule CA line 8 column C: 700,000 is below both qualified limits;
+    # adjustment = 30,000 - 30,000 = 0.
+    pre_tcja_mortgage_interest_adjustment: 0
+
+- name: Federal and pre-TCJA limits agree before 2018
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2015
+  output:
+    # 2017 Pub. 936 Table 1 lines 8 and 12: both deductions equal
+    # 60,000 * 1,100,000 / 1,200,000 = 55,000;
+    # Schedule CA line 8 column C adjustment = 55,000 - 55,000 = 0.
+    pre_tcja_mortgage_interest_adjustment: 0
+
+- name: Pre-TCJA adjustment remains limited for debt above both statutory caps
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        home_mortgage_interest: 110_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 2_200_000
+        first_home_mortgage_origination_year: 2020
+  output:
+    # Schedule CA line 8 column C, using 2017 Pub. 936 Table 1 lines 8 and 12:
+    # federal = 110,000 * 750,000 / 2,200,000 = 37,500;
+    # pre-TCJA = 110,000 * 1,100,000 / 2,200,000 = 55,000;
+    # adjustment = 55,000 - 37,500 = 17,500.
+    pre_tcja_mortgage_interest_adjustment: 17_500
+
+- name: Direct person deductible-interest input without balances needs no adjustment
+  period: 2025
+  input:
+    people:
+      head:
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+  output:
+    # Schedule CA line 8 column C: no mortgage balance means no limitation
+    # to restore, so the adjustment is 0 even with a direct Person input.
+    pre_tcja_mortgage_interest_adjustment: 0

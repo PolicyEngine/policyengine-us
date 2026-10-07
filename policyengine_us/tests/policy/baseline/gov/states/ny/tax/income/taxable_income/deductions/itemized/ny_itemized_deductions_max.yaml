@@ -1,0 +1,23 @@
+- name: New York uses the pre-TCJA mortgage interest limits
+  # IT-196 line 15 / IT-196-I page 3: 60,000 * 1,100,000 / 1,200,000 = 55,000.
+  # Federal interest is 37,500; the pre-TCJA adjustment adds 17,500.
+  # Property taxes, investment interest, and all other deductions are zero.
+  period: 2025
+  input:
+    people:
+      head:
+        home_mortgage_interest: 60_000
+        real_estate_taxes: 0
+        investment_interest_expense: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        first_home_mortgage_balance: 1_200_000
+        first_home_mortgage_origination_year: 2020
+    households:
+      household:
+        members: [head]
+        state_code: NY
+  output:
+    ny_itemized_deductions_max: 55_000
