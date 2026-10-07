@@ -1,0 +1,20 @@
+description: The IRS treats interest on up to this much home equity debt, based on filing status, as qualified residence interest under pre-TCJA law.
+SINGLE:
+  1900-01-01: 100_000
+JOINT:
+  1900-01-01: 100_000
+SEPARATE:
+  1900-01-01: 50_000
+HEAD_OF_HOUSEHOLD:
+  1900-01-01: 100_000
+SURVIVING_SPOUSE:
+  1900-01-01: 100_000
+metadata:
+  propagate_metadata_to_children: true
+  breakdown: filing_status
+  unit: currency-USD
+  period: year
+  label: IRS pre-TCJA home-equity debt cap
+  reference:
+    - title: 26 U.S.C. 163(h)(3)(C)(ii), as in effect for 2017 - Home equity indebtedness limit
+      href: https://www.govinfo.gov/content/pkg/USCODE-2017-title26/html/USCODE-2017-title26-subtitleA-chap1-subchapB-partVI-sec163.htm

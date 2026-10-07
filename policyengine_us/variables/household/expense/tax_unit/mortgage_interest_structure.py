@@ -26,6 +26,40 @@ def _limited_mortgage_balance(first_balance, second_balance, first_cap, second_c
     return min_(larger_cap, max_(larger_balance, smaller_cap))
 
 
+def _qualified_loan_limit(
+    first_balance, second_balance, first_cap, second_cap, home_equity_cap
+):
+    # Publication 936 Table 1 (2017), lines 1-8: the acquisition-debt
+    # limit plus up to home_equity_cap of the debt above it. PE-US has no
+    # home-value input, so assume each home is worth at least its mortgage;
+    # the fair-market-value limit on home-equity debt therefore does not bind.
+    total_balance = first_balance + second_balance
+    acquisition_limit = min_(
+        total_balance,
+        _limited_mortgage_balance(first_balance, second_balance, first_cap, second_cap),
+    )
+    home_equity = min_(home_equity_cap, total_balance - acquisition_limit)
+    return acquisition_limit + home_equity
+
+
+def _deductible_share(total_balance, qualified_loan_limit):
+    # When no acquisition-debt balance is provided, assume the mortgage is
+    # within the statutory caps and fully deductible, rather than treating a
+    # $0 balance as making the interest entirely non-deductible.
+    deductible_share = np.ones_like(
+        total_balance, dtype=np.result_type(total_balance, np.float32)
+    )
+    return min_(
+        1,
+        np.divide(
+            qualified_loan_limit,
+            total_balance,
+            out=deductible_share,
+            where=total_balance > 0,
+        ),
+    )
+
+
 class first_home_mortgage_balance(Variable):
     value_type = float
     entity = TaxUnit
@@ -135,7 +169,8 @@ class deductible_mortgage_interest_tax_unit(Variable):
     definition_period = YEAR
     documentation = (
         "Federal deductible mortgage interest after applying the statutory "
-        "acquisition-debt caps to up to two mortgages."
+        "acquisition-debt caps to up to two mortgages and, before 2018, the "
+        "home-equity debt allowance."
     )
     reference = "https://www.law.cornell.edu/uscode/text/26/163"
 
@@ -167,19 +202,69 @@ class deductible_mortgage_interest_tax_unit(Variable):
             post_tcja_cap,
             pre_tcja_origination_year,
         )
-        limited_balance = _limited_mortgage_balance(
-            first_balance, second_balance, first_cap, second_cap
+        qualified_loan_limit = _qualified_loan_limit(
+            first_balance,
+            second_balance,
+            first_cap,
+            second_cap,
+            p.home_equity_cap[filing_status],
         )
-
-        # When no acquisition-debt balance is provided, assume the mortgage is
-        # within the statutory caps and fully deductible, rather than treating a
-        # $0 balance as making the interest entirely non-deductible.
-        deductible_share = np.ones_like(total_balance)
-        mask = total_balance > 0
-        deductible_share[mask] = np.minimum(
-            1, limited_balance[mask] / total_balance[mask]
-        )
+        deductible_share = _deductible_share(total_balance, qualified_loan_limit)
         return total_interest * deductible_share
+
+
+class pre_tcja_mortgage_interest_adjustment(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Mortgage interest deductible only under pre-TCJA limits"
+    unit = USD
+    definition_period = YEAR
+    documentation = (
+        "Home mortgage interest deductible under 26 U.S.C. 163(h)(3) as in "
+        "effect for 2017 ($1,000,000 acquisition debt plus $100,000 home-equity "
+        "debt, half for married filing separately) but not under the federal "
+        "limits for the year. California, Hawaii, New York and Arkansas add "
+        "this adjustment to the federal amount. It is zero when no balance "
+        "is provided, and zero before 2018."
+    )
+    reference = [
+        "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+        "https://www.tax.ny.gov/pdf/current_forms/it/it196i.pdf#page=3",
+        "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+        "https://www.irs.gov/pub/irs-prior/p936--2017.pdf",
+    ]
+
+    def formula(tax_unit, period, parameters):
+        # The federal deductible and non-deductible amounts sum to exactly
+        # the interest pool subject to federal limits. Deriving the pool from
+        # them keeps this adjustment consistent if the pool gains components;
+        # a concurrent PR adds mortgage points to it.
+        pool = add(
+            tax_unit,
+            period,
+            [
+                "deductible_mortgage_interest_tax_unit",
+                "non_deductible_mortgage_interest_tax_unit",
+            ],
+        )
+        first_balance = tax_unit("first_home_mortgage_balance", period)
+        second_balance = tax_unit("second_home_mortgage_balance", period)
+        total_balance = first_balance + second_balance
+        filing_status = tax_unit("filing_status", period)
+        p = parameters(period).gov.irs.deductions.itemized.interest.mortgage
+        pre_cap = p.pre_tcja_cap[filing_status]
+        pre_he_cap = p.pre_tcja_home_equity_cap[filing_status]
+        pre_share = _deductible_share(
+            total_balance,
+            _qualified_loan_limit(
+                first_balance, second_balance, pre_cap, pre_cap, pre_he_cap
+            ),
+        )
+        return max_(
+            0,
+            pool * pre_share
+            - tax_unit("deductible_mortgage_interest_tax_unit", period),
+        )
 
 
 class non_deductible_mortgage_interest_tax_unit(Variable):

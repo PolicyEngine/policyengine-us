@@ -1,0 +1,31 @@
+description: The IRS treats interest on up to this much home equity debt, based on filing status, as qualified residence interest.
+SINGLE:
+  1900-01-01: 100_000 # Pre-TCJA home-equity debt allowance.
+  2018-01-01: 0 # TCJA suspension, made permanent by P.L. 119-21.
+JOINT:
+  1900-01-01: 100_000 # Pre-TCJA home-equity debt allowance.
+  2018-01-01: 0 # TCJA suspension, made permanent by P.L. 119-21.
+SEPARATE:
+  1900-01-01: 50_000 # Half the pre-TCJA allowance for separate filers.
+  2018-01-01: 0 # TCJA suspension, made permanent by P.L. 119-21.
+HEAD_OF_HOUSEHOLD:
+  1900-01-01: 100_000 # Pre-TCJA home-equity debt allowance.
+  2018-01-01: 0 # TCJA suspension, made permanent by P.L. 119-21.
+SURVIVING_SPOUSE:
+  1900-01-01: 100_000 # Pre-TCJA home-equity debt allowance.
+  2018-01-01: 0 # TCJA suspension, made permanent by P.L. 119-21.
+metadata:
+  propagate_metadata_to_children: true
+  breakdown: filing_status
+  unit: currency-USD
+  period: year
+  label: IRS home-equity debt cap
+  reference:
+    - title: 26 U.S.C. 163(h)(3)(C)(ii) - Home equity indebtedness limit
+      href: https://www.law.cornell.edu/uscode/text/26/163#h_3_C_ii
+    - title: 26 U.S.C. 163(h)(3)(F)(i)(I) - Suspension of home equity indebtedness deduction
+      href: https://www.law.cornell.edu/uscode/text/26/163#h_3_F_i_I
+    - title: P.L. 119-21, section 70108 - Permanent limitation on qualified residence interest
+      href: https://www.congress.gov/bill/119th-congress/house-bill/1/text
+    - title: IRS Publication 936 (2017), Table 1 - Qualified loan limit
+      href: https://www.irs.gov/pub/irs-prior/p936--2017.pdf
