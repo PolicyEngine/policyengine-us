@@ -6,7 +6,7 @@ values:
     - ar_misc_deduction_indiv
     - real_estate_taxes
     - charitable_deduction
-    - interest_deduction
+    - ar_interest_deduction
     - ar_casualty_loss_deduction_indiv
 metadata:
   unit: list

@@ -10,6 +10,7 @@ class ny_itemized_deductions_max(Variable):
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/615",
         "https://www.tax.ny.gov/pit/file/itemized-deductions.htm",
+        "https://www.tax.ny.gov/pdf/current_forms/it/it196i.pdf#page=3",
     )
     defined_for = StateCode.NY
     documentation = """
@@ -23,9 +24,10 @@ class ny_itemized_deductions_max(Variable):
     - NY-specific college tuition deduction addition per § 615(d)
     """
     adds = [
-        # Federal deductions that don't differ from pre-TCJA
+        # Federal deductions, with the pre-TCJA mortgage adjustment below
         "charitable_deduction",
         "interest_deduction",
+        "pre_tcja_mortgage_interest_adjustment",
         "medical_expense_deduction",
         # NY-specific pre-TCJA versions
         "ny_salt_deduction",

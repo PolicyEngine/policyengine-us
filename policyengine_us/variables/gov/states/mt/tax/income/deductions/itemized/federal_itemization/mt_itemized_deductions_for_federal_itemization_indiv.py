@@ -11,6 +11,8 @@ class mt_itemized_deductions_for_federal_itemization_indiv(Variable):
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2022_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=7",
         "https://law.justia.com/codes/montana/2022/title-15/chapter-30/part-21/section-15-30-2131/",
         # MT Code § 15-30-2131 (2022) (1)
+        # 2021 Form 2 instructions, line 9
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2021_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27",
     )
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
 
@@ -20,9 +22,9 @@ class mt_itemized_deductions_for_federal_itemization_indiv(Variable):
         # we will split the value between each spouse
         charitable_deduction = person.tax_unit("charitable_deduction", period) * 0.5
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # The interest deduction is the sum of mortagage and investment interest expenses
+        # Form 2 line 9 limits mortgage interest to the federally allowed amount.
         investment_interest = person("investment_interest_expense", period)
-        mortgage_interest = person("mortgage_interest", period)
+        mortgage_interest = person("deductible_mortgage_interest", period)
         interest_ded = investment_interest + mortgage_interest
         other_deductions = add(
             person,

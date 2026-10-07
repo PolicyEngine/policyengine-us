@@ -7,6 +7,9 @@ values:
      # (home-equity) mortgage interest not used to buy, build, or improve the home,
      # mirroring federal Form 6251. PolicyEngine's deductible_mortgage_interest is
      # entirely acquisition interest, so there is no line 4 add-back.
+     # The pre_tcja_mortgage_interest_adjustment is also interest on debt used
+     # to buy the home: qualified housing interest under 26 U.S.C. 56(e)(1),
+     # which is not added back for AMT.
      - misc_deduction # line 5 Miscellaneous itemized deductions
 
 

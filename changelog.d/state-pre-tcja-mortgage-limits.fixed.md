@@ -1,0 +1,1 @@
+Alabama, Montana and North Carolina now use federally limited mortgage interest, and Montana joint itemized deductions count both spouses' interest. California, Hawaii, New York and Arkansas apply the pre-TCJA $1,000,000 acquisition-debt and $100,000 home-equity limits (half for separate filers), and federal years before 2018 include the home-equity allowance.
