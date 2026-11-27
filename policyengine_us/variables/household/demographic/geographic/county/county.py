@@ -7,6 +7,7 @@ from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
 )
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 
 
 def latest_readable_county(simulation: Simulation):
@@ -47,9 +48,11 @@ class county(Variable):
     def formula(household, period, parameters):
         simulation: Simulation = household.simulation
 
-        # When running over a dataset, use stored county data if available
-        # (geographic variables like county are time-invariant for households)
-        if simulation.is_over_dataset:
+        # Over a dataset, or in a simulation rebuilt from a marked snapshot,
+        # extracted situation or dump of one, use the stored county if any,
+        # latest year first (geographic variables like county are
+        # time-invariant for households).
+        if holds_dataset_inputs(simulation):
             stored_county = latest_readable_county(simulation)
             if stored_county is not None:
                 return stored_county

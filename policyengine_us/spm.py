@@ -908,8 +908,9 @@ class SPMSimulationMixin:
         inputs, ``_user_input_keys``, and matches a recorded input by
         variable name alone: the keys the arm copied from the reform keep the
         reform's branch name. Only the country simulations' rebuild of the arm
-        at the end of construction (``system._rebuild_baseline_branch``)
-        hands this an arm that still holds such a holder with its keys. Where
+        (``system._rebuild_baseline_branch``), at the end of construction and
+        in a reload of a marked snapshot (``reload_source_inputs``), hands
+        this an arm that still holds such a holder with its keys. Where
         core builds the arm, in construction and in ``subsample``, its
         ``_bind_to_tax_benefit_system`` has already dropped both, so an input
         set after construction and then subsampled is dropped and calculated,

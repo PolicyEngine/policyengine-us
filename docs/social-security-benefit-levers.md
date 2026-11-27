@@ -60,26 +60,43 @@ calculations are excluded. `reload_source_inputs(payload, ...)` restores sources
 before final overrides. A snapshot of a simulation over a dataset also carries
 `"_dataset_inputs": true`, so the reloaded simulation, its baseline arm and its
 later branches read `spm_unit_capped_work_childcare_expenses` as a dataset
-simulation does; other dataset-only rules, such as county, read the reload as
-a household. Core gives a dataset's values to a reform's baseline arm too, so a
-marked reload sets each override on its arm as well. For a reform simulation
-whose inputs came from a dataset, `export_source_inputs` compares each
-override with the input its arm records. Where they differ, as they do for a
-value a caller set on the reform after construction, the snapshot lists the
-arm's input under `"_baseline_arm_overrides"`, or null where the arm records
-none. A marked reload gives its arm each listed input in place of the
-override and skips a null one. A pure input or a Social Security component
-that a caller sets on a reform simulation after construction reaches both
-sides of the reload, though the source's arm lacks it. The pure input travels
-in `sources`, and the component travels in the provenance envelope even where
-the snapshot lists it as null. A marked snapshot of a simulation with no arm
-carries no `"_baseline_arm_overrides"`, so a reload with `reform=` gives its
-arm every override. A marked reload skips a variable that baseline policy
-doesn't define. It raises, naming the variable, when the arm would get a value
-that the reform stores in another entity or with other ETERNITY storage, as a
-reform built over the dataset does. A reload raises `ValueError` when the
-snapshot's `_dataset_inputs` key holds anything but true or false. The payload
-stays at version 1, and a snapshot without the key reloads as a household.
+simulation does. They read `county` as a dataset simulation does too: a county
+the dataset gave for one year answers every year with no county of its own,
+the latest year first. That moves every rule keyed on county for such a
+simulation, not only child care, and, as over a dataset, a stored county beats
+a later `county_fips` or state edit. Four rules still read the reload as a
+household: the Medicaid state denominator, which sums the population over a
+dataset; Alameda County residence for local aid; the months in which a person
+receives unemployment compensation; and the local sales tax's county
+carryover. Core builds a reform's baseline arm as a copy of what the reform
+side holds at the end of construction, and a marked reload with `reform=`
+rebuilds its arm the same way, after it sets the overrides. For a reform
+simulation whose inputs came from a dataset, `export_source_inputs` lists
+under `"_baseline_arm_overrides"` what the arm holds apart from that copy:
+each value a caller set on the arm itself that the reform side doesn't record,
+and, for each override the arm doesn't share, the arm's copy, or null where
+the arm records none. Two values match when their raw values match and, for
+an enum, the enum's name and members match in order. A marked reload sets each
+listed override after the rebuild, so the arm doesn't copy it, and gives the
+arm each listed value that isn't null. So a marked snapshot of a reform
+simulation reloads equal to its source, and one of a simulation with no arm,
+reloaded with `reform=`, equals a dataset simulation built under that reform,
+raising where that construction raises. Export raises `ValueError`, naming the
+variable, when a reform changes a variable's definition and a caller changed
+its value on the reform after construction, since a reload can't rebuild the
+arm's copy. A marked reload skips a variable that baseline policy doesn't
+define. A reload raises `ValueError` when the snapshot's `_dataset_inputs` key
+holds anything but true or false. The payload stays at version 1, and a
+snapshot without the key reloads as a household, with its overrides on the
+reform side alone. Three limits remain. A pure input or a Social Security
+component that a caller sets on a reform simulation after construction reaches
+both sides of the reload, though the source's arm lacks it: the pure input
+travels in `sources`, and the component in the provenance envelope. Under a
+reform that changes a pure input's definition period, a marked snapshot of a
+simulation with no arm may not reload equal to a dataset simulation built
+under that reform. And the envelope's restore writes its values without core's
+neutralized check, so under a reform that neutralizes a public Social Security
+component, a reload would keep the dataset's value.
 Core's legacy
 `extract_person` retains every recorded input period for the four benefit
 components and their reported twins, excluding formula caches. This keeps later

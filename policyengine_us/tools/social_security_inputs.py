@@ -25,6 +25,7 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.periods import ETERNITY
 from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation import NpEncoder
 
@@ -43,14 +44,16 @@ _LEGACY_DUMP_FILE = "social_security_input_provenance.json"
 # need not change; version two contains actual source values, never stamps.
 _PROVENANCE = "_social_security_input_provenance"
 # A snapshot or extracted situation of a simulation over a dataset carries this
-# key as true, and this package's builders turn it into the attribute below,
-# so the simulation built from it still reads its inputs as a dataset's.
+# key as true, and this package's builders set the attribute below to the key's
+# value, so the simulation built from it still reads its inputs as a dataset's.
 _DATASET_INPUTS = "_dataset_inputs"
 _DATASET_INPUTS_ATTRIBUTE = "_inputs_from_dataset"
-# A marked snapshot of a reform simulation lists here each formula override
-# whose recorded input its baseline arm lacks or records differently, with the
-# arm's recorded input (null for none). A reload gives its arm each listed
-# input in place of the override and skips a null one.
+# Core's baseline arm is a copy of what the reform side holds at the end of
+# construction. A marked snapshot of a reform simulation lists here what the
+# arm holds apart from that copy: each value set on the arm itself that the
+# reform side doesn't record, and, for each formula override the arm doesn't
+# share, the arm's copy of it (null where the arm records none). A reload
+# rebuilds the arm as construction does, then sets each listed value on it.
 _BASELINE_ARM_OVERRIDES = "_baseline_arm_overrides"
 # A dump of a simulation whose inputs came from a dataset holds this file, with
 # JSON true, in core's __entities__ directory, which core's restore reads only
@@ -109,12 +112,54 @@ def _dataset_mark(container, source):
     return mark
 
 
+def _enum_members(possible_values):
+    """An enum's class name and member names in order, or None for no enum."""
+    if possible_values is None:
+        return None
+    return possible_values.__name__, tuple(item.name for item in possible_values)
+
+
 def _same_recorded_values(held, values):
+    """Whether two recorded inputs hold the same value: equal raw values and,
+    for an enum, the same enum. An enum array stores indices, so equal
+    indices under two enums can name different members."""
+    if _enum_members(getattr(held, "possible_values", None)) != _enum_members(
+        getattr(values, "possible_values", None)
+    ):
+        return False
     try:
         return np.array_equal(np.asarray(held), np.asarray(values), equal_nan=True)
     except TypeError:
         # Text has no NaN.
         return np.array_equal(np.asarray(held), np.asarray(values))
+
+
+def _definition(variable):
+    """What a recorded input of ``variable`` means: the variable's entity,
+    period, type, enum, ``ETERNITY`` storage, ``set_input`` handler and end."""
+    return (
+        variable.entity.key,
+        variable.definition_period,
+        variable.value_type,
+        _enum_members(getattr(variable, "possible_values", None)),
+        variable.definition_period == ETERNITY,
+        variable.set_input,
+        variable.end,
+    )
+
+
+def _recorded_input(simulation, name, period):
+    """The input ``simulation`` records for ``name`` in ``period`` on a branch
+    it can see, or None, read with core's own reader: a Social Security twin
+    reads only a value given for it, not its projection. A simulation with
+    no recorded key for it reads nothing, so no holder is created."""
+    keys = getattr(simulation, "_user_input_keys", ())
+    if not any(
+        (name, branch, period) in keys
+        for branch in simulation._get_visible_branch_names()
+    ):
+        return None
+    return _PHYSICAL["recorded_array"](simulation, name, period)
 
 
 def _enabled(simulation):
@@ -1149,11 +1194,16 @@ def install_social_security_input_compatibility():
             result = None
             try:
                 result = original(first, *args, **kwargs)
-                if from_dataset:
-                    # Inside core's __init__ the builder runs before core
-                    # builds a reform's baseline arm, which clones this
-                    # simulation and so keeps the mark too.
-                    setattr(result, _DATASET_INPUTS_ATTRIBUTE, True)
+                if not dataset:
+                    # Set the situation's mark, true or false, so a builder
+                    # that overwrites an existing simulation replaces its
+                    # mark too. build_from_dict calls build_from_entities or
+                    # build_from_variables with the mark already stripped, and
+                    # this runs after they return, so the outermost call's
+                    # value wins. Inside core's __init__ the builder runs
+                    # before core builds a reform's baseline arm, which clones
+                    # this simulation and so keeps the mark too.
+                    setattr(result, _DATASET_INPUTS_ATTRIBUTE, from_dataset)
                 return result
             finally:
                 _initial_social_security_writes.reset(writes_token)
@@ -1346,15 +1396,48 @@ def install_social_security_input_compatibility():
 
 def export_source_inputs(simulation):
     """Export all registered source periods and final overrides, and mark a
-    snapshot of a simulation whose inputs came from a dataset. For such a
-    simulation with a baseline arm, also list each formula override whose
-    recorded input the arm lacks or records differently, with the arm's
-    recorded input (null for none). A pure input or Social Security component
-    set on the reform after construction travels in ``sources`` or the
-    provenance envelope, so it reaches both sides of a reload."""
+    snapshot of a simulation whose inputs came from a dataset.
+
+    Core's baseline arm is a copy of what the reform side holds at the end of
+    construction. For a marked simulation with an arm, also list under
+    ``_baseline_arm_overrides`` what the arm holds apart from that copy: each
+    value set on the arm itself that the reform side doesn't record, and, for
+    each formula override the arm doesn't share, the arm's copy of it, or null
+    where the arm records none. A reload rebuilds the arm as construction
+    does and then sets each listed value on it. Where the reform changes a
+    variable's definition and a caller changed its value on the reform after
+    construction, a reload couldn't rebuild the arm's copy, so export raises
+    ``ValueError`` naming the variable. A pure input or Social Security
+    component set on the reform after construction travels in ``sources`` or
+    the provenance envelope, so it reaches both sides of a reload."""
     marked = holds_dataset_inputs(simulation)
     arm = simulation.baseline if marked else None
     arm_overrides = {}
+    redefined = set()
+    # Each value set on the arm itself, under the arm's own branch name, that
+    # the reform side doesn't record. Its setter wrote it, so a reload that
+    # replays it through that setter reproduces it, whatever the reform's
+    # definition. Social Security names are read without their projections.
+    own_keys = set()
+    if arm is not None:
+        for name, branch, period in sorted(
+            getattr(arm, "_user_input_keys", ()), key=str
+        ):
+            if (
+                branch != arm.branch_name
+                or name not in arm.tax_benefit_system.variables
+            ):
+                continue
+            own_keys.add((name, str(period)))
+            held = _recorded_input(arm, name, period)
+            if held is None:
+                continue
+            given = _recorded_input(simulation, name, period)
+            if given is not None and _same_recorded_values(held, given):
+                continue
+            if hasattr(held, "decode_to_str"):
+                held = held.decode_to_str()
+            arm_overrides.setdefault(name, {})[str(period)] = held
     names = {
         key: [str(name) for name in population.ids]
         for key, population in simulation.populations.items()
@@ -1382,18 +1465,35 @@ def export_source_inputs(simulation):
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
-                if arm is None or name not in arm.tax_benefit_system.variables:
+                if (
+                    arm is None
+                    or name not in arm.tax_benefit_system.variables
+                    or name in SOCIAL_SECURITY_COMPONENTS
+                    or (name, str(period)) in own_keys
+                ):
                     continue
-                # Core gives the arm each value the dataset gave, so the arm
-                # lacks or differs from only what a caller set on this
-                # simulation after construction.
-                held = arm._get_recorded_input_array(name, period)
+                # The arm's copy of what this side held at the end of
+                # construction. Where it differs, a caller changed this side
+                # afterwards, and the arm keeps its copy.
+                held = _recorded_input(arm, name, period)
                 if held is None:
                     arm_overrides.setdefault(name, {})[str(period)] = None
                 elif not _same_recorded_values(held, recorded):
+                    if _definition(variable) != _definition(
+                        arm.tax_benefit_system.variables[name]
+                    ):
+                        redefined.add(name)
                     if hasattr(held, "decode_to_str"):
                         held = held.decode_to_str()
                     arm_overrides.setdefault(name, {})[str(period)] = held
+    if redefined:
+        raise ValueError(
+            "A snapshot cannot give the baseline arm what it holds for "
+            f"{', '.join(sorted(redefined))}: the reform changes the "
+            "definition, and the value was changed on the reform after "
+            "construction, so a reload cannot rebuild the arm's copy of the "
+            "value it held before."
+        )
     payload = {
         "version": 1,
         "sources": sources,
@@ -1412,8 +1512,13 @@ def export_source_inputs(simulation):
 def reload_source_inputs(payload, **simulation_kwargs):
     """Reload complete snapshots, including legacy automatic projections.
 
-    The overrides of a snapshot marked as a dataset's reach a reform's
-    baseline arm too, as core gives a dataset's values to both."""
+    Core's baseline arm is a copy of what the reform side holds at the end of
+    construction. For a snapshot marked as a dataset's, reloaded with an arm,
+    set each override the snapshot doesn't list for the arm, rebuild the arm
+    as construction does (``system._rebuild_baseline_branch``, which raises
+    where construction would), then set the listed overrides and give the arm
+    each listed value. An unmarked snapshot sets its overrides on the reform
+    side only, as on main."""
     from policyengine_us import Simulation
 
     if payload.get("version") != 1:
@@ -1430,58 +1535,38 @@ def reload_source_inputs(payload, **simulation_kwargs):
         # baseline arm, so the arm reads the snapshot as a dataset too.
         sources = {**sources, _DATASET_INPUTS: True}
     simulation = Simulation(situation=sources, **simulation_kwargs)
-    for name, periods in payload["overrides"].items():
-        for period, values in periods.items():
-            simulation.set_input(name, period, values)
-    if marked and simulation.baseline is not None:
-        _set_overrides_on_the_arm(
-            simulation,
-            payload["overrides"],
-            payload.get(_BASELINE_ARM_OVERRIDES) or {},
-        )
-    _refresh_input_variables(simulation)
-    return simulation
-
-
-def _set_overrides_on_the_arm(simulation, overrides, arm_overrides):
-    """Set each override on ``simulation``'s baseline arm, or, where the
-    snapshot lists the source arm's recorded input, that input, and skip a
-    listed null. Skip a variable baseline policy doesn't define. Raise, naming
-    each variable, before setting anything, if the reform holds one in another
-    entity or with other ``ETERNITY`` storage than baseline policy: a dataset
-    giving it raises the same way."""
-    from policyengine_us.spm import _built_for_another_policy
-
-    arm = simulation.baseline
-    variables = arm.tax_benefit_system.variables
-    mirrored = {}
+    overrides = payload["overrides"]
+    if not marked or simulation.baseline is None:
+        for name, periods in overrides.items():
+            for period, values in periods.items():
+                simulation.set_input(name, period, values)
+        _refresh_input_variables(simulation)
+        return simulation
+    # Over a dataset, core's arm copies what the reform side holds at the end
+    # of construction, after the loader sets each value. So set each value
+    # the arm shares, rebuild the arm, then set what the arm holds apart.
+    # Nothing has calculated yet: county's carryover reads storage directly.
+    listed = payload.get(_BASELINE_ARM_OVERRIDES) or {}
     for name, periods in overrides.items():
-        if name not in variables:
-            continue
-        held = arm_overrides.get(name, {})
         for period, values in periods.items():
-            if period in held:
-                values = held[period]
-                if values is None:
-                    continue
-            mirrored.setdefault(name, {})[period] = values
-    refused = sorted(
-        name
-        for name in mirrored
-        if _built_for_another_policy(
-            variables[name],
-            (holder := simulation.get_holder(name)).population,
-            holder,
-        )
-    )
-    if refused:
-        raise ValueError(
-            f"Baseline policy cannot hold the input given for {', '.join(refused)}: "
-            "the reform defines it in another entity or with other ETERNITY "
-            "storage than baseline policy, so the reform's baseline arm would "
-            "calculate it in place of the input."
-        )
-    for name, periods in mirrored.items():
+            if period not in listed.get(name, {}):
+                simulation.set_input(name, period, values)
+    # A top-level import would be circular.
+    from policyengine_us.system import _rebuild_baseline_branch
+
+    _rebuild_baseline_branch(simulation)
+    for name, periods in overrides.items():
         for period, values in periods.items():
-            arm.set_input(name, period, values)
+            if period in listed.get(name, {}):
+                simulation.set_input(name, period, values)
+    arm = simulation.baseline
+    for name, periods in listed.items():
+        for period, values in periods.items():
+            if values is not None:
+                arm.set_input(name, period, values)
+    _refresh_input_variables(simulation)
     _refresh_input_variables(arm)
+    # The rebuilt arm takes the old arm's policy and so its county provider.
+    # Record what each simulation in the family reads now, as subsample does.
+    simulation._record_county_input_types()
+    return simulation

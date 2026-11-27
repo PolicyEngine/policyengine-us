@@ -32,14 +32,27 @@ anything. A snapshot of a dataset simulation, from ``export_source_inputs`` or
 ``extract_person``, reloads with the dataset's rule for the SPM child care
 expense, in the reform and in its arm, and a dump of one restores with it; a
 snapshot or dump without the dataset mark reloads as a household, and a mark
-other than true or false raises. A marked reload's arm holds what the
-source's arm held for each override: the dataset's value, or, where a caller
-set a value on the reform after construction, what the arm kept.
+other than true or false raises. A marked reload reads the county a dataset
+gave for an earlier year, as the dataset simulation does. The builders set
+the mark a situation carries, true or false, on the simulation they build,
+including one they overwrite.
 
-One limit is pinned here too. Where core builds the arm, in ``subsample``, it
-has already dropped such a holder and its recorded inputs, so an input set
+Core's arm is a copy of what the reform side holds at the end of
+construction, so a marked snapshot reloaded under a reform rebuilds its arm
+the same way. A marked snapshot of a simulation with no arm, reloaded under a
+reform, equals a dataset simulation built under that reform, on both sides,
+and raises where that construction raises. A marked snapshot of a reform
+simulation reloads equal to its source, on both sides, including a value set
+on the arm alone and an enum the reform redefines; where the reform changes a
+variable's definition and a caller changed its value on the reform after
+construction, export raises instead.
+
+Two limits are pinned here too. Where core builds the arm, in ``subsample``,
+it has already dropped such a holder and its recorded inputs, so an input set
 after construction and then subsampled raises nothing: the new arm calculates
-the variable, as on main.
+the variable, as on main. And a pure input set on the reform after
+construction reaches both sides of a reload, though the source's arm kept the
+dataset's value.
 """
 
 import json
@@ -49,16 +62,22 @@ import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.data import Dataset
+from policyengine_core.enums import Enum
 from policyengine_core.periods import ETERNITY
 from policyengine_core.reforms import Reform
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import simulation_dumper
 from policyengine_core.variables import Variable
 
 from policyengine_us import Microsimulation, Simulation
-from policyengine_us.entities import Person, SPMUnit
+from policyengine_us.entities import Household, Person, SPMUnit
 from policyengine_us.tools.social_security_inputs import (
     export_source_inputs,
+    holds_dataset_inputs,
     reload_source_inputs,
+)
+from policyengine_us.variables.household.demographic.geographic.state_group import (
+    StateGroup,
 )
 
 YEAR = 2026
@@ -775,13 +794,15 @@ def given_snapshot():
 
 
 def test_a_marked_reload_sets_the_snapshots_overrides_on_its_arm(given_snapshot):
-    """Over a dataset, core gives the reform and its arm each value the
-    dataset gives. Export lists a value given for a variable with a formula,
-    such as New York's countable income, among the overrides, and the reload
-    set those on the reform side only. Its arm then calculated S0 at
-    $13,916.40 where the source's arm reads $13,816.40, and the reform's
-    expense read $100 more than the source's. Now a marked reload sets each
-    override on its arm too."""
+    """Core's arm is a copy of what the reform side holds at the end of
+    construction, so over a dataset it holds each value the reform side
+    kept, among them a value given for a variable with a formula, such as
+    New York's countable income. Export lists such values among the
+    overrides, and the reload set them on the reform side only, after
+    construction. Its arm then calculated S0 at $13,916.40 where the source's
+    arm reads $13,816.40, and the reform's expense read $100 more than the
+    source's. Now a marked reload sets them on the reform side and then
+    rebuilds its arm, as construction does."""
     source, payload = given_snapshot
     assert GIVEN.keys() <= payload["overrides"].keys()
     assert BASELINE_ARM_OVERRIDES not in payload
@@ -826,11 +847,13 @@ def test_an_unmarked_reload_sets_overrides_on_the_reform_side_only(given_snapsho
 
 def test_a_marked_reload_keeps_values_set_on_the_reform_side_off_its_arm():
     """A caller who sets a value on the reform after construction sets it
-    there alone. The source's arm keeps the $2,000 of work expenses the
-    dataset gave under the $3,000 set, and calculates the earned cap set to
-    $20,000. Export lists what the arm holds for each override it doesn't
-    share, null where it holds nothing, and the reload's arm takes that, so
-    both sides match the source's, through a second snapshot too."""
+    there alone, and the arm keeps its copy. The source's arm keeps the
+    $2,000 of work expenses the dataset gave under the $3,000 set, and
+    calculates the earned cap set to $20,000. Export lists the arm's copy of
+    each override it doesn't share, null where it holds none. The reload
+    sets those overrides on the reform side after it rebuilds the arm, and
+    gives the arm each listed value, so both sides match the source's,
+    through a second snapshot too."""
     source = given_source()
     source.set_input("spm_unit_work_expenses", YEAR, [3_000, 0])
     source.set_input("spm_unit_head_spouse_earned_cap", YEAR, [20_000, 20_000])
@@ -861,9 +884,9 @@ def test_a_marked_reload_refuses_an_override_the_reform_stores_for_all_time():
     for 2026, and export lists it among the overrides. Under a reform that
     stores the subsidy for all time, baseline policy's yearly variable can't
     use the reform's holder, so a reform built over that dataset refuses the
-    input. A marked reload refuses it the same way, by name, before it sets
-    anything on its arm. An unmarked reload builds, as on main, and its arm
-    calculates the subsidy."""
+    input. A marked reload sets it on the reform side and rebuilds its arm as
+    construction does, so it refuses it the same way, by name. An unmarked
+    reload builds, as on main, and its arm calculates the subsidy."""
     source = Simulation(
         dataset=dataset((NEW_YORK,), FAMILIES[:1], yearly_subsidies={YEAR: [500]})
     )
@@ -872,8 +895,7 @@ def test_a_marked_reload_refuses_an_override_the_reform_stores_for_all_time():
     with pytest.raises(ValueError, match=REFUSAL) as refused:
         reload_source_inputs(payload, reform=StoreSubsidiesForAllTime)
     names = [entry.name for entry in refused.traceback]
-    assert "_set_overrides_on_the_arm" in names
-    assert "_rebuild_baseline_branch" not in names
+    assert "_rebuild_baseline_branch" in names
     unmarked = {key: item for key, item in payload.items() if key != DATASET_INPUTS}
     reloaded = reload_source_inputs(unmarked, reform=StoreSubsidiesForAllTime)
     np.testing.assert_allclose(value(reloaded, SUBSIDY), [500])
@@ -918,6 +940,302 @@ def test_a_marked_reload_skips_an_override_baseline_policy_does_not_define():
     )
 
 
+class NeutralizeTheSubsidy(Reform):
+    def apply(self):
+        self.neutralize_variable(SUBSIDY)
+
+
+def end_the_subsidy_in_2025():
+    """A reform that stores the subsidy for all time and ends that definition
+    at the close of 2025, so core ignores a value given for 2026."""
+
+    class child_care_subsidies(Variable):
+        value_type = float
+        entity = SPMUnit
+        label = "Child care subsidies"
+        definition_period = ETERNITY
+        end = "2025-12-31"
+
+        def formula(spm_unit, period, parameters):
+            return spm_unit.filled_array(123)
+
+    class EndTheSubsidyIn2025(Reform):
+        def apply(self):
+            self.update_variable(child_care_subsidies)
+
+    return EndTheSubsidyIn2025
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [NeutralizeTheSubsidy, end_the_subsidy_in_2025()],
+    ids=["neutralized", "ended"],
+)
+def test_a_marked_reload_under_a_reform_matches_a_dataset_run_under_it(reform):
+    """A dataset with no reform gives New York's first family a $500 subsidy
+    for 2026, and export lists it among the overrides. A reform that
+    neutralizes the subsidy, or ends its definition in 2025, makes core
+    ignore that value, so a dataset simulation built under the reform
+    builds, records no subsidy, and its arm pays the $13,916.40 baseline
+    policy pays. A marked reload set every override on its arm too, so the
+    arm read the $500: under the first reform the expense fell from
+    $27,916.40 to $14,500, and under the second the reload raised the
+    refusal for all-time storage. Now the reload sets the overrides on the
+    reform side and rebuilds the arm as construction does, so it matches the
+    dataset simulation on both sides."""
+
+    def data():
+        return dataset((NEW_YORK,), FAMILIES[:1], yearly_subsidies={YEAR: [500]})
+
+    direct = Simulation(dataset=data(), reform=reform)
+    payload = export_source_inputs(Simulation(dataset=data()))
+    assert SUBSIDY in payload["overrides"] and payload[DATASET_INPUTS] is True
+    reloaded = reload_source_inputs(payload, reform=reform)
+    for name in (SUBSIDY, EXPENSE):
+        for left, right in ((direct, reloaded), (direct.baseline, reloaded.baseline)):
+            np.testing.assert_allclose(
+                value(right, name), value(left, name), atol=TOLERANCE
+            )
+    np.testing.assert_allclose(
+        value(reloaded.baseline, SUBSIDY), NEW_YORK_S0[:1], atol=TOLERANCE
+    )
+
+
+def test_a_marked_reload_keeps_a_value_set_on_the_arm_alone():
+    """A caller sets $40,000 of New York's countable income on the arm of a
+    reform simulation over a dataset, so the arm pays a subsidy of
+    $13,816.40 and the reform's expense reads $27,816.40. The reform side
+    records no such value, so export listed nothing, and the reload's arm
+    calculated $30,000 and paid $13,916.40. Now export lists each value set
+    on the arm itself that the reform side doesn't record, and the reload
+    sets it on its arm."""
+    name = "ny_ccap_countable_income"
+    source = Simulation(dataset=dataset((NEW_YORK,), FAMILIES[:1]), reform=REPEAL)
+    source.baseline.set_input(name, YEAR, [40_000])
+    payload = export_source_inputs(source)
+    assert payload[BASELINE_ARM_OVERRIDES] == {name: {str(YEAR): [40_000]}}
+    reloaded = reload_source_inputs(payload, reform=REPEAL)
+    for left, right in ((source, reloaded), (source.baseline, reloaded.baseline)):
+        for each in (name, SUBSIDY, EXPENSE):
+            np.testing.assert_allclose(
+                value(right, each), value(left, each), atol=TOLERANCE
+            )
+    np.testing.assert_allclose(
+        value(reloaded.baseline, SUBSIDY), GIVEN_S0[:1], atol=TOLERANCE
+    )
+    np.testing.assert_allclose(value(reloaded, EXPENSE), [27_816.40], atol=TOLERANCE)
+
+
+class StateGroupInAnotherOrder(Enum):
+    AK = "Alaska"
+    CONTIGUOUS_US = "Contiguous US"
+    HI = "Hawaii"
+    GU = "Guam"
+    PR = "Puerto Rico"
+    VI = "Virgin Islands"
+
+
+class StateGroupWithAmericanSamoa(Enum):
+    CONTIGUOUS_US = "Contiguous US"
+    AK = "Alaska"
+    HI = "Hawaii"
+    GU = "Guam"
+    PR = "Puerto Rico"
+    VI = "Virgin Islands"
+    AS = "American Samoa"
+
+
+def redefine_state_group(possible):
+    """A reform that redefines ``state_group`` with the enum ``possible``."""
+
+    class state_group(Variable):
+        value_type = Enum
+        possible_values = possible
+        default_value = possible.CONTIGUOUS_US
+        entity = Household
+        label = "State group"
+        definition_period = "year"
+
+        def formula(household, period, parameters):
+            return household.filled_array("CONTIGUOUS_US")
+
+    class RedefineStateGroup(Reform):
+        def apply(self):
+            self.update_variable(state_group)
+
+    return RedefineStateGroup
+
+
+def state_group_names(simulation):
+    return simulation.calculate("state_group", YEAR).decode_to_str().tolist()
+
+
+def test_a_marked_reload_keeps_an_enum_set_on_the_arm_under_a_reordered_enum():
+    """Under a reform that lists Alaska first in the state group, the dataset
+    gives CONTIGUOUS_US, and a caller sets AK on the arm alone. Each side
+    stores index 1, under its own enum, so the raw values match while the
+    names differ. Export listed nothing, and the reload's arm read
+    CONTIGUOUS_US. Now export compares the enums too and lists the arm's AK
+    by name, so the reload's arm reads AK, and a baseline formula that tests
+    for Alaska reads true, as on the source's arm."""
+    reform = redefine_state_group(StateGroupInAnotherOrder)
+    source = Simulation(
+        dataset=dataset(
+            (NEW_YORK,), FAMILIES[:1], given={"state_group": ("CONTIGUOUS_US",)}
+        ),
+        reform=reform,
+    )
+    source.baseline.set_input("state_group", YEAR, ["AK"])
+    payload = export_source_inputs(source)
+    assert payload[BASELINE_ARM_OVERRIDES] == {"state_group": {str(YEAR): ["AK"]}}
+    reloaded = reload_source_inputs(payload, reform=reform)
+    for arm in (source.baseline, reloaded.baseline):
+        assert state_group_names(arm) == ["AK"]
+        alaska = arm.calculate("state_group", YEAR) == StateGroup.AK
+        assert np.asarray(alaska).tolist() == [True]
+    for simulation in (source, reloaded):
+        assert state_group_names(simulation) == ["CONTIGUOUS_US"]
+
+
+def test_a_marked_reload_keeps_a_member_only_the_reforms_enum_has():
+    """Under a reform that adds American Samoa to the state group, the
+    dataset gives AS. The arm's copy keeps the reform's enum, so the source's
+    arm reads AS. The reload set the override on its arm through baseline
+    policy's enum, which has no AS, and raised. Now it rebuilds the arm as
+    construction does, and both sides read AS."""
+    reform = redefine_state_group(StateGroupWithAmericanSamoa)
+    source = Simulation(
+        dataset=dataset((NEW_YORK,), FAMILIES[:1], given={"state_group": ("AS",)}),
+        reform=reform,
+    )
+    payload = export_source_inputs(source)
+    assert BASELINE_ARM_OVERRIDES not in payload
+    reloaded = reload_source_inputs(payload, reform=reform)
+    for simulation in (source, source.baseline, reloaded, reloaded.baseline):
+        assert state_group_names(simulation) == ["AS"]
+
+
+SAFETY_NET = "ny_safety_net_assistance"
+
+
+class ny_safety_net_assistance(Variable):
+    # Yearly, where baseline policy's variable is a monthly input.
+    value_type = float
+    entity = SPMUnit
+    label = "New York Safety Net Assistance payments"
+    definition_period = "year"
+
+    def formula(spm_unit, period, parameters):
+        return spm_unit.filled_array(1_000)
+
+
+class PaySafetyNetYearly(Reform):
+    def apply(self):
+        self.update_variable(ny_safety_net_assistance)
+
+
+def safety_net_source():
+    return Simulation(
+        dataset=dataset((NEW_YORK,), FAMILIES[:1], given={SAFETY_NET: (1_200,)}),
+        reform=PaySafetyNetYearly,
+    )
+
+
+def test_a_marked_reload_keeps_a_value_the_reform_gives_another_period():
+    """Under a reform that makes New York's monthly Safety Net Assistance a
+    yearly formula, the dataset gives $1,200 for 2026. The source's arm
+    holds a copy of the reform's yearly value, so it reads nothing for
+    January. The reload set the override on its arm through baseline
+    policy's monthly variable, which spread it as $100 a month. Now it
+    rebuilds the arm as construction does, so January reads $0 again."""
+    source = safety_net_source()
+    payload = export_source_inputs(source)
+    assert BASELINE_ARM_OVERRIDES not in payload
+    reloaded = reload_source_inputs(payload, reform=PaySafetyNetYearly)
+    for left, right in ((source, reloaded), (source.baseline, reloaded.baseline)):
+        for period in ("2026-01", YEAR):
+            np.testing.assert_allclose(
+                value(right, SAFETY_NET, period), value(left, SAFETY_NET, period)
+            )
+    np.testing.assert_allclose(value(reloaded.baseline, SAFETY_NET, "2026-01"), [0])
+
+
+def test_export_refuses_a_redefined_value_changed_on_the_reform():
+    """A caller changes the dataset's $1,200 to $2,400 on the reform side
+    after construction, so the arm keeps its copy of $1,200, stored as the
+    reform's yearly value. A reload could give the arm that value only
+    through baseline policy's monthly variable, which stores it as twelve
+    months, so export raises, naming the variable."""
+    source = safety_net_source()
+    source.set_input(SAFETY_NET, YEAR, [2_400])
+    with pytest.raises(ValueError, match=f"{SAFETY_NET}: the reform changes the"):
+        export_source_inputs(source)
+
+
+@pytest.mark.parametrize(
+    "name, given",
+    [
+        ("social_security_retirement", [0, 0, 2_400, 0]),
+        ("social_security_retirement_reported", [0, 0, 1_800, 0]),
+        ("social_security_retirement_reported", [0, 0, 1_200, 0]),
+    ],
+    ids=["public", "twin", "twin-at-the-projection"],
+)
+def test_a_marked_reload_keeps_a_social_security_value_set_on_the_arm_alone(
+    name, given
+):
+    """The dataset gives the second family's parent a $1,200 retirement
+    benefit, and a caller sets the public component, or its reported twin,
+    on the arm alone. The reform side records the public component on a
+    source branch of its own and the twin only as a projection of it, so
+    export listed neither, and the reload's arm read $1,200. Now export
+    reads each side's own record, without projections, and lists the arm's
+    value, even one equal to the twin's projection. The reload sets it on
+    the arm, which then reads what the source's arm reads in 2026 and 2027."""
+    source = Simulation(dataset=dataset((NEW_YORK,), FAMILIES), reform=REPEAL)
+    source.baseline.set_input(name, YEAR, given)
+    payload = export_source_inputs(source)
+    assert payload[BASELINE_ARM_OVERRIDES] == {name: {str(YEAR): given}}
+    reloaded = reload_source_inputs(payload, reform=REPEAL)
+    assert (name, "baseline", str(YEAR)) in {
+        (key, branch, str(period))
+        for key, branch, period in reloaded.baseline._user_input_keys
+    }
+    components = (
+        "social_security_retirement",
+        "social_security_retirement_reported",
+        "social_security",
+    )
+    for each in components:
+        for year in (YEAR, YEAR + 1):
+            for left, right in (
+                (source, reloaded),
+                (source.baseline, reloaded.baseline),
+            ):
+                np.testing.assert_allclose(
+                    value(right, each, year), value(left, each, year), atol=TOLERANCE
+                )
+    np.testing.assert_allclose(
+        value(reloaded.baseline, name, YEAR), given, atol=TOLERANCE
+    )
+
+
+def test_a_pure_input_set_on_the_reform_after_construction_reaches_the_arm():
+    """A stated limit. Export lists a pure input, such as what the unit paid
+    for care, in ``sources``, which both sides of a reload read. A caller
+    sets $20,000 on the reform after construction, and the source's arm
+    keeps the dataset's $14,000, but the reload's arm reads $20,000."""
+    name = "spm_unit_pre_subsidy_childcare_expenses"
+    source = Simulation(dataset=dataset((NEW_YORK,), FAMILIES[:1]), reform=REPEAL)
+    source.set_input(name, YEAR, [20_000])
+    payload = export_source_inputs(source)
+    assert BASELINE_ARM_OVERRIDES not in payload
+    reloaded = reload_source_inputs(payload, reform=REPEAL)
+    np.testing.assert_allclose(value(source.baseline, name), [14_000])
+    for simulation in (source, reloaded, reloaded.baseline):
+        np.testing.assert_allclose(value(simulation, name), [20_000])
+
+
 def test_a_dump_of_a_dataset_simulation_restores_with_the_dataset_reading(tmp_path):
     """Core's ``restore_simulation`` builds a plain core simulation, which read
     the pre-subsidy input as a household's: the first family's expense fell
@@ -950,3 +1268,114 @@ def test_a_dump_of_a_dataset_simulation_restores_with_the_dataset_reading(tmp_pa
     household = tmp_path / "household"
     simulation_dumper.dump_simulation(Simulation(situation=situation()), str(household))
     assert not (household / "__entities__" / DUMP_MARK_FILE).exists()
+
+
+def illinois():
+    """A parent earning $30,000 and a child aged 3 in full-time care in
+    Illinois, who paid $14,000 for it in 2026, over a dataset that gives the
+    family's county, Cook, for 2025 alone. The file's ``dataset`` helper
+    gives every column for 2026, so this frame is built by hand."""
+    return Dataset.from_dataframe(
+        pd.DataFrame(
+            {
+                "person_id": [0, 1],
+                "household_id": [0, 0],
+                "family_id": [0, 0],
+                "tax_unit_id": [0, 0],
+                "spm_unit_id": [0, 0],
+                "marital_unit_id": [0, 1],
+                f"age__{YEAR}": [30, 3],
+                f"employment_income__{YEAR}": [30_000, 0],
+                f"weekly_hours_worked__{YEAR}": [40, 0],
+                f"is_tax_unit_head__{YEAR}": [True, False],
+                f"is_household_head__{YEAR}": [True, False],
+                f"is_tax_unit_dependent__{YEAR}": [False, True],
+                f"childcare_hours_per_day__{YEAR}": [0, 8],
+                f"childcare_days_per_week__{YEAR}": [0, 5],
+                f"childcare_attending_days_per_month__{YEAR}": [0, 21],
+                f"spm_unit_pre_subsidy_childcare_expenses__{YEAR}": [14_000, 14_000],
+                f"state_fips__{YEAR}": [17, 17],
+                "county__2025": ["COOK_COUNTY_IL", "COOK_COUNTY_IL"],
+                f"household_weight__{YEAR}": [1, 1],
+            }
+        ),
+        time_period=YEAR,
+    )
+
+
+def county_reading(simulation):
+    """The county the arm reads, the subsidy it pays and the reform's
+    expense, rounded to the cent."""
+    arm = simulation.baseline
+    return (
+        arm.calculate("county", YEAR).decode_to_str().tolist(),
+        value(arm, SUBSIDY).round(2).tolist(),
+        value(simulation, EXPENSE).round(2).tolist(),
+    )
+
+
+def test_a_marked_reload_reads_the_county_a_dataset_gave_for_an_earlier_year():
+    """Over a dataset, county reads the latest year the dataset gives it, so
+    a family given Cook County for 2025 lives there in 2026, and under the
+    repeal its arm pays Cook's subsidy of $10,290, for an expense of $24,290.
+    A marked reload, a branch of it, and a reform built from what
+    ``extract_person`` or ``sample_person`` takes read county as a household
+    does, from the state alone: Adams County, $8,778 and $22,778. Now county
+    reads the mark, so each reads Cook as the source does. An unmarked
+    reload still reads Adams, and as a household its expense keeps the
+    $14,000 the family paid, since the repeal pays it nothing."""
+    cook = (["COOK_COUNTY_IL"], [10_290.0], [24_290.0])
+    source = Simulation(dataset=illinois(), reform=REPEAL)
+    payload = export_source_inputs(source)
+    reloaded = reload_source_inputs(payload, reform=REPEAL)
+    branch = reloaded.get_branch("trial")
+    plain = Simulation(dataset=illinois())
+    extracted = [
+        json.loads(json.dumps(situation))
+        for situation in (plain.extract_person(0), plain.sample_person())
+    ]
+    assert all(situation[DATASET_INPUTS] is True for situation in extracted)
+    rebuilt = [
+        Simulation(situation=situation, reform=REPEAL) for situation in extracted
+    ]
+    for simulation in (source, reloaded, branch, *rebuilt):
+        assert county_reading(simulation) == cook
+    unmarked = {key: item for key, item in payload.items() if key != DATASET_INPUTS}
+    assert county_reading(reload_source_inputs(unmarked, reform=REPEAL)) == (
+        ["ADAMS_COUNTY_IL"],
+        [8_778.0],
+        [14_000.0],
+    )
+
+
+def test_a_builder_overwriting_a_marked_simulation_replaces_its_mark():
+    """Core's ``build_from_dict`` can overwrite an existing simulation. The
+    builders set the mark only from a situation that carried it as true, so
+    a marked simulation overwritten with a situation marked false, or with
+    no mark, kept it, and read the family's expense as a dataset's, $14,000,
+    where a household built from that situation reads $5,222. Now the
+    builders set the situation's mark either way, and the outermost call's
+    value wins. Nothing calculates before the overwrite."""
+    sources = export_source_inputs(Simulation(dataset=illinois()))["sources"]
+
+    def situation(*mark):
+        copied = json.loads(json.dumps(sources))
+        return {**copied, DATASET_INPUTS: mark[0]} if mark else copied
+
+    def overwrite(existing, replacement):
+        builder = SimulationBuilder()
+        builder.default_period = str(YEAR)
+        builder.build_from_dict(existing.tax_benefit_system, replacement, existing)
+
+    fresh = Simulation(situation=situation())
+    np.testing.assert_allclose(value(fresh, EXPENSE), [5_222], atol=TOLERANCE)
+    for replacement in (situation(False), situation()):
+        existing = Simulation(situation=situation(True))
+        assert holds_dataset_inputs(existing)
+        overwrite(existing, replacement)
+        assert not holds_dataset_inputs(existing)
+        np.testing.assert_allclose(value(existing, EXPENSE), [5_222], atol=TOLERANCE)
+    existing = Simulation(situation=situation())
+    overwrite(existing, situation(True))
+    assert holds_dataset_inputs(existing)
+    np.testing.assert_allclose(value(existing, EXPENSE), [14_000], atol=TOLERANCE)
