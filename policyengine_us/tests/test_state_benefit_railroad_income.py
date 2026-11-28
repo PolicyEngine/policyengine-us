@@ -15,8 +15,8 @@ Invariants:
   test holds that aid at zero, so the row isolates the income list from the aid's
   own income test. R1 shows that the list entry reaches the program's income,
   and each row cites the rule whose text covers railroad benefits.
-- R2: the same dollars count the same whether a person receives them as railroad
-  benefits or as a pension, for programs whose lists count pensions.
+- R2 compares railroad benefits with pensions in programs that count pensions
+  directly or through another total.
 - R3 scans state and county parameter lists and Python scopes outside the tax
   code for literal Social Security names, including taxable Social Security.
   Each matching list or scope must name a railroad amount or have a documented
@@ -137,6 +137,7 @@ PROGRAMS = [
     ("WV", "wv_ccap_countable_income", "Child care policy 5.2.4"),
     ("WY", "wy_power_gross_unearned_income", "SNAP and POWER manual"),
     ("WY", "wy_ccap_gross_income", "Child care rules ch. 1, app. B"),
+    ("WY", "wy_ccap_countable_income", "Child care rules ch. 1 §8(e)(iv)"),
     # County programs.
     ("CA", "ca_ala_general_assistance_countable_income_person", "GA regulations"),
     ("CA", "ca_oc_general_relief_gross_unearned_income", "GR manual section 70.1"),
@@ -263,9 +264,9 @@ def test_railroad_benefits_count_as_received(state, variable, rule, amount):
     assert change == pytest.approx(received(variable, amount), abs=0.05), rule
 
 
-# Programs whose modeled lists have no pension line, so R2 doesn't apply. Illinois
-# marks pension_income as exempt in its TANF and AABD lists; the other lists
-# don't name it.
+# R2 compares pensions wherever a program counts them directly or through
+# another total. Illinois exempts pension_income in its TANF and AABD lists.
+# The other programs below omit it.
 NO_PENSION_LINE = {
     "ca_ala_general_assistance_countable_income_person",
     "ca_tanf_other_unearned_income",

@@ -131,3 +131,4 @@
     railroad_benefits: 12_000
   output:
     wy_ccap_gross_income: 1_000
+    wy_ccap_countable_income: 1_000
