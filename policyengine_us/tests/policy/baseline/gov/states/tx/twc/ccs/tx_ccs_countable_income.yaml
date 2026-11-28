@@ -10,3 +10,13 @@
     railroad_benefits: 12_000
   output:
     tx_ccs_countable_income: 1_000
+
+- name: Case 2, CCS excludes a one-time retroactive railroad payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    tx_ccs_countable_income: 0

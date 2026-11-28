@@ -5,13 +5,13 @@ metadata:
   period: month
   label: California CalWORKs other unearned income breakdown
   reference:
-    - title: Los Angeles Department of Public Social Services E-Policy | Income Definitions
-      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=9
+    - title: "California EAS 44-101(l), 44-103.121 and 44-113.31 #page 13,17,41"
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=13
 
 values:
   2017-12-20:
     - social_security_retirement
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     - social_security_survivors
     - social_security_dependents
     - interest_income

@@ -7,3 +7,15 @@
     railroad_benefits: 12_000
   output:
     ca_tanf_other_unearned_income: 12_000
+
+- name: Case 2, CalWORKs counts retained retroactive railroad benefits as property.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    bank_account_assets: 7_000
+  output:
+    ca_tanf_other_unearned_income: 0
+    ca_tanf_resources: 7_000

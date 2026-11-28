@@ -108,3 +108,38 @@
   output:
     # 12,000 / 12 = 1,000
     or_erdc_countable_income: 1_000
+
+- name: Case 5, ERDC excludes a retroactive railroad award covering more than one month.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 62
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    or_erdc_countable_income: 0
+
+- name: Case 6, ERDC excludes both installments of a retroactive railroad award.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 6_000
+          2027: 6_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 6_000
+          2027: 6_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: OR
+          2027: OR
+  output:
+    or_erdc_countable_income:
+      2026-12: 0
+      2027-01: 0

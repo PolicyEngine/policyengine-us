@@ -8,11 +8,9 @@ values:
     - social_security
     - ssi
     - pension_income
-    # OAR 414-175-0035(52)(a)(A) and (c)(A) count monthly benefits employees
-    # receive only when they retire as unearned income. OAR 414-175-0030(1)(c)
-    # counts income no rule excludes, and 414-175-0035 excludes no railroad
-    # benefit.
-    - railroad_benefits
+    # Oregon excludes retroactive awards covering more than one month,
+    # including awards recipients receive in installments.
+    - railroad_benefits_excluding_retroactive_lump_sum
     - retirement_distributions
     - military_retirement_income
     - total_unemployment_compensation
@@ -36,7 +34,9 @@ metadata:
   period: year
   label: Oregon ERDC countable income sources
   reference:
-    - title: OAR 414-175-0030(1), General Financial Eligibility Provisions
+    - title: OAR 414-175-0030(1) and (6), General Financial Eligibility Provisions
       href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0030
+    - title: OAR 414-175-0002(31), Definitions
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0002
     - title: OAR 414-175-0035, Specific Financial Requirements
       href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0035
