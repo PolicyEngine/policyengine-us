@@ -16,7 +16,7 @@ values:
     # Regular periodic withdrawals from annuities, pensions, and other
     # retirement plans are countable income (exclusion #8 exception).
     - pension_income
-    # North Dakota excludes nonrecurring lump sums from income.
+    # PolicyEngine subtracts the reported retroactive railroad amount.
     - railroad_benefits_excluding_retroactive_lump_sum
     - alimony_income
     - child_support_received
