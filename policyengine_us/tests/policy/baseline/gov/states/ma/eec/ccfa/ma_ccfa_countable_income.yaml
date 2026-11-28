@@ -608,7 +608,8 @@
   period: 2023
   absolute_error_margin: 0.01
   input:
-    age: 35
+    age: 65
+    ssi: 0
     state_code: MA
     railroad_benefits: 12_000
   output:

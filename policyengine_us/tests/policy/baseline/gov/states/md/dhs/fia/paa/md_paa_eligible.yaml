@@ -2,8 +2,9 @@
 # Eligibility requires:
 #   - state_code = MD (defined_for filter)
 #   - ssi > 0 OR social_security_disability > 0 OR (oasi > 0 AND aged/blind/
-#     disabled) OR (railroad_benefits > 0 AND aged/blind/disabled) OR pending
-#     §300.5 application (federal cash benefit per COMAR 07.03.07.03(A)(2))
+#     disabled) OR (railroad_benefits > 0 AND aged/blind/disabled AND
+#     md_paa_receives_qualifying_railroad_annuity) OR pending §300.5
+#     application (federal cash benefit per COMAR 07.03.07.03(A)(2))
 #   - ssi_countable_resources <= $2,000 (parity with federal SSI per
 #     PAA Manual §500)
 #   - md_paa_living_arrangement != NONE (PAA Manual §300.3, §300.4)
@@ -407,18 +408,20 @@
   output:
     md_paa_eligible: true
 
-# The applicant fails the aged, blind or disabled test.
-- name: Case 20, railroad annuitant who is not aged, blind or disabled is ineligible.
+# The Railroad Retirement Board pays an age-based annuity to this 60-year-old
+# with 30 years of railroad service under 45 U.S.C. 231a(a)(1)(ii).
+- name: Case 20, a railroad retiree who fails Maryland's categorical test cannot receive PAA.
   period: 2025-01
   input:
     people:
       person1:
-        age: 50
+        age: 60
         is_blind: false
         meets_ssi_disability_criteria: false
         ssi: 0
         social_security: 0
-        railroad_benefits: 12_000  # $1,000/mo survivor annuity
+        railroad_benefits: 12_000
+        md_paa_receives_qualifying_railroad_annuity: true
         ssi_countable_resources: 500
         md_paa_living_arrangement: CARE_HOME_LEVEL_B
     households:
@@ -426,6 +429,7 @@
         members: [person1]
         state_code: MD
   output:
+    is_ssi_aged_blind_disabled: false
     md_paa_eligible: false
 
 # The applicant receives an annuity for disability and meets SSI's disability test.
