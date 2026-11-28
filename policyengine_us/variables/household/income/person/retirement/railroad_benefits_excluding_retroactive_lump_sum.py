@@ -11,4 +11,4 @@ class railroad_benefits_excluding_retroactive_lump_sum(Variable):
     def formula(person, period, parameters):
         gross = person("railroad_benefits", period)
         lump_sum = person("railroad_benefits_retroactive_lump_sum", period)
-        return max_(gross - lump_sum, 0)
+        return max_(gross - max_(lump_sum, 0), 0)

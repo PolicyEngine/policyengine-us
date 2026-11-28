@@ -15,4 +15,4 @@ class nc_tanf_countable_railroad_benefits(Variable):
     def formula(person, period, parameters):
         gross = person("railroad_benefits", period)
         withheld = person("railroad_benefits_medicare_premium_withheld", period)
-        return max_(gross - withheld, 0)
+        return max_(gross - max_(withheld, 0), 0)

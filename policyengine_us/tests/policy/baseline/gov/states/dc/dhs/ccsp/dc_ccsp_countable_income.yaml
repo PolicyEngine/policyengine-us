@@ -18,3 +18,21 @@
     railroad_disability_benefits: 6_000
   output:
     dc_ccsp_countable_income: 500
+
+- name: A negative railroad disability component does not create DC CCSP income.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 0
+    railroad_disability_benefits: -1_200
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP floors a negative railroad total at zero.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: -1_200
+    railroad_disability_benefits: 0
+  output:
+    dc_ccsp_countable_income: 0

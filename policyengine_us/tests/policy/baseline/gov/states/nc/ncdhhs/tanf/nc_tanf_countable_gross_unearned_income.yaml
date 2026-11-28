@@ -183,3 +183,21 @@
     railroad_benefits_medicare_premium_withheld: 1_200
   output:
     nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: A negative railroad Medicare withholding amount does not create North Carolina Work First income.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: 0
+    railroad_benefits_medicare_premium_withheld: -1_200
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: North Carolina Work First floors a negative railroad total at zero.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: -1_200
+    railroad_benefits_medicare_premium_withheld: 0
+  output:
+    nc_tanf_countable_gross_unearned_income: 0

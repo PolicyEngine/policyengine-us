@@ -95,3 +95,21 @@
     railroad_benefits_retroactive_lump_sum: 12_000
   output:
     nd_tanf_gross_unearned_income: 0
+
+- name: A negative railroad retroactive component does not create North Dakota TANF income.
+  period: 2026-01
+  input:
+    state_code: ND
+    railroad_benefits: 0
+    railroad_benefits_retroactive_lump_sum: -1_200
+  output:
+    nd_tanf_gross_unearned_income: 0
+
+- name: North Dakota TANF floors a negative railroad total at zero.
+  period: 2026-01
+  input:
+    state_code: ND
+    railroad_benefits: -1_200
+    railroad_benefits_retroactive_lump_sum: 0
+  output:
+    nd_tanf_gross_unearned_income: 0

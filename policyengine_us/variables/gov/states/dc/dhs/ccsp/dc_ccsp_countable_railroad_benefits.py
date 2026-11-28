@@ -20,4 +20,4 @@ class dc_ccsp_countable_railroad_benefits(Variable):
     def formula(person, period, parameters):
         total = person("railroad_benefits", period)
         disability = person("railroad_disability_benefits", period)
-        return total - min_(max_(disability, 0), max_(total, 0))
+        return max_(total - max_(disability, 0), 0)
