@@ -84,11 +84,16 @@ copy it, and gives the arm each listed value that isn't null. So a marked
 snapshot of a reform simulation reloads equal to its source, within the limits
 below. A marked snapshot of a simulation with no arm, reloaded with `reform=`,
 equals a dataset simulation built under that reform, and raises where that
-construction raises, within the limits below. Export raises `ValueError`,
-naming the variable, when a reform changes a variable's definition and a
-caller changed its value on the reform after construction, since a reload
-can't rebuild the arm's copy. A marked reload skips a variable that baseline
-policy doesn't define. A reload raises `ValueError` when the snapshot's
+construction raises, within the limits below. Where a reform redefines a
+variable, a reload might not rebuild the arm's copy of it once a caller sets a
+different value on the reform, so export raises `ValueError`, naming the
+variable. Export counts a redefinition only for a formula variable under the
+reform, where the two sides' definitions differ in entity, definition period,
+type, enum, `ETERNITY` storage, `set_input` handler or end. A new
+formula alone doesn't count, and export never refuses on the four Social
+Security benefits. Nor does it refuse where the caller also set the variable
+for that period on the arm itself. A marked reload skips a variable that
+baseline policy doesn't define. A reload raises `ValueError` when the snapshot's
 `_dataset_inputs` key holds anything but true or false. The payload stays at
 version 1, and a snapshot without the key reloads as a household, with its
 overrides on the reform side alone. The three rules above that read the reload
