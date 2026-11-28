@@ -111,6 +111,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # Missouri deducts each recovery in the month the board withholds it.
+    "railroad_benefits_overpayment_withheld",
 }
 
 
