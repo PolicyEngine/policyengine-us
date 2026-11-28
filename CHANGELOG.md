@@ -1,3 +1,10 @@
+## [2.154.4] - 2026-11-28
+
+### Fixed
+
+- Kentucky filing status now follows the filer's own federal filing status, so a separated dependent no longer makes an unmarried filer file separately, and a separated filer who files federal head of household uses Kentucky Filing Status 1 (Single).
+
+
 ## [2.154.3] - 2026-11-28
 
 ### Fixed
