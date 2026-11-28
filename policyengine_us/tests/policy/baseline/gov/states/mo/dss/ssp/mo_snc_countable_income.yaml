@@ -5,7 +5,7 @@
     state_code: MO
     ssi: 0
     railroad_benefits: 14_400
-    railroad_benefits_overpayment_withheld: 1_200
+    railroad_benefits_overpayment_withheld: 100
   output:
     mo_snc_countable_income: 1_100
 
@@ -18,3 +18,56 @@
     railroad_benefits: 14_400
   output:
     mo_snc_countable_income: 1_200
+
+- name: Missouri deducts a railroad recovery only in the month the board withholds it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        ssi: 0
+        railroad_benefits: 14_400
+        railroad_benefits_overpayment_withheld:
+          2026-01: 100
+    households:
+      household:
+        members: [recipient]
+        state_code: MO
+  output:
+    mo_snc_countable_income:
+      2026-01: 1_100
+      2026-02: 1_200
+
+- name: A negative railroad recovery does not create Missouri SNC income.
+  period: 2026-01
+  input:
+    state_code: MO
+    ssi: 0
+    railroad_benefits: 0
+    railroad_benefits_overpayment_withheld:
+      2026-01: -1_200
+  output:
+    mo_snc_countable_income: 0
+
+- name: Missouri SNC floors a negative railroad total at zero.
+  period: 2026-01
+  input:
+    state_code: MO
+    ssi: 0
+    railroad_benefits: -1_200
+    railroad_benefits_overpayment_withheld: 0
+  output:
+    mo_snc_countable_income: 0
+
+- name: Missouri divides a reported annual railroad recovery evenly across months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    ssi: 0
+    railroad_benefits: 14_400
+    railroad_benefits_overpayment_withheld: 1_200
+  output:
+    mo_snc_countable_income:
+      2026-01: 1_100
+      2026-02: 1_100

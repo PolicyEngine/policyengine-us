@@ -6,10 +6,13 @@ class railroad_benefits_overpayment_withheld(Variable):
     entity = Person
     label = "Railroad Retirement annuity withheld to recover overpayments"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+    # Core sums recoveries across months and skips input carryover.
+    calculate_output = calculate_output_add
     default_value = 0
     documentation = (
-        "Annual amount the Railroad Retirement Board withholds from annuities "
+        "Monthly amount the Railroad Retirement Board withholds from annuities "
         "to recover past overpayments. Enter only recoveries that the reported "
         "railroad_benefits amount still includes."
     )

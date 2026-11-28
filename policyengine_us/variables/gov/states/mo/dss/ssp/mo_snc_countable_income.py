@@ -9,10 +9,11 @@ class mo_snc_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.MO
     documentation = (
-        "Approximates Supplemental Nursing Care countable income from modeled "
-        "cash sources. Missouri excludes Railroad Retirement overpayment recoveries "
-        "from the annuity. The model omits other Missouri-specific exclusions, "
-        "overhead expenses and supported employment disregards."
+        "PolicyEngine approximates Supplemental Nursing Care countable income "
+        "from modeled cash sources. It deducts railroad overpayment recoveries in "
+        "the month the Railroad Retirement Board withholds them. It omits other "
+        "Missouri-specific exclusions, overhead expenses and supported employment "
+        "disregards."
     )
     reference = (
         "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-005-00/",
@@ -23,4 +24,4 @@ class mo_snc_countable_income(Variable):
         other_income = add(person, period, ["market_income", "social_security", "ssi"])
         railroad = person("railroad_benefits", period)
         withheld = person("railroad_benefits_overpayment_withheld", period)
-        return other_income + max_(railroad - withheld, 0)
+        return other_income + max_(railroad - max_(withheld, 0), 0)
