@@ -22,8 +22,8 @@ Invariants:
   Each matching list or scope must name a railroad amount or have a documented
   exception. R1 covers the active formula at its sample period. R3 scans every
   other formula in those files and requires a nonempty reason for each exception.
-  R3 groups each module and class body into one scope. It reads literal names in
-  those scopes and each function, and searches YAML lists of strings.
+  R3 checks literal names in each module, class and function body separately,
+  and searches YAML lists of strings. Withholding alone cannot cover income.
 - R4 checks overlap among entries named in RAILROAD_DOLLARS within each parameter
   list and literal variable adds list. It compares the railroad amounts each
   entry names directly.
@@ -32,11 +32,12 @@ Invariants:
   without railroad benefits, each federal variable that adds such a list or
   reads it in a formula, and each federal variable whose code references a
   name in SOCIAL_SECURITY without a railroad name. It
-  then takes up to two more steps. Each step adds the federal variables that
-  name no railroad amount and either name a variable already found or add or
-  read a federal list that holds one and no railroad amount, as irs_gross_income
-  adds taxable_social_security through the gross income list. Each source that
-  state or county code outside the tax code reads must appear in FEDERAL_GAPS,
+  then takes up to two more steps. Each step adds federal variables with a
+  scope that names a variable already found or reads a federal list that holds
+  one. The scope and list must each leave out railroad income. For example,
+  irs_gross_income adds taxable_social_security through the gross income list.
+  Each source that state or county code outside the tax code reads must appear
+  in FEDERAL_GAPS,
   and the test fails on an entry once its source counts railroad benefits or no
   such code reads it. A new reader of a source already in FEDERAL_GAPS passes.
   A third step would reach further eligibility tests and amounts, such as
@@ -44,8 +45,9 @@ Invariants:
   take it. R5 checks each dated parameter list, so a gap persists while any
   list block leaves railroad income out. R5 reads literal parameter paths and
   follows plain assignments to one name in module, class and function bodies.
-  Each read uses the aliases in scope at that line. Straight-line assignments
-  replace the old binding, and if statements merge both branches.
+  Each read uses the aliases in scope at that line. Nested functions take
+  enclosing aliases at their declaration. Straight-line assignments replace the
+  old binding, and if statements merge both branches.
   The scan covers static attributes through the first call in a chain and
   literal path strings. Function arguments, dynamic lookups, other assignment
   forms and loop-carried bindings fall outside alias resolution.
@@ -312,6 +314,8 @@ TIER_1_TAX_FREE = "tax_exempt_railroad_social_security_equivalent_benefits"
 REST_TAXABLE = "taxable_railroad_pension_benefits"
 REST_TAX_FREE = "tax_exempt_railroad_pension_benefits"
 TIER_1 = {TIER_1_TAXABLE, TIER_1_DEPENDENT, TIER_1_TAX_FREE}
+RETROACTIVE = "railroad_benefits_retroactive_lump_sum"
+WITHOUT_RETROACTIVE = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -321,9 +325,8 @@ RAILROAD_DOLLARS = {
     "railroad_benefits_medicare_premium_withheld": TIER_1
     | {REST_TAXABLE, REST_TAX_FREE},
     "nc_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "railroad_benefits_retroactive_lump_sum": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "railroad_benefits_excluding_retroactive_lump_sum": TIER_1
-    | {REST_TAXABLE, REST_TAX_FREE},
+    RETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    WITHOUT_RETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits_for_taxability": {
@@ -339,7 +342,14 @@ RAILROAD_DOLLARS = {
     REST_TAXABLE: {REST_TAXABLE},
     REST_TAX_FREE: {REST_TAX_FREE},
 }
-RAILROAD = set(RAILROAD_DOLLARS)
+RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
+    "railroad_benefits_overpayment_withheld",
+    "railroad_benefits_medicare_premium_withheld",
+}
+
+# Each tax part can include retroactive and other dollars unless the amount
+# selects one side of that partition.
+RAILROAD_TIMING = {RETROACTIVE: (True,), WITHOUT_RETROACTIVE: (False,)}
 
 SIGNAL = (
     "Reads receipt of Social Security disability as a yes-or-no test, not an "
@@ -430,58 +440,47 @@ def parameter_lists(text):
     return list(string_lists(yaml.load(text, Loader=yaml.BaseLoader)))
 
 
-def code_strings(nodes, docstrings):
-    """String constants under the nodes, leaving out docstrings and comments."""
-    return {
-        node.value
-        for root in nodes
-        for node in ast.walk(root)
-        if isinstance(node, ast.Constant)
-        and isinstance(node.value, str)
-        and id(node) not in docstrings
-    }
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+NESTED_SCOPES = (*FUNCTIONS, ast.ClassDef)
+
+
+def scope_strings(scope):
+    """Read string constants in one scope, excluding its docstring."""
+    pending = list(ast.iter_child_nodes(scope))
+    body = getattr(scope, "body", None)
+    if isinstance(body, list) and ast.get_docstring(scope) is not None:
+        pending.remove(body[0])
+    strings = set()
+    while pending:
+        node = pending.pop()
+        if isinstance(node, NESTED_SCOPES):
+            continue
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            strings.add(node.value)
+        pending.extend(ast.iter_child_nodes(node))
+    return strings
 
 
 def code_scopes(text, exempt_method=None):
-    """String constants of the module's top level, each function and each class body."""
+    """Read each module, class and function scope separately."""
     tree = ast.parse(text)
-    docstrings = {
-        id(node.body[0].value)
-        for node in ast.walk(tree)
-        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef))
-        and node.body
-        and isinstance(node.body[0], ast.Expr)
-        and isinstance(node.body[0].value, ast.Constant)
-    }
-    functions = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
     exempt = {
         child
         for node in tree.body
         if isinstance(node, ast.ClassDef)
         for child in node.body
-        if isinstance(child, functions)
+        if isinstance(child, FUNCTIONS)
         and (node.name, getattr(child, "name", None)) == exempt_method
     }
-    yield code_strings(
-        [
-            child
-            for child in tree.body
-            if not isinstance(child, (*functions, ast.ClassDef))
-        ],
-        docstrings,
-    )
     for node in ast.walk(tree):
-        if isinstance(node, functions):
-            if node not in exempt:
-                yield code_strings([node], docstrings)
-        elif isinstance(node, ast.ClassDef):
-            body = [child for child in node.body if not isinstance(child, functions)]
-            yield code_strings(body, docstrings)
+        if isinstance(node, (ast.Module, *NESTED_SCOPES)) and node not in exempt:
+            yield scope_strings(node)
 
 
 def lacks_railroad(names, social_security=SOCIAL_SECURITY):
     """Check for a Social Security name without a railroad name."""
-    return bool(social_security & set(names)) and not RAILROAD & set(names)
+    names = set(names)
+    return bool(social_security & names) and not RAILROAD_INCOME & names
 
 
 def reads_without_railroad(path, text, *, exempt_method=None):
@@ -572,6 +571,22 @@ def test_r3_checks_formulas_outside_the_r1_sample(monkeypatch, tmp_path):
         test_each_social_security_reader_counts_railroad_benefits_or_says_why()
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        'return person("social_security", period) - person(\n'
+        '    "railroad_benefits_overpayment_withheld", period)\n',
+        "def unused():\n"
+        '        return person("railroad_benefits", period)\n'
+        '    return person("social_security", period)\n',
+    ],
+    ids=["withholding", "nested-function"],
+)
+def test_r3_requires_railroad_income_in_the_reader_scope(body):
+    source = "def formula(person, period):\n    " + body
+    assert reads_without_railroad(Path("example.py"), source)
+
+
 def test_r3_requires_a_reason_for_each_exception(monkeypatch):
     path = "variables/gov/states/example.py"
     monkeypatch.setitem(globals(), "readers_without_railroad", lambda: {path})
@@ -582,7 +597,12 @@ def test_r3_requires_a_reason_for_each_exception(monkeypatch):
 
 def counts_railroad_twice(names):
     """Check whether two mapped entries name the same railroad dollars."""
-    dollars = [part for name in names for part in RAILROAD_DOLLARS.get(name, ())]
+    dollars = [
+        (part, retroactive)
+        for name in names
+        for part in RAILROAD_DOLLARS.get(name, ())
+        for retroactive in RAILROAD_TIMING.get(name, (False, True))
+    ]
     return len(dollars) != len(set(dollars))
 
 
@@ -602,6 +622,15 @@ def test_no_list_holds_railroad_benefits_twice():
         and counts_railroad_twice(list(variable.adds))
     ]
     assert not repeated, repeated
+
+
+def test_r4_accepts_the_retroactive_partition():
+    assert not counts_railroad_twice([WITHOUT_RETROACTIVE, RETROACTIVE])
+
+
+@pytest.mark.parametrize("part", [WITHOUT_RETROACTIVE, RETROACTIVE])
+def test_r4_rejects_gross_with_either_retroactive_part(part):
+    assert counts_railroad_twice(["railroad_benefits", part])
 
 
 # Federal totals, lists and tests that state and county programs read. Each one
@@ -696,9 +725,11 @@ def parameter_paths(node, aliases):
 
 
 class ParameterReads(ast.NodeVisitor):
-    def __init__(self, outer):
+    def __init__(self, outer, *, class_scope=False):
         self.aliases = dict(outer)
+        self.class_outer = outer if class_scope else None
         self.paths = set()
+        self.nested_reads = {}
 
     def visit_Attribute(self, node):
         if isinstance(node.ctx, ast.Load):
@@ -726,37 +757,29 @@ class ParameterReads(ast.NodeVisitor):
         for name, paths in body_aliases.items():
             self.aliases[name] = self.aliases.get(name, set()) | paths
 
-    def visit_FunctionDef(self, node):
-        # read_paths handles each function's scope separately.
-        pass
+    def visit_nested_scope(self, node):
+        aliases = self.aliases if self.class_outer is None else self.class_outer
+        self.nested_reads.update(scope_reads(node, aliases))
 
-    visit_AsyncFunctionDef = visit_FunctionDef
+    visit_FunctionDef = visit_nested_scope
+    visit_AsyncFunctionDef = visit_nested_scope
+    visit_Lambda = visit_nested_scope
+    visit_ClassDef = visit_nested_scope
 
-    def visit_ClassDef(self, node):
-        reads, _ = scope_paths(node, self.aliases)
-        self.paths.update(reads)
 
-
-def scope_paths(scope, outer):
-    """Read a scope's parameter paths and keep its final bindings."""
-    visitor = ParameterReads(outer)
-    for statement in scope.body:
+def scope_reads(scope, outer):
+    """Pair each scope's variable names with the parameter paths it reads."""
+    visitor = ParameterReads(outer, class_scope=isinstance(scope, ast.ClassDef))
+    if isinstance(scope, FUNCTIONS):
+        for child in ast.iter_child_nodes(scope.args):
+            if isinstance(child, ast.arg):
+                visitor.aliases.pop(child.arg, None)
+    body = [scope.body] if isinstance(scope, ast.Lambda) else scope.body
+    for statement in body:
         visitor.visit(statement)
-    return visitor.paths, visitor.aliases
-
-
-def read_paths(tree):
-    """The parameter paths that parsed code reads or names in a string."""
-    paths, aliases = scope_paths(tree, {})
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            paths |= scope_paths(node, aliases)[0]
-    return paths | code_strings([tree], set())
-
-
-def reads_a_list(tree, lists):
-    """The listed parameter paths that parsed code reads or names in a string."""
-    return lists & read_paths(tree)
+    names = scope_strings(scope)
+    paths = visitor.paths | {name for name in names if name.startswith("gov.")}
+    return {scope: (names, paths), **visitor.nested_reads}
 
 
 def federal_parameter_lists():
@@ -775,8 +798,22 @@ def federal_parameter_lists():
     return found
 
 
+def variable_reads(tree, variable):
+    """Include the variable's runtime adds in its class scope."""
+    reads = scope_reads(tree, {})
+    adds = variable.adds
+    for scope, (names, paths) in reads.items():
+        if isinstance(scope, ast.ClassDef) and scope.name == type(variable).__name__:
+            if isinstance(adds, str):
+                paths.add(adds)
+            elif isinstance(adds, (list, tuple)):
+                names.update(adds)
+            break
+    return list(reads.values())
+
+
 def federal_variables():
-    """Each federal variable: its adds, the variables and paths it names, its scopes."""
+    """Read the variable names and parameter paths in each federal scope."""
     found = {}
     for name, variable in system.variables.items():
         try:
@@ -786,26 +823,17 @@ def federal_variables():
             continue
         if is_state_or_local(relative):
             continue
-        adds = variable.adds
-        text = source.read_text(encoding="utf8")
-        tree = ast.parse(text)
-        names = code_strings([tree], set())
-        if isinstance(adds, (list, tuple)):
-            names |= set(adds)
-        scopes = list(code_scopes(text))
-        found[name] = (adds, names & set(system.variables), read_paths(tree), scopes)
+        tree = ast.parse(source.read_text(encoding="utf8"))
+        found[name] = variable_reads(tree, variable)
     return found
 
 
-def counts_social_security_alone(adds, names, paths, scopes, lists):
-    """Whether a federal variable takes Social Security with no railroad amount."""
-    if isinstance(adds, str):
-        listed = adds in lists
-    else:
-        listed = isinstance(adds, (list, tuple)) and lacks_railroad(adds)
-    if (listed or lists & paths) and not names & RAILROAD:
-        return True
-    return any(lacks_railroad(scope) for scope in scopes)
+def reads_source_without_railroad(reads, sources, lists):
+    """Find a scope that reads a listed source and omits railroad income."""
+    return any(
+        (names & sources or paths & lists) and not names & RAILROAD_INCOME
+        for names, paths in reads
+    )
 
 
 def carrying_lists(held, found):
@@ -813,7 +841,7 @@ def carrying_lists(held, found):
     return {
         path
         for path, blocks in held.items()
-        if any(names & found and not names & RAILROAD for names in blocks)
+        if any(names & found and not names & RAILROAD_INCOME for names in blocks)
     }
 
 
@@ -828,9 +856,9 @@ def federal_sources_without_railroad():
     variables = federal_variables()
     found = {
         name
-        for name, (adds, names, paths, scopes) in variables.items()
+        for name, reads in variables.items()
         if name not in SOCIAL_SECURITY
-        and counts_social_security_alone(adds, names, paths, scopes, lists)
+        and reads_source_without_railroad(reads, SOCIAL_SECURITY, lists)
     }
     # Each step takes the variables that name a found variable, or that add or
     # read a federal list holding one, such as the gross income sources list.
@@ -838,10 +866,9 @@ def federal_sources_without_railroad():
         carriers = carrying_lists(held, found)
         found |= {
             name
-            for name, (_, names, paths, _) in variables.items()
+            for name, reads in variables.items()
             if name not in SOCIAL_SECURITY
-            and (names & found or paths & carriers)
-            and not names & RAILROAD
+            and reads_source_without_railroad(reads, found, carriers)
         }
     return lists | carrying_lists(held, found), found
 
@@ -860,9 +887,8 @@ def inherited_federal_sources():
                     for names in parameter_lists(text):
                         found |= variables & set(names)
                     continue
-                parsed = ast.parse(text)
-                found |= variables & code_strings([parsed], set())
-                found |= reads_a_list(parsed, lists)
+                for names, paths in scope_reads(ast.parse(text), {}).values():
+                    found |= (variables & names) | (lists & paths)
     return found
 
 
@@ -912,8 +938,29 @@ def test_state_programs_that_read_a_federal_list_without_railroad_are_known():
             "    return p.sources\n",
             {"gov.x.sources", "gov.y.sources"},
         ),
+        (
+            "p = parameters(period).gov.x\n"
+            "    def income():\n"
+            "        return p.sources\n"
+            "    return income()\n",
+            {"gov.x.sources"},
+        ),
+        (
+            "p = parameters(period).gov.x\n"
+            "    def income(p):\n"
+            "        return p.sources\n"
+            "    return income(person)\n",
+            set(),
+        ),
     ],
-    ids=["later-reassignment", "self-reassignment", "binding-cleared", "if-branch"],
+    ids=[
+        "later-reassignment",
+        "self-reassignment",
+        "binding-cleared",
+        "if-branch",
+        "nested-capture",
+        "argument-shadowing",
+    ],
 )
 def test_r5_resolves_parameter_aliases_at_the_read(body, expected):
     tree = ast.parse("def formula(person, period, parameters):\n    " + body)
@@ -924,7 +971,8 @@ def test_r5_resolves_parameter_aliases_at_the_read(body, expected):
         "gov.x.details.sources",
         "gov.x.income.details.sources",
     }
-    assert reads_a_list(tree, candidates) == expected
+    reads = set().union(*(paths for _, paths in scope_reads(tree, {}).values()))
+    assert reads & candidates == expected
 
 
 def test_r5_retains_a_gap_in_an_earlier_parameter_list(monkeypatch, tmp_path):
@@ -940,3 +988,52 @@ def test_r5_retains_a_gap_in_an_earlier_parameter_list(monkeypatch, tmp_path):
     assert carrying_lists(federal_parameter_lists(), {"taxable_social_security"}) == {
         "gov.example.sources"
     }
+
+
+@pytest.mark.parametrize(
+    "component",
+    [
+        "railroad_benefits_overpayment_withheld",
+        "railroad_benefits_medicare_premium_withheld",
+    ],
+)
+def test_r5_requires_railroad_income_in_the_reader_scope(component):
+    tree = ast.parse(
+        "def formula(person, period):\n"
+        '    return person("social_security", period) - person(\n'
+        f'        "{component}", period)\n'
+    )
+    assert reads_source_without_railroad(
+        scope_reads(tree, {}).values(), SOCIAL_SECURITY, set()
+    )
+
+
+def test_r5_retains_a_gap_in_an_earlier_formula(monkeypatch):
+    seed = "gov.example.seed"
+    carrier = "gov.example.carrier"
+    held = {seed: [{"social_security"}], carrier: [{"example_seed"}]}
+    monkeypatch.setitem(globals(), "federal_parameter_lists", lambda: held)
+
+    sources = {
+        "example_seed": f'add(person, period, "{seed}")',
+        "example_carrier": f'add(person, period, "{carrier}")',
+        "example_reader": 'person("example_seed", period)',
+        "example_covered": (
+            f'add(person, period, "{seed}") + person("railroad_benefits", period)'
+        ),
+    }
+    variables = {}
+    for name, source in sources.items():
+        tree = ast.parse(
+            "def formula_2025(person, period):\n"
+            f"    return {source}\n"
+            "def formula_2026(person, period):\n"
+            '    return person("railroad_benefits", period)\n'
+        )
+        variables[name] = list(scope_reads(tree, {}).values())
+    monkeypatch.setitem(globals(), "federal_variables", lambda: variables)
+
+    assert federal_sources_without_railroad() == (
+        {seed, carrier},
+        {"example_seed", "example_carrier", "example_reader"},
+    )
