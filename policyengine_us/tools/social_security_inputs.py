@@ -50,10 +50,11 @@ _DATASET_INPUTS = "_dataset_inputs"
 _DATASET_INPUTS_ATTRIBUTE = "_inputs_from_dataset"
 # Core's baseline arm is a copy of what the reform side holds at the end of
 # construction. A marked snapshot of a reform simulation lists here what the
-# arm holds apart from that copy: each value set on the arm itself that the
-# reform side doesn't record, and, for each formula override the arm doesn't
-# share, the arm's copy of it (null where the arm records none). A reload
-# rebuilds the arm as construction does, then sets each listed value on it.
+# arm holds apart from that copy. It lists each value set on the arm itself,
+# unless the reform side records the same value. For each formula override the
+# arm doesn't share, it lists the arm's copy (null where the arm records none).
+# A reload rebuilds the arm as construction does, then sets each listed value
+# on it.
 _BASELINE_ARM_OVERRIDES = "_baseline_arm_overrides"
 # A dump of a simulation whose inputs came from a dataset holds this file, with
 # JSON true, in core's __entities__ directory, which core's restore reads only
@@ -1400,24 +1401,25 @@ def export_source_inputs(simulation):
 
     Core's baseline arm is a copy of what the reform side holds at the end of
     construction. For a marked simulation with an arm, also list under
-    ``_baseline_arm_overrides`` what the arm holds apart from that copy: each
-    value set on the arm itself that the reform side doesn't record, and, for
-    each formula override the arm doesn't share, the arm's copy of it, or null
-    where the arm records none. A reload rebuilds the arm as construction
-    does and then sets each listed value on it. Where the reform changes a
-    variable's definition and a caller changed its value on the reform after
-    construction, a reload couldn't rebuild the arm's copy, so export raises
-    ``ValueError`` naming the variable. A pure input or Social Security
-    component set on the reform after construction travels in ``sources`` or
-    the provenance envelope, so it reaches both sides of a reload."""
+    ``_baseline_arm_overrides`` what the arm holds apart from that copy. List
+    each value set on the arm itself, unless the reform side records the same
+    value. For each formula override the arm doesn't share, list the arm's
+    copy of it, or null where the arm records none. A reload rebuilds the arm
+    as construction does and then sets each listed value on it. Where the
+    reform changes a variable's definition and a caller changed its value on
+    the reform after construction, a reload couldn't rebuild the arm's copy,
+    so export raises ``ValueError`` naming the variable. A pure input or
+    Social Security component set on the reform after construction travels in
+    ``sources`` or the provenance envelope, so it reaches both sides of a
+    reload."""
     marked = holds_dataset_inputs(simulation)
     arm = simulation.baseline if marked else None
     arm_overrides = {}
     redefined = set()
-    # Each value set on the arm itself, under the arm's own branch name, that
-    # the reform side doesn't record. Its setter wrote it, so a reload that
-    # replays it through that setter reproduces it, whatever the reform's
-    # definition. Social Security names are read without their projections.
+    # Each value set on the arm itself, under the arm's own branch name,
+    # unless the reform side records the same value. Its setter wrote it, so a
+    # reload that replays it through that setter reproduces it, whatever the
+    # reform's definition. Social Security names are read without their projections.
     own_keys = set()
     if arm is not None:
         for name, branch, period in sorted(
@@ -1531,8 +1533,8 @@ def reload_source_inputs(payload, **simulation_kwargs):
     if metadata is not None:
         sources = {**sources, _PROVENANCE: metadata}
     if marked:
-        # The builder marks the simulation before core builds a reform's
-        # baseline arm, so the arm reads the snapshot as a dataset too.
+        # The key has the builder mark the simulation. A reload with an arm
+        # rebuilds that arm below, as a branch, which copies the mark.
         sources = {**sources, _DATASET_INPUTS: True}
     simulation = Simulation(situation=sources, **simulation_kwargs)
     overrides = payload["overrides"]

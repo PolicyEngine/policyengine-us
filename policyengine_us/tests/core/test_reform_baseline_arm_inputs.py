@@ -30,12 +30,13 @@ the branch held under that name as it was. A simulation that is itself named
 "baseline" and has an arm raises when asked to subsample, before it changes
 anything. A snapshot of a dataset simulation, from ``export_source_inputs`` or
 ``extract_person``, reloads with the dataset's rule for the SPM child care
-expense, in the reform and in its arm, and a dump of one restores with it; a
+expense, in the reform and in its arm, and a dump of one restores with it. A
 snapshot or dump without the dataset mark reloads as a household, and a mark
-other than true or false raises. A marked reload reads the county a dataset
-gave for an earlier year, as the dataset simulation does. The builders set
-the mark a situation carries, true or false, on the simulation they build,
-including one they overwrite.
+other than true or false raises. A marked reload reads ``county`` as the
+dataset simulation does: for a year with no county of its own, the county
+stored for the latest period it can read, input or calculated. The builders
+set the mark a situation carries, true or false, on the simulation they
+build, including one they overwrite.
 
 Core's arm is a copy of what the reform side holds at the end of
 construction, so a marked snapshot reloaded under a reform rebuilds its arm
@@ -43,9 +44,9 @@ the same way. A marked snapshot of a simulation with no arm, reloaded under a
 reform, equals a dataset simulation built under that reform, on both sides,
 and raises where that construction raises. A marked snapshot of a reform
 simulation reloads equal to its source, on both sides, including a value set
-on the arm alone and an enum the reform redefines; where the reform changes a
+on the arm alone and an enum the reform redefines. Where the reform changes a
 variable's definition and a caller changed its value on the reform after
-construction, export raises instead.
+construction, export raises instead. Both claims hold within the limits below.
 
 Two limits are pinned here too. Where core builds the arm, in ``subsample``,
 it has already dropped such a holder and its recorded inputs, so an input set
@@ -53,6 +54,18 @@ after construction and then subsampled raises nothing: the new arm calculates
 the variable, as on main. And a pure input set on the reform after
 construction reaches both sides of a reload, though the source's arm kept the
 dataset's value.
+
+No test here pins the rest. A Social Security component set on the reform
+after construction reaches both sides of a reload too. A value a caller
+deletes from the reform side after construction drops out of both sides,
+though the source's arm keeps its copy. Under a reform that defines a variable
+in another entity, export skips an arm value equal to the reform side's. So a
+caller who sets the same value on both sides after construction gets a reload
+that raises where the source works. Under a reform that changes a pure input's
+definition period, a snapshot with no arm may not reload equal to a dataset
+simulation. And the provenance envelope's restore skips core's neutralized
+check, so under a reform that neutralizes a public Social Security component,
+a reload keeps the dataset's value.
 """
 
 import json
@@ -700,9 +713,9 @@ def test_a_dataset_snapshot_reloads_with_the_dataset_reading(new_york_source):
 def test_a_dataset_snapshot_reloaded_under_a_reform_keeps_the_reading_in_its_arm(
     new_york_source,
 ):
-    """Core builds a reform's arm inside ``__init__``, by cloning the
-    simulation, so the mark must be on the simulation before then. The
-    reform reads S0 from the arm, and the arm keeps the reported amount."""
+    """A marked reload under a reform rebuilds its arm as a branch of the
+    reloaded simulation, so the arm copies the mark. The reform reads S0
+    from the arm, and the arm keeps the reported amount."""
     payload = export_source_inputs(new_york_source)
     assert_dataset_reading(reload_source_inputs(payload, reform=REPEAL))
 
@@ -1007,8 +1020,8 @@ def test_a_marked_reload_keeps_a_value_set_on_the_arm_alone():
     $13,816.40 and the reform's expense reads $27,816.40. The reform side
     records no such value, so export listed nothing, and the reload's arm
     calculated $30,000 and paid $13,916.40. Now export lists each value set
-    on the arm itself that the reform side doesn't record, and the reload
-    sets it on its arm."""
+    on the arm itself, unless the reform side records the same value, and the
+    reload sets it on its arm."""
     name = "ny_ccap_countable_income"
     source = Simulation(dataset=dataset((NEW_YORK,), FAMILIES[:1]), reform=REPEAL)
     source.baseline.set_input(name, YEAR, [40_000])
@@ -1315,15 +1328,16 @@ def county_reading(simulation):
 
 
 def test_a_marked_reload_reads_the_county_a_dataset_gave_for_an_earlier_year():
-    """Over a dataset, county reads the latest year the dataset gives it, so
-    a family given Cook County for 2025 lives there in 2026, and under the
-    repeal its arm pays Cook's subsidy of $10,290, for an expense of $24,290.
-    A marked reload, a branch of it, and a reform built from what
-    ``extract_person`` or ``sample_person`` takes read county as a household
-    does, from the state alone: Adams County, $8,778 and $22,778. Now county
-    reads the mark, so each reads Cook as the source does. An unmarked
-    reload still reads Adams, and as a household its expense keeps the
-    $14,000 the family paid, since the repeal pays it nothing."""
+    """Over a dataset, county takes the county stored for the latest period
+    the simulation can read. So a family given Cook County for 2025 lives
+    there in 2026, and under the repeal its arm pays Cook's subsidy of
+    $10,290, for an expense of $24,290. A marked reload, a branch of it, and
+    a reform built from what ``extract_person`` or ``sample_person`` takes
+    read county as a household does, from the state alone: Adams County,
+    $8,778 and $22,778. Now county reads the mark, so each reads Cook as the
+    source does. An unmarked reload still reads Adams, and as a household its
+    expense keeps the $14,000 the family paid, since the repeal pays it
+    nothing."""
     cook = (["COOK_COUNTY_IL"], [10_290.0], [24_290.0])
     source = Simulation(dataset=illinois(), reform=REPEAL)
     payload = export_source_inputs(source)
