@@ -652,9 +652,9 @@ FEDERAL_GAPS = {
     # gross income. On main, the list names taxable_social_security and omits
     # the railroad amount.
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
-    "irs_gross_income": "Gross income: DC, IL, MA energy aid; IL IHWAP, I-PASS, SCRETD",
+    "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
-    "adjusted_gross_income": "AGI: CA CVRP normal rebate, WA exemption income",
+    "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
@@ -668,26 +668,27 @@ FEDERAL_GAPS = {
     # CA CCHIP and RI postpartum coverage also reach medicaid_income_level
     # through medicaid_income_eligible, a helper in its module.
     "medicaid_income_level": "MAGI ratio: AR, CO, IL, MS, OR and WA programs",
-    "aca_magi": "ACA MAGI: CA, MD, NM and VT premium help",
-    "aca_magi_fraction": "ACA MAGI ratio: premium help in nine states",
+    "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
+    "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
     # coverage that rules out the credit.
     "gov.aca.ineligible_coverage": "ACA coverage list: NM Puente Health",
     "aca_ptc": "ACA PTC: premium help in ten states",
     "aca_ptc_slcsp": "ACA benchmark premium: premium help in nine states",
     "aca_required_contribution_percentage": "ACA contribution share: VT",
-    "files_return_for_aca_ptc": "ACA filing test: CA, MD and NM premium help",
-    "is_aca_coverage_family_member": "ACA coverage family: NM premium help",
+    "files_return_for_aca_ptc": "ACA filing test: CA, CT, MD, NM and RI premium help",
+    "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
-    "pays_aca_premium": "ACA premium payer: NJ NJHPS",
+    "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # Under 7 U.S.C. 2012(j)(7), SNAP agencies treat a railroad disability
     # annuitant as disabled, and railroad_benefits doesn't separate disability
     # annuities from the others.
     "is_usda_disabled": "SNAP disability test: NC, NV, NY and OK energy aid",
     # Under 42 U.S.C. 426(b)(2)(B), a person under 65 gets Medicare Part A
     # after 24 months as "a disabled qualified railroad retirement beneficiary".
-    # is_medicare_eligible tests age 65, or Social Security disability for 24
-    # months, and the premiums, enrollment and Medicaid tests below read it.
+    # is_medicare_eligible checks the age-65 and 24-month Social Security
+    # disability routes along with the other conditions for each route. The
+    # premiums, enrollment and Medicaid tests below read it.
     "is_medicare_eligible": "Medicare test: IL SMIB and fares, MBTA, MS HMW, DART",
     "base_part_b_premium": "Part B premium: IL SMIB",
     "medicare_enrolled": "Medicare enrollment: RI Medicaid third-party coverage",
