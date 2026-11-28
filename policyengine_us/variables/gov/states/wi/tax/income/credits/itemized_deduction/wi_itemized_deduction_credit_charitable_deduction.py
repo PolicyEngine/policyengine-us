@@ -26,3 +26,6 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
 
     def formula_2021(tax_unit, period, parameters):
         return tax_unit("charitable_deduction", period)
+
+    def formula_2026(tax_unit, period, parameters):
+        return tax_unit("charitable_deduction_before_floor", period)

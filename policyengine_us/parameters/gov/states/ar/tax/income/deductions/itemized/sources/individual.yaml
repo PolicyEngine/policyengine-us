@@ -7,7 +7,7 @@ values:
     # Gambling losses are outside the 2% floor on miscellaneous deductions.
     - ar_gambling_loss_deduction
     - real_estate_taxes
-    - charitable_deduction
+    - charitable_deduction_before_floor
     - interest_deduction
     - ar_casualty_loss_deduction_indiv
 metadata:
