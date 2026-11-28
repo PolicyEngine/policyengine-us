@@ -1416,10 +1416,10 @@ def export_source_inputs(simulation):
     arm = simulation.baseline if marked else None
     arm_overrides = {}
     redefined = set()
-    # Each value set on the arm itself, under the arm's own branch name,
-    # unless the reform side records the same value. Its setter wrote it, so a
-    # reload that replays it through that setter reproduces it, whatever the
-    # reform's definition. Social Security names are read without their projections.
+    # Each value set on the arm itself, under the arm's own branch name, unless
+    # the reform side records the same value. Its setter wrote it, so a reload
+    # that replays it through that setter reproduces it, whatever the reform's
+    # definition. Export reads Social Security names without their projections.
     own_keys = set()
     if arm is not None:
         for name, branch, period in sorted(

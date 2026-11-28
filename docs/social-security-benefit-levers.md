@@ -91,21 +91,26 @@ can't rebuild the arm's copy. A marked reload skips a variable that baseline
 policy doesn't define. A reload raises `ValueError` when the snapshot's
 `_dataset_inputs` key holds anything but true or false. The payload stays at
 version 1, and a snapshot without the key reloads as a household, with its
-overrides on the reform side alone. A pure input or a Social Security component
+overrides on the reform side alone. The three rules above that read the reload
+as a household, `medicaid_slcsp_state_denominator`, `in_ala` and the local
+sales tax's county carryover, can give it values that differ from its source's
+and from a dataset simulation's. A pure input or a Social Security component
 that a caller sets on a reform simulation after construction reaches both sides
 of the reload, though the source's arm lacks it. The pure input travels in
 `sources`, and the component in the provenance envelope. A value a caller
 deletes from the reform side after construction, with core's `delete_arrays`,
 drops out of both sides of the reload, though the source's arm keeps its copy.
-Export skips an arm value equal to the reform side's, even under a reform that
-defines the variable in another entity. So where a caller sets such a variable
-to the same value on both sides after construction, the reload raises
-`ValueError` where the source works. Under a reform that changes a pure input's
-definition period, a marked snapshot of a simulation with no arm may not reload
-equal to a dataset simulation built under that reform. And the envelope's
-restore writes its values without core's neutralized check, so under a reform
-that neutralizes a public Social Security component, a reload would keep the
-dataset's value.
+A pure input a caller deletes from the arm alone after construction comes back
+on the reload's arm, since `sources` reach both sides. Export skips an arm
+value equal to the reform side's, even under a reform that defines the
+variable in another entity. So where the two entities have the same count and
+a caller sets such a variable to the same value on both sides after
+construction, the reload raises `ValueError` where the source works. Under a
+reform that changes a pure input's definition period, a marked snapshot of a
+simulation with no arm may not reload equal to a dataset simulation built under
+that reform. And the envelope's restore writes its values without core's
+neutralized check, so under a reform that neutralizes a public Social Security
+component, a reload would keep the dataset's value.
 Core's legacy
 `extract_person` retains every recorded input period for the four benefit
 components and their reported twins, excluding formula caches. This keeps later

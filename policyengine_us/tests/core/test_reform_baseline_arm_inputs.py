@@ -55,17 +55,22 @@ the variable, as on main. And a pure input set on the reform after
 construction reaches both sides of a reload, though the source's arm kept the
 dataset's value.
 
-No test here pins the rest. A Social Security component set on the reform
-after construction reaches both sides of a reload too. A value a caller
-deletes from the reform side after construction drops out of both sides,
-though the source's arm keeps its copy. Under a reform that defines a variable
-in another entity, export skips an arm value equal to the reform side's. So a
-caller who sets the same value on both sides after construction gets a reload
-that raises where the source works. Under a reform that changes a pure input's
-definition period, a snapshot with no arm may not reload equal to a dataset
-simulation. And the provenance envelope's restore skips core's neutralized
-check, so under a reform that neutralizes a public Social Security component,
-a reload keeps the dataset's value.
+No test here pins the rest. Three rules read a marked reload as a household,
+``medicaid_slcsp_state_denominator``, ``in_ala`` and the local sales tax's
+county carryover, so their values can differ from the source's and from a
+dataset simulation's. A Social Security component set on the reform after
+construction reaches both sides of a reload too. A value a caller deletes from
+the reform side after construction drops out of both sides, though the
+source's arm keeps its copy. A pure input a caller deletes from the arm alone
+after construction comes back on the reload's arm, since ``sources`` reach
+both sides. Under a reform that defines a variable in another entity, export
+skips an arm value equal to the reform side's. So a caller who sets the same
+value on both sides after construction, where the two entities have the same
+count, gets a reload that raises where the source works. Under a reform that
+changes a pure input's definition period, a snapshot with no arm may not
+reload equal to a dataset simulation. And the provenance envelope's restore
+skips core's neutralized check, so under a reform that neutralizes a public
+Social Security component, a reload keeps the dataset's value.
 """
 
 import json
