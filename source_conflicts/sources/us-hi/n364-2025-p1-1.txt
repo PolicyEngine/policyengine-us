@@ -1,5 +1,5 @@
 Source: https://files.hawaii.gov/tax/forms/2025/n364_i.pdf#page=1
-Pages 1-1, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order. Note: pdftotext places the continuation of the line 2 instruction before its start.
+Pages 1-1, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order. Note: pdftotext keeps the form's line 2 question and add-back direction in order, but places the continuation of the detailed line 2 instruction before its start.
 
 Clear Form
 FORM

@@ -1,5 +1,5 @@
 Source: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule.pdf#page=1
-Pages 1-1, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order. Note: pdftotext garbles some form fields and adjustment labels. The note below the adjustment list remains readable.
+Pages 1-1, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order. Note: pdftotext garbles much of the form's field and adjustment text, so readers need the PDF to identify the printed categories. pdftotext extracts the note below the adjustment list intact.
 
 AR1000ADJ
 
