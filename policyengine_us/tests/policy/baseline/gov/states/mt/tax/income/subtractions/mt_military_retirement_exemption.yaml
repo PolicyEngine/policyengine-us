@@ -473,6 +473,65 @@
     # No Montana credit applies.
     mt_income_tax: 2_311.6
 
+- name: Both years use the estimated cap with no Montana wage entry
+  period: 2026
+  input:
+    people: &two_year_people
+      head:
+        age: {2026: 45, 2027: 46}
+        military_retirement_pay: {2026: 30_000, 2027: 30_000}
+        employment_income: {2026: 60_000, 2027: 60_000}
+    tax_units:
+      tax_unit:
+        members: [head]
+    households: &two_year_households
+      household:
+        members: [head]
+        state_name: {2026: MT, 2027: MT}
+  output:
+    # The lesser of 60,000 and half of 30,000 in each year.
+    mt_military_retirement_exemption: {2026: 15_000, 2027: 15_000}
+
+- name: A zero Montana wage entry applies only in its own tax year
+  period: 2026
+  input:
+    people: *two_year_people
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income_override:
+          2026: 0
+    households: *two_year_households
+  output:
+    mt_military_retirement_exemption: {2026: 0, 2027: 15_000}
+
+- name: A positive Montana wage entry applies only in its own tax year
+  period: 2026
+  input:
+    people: *two_year_people
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income_override:
+          2026: 1_000
+    households: *two_year_households
+  output:
+    mt_military_retirement_exemption: {2026: 1_000, 2027: 15_000}
+
+- name: A negative Montana wage entry uses the estimated cap for that year
+  period: 2026
+  input:
+    people: *two_year_people
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income_override:
+          2026: 0
+          2027: -1
+    households: *two_year_households
+  output:
+    mt_military_retirement_exemption: {2026: 0, 2027: 15_000}
+
 - name: A full-year resident's wages for work outside Montana do not count
   period: 2026
   input:

@@ -8772,14 +8772,14 @@ candidates:
     statute: (8)(b) counts "wages, salary, tips, and other compensation for services performed in the state", "net income
       from a trade, business, profession, or occupation carried on in the state" and "net income from farming activities carried
       on in the state". ARM 42.15.1501(2) adds that the term "does not include income from any passive activity as that term
-      is defined in 26 USC 469(c)", and 469(c)(2) includes any rental activity. Rents, royalties and estate or trust income
-      are none of the three, so they stay out. The form's own line 4 label is "Montana source partnership and S corporation
-      income".
+      is defined in 26 USC 469(c)". Rental activity is generally passive. A real estate professional who materially
+      participates in a Montana rental business can have qualifying income from that business (IRS Publication 925, Real
+      Estate Professional). The form's own line 4 label is "Montana source partnership and S corporation income".
     other: The line 4 instruction says "Residents actively engaged in a business as an owner of a partnership or S corporation,
       enter the amount from Form 1040, Schedule 1, line 5". That line also carries rental real estate, royalties, estates,
       trusts and Form 4835 farm rent, so all of it would count.
-  example: A 2026 retiree with $30,000 of military retired pay, $20,000 of rents, $10,000 of Form 4835 farm rent and $10,000
-    of estate income, and no other earnings, subtracts $0 under the statute and min(0.5 × 30,000, 40,000) = $15,000 if all
+  example: A 2026 retiree with $30,000 of military retired pay, $20,000 of passive rents, $10,000 of Form 4835 farm rent and
+    $10,000 of estate income, and no other earnings, subtracts $0 under the statute and min(0.5 × 30,000, 40,000) = $15,000 if all
     of Schedule 1 line 5 counts.
   pe_us:
     follows: statute
@@ -8795,8 +8795,9 @@ candidates:
     and estate_income stay out. The cases "Rents, royalties, farm rent and estate income are not earned income" and "Passive
     partnership and S corporation income does not count" in mt_military_retirement_exemption.yaml pin the reading. PE-US has
     no input for material participation in a Schedule C business or a farm, so it counts all Schedule C and Schedule F income,
-    including any that ARM 42.15.1501(2) would leave out as passive. The Montana amount can be entered in mt_military_retirement_montana_source_wage_income_override
-    for such a return.
+    including any that ARM 42.15.1501(2) would leave out as passive. Enter the statutory amount in
+    mt_military_retirement_montana_source_wage_income_override if the estimate includes passive income or omits qualifying
+    income.
 - id: us-mt:military-retirement-exemption-wage-location
   program: income-tax
   years:
@@ -8840,18 +8841,16 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: Ruled for (8)(b) under the 2026-10-19 statute-first rule, but PE-US follows it only for a return whose Montana amount
-    is entered. PE-US has no input for where a person works or where a business or farm is carried on, so with no entry mt_military_retirement_exemption.py
-    sums all of the head's and spouse's irs_employment_income, total_self_employment_income, nonpassive partnership and S corporation
-    income and farm_operations_income (earned_income_sources.yaml), each at least zero. That is the statute's amount when
-    all of the work and activity is in Montana and none of the Schedule C or Schedule F income is passive. Like the resident
-    line instructions, the sum counts work done outside Montana. It differs from them in two other ways. It leaves out the
-    rents, royalties and estate income that line 4's Schedule 1 line 5 holds (us-mt:military-retirement-exemption-schedule-e-income).
-    It also counts Schedule C income whether or not the owner materially participates, while line 3 counts only an owner
-    who does. For a return
-    with work done, or a business or farm carried on, outside Montana, the Montana amount entered in mt_military_retirement_montana_source_wage_income_override
-    replaces the sum for that return alone, and the exemption follows the statute. No dataset holds that amount, so in microsimulation
-    the sum still counts a commuter's out-of-state wages. In the example PE-US subtracts $1,000 with 1,000 entered and $15,000
+  note: Ruled for (8)(b) under the 2026-10-19 statute-first rule. PE-US uses the statutory amount when entered in
+    mt_military_retirement_montana_source_wage_income_override for that tax year. Otherwise it estimates the cap from the
+    head's and spouse's irs_employment_income, total_self_employment_income, nonpassive partnership and S corporation income
+    and farm_operations_income (earned_income_sources.yaml), with each combined source floored at zero. When no Montana amount
+    is supplied, the fallback still counts a commuter's out-of-state wages. The fallback leaves out rents, royalties and estate
+    income that WMRE line 4's Schedule 1 line 5 holds (us-mt:military-retirement-exemption-schedule-e-income). It also subtracts
+    reported passive partnership and S corporation income, which can stay in an active owner's Schedule 1 line 5 total. It counts
+    Schedule C income regardless of material participation. The line 3 instruction requires material participation. The printed
+    WMRE line 5 instruction points to federal Schedule 1 line 11, which reports educator expenses. PE-US uses Schedule F farm
+    income, which goes on federal Schedule 1 line 6. In the example PE-US subtracts $1,000 with 1,000 entered and $15,000
     without an entry. The cases "A full-year resident's wages for work outside Montana do not count", "Only the wages for
     work in Montana limit the retirement exemption", "A loss from a business outside Montana does not reduce Montana business
     income" and "An entry on one return leaves another return's limit alone" in mt_military_retirement_exemption.yaml pin
