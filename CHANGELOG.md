@@ -1,3 +1,10 @@
+## [2.155.2] - 2026-11-29
+
+### Fixed
+
+- Apply the New Mexico child income tax credit formula from tax year 2023 onward.
+
+
 ## [2.155.1] - 2026-11-29
 
 ### Fixed
