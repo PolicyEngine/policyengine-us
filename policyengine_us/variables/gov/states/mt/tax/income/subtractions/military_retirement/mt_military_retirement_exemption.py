@@ -15,15 +15,9 @@ class mt_military_retirement_exemption(Variable):
         "Guard and the reserve components. military_retirement_pay and "
         "military_retirement_pay_survivors cover every uniformed service, so "
         "this variable assumes that none of the pay comes from the NOAA "
-        "Corps or the Public Health Service. ARM 42.15.1501(2) leaves income "
-        "from a passive activity (26 U.S.C. 469(c)) out of the Montana "
-        "source wage income that limits a retiree's exemption. PolicyEngine "
-        "does not record material participation, so all of the return's "
-        "Schedule C, partnership, S corporation and Schedule F income counts. "
-        "PolicyEngine has no input for where work is done, so it counts wages "
-        "and business or farm income from outside Montana, as Form WMRE lines "
-        "2 to 5 do, though 15-30-2120(8)(b) counts only Montana work and "
-        "business."
+        "Corps or the Public Health Service. The return's Montana source "
+        "wage income (mt_military_retirement_montana_source_wage_income) "
+        "limits the retirement exemption."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
@@ -46,15 +40,11 @@ class mt_military_retirement_exemption(Variable):
             eligible * person("military_retirement_pay_survivors", period)
         )
         # 15-30-2120(8): the lesser of the return's Montana source wage
-        # income or the rate times the military retirement pay. Form WMRE
-        # lines 2 to 5 count wages and the net income of a business, a
-        # partnership or S corporation, and a farm, each at least zero.
-        earned_income = 0
-        for source in p.earned_income_sources:
-            earned_income = earned_income + max_(
-                0, tax_unit.sum(filer * person(source, period))
-            )
-        retirement_exemption = min_(p.rate * retirement_pay, earned_income)
+        # income or the rate times the military retirement pay.
+        wage_income = tax_unit(
+            "mt_military_retirement_montana_source_wage_income", period
+        )
+        retirement_exemption = min_(p.rate * retirement_pay, wage_income)
         # 15-30-2120(3)(n)(ii): survivor benefits need no earned income.
         survivor_exemption = p.survivor_rate * survivor_benefits
         is_head = person("is_tax_unit_head", period)

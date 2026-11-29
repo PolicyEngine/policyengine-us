@@ -1,1 +1,1 @@
-Montana's working military retirement and survivor benefit exemption (MCA 15-30-2120(3)(n)) from tax year 2024: the lesser of half the return's military retirement pay or its Montana earned income, plus half of military survivor benefits.
+Montana's working military retirement and survivor benefit exemption (MCA 15-30-2120(3)(n)) from tax year 2024: the lesser of half the return's military retirement pay or its Montana source wage income (wages and business or farm income from work or activity in Montana), plus half of military survivor benefits.

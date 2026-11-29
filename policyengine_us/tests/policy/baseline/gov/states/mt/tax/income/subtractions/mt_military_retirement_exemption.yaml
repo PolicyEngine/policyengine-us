@@ -18,6 +18,8 @@
         members: [head, spouse]
         state_name: MT
   output:
+    # Form WMRE line 6: all 60,000 of wages, with no other earnings.
+    mt_military_retirement_montana_source_wage_income: 60_000
     # Form WMRE line 8: the lesser of 60,000 and 0.5 * 30,000.
     mt_military_retirement_exemption: [15_000, 0]
     mt_subtractions: [15_000, 0]
@@ -472,3 +474,69 @@
     # 0.047 * 47,500 + 0.0565 * (48,900 - 47,500) = 2,232.50 + 79.10.
     # No Montana credit applies.
     mt_income_tax: 2_311.6
+
+- name: A full-year resident's wages for work outside Montana do not count
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        military_retirement_pay: 30_000
+        # All of the wages are for a job performed in North Dakota.
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income: 0
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # 15-30-2120(8)(b)(i) counts only wages for services performed in
+    # Montana, so the lesser of 0 and 0.5 * 30,000 is 0.
+    mt_military_retirement_exemption: 0
+
+- name: Only the wages for work in Montana limit the retirement exemption
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        military_retirement_pay: 30_000
+        # 10,000 of the wages are for work performed in Montana.
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income: 10_000
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # The lesser of 10,000 and 0.5 * 30,000.
+    mt_military_retirement_exemption: 10_000
+
+- name: A loss from a business outside Montana does not reduce Montana business income
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        military_retirement_pay: 80_000
+        # Schedule C nets 30,000 of income from a business in Montana and a
+        # 10,000 loss from a business in Wyoming.
+        self_employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income: 30_000
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # 15-30-2120(8)(b)(ii) counts the 30,000 from the Montana business, so
+    # the exemption is the lesser of 30,000 and 0.5 * 80,000.
+    mt_military_retirement_exemption: 30_000
