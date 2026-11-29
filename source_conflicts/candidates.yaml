@@ -2782,6 +2782,39 @@ candidates:
   note: 'PE-US follows the statute: a filer whose federal AGI equals the limit keeps the subtraction, and the limit''s
     comment reads the statute as barring only AGI "greater than" the limit (de_529_plan_subtraction.py, de_529_plan_subtraction_joint.py,
     plan_529/agi_limit.yaml). Verify instruction coverage from 2022 onward.'
+- id: us-de:personal-credit-claimable-filer
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does Delaware deny a personal credit when another taxpayer can claim the filer or when that taxpayer lists
+    the filer as a dependent?
+  sources:
+  - kind: statute
+    citation: 30 Del. C. § 1110(b)(1)
+    url: https://delcode.delaware.gov/title30/c011/sc02/index.html#1110
+  - kind: statute
+    citation: 26 U.S.C. § 151(d)(2) and (d)(5)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partV-sec151.pdf
+  - kind: instructions
+    citation: Delaware 2025 PIT-RES instructions, Line 27a
+    url: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=8
+  readings:
+    statute: Apply the federal personal exemption eligibility test and deny the credit when another taxpayer can claim
+      the filer.
+    other: Apply the instructions' listing test and deny the credit when another taxpayer lists the filer.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/tax/income/credits/personal/de_personal_credit_potential.py
+    - policyengine_us/variables/gov/states/de/tax/income/credits/personal/de_personal_credit_indv.py
+    - policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: The instructions expressly address a filer listed on another return. Applying the listing test to an unlisted
+    filer implies that they can take the credit. The baseline and the contributed repeal use federal eligibility.
 - id: us-de:eitc-combined-separate-spouse-routing
   program: income-tax
   years:
