@@ -105,7 +105,7 @@
     ssi_earned_income: 1_200
     ssi_ineligible_child_allocation: 4_596
 
-- name: An ineligible child's excess farm loss cannot offset their unearned income.
+- name: Case 11, an ineligible child's excess farm loss cannot offset their unearned income.
   period: 2026
   input:
     age: 14
@@ -118,7 +118,7 @@
     ssi_earned_income: -3_000
     ssi_ineligible_child_allocation: 5_364
 
-- name: An ineligible child's Schedule C loss cannot increase the allocation above the federal rate difference.
+- name: Case 12, an ineligible child's Schedule C loss cannot increase the allocation above the federal rate difference.
   period: 2026
   input:
     age: 14
@@ -127,7 +127,7 @@
     # The same loss rule applies to the existing Schedule C source.
     ssi_ineligible_child_allocation: 5_964
 
-- name: An ineligible child's farm loss offsets wages before reducing the child allocation.
+- name: Case 13, an ineligible child's farm loss offsets wages before reducing the child allocation.
   period: 2026
   input:
     age: 14

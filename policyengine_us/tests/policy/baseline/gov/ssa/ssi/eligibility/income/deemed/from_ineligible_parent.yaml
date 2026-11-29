@@ -658,7 +658,7 @@
     is_ssi_ineligible_parent: [false, true, true]
     ssi_unearned_income_deemed_from_ineligible_parent: [65_598, 0, 0]
 
-- name: A disabled child's business loss neither raises parental earned income nor gives the child an allocation.
+- name: Case 17, a disabled child's business loss neither raises parental earned income nor gives the child an allocation.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -699,7 +699,7 @@
     # 416.1165(e)(1): 11,928 - (8,442 - 240) = 3,726.
     ssi: [3_726, 0]
 
-- name: Without unearned parental income, a child's loss leaves the same deemed amount.
+- name: Case 18, without unearned parental income, a child's loss leaves the same deemed amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
