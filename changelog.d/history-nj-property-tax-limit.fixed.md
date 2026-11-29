@@ -1,1 +1,1 @@
-Correct New Jersey's property tax deduction cap for 2015–2017.
+Correct New Jersey's property tax deduction cap for 2015–2017 and floor property tax and rent payments at zero before calculating the deduction. Start the New Jersey Child and Dependent Care Credit in 2018 and apply the original income brackets through 2020.

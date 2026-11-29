@@ -69,3 +69,35 @@
     cdcc: 1_000
   output:
     nj_cdcc: 0
+
+- name: New Jersey had no child and dependent care credit in 2017.
+  period: 2017
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+  output:
+    nj_cdcc: 0
+
+- name: At $40,000 of taxable income, the 2018 credit matches 30% of the federal credit.
+  period: 2018
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+  output:
+    nj_cdcc: 180
+
+- name: The 2017 property tax deduction lowers taxable income without a state dependent care credit.
+  period: 2017
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_gross_income: 50_000
+    nj_taxable_income_before_property_tax_deduction: 45_000
+    real_estate_taxes: 20_000
+    cdcc: 600
+  output:
+    nj_property_tax_deduction: 10_000
+    nj_taxable_income: 35_000
+    nj_cdcc: 0
