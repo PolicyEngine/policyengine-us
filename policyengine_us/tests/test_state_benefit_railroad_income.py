@@ -740,11 +740,16 @@ def parameter_paths(node, aliases):
 
 
 class ParameterReads(ast.NodeVisitor):
-    def __init__(self, outer, *, class_scope=False):
+    def __init__(
+        self, outer, *, class_scope=False, module_scope=False, method_aliases=None
+    ):
         self.aliases = dict(outer)
         self.class_outer = outer if class_scope else None
+        self.method_aliases = method_aliases
+        self.module_scope = module_scope
         self.paths = set()
         self.nested_reads = {}
+        self.module_scopes = {}
 
     def visit_Attribute(self, node):
         if isinstance(node.ctx, ast.Load):
@@ -773,7 +778,16 @@ class ParameterReads(ast.NodeVisitor):
             self.aliases[name] = self.aliases.get(name, set()) | paths
 
     def visit_nested_scope(self, node):
-        aliases = self.aliases if self.class_outer is None else self.class_outer
+        if self.module_scope:
+            # Class bodies run at definition time. Function bodies read globals at call time.
+            self.module_scopes[node] = (
+                self.aliases.copy() if isinstance(node, ast.ClassDef) else None
+            )
+            return
+        if self.method_aliases is not None and isinstance(node, FUNCTIONS):
+            aliases = self.method_aliases
+        else:
+            aliases = self.aliases if self.class_outer is None else self.class_outer
         self.nested_reads.update(scope_reads(node, aliases))
 
     visit_FunctionDef = visit_nested_scope
@@ -782,9 +796,14 @@ class ParameterReads(ast.NodeVisitor):
     visit_ClassDef = visit_nested_scope
 
 
-def scope_reads(scope, outer):
+def scope_reads(scope, outer, *, method_aliases=None):
     """Pair each scope's variable names with the parameter paths it reads."""
-    visitor = ParameterReads(outer, class_scope=isinstance(scope, ast.ClassDef))
+    visitor = ParameterReads(
+        outer,
+        class_scope=isinstance(scope, ast.ClassDef),
+        module_scope=isinstance(scope, ast.Module),
+        method_aliases=method_aliases,
+    )
     if isinstance(scope, FUNCTIONS):
         for child in ast.iter_child_nodes(scope.args):
             if isinstance(child, ast.arg):
@@ -792,6 +811,13 @@ def scope_reads(scope, outer):
     body = [scope.body] if isinstance(scope, ast.Lambda) else scope.body
     for statement in body:
         visitor.visit(statement)
+    for node, class_aliases in visitor.module_scopes.items():
+        if class_aliases is None:
+            visitor.nested_reads.update(scope_reads(node, visitor.aliases))
+        else:
+            visitor.nested_reads.update(
+                scope_reads(node, class_aliases, method_aliases=visitor.aliases)
+            )
     names = scope_strings(scope)
     paths = visitor.paths | {name for name in names if name.startswith("gov.")}
     return {scope: (names, paths), **visitor.nested_reads}
@@ -988,6 +1014,22 @@ def test_r5_resolves_parameter_aliases_at_the_read(body, expected):
     }
     reads = set().union(*(paths for _, paths in scope_reads(tree, {}).values()))
     assert reads & candidates == expected
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [
+        "class example(Variable):\n"
+        "    def formula(person, period, parameters):\n"
+        "        return p.sources\n",
+        "def formula(person, period, parameters):\n    return p.sources\n",
+    ],
+    ids=["class-method", "module-function"],
+)
+def test_r5_reads_final_module_aliases(scope):
+    tree = ast.parse("p = values.gov.old\n" + scope + "p = values.gov.new\n")
+    reads = set().union(*(paths for _, paths in scope_reads(tree, {}).values()))
+    assert reads & {"gov.old.sources", "gov.new.sources"} == {"gov.new.sources"}
 
 
 def test_r5_retains_a_gap_in_an_earlier_parameter_list(monkeypatch, tmp_path):

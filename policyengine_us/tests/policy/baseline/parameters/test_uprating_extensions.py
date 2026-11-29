@@ -368,8 +368,14 @@ def test_held_balances_are_unuprated_stocks():
         assert variable.quantity_type == QuantityType.STOCK, name
 
 
-def test_dated_flows_take_no_uprater_and_no_carry_over():
-    """Check that core neither uprates nor carries a dated flow into later months."""
+def test_dated_flows_are_listed_with_no_uprater_and_a_calculate_output():
+    """Check exemption and variable metadata for dated flows."""
+    assert {
+        "railroad_benefits_overpayment_withheld",
+        "railroad_benefits_retroactive_lump_sum",
+        "railroad_benefits_nonretroactive_lump_sum",
+        "dc_ccsp_nonrecurrent_railroad_benefits",
+    } <= NO_DEFAULT_UPRATING_DATED_FLOWS
     assert not (NO_DEFAULT_UPRATING_VARIABLES & NO_DEFAULT_UPRATING_DATED_FLOWS)
     for name in NO_DEFAULT_UPRATING_DATED_FLOWS:
         assert name in system.variables, name
