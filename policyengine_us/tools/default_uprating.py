@@ -113,11 +113,13 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_ffel_loan_balance",
 }
 
-# Core counts each dated monthly input in the month entered. With an uprater,
-# core would carry a month's value into later months.
+# An uprater scales an earlier dated input into later periods. Without an
+# uprater or calculate_output, Core carries the latest input forward.
 NO_DEFAULT_UPRATING_DATED_FLOWS = {
     # Missouri deducts each recovery in the month the board withholds it.
     "railroad_benefits_overpayment_withheld",
+    # CalWORKs, ND TANF and CCAP, WY POWER, OR ERDC and TX CCS deduct awards in the year entered.
+    "railroad_benefits_retroactive_lump_sum",
 }
 
 

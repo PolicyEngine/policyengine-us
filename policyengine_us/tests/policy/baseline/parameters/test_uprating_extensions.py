@@ -16,6 +16,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from policyengine_core.variables.variable import QuantityType
 
+from policyengine_us.model_api import calculate_output_add, calculate_output_divide
 from policyengine_us.system import system
 from policyengine_us.tools.default_uprating import (
     NO_DEFAULT_UPRATING_DATED_FLOWS,
@@ -317,7 +318,7 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 def test_float_dollar_inputs_have_long_run_upraters():
     """Require a resolvable non-flat 2100 uprater for float USD inputs.
 
-    Exempt held stocks and dated monthly flows.
+    Exempt held stocks and dated flows.
     """
     missing = []
     unresolvable = []
@@ -378,8 +379,15 @@ def test_dated_flows_take_no_uprater_and_no_carry_over():
         assert variable.unit == "currency-USD", name
         assert variable.uprating is None, name
         assert variable.quantity_type == QuantityType.FLOW, name
-        assert variable.definition_period == "month", name
-        assert variable.calculate_output is not None, name
+        assert variable.definition_period in ("month", "year"), name
+        expected_output = (
+            calculate_output_add
+            if variable.definition_period == "month"
+            else calculate_output_divide
+        )
+        assert getattr(variable.calculate_output, "__name__", None) == (
+            expected_output.__name__
+        ), name
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():

@@ -20,3 +20,26 @@
     railroad_benefits_retroactive_lump_sum: 12_000
   output:
     tx_ccs_countable_income: 0
+
+- name: Texas CCS deducts a retroactive railroad award only in the year received.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+          2027: 12_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: TX
+          2027: TX
+  output:
+    tx_ccs_countable_income:
+      2026-01: 0
+      2027-01: 1_000

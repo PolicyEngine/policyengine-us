@@ -7,6 +7,8 @@ class railroad_benefits_retroactive_lump_sum(Variable):
     label = "Retroactive Railroad Retirement lump-sum payments"
     unit = USD
     definition_period = YEAR
+    # Core divides annual awards across months and skips input carryover.
+    calculate_output = calculate_output_divide
     default_value = 0
     documentation = (
         "Annual amount of Railroad Retirement annuities received as retroactive "

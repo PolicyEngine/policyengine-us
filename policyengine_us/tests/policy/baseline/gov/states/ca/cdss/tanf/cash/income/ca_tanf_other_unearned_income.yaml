@@ -19,3 +19,26 @@
   output:
     ca_tanf_other_unearned_income: 0
     ca_tanf_resources: 7_000
+
+- name: CalWORKs deducts a retroactive railroad award only in the year received.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+          2027: 12_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: CA
+          2027: CA
+  output:
+    ca_tanf_other_unearned_income:
+      2026: 0
+      2027: 12_000
