@@ -25,6 +25,11 @@ class hi_casualty_loss_deduction(Variable):
         "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf#page=2",
     )
     defined_for = StateCode.HI
+    documentation = """
+    PolicyEngine reads the $100 reduction and non-disaster loss availability
+    from Hawaii parameters. It reads the 10% floor from the federal parameter.
+    A reform to the federal floor can also change Hawaii's deduction.
+    """
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.hi.tax.income.deductions.itemized
