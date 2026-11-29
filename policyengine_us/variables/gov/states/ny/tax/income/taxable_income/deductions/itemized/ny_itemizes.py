@@ -76,6 +76,7 @@ class ny_itemizes(Variable):
         "https://legislation.nysenate.gov/pdf/laws/TAX615",
         # L.2018 ch. 59, Part JJ, sections 3 and 7: the Legislature amends
         # 615(a) for taxable years from 2018 (supports both rules).
+        # PDF pages 42-43
         "https://legislation.nysenate.gov/pdf/bills/2017/S7509C#page=42",
         # 2017 Form IT-201 instructions, line 34 (supports the 2017 rule).
         "https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=20",

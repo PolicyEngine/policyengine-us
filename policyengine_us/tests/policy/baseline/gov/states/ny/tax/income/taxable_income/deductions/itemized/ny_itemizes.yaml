@@ -156,20 +156,21 @@
     #   599.50 + 5.5% x 28,100 = 2,145, less the 400 credit = 1,745.
     #   State tax alone favours the standard deduction, by 70.
     # City (single: 3.078% to 12,000, 3.762% to 25,000, 3.819% to 50,000;
-    #   school tax credit 63 fixed plus 0.171% of the first 12,000 and
-    #   0.228% above).
+    #   school tax credit 63 + 0.171% of taxable income up to 12,000,
+    #   or 63 + 21 + 0.228% of the excess).
     #   Itemize: 369.36 + 489.06 + 3.819% x 11,000 = 1,278.51, less
-    #     63 + 20.52 + 0.228% x 24,000 = 138.24: 1,140.27.
+    #     63 + 21 + 0.228% x 24,000 = 138.72, giving 1,139.79.
     #   Standard: 369.36 + 489.06 + 3.819% x 17,000 = 1,507.65, less
-    #     63 + 20.52 + 0.228% x 30,000 = 151.92: 1,355.73.
-    # Total: itemize 1,815 + 1,140.27 = 2,955.27; standard 1,745 + 1,355.73
-    #   = 3,100.73. Itemizing saves 145.46.
+    #     63 + 21 + 0.228% x 30,000 = 152.40, giving 1,355.25.
+    # The combined tax is 1,815 + 1,139.79 = 2,954.79 with itemizing and
+    #   1,745 + 1,355.25 = 3,100.25 with the standard deduction. Itemizing
+    #   saves 145.46.
     ny_itemizes: true
     ny_deductions: 14_000
     ny_college_tuition_credit: 0
     ny_income_tax: 1_815
     nyc_taxable_income: 36_000
-    nyc_income_tax: 1_140.27
+    nyc_income_tax: 1_139.79
 
 - name: Case 8, a tie in New York tax takes the standard deduction.
   period: 2024
@@ -218,10 +219,10 @@
     # the federal choice must come from a branch (else CycleError).
     # New York itemized 4,000 < standard 8,000: taxable income 42,000.
     # City: 369.36 + 489.06 + 3.819% x 17,000 = 1,507.65, less
-    #   63 + 20.52 + 0.228% x 30,000 = 151.92: 1,355.73.
+    #   63 + 21 + 0.228% x 30,000 = 152.40, giving 1,355.25.
     ny_itemizes: false
     ny_deductions: 8_000
-    nyc_income_tax: 1_355.73
+    nyc_income_tax: 1_355.25
 
 # Cases 10 to 15 pin each part of the tax the election compares: tax before
 # refundable credits (the non-refundable household credit is capped at tax
@@ -366,15 +367,16 @@
     #   = 2,025.375. Standard: taxable income 42,000; 2,145, less the
     #   tuition credit 200 = 1,945.
     # City (as in Case 7). Itemize: 369.36 + 489.06 + 3.819% x 14,825
-    #   = 1,424.58675, less the school tax credit 63 + 20.52 + 0.228% x
-    #   27,825 = 146.961: 1,277.62575. Standard: 1,507.65 - 151.92
-    #   = 1,355.73.
-    # Total: itemize 3,303.00; standard 3,300.73, which is 2.27 less.
+    #   = 1,424.58675, less the school tax credit 63 + 21 + 0.228% x
+    #   27,825 = 147.441, giving 1,277.14575. With the standard deduction,
+    #   City tax is 1,507.65 - 152.40 = 1,355.25.
+    # Combined tax totals 3,302.52 with itemizing and 3,300.25 with the
+    #   standard deduction, which saves 2.27.
     # Without the school tax credit: itemize 3,449.96 against 3,452.65.
     ny_itemizes: false
     ny_deductions: 8_000
     ny_income_tax: 1_945
-    nyc_income_tax: 1_355.73
+    nyc_income_tax: 1_355.25
 
 - name: Case 14, the City income tax elimination credit leaves a 2025 New York City family no City saving from itemizing.
   period: 2025
@@ -411,24 +413,26 @@
     #   the tuition credit 200 + 4% x 5,000 = 400: 313.125. Itemize: taxable
     #   income 12,000; 480 - 25 = 455.
     # City (head of household: 3.078% to 14,400, then 3.762%). Standard:
-    #   443.232 + 3.762% x 3,400 = 571.14; school tax credit 63 + 0.171% x
-    #   14,400 + 0.228% x 3,400 = 95.376. Itemize: 3.078% x 12,000 = 369.36;
-    #   school tax credit 63 + 20.52 = 83.52.
+    #   443.232 + 3.762% x 3,400 = 571.14 and the school tax credit is
+    #   63 + 25 + 0.228% x 3,400 = 95.752. With itemizing, City tax before
+    #   credits is 3.078% x 12,000 = 369.36 and the school credit is
+    #   63 + 0.171% x 12,000 = 83.52.
     # Elimination credit (federal AGI 30,000, under the 31,503 threshold for
     #   one dependent): City tax after the City EITC. Standard: 571.14 -
     #   489.7995 = 81.3405. Itemize: 369.36 < 489.7995, so 0.
-    # City tax: standard 571.14 - 489.7995 - 95.376 - 81.3405 = -95.376;
-    #   itemize 369.36 - 489.7995 - 83.52 = -203.9595.
+    # City tax with the standard deduction is
+    #   571.14 - 489.7995 - 95.752 - 81.3405 = -95.752. With itemizing,
+    #   City tax is 369.36 - 489.7995 - 83.52 = -203.9595.
     # State tax: standard 313.125 - 954.5991 - 330 = -971.4741; itemize
     #   455 - 954.5991 - 330 = -829.5991.
-    # Total: standard -1,066.85; itemize -1,033.56. The standard deduction
-    #   costs 33.29 less; without the elimination credit itemizing would
-    #   look 48.05 cheaper.
+    # Combined tax totals -1,067.23 with the standard deduction and
+    #   -1,033.56 with itemizing. The standard deduction costs 33.67 less.
+    #   Without the elimination credit, itemizing would save 47.67.
     ny_itemizes: false
     ny_college_tuition_credit: 400
     nyc_income_tax_elimination_credit: 81.34
     ny_income_tax: -971.47
-    nyc_income_tax: -95.38
+    nyc_income_tax: -95.75
 
 - name: Case 15, without tuition expenses the larger itemized deduction is taken, even beside a filer whose choice needs the taxes.
   period: 2024
@@ -485,16 +489,22 @@
         state_code: NY
         in_nyc: true
   output:
-    # If New York itemized (15,500 > 8,000), its taxable income would fall to
-    # 6,500 and its tax to 4% x 6,500 = 260, and the federal deduction for
-    # state and local taxes would read 6,226.35, below the 6,350 standard
-    # deduction for a separate filer. That return doesn't itemize federally,
-    # so under 615(a) as of 2017 this filer can't elect New York itemizing.
+    # If the filer itemized for New York (15,500 > 8,000), taxable income
+    # would fall to 6,500 and State tax to 4% x 6,500 = 260. City tax would
+    # be 200.07 - (63 + 0.171% x 6,500) = 125.955.
+    # The federal SALT deduction is 5,500 + 605.40 State withholding
+    # + 125.955 City tax = 6,231.36, below the 6,350 federal standard
+    # deduction. The filer takes the federal standard deduction.
+    # In 2017, the New York Legislature required federal itemization
+    # for a New York itemizing election under Tax Law 615(a).
     # New York: taxable income 22,000 - 8,000 = 14,000; 340 + 144 + 115.50 +
     #   5.9% x 100 = 605.40, less the 4% x 10,000 = 400 tuition credit: 205.40.
-    # City: 3.078% x 12,000 + 3.762% x 2,000 - 5 household credit = 439.60,
-    #   less 63 + 0.171% x 12,000 + 0.228% x 2,000 = 88.08: 351.52.
+    # City tax before credits is 3.078% x 12,000 + 3.762% x 2,000 = 444.60.
+    #   The model assumes the other spouse has the same AGI. Their combined
+    #   44,000 exceeds 22,500, so the filer gets no household credit.
+    #   The school tax credit is 63 + 21 + 0.228% x 2,000 = 88.56.
+    #   City tax after credits is 444.60 - 88.56 = 356.04.
     ny_itemizes: false
     ny_deductions: 8_000
     ny_income_tax: 205.40
-    nyc_income_tax: 351.52
+    nyc_income_tax: 356.04
