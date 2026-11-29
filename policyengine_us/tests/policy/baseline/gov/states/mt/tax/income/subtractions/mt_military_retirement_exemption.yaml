@@ -18,13 +18,11 @@
         members: [head, spouse]
         state_name: MT
   output:
-    # Form WMRE line 6: all 60,000 of wages, with no other earnings.
-    mt_military_retirement_montana_source_wage_income: 60_000
-    # Form WMRE line 8: the lesser of 60,000 and 0.5 * 30,000.
+    # Form WMRE line 8: the lesser of the 60,000 of wages and 0.5 * 30,000.
     mt_military_retirement_exemption: [15_000, 0]
     mt_subtractions: [15_000, 0]
 
-- name: Montana earned income limits the retirement exemption
+- name: Montana source wage income limits the retirement exemption
   period: 2025
   input:
     people:
@@ -42,7 +40,7 @@
   output:
     mt_military_retirement_exemption: 8_000
 
-- name: A retiree with no Montana earned income gets no retirement exemption
+- name: A retiree with no Montana source wage income gets no retirement exemption
   period: 2026
   input:
     people:
@@ -487,7 +485,7 @@
     tax_units:
       tax_unit:
         members: [head]
-        mt_military_retirement_montana_source_wage_income: 0
+        mt_military_retirement_montana_source_wage_income_override: 0
     households:
       household:
         members: [head]
@@ -509,7 +507,7 @@
     tax_units:
       tax_unit:
         members: [head]
-        mt_military_retirement_montana_source_wage_income: 10_000
+        mt_military_retirement_montana_source_wage_income_override: 10_000
     households:
       household:
         members: [head]
@@ -531,7 +529,7 @@
     tax_units:
       tax_unit:
         members: [head]
-        mt_military_retirement_montana_source_wage_income: 30_000
+        mt_military_retirement_montana_source_wage_income_override: 30_000
     households:
       household:
         members: [head]
@@ -540,3 +538,120 @@
     # 15-30-2120(8)(b)(ii) counts the 30,000 from the Montana business, so
     # the exemption is the lesser of 30,000 and 0.5 * 80,000.
     mt_military_retirement_exemption: 30_000
+
+- name: An entry on one return leaves another return's limit alone
+  period: 2026
+  input:
+    people:
+      commuter:
+        age: 45
+        military_retirement_pay: 30_000
+        # All of the wages are for a job performed in North Dakota.
+        employment_income: 40_000
+      local_worker:
+        age: 50
+        military_retirement_pay: 20_000
+        employment_income: 25_000
+    tax_units:
+      commuter_return:
+        members: [commuter]
+        mt_military_retirement_montana_source_wage_income_override: 0
+      local_return:
+        members: [local_worker]
+    households:
+      household:
+        members: [commuter, local_worker]
+        state_name: MT
+  output:
+    # The commuter's entry of 0 gives the lesser of 0 and 0.5 * 30,000. The
+    # local worker's return has no entry, so its limit is the 25,000 of
+    # wages and the exemption is the lesser of 25,000 and 0.5 * 20,000.
+    mt_military_retirement_exemption: [0, 10_000]
+
+- name: A negative entry counts as no entry
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        military_retirement_pay: 30_000
+        employment_income: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        mt_military_retirement_montana_source_wage_income_override: -1_000
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # The limit is the 8,000 of wages: the lesser of 8,000 and 0.5 * 30,000.
+    mt_military_retirement_exemption: 8_000
+
+- name: Passive partnership and S corporation income does not count
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        military_retirement_pay: 30_000
+        partnership_s_corp_income: 30_000
+        # 20,000 of it comes from a passive activity (26 U.S.C. 469(c)).
+        passive_partnership_s_corp_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # ARM 42.15.1501(2) leaves the 20,000 out, so the exemption is the
+    # lesser of 10,000 and 0.5 * 30,000.
+    mt_military_retirement_exemption: 10_000
+
+- name: A passive partnership loss does not reduce active partnership income
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        military_retirement_pay: 40_000
+        # 15,000 of active income and a 5,000 passive loss.
+        partnership_s_corp_income: 10_000
+        passive_partnership_s_corp_income: -5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # The 15,000 of active income counts in full: the lesser of 15,000 and
+    # 0.5 * 40,000.
+    mt_military_retirement_exemption: 15_000
+
+- name: Fractional amounts keep their cents through the limit
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      head:
+        age: 60
+        military_retirement_pay: 400_000
+        military_retirement_pay_survivors: 7_777.77
+        employment_income: 62_500.11
+        self_employment_income: 62_500.02
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # The lesser of 125,000.13 and 0.5 * 400,000, plus 0.5 * 7,777.77. The
+    # margin is about half a float32 step at this size, so the case fails
+    # if the limit is rounded to float32 before the comparison.
+    mt_military_retirement_exemption: 128_889.015

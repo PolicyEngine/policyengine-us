@@ -8740,11 +8740,11 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
-    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_montana_source_wage_income.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: PE-US sums each of the four sources over the head and spouse and floors each sum at zero (mt_military_retirement_montana_source_wage_income.py).
+  note: PE-US sums each of the four sources over the head and spouse and floors each sum at zero (mt_military_retirement_exemption.py).
     The cases "A business loss does not reduce wages in the earned income limit" and "A loss in one sole proprietorship offsets
     income from another before the floor" in mt_military_retirement_exemption.yaml pin the reading.
 - id: us-mt:military-retirement-exemption-schedule-e-income
@@ -8785,15 +8785,18 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
-    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_montana_source_wage_income.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_nonpassive_partnership_s_corp_income.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: The source list holds wages, all Schedule C income, partnership and S corporation income and Schedule F income (earned_income_sources.yaml);
-    rental_income, farm_rent_income and estate_income stay out. The case "Rents, royalties, farm rent and estate income are
-    not earned income" in mt_military_retirement_exemption.yaml pins the reading. PE-US has no input for material participation,
-    so it counts all Schedule C, partnership, S corporation and Schedule F income, including any that ARM 42.15.1501(2) would
-    leave out as passive.
+  note: The source list holds wages, all Schedule C income, partnership and S corporation income less its passive subset
+    (passive_partnership_s_corp_income), and Schedule F income (earned_income_sources.yaml); rental_income, farm_rent_income
+    and estate_income stay out. The cases "Rents, royalties, farm rent and estate income are not earned income" and "Passive
+    partnership and S corporation income does not count" in mt_military_retirement_exemption.yaml pin the reading. PE-US has
+    no input for material participation in a Schedule C business or a farm, so it counts all Schedule C and Schedule F income,
+    including any that ARM 42.15.1501(2) would leave out as passive. The Montana amount can be entered in mt_military_retirement_montana_source_wage_income_override
+    for such a return.
 - id: us-mt:military-retirement-exemption-wage-location
   program: income-tax
   years:
@@ -8824,27 +8827,31 @@ candidates:
       no test of where the work is done or the business is carried on. Only part-year residents enter "the Montana source wages
       earned while working in Montana as a resident". The Exemption section on PDF page 2 restates the statute's test, "Wages,
       salary, and tips from compensation performed in Montana".
-  example: A full-year resident in 2026 with $30,000 of military retired pay and $40,000 of wages from a job performed in
-    North Dakota subtracts $0 under the statute and min(0.5 × 30,000, 40,000) = $15,000 under the line instructions.
+  example: A full-year resident in 2026 with $30,000 of military retired pay, $1,000 of wages for work in Montana and $39,000
+    of wages for a job performed in North Dakota subtracts min(0.5 × 30,000, 1,000) = $1,000 under the statute and min(0.5
+    × 30,000, 40,000) = $15,000 under the line 2 instruction alone. A retiree with no Montana work at all subtracts $0 under
+    both, since the Part II instructions on PDF page 3 say such a retiree does "not qualify for this exemption".
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
-    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_montana_source_wage_income.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_montana_source_wage_income_override.py
     - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: Ruled under the 2026-10-19 statute-first rule, so the exemption follows (8)(b). mt_military_retirement_montana_source_wage_income
-    holds the return's Montana source wage income (Form WMRE line 6). PE-US has no input for where a person works or where
-    a business or farm is carried on, so the variable's formula sums all of the head's and spouse's irs_employment_income,
-    total_self_employment_income, partnership_s_corp_income and farm_operations_income (earned_income_sources.yaml), each
-    at least zero. That is the statute's amount when all of the work and activity is in Montana, and the total the line instructions
-    give. For a return with work done, or a business or farm carried on, outside Montana, the Montana amount is entered in
-    that variable, and the exemption follows the statute. In the North Dakota example PE-US subtracts $0 with that amount
-    entered as 0 and $15,000 when the formula supplies it. The cases "A full-year resident's wages for work outside Montana
-    do not count", "Only the wages for work in Montana limit the retirement exemption" and "A loss from a business outside
-    Montana does not reduce Montana business income" in mt_military_retirement_exemption.yaml pin the reading.
+  note: Ruled under the 2026-10-19 statute-first rule for (8)(b), but PE-US follows the line instructions unless a return's
+    Montana amount is entered. PE-US has no input for where a person works or where a business or farm is carried on, so
+    by default mt_military_retirement_exemption.py sums all of the head's and spouse's irs_employment_income, total_self_employment_income,
+    nonpassive partnership and S corporation income and farm_operations_income (earned_income_sources.yaml), each at least
+    zero. That is the statute's amount when all of the work and activity is in Montana, and the total the resident line instructions
+    give. For a return with work done, or a business or farm carried on, outside Montana, the Montana amount entered in
+    mt_military_retirement_montana_source_wage_income_override replaces the sum for that return alone, and the exemption follows
+    the statute. No dataset holds that amount, so in microsimulation a commuter still gets the line instructions' amount.
+    In the example PE-US subtracts $1,000 with 1,000 entered and $15,000 without an entry. The cases "A full-year resident's
+    wages for work outside Montana do not count", "Only the wages for work in Montana limit the retirement exemption", "A
+    loss from a business outside Montana does not reduce Montana business income" and "An entry on one return leaves another
+    return's limit alone" in mt_military_retirement_exemption.yaml pin the reading.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:

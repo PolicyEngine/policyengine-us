@@ -22,14 +22,13 @@ class mt_military_retirement_exemption_eligible(Variable):
         "before July 2023 whose "
         "pay or benefits began while living in another state. From 2029, it "
         "also includes every filer whose five years have run out, starting "
-        "with those whose five years began in 2024. As a benchmark for "
-        "microsimulation totals, the Montana Revenue Interim Committee's "
-        "November 2025 memo reports 1,711 resident claimants and $24.8 "
-        "million exempted for tax year 2024 (more than 1,783 claimants and "
-        "$25.5 million with nonresidents and part-year residents). The memo "
-        "calls these amounts a loss of revenue, but at about $14,500 per "
-        "resident claimant they match income exempted rather than tax, so "
-        "compare them with the exemption, not the change in tax."
+        "with those whose five years began in 2024. For tax year 2024, the "
+        "Montana Revenue Interim Committee's November 2025 memo reports "
+        "1,711 resident claimants and $24.8 million (more than 1,783 "
+        "claimants and $25.5 million with nonresidents and part-year "
+        "residents), and labels the amounts revenue loss. At about $14,500 "
+        "per resident claimant, the amounts suggest that the table may "
+        "measure income exempted rather than tax."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
