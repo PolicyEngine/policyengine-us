@@ -34,12 +34,14 @@ def form_2441_part_iii_line_15(person, period):
     Part III is for benefits "you (or your spouse if filing jointly)"
     received (Form 2441 instructions, page 1). A tax unit dependent's own
     benefits go on the dependent's own Form 2441, so their part of this
-    return's line 15 is zero. Every other member counts, by the test
-    irs_gross_income uses to put their wages on this return: the head and
-    spouse when roles are computed. A spouse counts whatever the filing
-    status. A tax unit holds one return, and a spouse on a non-joint unit
-    arises only from an explicit filing_status or role input, which also
-    puts the spouse's wages on this return.
+    return's line 15 is zero. Every member whose is_tax_unit_dependent is
+    False counts, the test irs_gross_income uses to put a member's wages on
+    this return. With roles computed, those members are the head and spouse.
+    A member left unflagged when is_tax_unit_dependent is entered for only
+    some members also counts, and so does a spouse on a non-joint unit,
+    which arises only from an explicit filing_status or tax_unit_married
+    input (filing_status reads tax_unit_married). A tax unit holds one
+    return, and the same test puts these members' wages on it.
     """
     return form_2441_line_15(person, period) * ~person("is_tax_unit_dependent", period)
 

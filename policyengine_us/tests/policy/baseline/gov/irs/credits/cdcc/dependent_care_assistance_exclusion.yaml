@@ -1113,9 +1113,10 @@
     # received (2025 Form 2441 instructions, page 1). The filer's line 12 is
     # $0, so line 25 is $0, and the credit limit is line 27 $3,000 less line
     # 28 $0: 20% of $3,000 is $600. The dependent's own Form 2441 has line 15
-    # of $300 and, with no qualifying person (IRC 152(b)(1)), lines 16 and
-    # 25 of $0, so their line 26 is $300; it stays off the filer's gross
-    # income. Main counted the dependent's $300: exclusion $300, cdcc_limit
+    # of $300. This household supplies no qualifying person for that return;
+    # for the child, IRC 152(b)(1) bars the ordinary qualifying-child rule of
+    # 21(b)(1)(A). So that return's lines 16 and 25 are $0 and its line 26 is
+    # $300, which stays off the filer's gross income. Main counted the dependent's $300: exclusion $300, cdcc_limit
     # $2,700, cdcc $540 and no taxable benefits.
     dependent_care_assistance_exclusion: 0
     cdcc_limit: 3_000

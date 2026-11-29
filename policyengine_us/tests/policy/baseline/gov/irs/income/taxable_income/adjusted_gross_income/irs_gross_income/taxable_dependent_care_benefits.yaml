@@ -339,9 +339,11 @@
 
 # Part III is for benefits "you (or your spouse if filing jointly)" received
 # (2025 Form 2441 instructions, page 1), so a tax unit dependent's own box 10
-# benefits go on the dependent's own Form 2441. With no qualifying person on
-# that return (IRC 152(b)(1)), its lines 16 and 25 are $0 and its line 26 is
-# the dependent's own line 15, which stays off the filer's gross income.
+# benefits go on the dependent's own Form 2441. These households supply no
+# qualifying person for that return; for the child, IRC 152(b)(1) bars the
+# ordinary qualifying-child rule of 21(b)(1)(A). So that return's lines 16
+# and 25 are $0 and its line 26 is the dependent's own line 15, which stays
+# off the filer's gross income.
 
 - name: A dependent's partial forfeiture changes only the dependent's own line 26, 2025
   period: 2025
