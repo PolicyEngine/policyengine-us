@@ -111,6 +111,11 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+}
+
+# Core counts each dated monthly input in the month entered. With an uprater,
+# core would carry a month's value into later months.
+NO_DEFAULT_UPRATING_DATED_FLOWS = {
     # Missouri deducts each recovery in the month the board withholds it.
     "railroad_benefits_overpayment_withheld",
 }
@@ -128,6 +133,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in NO_DEFAULT_UPRATING_DATED_FLOWS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )
