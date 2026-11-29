@@ -25,8 +25,11 @@ class mt_military_retirement_exemption_eligible(Variable):
         "with those whose five years began in 2024. As a benchmark for "
         "microsimulation totals, the Montana Revenue Interim Committee's "
         "November 2025 memo reports 1,711 resident claimants and $24.8 "
-        "million for tax year 2024 (more than 1,783 claimants and $25.5 "
-        "million with nonresidents and part-year residents)."
+        "million exempted for tax year 2024 (more than 1,783 claimants and "
+        "$25.5 million with nonresidents and part-year residents). The memo "
+        "calls these amounts a loss of revenue, but at about $14,500 per "
+        "resident claimant they match income exempted rather than tax, so "
+        "compare them with the exemption, not the change in tax."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",

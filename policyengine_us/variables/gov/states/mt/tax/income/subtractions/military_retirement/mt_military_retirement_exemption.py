@@ -19,7 +19,11 @@ class mt_military_retirement_exemption(Variable):
         "from a passive activity (26 U.S.C. 469(c)) out of the Montana "
         "source wage income that limits a retiree's exemption. PolicyEngine "
         "does not record material participation, so all of the return's "
-        "Schedule C, partnership, S corporation and Schedule F income counts."
+        "Schedule C, partnership, S corporation and Schedule F income counts. "
+        "PolicyEngine has no input for where work is done, so it counts wages "
+        "and business or farm income from outside Montana, as Form WMRE lines "
+        "2 to 5 do, though 15-30-2120(8)(b) counts only Montana work and "
+        "business."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",

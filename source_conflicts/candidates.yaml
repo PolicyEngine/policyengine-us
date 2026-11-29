@@ -8794,6 +8794,53 @@ candidates:
     not earned income" in mt_military_retirement_exemption.yaml pins the reading. PE-US has no input for material participation,
     so it counts all Schedule C, partnership, S corporation and Schedule F income, including any that ARM 42.15.1501(2) would
     leave out as passive.
+- id: us-mt:military-retirement-exemption-wage-location
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the Montana source wage income that limits a full-year resident's working military retiree subtraction count
+    only wages for services performed in Montana and business or farm income from activity carried on in Montana, or all of
+    the return's wages and business income wherever the work is done?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i) and (8)(b)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1501(2), effective January 25, 2025
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Exemption, PDF page 2, and Part II, lines 2 to 5, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", and (8)(b) defines
+      that term as "wages, salary, tips, and other compensation for services performed in the state", "net income from a
+      trade, business, profession, or occupation carried on in the state" and "net income from farming activities carried
+      on in the state". ARM 42.15.1501(2) keeps that definition and adds that it "is not the same as the definition of Montana
+      source income in 15-30-2101, MCA". A resident's wages for work done in another state, and income from a business or
+      farm carried on there, stay out.
+    other: The line 2 instruction says "Residents enter the total wages included on Form 1040, line 1z", line 3 takes "the
+      total business income included on Form 1040, Schedule 1, line 3", and lines 4 and 5 take Schedule 1 lines 5 and 11, with
+      no test of where the work is done or the business is carried on. Only part-year residents enter "the Montana source wages
+      earned while working in Montana as a resident". The Exemption section on PDF page 2 restates the statute's test, "Wages,
+      salary, and tips from compensation performed in Montana".
+  example: A full-year resident in 2026 with $30,000 of military retired pay and $40,000 of wages from a job performed in
+    North Dakota subtracts $0 under the statute and min(0.5 × 30,000, 40,000) = $15,000 under the line instructions, which
+    is what PE-US computes.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: open
+  note: PE-US has no input for where a person works or where a business or farm is carried on, so it sums all of the head's
+    and spouse's irs_employment_income, total_self_employment_income, partnership_s_corp_income and farm_operations_income
+    (earned_income_sources.yaml), as the line instructions do for residents. That describes what the code does; following
+    (8)(b) would need a work-location input. The difference reaches only residents who work, or carry on a business or farm,
+    outside Montana, such as commuters to North Dakota or Wyoming. The case "Montana earned income limits the retirement exemption"
+    in mt_military_retirement_exemption.yaml counts all $8,000 of the head's wages as the limit.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:

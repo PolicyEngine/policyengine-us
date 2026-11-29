@@ -445,3 +445,30 @@
     # The rule's example limits the exclusion to the 18,000 of Schedule C
     # income.
     mt_military_retirement_exemption: 18_000
+
+- name: An eligible single filer's Montana taxable income and tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        military_retirement_pay: 30_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_name: MT
+  output:
+    # Form WMRE line 8: the lesser of 50,000 and 0.5 * 30,000.
+    mt_military_retirement_exemption: 15_000
+    mt_subtractions: 15_000
+    # Federal taxable income is 80,000 of AGI less the 16,100 standard
+    # deduction, or 63,900. Montana subtracts the 15,000 exemption.
+    mt_taxable_income_joint: 48_900
+    # 0.047 * 47,500 + 0.0565 * (48,900 - 47,500) = 2,232.50 + 79.10.
+    # No Montana credit applies.
+    mt_income_tax: 2_311.6
