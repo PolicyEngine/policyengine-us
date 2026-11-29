@@ -8,7 +8,9 @@ class ri_retirement_income_subtraction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm"
+        "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm",
+        "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf#page=10",
+        "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-02/PUB_2026-01_Retirement_Income_Guide.pdf#page=12",
     )
     defined_for = "ri_retirement_income_subtraction_eligible"
 
@@ -24,9 +26,8 @@ class ri_retirement_income_subtraction(Variable):
         military_subtraction = person("ri_military_retirement_subtraction", period)
         retirement_income = max_(retirement_income - military_subtraction, 0)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # The RI-1040 worksheet has Primary and Spouse columns, and only the
-        # retirement income of a taxpayer born on or before the threshold
-        # date qualifies, so the age test applies to each person.
+        # R.I. Gen. Laws 44-30-12(c)(9)(i)(B) applies the age test to each
+        # spouse. The RI-1040 worksheet has separate columns for each filer.
         birth_year = person("birth_year", period)
         # Core stores zero for a birth year omitted from a partial input.
         age_based_birth_year = period.start.year - person("age", period)
