@@ -1,3 +1,10 @@
+## [2.155.1] - 2026-11-29
+
+### Fixed
+
+- Index Maine's 2026 sales tax fairness credit base amounts and income thresholds with Maine Revenue Services' 2026 cost-of-living adjustments under 36 M.R.S. § 5403(5): $220 base for joint, head of household and surviving spouse filers, and income thresholds of $26,050 (single), $39,050 (head of household) and $52,100 (joint and surviving spouse).
+
+
 ## [2.155.0] - 2026-11-29
 
 ### Fixed
