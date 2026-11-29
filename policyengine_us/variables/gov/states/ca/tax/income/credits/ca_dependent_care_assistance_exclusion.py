@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.income.person.dependent_care_employer_benefits import (
-    form_2441_line_15,
+    form_2441_part_iii_line_15,
 )
 
 
@@ -27,10 +27,14 @@ class ca_dependent_care_assistance_exclusion(Variable):
 
     def formula(tax_unit, period, parameters):
         # FTB 3506 line 16: employer benefits (line 13, as Form 2441 line
-        # 12) less amounts forfeited or carried forward (line 15, as Form 2441
-        # line 14). Line 14, grace-period carryovers used, is not modeled, as
-        # on the federal form.
-        benefits = tax_unit.sum(form_2441_line_15(tax_unit.members, period))
+        # 12) less the part of those benefits forfeited or carried forward
+        # (line 15). The Form 2441 line 14 input holds only that part, the
+        # part of line 12, on every form, including the 2021 to 2024 federal
+        # forms, whose line 14 also takes amounts from line 13. FTB line 14,
+        # grace-period carryovers used, is not modeled, as on the federal
+        # form. Benefits paid "to you (or your spouse/RDP)" count, so a tax
+        # unit dependent's benefits go on their own return.
+        benefits = tax_unit.sum(form_2441_part_iii_line_15(tax_unit.members, period))
         if not np.any(benefits > 0):
             return np.zeros_like(benefits)
         p = parameters(period).gov.states.ca.tax.income.credits.child_dependent_care

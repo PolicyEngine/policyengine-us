@@ -1030,3 +1030,46 @@
     # line 14 it would be $5,000. Line 26: $0.
     dependent_care_assistance_exclusion: 4_000
     taxable_dependent_care_benefits: [0, 0]
+
+- name: A dependent's own box 10 benefits stay off the filer's Part III.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      child:
+        age: 5
+      dependent:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $6,000 plus $300 of box 10 benefits.
+        employment_income: 6_300
+        dependent_care_employer_benefits: 300
+    tax_units:
+      tax_unit:
+        members: [head, child, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [head, child, dependent]
+        state_code: TX
+  output:
+    # Part III is for benefits "you (or your spouse if filing jointly)"
+    # received (2025 Form 2441 instructions, page 1). The filer's line 12 is
+    # $0, so line 25 is $0, and the credit limit is line 27 $3,000 less line
+    # 28 $0: 20% of $3,000 is $600. The dependent's own Form 2441 has line 15
+    # of $300 and, with no qualifying person (IRC 152(b)(1)), lines 16 and
+    # 25 of $0, so their line 26 is $300; it stays off the filer's gross
+    # income. Main counted the dependent's $300: exclusion $300, cdcc_limit
+    # $2,700, cdcc $540 and no taxable benefits.
+    dependent_care_assistance_exclusion: 0
+    cdcc_limit: 3_000
+    cdcc_relevant_expenses: 3_000
+    cdcc: 600
+    taxable_dependent_care_benefits: [0, 0, 300]
+    irs_gross_income: [50_000, 0, 0]
+    adjusted_gross_income: 50_000

@@ -337,7 +337,55 @@
     taxable_dependent_care_benefits: [0, 2_000, 0]
     adjusted_gross_income: 122_000
 
-- name: A dependent's line 14 lowers only the dependent's own line 15, 2025
+# Part III is for benefits "you (or your spouse if filing jointly)" received
+# (2025 Form 2441 instructions, page 1), so a tax unit dependent's own box 10
+# benefits go on the dependent's own Form 2441. With no qualifying person on
+# that return (IRC 152(b)(1)), its lines 16 and 25 are $0 and its line 26 is
+# the dependent's own line 15, which stays off the filer's gross income.
+
+- name: A dependent's partial forfeiture changes only the dependent's own line 26, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+      child:
+        age: 3
+      dependent:
+        age: 19
+        is_tax_unit_dependent: true
+        # Box 1 wages of $5,700 plus $300 of box 10 benefits.
+        employment_income: 6_000
+        dependent_care_employer_benefits: 300
+        # Of the dependent's own $300, $100 is forfeited, leaving $200.
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 100
+    tax_units:
+      tax_unit:
+        members: [head, child, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 4_000
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [head, child, dependent]
+        state_code: TX
+  output:
+    # The filer's line 15 is $5,000, line 16 $4,000, line 18 $23,000 and
+    # line 25 $4,000, so line 26 is $1,000, all the head's. The dependent's
+    # own line 15 is $300 - $100 = $200, and so is their line 26. Pooling
+    # every member's line 15 gave the head $1,153.85 and the dependent
+    # $46.15; main, without line 14, gave $1,226.42 and $73.58.
+    dependent_care_assistance_exclusion: 4_000
+    taxable_dependent_care_benefits: [1_000, 0, 200]
+    irs_gross_income: [24_000, 0, 0]
+    adjusted_gross_income: 24_000
+    eitc_earned_income: 24_000
+    # The dependent's own compensation: box 1 $5,700 plus line 1e $200.
+    ira_compensation: [24_000, 0, 5_900]
+
+- name: A dependent's box 10 benefits do not dilute the filer's line 26, 2025
   period: 2025
   input:
     people:
@@ -352,8 +400,6 @@
         is_tax_unit_dependent: true
         employment_income: 6_000
         dependent_care_employer_benefits: 300
-        # More than the dependent's own $300 of line 12.
-        dependent_care_employer_benefits_forfeited_or_carried_forward: 1_000
     tax_units:
       tax_unit:
         members: [head, child, dependent]
@@ -365,12 +411,52 @@
         members: [head, child, dependent]
         state_code: TX
   output:
-    # The dependent's part of line 15 is max($300 - $1,000, 0) = $0; the
-    # head's stays $5,000. Line 25: $4,000 of qualified expenses. Line 26:
-    # $1,000, all the head's. The model sums every member's line 15, as it
-    # sums line 12 on main, so without the entry line 15 would be $5,300.
+    # The filer's line 26 is $1,000, as above; the dependent's own line 26 is
+    # their $300. Main split a pooled $5,300 - $4,000 = $1,300 as $1,226.42
+    # and $73.58, putting AGI at $24,226.41.
     dependent_care_assistance_exclusion: 4_000
-    taxable_dependent_care_benefits: [1_000, 0, 0]
+    taxable_dependent_care_benefits: [1_000, 0, 300]
+    adjusted_gross_income: 24_000
+
+- name: A joint return's line 26 is the spouses' alone when a dependent has benefits, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 1_000
+      spouse:
+        age: 40
+        employment_income: 60_000
+        dependent_care_employer_benefits: 5_000
+      child:
+        age: 4
+      dependent:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 6_000
+        dependent_care_employer_benefits: 300
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 100
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, dependent]
+        filing_status: JOINT
+        dependent_care_assistance_qualified_expenses: 9_000
+        tax_unit_childcare_expenses: 9_000
+    households:
+      household:
+        members: [head, spouse, child, dependent]
+        state_code: TX
+  output:
+    # The spouses' line 15 is $4,000 + $5,000 = $9,000, line 25 the $5,000
+    # cap and line 26 $4,000, split 4:5. The dependent's own line 26 is $200.
+    # Pooling every member's line 15 gave [1,826.09, 2,282.61, 0, 91.30].
+    dependent_care_assistance_exclusion: 5_000
+    taxable_dependent_care_benefits: [1_777.78, 2_222.22, 0, 200]
+    adjusted_gross_income: 114_000
 
 - name: A negative line 12 entry counts as zero in line 15, 2025
   period: 2025
@@ -471,6 +557,42 @@
     dependent_care_assistance_exclusion: 4_000
     adjusted_gross_income: 23_000
 
+- name: A dependent's supplied line 26 of zero is used on their own return, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      child:
+        age: 5
+      dependent:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 6_300
+        dependent_care_employer_benefits: 300
+        # The dependent's own Form 2441 shows line 26 of $0.
+        taxable_dependent_care_benefits_reported: 0
+    tax_units:
+      tax_unit:
+        members: [head, child, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [head, child, dependent]
+        state_code: TX
+  output:
+    # The dependent's computed line 26 would be their own $300. The filer's
+    # Part III has no benefits either way: exclusion $0 and credit limit
+    # $3,000.
+    taxable_dependent_care_benefits: [0, 0, 0]
+    dependent_care_assistance_exclusion: 0
+    cdcc_limit: 3_000
+    adjusted_gross_income: 50_000
+
 - name: One spouse's supplied line 26 leaves the other spouse's computed share, 2025
   period: 2025
   absolute_error_margin: 0.01
@@ -510,11 +632,14 @@
     people:
       head:
         age: 35
-        employment_income: 30_000
+        # Box 1 wages of $2,000.
+        employment_income: 2_000
         # No 2025 benefits (line 12 $0). The filer used $3,000 of 2024
-        # benefits in the 2025 grace period (line 13, not modeled). Form
-        # 2441: line 15 $3,000, line 25 the $2,000 of qualified expenses,
-        # line 26 $1,000.
+        # benefits in the 2025 grace period (line 13, not modeled), which
+        # paid $3,000 of care incurred then: grace-period amounts reimburse
+        # only expenses "incurred during the grace period" (Notice 2005-42).
+        # Form 2441: line 15 $3,000, line 16 $3,000, line 18 $2,000 of earned
+        # income, line 25 $2,000 and line 26 $1,000.
         taxable_dependent_care_benefits_reported: 1_000
       child:
         age: 4
@@ -522,18 +647,19 @@
       tax_unit:
         members: [head, child]
         filing_status: HEAD_OF_HOUSEHOLD
-        dependent_care_assistance_qualified_expenses: 2_000
-        tax_unit_childcare_expenses: 2_000
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
     households:
       household:
         members: [head, child]
         state_code: TX
   output:
     # Line 26 is used as entered though the model's line 15 is $0; the
-    # exclusion stays computed at $0 (the form's is $2,000).
+    # exclusion stays computed at $0 (the form's is $2,000). AGI: $2,000 of
+    # wages plus $1,000.
     taxable_dependent_care_benefits: [1_000, 0]
     dependent_care_assistance_exclusion: 0
-    adjusted_gross_income: 31_000
+    adjusted_gross_income: 3_000
 
 - name: A negative supplied line 26 means not supplied, 2025
   period: 2025
@@ -618,6 +744,10 @@
         members: [head, child]
         state_code: TX
   output:
+    # An example of an explicit 2026 zero. These values equal the ones with
+    # no 2026 entry, so this case does not show that the zero was recorded;
+    # the case above, a 2025 entry that must not reach 2026, catches
+    # carry-over.
     dependent_care_assistance_exclusion: 4_000
     taxable_dependent_care_benefits: [1_000, 0]
 

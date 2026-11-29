@@ -11,18 +11,25 @@ class taxable_dependent_care_benefits(Variable):
     documentation = (
         "Employer dependent care benefits above the IRC 129 exclusion (Form "
         "2441 line 26, reported on Form 1040 line 1e from 2022). Box 1 wages "
-        "leave out all of dependent_care_employer_benefits, so this adds back "
-        "the part the filer received and cannot exclude: Form 2441 line 15 "
-        "(line 12 benefits less amounts forfeited or carried forward) less "
-        "the exclusion. The tax unit's amount is split among its members in "
-        "proportion to their line 15 amounts. A person's supplied "
-        "taxable_dependent_care_benefits_reported of zero or more replaces "
-        "their computed share; the exclusion and the child and dependent "
-        "care credit stay computed, though the credit's rate follows "
-        "adjusted gross income, which includes this amount. Supply "
-        "taxable_dependent_care_benefits_reported rather than setting this "
-        "variable: an input here replaces the formula for every person in "
-        "the simulation that year, and people without a value get zero."
+        "leave out all of dependent_care_employer_benefits, so this adds "
+        "back the part the filer received and cannot exclude: Form 2441 line "
+        "15 (line 12 benefits less amounts forfeited or carried forward) "
+        "less the exclusion. Part III covers benefits the filer, or a spouse "
+        "filing jointly, received (Form 2441 instructions, page 1), so the "
+        "return's amount is split between the head and spouse by their own "
+        "line 15. A tax unit dependent's amount is line 26 of their own Form "
+        "2441 and stays off this return. The model holds no qualifying "
+        "person for a dependent's own return (IRC 152(b)(1) rules out a "
+        "qualifying child under 13), so their exclusion is zero and their "
+        "line 26 is their own line 15; a dependent whose return has a "
+        "qualifying person under IRC 21(b)(1)(B) or (C) supplies their line "
+        "26. A person's supplied taxable_dependent_care_benefits_reported of "
+        "zero or more replaces their computed amount; the exclusion and the "
+        "child and dependent care credit stay computed, though the credit's "
+        "rate follows adjusted gross income, which includes this amount. "
+        "Supply taxable_dependent_care_benefits_reported rather than setting "
+        "this variable: an input here replaces the formula for every person "
+        "in the simulation that year, and people without a value get zero."
     )
     unit = USD
     definition_period = YEAR
@@ -32,27 +39,40 @@ class taxable_dependent_care_benefits(Variable):
         "https://www.law.cornell.edu/uscode/text/26/129#a",
         # Form 2441 Part III, line 26: taxable benefits, to Form 1040 line 1e.
         "https://www.irs.gov/pub/irs-prior/f2441--2025.pdf#page=2",
+        # Purpose of form: benefits "you (or your spouse if filing jointly)"
+        # received.
+        "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf#page=1",
+        # IRC 152(b)(1): a dependent is "treated as having no dependents".
+        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
     )
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
         # Each person's part of Form 2441 line 15: line 12 benefits less
         # amounts forfeited or carried forward (line 14).
-        benefits = form_2441_line_15(person, period)
+        line_15 = form_2441_line_15(person, period)
+        # This return's Part III covers the head and spouse only.
+        filer = person("is_tax_unit_head_or_spouse", period)
+        filer_line_15 = line_15 * filer
         # The tax_unit projector returns each member's unit-level value.
-        unit_benefits = tax_unit.sum(benefits)
+        unit_line_15 = tax_unit.sum(filer_line_15)
         exclusion = tax_unit("dependent_care_assistance_exclusion", period)
         # Line 26: line 15 less the line 25 exclusion. Line 22 (benefits from
         # the filer's own business) is zero for employee benefits.
-        unit_taxable = max_(unit_benefits - exclusion, 0)
+        unit_taxable = max_(unit_line_15 - exclusion, 0)
         share = np.divide(
-            benefits,
-            unit_benefits,
-            out=np.zeros_like(benefits),
-            where=unit_benefits > 0,
+            filer_line_15,
+            unit_line_15,
+            out=np.zeros_like(line_15),
+            where=unit_line_15 > 0,
         )
+        # A tax unit dependent's own Form 2441: with no qualifying person on
+        # their return (IRC 152(b)(1) rules out the under-13 branch of
+        # 21(b)(1)(A)), lines 16 and 25 are zero and line 26 is their own
+        # line 15.
+        computed = where(filer, unit_taxable * share, line_15)
         # A supplied line 26 amount of zero or more replaces this person's
-        # computed share; a negative amount, such as the default -1, means
+        # computed amount; a negative amount, such as the default -1, means
         # not supplied.
         reported = person("taxable_dependent_care_benefits_reported", period)
-        return where(reported >= 0, reported, unit_taxable * share)
+        return where(reported >= 0, reported, computed)

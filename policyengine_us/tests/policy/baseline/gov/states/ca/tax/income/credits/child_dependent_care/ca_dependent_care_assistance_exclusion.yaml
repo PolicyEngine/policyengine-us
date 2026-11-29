@@ -275,3 +275,47 @@
     ca_dependent_care_assistance_exclusion: 3_000
     ca_dependent_care_assistance_addition: 0
     taxable_dependent_care_benefits: [0, 0]
+
+- name: A dependent's partial forfeiture changes only the dependent's own return, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      child:
+        age: 5
+      dependent:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $6,000 plus $300 of box 10 benefits.
+        employment_income: 6_300
+        dependent_care_employer_benefits: 300
+        # Of the dependent's own $300, $100 is forfeited, leaving $200.
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 100
+    tax_units:
+      tax_unit:
+        members: [head, child, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [head, child, dependent]
+        state_code: CA
+  output:
+    # FTB 3506 line 13 covers benefits paid "to you (or your spouse/RDP)", as
+    # Form 2441 Part III covers "you (or your spouse if filing jointly)". The
+    # filer has no benefits, so both exclusions are $0 and the federal credit
+    # limit stays $3,000. The dependent's own line 15 is $300 - $100 = $200,
+    # all taxable on their own return; their earned income is box 1 $6,000
+    # plus line 1e $200. Summing every member's line 15 gave $200 for both
+    # exclusions and a $2,800 limit.
+    dependent_care_assistance_exclusion: 0
+    ca_dependent_care_assistance_exclusion: 0
+    cdcc_limit: 3_000
+    ca_cdcc_relevant_expenses: 3_000
+    taxable_dependent_care_benefits: [0, 0, 200]
+    adjusted_gross_income: 50_000
+    standard_deduction_worksheet_earned_income_person: [50_000, 0, 6_200]
