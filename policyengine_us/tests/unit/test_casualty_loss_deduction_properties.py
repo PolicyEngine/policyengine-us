@@ -40,7 +40,7 @@ import itertools
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
@@ -50,13 +50,14 @@ FLOOR = 0.1  # Form 4684 line 17
 TOLERANCE = 0.01
 STATES = ["NY", "AL", "HI"]
 YEARS = [2017, 2025, 2026]
-# Whether each copy allows a non-disaster loss, by year, in baseline. Hawaii's
-# variables start in 2018, when its itemized deductions do.
+# Whether each copy allows a non-disaster loss, by year, in baseline. The
+# system backdates Hawaii's casualty parameters to the first modeled year, and
+# Hawaii's formula has no start date, so Hawaii's copy also runs in 2017.
 GATES = {
     "casualty_loss_deduction": {2017: 1, 2025: 0, 2026: 0},
     "ny_casualty_loss_deduction": {2017: 1, 2025: 1, 2026: 1},
     "al_casualty_loss_deduction": {2017: 1, 2025: 0, 2026: 0},
-    "hi_casualty_loss_deduction": {2025: 1, 2026: 0},
+    "hi_casualty_loss_deduction": {2017: 1, 2025: 1, 2026: 0},
 }
 STATE_OF = {
     "ny_casualty_loss_deduction": "NY",
@@ -178,8 +179,44 @@ SETTINGS = dict(
 )
 
 
+# A joint return with $60 and $60 of losses, a dependent's $20,000 loss and AGI
+# of -$10,000: each active copy gives (120 - 100) - 10% x 0 = $20. The other
+# three units keep the generated batches' minimum size of four.
+JOINT_NEGATIVE_AGI_UNITS = [
+    {
+        "joint": True,
+        "head_loss": 60.0,
+        "spouse_loss": 60.0,
+        "dependent_losses": [20_000.0],
+        "agi": -10_000.0,
+    },
+    {
+        "joint": False,
+        "head_loss": 0.0,
+        "spouse_loss": 0.0,
+        "dependent_losses": [],
+        "agi": 0.0,
+    },
+    {
+        "joint": False,
+        "head_loss": 101.0,
+        "spouse_loss": 0.0,
+        "dependent_losses": [],
+        "agi": 0.0,
+    },
+    {
+        "joint": True,
+        "head_loss": 5_000.0,
+        "spouse_loss": 0.0,
+        "dependent_losses": [150.0],
+        "agi": 1_000.0,
+    },
+]
+
+
 @settings(**SETTINGS)
 @given(st.lists(tax_unit_strategy, min_size=4, max_size=15))
+@example(JOINT_NEGATIVE_AGI_UNITS)
 def test_copies_match_the_form_4684_reference(units):
     situation, loss, agi, state = build_situation(units)
     sim = Simulation(situation=situation)
