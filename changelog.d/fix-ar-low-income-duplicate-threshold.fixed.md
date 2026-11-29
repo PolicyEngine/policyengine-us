@@ -1,0 +1,1 @@
+- Correct the 2024 Arkansas low-income tax table for head-of-household and surviving-spouse filers with two or more dependents. Remove the duplicate top bracket from the IRS SOI AGI scale and check parameter scales for duplicate thresholds.
