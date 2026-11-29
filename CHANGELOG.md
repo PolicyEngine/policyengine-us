@@ -1,3 +1,10 @@
+## [2.155.4] - 2026-11-29
+
+### Fixed
+
+- Limit Massachusetts TAFDC's computed full earned income disregard to 2018 and later, preserving the existing annual approximation.
+
+
 ## [2.155.3] - 2026-11-29
 
 ### Fixed
