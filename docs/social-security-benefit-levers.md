@@ -92,7 +92,11 @@ reform, where the two sides' definitions differ in entity, definition period,
 type, enum, `ETERNITY` storage, `set_input` handler or end. A new
 formula alone doesn't count, and export never refuses on the four Social
 Security benefits. Nor does it refuse where the caller also set the variable
-for that period on the arm itself. A marked reload skips a variable that
+on the arm itself, and the arm stores that value for the same period as the
+reform side's value. Under a reform that makes a monthly input a yearly
+formula, export still refuses where baseline policy's `set_input` handler
+stores a yearly value the caller sets on the arm as twelve months. A marked
+reload skips a variable that
 baseline policy doesn't define. A reload raises `ValueError` when the snapshot's
 `_dataset_inputs` key holds anything but true or false. The payload stays at
 version 1, and a snapshot without the key reloads as a household, with its
