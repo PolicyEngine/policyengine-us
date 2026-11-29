@@ -1,0 +1,1 @@
+- Apply SNAP's $4,750 asset limit from October 2026 for households with an eligible elderly or disabled member.
