@@ -317,10 +317,12 @@ REST_TAX_FREE = "tax_exempt_railroad_pension_benefits"
 TIER_1 = {TIER_1_TAXABLE, TIER_1_DEPENDENT, TIER_1_TAX_FREE}
 RETROACTIVE = "railroad_benefits_retroactive_lump_sum"
 NONRETROACTIVE = "railroad_benefits_nonretroactive_lump_sum"
+DC_NONRECURRENT = "dc_ccsp_nonrecurrent_railroad_benefits"
 WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    DC_NONRECURRENT: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_overpayment_withheld": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_disability_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "il_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -349,6 +351,7 @@ RAILROAD_DOLLARS = {
 RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
     RETROACTIVE,
     NONRETROACTIVE,
+    DC_NONRECURRENT,
     "railroad_benefits_overpayment_withheld",
     "railroad_benefits_medicare_premium_withheld",
 }
@@ -1007,6 +1010,7 @@ def test_r5_retains_a_gap_in_an_earlier_parameter_list(monkeypatch, tmp_path):
     [
         RETROACTIVE,
         NONRETROACTIVE,
+        DC_NONRECURRENT,
         "railroad_benefits_overpayment_withheld",
         "railroad_benefits_medicare_premium_withheld",
     ],

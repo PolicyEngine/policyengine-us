@@ -36,3 +36,56 @@
     railroad_disability_benefits: 0
   output:
     dc_ccsp_countable_income: 0
+
+- name: DC CCSP excludes a nonrecurrent railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP deducts disjoint disability and nonrecurrent railroad payments.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 18_000
+    railroad_disability_benefits: 6_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 6_000
+  output:
+    dc_ccsp_countable_income: 500
+
+- name: A negative nonrecurrent railroad payment adds no DC CCSP income.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 0
+    dc_ccsp_nonrecurrent_railroad_benefits: -1_200
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP deducts a nonrecurrent railroad award only in the year received.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+          2027: 12_000
+        dc_ccsp_nonrecurrent_railroad_benefits:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: DC
+          2027: DC
+  output:
+    dc_ccsp_countable_income:
+      2026-01: 0
+      2027-01: 1_000

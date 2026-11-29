@@ -121,6 +121,8 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     # CalWORKs, ND TANF and CCAP, WY POWER, OR ERDC and TX CCS deduct awards in the year entered.
     "railroad_benefits_retroactive_lump_sum",
     "railroad_benefits_nonretroactive_lump_sum",
+    # DC CCSP deducts nonrecurrent payments in the year entered.
+    "dc_ccsp_nonrecurrent_railroad_benefits",
 }
 
 

@@ -12,12 +12,14 @@ class dc_ccsp_countable_railroad_benefits(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title45/html/USCODE-2023-title45-chap9-subchapIV-sec231a.htm",
     )
     documentation = (
-        "The reported railroad total less annuities the Railroad Retirement Board "
-        "awards for permanent disability."
+        "Railroad benefits after deducting permanent disability payments in "
+        "railroad_disability_benefits and the nonrecurrent payments in "
+        "dc_ccsp_nonrecurrent_railroad_benefits."
     )
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
         total = person("railroad_benefits", period)
         disability = person("railroad_disability_benefits", period)
-        return max_(total - max_(disability, 0), 0)
+        nonrecurrent = person("dc_ccsp_nonrecurrent_railroad_benefits", period)
+        return max_(total - max_(disability, 0) - max_(nonrecurrent, 0), 0)
