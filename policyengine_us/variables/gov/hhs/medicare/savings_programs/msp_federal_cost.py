@@ -22,12 +22,12 @@ class msp_federal_cost(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs
         state = person.household("state_code", period)
-        regular_fmap = p.medicaid.cost_share.fmap[state]
 
         federal_cost = 0
         for month in period.get_subperiods(MONTH):
+            p = parameters(month).gov.hhs
+            regular_fmap = p.medicaid.cost_share.fmap[state]
             category = person("msp_category", month)
             monthly_cost = person("msp_benefit_value", month) + person(
                 "qmb_cost_sharing", month
