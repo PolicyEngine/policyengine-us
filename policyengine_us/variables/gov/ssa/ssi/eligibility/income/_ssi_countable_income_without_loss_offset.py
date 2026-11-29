@@ -19,7 +19,9 @@ def ssi_countable_income_without_loss_offset(
     year = period.this_year
     restored_loss = max_(-add(person, year, sources), 0)
     if state is not None:
-        restored_loss = where(person("state_code", year) == state, restored_loss, 0)
+        restored_loss = where(
+            person.household("state_code", year) == state, restored_loss, 0
+        )
     affected = person.household.any(restored_loss > 0)
     if not np.any(affected):
         return base

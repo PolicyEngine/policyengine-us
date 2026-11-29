@@ -45,6 +45,7 @@ from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
+from policyengine_us.model_api import StateCode
 from policyengine_us.system import system
 
 
@@ -931,26 +932,34 @@ def _state_budget_comparison(policy, state, households):
 
     sources = STATE_LOSS_SOURCES[state]
     restored = _restore_state_losses(households, sources)
-    simulation = _simulation(policy, households + restored)
+    # A different state's loss should leave that household's federal budget intact.
+    out_of_state = {
+        "state": "TX",
+        "adults": [_person(employment_income=6_000, farm_operations_income=-4_800)],
+    }
+    simulation = _simulation(policy, households + restored + [out_of_state])
+    monthly_budget = "ssi_countable_income_monthly" in policy.variables
     people = sum(
         len(household["adults"]) + len(household["children"])
         for household in households
     )
     aged_blind_disabled = simulation.calculate("is_ssi_aged_blind_disabled", YEAR)
     np.testing.assert_array_equal(
-        aged_blind_disabled[:people], aged_blind_disabled[people:]
+        aged_blind_disabled[:people], aged_blind_disabled[people : 2 * people]
     )
     state_budget = ssi_countable_income_without_loss_offset(
         simulation.populations["person"],
         period(MONTH),
         policy.get_parameters_at_instant,
         sources,
+        **({"state": StateCode[state]} if monthly_budget else {}),
     )
-    if "ssi_countable_income_monthly" in policy.variables:
+    if monthly_budget:
         reference = simulation.calculate("ssi_countable_income_monthly", MONTH)
+        np.testing.assert_array_equal(state_budget[-1], reference[-1])
     else:
         reference = simulation.calculate("ssi_countable_income", YEAR) / 12
-    return state_budget[:people], reference[people:]
+    return state_budget[:people], reference[people : 2 * people]
 
 
 state_budget_person = st.tuples(
