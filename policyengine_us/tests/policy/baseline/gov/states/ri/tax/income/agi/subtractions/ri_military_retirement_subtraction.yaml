@@ -70,3 +70,13 @@
     # Born 1954, on or before 1958; AGI 10,000 is under the limit; the
     # 2024 cap of 20,000 does not bind.
     ri_retirement_income_subtraction: 10_000
+
+- name: Rhode Island excludes a non-armed-forces survivor annuity from its military subtraction in 2023.
+  period: 2023
+  input:
+    state_code: RI
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 10_000
+    military_retirement_pay_is_armed_forces: false
+  output:
+    ri_military_retirement_subtraction: 0

@@ -104,3 +104,13 @@
     military_retirement_pay: 10_000
   output:
     in_military_retirement_deduction: 10_000
+
+- name: Indiana excludes a non-armed-forces survivor annuity before 2025.
+  period: 2024
+  input:
+    state_code: IN
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 10_000
+    military_retirement_pay_is_armed_forces: false
+  output:
+    in_military_retirement_deduction: 0

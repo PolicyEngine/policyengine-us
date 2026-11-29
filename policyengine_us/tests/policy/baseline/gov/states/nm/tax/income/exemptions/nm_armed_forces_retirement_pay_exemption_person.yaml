@@ -107,3 +107,14 @@
     is_tax_unit_head_or_spouse: true
   output:
     nm_armed_forces_retirement_pay_exemption_person: 0
+
+- name: New Mexico excludes a non-armed-forces survivor annuity in 2025.
+  period: 2025
+  input:
+    state_code: NM
+    is_surviving_spouse: true
+    is_tax_unit_head_or_spouse: true
+    military_retirement_pay_survivors: 10_000
+    military_retirement_pay_is_armed_forces: false
+  output:
+    nm_armed_forces_retirement_pay_exemption_person: 0
