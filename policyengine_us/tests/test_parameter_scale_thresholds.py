@@ -24,8 +24,8 @@ therefore strictly increase at every instant, again exempting `+inf`.
 so the tests require a `+inf` threshold for the final active rate in each
 shipped ordinary income schedule.
 
-YAML's `.nan` loads as a float in a scalar or nested value, and every
-comparison with it is false, so no parameter value may hold NaN at any depth.
+YAML's `.nan` loads as a float in a scalar or nested value. Every comparison
+with NaN except `!=` is false, so no parameter value may hold NaN at any depth.
 """
 
 import calendar
