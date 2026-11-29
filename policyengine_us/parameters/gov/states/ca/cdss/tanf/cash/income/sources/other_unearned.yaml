@@ -11,6 +11,8 @@ metadata:
 values:
   2017-12-20:
     - social_security_retirement
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
     - railroad_benefits_excluding_retroactive_lump_sum
     - social_security_survivors
     - social_security_dependents

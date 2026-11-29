@@ -203,3 +203,28 @@
   output:
     nd_ccap_gross_income: 0
     nd_ccap_countable_income: 0
+
+- name: North Dakota CCAP excludes a railroad lump-sum death payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        railroad_benefits: 255
+        railroad_benefits_nonretroactive_lump_sum: 255
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_ccap_gross_income: 0
+    nd_ccap_countable_income: 0

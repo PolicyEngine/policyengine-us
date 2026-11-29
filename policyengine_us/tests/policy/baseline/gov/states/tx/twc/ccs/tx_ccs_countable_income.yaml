@@ -43,3 +43,34 @@
     tx_ccs_countable_income:
       2026-01: 0
       2027-01: 1_000
+
+- name: Texas CCS excludes a nonretroactive one-time railroad payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+    railroad_benefits_nonretroactive_lump_sum: 12_000
+  output:
+    tx_ccs_countable_income: 0
+
+- name: Texas CCS deducts both kinds of railroad lump sums.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 6_000
+    railroad_benefits_nonretroactive_lump_sum: 3_000
+  output:
+    tx_ccs_countable_income: 250
+
+- name: Texas CCS floors railroad income at zero after the one-time deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 0
+    railroad_benefits_nonretroactive_lump_sum: 1_200
+  output:
+    tx_ccs_countable_income: 0

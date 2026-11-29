@@ -10,6 +10,8 @@ values:
     - pension_income
     # Oregon excludes retroactive awards covering more than one month,
     # including awards recipients receive in installments.
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
     - railroad_benefits_excluding_retroactive_lump_sum
     - retirement_distributions
     - military_retirement_income

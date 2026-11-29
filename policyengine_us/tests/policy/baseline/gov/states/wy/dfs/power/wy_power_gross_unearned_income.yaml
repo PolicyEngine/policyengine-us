@@ -85,3 +85,13 @@
   output:
     wy_power_gross_unearned_income: 0
     wy_power_resources_eligible: false
+
+- name: Wyoming POWER excludes a railroad lump-sum death payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    railroad_benefits: 255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    wy_power_gross_unearned_income: 0

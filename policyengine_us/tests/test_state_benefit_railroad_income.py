@@ -316,7 +316,8 @@ REST_TAXABLE = "taxable_railroad_pension_benefits"
 REST_TAX_FREE = "tax_exempt_railroad_pension_benefits"
 TIER_1 = {TIER_1_TAXABLE, TIER_1_DEPENDENT, TIER_1_TAX_FREE}
 RETROACTIVE = "railroad_benefits_retroactive_lump_sum"
-WITHOUT_RETROACTIVE = "railroad_benefits_excluding_retroactive_lump_sum"
+NONRETROACTIVE = "railroad_benefits_nonretroactive_lump_sum"
+WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -327,7 +328,8 @@ RAILROAD_DOLLARS = {
     | {REST_TAXABLE, REST_TAX_FREE},
     "nc_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     RETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    WITHOUT_RETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    NONRETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    WITHOUT_LUMP_SUMS: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits_for_taxability": {
@@ -343,14 +345,22 @@ RAILROAD_DOLLARS = {
     REST_TAXABLE: {REST_TAXABLE},
     REST_TAX_FREE: {REST_TAX_FREE},
 }
+# A withholding amount or excluded lump sum alone does not count as income.
 RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
+    RETROACTIVE,
+    NONRETROACTIVE,
     "railroad_benefits_overpayment_withheld",
     "railroad_benefits_medicare_premium_withheld",
 }
 
-# Each tax part can include retroactive and other dollars unless the amount
-# selects one side of that partition.
-RAILROAD_TIMING = {RETROACTIVE: (True,), WITHOUT_RETROACTIVE: (False,)}
+# Each tax part can include all three kinds of payments unless the amount
+# holds only one kind.
+ALL_PAYMENT_KINDS = {"recurring", "retroactive", "nonretroactive"}
+RAILROAD_PAYMENT_KINDS = {
+    WITHOUT_LUMP_SUMS: {"recurring"},
+    RETROACTIVE: {"retroactive"},
+    NONRETROACTIVE: {"nonretroactive"},
+}
 
 SIGNAL = (
     "Reads receipt of Social Security disability as a yes-or-no test, not an "
@@ -599,10 +609,10 @@ def test_r3_requires_a_reason_for_each_exception(monkeypatch):
 def counts_railroad_twice(names):
     """Check whether two mapped entries name the same railroad dollars."""
     dollars = [
-        (part, retroactive)
+        (part, kind)
         for name in names
         for part in RAILROAD_DOLLARS.get(name, ())
-        for retroactive in RAILROAD_TIMING.get(name, (False, True))
+        for kind in RAILROAD_PAYMENT_KINDS.get(name, ALL_PAYMENT_KINDS)
     ]
     return len(dollars) != len(set(dollars))
 
@@ -625,12 +635,12 @@ def test_no_list_holds_railroad_benefits_twice():
     assert not repeated, repeated
 
 
-def test_r4_accepts_the_retroactive_partition():
-    assert not counts_railroad_twice([WITHOUT_RETROACTIVE, RETROACTIVE])
+def test_r4_accepts_the_lump_sum_partition():
+    assert not counts_railroad_twice([WITHOUT_LUMP_SUMS, RETROACTIVE, NONRETROACTIVE])
 
 
-@pytest.mark.parametrize("part", [WITHOUT_RETROACTIVE, RETROACTIVE])
-def test_r4_rejects_gross_with_either_retroactive_part(part):
+@pytest.mark.parametrize("part", [WITHOUT_LUMP_SUMS, RETROACTIVE, NONRETROACTIVE])
+def test_r4_rejects_gross_with_any_payment_part(part):
     assert counts_railroad_twice(["railroad_benefits", part])
 
 
@@ -995,6 +1005,8 @@ def test_r5_retains_a_gap_in_an_earlier_parameter_list(monkeypatch, tmp_path):
 @pytest.mark.parametrize(
     "component",
     [
+        RETROACTIVE,
+        NONRETROACTIVE,
         "railroad_benefits_overpayment_withheld",
         "railroad_benefits_medicare_premium_withheld",
     ],

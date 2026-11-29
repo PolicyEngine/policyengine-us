@@ -16,7 +16,8 @@ values:
     # Regular periodic withdrawals from annuities, pensions, and other
     # retirement plans are countable income (exclusion #8 exception).
     - pension_income
-    # PolicyEngine subtracts the reported retroactive railroad amount.
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
     - railroad_benefits_excluding_retroactive_lump_sum
     - alimony_income
     - child_support_received

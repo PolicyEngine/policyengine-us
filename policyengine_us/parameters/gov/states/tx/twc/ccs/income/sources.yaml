@@ -11,6 +11,8 @@ values:
     - alimony_income
     # Texas counts regular railroad annuities under 40 TAC 809.44(c) and
     # excludes one-time cash payments under 40 TAC 809.44(b)(20).
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
     - railroad_benefits_excluding_retroactive_lump_sum
     # The statute defines excluded sources rather than included sources:
     # Medicare, Medicaid, SNAP, school meals, housing assistance

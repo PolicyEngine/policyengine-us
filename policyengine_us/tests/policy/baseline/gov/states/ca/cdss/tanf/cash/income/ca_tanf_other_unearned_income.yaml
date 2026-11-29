@@ -42,3 +42,13 @@
     ca_tanf_other_unearned_income:
       2026: 0
       2027: 12_000
+
+- name: CalWORKs excludes a railroad lump-sum death payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    railroad_benefits: 255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    ca_tanf_other_unearned_income: 0

@@ -166,3 +166,14 @@
     or_erdc_countable_income:
       2026-12: 0
       2027-01: 1_000
+
+- name: Oregon ERDC excludes a railroad lump-sum death payment.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 62
+    railroad_benefits: 255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    or_erdc_countable_income: 0

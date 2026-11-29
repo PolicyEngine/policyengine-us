@@ -120,6 +120,7 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     "railroad_benefits_overpayment_withheld",
     # CalWORKs, ND TANF and CCAP, WY POWER, OR ERDC and TX CCS deduct awards in the year entered.
     "railroad_benefits_retroactive_lump_sum",
+    "railroad_benefits_nonretroactive_lump_sum",
 }
 
 
