@@ -21,7 +21,8 @@ threshold empties a bracket and an inverted one is clamped (#9084), so either
 silently taxes a band at the wrong rate. Each filing status's thresholds must
 therefore strictly increase at every instant, again exempting `+inf`.
 `tax_at_main_rates` leaves income above a finite final threshold untaxed,
-so the shipped ordinary income schedules must end at `+inf`.
+so the tests require a `+inf` threshold for the final active rate in each
+shipped ordinary income schedule.
 
 YAML's `.nan` loads as a float in a scalar or nested value, and every
 comparison with it is false, so no parameter value may hold NaN at any depth.
@@ -425,8 +426,10 @@ def _mapped_threshold_errors(node):
                 columns[column][bracket] = leaf
         else:
             columns[None][bracket] = child
+    errors = []
     instants_by_error = defaultdict(list)
     for column, leaves in columns.items():
+        name = node.name if column is None else f"{node.name}.*.{column}"
         instants = sorted(
             {
                 value_at_instant.instant_str
@@ -441,20 +444,24 @@ def _mapped_threshold_errors(node):
                 if bracket in leaves
                 and (value := leaves[bracket]._get_at_instant(instant_str)) is not None
             ]
+            if len(present) == 1:
+                bracket, value = present[0]
+                if isinstance(value, float) and math.isnan(value):
+                    errors.append(
+                        f"{name}: bracket {bracket} threshold nan at {instant_str}"
+                    )
             for (lower, low), (upper, high) in zip(present, present[1:]):
                 if not low < high and not low == high == math.inf:
-                    instants_by_error[(column, lower, upper)].append(
+                    instants_by_error[(name, lower, upper)].append(
                         (instant_str, low, high)
                     )
-    errors = []
-    for (column, lower, upper), cases in instants_by_error.items():
+    for (name, lower, upper), cases in instants_by_error.items():
         instant_str, low, high = cases[0]
         when = instant_str
         if len(cases) > 1:
             when = (
                 f"{instant_str} and {len(cases) - 1} later instants to {cases[-1][0]}"
             )
-        name = node.name if column is None else f"{node.name}.*.{column}"
         errors.append(
             f"{name}: bracket {upper} threshold {high:,.15g} does not exceed "
             f"bracket {lower} threshold {low:,.15g} at {when}"
@@ -525,6 +532,19 @@ def test_mapped_threshold_guard_ignores_only_parked_positive_infinity():
     ]
 
 
+def test_mapped_threshold_guard_flags_lone_nan():
+    table = _mapped_table(
+        {
+            1: {"SINGLE": {"2024-01-01": math.nan, "2025-01-01": 100}},
+            2: {"SINGLE": {"2025-01-01": 200}},
+        }
+    )
+
+    assert _mapped_threshold_errors(table) == [
+        "root.thresholds.*.SINGLE: bracket 1 threshold nan at 2024-01-01",
+    ]
+
+
 def test_mapped_bracket_thresholds_strictly_increase(system):
     tables = _mapped_threshold_tables(system)
     errors = [error for table in tables for error in _mapped_threshold_errors(table)]
@@ -532,8 +552,94 @@ def test_mapped_bracket_thresholds_strictly_increase(system):
     assert {
         "gov.irs.income.bracket.thresholds",
         "gov.irs.capital_gains.thresholds",
+        "gov.contrib.additional_tax_bracket.bracket.thresholds",
     } <= {table.name for table in tables}
     assert not errors, "\n".join(errors)
+
+
+def _income_bracket_top_threshold_errors(schedule):
+    rates = schedule.rates.children
+    threshold_brackets = schedule.thresholds.children
+    statuses = {
+        status for bracket in threshold_brackets.values() for status in bracket.children
+    }
+    if not statuses:
+        return [f"{schedule.name}.thresholds: no filing statuses"]
+
+    rate_instants = {
+        value.instant_str for rate in rates.values() for value in rate.values_list
+    }
+    errors = []
+    for status in sorted(statuses):
+        thresholds = {
+            key: bracket.children[status]
+            for key, bracket in threshold_brackets.items()
+            if status in bracket.children
+        }
+        threshold_instants = {
+            value.instant_str
+            for threshold in thresholds.values()
+            for value in threshold.values_list
+        }
+        checked = False
+        for instant_str in sorted(rate_instants | threshold_instants):
+            active_rates = {
+                key
+                for key, rate in rates.items()
+                if rate._get_at_instant(instant_str) is not None
+            }
+            if not active_rates:
+                continue
+
+            active_thresholds = {
+                key: value
+                for key, threshold in thresholds.items()
+                if (value := threshold._get_at_instant(instant_str)) is not None
+            }
+            checked = checked or bool(active_thresholds)
+            rate_count = len(active_rates)
+            if active_rates != {str(i) for i in range(1, rate_count + 1)}:
+                errors.append(
+                    f"{schedule.name}.rates: expected consecutive keys from 1 "
+                    f"for {status} at {instant_str}, got {sorted(active_rates)}"
+                )
+                continue
+
+            final_key = str(rate_count)
+            top = active_thresholds.get(final_key)
+            if top != math.inf:
+                errors.append(
+                    f"{schedule.name}.thresholds.{final_key}.{status}: "
+                    f"top threshold {top} at {instant_str}"
+                )
+        if not checked:
+            errors.append(f"{schedule.name}: no active thresholds for {status}")
+
+    return errors
+
+
+def test_income_bracket_top_guard_flags_inactive_rates():
+    schedule = ParameterNode(
+        "root",
+        data={
+            "rates": {
+                1: {"2024-01-01": 0.10},
+                2: {"2024-01-01": 0.35, "2027-01-01": None},
+                3: {"2024-01-01": 0.37, "2026-01-01": None, "2027-01-01": 0.37},
+            },
+            "thresholds": {
+                1: {"SINGLE": {"2024-01-01": 100}},
+                2: {"SINGLE": {"2024-01-01": 640_600}},
+                3: {"SINGLE": {"2024-01-01": math.inf}},
+            },
+        },
+    )
+
+    assert _income_bracket_top_threshold_errors(schedule) == [
+        "root.thresholds.2.SINGLE: top threshold 640600 at 2026-01-01",
+        "root.rates: expected consecutive keys from 1 for SINGLE "
+        "at 2027-01-01, got ['1', '3']",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -544,34 +650,10 @@ def test_mapped_bracket_thresholds_strictly_increase(system):
     ],
 )
 def test_shipped_income_bracket_top_thresholds_are_infinite(name, system):
-    table = system.parameters.get_child(f"{name}.thresholds")
-    brackets = sorted(table.children, key=int)
-    assert brackets
-    statuses = {
-        status for bracket in brackets for status in table.children[bracket].children
-    }
-    assert statuses
+    schedule = system.parameters.get_child(name)
+    errors = _income_bracket_top_threshold_errors(schedule)
 
-    for status in sorted(statuses):
-        leaves = [table.children[bracket].children[status] for bracket in brackets]
-        instants = sorted(
-            {
-                value_at_instant.instant_str
-                for leaf in leaves
-                for value_at_instant in leaf.values_list
-            }
-        )
-        checked = 0
-        for instant_str in instants:
-            values = [leaf._get_at_instant(instant_str) for leaf in leaves]
-            if all(value is None for value in values):
-                continue
-            checked += 1
-            assert values[-1] == math.inf, (
-                f"{name}.thresholds.{brackets[-1]}.{status}: "
-                f"top threshold {values[-1]} at {instant_str}"
-            )
-        assert checked, f"{name}: no active thresholds for {status}"
+    assert not errors, "\n".join(errors)
 
 
 def _nan_paths(value, path=""):
