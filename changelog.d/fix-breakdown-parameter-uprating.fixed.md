@@ -1,0 +1,1 @@
+- Index Colorado's CollegeInvest limits, legacy federal exemption thresholds, and the proposed capital-gains thresholds. Add Colorado's 2026 limits and correct the 2032 head-of-household exemption threshold.
