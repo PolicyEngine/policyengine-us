@@ -28,6 +28,9 @@ class ri_retirement_income_subtraction(Variable):
         # retirement income of a taxpayer born on or before the threshold
         # date qualifies, so the age test applies to each person.
         birth_year = person("birth_year", period)
+        # Core stores zero for a birth year omitted from a partial input.
+        age_based_birth_year = period.start.year - person("age", period)
+        birth_year = where(birth_year == 0, age_based_birth_year, birth_year)
         age_eligible = birth_year <= p.birth_year
         # Cap applies per person, not per tax unit
         capped_per_person = (

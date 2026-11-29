@@ -19,7 +19,18 @@ class ri_retirement_income_subtraction_eligible(Variable):
         p_tri = parameters(
             period
         ).gov.states.ri.tax.income.agi.subtractions.taxable_retirement_income
-        age_eligible = older_spouse_birth_year <= p_tri.birth_year
+        person = tax_unit.members
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        age_based_birth_year = period.start.year - person("age", period)
+        birth_year = person("birth_year", period)
+        birth_year = where(birth_year == 0, age_based_birth_year, birth_year)
+        # Use the filers' birth years when they differ from their ages.
+        # Otherwise keep the tax unit's older-spouse birth year.
+        age_eligible = where(
+            tax_unit.any(head_or_spouse & (birth_year != age_based_birth_year)),
+            tax_unit.any(head_or_spouse & (birth_year <= p_tri.birth_year)),
+            older_spouse_birth_year <= p_tri.birth_year,
+        )
         income_eligible = income < p_tri.income_limit[filing_status]
 
         return age_eligible & income_eligible

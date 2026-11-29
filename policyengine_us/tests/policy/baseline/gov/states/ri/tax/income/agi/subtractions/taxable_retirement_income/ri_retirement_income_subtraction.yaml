@@ -271,3 +271,25 @@
   output:
     # min(60,000, 50,000) + min(20,000, 50,000) = 70,000; AGI 80,000 < 133,750.
     ri_retirement_income_subtraction: 70_000
+
+- name: Rhode Island uses a filer's entered birth year when it differs from age.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 60
+        birth_year: 1959
+        taxable_pension_income: 12_000
+      spouse:
+        age: 60
+        taxable_pension_income: 8_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: RI
+  output:
+    ri_retirement_income_subtraction_eligible: true
+    ri_retirement_income_subtraction: 12_000
