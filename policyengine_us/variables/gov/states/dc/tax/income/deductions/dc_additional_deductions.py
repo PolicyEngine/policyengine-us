@@ -25,14 +25,20 @@ class dc_additional_deductions(Variable):
         # filer's election takes it: none after 2028 under current federal
         # law, and any that a reform extends.
         p = parameters(period)
+        sources = p.gov.states.dc.tax.income.deductions.additional.sources
+        total = tax_unit.empty_array()
+        if not sources:
+            return total
+
         federal = p.gov.irs.deductions
         itemizes = tax_unit("tax_unit_itemizes", period)
-        total = 0
-        for deduction in p.gov.states.dc.tax.income.deductions.additional.sources:
+        for deduction in sources:
             allowed_federally = where(
                 itemizes,
                 deduction in federal.deductions_if_itemizing,
                 deduction in federal.deductions_if_not_itemizing,
             )
-            total = total + allowed_federally * tax_unit(deduction, period)
+            # Expired deductions may no longer have the parameters they need.
+            if allowed_federally.any():
+                total += where(allowed_federally, tax_unit(deduction, period), 0)
         return total

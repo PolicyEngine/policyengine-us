@@ -228,3 +228,73 @@
     # 26 U.S.C. 224(h) allows no deduction for taxable years beginning after
     # December 31, 2028.
     dc_additional_deductions: 0
+
+- name: 2029 itemizer, when only the federal itemizing list keeps the car loan deduction, DC follows it.
+  period: 2029
+  input:
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - itemized_taxable_income_deductions
+      - tip_income_deduction
+      - overtime_income_deduction
+      - auto_loan_interest_deduction
+    state_code: DC
+    tax_unit_itemizes: true
+    auto_loan_interest_deduction: 2_000
+  output:
+    dc_additional_deductions: 2_000
+
+- name: 2029 standard filer under the same change, the standard list still drops the car loan deduction.
+  period: 2029
+  input:
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - itemized_taxable_income_deductions
+      - tip_income_deduction
+      - overtime_income_deduction
+      - auto_loan_interest_deduction
+    state_code: DC
+    tax_unit_itemizes: false
+    auto_loan_interest_deduction: 2_000
+  output:
+    dc_additional_deductions: 0
+
+- name: 2029 DC skips a source absent from both federal lists.
+  period: 2029
+  input:
+    gov.states.dc.tax.income.deductions.additional.sources:
+      - unknown_deduction
+    state_code: DC
+  output:
+    dc_additional_deductions: 0
+
+- name: 2029 mixed filers, an excluded infinite car loan deduction contributes zero.
+  period: 2029
+  input:
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - itemized_taxable_income_deductions
+      - tip_income_deduction
+      - overtime_income_deduction
+      - auto_loan_interest_deduction
+    people:
+      standard_filer: {}
+      itemizer: {}
+    tax_units:
+      standard:
+        members: [standard_filer]
+        tax_unit_itemizes: false
+        auto_loan_interest_deduction: .inf
+      itemized:
+        members: [itemizer]
+        tax_unit_itemizes: true
+        auto_loan_interest_deduction: 2_000
+    households:
+      standard:
+        members: [standard_filer]
+        state_code: DC
+      itemized:
+        members: [itemizer]
+        state_code: DC
+  output:
+    dc_additional_deductions: [0, 2_000]

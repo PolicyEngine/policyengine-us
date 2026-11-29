@@ -2627,10 +2627,13 @@ candidates:
     revenue for them against a February baseline that "did not assume any decoupling from OBBBA provisions". On where
     an itemizer takes them, PolicyEngine-US follows the text of (a)(1) and (c)(2) over the Schedule I placement,
     because the statute comes first and the agency breaks only true ties. It deducts the four amounts in computing DC
-    taxable income and uses DC adjusted gross income before those amounts for the reduction. If OTR's 2026 D-40 puts
-    the four new deductions on Schedule I, an itemizer above the reduction threshold keeps amounts the model reduces,
-    and DC adjusted gross income falls. The act, booklet and fiscal impact statement passages are captured
-    under source_conflicts/sources/us-dc/.
+    taxable income and uses DC adjusted gross income before those amounts for the reduction. If OTR puts the new
+    deductions on Schedule I, the filer with DC tax withholding in the example keeps the full $15,000 tips
+    deduction, including the $1,500 that the model's reduction absorbs. A second $250,000 filer with $20,000
+    of deductible mortgage interest and $1,000 of real estate taxes already keeps the full $15,000 in the model.
+    The $2,500 reduction is smaller than that filer's other deductions. Schedule I would lower DC adjusted gross
+    income to $235,000 and the reduction to $1,750 for both filers. The act, booklet and fiscal impact statement
+    passages are captured under source_conflicts/sources/us-dc/.
 - id: us-dc:basic-standard-deduction-2026-amount
   program: income-tax
   years:
