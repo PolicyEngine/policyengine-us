@@ -76,3 +76,11 @@
     military_retirement_pay_is_armed_forces: false
   output:
     nd_military_retirement_subtraction: 0
+
+- name: North Dakota counts Space Force retired pay under the armed forces statute.
+  period: 2024
+  input:
+    state_code: ND
+    military_retirement_pay: 10_000
+  output:
+    nd_military_retirement_subtraction: 10_000

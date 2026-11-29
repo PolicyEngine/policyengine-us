@@ -1,0 +1,4 @@
+Source: https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol1/pdf/CFR-2025-title20-vol1-sec212-2.pdf
+Excerpt from section 212.2. Text extracted with pdftotext and line breaks joined.
+
+Military service is the performance of active service by an individual in the armed forces of the United States.

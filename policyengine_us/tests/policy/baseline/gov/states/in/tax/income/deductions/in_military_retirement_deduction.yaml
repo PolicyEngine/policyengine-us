@@ -96,3 +96,11 @@
   output:
     # 6,250 + 100% of (30,000 - 6,250).
     in_military_retirement_deduction: 30_000
+
+- name: Indiana counts Space Force retired pay as armed forces pay in 2024.
+  period: 2024
+  input:
+    state_code: IN
+    military_retirement_pay: 10_000
+  output:
+    in_military_retirement_deduction: 10_000

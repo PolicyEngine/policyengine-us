@@ -4962,6 +4962,43 @@ candidates:
   state: unreviewed
   note: PE-US applies the floor to the prior year's guideline, rounded to cents, with the statute's strict "less
     than" (in_eap_eligible.py).
+- id: us-in:military-retirement-space-force-before-2025
+  program: income-tax
+  years:
+    from: 2021
+    to: 2024
+    type: tax
+  question: Can Indiana filers deduct Space Force retired pay before 2025?
+  sources:
+  - kind: statute
+    citation: IC 6-3-2-4(a)(2), 2024 Indiana Code
+    url: https://iga.in.gov/laws/2024/ic/titles/6#6-3-2-4
+  - kind: statute
+    citation: HEA 1280 (2025), sections 2 and 3
+    url: https://iga.in.gov/legislative/2025/bills/house/1280/details
+  - kind: statute
+    citation: 10 U.S.C. 101(a)(4)
+    url: https://uscode.house.gov/us/usc/t10/s101/
+  - kind: guidance
+    citation: Indiana Department of Revenue, 2025 Legislative Synopsis, HEA 1280
+    url: https://www.in.gov/dor/files/legislative-synopsis-2025.pdf#page=103
+  - kind: guidance
+    citation: Indiana Department of Revenue, Income Tax Information Bulletin 27
+    url: https://www.in.gov/dor/files/ib27.pdf#page=4
+  readings:
+    statute: If the earlier statute used an inclusive list, filers can rely on the general armed forces category,
+      which includes the Space Force under federal law.
+    other: The Department of Revenue dates Space Force coverage to January 1, 2025, the date it gives for HEA 1280.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/deductions/in_military_retirement_deduction.py
+    - policyengine_us/variables/household/income/person/retirement/military_retirement_pay_is_armed_forces.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10655
+  state: open
+  note: The model treats the earlier branch list as inclusive and counts Space Force pay under the armed forces
+    category. The General Assembly pages did not expose the earlier code or enrolled act for verification.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
@@ -8938,6 +8975,35 @@ candidates:
     and $105,227; 8, $107,574 and $107,565; 9, $109,914 and $109,903; 11, $114,582 and $114,580; 12, $116,922 and
     $116,919. Size 1 is below the ceiling, size 10 equals it, and from size 13 150% of the guideline exceeds the
     table. Verify each later fiscal-year table.'
+- id: us-nd:military-retirement-space-force
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Can North Dakota filers subtract taxable Space Force retired pay?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-38-30.3(2)(r)
+    url: https://ndlegis.gov/cencode/t57c38.pdf#page=35
+  - kind: statute
+    citation: 10 U.S.C. 101(a)(4)
+    url: https://uscode.house.gov/us/usc/t10/s101/
+  - kind: guidance
+    citation: North Dakota Office of State Tax Commissioner, Military Service Members guideline
+    url: https://www.tax.nd.gov/sites/www/files/documents/guidelines/individual/military-service-members.pdf#page=2
+  readings:
+    statute: Filers can subtract taxable Space Force retired pay. The federal definition includes the Space Force
+      in the armed forces of the United States.
+    other: The Tax Commissioner defines the armed forces for this subtraction by naming five branches and omits
+      the Space Force.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/income/subtractions/nd_military_retirement_subtraction.py
+    - policyengine_us/variables/household/income/person/retirement/military_retirement_pay_is_armed_forces.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10655
+  state: unreviewed
 - id: us-nd:renters-refund-capital-losses
   program: renter-credit
   years:

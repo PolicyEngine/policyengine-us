@@ -1,0 +1,4 @@
+Source: https://uscode.house.gov/us/usc/t10/s101/
+Excerpt from subsection (a)(4). Text extracted with pandoc and line breaks joined.
+
+The term “armed forces” means the Army, Navy, Air Force, Marine Corps, Space Force, and Coast Guard.
