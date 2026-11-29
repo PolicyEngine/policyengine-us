@@ -24,20 +24,26 @@ class ms_itemized_deductions_unit(Variable):
     )
     defined_for = StateCode.MS
 
-    # itemized_deductions_less_salt already includes the federal miscellaneous
-    # deduction above the 2% floor (Form 80-108 lines 7a to 7d before 2018), so
-    # misc_deduction is not added again: Miss. Code Ann. 27-7-17(4) bars
-    # deducting the same item more than once.
-    adds = [
-        "itemized_deductions_less_salt",
-        "ms_real_estate_tax_deduction",
-    ]
-    # Winnings reported by Mississippi casinos bear a separate 3% tax and are
-    # not Mississippi income, and Mississippi gaming losses come off the
-    # itemized deductions (Schedule A line 7b). Mississippi income here
-    # leaves out all gambling winnings, including those from other states,
-    # so the federal wagering losses deduction is left out as well.
-    subtracts = ["wagering_losses_deduction"]
+    def formula(tax_unit, period):
+        # itemized_deductions_less_salt already includes the federal miscellaneous
+        # deduction above the 2% floor (Form 80-108 lines 7a to 7d before 2018), so
+        # misc_deduction is not added again: Miss. Code Ann. 27-7-17(4) bars
+        # deducting the same item more than once.
+        deductions = add(
+            tax_unit,
+            period,
+            ["itemized_deductions_less_salt", "ms_real_estate_tax_deduction"],
+        )
+        # Winnings reported by Mississippi casinos bear a separate 3% tax and are
+        # not Mississippi income, and Mississippi gaming losses come off the
+        # itemized deductions (Schedule A line 7b). Mississippi income here
+        # leaves out all gambling winnings, including those from other states,
+        # so the federal wagering losses deduction is left out as well.
+        deductions = deductions - tax_unit("wagering_losses_deduction", period)
+        allowed_share = tax_unit(
+            "itemized_taxable_income_deductions_allowed_share", period
+        )
+        return deductions * allowed_share
 
     # Mississippi allows itemized deductions for gaming establishments and gender transition procedures
     # which are currently not modeled
