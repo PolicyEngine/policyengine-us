@@ -165,11 +165,37 @@
     # 84 * 0.01 / 12 = 0.07
     ss_retirement_age_adjustment_factor: 1.07
 
-- name: Born 1913 credits run to the end of 1983, 72 increment months
+- name: Born January 2, 1913, credits run to the end of 1983 for 72 increment months
   period: 2026
   input:
     age: 113  # Born 1913, age 71 at the start of 1984
     ss_claiming_age: 72
   output:
+    # The model has only the birth year, so the birth is taken as January 2.
+    # POMS RS 00615.692E: 72 maximum increment months for 01/02/13 thru
+    # 02/01/13; other 1913 birth dates get 61 to 73.
     # 852 months ceiling less 780 = 72 months; 72 * 0.01 / 12 = 0.06
     ss_retirement_age_adjustment_factor: 1.06
+
+- name: Born 1900 claiming at 70 in 1970 gets no credit, since increment months start in 1971
+  period: 2026
+  input:
+    age: 126  # Born 1900, reached 70 in 1970
+    ss_claiming_age: 70
+  output:
+    ss_full_retirement_age_months: 780  # 65 years
+    # 42 USC 402(w)(2)(A) counts increment months only after December 1970,
+    # and POMS RS 00615.690A.7 dates the first DRCs to January 1971. The
+    # months from 65 to 70 fell in 1965 through 1969, so none count.
+    ss_retirement_age_adjustment_factor: 1
+
+- name: Born 1903 claiming at 72 gets increment months from January 1971 only
+  period: 2026
+  input:
+    age: 123  # Born 1903, reached FRA (65) in 1968 and 68 in 1971
+    ss_claiming_age: 72
+  output:
+    # Increment months run from January 1971 through December 1974, the
+    # month before age 72: 48 months at 1/12 of 1 percent a month.
+    # 48 * 0.01 / 12 = 0.04
+    ss_retirement_age_adjustment_factor: 1.04

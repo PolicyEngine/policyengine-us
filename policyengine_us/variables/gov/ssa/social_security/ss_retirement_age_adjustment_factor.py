@@ -48,14 +48,24 @@ class ss_retirement_age_adjustment_factor(Variable):
         # that months before 1984 ran to age 72 (42 USC 402(w)(2)(A),
         # Pub. L. 98-21 sec. 114(c)(2)). A person's ceiling therefore runs
         # to the later of age 70 and the start of 1984, capped at age 72.
+        # Increment months also begin no earlier than January 1971, the first
+        # month after December 1970 under 402(w)(2)(A).
+        # The formula knows only the birth year, so each birth is taken as
+        # January 2, the first day of a POMS RS 00615.692E birth-date row.
+        # Other birth dates can differ from that chart: 1913 births get 61 to
+        # 73 months by date (72 here), and a January 1 birth belongs to the
+        # prior year's row, so January 1, 1955 gets 48 months (46 here).
         delayed = p.delayed_retirement
+        months_at_start = (delayed.start_year - birth_year) * MONTHS_IN_YEAR
+        first_month = max_(fra_months, months_at_start)
         months_at_cutoff = (delayed.max_age_cutoff_year - birth_year) * MONTHS_IN_YEAR
         max_months = min_(
             max_(months_at_cutoff, delayed.max_age * MONTHS_IN_YEAR),
             delayed.max_age_before_1984 * MONTHS_IN_YEAR,
         )
         years_delayed = (
-            max_(min_(claiming_age_months, max_months) - fra_months, 0) / MONTHS_IN_YEAR
+            max_(min_(claiming_age_months, max_months) - first_month, 0)
+            / MONTHS_IN_YEAR
         )
 
         # Credit rate by birth year from scale parameter
