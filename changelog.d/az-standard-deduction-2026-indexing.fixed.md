@@ -1,0 +1,1 @@
+- Set Arizona's 2026 standard deduction by filing status and index later amounts using the IRS inflation index.
