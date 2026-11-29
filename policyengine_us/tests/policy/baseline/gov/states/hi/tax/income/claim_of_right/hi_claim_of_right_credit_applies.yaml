@@ -130,6 +130,7 @@
     tax_unit_itemizes: true
     claim_of_right_relief_claimed: true
     hi_claim_of_right_credit_applies: true
+    hi_claim_of_right_credit: 2_000
     adjusted_gross_income: 100_000
     hi_additions: 0
     hi_subtractions: 0
