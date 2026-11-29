@@ -343,9 +343,9 @@
     # Section 8(6): retained deeming combines $600 + $20,000 before exclusions.
     ky_ssp_countable_income: [815.83, 0]
 
-
 - name: Case 16, an eligible couple leaves out a dependent child's wages.
   period: 2026-01
+  reforms: policyengine_us.tests.core.test_ssi_earned_sources_properties.CoreDefaultMaritalUnits
   absolute_error_margin: 0.01
   input:
     people:
@@ -373,6 +373,7 @@
 
 - name: Case 17, an eligible couple leaves out an unrelated adult's wages.
   period: 2026-01
+  reforms: policyengine_us.tests.core.test_ssi_earned_sources_properties.CoreDefaultMaritalUnits
   absolute_error_margin: 0.01
   input:
     people:
@@ -401,6 +402,7 @@
 
 - name: Case 18, each applicant counts the wages of their own ineligible spouse.
   period: 2026-01
+  reforms: policyengine_us.tests.core.test_ssi_earned_sources_properties.CoreDefaultMaritalUnits
   absolute_error_margin: 0.01
   input:
     people:

@@ -151,6 +151,16 @@ class RevertAddedEarnedSources(Reform):
         )
 
 
+class CoreDefaultMaritalUnits(Reform):
+    """Let Core assign its default marital unit to omitted groups in YAML tests."""
+
+    def apply(self):
+        pass
+
+    def preprocess_situation(self, situation, default_period=None):
+        return situation
+
+
 @pytest.fixture(scope="module")
 def policy():
     return system
