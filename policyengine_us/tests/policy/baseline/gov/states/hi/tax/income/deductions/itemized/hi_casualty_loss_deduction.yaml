@@ -42,7 +42,7 @@
         casualty_loss: 100
     tax_units:
       tax_unit:
-        hi_agi: 2_000
+        hi_agi: 1_500
         members: [person1, person2]
     households:
       household:
@@ -50,7 +50,7 @@
         state_code: HI
   output:
     filing_status: JOINT
-    # (100 + 100 - 100) - 10% x 2,000 = 100 - 200, below zero
+    # (100 + 100 - 100) - 10% x 1,500 = 100 - 150, below zero
     hi_casualty_loss_deduction: 0
 
 - name: larger loss
@@ -74,7 +74,7 @@
     # (200 + 100 - 100) - 10% x 1,000 = 200 - 100
     hi_casualty_loss_deduction: 100
 
-- name: AGI exceed loss
+- name: AGI exceeds the filers' loss, and a dependent's loss is left out
   period: 2022
   input:
     people:
@@ -82,16 +82,21 @@
         casualty_loss: 100
       person2:
         casualty_loss: 100
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+        casualty_loss: 1_000
     tax_units:
       tax_unit:
         hi_agi: 3_000
-        members: [person1, person2]
+        members: [person1, person2, person3]
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3]
         state_code: HI
   output:
     filing_status: JOINT
+    # The dependent's 1,000 stays off the filers' return.
     # (100 + 100 - 100) - 10% x 3,000 = 100 - 300, below zero
     hi_casualty_loss_deduction: 0
 

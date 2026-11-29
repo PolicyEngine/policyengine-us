@@ -31,9 +31,9 @@
   input:
     state_code: AL
     casualty_loss: 1_000
-    al_agi: 11_000
+    al_agi: 9_500
   output:
-    # (1,000 - 100) - 10% x 11,000 = 900 - 1,100, below zero
+    # (1,000 - 100) - 10% x 9,500 = 900 - 950, below zero
     al_casualty_loss_deduction: 0
 
 - name: Case 3, a loss not attributable to a declared disaster is not deductible from 2018.
