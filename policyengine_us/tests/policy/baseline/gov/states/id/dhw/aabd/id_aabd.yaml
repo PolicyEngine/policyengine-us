@@ -209,3 +209,157 @@
     # zero, so countable income is $500 - $20 = $480 either way.
     # $545 - $480 = $65, capped at the $53 maximum.
     id_aabd: 53
+
+- name: Case 12, Idaho restores the ineligible spouse's farm loss before deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        social_security_retirement: 3_600
+        id_aabd_living_arrangement: SINGLE
+      spouse:
+        age: 40
+        employment_income: 12_000
+        farm_operations_income: -6_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: ID
+  output:
+    # Idaho counts $280 of Social Security and ($1,000 - $65) / 2
+    # of deemed wages. The $747.50 total exceeds the $545 allowance.
+    id_aabd: [0, 0]
+
+- name: Case 13, the applicant's farm loss cannot reduce the spouse's deemed wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        social_security_retirement: 3_600
+        employment_income: 1_200
+        farm_operations_income: -2_400
+        id_aabd_living_arrangement: SINGLE
+      spouse:
+        age: 40
+        employment_income: 7_800
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: ID
+  output:
+    # Idaho counts $280 of Social Security and ($750 - $65) / 2
+    # of combined wages. The $622.50 total exceeds the $545 allowance.
+    id_aabd: [0, 0]
+
+- name: Case 14, Idaho restores one spouse's residual farm loss before pooling a couple's earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        social_security_retirement: 8_550
+        farm_operations_income: -1_200
+        id_aabd_living_arrangement: COUPLE
+      second:
+        age: 70
+        employment_income: 2_400
+        id_aabd_living_arrangement: COUPLE
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: ID
+  output:
+    # Each spouse receives $384 - ($712.50 - $20 + ($200 - $65) / 2) / 2.
+    id_aabd: [4, 4]
+
+- name: Case 15, both spouses share the restored earnings in Idaho's couple budget.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        employment_income: 6_000
+        farm_operations_income: -2_400
+        id_aabd_living_arrangement: COUPLE
+      second:
+        age: 70
+        social_security_retirement: 6_510
+        id_aabd_living_arrangement: COUPLE
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: ID
+  output:
+    # Each spouse counts ($542.50 - $20 + ($500 - $65) / 2) / 2 = $370.
+    # $384 - $370 = $14, and Idaho pays up to $10 to each spouse.
+    id_aabd: [10, 10]
+
+- name: Case 16, Idaho restores a parent's farm loss before deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        employment_income: 37_644
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        id_aabd_living_arrangement: SINGLE
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # The child counts ($3,137 - $85) / 2 - $994 - $20 = $512.
+    # Idaho pays $545 - $512 = $33.
+    id_aabd: [0, 33]
+
+- name: Case 17, Idaho caps the working student exclusion after restoring a farm loss.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 19
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        employment_income: 19_200
+        farm_operations_income: -6_000
+        social_security_retirement: 2_160
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [student]
+        state_code: ID
+  output:
+    # Idaho counts $180 - $20 of Social Security plus
+    # ($1,600 - $9,730 / 12 - $65) / 2 of wages. $545 - $522.08 = $22.92.
+    id_aabd: 22.92

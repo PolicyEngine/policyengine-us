@@ -16,6 +16,7 @@ class id_aabd(Variable):
     defined_for = "id_aabd_eligible"
     reference = (
         # PDF pages 34, 41
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=41",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=34",
         "https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.05.514",
     )
@@ -40,7 +41,7 @@ class id_aabd(Variable):
         # From Other Income", so a net farm loss counts as zero. Other
         # self-employment losses still net against other income as in SSI.
         countable_income = ssi_countable_income_without_loss_offset(
-            person, period, parameters, ["farm_operations_income"]
+            person, period, parameters, ["farm_operations_income"], state=StateCode.ID
         )
         financial_need = max_(0, per_person_allowance - countable_income)
         return min_(financial_need, per_person_max)

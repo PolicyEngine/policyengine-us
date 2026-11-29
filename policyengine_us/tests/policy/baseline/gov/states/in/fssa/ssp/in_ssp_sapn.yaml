@@ -283,3 +283,94 @@
     # $100 loss regardless of the gate would budget ($200 - $85) / 2 -
     # ($100 - $85) / 2 = $50, leaving $2.
     in_ssp_sapn: 22
+
+- name: Case 13, both facility spouses share the earnings Indiana restores.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        farm_operations_income: -480
+        in_ssp_sapn_eligible: true
+        ssi_claim_is_joint: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      second:
+        age: 70
+        employment_income: 3_000
+        in_ssp_sapn_eligible: true
+        ssi_claim_is_joint: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: IN
+  output:
+    # Indiana budgets ($250 - $85) / 2 = $82.50 and $0 of SSI.
+    # Each spouse receives ($104 - $82.50) / 2 = $10.75.
+    ssi: [0, 0]
+    in_ssp_sapn: [10.75, 10.75]
+
+- name: Case 14, Indiana restores an ineligible spouse's farm loss before deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        in_ssp_sapn_eligible: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse:
+        age: 40
+        employment_income: 6_600
+        farm_operations_income: -1_200
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: IN
+  output:
+    # The spouse has $550 after restoration. That clears $497, and
+    # ($550 - $85) / 2 = $232.50 exceeds Indiana's $52 allowance.
+    in_ssp_sapn: [0, 0]
+
+- name: Case 15, Indiana keeps each spouse's SSI from the federal budget.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        employment_income: 1_200
+        farm_operations_income: -1_200
+        in_ssp_sapn_eligible: true
+        ssi_claim_is_joint: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      second:
+        age: 70
+        employment_income: 600
+        in_ssp_sapn_eligible: true
+        ssi_claim_is_joint: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: IN
+  output:
+    # Indiana budgets $60 of SSI and ($150 - $85) / 2 of countable wages.
+    # Each spouse receives ($104 - $92.50) / 2 = $5.75.
+    ssi: [30, 30]
+    in_ssp_sapn: [5.75, 5.75]

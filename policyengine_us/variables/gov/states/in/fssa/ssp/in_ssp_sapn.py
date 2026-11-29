@@ -36,7 +36,7 @@ class in_ssp_sapn(Variable):
         ssi_monthly = person("ssi", period)
         business_sources = parameters(period).gov.ssa.ssi.income.sources.self_employment
         countable_income = ssi_countable_income_without_loss_offset(
-            person, period, parameters, business_sources
+            person, period, parameters, business_sources, state=StateCode.IN
         )
         max_individual = p.sapn.amount.individual
         max_couple = p.sapn.amount.couple

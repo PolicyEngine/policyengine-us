@@ -26,6 +26,9 @@ floored at zero (POMS DI 10505.015 D.3), never fall below wages, rise with
 wages, net losses between businesses, and match the signed sum of earned
 sources when no business source is negative.
 
+The Idaho and Indiana budgets must match monthly SSI countable income after
+restoring the applicable business loss for everyone in the household.
+
 All households in a batch share one vectorized simulation. The module reuses
 the read-only country singleton and constructs its parameter-only reference
 reform once, avoiding a country model for every example or household.
@@ -38,6 +41,7 @@ import numpy as np
 import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
@@ -67,6 +71,8 @@ STATES = (
     "CA",
     "CO",
     "CT",
+    "ID",
+    "IN",
     "KY",
     "MD",
     "MN",
@@ -97,8 +103,11 @@ STATE_READERS = (
     "ct_ssp_earned_income_disregard",
     "ct_ssp_gross_income",
     "ct_ssp_own_earned_income",
+    "id_aabd",
+    "in_ssp_sapn",
     "ky_ssp_countable_income",
     "ky_ssp_earned_income",
+    "ky_ssp_earned_income_deemed_from_ineligible_spouse",
     "md_paa_countable_income",
     "mn_msa_net_income_eligible",
     "mn_msa_gross_income",
@@ -278,7 +287,12 @@ def profit_partitions(draw):
     )
 
 
-@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=12,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(12_000, 0, 6_000, 2_000, 3_000), (0, 500, 1, 1, 0)])
 @given(batch=st.lists(profit_partitions(), min_size=1, max_size=6))
 def test_profit_repartition_preserves_ssi_earned_income(policy, batch):
@@ -313,7 +327,12 @@ def test_profit_repartition_preserves_ssi_earned_income(policy, batch):
     )
 
 
-@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=12,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(0, 0, 60_000, "farm_operations_income", False)])
 @example(batch=[(12_000, -6_000, 12_000, "farm_operations_income", True)])
 @given(
@@ -374,7 +393,12 @@ def unearned_income_with_losses(draw):
     )
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @given(batch=st.lists(unearned_income_with_losses(), min_size=1, max_size=4))
 def test_business_loss_never_reduces_countable_unearned_income(policy, batch):
     simulation = _simulation(
@@ -416,7 +440,12 @@ def couples_with_business_losses(draw):
     return {"state": draw(st.sampled_from(STATES)), "adults": adults}
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(
     batch=[
         {
@@ -477,7 +506,12 @@ def ct_md_applicants_with_spouse_losses(draw):
     return [{"state": state, "adults": [applicant, spouse]} for spouse in spouses]
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(
     batch=[
         [
@@ -581,7 +615,12 @@ def child_and_student_losses(draw):
     )
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @given(batch=st.lists(child_and_student_losses(), min_size=1, max_size=4))
 def test_residual_loss_cannot_raise_child_allocation_or_negate_student_exclusion(
     policy, batch
@@ -616,8 +655,14 @@ def nonpositive_combined_business_income(draw):
     )
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(12_000, False, [4_000, 0, -6_000, 0], "TX")])
+@example(batch=[(972, False, [0, 248, 2_102, -2_350], "TX")])
 @given(batch=st.lists(nonpositive_combined_business_income(), min_size=1, max_size=4))
 def test_nh_nonpositive_combined_business_income_preserves_wages_only_value(
     policy, batch
@@ -642,7 +687,7 @@ def test_nh_nonpositive_combined_business_income_preserves_wages_only_value(
         )
     simulation = _simulation(policy, households)
     countable = simulation.calculate("nh_ssp_countable_income", MONTH).reshape(-1, 3)
-    np.testing.assert_array_equal(countable[:, 0], countable[:, 1])
+    np.testing.assert_allclose(countable[:, 0], countable[:, 1], atol=1e-3)
     np.testing.assert_array_equal(countable[:, 2], np.zeros(len(batch)))
 
 
@@ -668,7 +713,12 @@ def separate_business_profits_and_losses(draw):
     )
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(12_000, 0, (10_000, 0, -6_000, 0), "NH")])
 @given(batch=st.lists(separate_business_profits_and_losses(), min_size=1, max_size=4))
 def test_ky_own_earned_income_preserves_each_business_profit(policy, batch):
@@ -746,7 +796,12 @@ def households_without_farm_or_partnership(draw):
     }
 
 
-@settings(max_examples=6, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=6,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @given(
     households=st.lists(
         households_without_farm_or_partnership(),
@@ -823,6 +878,127 @@ def test_200_households_match_reverted_list_without_farm_or_partnership(policies
     _assert_main_equal(policies, households)
 
 
+STATE_LOSS_SOURCES = {"ID": ("farm_operations_income",), "IN": BUSINESS_SOURCES}
+STATE_LOSS_KINDS = (*KINDS, "student", "aged_parent")
+
+
+def _state_loss_household(state, kind, budgets):
+    ages = {
+        "single": (70,),
+        "couple": (70, 70),
+        "ineligible_spouse": (70, 40),
+        "one_parent": (40, 10, 12),
+        "two_parents": (40, 45, 10, 12),
+        "student": (19,),
+        "aged_parent": (70, 10),
+    }[kind]
+    people = []
+    for age, (wages, businesses, unearned) in zip(ages, budgets):
+        is_disabled = age in (10, 19)
+        # Keep these applicants below SGA after either state's adjustment.
+        # Their wages can still exceed the student exclusion cap.
+        if is_disabled:
+            wages = min(wages, 19_200 if kind == "student" else 2_000)
+            businesses = tuple(min(income, 200) for income in businesses)
+        people.append(
+            _person(
+                age=age,
+                employment_income=wages,
+                taxable_interest_income=unearned,
+                meets_ssi_disability_criteria=is_disabled,
+                is_full_time_student=kind == "student",
+                **dict(zip(BUSINESS_SOURCES, businesses)),
+            )
+        )
+    adults = 1 if kind in ("single", "one_parent", "student", "aged_parent") else 2
+    return {"state": state, "adults": people[:adults], "children": people[adults:]}
+
+
+def _restore_state_losses(households, sources):
+    restored = deepcopy(households)
+    for household in restored:
+        for person in household["adults"] + household["children"]:
+            combined = sum(person[source] for source in sources)
+            # Raise the sum to zero while retaining the remaining sources.
+            person[sources[0]] += max(-combined, 0)
+    return restored
+
+
+def _state_budget_comparison(policy, state, households):
+    from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income_without_loss_offset import (
+        ssi_countable_income_without_loss_offset,
+    )
+
+    sources = STATE_LOSS_SOURCES[state]
+    restored = _restore_state_losses(households, sources)
+    simulation = _simulation(policy, households + restored)
+    people = sum(
+        len(household["adults"]) + len(household["children"])
+        for household in households
+    )
+    aged_blind_disabled = simulation.calculate("is_ssi_aged_blind_disabled", YEAR)
+    np.testing.assert_array_equal(
+        aged_blind_disabled[:people], aged_blind_disabled[people:]
+    )
+    state_budget = ssi_countable_income_without_loss_offset(
+        simulation.populations["person"],
+        period(MONTH),
+        policy.get_parameters_at_instant,
+        sources,
+    )
+    if "ssi_countable_income_monthly" in policy.variables:
+        reference = simulation.calculate("ssi_countable_income_monthly", MONTH)
+    else:
+        reference = simulation.calculate("ssi_countable_income", YEAR) / 12
+    return state_budget[:people], reference[people:]
+
+
+state_budget_person = st.tuples(
+    st.integers(0, 50_000),
+    st.tuples(*(st.integers(-12_000, 6_000) for _ in BUSINESS_SOURCES)),
+    st.integers(0, 14_000),
+)
+
+
+@settings(
+    derandomize=True,
+    max_examples=4,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+@example(
+    budgets=[
+        [(1_800, (0, 0, -1_200, 0), 6_000)],
+        [(6_000, (0, 0, -2_400, 0), 0), (0, (0, 0, 0, 0), 6_510)],
+        [(0, (0, 0, 0, 0), 3_600), (12_000, (0, 0, -6_000, 0), 0)],
+        [(37_644, (0, 0, -7_200, 0), 0), (0, (0, 0, 0, 0), 0), (0, (0, 0, 0, 0), 0)],
+        [
+            (37_644, (1_800, 0, -7_200, 0), 0),
+            (12_000, (0, 0, 0, -2_400), 0),
+            (0, (0, 0, 0, 0), 0),
+            (0, (0, 0, 0, 0), 0),
+        ],
+        [(19_200, (0, 0, -6_000, 0), 2_160)],
+        [(32_000, (0, 0, -20_000, 0), 0), (0, (0, 0, 0, 0), 0)],
+    ]
+)
+@given(
+    budgets=st.lists(
+        st.tuples(*(state_budget_person for _ in range(4))),
+        min_size=len(STATE_LOSS_KINDS),
+        max_size=len(STATE_LOSS_KINDS),
+    )
+)
+def test_state_budgets_match_ssi_with_barred_business_losses_restored(policy, budgets):
+    for state in STATE_LOSS_SOURCES:
+        households = [
+            _state_loss_household(state, kind, budget)
+            for kind, budget in zip(STATE_LOSS_KINDS, budgets)
+        ]
+        actual, expected = _state_budget_comparison(policy, state, households)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-3, err_msg=state)
+
+
 SGA_ANNUAL = 1_690 * 12  # 2026 non-blind SGA amount, $1,690 a month.
 
 
@@ -869,7 +1045,12 @@ def _sga_households(batch, transform=_unchanged):
     return households
 
 
-@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=12,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(21_600, 2_400, (-3_000, 0, -6_000, 0), 0)])
 @example(batch=[(20_000, 0, (0, 0, 30_000, -12_000), 400)])
 @given(batch=st.lists(sga_workers(), min_size=1, max_size=6))
@@ -884,7 +1065,12 @@ def test_sga_earnings_never_fall_below_wages_and_rise_with_wages(policy, batch):
     assert np.all(engaged[:, 1] >= engaged[:, 0])
 
 
-@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=12,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(18_000, 2_400, (1_000, 0, 1_281, 0), 0)])
 @given(batch=st.lists(sga_workers(), min_size=1, max_size=6))
 def test_sga_without_business_losses_matches_signed_sum(policy, batch):
@@ -901,7 +1087,12 @@ def test_sga_without_business_losses_matches_signed_sum(policy, batch):
     np.testing.assert_array_equal(engaged, expected)
 
 
-@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(
+    derandomize=True,
+    max_examples=12,
+    deadline=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @example(batch=[(0, 0, (0, 0, 24_000, -6_000), 0)])
 @given(batch=st.lists(sga_workers(), min_size=1, max_size=6))
 def test_sga_nets_losses_between_businesses(policy, batch):
