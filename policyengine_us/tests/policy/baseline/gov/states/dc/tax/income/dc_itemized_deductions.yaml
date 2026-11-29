@@ -86,3 +86,104 @@
     wagering_losses_deduction: 20_000
     # 20,000 + (10,000 - 500)
     dc_itemized_deductions: 29_500
+
+- name: DC subtracts the full section 68 reduction from a 2026 itemizer's deductions.
+  absolute_error_margin: 1
+  period: 2026
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    state_code: DC
+  output:
+    # Charity after the $5,000 floor is $95,000. With $10,000 of SALT,
+    # section 68 reduces $105,000 by 2/37, or $5,675.68.
+    # DC deducts $95,000 - $5,675.68 - 5% x $800,000.
+    dc_itemized_deductions: 49_324.32
+    # Integration check. $42,775 + 9.75% x ($950,675.68 - $500,000).
+    dc_income_tax_before_credits: 86_715.88
+
+- name: A larger 2026 gift increases the section 68 reduction for a DC itemizer.
+  absolute_error_margin: 1
+  period: 2026
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 110_000
+    state_code: DC
+  output:
+    # Charity after the $5,000 floor is $105,000. With $10,000 of SALT,
+    # section 68 reduces $115,000 by 2/37, or $6,216.22.
+    # DC deducts $105,000 - $6,216.22 - 5% x $800,000.
+    dc_itemized_deductions: 58_783.78
+    # Integration check. $42,775 + 9.75% x ($941,216.22 - $500,000).
+    dc_income_tax_before_credits: 85_793.58
+
+- name: DC keeps investment interest outside the 2025 itemized deduction reduction.
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    age: 40
+    employment_income: 970_000
+    taxable_interest_income: 30_000
+    investment_interest_expense: 30_000
+    state_code: DC
+  output:
+    # Integration check. $970,000 in wages + $30,000 in taxable interest.
+    dc_agi: 1_000_000
+    # $30,000 in exempt interest + max(0, $0 - 5% x $800,000).
+    dc_itemized_deductions: 30_000
+    # Integration check. $42,775 + 9.75% x ($970,000 - $500,000).
+    dc_income_tax_before_credits: 88_600
+
+- name: The DC reduction absorbs a 2025 gift while investment interest stays exempt.
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    age: 40
+    employment_income: 970_000
+    taxable_interest_income: 30_000
+    investment_interest_expense: 30_000
+    charitable_cash_donations: 20_000
+    state_code: DC
+  output:
+    # Integration check. $970,000 in wages + $30,000 in taxable interest.
+    dc_agi: 1_000_000
+    # $30,000 in exempt interest + max(0, $20,000 - 5% x $800,000).
+    dc_itemized_deductions: 30_000
+    # Integration check. $42,775 + 9.75% x ($970,000 - $500,000).
+    dc_income_tax_before_credits: 88_600
+
+- name: A 2026 DC itemizer faces section 68 and keeps investment interest outside the DC reduction.
+  absolute_error_margin: 1
+  period: 2026
+  input:
+    age: 40
+    employment_income: 970_000
+    taxable_interest_income: 30_000
+    investment_interest_expense: 30_000
+    charitable_cash_donations: 47_000
+    state_code: DC
+  output:
+    # Charity after the floor is $42,000. Add $30,000 in interest and
+    # $10,000 in SALT to get $82,000. Section 68 takes 2/37, or $4,432.43.
+    # The DC base is $72,000 - $4,432.43 = $67,567.57. DC deducts
+    # $30,000 in exempt interest + max(0, $37,567.57 - 5% x $800,000).
+    dc_itemized_deductions: 30_000
+    # Integration check. $42,775 + 9.75% x ($970,000 - $500,000).
+    dc_income_tax_before_credits: 88_600
+
+- name: A 2025 DC itemizer deducts a gift after the DC reduction.
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 110_000
+    state_code: DC
+  output:
+    # The 2025 federal charity floor and section 68 reduction are both $0.
+    # DC deducts $110,000 - 5% x $800,000.
+    dc_itemized_deductions: 70_000
+    # Integration check. $42,775 + 9.75% x ($930,000 - $500,000).
+    dc_income_tax_before_credits: 84_700
