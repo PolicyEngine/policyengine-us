@@ -1,0 +1,6 @@
+Source: https://secure.ssa.gov/apps10/poms.nsf/lnx/0410505015
+Official SSA page captured 2026-11-28. Extracted with pandoc 3.11 (-f html -t plain --wrap=none). Excerpt only.
+
+POMS DI 10505.015 D.3
+
+When an individual has wages and has a loss from self-employment, do not use the loss to reduce total earnings.
