@@ -447,7 +447,7 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             )
             return own_exemptions * p.exemption.base
 
-    class de_personal_credit(Variable):
+    class de_personal_credit_potential(Variable):
         value_type = float
         entity = TaxUnit
         label = "Delaware personal credit"
@@ -458,8 +458,10 @@ def create_repeal_state_dependent_exemptions() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.de.tax.income.credits
-            head_spouse_count = tax_unit("head_spouse_count", period)
-            return p.personal_credits.personal * head_spouse_count
+            own_exemptions = tax_unit(
+                "head_spouse_count_not_dependent_elsewhere", period
+            )
+            return p.personal_credits.personal * own_exemptions
 
     class ky_family_size_tax_credit_threshold(Variable):
         value_type = float
@@ -530,6 +532,10 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             self.neutralize_variable("ar_personal_credit_dependent")
             self.neutralize_variable("id_ctc")
             self.neutralize_variable("me_dependent_exemption_credit")
+            self.neutralize_variable("de_dependent_personal_credit_units")
+            self.neutralize_variable("mi_dependent_exemptions")
+            self.neutralize_variable("ma_part_b_dependent_exemption")
+            self.neutralize_variable("in_additional_exemptions")
             self.update_variable(hi_regular_exemptions)
             self.update_variable(md_total_personal_exemptions)
             self.update_variable(mi_personal_exemptions)
@@ -547,7 +553,7 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             self.update_variable(ma_income_tax_exemption_threshold)
             self.update_variable(wi_base_exemption)
             self.update_variable(ia_exemption_credit)
-            self.update_variable(de_personal_credit)
+            self.update_variable(de_personal_credit_potential)
             self.update_variable(ky_family_size_tax_credit_threshold)
             self.update_variable(ok_child_care_child_tax_credit)
 

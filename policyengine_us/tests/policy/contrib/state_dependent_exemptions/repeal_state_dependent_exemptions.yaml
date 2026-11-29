@@ -1003,3 +1003,351 @@
     tax_units: {tax_unit: {members: [person_b, person_a, child], filing_status: JOINT}}
     households: {household: {members: [person_b, person_a, child], state_name: KS}}
   output: {ks_exemptions: 2_250}
+
+- name: DE excludes a claimable single filer from the personal credit
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 22
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: true
+    tax_units:
+      unit: {members: [head]}
+    households:
+      house: {members: [head], state_code: DE}
+  output:
+    de_personal_credit: 0
+
+- name: DE allows one personal credit when the spouse can be claimed
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1]}
+    households:
+      house: {members: [head, spouse, child1], state_code: DE}
+  output:
+    de_personal_credit: 110
+
+- name: DE allows one personal credit when the head can be claimed
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 40
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1]}
+    households:
+      house: {members: [head, spouse, child1], state_code: DE}
+  output:
+    de_personal_credit: 110
+
+- name: DE caps the personal credit at the tax the filer owes
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 30
+        employment_income: 2_000
+        is_tax_unit_head: true
+    tax_units:
+      unit: {members: [head]}
+    households:
+      house: {members: [head], state_code: DE}
+  output:
+    de_personal_credit_potential: 110
+    de_personal_credit: 0
+
+- name: DE Filing Status 4 credits the two filers and excludes their children
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 40_000
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1, child2]}
+    households:
+      house: {members: [head, spouse, child1, child2], state_code: DE}
+  output:
+    de_files_separately: true
+    de_personal_credit_indv: [110, 110, 0, 0]
+    de_income_tax: 4_196.25
+
+- name: DE gives the child care credit to the spouse with enough tax after personal credits
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 60
+        employment_income: 18_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 18_000
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], cdcc: 400, eitc: 0}
+    households:
+      house: {members: [head, spouse, child1, child2], state_code: DE}
+  output:
+    de_files_separately: true
+    de_personal_credit_indv: [110, 110, 0, 0]
+    de_cdcc_indv: [0, 200, 0, 0]
+    de_income_tax: 448
+
+- name: MI keeps the claimable filer allowance and drops the dependent exemption under the filing exception
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 28
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        dependent_claimant_filing_exception: true
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1]}
+    households:
+      house: {members: [head, child1], state_code: MI}
+  output:
+    mi_exemptions: 1_500
+
+- name: MI keeps the claimable filer allowance when the filing exception does not apply
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 28
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1]}
+    households:
+      house: {members: [head, child1], state_code: MI}
+  output:
+    mi_exemptions: 1_500
+
+- name: MI keeps the claimable filer allowance and disabled veteran exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 28
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        dependent_claimant_filing_exception: true
+        is_service_connected_disabled_veteran: true
+        is_fully_disabled_service_connected_veteran: false
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1]}
+    households:
+      house: {members: [head, child1], state_code: MI}
+  output:
+    mi_exemptions: 2_000
+
+- name: MA omits the dependent exemption from Part B income
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      house: {members: [head, child1], state_code: MA}
+  output:
+    ma_part_b_taxable_income_exemption: 6_800
+
+- name: MA deducts the dependent exemption from Part B income with the repeal off
+  period: 2025
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: false
+    people:
+      head:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      house: {members: [head, child1], state_code: MA}
+  output:
+    ma_part_b_taxable_income_exemption: 7_800
+
+- name: IN removes the additional exemption for a qualifying child
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1]}
+    households:
+      house: {members: [head, child1], state_code: IN}
+  output:
+    in_additional_exemptions: 0
+
+- name: IN keeps the additional exemption for a qualifying child with the repeal off
+  period: 2025
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: false
+    people:
+      head:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, child1]}
+    households:
+      house: {members: [head, child1], state_code: IN}
+  output:
+    in_additional_exemptions: 1_500
+
+- name: VT keeps one personal exemption when the spouse can be claimed
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1]}
+    households:
+      house: {members: [head, spouse, child1], state_code: VT}
+  output:
+    vt_personal_exemptions: 5_300
+
+- name: VT keeps one personal exemption when the head can be claimed
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 40
+        employment_income: 40_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1]}
+    households:
+      house: {members: [head, spouse, child1], state_code: VT}
+  output:
+    vt_personal_exemptions: 5_300
