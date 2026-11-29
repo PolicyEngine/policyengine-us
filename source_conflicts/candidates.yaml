@@ -8840,18 +8840,22 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: Ruled under the 2026-10-19 statute-first rule for (8)(b), but PE-US follows the line instructions unless a return's
-    Montana amount is entered. PE-US has no input for where a person works or where a business or farm is carried on, so
-    by default mt_military_retirement_exemption.py sums all of the head's and spouse's irs_employment_income, total_self_employment_income,
-    nonpassive partnership and S corporation income and farm_operations_income (earned_income_sources.yaml), each at least
-    zero. That is the statute's amount when all of the work and activity is in Montana, and the total the resident line instructions
-    give. For a return with work done, or a business or farm carried on, outside Montana, the Montana amount entered in
-    mt_military_retirement_montana_source_wage_income_override replaces the sum for that return alone, and the exemption follows
-    the statute. No dataset holds that amount, so in microsimulation a commuter still gets the line instructions' amount.
-    In the example PE-US subtracts $1,000 with 1,000 entered and $15,000 without an entry. The cases "A full-year resident's
-    wages for work outside Montana do not count", "Only the wages for work in Montana limit the retirement exemption", "A
-    loss from a business outside Montana does not reduce Montana business income" and "An entry on one return leaves another
-    return's limit alone" in mt_military_retirement_exemption.yaml pin the reading.
+  note: Ruled for (8)(b) under the 2026-10-19 statute-first rule, but PE-US follows it only for a return whose Montana amount
+    is entered. PE-US has no input for where a person works or where a business or farm is carried on, so with no entry mt_military_retirement_exemption.py
+    sums all of the head's and spouse's irs_employment_income, total_self_employment_income, nonpassive partnership and S corporation
+    income and farm_operations_income (earned_income_sources.yaml), each at least zero. That is the statute's amount when
+    all of the work and activity is in Montana and none of the Schedule C or Schedule F income is passive. Like the resident
+    line instructions, the sum counts work done outside Montana. It differs from them in two other ways. It leaves out the
+    rents, royalties and estate income that line 4's Schedule 1 line 5 holds (us-mt:military-retirement-exemption-schedule-e-income).
+    It also counts Schedule C income whether or not the owner materially participates, while line 3 counts only an owner
+    who does. For a return
+    with work done, or a business or farm carried on, outside Montana, the Montana amount entered in mt_military_retirement_montana_source_wage_income_override
+    replaces the sum for that return alone, and the exemption follows the statute. No dataset holds that amount, so in microsimulation
+    the sum still counts a commuter's out-of-state wages. In the example PE-US subtracts $1,000 with 1,000 entered and $15,000
+    without an entry. The cases "A full-year resident's wages for work outside Montana do not count", "Only the wages for
+    work in Montana limit the retirement exemption", "A loss from a business outside Montana does not reduce Montana business
+    income" and "An entry on one return leaves another return's limit alone" in mt_military_retirement_exemption.yaml pin
+    the reading.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:
