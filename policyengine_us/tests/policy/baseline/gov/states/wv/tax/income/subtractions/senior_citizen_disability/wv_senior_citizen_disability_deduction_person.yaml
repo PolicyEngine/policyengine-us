@@ -304,7 +304,9 @@
     salt_refund_income: 1_000
     wv_senior_citizen_disability_deduction_total_modifications: 500
   output:
-    # Preserve Schedule M base: min(6,000 - 1,000, 8,000) - 500.
+    # Subtract the taxable refund before the cap and box (d) afterward.
+    # The separate contribution leaves the senior base unchanged.
+    # min(6,000 - 1,000, 8,000) - 500.
     wv_senior_citizen_disability_deduction_person: 4_500
 
 - name: A senior's additional 529 deduction remains available on a joint return.

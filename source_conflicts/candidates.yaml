@@ -16031,8 +16031,9 @@ candidates:
     citation: 2014 Schedule M, line 47 and line 52 box (a), PDF p. 9
     url: https://tax.wv.gov/Documents/TaxForms/2014/it140.booklet.pdf#page=9
   readings:
-    statute: Filers deduct contributions in addition to subsection (c) modifications under section 12a. They reduce
-      the senior cap only by the modifications under (c)(1), (2) and (5)-(8), as (c)(9)(ii) requires.
+    statute: Under the proposed reading of section 12a, filers deduct contributions in addition to subsection (c)
+      modifications. They reduce the senior cap only by the modifications under (c)(1), (2) and (5)-(8), as
+      (c)(9)(ii) requires.
     other: Filers enter income outside Schedule M lines 35 to 46 in box (c). They claim contributions on line 39,
       excluding those payments from box (c) income.
   pe_us:
@@ -16042,15 +16043,16 @@ candidates:
     - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10673
-  state: ruled
-  note: 'PolicyEngine follows section 12a for contributions and preserves the receipt exclusions under the registered
-    us-wv:senior-disability-modification-income-base reading. Filers may expressly deduct contributions separately
-    under section 12a, meeting the canon''s requirement for clear authorization of an additional deduction.
-    PolicyEngine deducts current-year contributions in full without tracking an election to carry them forward
-    over up to five taxable years, beginning with the payment year.
-    PolicyEngine retains 2014 as the verified coverage boundary; the Legislature already authorized the additional
-    deduction in 2000 HB4679 and retained the senior modification under subdivision (c)(8) in 2013 SB65. The existing marker, register and pin
-    remain until a follow-up registers this contribution-specific ruling after merge.'
+  state: open
+  note: 'The draft implements the contribution-specific statutory reading and is awaiting a maintainer ruling.
+    Under the proposed section 12a reading, filers may claim a separate contribution deduction. That reading would
+    supply the clear authorization the canon requires. PolicyEngine keeps the registered receipt exclusions.
+    Under the proposed reading, filers may elect to spread a payment over up to five taxable years, starting in the
+    payment year. PolicyEngine deducts each year''s contributions in that year. The person formula still starts
+    excluding receipts in 2014. The proposed reading of the bill history is that lawmakers added the contribution
+    deduction in 2000 HB4679 and kept the senior modification in subdivision (c)(8) in 2013 SB65.
+    The existing marker, register and pin stay until a maintainer rules. If a maintainer adopts this reading,
+    maintainers will register it after the merge. They will pin it140-schedule-m-2025-p5.txt for the line 39 label.'
 - id: us-wv:senior-modification-excluded-line-range
   program: income-tax
   years:
@@ -16076,9 +16078,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10082
   state: unreviewed
-  note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
-    M lines 35-46, and from 2014 the list holds lines 36 and 38 and leaves out the line 39 529 contribution (see
-    us-wv:senior-modification-529-contribution) (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
+  note: 'PolicyEngine keeps the form''s receipt exclusions on lines 36 and 38. A maintainer must rule on the draft''s
+    separate treatment of 529 contributions.
     Verify the stale range and resulting amount difference.'
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
