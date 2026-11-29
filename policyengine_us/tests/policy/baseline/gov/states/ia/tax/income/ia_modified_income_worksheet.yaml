@@ -1,0 +1,103 @@
+- name: Single filer with $9,000 of wages meets the 2023 exemption limit
+  period: 2023
+  input:
+    people:
+      person1: {age: 40, employment_income: 9_000}
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # 2023 worksheet 1a + 1b: $0 + min($13,850, $9,000 AGI) = $9,000.
+    ia_modified_income: 9_000
+    ia_is_tax_exempt: true
+    # Iowa tax after the exemption is $0. Refundable EITC is 15% of $600.
+    ia_income_tax: -90
+
+- name: Single filer with no income has no 2023 deduction add-back
+  period: 2023
+  input:
+    people:
+      person1: {age: 40, employment_income: 0}
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # 2023 worksheet 1a + 1b: $0 + min($13,850, $0 AGI) = $0.
+    ia_modified_income: 0
+    ia_is_tax_exempt: true
+    ia_income_tax: 0
+
+- name: Single filer claims a $1,000 self-employment loss in 2024
+  period: 2024
+  input:
+    people:
+      person1: {age: 40, self_employment_income: -1_000}
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # IA 1040 line 4: -$1,000 AGI - $14,600 + $0 Iowa modifications = -$15,600.
+    # Reduction worksheet 1a + 1b: -$15,600 + $14,600 = -$1,000.
+    ia_modified_income: -1_000
+    ia_is_tax_exempt: true
+    ia_income_tax: 0
+
+- name: Senior with $1,100 of qualified overtime meets the 2025 exemption limit
+  period: 2025
+  input:
+    people:
+      person1: {age: 65, employment_income: 25_000, fsla_overtime_premium: 1_100}
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # IA 1040 line 4: $25,000 - $17,750 - $6,000 - $1,100 = $150.
+    # Worksheet 1a + 1b + 1c: $150 + $17,750 + $6,000 = $23,900.
+    ia_modified_income: 23_900
+    ia_is_tax_exempt: true
+    ia_income_tax: 0
+
+- name: Single filer with $20,000 of wages adds back the full 2023 deduction
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 20_000}
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # 2023 worksheet 1a + 1b: $6,150 + min($13,850, $20,000 AGI) = $20,000.
+    ia_modified_income: 20_000
+    ia_is_tax_exempt: false
+    # Regular tax is $6,000 × 4.4% + $150 × 4.82%, less a $40 exemption credit.
+    ia_income_tax: 231.23
+
+- name: Regular tax stays zero when 2024 deductions exceed positive AGI
+  period: 2024
+  input:
+    people:
+      person1: {age: 24, employment_income: 20_000, self_employment_income: -6_000}
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # IA 1040 line 4: ($20,000 - $6,000) - $14,600 = -$600.
+    # Reduction worksheet 1a + 1b: -$600 + $14,600 = $14,000.
+    ia_modified_income: 14_000
+    ia_is_tax_exempt: false
+    # Regular tax is $0 on $0 taxable income for the rate calculation.
+    ia_regular_tax_consolidated: 0
+    ia_income_tax: 0
+
+- name: Senior with $1,100 of qualified tips meets the 2025 exemption limit
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        employment_income: 25_000
+        tip_income: 1_100
+        treasury_tipped_occupation_code: 102
+    households:
+      household: {members: [person1], state_code: IA}
+  output:
+    # IA 1040 line 4: $25,000 - $17,750 - $6,000 - $1,100 = $150.
+    # Worksheet 1a + 1b + 1c: $150 + $17,750 + $6,000 = $23,900.
+    ia_modified_income: 23_900
+    ia_is_tax_exempt: true
+    ia_income_tax: 0

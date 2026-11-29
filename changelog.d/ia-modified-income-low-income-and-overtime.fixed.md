@@ -1,0 +1,1 @@
+Correct Iowa's low-income exemption, alternate tax, and tax reduction calculations for filers with limited income in 2023, negative worksheet income, or federal deductions for tips, overtime, or car loan interest from 2025.
