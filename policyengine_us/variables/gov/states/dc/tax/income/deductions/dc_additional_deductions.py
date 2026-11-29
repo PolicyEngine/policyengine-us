@@ -12,15 +12,27 @@ class dc_additional_deductions(Variable):
         "https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(e)",
     )
     defined_for = StateCode.DC
-    documentation = (
-        "The federal deductions for qualified tips (IRC 224), qualified "
-        "overtime compensation (IRC 225), personal car loan interest (IRC "
-        "163(h)(4)) and the enhanced senior deduction (IRC 151(d)(5)(C)), "
-        "which D.C. Code 47-1803.04(e) allows from 2026 in the amounts allowed "
-        "on the federal return. Subsection (e) allows them in computing the "
-        "net income of any individual, so they apply with either the standard "
-        "deduction or itemized deductions. Federal law allows none of the four "
-        "for taxable years beginning after 2028, so DC allows them through "
-        "2028."
-    )
-    adds = "gov.states.dc.tax.income.deductions.additional.sources"
+
+    def formula(tax_unit, period, parameters):
+        # D.C. Code 47-1803.04(e)(3) to (6) allow, from 2026, the federal
+        # deductions for qualified tips (IRC 224), qualified overtime
+        # compensation (IRC 225), personal car loan interest (IRC 163(h)(4))
+        # and the enhanced senior deduction (IRC 151(d)(5)(C)), each in the
+        # amount allowed under its federal section, in computing the net
+        # income of any individual, so with either the standard deduction or
+        # itemized deductions. DC sets no end date of its own, so a listed
+        # deduction counts only when the federal taxable income list for the
+        # filer's election takes it: none after 2028 under current federal
+        # law, and any that a reform extends.
+        p = parameters(period)
+        federal = p.gov.irs.deductions
+        itemizes = tax_unit("tax_unit_itemizes", period)
+        total = 0
+        for deduction in p.gov.states.dc.tax.income.deductions.additional.sources:
+            allowed_federally = where(
+                itemizes,
+                deduction in federal.deductions_if_itemizing,
+                deduction in federal.deductions_if_not_itemizing,
+            )
+            total = total + allowed_federally * tax_unit(deduction, period)
+        return total

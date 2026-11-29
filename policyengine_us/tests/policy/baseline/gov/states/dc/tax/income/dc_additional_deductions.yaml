@@ -2,11 +2,12 @@
 # 26-189: DC denies the federal deductions for qualified tips, qualified
 # overtime, personal car loan interest and the enhanced senior deduction before
 # 2026 and allows each from 2026, in the amount allowed on the federal return.
-# Federal law allows none of the four for taxable years beginning after 2028
-# (26 U.S.C. 224(h), 225(g), 163(h)(4)(A) and 151(d)(5)(C)(i)), so DC allows
-# none from 2029 under current federal law. The 2029 case checks that the model
-# passes through federally allowed tips and overtime if those deductions are
-# extended.
+# DC sets no end date of its own, so it allows each in any year the federal
+# return takes it. Federal law allows none of the four for taxable years
+# beginning after 2028 (26 U.S.C. 224(h), 225(g), 163(h)(4)(A) and
+# 151(d)(5)(C)(i)), so DC allows none from 2029 under current federal law. The
+# 2029 tips and overtime case and the cases under the senior deduction
+# extension reform check that DC follows a federal extension.
 
 - name: 2025, DC allows none of the four federal deductions.
   period: 2025
@@ -49,7 +50,33 @@
     auto_loan_interest_deduction: 2_000
     additional_senior_deduction: 6_000
   output:
+    # From 2029 the federal taxable income lists drop both deductions.
     dc_additional_deductions: 0
+
+- name: 2029, under a reform that extends the federal senior deduction, DC allows it too.
+  period: 2029
+  reforms: policyengine_us.reforms.crfb.senior_deduction_extension.senior_deduction_extension
+  input:
+    gov.contrib.crfb.senior_deduction_extension.applies: true
+    state_code: DC
+    tax_unit_itemizes: false
+    auto_loan_interest_deduction: 2_000
+    additional_senior_deduction: 6_000
+  output:
+    # The reform puts the senior deduction back on the 2029 federal lists; the
+    # car loan deduction stays off them.
+    dc_additional_deductions: 6_000
+
+- name: 2029, under the same reform, an itemizer's senior deduction also reaches DC.
+  period: 2029
+  reforms: policyengine_us.reforms.crfb.senior_deduction_extension.senior_deduction_extension
+  input:
+    gov.contrib.crfb.senior_deduction_extension.applies: true
+    state_code: DC
+    tax_unit_itemizes: true
+    additional_senior_deduction: 6_000
+  output:
+    dc_additional_deductions: 6_000
 
 - name: 2029, DC still follows the federal tips and overtime deductions if federal law allows them.
   period: 2029

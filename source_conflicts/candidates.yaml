@@ -2573,9 +2573,11 @@ candidates:
     from: 2026
     to: 2028
     type: tax
-  question: Do the additional deductions in D.C. Code 47-1803.04(e), which from 2026 through 2028 include the federal
-    deductions for qualified tips, qualified overtime, personal car loan interest and the enhanced senior deduction,
-    reach a filer who takes the standard deduction, or only one who itemizes?
+  question: Do the additional deductions in D.C. Code 47-1803.04(e), which from 2026 include the federal deductions
+    for qualified tips, qualified overtime, personal car loan interest and the enhanced senior deduction (through 2028
+    under current federal law), reach a filer who takes the standard deduction, or only one who itemizes? And does an
+    itemizer take them inside the itemized deductions that subsection (c)(2) reduces by 5% of DC adjusted gross income
+    above $200,000 ($100,000 married filing separately), or before DC adjusted gross income and outside that reduction?
   sources:
   - kind: statute
     citation: D.C. Code § 47-1803.04(a)(1), (b), (c)(2) and (e), added by D.C. Law 26-189, sec. 7112(e)
@@ -2590,14 +2592,24 @@ candidates:
   readings:
     statute: Subsection (e) allows its deductions "in computing net income of any individual", and (b) bars other
       additions to the standard deduction "except as otherwise provided in this chapter". Standard-deduction filers
-      deduct the allowed amounts alongside the standard deduction. Itemizers include the allowed amounts in the
-      nonexempt itemized pool before the subsection (c)(2) reduction.
+      deduct the allowed amounts alongside the standard deduction. For itemizers, (a)(1) puts the (e) deductions
+      inside itemized deductions, (c)(2)(A) reduces "the amount of the itemized deductions otherwise allowable", and
+      (c)(2)(B)(ii) leaves out only the medical, investment interest, and casualty, theft and wagering loss
+      deductions, so itemizers include the allowed amounts in the nonexempt itemized pool before the reduction.
     other: Subsection (a)(1) allows "either the standard deduction or itemized deductions (including the additional
       deductions set forth in subsection (e) of this section, if applicable)", which, read alone, attaches them to
       itemized deductions only.
+    instructions: The 2025 D-40 booklet subtracts the (e)(1) teacher deductions and the (e)(2) qualified opportunity
+      fund deduction on Schedule I, Calculation B, lines 8, 9 and 15, whose total goes to D-40 line 14 as a
+      subtraction from federal adjusted gross income. Placed there, the four new deductions would lower DC adjusted
+      gross income for every filer and stay outside the itemized deductions that subsection (c)(2) reduces.
   example: A married couple aged 67 and 65 with $45,000 of military retired pay and $30,000 of Social Security in 2026
     has DC AGI of $45,000 and a $33,300 standard deduction. With the two $6,000 senior deductions their DC tax is $0;
-    limited to itemizers, they get no senior deduction and owe $502.
+    limited to itemizers, they get no senior deduction and owe $502. A single filer in 2026 with $250,000 of wages, a
+    $15,000 tips deduction, $1,000 of real estate taxes and $18,000 of DC income tax withheld itemizes on the federal
+    return, so on the DC return too. DC allows no income tax deduction, so the filer owes $18,502.50 with the tips
+    deduction inside the reduction (1,000 + 15,000 - 5% of 50,000 = $13,500 of deductions) and $18,375 with it on
+    Schedule I (DC AGI of $235,000, whose $1,750 reduction leaves none of the $1,000).
   pe_us:
     follows: statute
     code:
@@ -2608,16 +2620,17 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10806
   state: ruled
-  note: Both readings come from the statute. PolicyEngine-US takes (e)'s operative words, "any individual", with the
-    canon of one meaning per section. OTR's 2025 D-40 booklet quotes § 47-1803.04(b) and lists the (e)(1) and (e)(2)
-    deductions as Schedule I subtractions available regardless of itemization. The fiscal impact statement describes
-    the four new deductions as available to "District taxpayers" and lists no separate revenue for them against a
-    February baseline that "did not assume any decoupling from OBBBA provisions". PolicyEngine-US deducts the four
-    amounts in computing DC taxable income and uses DC adjusted gross income before those amounts for the
-    itemized-deduction reduction. The 2025 D-40 subtracts the (e)(1) and (e)(2) amounts on Schedule I, before DC
-    adjusted gross income and outside Calculation F's 5% reduction. If OTR's 2026 forms put the four new deductions
-    there too, an itemizer above the reduction threshold keeps amounts the model reduces. The act, booklet and fiscal
-    impact statement passages are captured under source_conflicts/sources/us-dc/.
+  note: On who gets the deductions, both readings come from the statute. PolicyEngine-US takes (e)'s operative words,
+    "any individual", with the canon of one meaning per section. OTR's 2025 D-40 booklet quotes § 47-1803.04(b) and
+    lists the (e)(1) and (e)(2) deductions as Schedule I subtractions available regardless of itemization. The fiscal
+    impact statement describes the four new deductions as available to "District taxpayers" and lists no separate
+    revenue for them against a February baseline that "did not assume any decoupling from OBBBA provisions". On where
+    an itemizer takes them, PolicyEngine-US follows the text of (a)(1) and (c)(2) over the Schedule I placement,
+    because the statute comes first and the agency breaks only true ties. It deducts the four amounts in computing DC
+    taxable income and uses DC adjusted gross income before those amounts for the reduction. If OTR's 2026 D-40 puts
+    the four new deductions on Schedule I, an itemizer above the reduction threshold keeps amounts the model reduces,
+    and DC adjusted gross income falls. The act, booklet and fiscal impact statement passages are captured
+    under source_conflicts/sources/us-dc/.
 - id: us-dc:basic-standard-deduction-2026-amount
   program: income-tax
   years:

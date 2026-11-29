@@ -313,20 +313,84 @@
   input:
     state_code: DC
     filing_status: SINGLE
-    tax_unit_itemizes: true
     employment_income: 250_000
     tip_income: 25_000
     treasury_tipped_occupation_code: 102
     real_estate_taxes: 1_000
+    # DC income tax withheld during the year.
+    state_withheld_income_tax: 18_000
   output:
     dc_agi: 250_000
+    # Federal state and local taxes: 18,000 + 1,000 = 19,000, more than the
+    # 16,100 standard deduction, so the filer itemizes on the federal return
+    # and, under D.C. Code 47-1803.04(b), on the DC return.
+    salt_deduction: 19_000
+    tax_unit_itemizes: true
     # IRC 224(b): 25,000 - 100 * ((250,000 - 150,000) / 1,000).
     tip_income_deduction: 15_000
-    # D.C. Code 47-1803.04(a)(1) and (c)(2): 1,000 + 15,000
-    # - 5% * (250,000 - 200,000) = 13,500.
+    # D.C. Code 47-1803.04(a)(1), (c)(2) and (d)(1): DC drops the income tax,
+    # so 1,000 + 15,000 - 5% * (250,000 - 200,000) = 13,500. The 2,500
+    # reduction exceeds the 1,000 of other nonexempt deductions, so it also
+    # reduces the tips deduction.
     dc_itemized_deductions: 13_500
     dc_deduction_joint: 13_500
     dc_deduction_indiv: 13_500
     dc_taxable_income_joint: 236_500
     # D.C. Code 47-1806.03(a)(11): 3,500 + 8.5% * (236,500 - 60,000).
     dc_income_tax_before_credits: 18_502.50
+
+- name: 2026 single itemizer with $20,000 of mortgage interest keeps the full tips deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    filing_status: SINGLE
+    employment_income: 250_000
+    tip_income: 25_000
+    treasury_tipped_occupation_code: 102
+    real_estate_taxes: 1_000
+    deductible_mortgage_interest: 20_000
+  output:
+    dc_agi: 250_000
+    # Mortgage interest and real estate taxes alone (21,000) exceed the 16,100
+    # federal standard deduction.
+    tax_unit_itemizes: true
+    tip_income_deduction: 15_000
+    # 20,000 + 1,000 + 15,000 - 5% * (250,000 - 200,000) = 33,500. The 2,500
+    # reduction is less than the 21,000 of other nonexempt deductions, so the
+    # itemized deduction rises by the full 15,000.
+    dc_itemized_deductions: 33_500
+    dc_deduction_joint: 33_500
+    dc_taxable_income_joint: 216_500
+    # 3,500 + 8.5% * (216,500 - 60,000)
+    dc_income_tax_before_credits: 16_802.50
+
+- name: 2029 single aged 70 with $40,000 of pension, under a reform that extends the federal senior deduction.
+  period: 2029
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.crfb.senior_deduction_extension.senior_deduction_extension
+  input:
+    gov.contrib.crfb.senior_deduction_extension.applies: true
+    people:
+      person1:
+        age: 70
+        taxable_private_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        # Fixed here so the case does not move with CPI projections.
+        dc_standard_deduction: 18_200
+    households:
+      household:
+        members: [person1]
+        state_code: DC
+  output:
+    # Federal MAGI 40,000 is below the $75,000 phase-out start. D.C. Code
+    # 47-1803.04(e)(6) sets no end date, so DC follows the extension.
+    additional_senior_deduction: 6_000
+    dc_additional_deductions: 6_000
+    # 18,200 + 6,000
+    dc_deduction_joint: 24_200
+    dc_taxable_income_joint: 15_800
+    # 400 + 6% * 5,800
+    dc_income_tax_before_credits: 748

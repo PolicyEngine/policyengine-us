@@ -5,21 +5,19 @@ values:
   2021-01-01: []
   # D.C. Code 47-1803.04(e)(3) to (6) allow each "for taxable years beginning
   # after December 31, 2025", to any individual, whether the filer takes the
-  # standard deduction or itemizes.
+  # standard deduction or itemizes, with no end date of their own. Each is the
+  # deduction allowed under its federal section, so dc_additional_deductions
+  # counts a listed deduction only when the federal taxable income list for
+  # the filer's election takes it. Under current federal law that list drops
+  # the car loan and senior deductions from 2029 (IRC 163(h)(4)(A) and
+  # 151(d)(5)(C)(i)), and the tips and overtime in_effect parameters zero
+  # those two from 2029 (IRC 224(h) and 225(g)); a reform that extends any of
+  # the four also reaches DC.
   2026-01-01:
     - tip_income_deduction
     - overtime_income_deduction
     - auto_loan_interest_deduction
     - additional_senior_deduction
-  # (e)(5) and (e)(6) allow only the deduction "allowed under" IRC 163(h)(4)
-  # and 151(d)(5)(C), and those sections allow none for taxable years
-  # beginning after December 31, 2028. The federal variables carry no date gate of their own,
-  # so the list drops them here, as the federal lists do. The tips and
-  # overtime deductions stay listed: their in_effect parameters zero them
-  # from 2029.
-  2029-01-01:
-    - tip_income_deduction
-    - overtime_income_deduction
 metadata:
   unit: list
   period: year
