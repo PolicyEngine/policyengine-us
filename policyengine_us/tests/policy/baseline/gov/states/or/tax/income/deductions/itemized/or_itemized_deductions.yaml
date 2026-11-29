@@ -10,3 +10,99 @@
     qualified_business_income_deduction: 1
   output:
     or_itemized_deductions: 4
+
+- name: Oregon applies section 68 to a $100,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # (100,000 - 5,000) x 35/37 = 89,864.86.
+    or_itemized_deductions: 89_864.86
+
+- name: Oregon applies section 68 to a $110,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 110_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # (110,000 - 5,000) x 35/37 = 99,324.32.
+    or_itemized_deductions: 99_324.32
+
+- name: Oregon applies the 2026 section 68 reduction to itemized deductions net of Oregon income tax.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    total_itemized_taxable_income_deductions: 105_000
+    itemized_deductions_less_salt: 95_000
+    itemized_taxable_income_deductions_reduction: 5_675.675676
+    salt_deduction: 10_000
+    capped_property_taxes: 0
+  output:
+    # (105,000 - 5,675.68) - 10,000 x (1 - 5,675.68 / 105,000)
+    # = 95,000 x 35/37 = 89,864.86.
+    or_itemized_deductions: 89_864.864865
+
+- name: Oregon chooses the reduced itemized amount
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 95,000 x 35/37 = 89,864.86, above the Oregon standard deduction.
+    or_deductions: 89_864.86
+
+- name: Oregon allows the full $100,000 gift in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 100,000 x 1 = 100,000 in 2025.
+    or_itemized_deductions: 100_000

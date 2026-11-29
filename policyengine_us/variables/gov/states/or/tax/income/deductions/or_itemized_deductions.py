@@ -12,4 +12,11 @@ class or_itemized_deductions(Variable):
     )
     defined_for = StateCode.OR
 
-    adds = ["itemized_deductions_less_salt", "capped_property_taxes"]
+    def formula(tax_unit, period):
+        deductions = add(
+            tax_unit, period, ["itemized_deductions_less_salt", "capped_property_taxes"]
+        )
+        allowed_share = tax_unit(
+            "itemized_taxable_income_deductions_allowed_share", period
+        )
+        return deductions * allowed_share
