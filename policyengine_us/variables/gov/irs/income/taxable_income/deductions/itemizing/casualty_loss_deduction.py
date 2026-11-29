@@ -8,7 +8,10 @@ class casualty_loss_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/165#h",
+        # 26 U.S.C. 165 (2024 Code)
+        "https://www.govinfo.gov/link/uscode/26/165?type=usc&year=mostrecent&link-type=html",
+        # P.L. 119-21, section 70109: the 165(h)(5) limit after 2025
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=93",
         # 2017 Form 4684, lines 10-18
         "https://www.irs.gov/pub/irs-prior/f4684--2017.pdf#page=1",
         # IRS Publication 547 (2017), $100 Rule

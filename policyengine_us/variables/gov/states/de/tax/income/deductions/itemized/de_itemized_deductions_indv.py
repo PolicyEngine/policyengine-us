@@ -1,9 +1,10 @@
 from policyengine_us.model_api import *
 
 
-# The person-level expenses each itemized deduction is built from. A deduction
-# goes to the spouse who paid the expense. Prorate any included dependent
-# expenses and deductions absent from this mapping by income.
+# The person-level expenses each itemized deduction is built from. Allocate
+# mapped deductions in proportion to each filer's underlying expense or loss.
+# Prorate the remainder by positive filer income, with equal shares when total
+# positive income is zero.
 EXPENSE_SOURCES = {
     "de_capped_real_estate_tax": ["real_estate_taxes"],
     "charitable_deduction": ["total_charitable_donations"],
