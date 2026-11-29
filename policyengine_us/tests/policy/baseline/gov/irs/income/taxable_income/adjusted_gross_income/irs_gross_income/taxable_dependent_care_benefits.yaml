@@ -355,6 +355,7 @@
         age: 3
       dependent:
         age: 19
+        is_full_time_student: true
         is_tax_unit_dependent: true
         # Box 1 wages of $5,700 plus $300 of box 10 benefits.
         employment_income: 6_000
@@ -397,6 +398,7 @@
         age: 3
       dependent:
         age: 19
+        is_full_time_student: true
         is_tax_unit_dependent: true
         employment_income: 6_000
         dependent_care_employer_benefits: 300
@@ -436,6 +438,7 @@
         age: 4
       dependent:
         age: 19
+        is_full_time_student: true
         is_tax_unit_dependent: true
         employment_income: 6_000
         dependent_care_employer_benefits: 300
@@ -871,3 +874,38 @@
     # Computed 2026 line 26: $10,000 - $7,500 = $2,500, split equally. The
     # head has no 2026 entry and keeps $1,250; the spouse's $0 is used.
     taxable_dependent_care_benefits: [1_250, 0, 0]
+
+- name: An unflagged member beside a flagged dependent stays on the filer's return, as in gross income, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 44_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      teen:
+        age: 17
+        # Box 1 wages of $500 plus $300 in box 10. is_tax_unit_dependent is
+        # omitted, so Core stores False beside the child's entry.
+        employment_income: 800
+        dependent_care_employer_benefits: 300
+    tax_units:
+      tax_unit:
+        members: [head, child, teen]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [head, child, teen]
+        state_code: TX
+  output:
+    # Gross income and Part III both count the teen, who is not a tax unit
+    # dependent: line 15 $300, line 25 min($300, $3,000, $5,000, $44,000) =
+    # $300, line 26 $0. AGI $44,000 + $500 = $44,500, as on main.
+    dependent_care_assistance_exclusion: 300
+    taxable_dependent_care_benefits: [0, 0, 0]
+    adjusted_gross_income: 44_500

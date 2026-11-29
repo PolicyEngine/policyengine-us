@@ -16,17 +16,21 @@ class taxable_dependent_care_benefits(Variable):
         "15 (line 12 benefits less amounts forfeited or carried forward) "
         "less the exclusion. Part III covers benefits the filer, or a spouse "
         "filing jointly, received (Form 2441 instructions, page 1), so the "
-        "return's amount is split between the head and spouse by their own "
-        "line 15. A tax unit dependent's amount is line 26 of their own Form "
+        "members who are not tax unit dependents (the head and spouse) "
+        "split the return's amount by their own line 15. A tax unit "
+        "dependent's amount is line 26 of their own Form "
         "2441 and stays off this return. The model holds no qualifying "
-        "person for a dependent's own return (IRC 152(b)(1) rules out a "
-        "qualifying child under 13), so their exclusion is zero and their "
-        "line 26 is their own line 15; a dependent whose return has a "
-        "qualifying person under IRC 21(b)(1)(B) or (C) supplies their line "
-        "26. A person's supplied taxable_dependent_care_benefits_reported of "
+        "person for a dependent's own return (IRC 152(b)(1) rules out the "
+        "ordinary under-13 branch of 21(b)(1)(A)), so their exclusion is "
+        "zero and their line 26 is their own line 15; a dependent whose "
+        "return has a qualifying person, such as one under IRC 21(b)(1)(B) "
+        "or (C), supplies their line 26. A person's supplied taxable_dependent_care_benefits_reported of "
         "zero or more replaces their computed amount; the exclusion and the "
         "child and dependent care credit stay computed, though the credit's "
-        "rate follows adjusted gross income, which includes this amount. "
+        "rate and its tax-liability limit follow adjusted gross income and "
+        "tax before credits, which include this amount for anyone who is "
+        "not a tax unit dependent; the Part II earned-income limit does not "
+        "(#11226). "
         "Supply taxable_dependent_care_benefits_reported rather than setting "
         "this variable: an input here replaces the formula for every person "
         "in the simulation that year, and people without a value get zero."
@@ -51,8 +55,9 @@ class taxable_dependent_care_benefits(Variable):
         # Each person's part of Form 2441 line 15: line 12 benefits less
         # amounts forfeited or carried forward (line 14).
         line_15 = form_2441_line_15(person, period)
-        # This return's Part III covers the head and spouse only.
-        filer = person("is_tax_unit_head_or_spouse", period)
+        # This return's Part III leaves out tax unit dependents, as
+        # irs_gross_income does.
+        filer = ~person("is_tax_unit_dependent", period)
         filer_line_15 = line_15 * filer
         # The tax_unit projector returns each member's unit-level value.
         unit_line_15 = tax_unit.sum(filer_line_15)

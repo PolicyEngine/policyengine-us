@@ -945,6 +945,57 @@
     dependent_care_assistance_exclusion: 0
     taxable_dependent_care_benefits: [2_000, 0]
 
+- name: With qualified expenses omitted, line 26 is line 15 after line 14, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 2_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # Qualified expenses default to zero, so line 25 is $0 and line 26 is
+    # line 15: $2,000 - $500 = $1,500. AGI: $38,000 box 1 + $1,500.
+    dependent_care_assistance_exclusion: 0
+    taxable_dependent_care_benefits: [1_500, 0]
+    adjusted_gross_income: 39_500
+
+- name: With qualified expenses omitted, a supplied line 26 of zero is used, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 2_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 500
+        taxable_dependent_care_benefits_reported: 0
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    dependent_care_assistance_exclusion: 0
+    taxable_dependent_care_benefits: [0, 0]
+    adjusted_gross_income: 38_000
+
 - name: IRS 2025 line 14 example, $5,000 set aside and $50 forfeited.
   period: 2025
   input:
