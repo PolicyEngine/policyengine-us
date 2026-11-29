@@ -582,6 +582,7 @@ def _income_bracket_top_threshold_errors(schedule):
             for value in threshold.values_list
         }
         checked = False
+        had_active_rate = False
         for instant_str in sorted(rate_instants | threshold_instants):
             active_rates = {
                 key
@@ -589,7 +590,13 @@ def _income_bracket_top_threshold_errors(schedule):
                 if rate._get_at_instant(instant_str) is not None
             }
             if not active_rates:
+                if had_active_rate:
+                    errors.append(
+                        f"{schedule.name}.rates: no active rates for {status} "
+                        f"at {instant_str}"
+                    )
                 continue
+            had_active_rate = True
 
             active_thresholds = {
                 key: value
@@ -605,6 +612,13 @@ def _income_bracket_top_threshold_errors(schedule):
                 )
                 continue
 
+            for key in map(str, range(1, rate_count)):
+                if key not in active_thresholds:
+                    errors.append(
+                        f"{schedule.name}.thresholds.{key}.{status}: "
+                        f"missing threshold at {instant_str}"
+                    )
+
             final_key = str(rate_count)
             top = active_thresholds.get(final_key)
             if top != math.inf:
@@ -618,12 +632,68 @@ def _income_bracket_top_threshold_errors(schedule):
     return errors
 
 
-def test_income_bracket_top_guard_flags_inactive_rates():
+def test_income_bracket_top_guard_flags_missing_intermediate_threshold():
     schedule = ParameterNode(
         "root",
         data={
             "rates": {
                 1: {"2024-01-01": 0.10},
+                2: {"2024-01-01": 0.20},
+                3: {"2024-01-01": 0.30},
+            },
+            "thresholds": {
+                1: {"JOINT": {"2024-01-01": 100}, "SINGLE": {"2024-01-01": 100}},
+                2: {"JOINT": {"2024-01-01": 200}},
+                3: {
+                    "JOINT": {"2024-01-01": math.inf},
+                    "SINGLE": {"2024-01-01": math.inf},
+                },
+            },
+        },
+    )
+
+    assert _income_bracket_top_threshold_errors(schedule) == [
+        "root.thresholds.2.SINGLE: missing threshold at 2024-01-01",
+    ]
+
+
+def test_income_bracket_top_guard_flags_later_inactive_schedule():
+    schedule = ParameterNode(
+        "root",
+        data={
+            "rates": {1: {"2024-01-01": 0.10, "2025-01-01": None}},
+            "thresholds": {1: {"SINGLE": {"2024-01-01": math.inf}}},
+        },
+    )
+
+    assert _income_bracket_top_threshold_errors(schedule) == [
+        "root.rates: no active rates for SINGLE at 2025-01-01",
+    ]
+
+
+def test_income_bracket_top_guard_allows_thresholds_before_rates():
+    schedule = ParameterNode(
+        "root",
+        data={
+            "rates": {1: {"2024-01-01": 0.10}},
+            "thresholds": {
+                1: {
+                    "SINGLE": {"2023-01-01": math.inf},
+                    "JOINT": {"2023-01-01": math.inf},
+                },
+            },
+        },
+    )
+
+    assert _income_bracket_top_threshold_errors(schedule) == []
+
+
+def test_income_bracket_top_guard_flags_inactive_rates():
+    schedule = ParameterNode(
+        "root",
+        data={
+            "rates": {
+                1: {"2024-01-01": 0.0},
                 2: {"2024-01-01": 0.35, "2027-01-01": None},
                 3: {"2024-01-01": 0.37, "2026-01-01": None, "2027-01-01": 0.37},
             },
