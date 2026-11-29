@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    supplied_budget_value,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    ssi_spouse_deemed_earned_income,
+)
 
 
 class ky_ssp_earned_income_deemed_from_ineligible_spouse(Variable):
@@ -12,30 +18,32 @@ class ky_ssp_earned_income_deemed_from_ineligible_spouse(Variable):
         "https://apps.legislature.ky.gov/law/kar/titles/921/002/015/",
         # PDF pages 187-188.
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=187",
-        "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf",
     )
     documentation = (
-        "Retain SSI's child-allocation arithmetic using the ineligible spouse's "
-        "own Kentucky earned income. MS 2450 B.4, C.7 and C.8(b), incorporated "
-        "by 921 KAR 2:015 section 8(1), count each business's profit without "
-        "offsetting other earnings with losses. Neither spouse's business "
-        "loss therefore reduces the ineligible spouse's deemed earnings."
+        "Kentucky applies each month's SSI child allocations to the ineligible "
+        "spouse's Kentucky earnings. Under 921 KAR 2:015 section 8(1) and "
+        "MS 2450 B.4, C.7 and C.8(b), Kentucky counts each business's positive "
+        "profit and disregards its losses."
     )
 
     def formula(person, period, parameters):
-        ineligible_spouse = person("is_ssi_ineligible_spouse", period)
-        unearned = person("ssi_unearned_income", period)
-        earned = person("ky_ssp_earned_income", period)
-        marital_unit = person.marital_unit
-        spouse_unearned = (
-            marital_unit.sum(ineligible_spouse * unearned)
-            - ineligible_spouse * unearned
+        return sum(
+            _ky_ssp_spouse_deemed_earned_income(person, month)
+            for month in period.get_subperiods(MONTH)
         )
-        spouse_earned = (
-            marital_unit.sum(ineligible_spouse * earned) - ineligible_spouse * earned
-        )
-        child_allocations = add(
-            person.tax_unit, period, ["ssi_ineligible_child_allocation"]
-        ) * person("is_ssi_aged_blind_disabled", period)
-        remaining_allocations = max_(child_allocations - spouse_unearned, 0)
-        return max_(spouse_earned - remaining_allocations, 0)
+
+
+def _ky_ssp_spouse_deemed_earned_income(person, period):
+    supplied = supplied_budget_value(
+        person,
+        period,
+        "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+        "ssi_earned_income_deemed_from_ineligible_spouse",
+    )
+    if supplied is not None:
+        return supplied
+
+    return ssi_spouse_deemed_earned_income(
+        person, period, earned_income=person("ky_ssp_earned_income", period)
+    )

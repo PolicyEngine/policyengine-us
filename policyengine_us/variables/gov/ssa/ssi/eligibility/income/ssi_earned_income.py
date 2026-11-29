@@ -17,6 +17,8 @@ class ssi_earned_income(Variable):
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.ssa.ssi.income.sources.earned
+        # NOTE: PolicyEngine counts self-employment net profit before the
+        # 7.65% deduction described in POMS SI 00820.210 A.3.
         earned_income = add(person, period, sources)
         if "employment_income" not in sources:
             return earned_income

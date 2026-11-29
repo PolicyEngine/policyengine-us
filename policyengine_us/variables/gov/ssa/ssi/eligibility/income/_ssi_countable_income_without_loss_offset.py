@@ -23,7 +23,7 @@ def ssi_countable_income_without_loss_offset(person, period, parameters, sources
     gives.
     """
     year = period.this_year
-    countable_income = person("ssi_countable_income", period)
+    countable_income = person("ssi_countable_income_monthly", period)
     if not sources:
         return countable_income
     restored_loss = max_(-add(person, year, sources), 0)

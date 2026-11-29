@@ -21,9 +21,9 @@ class ssi_engaged_in_sga(Variable):
     )
 
     def formula(person, period, parameters):
-        sources = parameters(period).gov.ssa.ssi.income.sources.earned
+        sources = parameters(period).gov.ssa.ssi.income.sources
         business_sources = [
-            source for source in sources if source != "employment_income"
+            source for source in sources.self_employment if source in sources.earned
         ]
         business_net = add(person, period, business_sources) if business_sources else 0
         # POMS DI 10505.015 D.3: a self-employment loss does not reduce total
@@ -40,7 +40,7 @@ class ssi_engaged_in_sga(Variable):
         # ssi_earned_income, preserving the prior gross work-earnings base.
         # With ssi_earned_income computed, income is wages plus the business
         # net floored at zero.
-        if "employment_income" in sources:
+        if "employment_income" in sources.earned:
             wages = max_(person("employment_income", period), 0)
             pretax_premiums = max_(
                 person("pre_tax_health_insurance_premiums", period), 0

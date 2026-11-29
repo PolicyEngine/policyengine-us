@@ -28,11 +28,20 @@ class nh_ssp_countable_income(Variable):
         # deductions", and He-W 600 excludes no cafeteria-plan salary reduction,
         # so pre-tax health premiums stay in the state's wage count. Federal SSI
         # excludes them (POMS SI 00820.102 C.2), and the ssi term keeps that.
-        # He-W 654.01(b)-(c) floors self-employment income at zero before
-        # adding wages: business losses cannot offset other income. Keep a
-        # state source list because SSI permits that earned-income offset.
-        self_employment = max_(add(person, period, p.earned.self_employment_sources), 0)
-        earned = max_(person("employment_income", period), 0) + self_employment
+        # He-W 654.01(b)-(c) floors net self-employment at zero before
+        # adding wages. Add wages first when the business net is nonnegative
+        # to preserve the order of the floating-point sum.
+        sources = parameters(period).gov.ssa.ssi.income.sources.self_employment
+        self_employment = add(person, period, sources)
+        wages = person("employment_income", period)
+        earned = max_(
+            where(
+                self_employment < 0,
+                wages,
+                add(person, period, ["employment_income", *sources]),
+            ),
+            0,
+        )
         expenses = max_(person("nh_ssp_employment_expenses", period), 0)
         # With a nonapplicant spouse, combine earnings before the applicant's
         # category disregard under He-W 654.02(d)-(e).
@@ -60,11 +69,12 @@ class nh_ssp_countable_income(Variable):
         unearned = max_(person("ssi_unearned_income", period), 0) + person(
             "ssi", period
         )
-        # Blind children use the parental allocation in He-W 652.03(f)-(g).
+        # Blind children use the parental allocation in He-W 652.03(f)-(g),
+        # with siblings limited to those He-W 652.03(h)(1) allows.
         # NOTE: that term uses SSI's earned income, so the parents' pre-tax
         # health premiums are excluded there; 652.03(f)(2) names no such exclusion.
         unearned = unearned + person(
-            "ssi_unearned_income_deemed_from_ineligible_parent", period
+            "nh_ssp_unearned_income_deemed_from_ineligible_parent", period
         )
         unearned = unearned + spouse_value(unearned, spouse)
         other = max_(person("nh_ssp_other_income_deductions", period), 0)

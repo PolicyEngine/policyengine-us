@@ -1,0 +1,35 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    ssi_spouse_deemed_income,
+)
+
+
+class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
+    value_type = float
+    entity = Person
+    label = "Monthly SSI income deemed from an ineligible spouse"
+    definition_period = MONTH
+    unit = USD
+    reference = (
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1163.htm",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
+    )
+    documentation = (
+        "Monthly combined countable income less the claimant's own countable "
+        "income when spousal deeming applies. Both budgets include the "
+        "claimant's in-kind support before applying one general exclusion. "
+        "Supplied legacy annual deemed income takes precedence."
+    )
+
+    def formula(person, period, parameters):
+        supplied = annual_input(
+            person, period, "ssi_income_deemed_from_ineligible_spouse"
+        )
+        if supplied is not None:
+            return supplied / MONTHS_IN_YEAR
+
+        return ssi_spouse_deemed_income(person, period, parameters)

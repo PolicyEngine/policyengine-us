@@ -342,3 +342,227 @@
       2026: [20_000, 0]
     # Section 8(6): retained deeming combines $600 + $20,000 before exclusions.
     ky_ssp_countable_income: [815.83, 0]
+
+
+- name: Case 16, an eligible couple leaves out a dependent child's wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+      child:
+        age: 17
+        employment_income: 12_000
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [applicant, spouse, child]
+    households:
+      household:
+        members: [applicant, spouse, child]
+        state_code: KY
+  output:
+    # Each spouse counts half of ($3,000 / 12 - $65) / 2.
+    ky_ssp_countable_income: [46.25, 46.25, 0]
+
+- name: Case 17, an eligible couple leaves out an unrelated adult's wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+      other_adult:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+      other_tax_unit:
+        members: [other_adult]
+    households:
+      household:
+        members: [applicant, spouse, other_adult]
+        state_code: KY
+  output:
+    ky_ssp_countable_income: [46.25, 46.25, 0]
+
+- name: Case 18, each applicant counts the wages of their own ineligible spouse.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_applicant:
+        age: 70
+        is_tax_unit_head: true
+      first_spouse:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+      second_applicant:
+        age: 70
+        is_tax_unit_head: true
+      second_spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_spouse: true
+    tax_units:
+      first_couple:
+        members: [first_applicant, first_spouse]
+      second_couple:
+        members: [second_applicant, second_spouse]
+    households:
+      household:
+        members: [first_applicant, first_spouse, second_applicant, second_spouse]
+        state_code: KY
+  output:
+    ky_ssp_earned_income_deemed_from_ineligible_spouse:
+      2026: [20_000, 0, 30_000, 0]
+    ky_ssp_countable_income: [790.83, 0, 1_207.50, 0]
+
+- name: Case 19, spouse earnings at the deeming threshold do not count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 5_964
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # The spouse earns $497 a month, the difference between $1,491 and $994.
+    ky_ssp_countable_income: [0, 0]
+
+- name: Case 20, Kentucky deems income only to an eligible individual.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+        # Supply the spouse label to reach the countable-income formula
+        # without the individual label or the couple computation.
+        is_ssi_eligible_spouse: true
+      spouse:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    is_ssi_eligible_individual:
+      2026: [false, false]
+    ssi_couple_computation_applies: [false, false]
+    ky_ssp_countable_income: [0, 0]
+
+- name: Case 21, monthly child allocations and in-kind support affect deeming.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+        ssi_in_kind_support_and_maintenance_monthly:
+          2026-01: 100
+          2026-02: 100
+      spouse:
+        age: 40
+        employment_income: 6_000
+        is_tax_unit_spouse: true
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_ineligible_child_allocation_monthly:
+          2026-01: 10
+          2026-02: 0
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      family:
+        members: [applicant, spouse, child]
+    households:
+      household:
+        members: [applicant, spouse, child]
+        state_code: KY
+  output:
+    # In January, $500 - $10 falls below $497, so Kentucky counts just $100.
+    # In February, the in-kind support uses SSI's general exclusion in
+    # both deemed budgets. Kentucky adds ($500 - $65) / 2 to the $100.
+    ky_ssp_countable_income:
+      2026-01: [100, 0, 0]
+      2026-02: [317.50, 0, 0]
+
+- name: Case 22, Kentucky uses supplied monthly and annual SSI deeming inputs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+        is_ssi_spousal_deeming_applies: false
+        is_ssi_spousal_deeming_applies_monthly:
+          2026-02: true
+        ssi_earned_income_deemed_from_ineligible_spouse_monthly:
+          2026-02: 600
+        ssi_income_deemed_from_ineligible_spouse_monthly:
+          2026-03: 400
+      spouse:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # The February flag overrides the annual flag and ($600 - $85) / 2
+    # leaves $257.50. The March amount supplies the whole deemed budget.
+    ky_ssp_countable_income:
+      2026-01: [0, 0]
+      2026-02: [257.50, 0]
+      2026-03: [400, 0]

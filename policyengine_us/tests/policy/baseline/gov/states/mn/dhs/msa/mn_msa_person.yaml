@@ -29,76 +29,6 @@
     # Need standard $1,055 - max($994 SSI - $20 general, 0) - countable $0 = $81.
     mn_msa_person: 81
 
-- name: A Minnesota applicant's partnership loss offsets deemed spouse earnings exactly once.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      applicant:
-        age: 70
-        partnership_self_employment_net_earnings: -5_000
-        is_tax_unit_head: true
-        ssi_countable_resources: 500
-        ssi: 0
-      spouse:
-        age: 40
-        employment_income: 35_000
-        is_tax_unit_spouse: true
-        ssi_countable_resources: 500
-        ssi: 0
-    tax_units:
-      couple:
-        members: [applicant, spouse]
-        tax_unit_is_joint: true
-    marital_units:
-      couple:
-        members: [applicant, spouse]
-    households:
-      household:
-        members: [applicant, spouse]
-        state_code: MN
-  output:
-    # 35,000 - 5,000 = 30,000 annual earnings, or $2,500 per monthly budget.
-    mn_msa_gross_income: [2_500, 2_500]
-    # ($2,500 - $20 - $65) / 2 = $1,207.50, above the $1,055 standard.
-    # Deducting the loss twice would incorrectly leave $999.17 countable.
-    mn_msa_net_income_eligible: [false, false]
-    mn_msa_person: [0, 0]
-
-- name: An ineligible spouse's farm loss reduces Minnesota applicant earnings before exclusions.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      applicant:
-        age: 70
-        employment_income: 12_000
-        is_tax_unit_head: true
-        ssi_countable_resources: 500
-        ssi: 0
-      spouse:
-        age: 40
-        farm_operations_income: -5_000
-        is_tax_unit_spouse: true
-        ssi_countable_resources: 500
-        ssi: 0
-    tax_units:
-      couple:
-        members: [applicant, spouse]
-        tax_unit_is_joint: true
-    marital_units:
-      couple:
-        members: [applicant, spouse]
-    households:
-      household:
-        members: [applicant, spouse]
-        state_code: MN
-  output:
-    mn_msa_gross_income: [583.3333, 0]
-    mn_msa_net_income_eligible: [true, true]
-    # $1,055 - ((7,000 / 12 - $20 - $65) / 2) = $805.83 for the applicant.
-    mn_msa_person: [805.8333, 0]
-
 - name: Case 2, non-SSI track aged person with $1,000/mo unearned income living alone.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -627,3 +557,117 @@
   output:
     # 2025: $1,028 standard - max($967 SSI - $20, 0) = $81.
     mn_msa_person: 81
+
+- name: Minnesota couple income excludes a third aged adult at the same address.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age:
+          2026: 72
+        is_tax_unit_head:
+          2026: true
+        # The couple forms a separate household at the shared address.
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+      spouse:
+        age:
+          2026: 70
+        is_tax_unit_spouse:
+          2026: true
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+      dependent:
+        age:
+          2026: 68
+        is_tax_unit_dependent:
+          2026: true
+        mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE
+    tax_units:
+      unit:
+        members: [head, spouse, dependent]
+    spm_units:
+      unit:
+        members: [head, spouse, dependent]
+    households:
+      home:
+        members: [head, spouse, dependent]
+        state_code:
+          2026: MN
+  output:
+    # CM 0020.21 combines only spouses' income. A separate household within
+    # a shared address can receive the living-alone standard (PDF pages 3-4).
+    # https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=3
+    # Couple: (1,582 - (1,491 - 20)) / 2 = 55.50 each.
+    # Individual: 1,055 - (994 - 20) = 81.
+    mn_msa_net_income_eligible: [true, true, true]
+    mn_msa_person: [55.5, 55.5, 81]
+
+- name: Case 18, A Minnesota applicant's partnership loss offsets deemed spouse earnings exactly once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        partnership_self_employment_net_earnings: -5_000
+        is_tax_unit_head: true
+        ssi_countable_resources: 500
+        ssi: 0
+      spouse:
+        age: 40
+        employment_income: 35_000
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 500
+        ssi: 0
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MN
+  output:
+    # 35,000 - 5,000 = 30,000 annual earnings, or $2,500 per monthly budget.
+    mn_msa_gross_income: [2_500, 2_500]
+    # ($2,500 - $20 - $65) / 2 = $1,207.50, above the $1,055 standard.
+    # Deducting the loss twice would incorrectly leave $999.17 countable.
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_person: [0, 0]
+
+- name: Case 19, An ineligible spouse's farm loss reduces Minnesota applicant earnings before exclusions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 12_000
+        is_tax_unit_head: true
+        ssi_countable_resources: 500
+        ssi: 0
+      spouse:
+        age: 40
+        farm_operations_income: -5_000
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 500
+        ssi: 0
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MN
+  output:
+    mn_msa_gross_income: [583.3333, 0]
+    mn_msa_net_income_eligible: [true, true]
+    # $1,055 - ((7,000 / 12 - $20 - $65) / 2) = $805.83 for the applicant.
+    mn_msa_person: [805.8333, 0]

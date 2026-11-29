@@ -28,15 +28,12 @@ class ky_ssp_earned_income(Variable):
     )
 
     def formula(person, period, parameters):
-        sources = parameters(
-            period
-        ).gov.states.ky.dcbs.ssp.earned.self_employment_sources
+        sources = parameters(period).gov.ssa.ssi.income.sources.self_employment
+        wages = max_(person("employment_income", period), 0)
         # MS 2450 B.4, C.7 and C.8(b): profit after allowable expenses,
         # without transferring losses to other businesses or other income.
-        floored_business_income = [
-            max_(person(source, period), 0) for source in sources
-        ]
-        business_income = sum(floored_business_income)
-        wages = max_(person("employment_income", period), 0)
+        earned = wages
+        for source in sources:
+            earned = earned + max_(person(source, period), 0)
         pretax_premiums = max_(person("pre_tax_health_insurance_premiums", period), 0)
-        return wages - min_(wages, pretax_premiums) + business_income
+        return earned - min_(wages, pretax_premiums)
