@@ -137,9 +137,9 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         # the payment is ineligible 'for any reason': they are still deemed a
         # share, but do not count in the division. Neither variable reads the
         # resource test.
-        income_eligible = person(
-            "ssi_countable_income", period.this_year
-        ) / MONTHS_IN_YEAR < person("ssi_amount_if_eligible", period)
+        income_eligible = person("ssi_countable_income_monthly", period) < person(
+            "ssi_amount_if_eligible", period
+        )
         deemed = np.zeros(person.count)
         # SI 01330.200 B: 'equally divide' among eligible children; when a
         # child is ineligible 'divide ... among the remaining eligible children'.
@@ -159,7 +159,7 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
             # no rule for rounding a child's share. Own resources and the
             # excess are whole cents, so test own + share in whole cents.
             # https://secure.ssa.gov/poms.nsf/lnx/0501330200
-            # https://www.law.cornell.edu/cfr/text/20/416.1202
+            # https://www.ecfr.gov/current/title-20/section-416.1202
             share = excess / divisor
             deemed = where(active, share, deemed)
             remaining = active & meets_limit_with_share(

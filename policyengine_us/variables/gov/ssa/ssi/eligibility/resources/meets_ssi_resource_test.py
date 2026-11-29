@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_resource_couple,
+    _ssi_spouse_index,
+)
 
 
 class meets_ssi_resource_test(Variable):
@@ -19,14 +23,13 @@ class meets_ssi_resource_test(Variable):
         spousal_deeming = person("is_ssi_spousal_resource_deeming_applies", period)
         spouse_resources = person("ssi_resources_deemed_from_ineligible_spouse", period)
         parent_resources = person("ssi_resources_deemed_from_ineligible_parent", period)
-        # Balances are float32 inputs, so a sum of them can land a fraction of
-        # a cent off the total it represents. Round each such sum to cents: a
-        # couple's balances, or a person's own plus a spouse's. The parental
-        # share is an equal division with no rounding rule (SI 01330.200 B,
-        # 416.1202(b)(1)), so it is added unrounded.
+        # Count the two spouses' resources for an eligible couple (20 CFR 416.1205(b)).
+        # Round summed balances to cents. Add the exact share of parental excess
+        # separately (SI 01330.200 B).
+        spouse = np.maximum(_ssi_spouse_index(person, period), 0)
         countable_resources = where(
-            joint_claim,
-            round_to_cents(person.marital_unit.sum(personal_resources)),
+            _ssi_resource_couple(person, period),
+            round_to_cents(personal_resources + personal_resources[spouse]),
             round_to_cents(personal_resources + spouse_resources) + parent_resources,
         )
         # 416.1205(a): an individual living with an ineligible spouse counts

@@ -420,9 +420,8 @@
     ssi_claim_is_joint: [false, false]
     meets_ssi_resource_test: [false, true]
 
-# 20 CFR 416.1205: a jointly eligible couple's 1,500.00 in one account and
-# 575.52 + 570.57 + 353.91 = 1,500.00 add to 3,000.00, at the couple limit.
-# The float32 balances add to 3,000.0001 unless rounded to cents.
+# Each spouse holds 575.52 + 570.57 + 353.91 = 1,500.00.
+# The model adds the two float32 totals and gets 3,000.0002 before rounding.
 - name: Joint claim accounts that total exactly the couple limit pass
   period: 2026-01
   input:
@@ -431,7 +430,9 @@
         age: 40
         is_ssi_aged_blind_disabled: true
         is_tax_unit_head: true
-        bank_account_assets: 1_500
+        bank_account_assets: 575.52
+        stock_assets: 570.57
+        bond_assets: 353.91
       spouse:
         age: 40
         is_ssi_aged_blind_disabled: true
@@ -462,7 +463,9 @@
         age: 40
         is_ssi_aged_blind_disabled: true
         is_tax_unit_head: true
-        bank_account_assets: 1_500
+        bank_account_assets: 575.52
+        stock_assets: 570.57
+        bond_assets: 353.91
       spouse:
         age: 40
         is_ssi_aged_blind_disabled: true
