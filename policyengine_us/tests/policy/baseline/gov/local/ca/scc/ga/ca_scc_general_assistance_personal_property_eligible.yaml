@@ -131,3 +131,33 @@
     in_scc: true
   output:
     ca_scc_general_assistance_personal_property_eligible: false
+
+- name: Three accounts at the limit pass
+  period: 2026-01
+  input:
+    in_scc: true
+    bank_account_assets: 202.47
+    stock_assets: 11.89
+    bond_assets: 285.64
+  output:
+    ca_scc_general_assistance_personal_property_eligible: true
+
+- name: Three accounts a cent over the limit fail
+  period: 2026-01
+  input:
+    in_scc: true
+    bank_account_assets: 202.47
+    stock_assets: 11.89
+    bond_assets: 285.65
+  output:
+    ca_scc_general_assistance_personal_property_eligible: false
+
+- name: Property and vehicle equity above the limit by a fraction of a cent fail
+  period: 2026-01
+  input:
+    in_scc: true
+    personal_property: 399.99
+    household_vehicles_owned: 3
+    household_vehicles_value: 150.02
+  output:
+    ca_scc_general_assistance_personal_property_eligible: false

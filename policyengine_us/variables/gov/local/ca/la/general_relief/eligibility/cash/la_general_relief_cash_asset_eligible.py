@@ -13,4 +13,4 @@ class la_general_relief_cash_asset_eligible(Variable):
     def formula(spm_unit, period, parameters):
         cash = spm_unit("spm_unit_cash_assets", period)
         limit = spm_unit("la_general_relief_cash_asset_limit", period)
-        return cash <= limit
+        return round_to_cents(cash) <= limit

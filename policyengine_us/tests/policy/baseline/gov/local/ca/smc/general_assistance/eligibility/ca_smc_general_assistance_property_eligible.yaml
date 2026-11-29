@@ -29,3 +29,51 @@
     ca_smc_general_assistance_countable_property: 1_463
   output:
     ca_smc_general_assistance_property_eligible: true
+
+- name: Two people's accounts at the limit fail
+  period: 2026
+  input:
+    people:
+      person1:
+        bank_account_assets: 259.18
+      person2:
+        bank_account_assets: 1175.69
+        stock_assets: 29.13
+    households:
+      home:
+        members: [person1, person2]
+        in_smc: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_smc_general_assistance_property_eligible: false
+
+- name: Two people's accounts a cent under the limit pass
+  period: 2026
+  input:
+    people:
+      person1:
+        bank_account_assets: 259.18
+      person2:
+        bank_account_assets: 1175.69
+        stock_assets: 29.12
+    households:
+      home:
+        members: [person1, person2]
+        in_smc: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_smc_general_assistance_property_eligible: true
+
+- name: Cash and vehicle equity below the limit by a fraction of a cent pass
+  period: 2026
+  input:
+    in_smc: true
+    bank_account_assets: 999.99
+    household_vehicles_owned: 3
+    household_vehicles_value: 5088.01
+  output:
+    ca_smc_general_assistance_property_eligible: true

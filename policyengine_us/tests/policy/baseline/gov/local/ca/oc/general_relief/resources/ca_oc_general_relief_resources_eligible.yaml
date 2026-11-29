@@ -32,3 +32,21 @@
     in_oc: true
   output:
     ca_oc_general_relief_resources_eligible: false
+
+- name: Cash and countable vehicle equity at the limit pass
+  period: 2026-01
+  input:
+    in_oc: true
+    bank_account_assets: 517.05
+    household_vehicles_value: 5132.95
+  output:
+    ca_oc_general_relief_resources_eligible: true
+
+- name: Cash and countable vehicle equity a cent over the limit fail
+  period: 2026-01
+  input:
+    in_oc: true
+    bank_account_assets: 517.05
+    household_vehicles_value: 5132.96
+  output:
+    ca_oc_general_relief_resources_eligible: false

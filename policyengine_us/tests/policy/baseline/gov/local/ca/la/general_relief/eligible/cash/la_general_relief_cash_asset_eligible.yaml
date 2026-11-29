@@ -15,3 +15,89 @@
     la_general_relief_cash_asset_limit: 100
   output:
     la_general_relief_cash_asset_eligible: true
+
+- name: A single applicant's accounts at the limit pass
+  period: 2026
+  input:
+    in_la: true
+    bank_account_assets: 29.54
+    stock_assets: 5.73
+    bond_assets: 64.73
+  output:
+    la_general_relief_cash_asset_eligible: true
+
+- name: A single applicant's accounts a cent over the limit fail
+  period: 2026
+  input:
+    in_la: true
+    bank_account_assets: 29.54
+    stock_assets: 5.73
+    bond_assets: 64.74
+  output:
+    la_general_relief_cash_asset_eligible: false
+
+- name: A married couple's accounts at the limit pass
+  period: 2026
+  input:
+    people:
+      person1:
+        bank_account_assets: 59.08
+        stock_assets: 11.46
+        bond_assets: 129.46
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+    households:
+      home:
+        members: [person1, person2]
+        in_la: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    la_general_relief_cash_asset_eligible: true
+
+- name: A married couple's accounts a cent over the limit fail
+  period: 2026
+  input:
+    people:
+      person1:
+        bank_account_assets: 59.08
+        stock_assets: 11.46
+        bond_assets: 129.47
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+    households:
+      home:
+        members: [person1, person2]
+        in_la: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    la_general_relief_cash_asset_eligible: false
+
+- name: A recipient's accounts at the limit pass
+  period: 2026
+  input:
+    in_la: true
+    bank_account_assets: 32.56
+    stock_assets: 1084.18
+    bond_assets: 383.26
+    la_general_relief_recipient: true
+  output:
+    la_general_relief_cash_asset_eligible: true
+
+- name: A recipient's accounts a cent over the limit fail
+  period: 2026
+  input:
+    in_la: true
+    bank_account_assets: 32.56
+    stock_assets: 1084.18
+    bond_assets: 383.27
+    la_general_relief_recipient: true
+  output:
+    la_general_relief_cash_asset_eligible: false

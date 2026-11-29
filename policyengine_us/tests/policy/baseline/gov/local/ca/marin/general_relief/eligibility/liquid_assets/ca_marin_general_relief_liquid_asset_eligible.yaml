@@ -44,3 +44,23 @@
     ca_marin_general_relief_liquid_asset_limit: 800
   output:
     ca_marin_general_relief_liquid_asset_eligible: false
+
+- name: Three accounts at the limit pass
+  period: 2026-01
+  input:
+    in_marin: true
+    bank_account_assets: 118.16
+    stock_assets: 22.92
+    bond_assets: 258.92
+  output:
+    ca_marin_general_relief_liquid_asset_eligible: true
+
+- name: Three accounts a cent over the limit fail
+  period: 2026-01
+  input:
+    in_marin: true
+    bank_account_assets: 118.16
+    stock_assets: 22.92
+    bond_assets: 258.93
+  output:
+    ca_marin_general_relief_liquid_asset_eligible: false

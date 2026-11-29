@@ -189,3 +189,29 @@
     # SSI eligibility when the income would qualify.
     nc_sa_eligible: [false, false]
     nc_sa: [0, 0]
+
+- name: A non-SSI applicant's accounts at the limit pass
+  period: 2026-01
+  input:
+    state_code: NC
+    age: 70
+    social_security_retirement: 15600
+    nc_sa_care_setting: ADULT_CARE_HOME
+    bank_account_assets: 178.57
+    stock_assets: 1547.79
+    bond_assets: 273.64
+  output:
+    nc_sa_eligible: true
+
+- name: A non-SSI applicant's accounts a cent over the limit fail
+  period: 2026-01
+  input:
+    state_code: NC
+    age: 70
+    social_security_retirement: 15600
+    nc_sa_care_setting: ADULT_CARE_HOME
+    bank_account_assets: 178.57
+    stock_assets: 1547.79
+    bond_assets: 273.65
+  output:
+    nc_sa_eligible: false

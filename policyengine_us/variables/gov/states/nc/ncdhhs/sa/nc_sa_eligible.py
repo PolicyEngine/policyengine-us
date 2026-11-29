@@ -59,7 +59,7 @@ class nc_sa_eligible(Variable):
             over_income_for_ssi
             & aged_blind_disabled
             & immigration_eligible
-            & (resources <= resource_limit)
+            & (round_to_cents(resources) <= resource_limit)
         )
         # "If an individual's SA payment when rounded to the nearest lower
         # whole dollar is $0.00, the individual is not eligible" (SA-3220

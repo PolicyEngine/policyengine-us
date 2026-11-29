@@ -28,21 +28,33 @@ def round_to_cents(amount):
     return np.round(np.asarray(amount, dtype=np.float64), 2)
 
 
-def meets_limit_with_share(own, excess, divisor, limit):
-    """Whether own + excess / divisor <= limit, computed exactly.
+def has_whole_cents(amount):
+    """Check whether each stored value represents a whole number of cents."""
+    amount = np.asarray(amount)
+    return amount == round_to_cents(amount).astype(amount.dtype)
 
-    own, excess and limit are whole-cent amounts (round summed balances
-    first); the share excess / divisor need not be. Float64 arithmetic can
-    put a total at the limit a hair above it (2,048.30 - 2,000 gives an
-    excess of 48.30000000000018, and 1,983.90 plus a third of it gives
-    2,000.0000000000002), so compare whole cents instead:
-    divisor x own + excess <= divisor x limit.
+
+def meets_limit_with_share(own, excess, divisor, limit):
+    """Compare own resources plus an exact share of parental excess with a limit.
+
+    Own resources, excess and any finite limit use whole cents. The share can
+    include fractions of a cent. With float64, 2,048.30 minus 2,000 gives
+    48.30000000000018. Adding one third of that to 1,983.90 gives
+    2,000.0000000000002. Compare divisor × own + excess with divisor × limit
+    in integer cents.
+
+    Positive infinity accepts every share. Negative infinity and NaN reject
+    every share.
     """
     own_cents = np.rint(np.asarray(own, dtype=np.float64) * 100).astype(np.int64)
     excess_cents = np.rint(np.asarray(excess, dtype=np.float64) * 100).astype(np.int64)
-    limit_cents = np.rint(np.asarray(limit, dtype=np.float64) * 100).astype(np.int64)
+    limit = np.asarray(limit, dtype=np.float64)
+    finite = np.isfinite(limit)
+    finite_limits = np.where(finite, limit, 0)
+    limit_cents = np.rint(finite_limits * 100).astype(np.int64)
     divisor = np.asarray(divisor).astype(np.int64)
-    return excess_cents <= divisor * (limit_cents - own_cents)
+    within_limit = excess_cents <= divisor * (limit_cents - own_cents)
+    return np.where(finite, within_limit, np.isposinf(limit))
 
 
 def float32_at_most(amount):
