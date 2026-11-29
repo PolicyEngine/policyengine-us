@@ -6587,8 +6587,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10772
   state: unreviewed
   note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
-    by 20 to 40 cents a return above the first bracket. PE-US applies the marginal rates to the brackets; the tests in
-    mt_taxable_income.yaml expect the statutory amounts.
+    by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
+    brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:

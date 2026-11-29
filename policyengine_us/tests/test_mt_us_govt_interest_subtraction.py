@@ -11,9 +11,9 @@ page 25) and the 2025 Form 2 on line 9 (instructions PDF page 23). Line 7
 Each generated household runs three times in one simulation. The bondholder's
 taxable_interest_income and us_govt_interest_person are (I, u), (I, 0) and
 (0, 0). The first two differ only in the classification input; the third
-measures how much of the interest federal AGI includes. The generator keeps
-to the input contract the model relies on: u <= I on the same person, with
-none of the interest excluded under 26 U.S.C. 135 (us_bonds_for_higher_ed).
+measures how much of the interest federal AGI includes. The examples use
+u <= I on the same person. The Montana YAML cases cover inconsistent
+classifications and the 26 U.S.C. 135 exclusion outside this generator.
 
 Let TI_0 be Montana taxable income without the subtraction, and
 u_in = min(u, AGI(I) - AGI(0)) the US interest that federal AGI includes.
@@ -25,11 +25,6 @@ return. For every household and each year from 2024 to 2026:
 2. Accounting: Montana taxable income falls by min(u_in, TI_0).
 3. Monotone: Montana income tax does not rise with the subtraction.
 4. Bound: Montana taxable income is nonnegative.
-
-The (3) lead-in allows a subtraction only to the extent federal taxable income
-included the amount. Under the input contract the subtraction never exceeds
-u_in; issue #10780 tracks inputs outside it (US interest above taxable
-interest, or interest that section 135 excludes).
 
 From 2025 the enhanced senior deduction phases out at 6% of MAGI, so taxable
 income can carry cents. Amount comparisons allow the larger of one cent and

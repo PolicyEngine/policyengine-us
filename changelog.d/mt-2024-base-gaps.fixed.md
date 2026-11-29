@@ -1,1 +1,1 @@
-Subtract interest on US government obligations from Montana taxable income from 2024 (MCA 15-30-2120(3)(b)(i)), and add end-to-end Montana Form 2 cases for 2024–2026.
+From 2024, subtract US government interest and related dividends included in federal taxable income (MCA 15-30-2120(3)(b)(i)) and use the federal taxable Social Security amount in Montana. Add end-to-end Montana Form 2 cases for 2024–2026.

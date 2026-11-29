@@ -1,4 +1,4 @@
-description: Montana counts these sources as subtractions.
+description: Montana subtracts these amounts from federal adjusted gross income through 2023 and from federal taxable income from 2024.
 values:
   2010-01-01:
     - mt_disability_income_exclusion_person
@@ -20,10 +20,8 @@ values:
     # benefits regardless of other income ((3)(n)(ii), Form WMRE); not yet modeled.
     - mt_interest_exemption_person
     # MCA 15-30-2120(3)(b)(i); 2024 Form 2 Schedule I, Part I, line 11.
-    # The (3) lead-in allows the subtraction only to the extent federal
-    # taxable income included the interest. The model reads the input as
-    # entered and leaves that limit to issue #10780.
-    - us_govt_interest_person
+    # Issue #10780 tracks federal inclusion limits in other states.
+    - mt_us_govt_interest_subtraction
     - mt_tuition_subtraction_person
     - mt_old_age_subtraction
     # 2021 Mont. Laws ch. 503 (SB 399) section 65 repealed 15-30-2110, MCA,
@@ -38,8 +36,7 @@ values:
     # flow through into MT taxable income via mt_federal_obbba_subtraction.
     - mt_interest_exemption_person
     # MCA 15-30-2120(3)(b)(i); 2025 Form 2 Schedule I, Part I, line 9.
-    # Issue #10780 tracks the (3) lead-in's inclusion limit, as in 2024.
-    - us_govt_interest_person
+    - mt_us_govt_interest_subtraction
     - mt_tuition_subtraction_person
     - mt_old_age_subtraction
     # TODO: Remove this subtraction starting in 2029 because the federal
@@ -50,7 +47,7 @@ values:
 metadata:
   unit: list
   period: year
-  label: Montana adjusted gross income subtractions
+  label: Montana income subtractions
   reference:
     - title: 2021 Montana Form 2 | Montana Subtractions Schedule
       href: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2021_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=24

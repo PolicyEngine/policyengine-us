@@ -164,7 +164,7 @@
     mt_taxable_income: 45_400
     mt_income_tax: 2_432.60
 
-- name: 2024 Montana excludes the federal qualified business income deduction
+- name: 2024 Montana adds back a supplied federal qualified business income deduction
   # MCA 15-30-2120(2)(i). Itemized=3,000 < 14,600; Worksheet A is unused.
   # Federal taxable income=80,000 - 14,600 - 10,000 QBI=55,400.
   # Form 2 L1=80,000; L2=14,600 (QBI excluded); L3=65,400;
@@ -543,3 +543,162 @@
     mt_subtractions: [1_000]
     mt_taxable_income: 33_900
     mt_income_tax: 1_593.30
+
+- name: 2024 Montana leaves federally excluded education savings-bond interest out of its subtraction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+    us_govt_interest_person: 5_000
+    us_bonds_for_higher_ed: 5_000
+    state_code: MT
+  output:
+    adjusted_gross_income: 50_000
+    mt_subtractions: 0
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
+- name: 2024 Montana applies a student's education savings-bond exclusion to the filer's interest
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        us_bonds_for_higher_ed: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, student]
+    households:
+      household:
+        members: [head, student]
+        state_code: MT
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 52_000
+    mt_subtractions: [2_000, 0]
+    mt_taxable_income: 28_100
+    mt_income_tax: 1_320.70
+
+- name: 2024 Montana applies a spouse's own exclusion before sharing a student's exclusion
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        taxable_interest_income: 3_000
+        us_govt_interest_person: 3_000
+      spouse:
+        age: 43
+        taxable_interest_income: 8_000
+        us_govt_interest_person: 8_000
+        us_bonds_for_higher_ed: 2_000
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        us_bonds_for_higher_ed: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, student]
+    households:
+      household:
+        members: [head, spouse, student]
+        state_code: MT
+  output:
+    filing_status: JOINT
+    adjusted_gross_income: 66_000
+    mt_subtractions: [2_000, 4_000, 0]
+    mt_taxable_income: 30_800
+    mt_income_tax: 1_447.60
+
+- name: 2024 Montana caps the government interest subtraction at federally included income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_000
+    us_govt_interest_person: 1_000
+    state_code: MT
+  output:
+    adjusted_gross_income: 50_000
+    mt_subtractions: 0
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
+- name: 2024 negative government interest leaves Montana's other subtraction intact
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_000
+    taxable_interest_income: -1_000
+    us_govt_interest_person: -1_000
+    mt_other_subtractions: 1_000
+    state_code: MT
+  output:
+    adjusted_gross_income: 50_000
+    mt_subtractions: 1_000
+    mt_taxable_income: 34_400
+    mt_income_tax: 1_783.60
+
+- name: 2025 Montana subtracts taxable mutual fund dividends attributable to US government interest
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_000
+    non_qualified_dividend_income: 1_000
+    us_govt_interest_person: 1_000
+    state_code: MT
+  output:
+    adjusted_gross_income: 51_000
+    mt_subtractions: 1_000
+    mt_taxable_income: 34_250
+    mt_income_tax: 1_767.55
+
+- name: 2024 a dependent's US government interest stays off the Montana return
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 10
+        taxable_interest_income: 10_000
+        us_govt_interest_person: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: MT
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 40_000
+    mt_subtractions: [0, 0]
+    mt_taxable_income: 18_100
+
+- name: 2025 Montana applies the statutory rates at the first bracket threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 36_850
+    state_code: MT
+  output:
+    mt_taxable_income: 21_100
+    mt_income_tax: 991.70
