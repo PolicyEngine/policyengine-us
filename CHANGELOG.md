@@ -1,3 +1,10 @@
+## [2.154.5] - 2026-11-29
+
+### Fixed
+
+- Calculate the Massachusetts charitable deduction, Wisconsin itemized deduction credit and Arkansas itemized deductions without the federal 0.5% charitable floor.
+
+
 ## [2.154.4] - 2026-11-28
 
 ### Fixed
