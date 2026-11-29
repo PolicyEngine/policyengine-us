@@ -8,7 +8,9 @@ class ar_itemized_deductions_indiv(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf"
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf#page=1",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=22",
     )
     defined_for = StateCode.AR
 
@@ -17,15 +19,19 @@ class ar_itemized_deductions_indiv(Variable):
         p = parameters(period).gov.states.ar.tax.income.deductions.itemized.sources
         unit_deds = add(person.tax_unit, period, p.individual)
         person_agi = person("ar_agi_indiv", period)
-        total_agi = person.tax_unit.sum(person_agi)
+        is_head = person("is_tax_unit_head", period)
+        is_spouse = person("is_tax_unit_spouse", period)
+        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0))
+        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0))
+        total_agi = head_agi + spouse_agi
 
-        prorate = np.zeros_like(total_agi)
-        mask = total_agi > 0
-        prorate[mask] = person_agi[mask] / total_agi[mask]
-
-        # Round prorate to the nearest percent and then divide by 100
-        prorate = np.round(prorate * 100) / 100
-
-        # Dependents should always return 0 as their AGI is always
-        # attributed to the head of the tax unit in ar_agi
-        return unit_deds * prorate
+        # AR3 lines 31-35 round only the primary filer's AGI share.
+        has_agi = total_agi > 0
+        head_share = np.zeros_like(total_agi)
+        head_share[has_agi] = (
+            np.floor(100 * head_agi[has_agi] / total_agi[has_agi] + 0.5) / 100
+        )
+        head_deds = unit_deds * head_share
+        return where(
+            is_head, head_deds, where(is_spouse & has_agi, unit_deds - head_deds, 0)
+        )

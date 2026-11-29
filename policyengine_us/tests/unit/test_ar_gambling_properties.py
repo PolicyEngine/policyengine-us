@@ -73,7 +73,7 @@ def test_deduction_is_losses_capped_at_winnings(year):
         year, {"gambling_winnings": WINNINGS, "gambling_losses": LOSSES}
     )
     deduction = sim.calculate("ar_gambling_loss_deduction", year)
-    np.testing.assert_allclose(deduction, np.minimum(LOSSES, WINNINGS))
+    np.testing.assert_array_equal(deduction, np.minimum(LOSSES, WINNINGS))
     # The bounds and monotonicity follow from the exact check above; they are
     # kept as the stated invariants.
     assert np.all(deduction >= 0)

@@ -157,3 +157,72 @@
     # which is how the form works. Total taxable income is unchanged at 190,000.
     ar_itemized_deductions_indiv: [53_900, 16_100]
     ar_taxable_income_indiv: [146_100, 43_900]
+
+- name: Status 4 gives the spouse the remainder of pooled gambling losses
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 81_000
+        gambling_winnings: 10_000
+      spouse:
+        age: 40
+        employment_income: 109_000
+        gambling_losses: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [91_000, 109_000]
+    ar_gambling_loss_deduction: 10_000
+    # AR3 lines 30-35: 91,000 / 200,000 is 45.5%, which rounds to 46%.
+    # The head gets 10,000 × 46% = 4,600. The spouse gets 10,000 − 4,600 = 5,400.
+    ar_itemized_deductions_indiv: [4_600, 5_400]
+
+- name: Status 4 rounds the head's exact 62.5 percent share up
+  period: 2025
+  input:
+    people:
+      spouse:
+        age: 40
+        employment_income: 75_000
+        gambling_losses: 10_000
+      head:
+        age: 42
+        employment_income: 115_000
+        gambling_winnings: 10_000
+      child:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [spouse, head, child]
+    households:
+      household:
+        members: [spouse, head, child]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [75_000, 125_000, 0]
+    # The head gets 63% of 10,000. The spouse gets the remaining 3,700.
+    ar_itemized_deductions_indiv: [3_700, 6_300, 0]
+
+- name: A single Arkansas filer keeps the full gambling loss deduction
+  period: 2025
+  input:
+    age: 40
+    irs_employment_income: 60_000
+    gambling_winnings: 10_000
+    gambling_losses: 10_000
+    state_code: AR
+  output:
+    ar_files_separately: false
+    ar_gambling_loss_deduction: 10_000
+    ar_itemized_deductions_indiv: 10_000
+    ar_itemized_deductions_joint: 10_000
+    ar_taxable_income_joint: 60_000
