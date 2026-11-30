@@ -858,9 +858,12 @@
 # ===================================================================
 # 89 Ill. Adm. Code 112.100 counts all unearned income that 112.110 doesn't
 # exempt, and 112.110 has no exemption for pensions, veterans benefits or
-# Railroad Retirement. Payment level for a parent and 2 children in 2026-01:
+# Railroad Retirement. IDHS MR #25.39 (New Payment Levels) publishes a $777
+# payment level for 3 people. The model computes 0.35 x FPG without rounding
+# for a parent and 2 children in 2026-01:
 # AU FPG (Oct-lagged = 2025): (15,650 + 5,500 * 2) / 12 = 2,220.83
-# Payment level = 0.35 * 2,220.83 = 777.29
+# Model payment level = 0.35 * 2,220.83 = 777.29
+# The expected grants below are the same at the published $777.
 
 - name: Case 25, parent with a $1,000 monthly pension is not eligible.
   period: 2026-01

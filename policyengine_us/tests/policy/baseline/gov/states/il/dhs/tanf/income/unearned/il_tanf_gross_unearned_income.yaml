@@ -75,10 +75,14 @@
     # (6,000 + 1,200 + 600 + 1,200) / 12 = 500 + 100 + 50 + 100 = 750
     il_tanf_gross_unearned_income: 750
 
-# 112.110(ee) exempts total child support payments made to an assistance
-# unit, and 112.110(mm) exempts assistance from a research program on poverty
-# or financial stability for up to 60 months.
-- name: Case 5, child support and guaranteed income pilot payments stay exempt.
+# The model excludes both sources from gross unearned income under
+# 89 Ill. Adm. Code 112.110(ee), which exempts total child support payments
+# made to an assistance unit, and 112.110(mm), which exempts assistance from a
+# research program on poverty or financial stability for up to 60 months.
+# NOTE: IDHS PM 08-01-07-f budgets child support received directly, less the
+# $100/$200 disregard, and PM 08-01-07-aa treats guaranteed income
+# differently. The model does not represent either rule (#11363).
+- name: Case 5, model excludes child support and guaranteed income pilot payments.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -93,3 +97,23 @@
         state_code: IL
   output:
     il_tanf_gross_unearned_income: 0
+
+# social_security includes Social Security survivors benefits, and
+# survivor_benefits covers only survivor benefits other than Social Security,
+# so the two sources don't overlap.
+- name: Case 6, Social Security and other survivor benefits each count once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        social_security_survivors: 1_200
+        survivor_benefits: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    # (1,200 + 1,200) / 12 = 100 + 100 = 200
+    il_tanf_gross_unearned_income: 200
