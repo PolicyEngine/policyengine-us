@@ -43,9 +43,8 @@ class wa_millionaires_tax_base_income(Variable):
         owes_washington_capital_gains_tax = tax_unit("wa_capital_gains_tax", period) > 0
 
         # Section 302(2) adds back the long-term loss used in federal AGI.
-        # The federal carryover worksheet uses the net loss deduction against
-        # short-term losses first. A net long-term loss also offsets net
-        # short-term gain before the deduction.
+        # The federal loss deduction offsets net short-term losses first. A net
+        # long-term loss also offsets net short-term gain before the deduction.
         lines = filer_schedule_d_lines(tax_unit, period)
         federal_loss_deduction = tax_unit("limited_capital_loss", period)
         long_term_loss_deduction = max_(
