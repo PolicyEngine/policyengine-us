@@ -25,9 +25,10 @@ class ca_itemized_deductions(Variable):
         # ... determine limit amount
         agi = tax_unit("adjusted_gross_income", period)
         filing_status = tax_unit("filing_status", period)
-        # A separate California return uses the separate threshold, whatever
-        # the federal filing status.
-        ca_separate = tax_unit("ca_separate_filer_itemizes", period)
+        # A separate California return uses the separate threshold. A joint
+        # federal return is modeled as a joint California return.
+        joint = filing_status == filing_status.possible_values.JOINT
+        ca_separate = tax_unit("ca_separate_filer_itemizes", period) & ~joint
         agi_threshold = where(
             ca_separate,
             p.limit.agi_threshold["SEPARATE"],
