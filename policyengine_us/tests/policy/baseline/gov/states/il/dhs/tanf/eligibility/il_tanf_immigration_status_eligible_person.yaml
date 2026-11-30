@@ -21,3 +21,60 @@
     state_code: IL
   output:
     il_tanf_immigration_status_eligible_person: true
+
+- name: Illinois TANF five-year wait applies to ordinary lawful permanent residents
+  period: 2026-10
+  input:
+    people:
+      recent_lpr:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+      lpr_at_threshold:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 5}
+      refugee:
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 1}
+    tax_units:
+      tax_unit:
+        members: [recent_lpr, lpr_at_threshold, refugee]
+    spm_units:
+      spm_unit:
+        members: [recent_lpr, lpr_at_threshold, refugee]
+    households:
+      household:
+        members: [recent_lpr, lpr_at_threshold, refugee]
+        state_code: {2026: IL}
+  output:
+    # 1 < 5, 5 >= 5, then the refugee exemption (PM 03-01-02-d/g).
+    il_tanf_immigration_status_eligible_person: [false, true, true]
+
+- name: Illinois TANF exempts lawful permanent residents based on prior status or military service
+  period: 2026-10
+  input:
+    people:
+      former_asylee:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_wait_exempt: {2026: true}
+      military_lpr:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_wait_exempt: {2026: true}
+      ordinary_lpr:
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+    tax_units:
+      tax_unit:
+        members: [former_asylee, military_lpr, ordinary_lpr]
+    spm_units:
+      spm_unit:
+        members: [former_asylee, military_lpr, ordinary_lpr]
+    households:
+      household:
+        members: [former_asylee, military_lpr, ordinary_lpr]
+        state_code: {2026: IL}
+  output:
+    # All have 1 < 5 years. Prior asylum and qualifying service exempt the
+    # first two residents (PM 03-01-02-c/d/g).
+    il_tanf_immigration_status_eligible_person: [true, true, false]

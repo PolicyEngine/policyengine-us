@@ -1,0 +1,1 @@
+Prevent Illinois TANF adult-only grants when the only child fails immigration eligibility and there is no qualifying pregnancy. Apply the five-year waiting period to Illinois TANF applicants with lawful permanent residence who have no exemption.

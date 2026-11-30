@@ -24,3 +24,37 @@
     state_code: IL
   output:
     il_tanf_non_financial_eligible: true
+
+- name: A citizen parent cannot qualify through an undocumented only child
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 0}
+        immigration_status: {2026: CITIZEN}
+        is_pregnant: false
+        is_tax_unit_head_or_spouse: {2026: true}
+        ssi: 0
+        years_since_us_entry: {2026: 30}
+      child:
+        age: {2026: 5}
+        employment_income: {2026: 0}
+        immigration_status: {2026: UNDOCUMENTED}
+        is_tax_unit_dependent: {2026: true}
+        ssi: 0
+        years_since_us_entry: {2026: 1}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: IL}
+  output:
+    # No qualifying child or pregnancy (PM 04-01-04, 06 and 07): $0 grant.
+    il_tanf_non_financial_eligible: false
+    il_tanf: 0
