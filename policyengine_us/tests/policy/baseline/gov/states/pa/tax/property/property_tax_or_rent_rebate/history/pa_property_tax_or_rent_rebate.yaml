@@ -265,8 +265,8 @@
   # own $50,000 or $2,000. A joint return counts $50,000 + $2,000 once.
   input:
     people:
-      claimant: {age: 65, employment_income_before_lsr: 48_000, life_insurance_benefits: 4_000}
-      spouse: {age: 64, capital_gains: -1_000, life_insurance_benefits: 4_000}
+      claimant: {age: 65, employment_income_before_lsr: 48_000, pa_property_tax_or_rent_rebate_death_benefits: 4_000}
+      spouse: {age: 64, capital_gains: -1_000, pa_property_tax_or_rent_rebate_death_benefits: 4_000}
       apart_claimant: {age: 65, employment_income_before_lsr: 50_000}
       apart_spouse: {age: 64, employment_income_before_lsr: 2_000}
       joint_claimant: {age: 65, employment_income_before_lsr: 50_000}
@@ -315,3 +315,137 @@
     pa_property_tax_or_rent_rebate_income: [0, 0, 0, 0]
     pa_property_tax_or_rent_rebate_eligible: [true, true, false, false]
     pa_property_tax_or_rent_rebate: [1_000, 200, 0, 0]
+
+- name: Separate filers living with roommates do not count roommate income
+  period: 2026
+  # The claimant counts $50,000, below $50,080. The $2,000 in taxes
+  # covers the $380 rebate. The roommate counts $2,000 and has no expense.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      roommate: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE, cohabitating_spouses: false}
+      roommate_return: {members: [roommate], filing_status: SEPARATE, cohabitating_spouses: false}
+    households:
+      home: {members: [claimant, roommate], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 2_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: A spouse nets their own Pennsylvania rebate business income
+  period: 2026
+  # The spouse nets $4,000 - $1,000 from their two sole proprietorships.
+  # $47,000 + $3,000 = $50,000. The claimant's $2,000 in tax allows $380.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 47_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, sstb_self_employment_income: 4_000, self_employment_income: -1_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 50_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: A nonfiling spouse's municipal interest counts for the Pennsylvania rebate
+  period: 2026
+  # $50,000 + $2,000 tax-exempt municipal interest = $52,000, above $50,080.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, tax_exempt_interest_income: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_unit: {members: [spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: Non-death life insurance proceeds count in full for the Pennsylvania rebate
+  period: 2026
+  # $49,000 + $2,000 in non-death proceeds = $51,000, above $50,080.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 49_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, life_insurance_benefits: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [51_000, 51_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: Pennsylvania rebate excludes spouse wages earned before moving in
+  period: 2026
+  # The spouse earned all $2,000 before the July move-in. The claimant
+  # counts $50,000 + $0 and receives $380. The spouse counts their own
+  # $2,000 plus the claimant's $50,000, all earned after the move-in.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse:
+        age: 64
+        employment_income_before_lsr: 2_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 2_000
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: Pennsylvania rebate applies the death benefit exclusion after residence timing
+  period: 2026
+  # Only $4,000 of death benefits belong on the claimant's claim, so the
+  # $5,000 exclusion leaves $49,000 in wages and a $380 rebate. The spouse
+  # counts $49,000 + ($4,000 + $4,000 - $5,000) = $52,000.
+  input:
+    people:
+      claimant:
+        age: 65
+        employment_income_before_lsr: 49_000
+        real_estate_taxes: 2_000
+        pa_property_tax_or_rent_rebate_death_benefits: 4_000
+      spouse:
+        age: 64
+        pa_property_tax_or_rent_rebate_death_benefits: 4_000
+        pa_property_tax_or_rent_rebate_death_benefits_while_apart: 4_000
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [49_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]

@@ -157,9 +157,9 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
     input SEPARATE) are then paired, unless either is separated, a family
-    says they aren't married, or either is already in a couple. A marital
-    unit is a married, co-habiting couple, so filers in different households
-    stay apart.
+    says they aren't married, either return explicitly says the spouses live
+    apart, or either is already in a couple. A marital unit is a married,
+    co-habiting couple, so filers in different households stay apart.
 
     Everyone else receives their own unit, without claiming that their
     marital status is known. Inputs that can't settle one static couple
@@ -259,6 +259,13 @@ def _filing_status(situation, tax_unit):
     return statuses.pop() if len(statuses) == 1 else None
 
 
+def _spouses_live_apart(situation, tax_unit):
+    """Whether a separate return explicitly says its spouses lived apart."""
+    supplied = situation["tax_units"][tax_unit[1]].get("cohabitating_spouses")
+    values = supplied.values() if isinstance(supplied, dict) else (supplied,)
+    return any(value is not None and not _is_true(value) for value in values)
+
+
 def _separate_filer_pairs(
     situation, people, tax_units, households, families, default_period
 ):
@@ -297,6 +304,7 @@ def _separate_filer_pairs(
         pair = tuple(sorted(names, key=list(people).index))
         if any(
             _true_input_periods(people[name], "is_separated", default_period)
+            or _spouses_live_apart(situation, tax_units[name])
             for name in pair
         ) or _explicitly_unmarried(pair, situation, families):
             continue

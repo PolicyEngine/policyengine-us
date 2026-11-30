@@ -192,7 +192,7 @@
   output:
     pa_property_tax_or_rent_rebate_income: 8_568
 
-- name: Case 9, life insurance benefits receive the death benefit exclusion.
+- name: Case 9, life insurance death benefits receive the death benefit exclusion.
   period: 2025
   input:
     people:
@@ -200,7 +200,7 @@
         age: 65
         ssi: 0
         pa_ssp: 0
-        life_insurance_benefits: 7_000
+        pa_property_tax_or_rent_rebate_death_benefits: 7_000
     tax_units:
       tax_unit:
         members: [person1]
