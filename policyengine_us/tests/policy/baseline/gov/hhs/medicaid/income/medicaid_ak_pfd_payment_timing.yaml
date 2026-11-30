@@ -1,0 +1,61 @@
+- name: November Washington Medicaid applicant with an October Alaska lump sum
+  period: 2026
+  input:
+    <<: &alaska_payment
+      age: 40
+      state_code: WA
+      employment_income: 21_000
+      ak_permanent_fund_dividend: 1_000
+      ak_energy_relief: 200
+    medicaid_ak_pfd_payment_timing: OTHER_MONTH
+  output:
+    # Annual gross income is $21,000 + $1,000 + $200 = $22,200.
+    irs_gross_income: 22_200
+    medicaid_irs_gross_income: 22_200
+    # Only $21,000 / 12 = $1,750 counts in November, below $1,835.
+    medicaid_household_income: 21_000
+    is_medicaid_eligible: true
+
+- name: Washington Medicaid applicant in the Alaska lump sum receipt month
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    irs_gross_income: 22_200
+    medicaid_irs_gross_income: 22_200
+    # $1,750 wages + $1,200 received = $2,950 in October, above $1,835.
+    # The model stores $2,950 * 12 = $35,400 for the eligibility test.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: Washington Medicaid applicant with unknown Alaska payment timing
+  period: 2026
+  input: *alaska_payment
+  output:
+    irs_gross_income: 22_200
+    # The annual estimate from wages and the regular dividend is $22,000.
+    # $22,000 / 12 = $1,833.33, below $1,835.
+    medicaid_household_income: 22_000
+    is_medicaid_eligible: true
+
+- name: A dependent's annual filing test includes energy relief from another month
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 21_000}
+      child:
+        age: 5
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 400
+        medicaid_ak_pfd_payment_timing: OTHER_MONTH
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: WA}
+  output:
+    # $1,000 + $400 = $1,400 of unearned income, above $1,350 (Rev. Proc. 2025-32, PDF p. 18).
+    medicaid_irs_gross_income: [21_000, 1_400]
+    medicaid_person_is_required_to_file: [true, true]
+    # Neither part arrived in the assessed month, so the child adds $0.
+    medicaid_household_income: [21_000, 21_000]

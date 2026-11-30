@@ -1,0 +1,6 @@
+Source: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=13
+Retrieved: 2026-11-30 UTC
+SHA-256 (source PDF): 89c04e6054358d797044b52b314e798b6b1f93130c16782b04cdfeb60e9d2d41
+Section 4.03, PDF pp. 13–14. Excerpt extracted with pdftotext (Poppler).
+
+who did not receive a payment under the program during 2022 may exclude a State payment received in 2023 under the 2022 program

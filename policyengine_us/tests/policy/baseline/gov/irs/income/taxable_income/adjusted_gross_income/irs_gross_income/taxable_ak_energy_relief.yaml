@@ -123,7 +123,7 @@
     irs_gross_income: 51_000
     adjusted_gross_income: 51_000
 
-- name: Case 12, a 2026 filer reports the $1,200 dividend and pays tax on all of it.
+- name: Case 12, modeled federal tax includes the full $1,200 dividend in 2026.
   period: 2026
   input:
     people:
@@ -143,7 +143,8 @@
     irs_gross_income: 51_200
     adjusted_gross_income: 51_200
     # Rev. Proc. 2025-32: taxable income of 51,200 - 16,100 = 35,100.
-    # 10% of 12,400 + 12% of (35,100 - 12,400) = 1,240 + 2,724.
+    # Modeled tax: 10% of 12,400 + 12% of (35,100 - 12,400) = 3,964.
+    # The federal return uses the IRS Tax Table for this filer.
     income_tax: 3_964
 
 - name: Case 13, a dependent child's 2026 dividend counts as the child's own gross income.
@@ -176,14 +177,18 @@
     ak_energy_relief: 0
     taxable_ak_energy_relief: 0
 
-- name: Case 15, a 2022-program payment that the recipient got in 2023 stays out (Notice 2023-56, section 4.03).
+- name: Case 15, the full 2022 disbursement first received alongside the 2023 dividend.
   period: 2023
+  absolute_error_margin: 0.01
   input:
     people:
       person:
         age: 40
         employment_income: 50_000
-        ak_energy_relief: 662
+        # Alaska DOR release 23-002, PDF p. 1.
+        # $1,312 (2023) + $2,621.81 (2022) = $3,933.81 of regular dividends.
+        ak_permanent_fund_dividend: 3_933.81
+        ak_energy_relief: 662.19
     tax_units:
       tax_unit:
         members: [person]
@@ -193,8 +198,9 @@
         state_code: AK
   output:
     taxable_ak_energy_relief: 0
-    # 50,000 of wages and the $1,312 regular dividend for 2023.
-    irs_gross_income: 51_312
+    # Notice 2023-56, section 4.03, excludes the $662.19 energy relief.
+    # $50,000 of wages + $3,933.81 of regular dividends = $53,933.81.
+    irs_gross_income: 53_933.81
 
 - name: Case 16, a 2026 payment and dividend that a user supplies count for a recipient who now lives outside Alaska.
   period: 2026
@@ -215,3 +221,42 @@
   output:
     taxable_ak_energy_relief: 200
     irs_gross_income: 51_200
+
+- name: 2024 energy relief is included in federal gross income
+  period: 2024
+  absolute_error_margin: 0.01
+  # DOR release 24-005, HTML, amount paragraph
+  # https://dor.alaska.gov/department-of-revenue/news-detail/2024/09/19/department-of-revenue-announces-2024-permanent-fund-dividend-amount-and-energy-relief
+  # IRS Publication 525 (2024), PDF p. 32, Alaska Permanent Fund dividend
+  # https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=32
+  # Federal gross income = $50,000 wages + $1,403.83 + $298.17 = $51,702.
+  input:
+    people:
+      adult: {age: 40, employment_income: 50000}
+    tax_units:
+      tax_unit: {members: [adult]}
+    households:
+      household: {members: [adult], state_code: AK}
+  output:
+    ak_permanent_fund_dividend: 1403.83
+    ak_energy_relief: 298.17
+    irs_gross_income: 51702
+
+- name: 2026 full 1200 dollar Alaska payment reaches federal gross income
+  period: 2026
+  # DOR Tax Information, HTML, Reporting your 2026 Dividend
+  # https://pfd.alaska.gov/payments/tax-information
+  # DOR release 26-004, HTML, amount paragraph
+  # https://dor.alaska.gov/department-of-revenue/news-detail/2026/09/28/department-of-revenue-announces-2026-permanent-fund-dividend-amount
+  # Federal gross income = $50,000 wages + $1,000 + $200 = $51,200.
+  input:
+    people:
+      adult: {age: 40, employment_income: 50000}
+    tax_units:
+      tax_unit: {members: [adult]}
+    households:
+      household: {members: [adult], state_code: AK}
+  output:
+    ak_permanent_fund_dividend: 1000
+    ak_energy_relief: 200
+    irs_gross_income: 51200

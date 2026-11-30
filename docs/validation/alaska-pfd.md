@@ -234,3 +234,14 @@ A payment counts wherever the recipient lives, though the model calculates
 `ak_energy_relief` only for Alaska residents. When a dataset or user supplies
 energy relief or a regular dividend for someone who has since moved, the amount
 stays in federal gross income.
+
+## Medicaid income in the receipt month
+
+A taxable dividend paid with energy relief counts as a lump sum in the month of
+receipt for Medicaid eligibility. Set `medicaid_ak_pfd_payment_timing` to
+`INCOME_MONTH` if the person received the combined payment in the assessed
+month, or `OTHER_MONTH` if they received it in another month. With unknown
+timing, the annual model leaves the energy relief out of the eligibility
+estimate and retains its annual estimate of the regular dividend. The
+dependent filing test uses the full annual taxable amount.
+[42 CFR § 435.603(d)(2), (e)(1), and (h)(1)](https://www.ecfr.gov/current/title-42/section-435.603).

@@ -17,10 +17,10 @@ class taxable_ak_energy_relief(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/61",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec61.htm",
         "https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers",
+        # PDF pages 2 and 13-14 (sections 2 and 4.03).
         "https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=2",
-        "https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=13",
         "https://www.irs.gov/pub/irs-prior/p525--2023.pdf#page=37",
         "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=32",
         "https://pfd.alaska.gov/payments/tax-information",

@@ -16411,17 +16411,17 @@ candidates:
     it would not challenge a taxpayer who leaves it out?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 61(a) and 139(a), (b)(4)
-    url: https://www.law.cornell.edu/uscode/text/26/139
+    citation: 26 U.S.C. 61(a)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec61.htm
+  - kind: statute
+    citation: 26 U.S.C. 139(a), (b)(4)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partIII-sec139.htm
   - kind: guidance
     citation: IRS News Release IR-2023-23, footnote 1
     url: https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers
   - kind: guidance
-    citation: IRS Notice 2023-56, sections 2, 3.03 and 3.04
+    citation: IRS Notice 2023-56, sections 2, 3.03, 3.04 and 4.03 (PDF pages 2, 6-7 and 13-14)
     url: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=2
-  - kind: guidance
-    citation: IRS Notice 2023-56, section 4.03
-    url: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=13
   - kind: agency-practice
     citation: Alaska Department of Revenue, DOR Response to IRS Guidance on 2022 PFD (February 17, 2023)
     url: https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf#page=1

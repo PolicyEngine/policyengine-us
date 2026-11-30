@@ -22,14 +22,8 @@ metadata:
     # eligible Alaskan.
     - title: Alaska Department of Revenue, DOR Response to IRS Guidance on 2022 PFD
       href: https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf#page=1
-    # Section 2: the news release applied only to payments that states made in
-    # 2022.
-    - title: IRS Notice 2023-56, Federal Income Tax Consequences of Certain State Payments, section 2
+    - title: "IRS Notice 2023-56, Federal Income Tax Consequences of Certain State Payments, sections 2 and 4.03 #page 2,13-14"
       href: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=2
-    # Section 4.03: a taxpayer who got no payment under a 2022 program that the
-    # news release covered may exclude a payment under it that they got in 2023.
-    - title: IRS Notice 2023-56, Federal Income Tax Consequences of Certain State Payments, section 4.03
-      href: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=13
     - title: IRS Publication 525 (2023), Spillover payments under certain 2022 state tax payment programs
       href: https://www.irs.gov/pub/irs-prior/p525--2023.pdf#page=37
     # Page 4: Alaska paid the 2023 dividend from the dividend fund's balance and
