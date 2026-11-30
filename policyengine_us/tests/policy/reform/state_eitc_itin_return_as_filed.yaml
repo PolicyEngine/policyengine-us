@@ -16,6 +16,7 @@
   absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.winship.winship_reform
   input:
+    gov.simulation.branch_to_determine_itemization: true
     gov.contrib.individual_eitc.in_effect: true
     gov.contrib.individual_eitc.agi_eitc_limit: 119_900
     people:
@@ -51,6 +52,7 @@
   absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.winship.winship_reform
   input:
+    gov.simulation.branch_to_determine_itemization: true
     gov.contrib.individual_eitc.in_effect: true
     gov.contrib.individual_eitc.agi_eitc_limit: 119_900
     people:
@@ -73,6 +75,9 @@
         members: [parent, child]
         state_code: MD
   output:
+    # The $300 deduction lowers AGI to $119,700. The phase-out is
+    # ($119,700 - $112,500) x 5% = $360: $1,700 - $360 = $1,340
+    # for CARES and $1,200 - $360 = $840 for CAA.
     rrc_cares: 1_340
     rrc_caa: 840
     tax_unit_itemizes: false
@@ -92,6 +97,7 @@
   absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.winship.winship_reform
   input:
+    gov.simulation.branch_to_determine_itemization: true
     gov.contrib.individual_eitc.in_effect: true
     gov.contrib.individual_eitc.agi_eitc_limit: 119_900
     people:

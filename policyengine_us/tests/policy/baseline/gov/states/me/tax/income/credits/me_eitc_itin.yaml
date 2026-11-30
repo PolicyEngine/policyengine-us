@@ -2,7 +2,8 @@
 # federal income tax return, notwithstanding Section 32(m) of the Code", the
 # taxpayer identification number required by IRC 32(c)(1)(E) and (c)(3)(D)
 # "means a federal individual taxpayer identification number ... or a social
-# security number". An ITIN holder is ssn_card_type NONE with
+# security number" issued by the return due date. An ITIN holder is
+# ssn_card_type NONE with
 # has_tin true; a person with no taxpayer identification number has has_tin
 # false. Maine pays 25% of the federal credit with a qualifying child and 50%
 # without (5219-S(1-A)). 2025 federal amounts are from Rev. Proc. 2024-40:
@@ -698,3 +699,69 @@
     # Maine's 18-24 pro forma.
     eitc: 0
     me_eitc: 0
+
+- name: Maine childless ITIN student aged 22 qualifies for the 2021 expansion
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 22
+    employment_income: 5_000
+    is_full_time_student: true
+    ssn_card_type: NONE
+    has_tin: true
+    state_code: ME
+    would_file_taxes_voluntarily: true
+  output:
+    me_childless_eitc_age_eligible: true
+    # The federal minimum for specified students was 24. $5,000 x 15.3% = $765.
+    me_pro_forma_childless_eitc: 765
+    # $765 x 20% = $153.
+    me_eitc: 153
+
+- name: Maine rejects a non-work SSN issued after the return due date
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 10_000
+    ssn_card_type: OTHER_NON_CITIZEN
+    has_tin: true
+    me_eitc_ssn_issued_by_due_date: false
+    state_code: ME
+    would_file_taxes_voluntarily: true
+  output:
+    # Late issuance disallows the $649 basis and $649 x 50% = $324.50 credit.
+    me_federal_eitc_without_ssn_requirement: 0
+    me_eitc: 0
+
+- name: Maine rejects a work-authorized SSN issued after the return due date
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 10_000
+    ssn_card_type: NON_CITIZEN_VALID_EAD
+    has_tin: true
+    me_eitc_ssn_issued_by_due_date: false
+    state_code: ME
+    would_file_taxes_voluntarily: true
+  output:
+    # Work authorization does not restore the $649 basis refused for late issuance.
+    me_federal_eitc_without_ssn_requirement: 0
+    me_eitc: 0
+
+- name: Maine ITIN filer keeps the credit without a timely SSN
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    me_eitc_ssn_issued_by_due_date: false
+    state_code: ME
+    would_file_taxes_voluntarily: true
+  output:
+    # The SSN deadline does not apply to the ITIN. $649 x 50% = $324.50.
+    me_federal_eitc_without_ssn_requirement: 649
+    me_eitc: 324.50

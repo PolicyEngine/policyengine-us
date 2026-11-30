@@ -17,16 +17,16 @@ class me_pro_forma_childless_eitc(Variable):
         "federal minimum-age floor. The other federal § 32 requirements "
         "(earnings, phase-out, investment income, taxpayer identification, "
         "the bar on section 911 claimants) still apply, as does any reform of "
-        "the federal credit. From 2021 an ITIN or any Social Security number "
-        "meets the identification requirement for a filer who files a federal "
-        "income tax return (§ 5219-S(7)). Like the federal "
+        "the federal credit. From 2021 an ITIN or an SSN issued by the federal "
+        "return due date meets the identification requirement for a federal "
+        "filer (§ 5219-S(7)). Like the federal "
         "credit, it is computed on the AGI of the return as filed; unlike it, "
         "it applies no take-up, filing condition or separate-filer rule."
     )
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_C",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
         # Maine Revenue Services, Worksheet for Earned Income Tax Credit (2024,
         # revised December 2024): complete Steps 1 through 6 of the federal
         # Form 1040 line 27 instructions, changing only the TIN and age answers.
@@ -43,11 +43,8 @@ class me_pro_forma_childless_eitc(Variable):
         # earned income credit." Evaluate the federal EITC with its
         # eligibility replaced by the conditions below: the demographic (age)
         # gate dropped, the investment-income and identification
-        # requirements of § 32 kept. From 2021, § 5219-S(7) lets an ITIN or
-        # any Social Security number meet the identification requirement of
-        # § 32(c)(1)(E) for a filer who files a federal return; the tax units
-        # below say whom it reaches, before the pro forma sets voluntary
-        # filing in its own branch.
+        # requirements of § 32 kept. Apply § 5219-S(7) to federal filers
+        # before the pro forma sets voluntary filing in its own branch.
         federal = federal_eitc_tax_unit(tax_unit, period)
         # § 5219-S(6) also requires the qualifications of IRC
         # 32(c)(1)(A)(ii)(III): the filer may not be a dependent of another

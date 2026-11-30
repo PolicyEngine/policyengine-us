@@ -173,3 +173,32 @@
     md_eitc_child_count: 2
     md_federal_eitc_without_ssn_requirement: 2_594.51
     md_eitc: 1_167.53
+
+- name: Working Parents Tax Relief Act with a Maryland ITIN child
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.congress.mcdonald_rivet.working_parents_tax_relief_act.working_parents_tax_relief_act.working_parents_tax_relief_act
+  input:
+    gov.contrib.congress.mcdonald_rivet.working_parents_tax_relief_act.in_effect: true
+    people:
+      parent:
+        age: 35
+        employment_income: 5_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 3
+        ssn_card_type: NONE
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    md_eitc_child_count: 1
+    # H.R. 8305, section 2: $5,000 x (34% + 42.24%) = $3,812.
+    md_federal_eitc_without_ssn_requirement: 3_812
+    # No Maryland income tax at these wages. $3,812 x 45% = $1,715.40.
+    md_eitc: 1_715.40

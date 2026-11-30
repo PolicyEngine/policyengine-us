@@ -1,4 +1,4 @@
-description: Maine accepts an individual taxpayer identification number or any Social Security number for the filer, spouse and qualifying children under its earned income tax credit, in place of the IRC 32(m) Social Security number, if this is true.
+description: Maine accepts an individual taxpayer identification number or a Social Security number issued by the federal return due date for the filer, spouse and qualifying children under its earned income tax credit, in place of the IRC 32(m) Social Security number, if this is true.
 values:
   2020-01-01: false
   # 36 M.R.S. 5219-S(7), enacted by P.L. 2021, c. 479, section 1, applies

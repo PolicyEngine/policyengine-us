@@ -11,11 +11,9 @@ class md_federal_eitc_without_ssn_requirement(Variable):
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false",
-        "https://www.law.cornell.edu/uscode/text/26/32#m",
-        # 2025 Resident Booklet, Instruction 18, Line 22.
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
+        # 2025 Resident Booklet, Instructions 18 and 19, PDF pages 22 and 26.
         "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22",
-        # 2025 Resident Booklet, Instruction 19, Local Earned Income Credit.
-        "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=26",
     )
     defined_for = StateCode.MD
 

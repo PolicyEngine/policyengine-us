@@ -215,9 +215,10 @@ def pro_forma_eligible(h, year, files):
     The filer's and spouse's identification (any TIN once the state's waiver
     applies to the household) and the section 911 bar. In Maryland, also the
     federal maximum age, which a qualifying child (one with an accepted TIN)
-    lifts; Maine's pro forma covers only its 18-24 cohort, so the cohort test
-    stands in for it. The households have no investment income and no
-    dependent filer, so the other conditions hold.
+    lifts, and the bar through 2020 if none of the qualifying children
+    have accepted identification. Maine's pro forma covers only its
+    18-24 cohort, so the cohort test stands in for it. The households have
+    no investment income or dependent filer, so the other conditions hold.
     """
     accepted = accepted_ids(h, year, files)
     eligible = set(filer_ids(h)) <= accepted and h["exclusion"] == 0
@@ -225,7 +226,9 @@ def pro_forma_eligible(h, year, files):
         max_age = system.parameters(year).gov.irs.credits.eitc.eligibility.age.max
         ages = [h["head_age"]] + ([] if h["spouse_id"] is None else [h["spouse_age"]])
         has_child = any(c in accepted for c in h["child_ids"])
-        eligible = eligible and (has_child or min(ages) <= max_age)
+        eligible = eligible and (has_child or np.floor(min(ages)) <= max_age)
+        if year <= 2020 and h["child_ids"] and not has_child:
+            return False
     return eligible
 
 
@@ -788,7 +791,8 @@ def test_other_ssn_rules_can_separate_the_twin_but_not_the_reference():
     # rule, so the 32(m)-free credit is the reference's federal credit.
     year = 2020
     reform = {
-        "gov.contrib.reconciliation.ssn_for_llc_and_aoc.in_effect": {FOREVER: True}
+        "gov.contrib.reconciliation.ssn_for_llc_and_aoc.in_effect": {FOREVER: True},
+        "gov.simulation.branch_to_determine_itemization": {FOREVER: True},
     }
     itin_parent = {
         "state": "MD",

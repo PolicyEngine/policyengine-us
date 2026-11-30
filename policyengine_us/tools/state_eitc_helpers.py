@@ -58,14 +58,26 @@ def keep_return_as_filed(branch, tax_unit, period):
     )
 
 
+def identification_with_state_eitc_waiver(person, period, valid_ssn):
+    """Apply the state's identification rule to a person covered by the waiver."""
+    has_tin = valid_ssn | person("has_tin", period)
+    ssn_card_type = person("ssn_card_type", period)
+    has_ssn = ssn_card_type != ssn_card_type.possible_values.NONE
+    in_maine = person.household("state_code", period) == StateCode.ME
+    late_maine_ssn = (
+        in_maine & has_ssn & ~person("me_eitc_ssn_issued_by_due_date", period)
+    )
+    return has_tin & ~late_maine_ssn
+
+
 def federal_eitc_tax_unit(tax_unit, period):
     """The tax units whose federal EITC variables apply their state's 32(m) rule.
 
     Section 32(m) limits the taxpayer identification number that 32(c)(1)(E)
     (filer and spouse) and 32(c)(3)(D) (qualifying children) require to a
     Social Security number valid for employment. A state that waives 32(m)
-    accepts any taxpayer identification number: an individual taxpayer
-    identification number or a Social Security number of any kind (has_tin).
+    accepts an ITIN or an SSN regardless of work authorization. Maine also
+    requires the SSN to have been issued by the federal return due date.
     state_eitc_ssn_limitation_waived says which tax units' states waive it:
     every Maryland return from 2020, and from 2021 a Maine return whose filer
     files a federal return.
@@ -95,10 +107,13 @@ def federal_eitc_tax_unit(tax_unit, period):
     """
 
     waived = tax_unit("state_eitc_ssn_limitation_waived", period)
+    if not waived.any():
+        return tax_unit
     person = tax_unit.members
     valid_ssn = person("meets_eitc_identification_requirements", period)
-    newly_accepted = tax_unit.project(waived) & person("has_tin", period) & ~valid_ssn
-    if not newly_accepted.any():
+    accepted = identification_with_state_eitc_waiver(person, period, valid_ssn)
+    changed = tax_unit.project(waived) & (accepted != valid_ssn)
+    if not changed.any():
         return tax_unit
     branch = get_branch_for_period(
         tax_unit.simulation, SSN_LIMITATION_WAIVED_BRANCH, period

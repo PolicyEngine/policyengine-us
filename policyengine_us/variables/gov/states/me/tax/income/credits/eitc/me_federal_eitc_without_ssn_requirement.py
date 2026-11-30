@@ -7,11 +7,11 @@ class me_federal_eitc_without_ssn_requirement(Variable):
     entity = TaxUnit
     label = "Federal EITC without the SSN requirement for Maine"
     unit = USD
-    documentation = "The federal earned income credit, computed from 2021 with an ITIN or any Social Security number accepted for the filer, spouse and qualifying children in place of the IRC 32(m) Social Security number, on a return whose filer files a federal income tax return (me_eitc_ssn_limitation_waived). All other federal rules apply, including the minimum age, take-up, the bar on section 911 claimants and any reform of the federal credit."
+    documentation = "The federal earned income credit, computed from 2021 with an ITIN or an SSN issued by the federal return due date accepted for the filer, spouse and qualifying children in place of the IRC 32(m) Social Security number, on a return whose filer files a federal income tax return (me_eitc_ssn_limitation_waived). All other federal rules apply, including the minimum age, take-up, the bar on section 911 claimants and any reform of the federal credit."
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
-        "https://www.law.cornell.edu/uscode/text/26/32#m",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
         # Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax
         # Year 2024, special instructions for line 1.
         "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf",
@@ -26,8 +26,7 @@ class me_federal_eitc_without_ssn_requirement(Variable):
         # the taxpayer identification number required by Section 32(c)(1)(E)
         # and 32(c)(3)(D) of the Code means a federal individual taxpayer
         # identification number issued to an individual by the Internal
-        # Revenue Service or a social security number". The MRS worksheet has
-        # the filer answer "Yes" to the federal SSN question with either
-        # number and complete a pro forma federal EIC worksheet.
+        # Revenue Service or a social security number" issued by the due
+        # date for filing the federal return.
         federal = federal_eitc_tax_unit(tax_unit, period)
         return federal("eitc", period)

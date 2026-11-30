@@ -14,14 +14,12 @@ class me_eitc(Variable):
 
     def formula(tax_unit, period, parameters):
         # 36 M.R.S. § 5219-S(5)-(6): childless filers aged 18-24 who fail the
-        # federal EITC only on the minimum-age floor are treated as eligible,
+        # federal EITC age test are treated as eligible on age grounds,
         # with the credit computed as if they qualified federally. Take the
         # larger of the federal EITC and the pro forma amount for that
         # cohort; the pro forma is zero for tax units outside the expansion.
-        # From 2021, § 5219-S(7) accepts an ITIN or any Social Security number
-        # for the filer, spouse and qualifying children of a filer who files a
-        # federal return, so for such a return the federal EITC is computed
-        # that way and an ITIN child is a qualifying child.
+        # From 2021, § 5219-S(7) accepts an ITIN or a timely SSN for the filer,
+        # spouse and qualifying children when the filer files a federal return.
         federal_eitc = max_(
             tax_unit("me_federal_eitc_without_ssn_requirement", period),
             tax_unit("me_pro_forma_childless_eitc", period),

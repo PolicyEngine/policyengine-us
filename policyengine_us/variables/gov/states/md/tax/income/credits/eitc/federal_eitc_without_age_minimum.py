@@ -11,11 +11,13 @@ class federal_eitc_without_age_minimum(Variable):
     entity = TaxUnit
     label = "Federal EITC without age minimum"
     unit = USD
-    documentation = "The federal EITC with the minimum age condition and, from 2020, the IRC 32(m) Social Security number limitation ignored; the maximum age condition, the investment income limit and the bar on section 911 claimants still apply, as does any reform of the federal credit. Like the federal credit, it is computed on the AGI of the return as filed; unlike it, it applies no take-up, filing condition or separate-filer rule."
+    documentation = "The federal EITC with the minimum age condition and, from 2020, the IRC 32(m) Social Security number limitation ignored; the other federal eligibility tests still apply, including the maximum age and the dependent-filer and historical child-identification bars. Reforms of the federal credit also apply. Like the federal credit, it is computed on the AGI of the return as filed; unlike it, it applies no take-up, filing condition or separate-filer rule."
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_C",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
+        # Former IRC 32(c)(1)(F).
+        "https://www.govinfo.gov/content/pkg/USCODE-2020-title26/pdf/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf#page=2",
         # 2025 Maryland Resident Booklet, Instruction 18.
         "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22",
     )
@@ -41,8 +43,23 @@ class federal_eitc_without_age_minimum(Variable):
         # modify EITC age limits.
         max_age = parameters.gov.irs.credits.eitc.eligibility.age.max(period)
         is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
-        below_max_age = person("age", period) <= max_age
-        meets_max_age = has_child | federal.any(below_max_age & is_filer_or_spouse)
+        # A filer aged 64.5 has not attained age 65.
+        below_max_age = np.floor(person("age", period)) <= max_age
+        dependent_filer = federal(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        childless_eligible = (
+            federal.any(below_max_age & is_filer_or_spouse) & ~dependent_filer
+        )
+        demographic_eligible = has_child | childless_eligible
+        p = parameters(period).gov.irs.credits.eitc.eligibility
+        if p.qualifying_child_without_identification_bar:
+            # Former IRC 32(c)(1)(F) denied the credit if none of a filer's
+            # qualifying children met the remaining identification requirement.
+            has_qualifying_child = federal.any(
+                person("is_eitc_qualifying_child", period)
+            )
+            demographic_eligible &= has_child | ~has_qualifying_child
         # § 32(c)(1)(C): no credit for an individual who claims the benefits
         # of section 911. The 2025 Resident Booklet (Instruction 18) waives the
         # minimum age only for a filer who is "otherwise eligible for the
@@ -51,6 +68,6 @@ class federal_eitc_without_age_minimum(Variable):
             federal("eitc_investment_income_eligible", period)
             & federal("filer_meets_eitc_identification_requirements", period)
             & eitc_section_911_eligible(federal, period)
-            & meets_max_age
+            & demographic_eligible
         )
         return pro_forma_federal_eitc(federal, period, "md_pro_forma_eitc", eligible)
