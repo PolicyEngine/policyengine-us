@@ -1,1 +1,1 @@
-Apply the funded EBB and ACP billing-month limits to annual benefits, including the 2022 transition and May 2024 partial ACP reimbursement. Report annual ACP qualification independently of EBB payments.
+Calculate EBB and ACP from funded months, apply the legacy EBB enrollment and discount-reduction rules, and allow households to specify their May 2024 ACP discount. Report annual ACP qualification independently of EBB payments.

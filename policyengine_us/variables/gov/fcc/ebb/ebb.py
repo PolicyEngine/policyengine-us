@@ -1,6 +1,28 @@
 from policyengine_us.model_api import *
 
 
+def monthly_ebb_discount(spm_unit, period, parameters, fcc, tribal, monthly_cost):
+    amount = fcc.ebb.amount
+    ebb_discount = min_(monthly_cost, where(tribal, amount.tribal, amount.standard))
+    if not (amount.standard or amount.tribal) or not fcc.ebb.prior_enrollment_required:
+        return ebb_discount
+
+    # The annual eligibility flag applies the enrollment rule in force at
+    # the start of the period. A year starting before the cutoff needs the
+    # enrollment check for its legacy months as well.
+    prior_enrollment_met = parameters(
+        period
+    ).gov.fcc.ebb.prior_enrollment_required | spm_unit("enrolled_in_ebb", period)
+
+    amount = fcc.acp.amount
+    acp_discount = where(
+        spm_unit("is_acp_eligible", period),
+        min_(monthly_cost, where(tribal, amount.tribal, amount.standard)),
+        0,
+    )
+    return where(prior_enrollment_met & (ebb_discount > acp_discount), ebb_discount, 0)
+
+
 class ebb(Variable):
     value_type = float
     entity = SPMUnit
@@ -23,7 +45,8 @@ class ebb(Variable):
         tribal = spm_unit.household("is_on_tribal_land", period)
         total = 0
         for month in period.get_subperiods(MONTH):
-            p = parameters(month.stop).gov.fcc.ebb
-            monthly_cap = where(tribal, p.amount.tribal, p.amount.standard)
-            total += min_(monthly_cost, monthly_cap)
+            fcc = parameters(month.stop).gov.fcc
+            total += monthly_ebb_discount(
+                spm_unit, period, parameters, fcc, tribal, monthly_cost
+            )
         return total

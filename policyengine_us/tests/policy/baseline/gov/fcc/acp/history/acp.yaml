@@ -185,12 +185,11 @@
 
 # Stipulate FPG 10000/Lifeline 0/other income 0; wages 10000 − pre-tax contributions 0 =
 # IRS earnings 10000; gross 10000; FCC ratio 10000/10000 = 1; fixed qualifications plus
-# legacy flag; B 240/12 = 20; EBB 2 × 20 = 40 and ACP 10 × 20 = 200.
+# legacy flag; B 240/12 = 20. Both discounts are 20, so EBB 0 and ACP 12 × 20 = 240.
 # This conditional integration does not assert that 10000 equals the historical 2022 FPG
 # or compute Lifeline payment. Other qualification/gross-income components are explicit
-# zero premises. Both legacy statutory/FCC conditions and continuing use are assumed by
-# the supplied flag.
-- name: "Case 14, Conditional annual earnings qualify a legacy household for both components."
+# zero premises. The supplied flag stipulates prior enrollment.
+- name: "Case 14, Conditional annual earnings qualify an enrolled household without a legacy reduction."
   period: 2022
   input:
     age: 30
@@ -256,8 +255,8 @@
     is_ebb_eligible: true
     is_acp_eligible: true
     broadband_cost_after_lifeline: 240
-    ebb: 40
-    acp: 200
+    ebb: 0
+    acp: 240
 
 # Only funded legacy Jan–Feb slots suppress ACP; ten remaining months × 30 = 300.
 # Forced EBB 1 is a reported/compatibility proxy, not a computed or legally certified
@@ -335,3 +334,36 @@
   output:
     ebb: 0
     acp: 0
+
+# $1,200 / 12 = $100. Four full discounts pay 4 × $30. May pays $0.
+- name: A non-Tribal household receives no May 2024 discount
+  period: 2024
+  input:
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1_200
+    acp_may_2024_discount: 0
+  output:
+    acp: 120
+
+# $1,200 / 12 = $100. Four full discounts pay 4 × $75. May pays $0.
+- name: A Tribal household receives no May 2024 discount
+  period: 2024
+  input:
+    is_acp_eligible: true
+    is_on_tribal_land: true
+    broadband_cost_after_lifeline: 1_200
+    acp_may_2024_discount: 0
+  output:
+    acp: 300
+
+# $1,200 / 12 = $100. ACP pays 4 × $30 plus the $5 May discount, below the $14 cap.
+- name: A non-Tribal household receives a May 2024 discount below the ceiling
+  period: 2024
+  input:
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1_200
+    acp_may_2024_discount: 5
+  output:
+    acp: 125

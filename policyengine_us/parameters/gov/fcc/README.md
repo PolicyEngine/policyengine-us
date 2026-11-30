@@ -30,12 +30,12 @@ paragraphs 2-3](https://docs.fcc.gov/public/attachments/FCC-22-2A1.pdf#page=3) a
 | May 2024 | $0 / $0 | $14 / $35 conditional public reimbursement |
 | June 2024-December 2026 | $0 / $0 | $0 / $0 |
 
-The legacy transition assumes both the statute's prior-qualification and
-benefit-reduction conditions and the FCC's enrollment, continuing-eligibility,
-and usage requirements. The model preserves its existing `enrolled_in_ebb`
-input; that annual boolean cannot reconstruct those histories. The statute's
-qualified class and the FCC enrollment cutoff do not establish identical classes
-for every household. This component leaves that broader question unresolved.
+During the legacy transition, the model compares the EBB discount with the
+regular ACP discount available to the household at its allocated monthly cost.
+EBB continues only if ACP would reduce the discount. Legacy months also require
+prior enrollment, including when the annual period starts in 2021.
+The annual `enrolled_in_ebb` input represents cutoff enrollment. Continuing
+eligibility and use remain assumptions.
 See the [2021 statute and section 60502(b) transition
 notes](https://www.govinfo.gov/content/pkg/USCODE-2021-title47/html/USCODE-2021-title47-chap16.htm),
 [DA 21-1654, paragraphs 5-8](https://docs.fcc.gov/public/attachments/DA-21-1654A1.pdf#page=2),
@@ -44,9 +44,11 @@ and [FCC 22-2, footnote 22](https://docs.fcc.gov/public/attachments/FCC-22-2A1.p
 The FCC caps May 2024 public reimbursement at $14/$35 for continuing enrolled
 households that opt in to service from providers that elect to pass through a
 discount.
-Those reimbursement ceilings do not replace the statutory $30/$75 amounts or
-establish automatic receipt.
-Providers could offer larger private discounts. The FCC identified April as the
+For the annual period containing May 2024, supply `acp_may_2024_discount`
+in dollars, or enter zero if the provider passed through no discount. The
+default assumes the applicable May ceiling. The May amount is limited by the
+discount, the reimbursement ceiling, and the allocated monthly post-Lifeline
+cost. Providers could offer larger private discounts. The FCC identified April as the
 last fully funded month and May as the last reimbursement month in
 [DA 24-195, pages 1-3](https://docs.fcc.gov/public/attachments/DA-24-195A1.pdf#page=1)
 and set the partial reimbursement ceilings in
@@ -56,10 +58,9 @@ and set the partial reimbursement ceilings in
 
 `is_acp_eligible` retains the existing categorical and financial qualification
 routes. A positive annual EBB amount does not make that annual qualification
-flag false. The ACP payment formula uses positive annual EBB as a timing
-proxy and suppresses ACP only in months with a positive selected EBB cap. This
-allows ACP after the legacy transition ends and prevents calculated EBB and ACP
-from using the same month's allocated cost twice.
+flag false. The ACP formula excludes months with calculated EBB payments.
+For an explicit positive annual `ebb` input, ACP uses the funded EBB months
+as a proxy for payment timing.
 
 The formulas floor negative annual cost inputs at zero and leave explicit annual
 cash overrides intact. Forced cash amounts do not establish lawful monthly
@@ -67,6 +68,5 @@ receipt or guarantee that total payments stay within cost. For calculated
 amounts, the two benefits together cannot exceed the nonnegative annual cost.
 Core still divides a YEAR amount by 12 when a caller requests MONTH; that result
 averages the annual amount and does not report a particular month's payment.
-This financial component does not reconstruct full program eligibility, provider
-participation, or historical household receipt, and does not qualify a population
-study.
+This financial component estimates regular broadband benefits from annual
+qualification, cost, enrollment, and discount inputs.

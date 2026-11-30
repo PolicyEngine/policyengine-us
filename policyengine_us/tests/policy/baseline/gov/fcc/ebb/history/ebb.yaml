@@ -118,8 +118,8 @@
     ebb: 100
     acp: 300
 
-# B/12 = 100; two legacy months × 75 = 150; ten ACP months × 75 = 750.
-- name: "Case 9, A qualified Tribal legacy household receives both transition components."
+# B/12 = 100; both caps are 75, so EBB 0 and ACP 12 × 75 = 900.
+- name: "Case 9, An enrolled Tribal household at both caps receives twelve ACP months."
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -128,8 +128,8 @@
     is_on_tribal_land: true
     broadband_cost_after_lifeline: 1_200
   output:
-    ebb: 150
-    acp: 750
+    ebb: 0
+    acp: 900
 
 # B/12 = 40; EBB 2 × 40 = 80; ACP 10 × 30 = 300; combined 380 ≤ 480.
 - name: "Case 10, A legacy household pays less than the EBB cap but more than the ACP cap."
@@ -144,8 +144,8 @@
     ebb: 80
     acp: 300
 
-# B/12 = 50; EBB 2 × 50 = 100; ACP 10 × 50 = 500; combined 600 = B.
-- name: "Case 11, A Tribal legacy household uses its uniform monthly cost only once."
+# B/12 = 50; both discounts are 50, so EBB 0 and ACP 12 × 50 = 600.
+- name: "Case 11, An enrolled Tribal household below both caps receives twelve ACP months."
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -154,11 +154,11 @@
     is_on_tribal_land: true
     broadband_cost_after_lifeline: 600
   output:
-    ebb: 100
-    acp: 500
+    ebb: 0
+    acp: 600
 
-# Stipulated Lifeline 120 deducted from broadband 360 gives B 240; B/12 = 20; EBB 40 +
-# ACP 200 = 240.
+# Stipulated Lifeline 120 deducted from broadband 360 gives B 240; B/12 = 20.
+# Both discounts are 20, so EBB 0 and ACP 12 × 20 = 240.
 # Lifeline 120 is a stipulated intermediate benefit; its derivation/actual receipt is
 # not tested.
 - name: "Case 12, Lifeline reduces the annual cost before both transition components."
@@ -172,8 +172,8 @@
     lifeline: 120
   output:
     broadband_cost_after_lifeline: 240
-    ebb: 40
-    acp: 200
+    ebb: 0
+    acp: 240
 
 # The selected nonnegative domain floors B at 0; both computed payments 0.
 - name: "Case 13, A negative intermediate annual cost cannot create a negative subsidy."
@@ -214,3 +214,53 @@
   output:
     ebb: 0.6666666666666666
     acp: 0
+
+# $360 / 12 = $30. Both discounts are $30, so only ACP pays, for 12 × $30.
+- name: A non-Tribal household at the exact ACP cap has no legacy reduction
+  period: 2022
+  input:
+    pell_grant: 100
+    enrolled_in_ebb: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 360
+  output:
+    ebb: 0
+    acp: 360
+
+# $1,200 / 12 = $100. Both discounts are capped at $75, so only ACP pays, for 12 × $75.
+- name: A Tribal household has the same cap under both programs
+  period: 2022
+  input:
+    pell_grant: 100
+    enrolled_in_ebb: true
+    is_on_tribal_land: true
+    broadband_cost_after_lifeline: 1_200
+  output:
+    ebb: 0
+    acp: 900
+
+# Jul–Dec EBB pays 6 × $50. Without cutoff enrollment, Jan–Jun ACP pays 6 × $30.
+- name: A rolling year preserves the January 2022 legacy enrollment condition
+  period: year:2021-07
+  input:
+    pell_grant: 100
+    enrolled_in_ebb: false
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1_200
+  output:
+    ebb: 300
+    acp: 180
+
+# $360 / 12 = $30. Jul–Dec EBB and Jan–Jun ACP each pay 6 × $30.
+- name: Earlier EBB payments leave equal-discount ACP months available in a rolling year
+  period: year:2021-07
+  input:
+    pell_grant: 100
+    enrolled_in_ebb: true
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 360
+  output:
+    ebb: 180
+    acp: 180

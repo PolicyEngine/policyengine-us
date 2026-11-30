@@ -5,15 +5,16 @@
   output:
     ebb: 0
 
-- name: Eligible non-Tribal family gets its $20 monthly cost for two funded EBB months
+- name: Eligible non-Tribal family at a $20 monthly cost has no legacy reduction
   period: 2022
   input:
     is_ebb_eligible: true
     broadband_cost_after_lifeline: 20 * 12
   output:
-    ebb: 20 * 2
+    # Both discounts are $20 per month, so no legacy month qualifies.
+    ebb: 0
 
-- name: Eligible Tribal family gets the $75 cap for two funded EBB months
+- name: Eligible Tribal family at the $75 cap has no legacy reduction
   period: 2022
   input:
     people:
@@ -29,4 +30,5 @@
         is_on_tribal_land: true
         members: person
   output:
-    ebb: 75 * 2
+    # Both discounts are $75 per month, so no legacy month qualifies.
+    ebb: 0
