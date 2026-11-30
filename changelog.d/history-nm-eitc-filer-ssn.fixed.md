@@ -1,1 +1,1 @@
-Apply the filer SSN-card category check to New Mexico's Working Families Tax Credit for 2015-2020.
+Applied New Mexico's 2015–2020 Working Families Tax Credit filer SSN requirement and recognized unrestricted cards held by noncitizens.

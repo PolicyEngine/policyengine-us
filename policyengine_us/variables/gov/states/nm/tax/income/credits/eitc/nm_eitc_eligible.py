@@ -18,9 +18,11 @@ class nm_eitc_eligible(Variable):
         eligible = demographic_eligible & investment_income_eligible & marital_eligible
         p = parameters(period).gov.states.nm.tax.income.credits.eitc.eligibility
         if p.filer_ssn_required:
-            # The helper checks card categories only, not issuance timing,
-            # return inclusion or ITIN validity.
-            return eligible & tax_unit(
-                "filer_meets_eitc_identification_requirements", period
-            )
+            # The card check assumes timely issuance and inclusion on the return.
+            person = tax_unit.members
+            has_valid_ssn = person(
+                "meets_eitc_identification_requirements", period
+            ) | person("nm_eitc_has_unrestricted_ssn", period)
+            is_filer = person("is_tax_unit_head_or_spouse", period)
+            return eligible & ~tax_unit.any(is_filer & ~has_valid_ssn)
         return eligible
