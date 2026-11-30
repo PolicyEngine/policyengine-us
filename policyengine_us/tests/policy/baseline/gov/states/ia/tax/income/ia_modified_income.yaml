@@ -28,9 +28,10 @@
     # Federal AGI: $25,500 - $1,801.52 (half of self-employment tax) = $23,698.48.
     # Taxable income before QBI: $23,698.48 - $16,550 standard deduction = $7,148.48.
     # QBI deduction: 20% x $7,148.48 = $1,429.70.
-    # Iowa taxable income: $7,148.48 - $1,429.70 = $5,718.78.
+    # Iowa taxable income: $5,718.79, from the unrounded amounts
+    # ($7,148.4824 - $1,429.6965 = $5,718.7859).
     # Alternate tax worksheet lines 1a + 1b + 1d:
-    # $5,718.78 + $16,550 + $1,429.70 = $23,698.48.
+    # $5,718.79 + $16,550 + $1,429.70 = $23,698.48, from the unrounded amounts.
     ia_modified_income: 23_698.48
     # $23,698.48 does not exceed the $24,000 limit for single filers 65 or older.
     ia_is_tax_exempt: true
@@ -68,3 +69,44 @@
     # Iowa income tax: the regular tax of $171.57 (4.4% of $3,899.27), which
     # is below the alternate tax, less $120 of exemption credits.
     ia_income_tax: 51.57
+
+- name: Itemized deduction and QBI at the senior single limit
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    age: 65
+    adjusted_gross_income: 24_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    qualified_business_income_deduction: 800
+  output:
+    # Itemized deductions of $20,000 plus an $800 QBI deduction.
+    taxable_income_deductions: 20_800
+    # Alternate tax worksheet lines 1a + 1b + 1d:
+    # $3,200 + $20,000 + $800 = $24,000.
+    ia_modified_income: 24_000
+    # $24,000 does not exceed the $24,000 limit for single filers 65 or older.
+    ia_is_tax_exempt: true
+    ia_reduced_tax: 0
+
+- name: Senior single filer $1 above the limit
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    age: 65
+    adjusted_gross_income: 24_001
+    tax_unit_itemizes: false
+    qualified_business_income_deduction: 1_000
+  output:
+    # Alternate tax worksheet lines 1a + 1b + 1d:
+    # $6,451 + $16,550 + $1,000 = $24,001.
+    ia_modified_income: 24_001
+    # $24,001 exceeds the $24,000 limit for single filers 65 or older, and the
+    # tax is reduced to the $1 by which modified income exceeds it.
+    ia_is_tax_exempt: false
+    ia_reduced_tax: 1
+    ia_income_tax: 1
