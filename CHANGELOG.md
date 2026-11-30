@@ -1,3 +1,10 @@
+## [2.156.3] - 2026-11-30
+
+### Fixed
+
+- Apply the SNAP net income test to Idaho BBCE households without an elderly or disabled member.
+
+
 ## [2.156.2] - 2026-11-30
 
 ### Changed
