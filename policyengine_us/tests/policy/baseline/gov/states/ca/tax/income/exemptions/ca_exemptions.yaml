@@ -442,3 +442,90 @@
   output:
     # $316 + $491.
     ca_exemptions: 807
+
+# FTB's 2025 Form 540 booklet, p. 14, gives the prior-year AGI starts and a
+# $6 reduction per credit in each phase-out increment. The 2026 starts use
+# FTB's October 2026 inflation factor of 1.034, rounded to whole dollars.
+
+- name: 2026 single filer keeps the full credit at the projected phase-out start
+  period: 2026
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 260_778
+  output:
+    # 252,203 x 1.034 = 260,777.902, rounded to 260,778. No reduction.
+    ca_exemptions: 158
+
+- name: 2026 separate filer keeps the full credit at the projected phase-out start
+  period: 2026
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    aged_blind_count: 0
+    adjusted_gross_income: 260_778
+  output:
+    # 252,203 x 1.034 = 260,777.902, rounded to 260,778. No reduction.
+    ca_exemptions: 158
+
+- name: 2026 joint filers keep full credits at the projected phase-out start
+  period: 2026
+  input:
+    state_code: CA
+    filing_status: JOINT
+    aged_blind_count: 0
+    adjusted_gross_income: 521_561
+    tax_unit_dependents: 1
+  output:
+    # 504,411 x 1.034 = 521,560.974, rounded to 521,561. 2 x 158 + 491 = 807.
+    ca_exemptions: 807
+
+- name: 2026 surviving spouse keeps the full credit at the projected phase-out start
+  period: 2026
+  input:
+    state_code: CA
+    filing_status: SURVIVING_SPOUSE
+    aged_blind_count: 0
+    adjusted_gross_income: 521_561
+  output:
+    # 504,411 x 1.034 = 521,560.974, rounded to 521,561. 2 x 158 = 316.
+    ca_exemptions: 316
+
+- name: 2026 head of household keeps the full credit at the projected phase-out start
+  period: 2026
+  input:
+    state_code: CA
+    filing_status: HEAD_OF_HOUSEHOLD
+    aged_blind_count: 0
+    adjusted_gross_income: 391_173
+  output:
+    # 378,310 x 1.034 = 391,172.540, rounded to 391,173. No reduction.
+    ca_exemptions: 158
+
+- name: 2027 joint exemption credits are projected in whole dollars
+  period: 2027
+  input:
+    state_code: CA
+    filing_status: JOINT
+    aged_blind_count: 0
+    adjusted_gross_income: 1
+    tax_unit_dependents: 1
+  output:
+    # The proxy rises from 177.11375 to 182.500667, or 3.0% after rounding.
+    # Round 158 x 1.030 = 162.740 and 491 x 1.030 = 505.730 separately.
+    # 2 x 163 + 506 = 832.
+    ca_exemptions: 832
+
+- name: 2028 personal exemption credit starts from the prior whole-dollar amount
+  period: 2028
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 1
+  output:
+    # 158 x 1.030 rounds to 163 in 2027. The CBO proxy rises by
+    # 185.881 / 181.654 - 1, or 2.3% after rounding, for 2028.
+    # 163 x 1.023 = 166.749, rounded to 167.
+    ca_exemptions: 167

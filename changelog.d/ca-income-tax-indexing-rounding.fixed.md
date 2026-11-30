@@ -1,0 +1,1 @@
+Round California's inflation adjustment and projected exemption credits, credit phase-out thresholds, and income tax brackets. Clarify the exemption credit descriptions, use the Behavioral Health Services Tax name, and correct the dollar unit on tax thresholds.

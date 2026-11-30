@@ -8,6 +8,9 @@ from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
     set_irs_uprating_parameter,
 )
+from policyengine_us.parameters.gov.states.ca.income_tax_uprating import (
+    uprate_ca_income_tax_parameters,
+)
 from policyengine_core.simulations import (
     Simulation as CoreSimulation,
     Microsimulation as CoreMicrosimulation,
@@ -186,6 +189,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         self.parameters = interpolate_parameters(self.parameters)
         add_per_capita_parameters_for_parameter_uprating(self.parameters)
         self.parameters = uprate_parameters(self.parameters)
+        uprate_ca_income_tax_parameters(self.parameters)
         self.parameters = propagate_parameter_metadata(self.parameters)
         add_default_uprating(self)
 

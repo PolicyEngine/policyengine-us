@@ -1,0 +1,17 @@
+description: The Franchise Tax Board publishes these inflation rates for California income tax indexing.
+values:
+  2025-01-01: 0.030
+  2026-01-01: 0.034
+
+metadata:
+  unit: /1
+  period: year
+  label: California income tax inflation adjustment
+  rate_rounding: 0.001
+  reference:
+    - title: FTB Tax News, October 2025, 2025 Indexing
+      href: https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html#article2
+    - title: FTB Tax News, October 2026, 2026 Indexing
+      href: https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html#article1
+    - title: California Consumer Price Index, 2025-2026 table, page 1
+      href: https://www.dir.ca.gov/oprl/CPI/presentccpi.pdf#page=1

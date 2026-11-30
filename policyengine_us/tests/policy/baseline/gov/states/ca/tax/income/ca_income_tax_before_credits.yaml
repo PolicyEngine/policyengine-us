@@ -161,14 +161,30 @@
     # 53,563.49 + 11.3% x (1,044,771 - 626,864)
     ca_income_tax_before_credits: 100_786.98
 
-# 2030-2031 cases: thresholds are the published FTB 2026 schedules uprated by
-# gov.states.ca.cpi, which grows with gov.irs.uprating after the last California
-# observation. That index averages 182.500667 over the 12 months ending August 2026
-# and then grows at CBO's projected rate (tax_year_projection/c_cpi_u.yaml puts those
-# months at 181.654). It reaches 182.500667 x 193.6 / 181.654 = 194.502345 for 2030
-# and 182.500667 x 197.44 / 181.654 = 198.360243 for 2031.
-# f2030 = 194.502345 / 177.11375 = 1.098178 and f2031 = 198.360243 / 177.11375 = 1.119960.
-# Single and separate tax at the 9.3% threshold is 3,310.88f (head of household 3,739.45f).
+- name: 2027 single filer with $1 million uses projected whole-dollar brackets
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    ca_taxable_income: 1_000_000
+    filing_status: SINGLE
+    state_code: CA
+  output:
+    # 182.500667 / 177.11375 gives a factor of 1.030 after rounding.
+    # Round the 2026 Schedule X thresholds after multiplying by 1.030.
+    # Tax through 77,453 is .01 x 11,800 + .02 x (27,972 - 11,800)
+    # + .04 x (44,147 - 27,972) + .06 x (61,283 - 44,147)
+    # + .08 x (77,453 - 61,283) = 3,410.20.
+    # Add .093 x (1,000,000 - 77,453) and .01 each on income above
+    # 395,632, 474,755 and 791,259.
+    ca_income_tax_before_credits: 102_590.61
+
+# Starting at FTB's 2026 schedules, apply annual factors of 1.030, 1.023,
+# 1.021, 1.020 and 1.020 for 2027-2031, rounding to whole dollars each year.
+# The last four factors are the rounded ratios of successive CBO chained
+# CPI-U projections (181.654, 185.881, 189.775, 193.6 and 197.44).
+# The 9.3% bracket starts at 82,516 in 2030 and 84,166 in 2031 for singles,
+# and at 112,319 and 114,565 for heads of household. Tax up to those starts
+# is 3,633.14 and 3,705.77 for singles, and 4,103.44 and 4,185.47 for heads.
 # Joint and surviving spouse tax is twice the single tax on half the income (RTC § 17045).
 # The higher rates apply before January 1, 2031 (Cal. Const. art. XIII, § 36(f)(2)-(3)).
 # These are also the reform-off controls for contrib/states/ca/prop3/ca_prop3.yaml.
@@ -181,9 +197,9 @@
     filing_status: SINGLE
     state_code: CA
   output:
-    # 3,310.88f + .093 x (1,000,000 - 75,197f) + .01 x (1,000,000 - 384,109f)
-    # + .01 x (1,000,000 - 460,927f) + .01 x (1,000,000 - 768,213f), f = f2030
-    ca_income_tax_before_credits: 101_239.69
+    # 3,633.14 + .093 x (1,000,000 - 82,516), plus .01 each on income
+    # above 421,496, 505,790 and 842,986.
+    ca_income_tax_before_credits: 101_256.43
 
 - name: Single filer with $1 million in 2031 pays 9.3% on all income above the 9.3% threshold
   period: 2031
@@ -193,8 +209,8 @@
     filing_status: SINGLE
     state_code: CA
   output:
-    # 3,310.88f + .093 x (1,000,000 - 75,197f), f = f2031; the 9.3% threshold is 84,217.60.
-    ca_income_tax_before_credits: 88_875.81
+    # 3,705.77 + .093 x (1,000,000 - 84,166).
+    ca_income_tax_before_credits: 88_878.33
 
 - name: Joint filers with $2 million in 2031 pay 9.3% on all income above the 9.3% threshold
   period: 2031
@@ -204,8 +220,8 @@
     filing_status: JOINT
     state_code: CA
   output:
-    # 2 x 88,875.81, the single tax on $1 million.
-    ca_income_tax_before_credits: 177_751.62
+    # 2 x 88,878.332, the single tax on $1 million.
+    ca_income_tax_before_credits: 177_756.66
 
 - name: Separate filer with $1 million in 2031 pays 9.3% on all income above the 9.3% threshold
   period: 2031
@@ -215,8 +231,8 @@
     filing_status: SEPARATE
     state_code: CA
   output:
-    # Same schedule as single: 3,310.88f + .093 x (1,000,000 - 75,197f), f = f2031.
-    ca_income_tax_before_credits: 88_875.81
+    # Same schedule as single: 3,705.77 + .093 x (1,000,000 - 84,166).
+    ca_income_tax_before_credits: 88_878.33
 
 - name: Surviving spouse with $2 million in 2031 pays 9.3% on all income above the 9.3% threshold
   period: 2031
@@ -226,8 +242,8 @@
     filing_status: SURVIVING_SPOUSE
     state_code: CA
   output:
-    # Treated as a joint return (RTC § 17045): 2 x 88,875.81.
-    ca_income_tax_before_credits: 177_751.62
+    # Treated as a joint return (RTC § 17045): 2 x 88,878.332.
+    ca_income_tax_before_credits: 177_756.66
 
 - name: Head of household with $1.5 million in 2031 pays 9.3% on all income above the 9.3% threshold
   period: 2031
@@ -237,8 +253,8 @@
     filing_status: HEAD_OF_HOUSEHOLD
     state_code: CA
   output:
-    # 3,739.45f + .093 x (1,500,000 - 102,356f), f = f2031.
-    ca_income_tax_before_credits: 133_027.02
+    # 4,185.47 + .093 x (1,500,000 - 114,565).
+    ca_income_tax_before_credits: 133_030.93
 
 - name: Head of household with $1.5 million in 2030 pays the 10.3%, 11.3% and 12.3% rates
   period: 2030
@@ -248,6 +264,6 @@
     filing_status: HEAD_OF_HOUSEHOLD
     state_code: CA
   output:
-    # 3,739.45f + .093 x (1,500,000 - 102,356f) + .01 x (1,500,000 - 522,385f)
-    # + .01 x (1,500,000 - 626,864f) + .01 x (1,500,000 - 1,044,771f), f = f2030
-    ca_income_tax_before_credits: 154_058.67
+    # 4,103.44 + .093 x (1,500,000 - 112,319), plus .01 each on income
+    # above 573,231, 687,879 and 1,146,463.
+    ca_income_tax_before_credits: 154_082.04

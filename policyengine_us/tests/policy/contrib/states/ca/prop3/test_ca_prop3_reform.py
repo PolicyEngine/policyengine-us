@@ -198,15 +198,15 @@ def test_ca_prop3_app_activation_from_2031():
     years = [2030, 2031, 2035]
     simulation = _app_simulation({"2031-01-01.2100-12-31": True}, years)
     _assert_active_years(simulation, years, active_years={2031, 2035})
-    # Published 2026 FTB thresholds times the 2031 C-CPI-U proxy factor
-    # 198.360243 / 177.11375, as independently integrated in ca_prop3.yaml.
+    # The projected 2031 thresholds give baseline tax of 3,705.77 +
+    # .093 x (1,000,000 - 84,166). Prop 3 adds the three surcharges in ca_prop3.yaml.
     assert simulation.calculate("ca_income_tax_before_credits", 2031)[
         0
-    ] == pytest.approx(100_808.08, abs=0.02)
+    ] == pytest.approx(100_821.55, abs=0.02)
     # With the toggle off, 2031 tax is the baseline.
     baseline = Simulation(situation=_situation(years))
     assert baseline.calculate("ca_income_tax_before_credits", 2031)[0] == pytest.approx(
-        88_875.81, abs=0.02
+        88_878.33, abs=0.02
     )
 
 
