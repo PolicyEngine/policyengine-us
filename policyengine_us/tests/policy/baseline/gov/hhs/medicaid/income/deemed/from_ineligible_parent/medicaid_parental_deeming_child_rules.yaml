@@ -35,3 +35,86 @@
         state_code: MO
   output:
     medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [11_562, 0, 0]
+
+- name: B4 - Missouri Medicaid deems parental income to the unmarried sibling.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      son:
+        person_id: 3
+        parent_1_id: 1
+        age: 9
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband:
+        person_id: 4
+        age: 19
+        is_tax_unit_head: true
+    tax_units:
+      family:
+        members: [mother, daughter, son]
+      husband_tax_unit:
+        members: [husband]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      couple:
+        members: [daughter, husband]
+      son_unit:
+        members: [son]
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: MO
+      husband_home:
+        members: [husband]
+        state_code: MO
+  output:
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [0, 0, 11_886, 0]
+
+- name: B6 - Virginia Medicaid deems to a married minor living with their parent and spouse.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband:
+        person_id: 3
+        age: 18
+    tax_units:
+      family:
+        members: [mother, daughter, husband]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      couple:
+        members: [daughter, husband]
+    households:
+      family_home:
+        members: [mother, daughter, husband]
+        state_code: VA
+  output:
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [0, 11_886, 0]
+    is_ssi_ineligible_parent: [false, false, false]

@@ -11,6 +11,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
     ssi_parental_child_allocation_total,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
+    _ssi_parental_deeming_child,
+)
 
 
 def ssi_parental_deemed_income(
@@ -35,7 +38,7 @@ def ssi_parental_deemed_income(
             & person("is_child", period)
             & (is_citizen | person("is_ssi_qualified_noncitizen", period))
         )
-    eligible_child = recipients
+    eligible_child = recipients & _ssi_parental_deeming_child(person, period)
     ineligible_parent = person("is_ssi_ineligible_parent", period)
     tax_unit = person.tax_unit
     # 416.1160(d): a parent's spouse who lives with the child is an ineligible

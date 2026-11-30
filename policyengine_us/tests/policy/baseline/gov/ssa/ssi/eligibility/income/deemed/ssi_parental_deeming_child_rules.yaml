@@ -71,3 +71,147 @@
     ssi_unearned_income_deemed_from_ineligible_parent: [0, 11_562]
     ssi_blind_or_disabled_working_student_exclusion: [0, 9_730]
     ssi: [0, 0]
+
+- name: B1 - A married minor lives with their spouse and parents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        ssi_earned_income: 60_000
+      father:
+        person_id: 2
+        age: 46
+        is_tax_unit_spouse: true
+      daughter:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband:
+        person_id: 4
+        age: 18
+    tax_units:
+      tax_unit:
+        members: [mother, father, daughter, husband]
+    marital_units:
+      parents:
+        members: [mother, father]
+      couple:
+        members: [daughter, husband]
+    households:
+      household:
+        members: [mother, father, daughter, husband]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 0, 0, 0]
+    is_ssi_ineligible_parent: [false, false, false, false]
+
+- name: B2 - A married minor lives apart from their spouse.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &separate_spouse_input
+    people:
+      mother:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      son:
+        person_id: 3
+        parent_1_id: 1
+        age: 9
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband:
+        person_id: 4
+        age: 19
+        is_tax_unit_head: true
+    tax_units:
+      family:
+        members: [mother, daughter, son]
+      husband_tax_unit:
+        members: [husband]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      couple:
+        members: [daughter, husband]
+      son_unit:
+        members: [son]
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: TX
+      husband_home:
+        members: [husband]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 0, 11_886, 0]
+    is_ssi_ineligible_parent: [true, false, false, false]
+
+- name: B2 monthly - A married minor uses the own-household living arrangement.
+  period: 2025-01
+  input: *separate_spouse_input
+  output:
+    ssi_federal_living_arrangement:
+      [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD]
+
+- name: B3 - A minor heads their household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        ssi_earned_income: 36_000
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        is_household_head: true
+    tax_units:
+      tax_unit:
+        members: [mother, daughter]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      daughter_unit:
+        members: [daughter]
+    households:
+      household:
+        members: [mother, daughter]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 0]
+    is_ssi_ineligible_parent: [false, false]
+
+- name: B5 - California CAPI deems parental income to the unmarried sibling.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_spouse_input
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: CA
+      husband_home:
+        members: [husband]
+        state_code: CA
+  output:
+    ca_capi_countable_income: [0, 0, 970.50, 0]
