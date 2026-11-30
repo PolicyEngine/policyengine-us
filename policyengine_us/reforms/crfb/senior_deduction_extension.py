@@ -5,12 +5,16 @@ from policyengine_core.periods import instant
 
 def create_senior_deduction_extension() -> Reform:
     def modify_parameters(parameters):
-        # Update deductions_if_itemizing to include additional_senior_deduction after 2028
+        # Update deductions_if_itemizing to include additional_senior_deduction after 2028.
+        # The tips and overtime deductions stay listed, as in the baseline lists;
+        # their own in_effect parameters zero them after 2028.
         parameters.gov.irs.deductions.deductions_if_itemizing.update(
             start=instant("2029-01-01"),
             value=[
                 "qualified_business_income_deduction",
                 "itemized_taxable_income_deductions",
+                "tip_income_deduction",
+                "overtime_income_deduction",
                 "additional_senior_deduction",
             ],
         )
@@ -21,6 +25,8 @@ def create_senior_deduction_extension() -> Reform:
             value=[
                 "standard_deduction",
                 "qualified_business_income_deduction",
+                "tip_income_deduction",
+                "overtime_income_deduction",
                 "additional_senior_deduction",
                 "charitable_deduction_for_non_itemizers",
             ],
@@ -44,7 +50,7 @@ def create_senior_deduction_extension_reform(parameters, period, bypass: bool = 
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).applies:
             reform_active = True
             break
