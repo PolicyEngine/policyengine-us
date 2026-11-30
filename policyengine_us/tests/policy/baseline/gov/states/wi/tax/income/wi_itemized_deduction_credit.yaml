@@ -675,6 +675,45 @@
     # min(30,000, 51,475 x 50%) = 25,737.50.
     wi_itemized_deduction_credit_charitable_deduction: 25_737.5
 
+- name: Wisconsin's dependent care difference is added before the floor on Social Security income
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 16_000
+        dependent_care_employer_benefits: 7_500
+        rental_income: -9_000
+        social_security_disability: 50_000
+        charitable_cash_donations: 10_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 16_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # 16,000 - 7,500 - 9,000 = -500, so federal modified AGI is zero.
+    taxable_ss_magi: 0
+    # Combined income 50,000 / 2 = 25,000, the base amount.
+    tax_unit_taxable_social_security: 0
+    adjusted_gross_income: -500
+    wi_itemized_deduction_credit_income_adjustment: 2_500
+    # Modified AGI -500 + 2,500 = 2,000: (27,000 - 25,000) x 50% = 1,000.
+    wi_itemized_deduction_credit_social_security_adjustment: 1_000
+    # -500 + 2,500 + 1,000.
+    wi_itemized_deduction_credit_contribution_base: 3_000
+    # min(10,000, 3,000 x 50%) = 1,500.
+    wi_itemized_deduction_credit_charitable_deduction: 1_500
+
 - name: Wisconsin's business loss difference lowers taxable Social Security in the contribution base
   period: 2026
   absolute_error_margin: 0.1

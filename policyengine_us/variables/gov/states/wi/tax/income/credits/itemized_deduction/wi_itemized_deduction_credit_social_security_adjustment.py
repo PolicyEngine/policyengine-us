@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.taxable_ss_magi import (
+    taxable_ss_magi_before_floor,
+)
 
 
 class wi_itemized_deduction_credit_social_security_adjustment(Variable):
@@ -58,7 +61,12 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
             )
 
         magi = tax_unit("taxable_ss_magi", period)
+        # The modified AGI below zero that the floor in taxable_ss_magi hides.
+        shortfall = where(
+            magi > 0,
+            0,
+            min_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters)),
+        )
         adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
-        return taxable_social_security(
-            max_(0, magi + adjustment)
-        ) - taxable_social_security(magi)
+        wi_magi = max_(0, magi + shortfall + adjustment)
+        return taxable_social_security(wi_magi) - taxable_social_security(magi)
