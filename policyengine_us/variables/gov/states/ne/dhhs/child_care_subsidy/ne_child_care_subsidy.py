@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import has_input
+from policyengine_us.tools.ne_child_care_inputs import (
+    ATTENDANCE_INPUT,
+    CHARGE_INPUT,
+    reported_child_care_input,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_provider_type import (
     NEChildCareSubsidyProviderType,
 )
@@ -27,20 +31,19 @@ class ne_child_care_subsidy(Variable):
         # the program's age limit, so the state pays nothing toward the bill
         # share of any other member, such as a teenager without a special need.
         eligible_child = person("ne_child_care_subsidy_eligible_child", period)
-        bill_share = person("pre_subsidy_childcare_expenses", period)
+        charge_reported = reported_child_care_input(
+            person, CHARGE_INPUT, period.this_year
+        )
+        bill_share = where(charge_reported, person(CHARGE_INPUT, period), 0)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         # Include covered-age 18-year-olds in the split of an aggregate bill.
         # Other under-18 members retain their shares even if care is uncovered.
         bill_members = person("is_child", period.this_year) | eligible_child
-        if has_input(
-            person.simulation, "pre_subsidy_childcare_expenses", period.this_year
-        ):
-            unshared_bill = max_(unit_bill - spm_unit.sum(bill_share), 0)
-            split_bill = bill_members & (bill_share == 0)
-        else:
-            unshared_bill = unit_bill
-            split_bill = bill_members
-            bill_share = 0
+        remainder = unit_bill - spm_unit.sum(bill_share)
+        unshared_bill = where(
+            spm_unit.any(charge_reported), max_(remainder, 0), remainder
+        )
+        split_bill = bill_members & ~charge_reported
         private_charge = bill_share + split_bill * spm_unit.project(
             unshared_bill / max_(spm_unit.sum(split_bill), 1)
         )
@@ -63,13 +66,13 @@ class ne_child_care_subsidy(Variable):
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
         # A daily rate of zero from reported attendance still caps payment.
         # Fall back to the bill share when the care schedule is unreported.
-        use_state_maximum = state_maximum > 0
-        if has_input(
-            person.simulation, "childcare_attending_days_per_month", period.this_year
-        ):
-            use_state_maximum |= (
-                provider != NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
-            )
+        attendance_reported = reported_child_care_input(
+            person, ATTENDANCE_INPUT, period.this_year
+        )
+        daily_provider = (
+            provider != NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
+        )
+        use_state_maximum = (state_maximum > 0) | (daily_provider & attendance_reported)
         capped_charge = where(
             use_state_maximum,
             min_(state_maximum, private_charge),

@@ -14,11 +14,11 @@ eligible older children when it splits an aggregate bill. Before October 1,
 
 1. A member the program doesn't cover, such as a teenager without a special
    need, a child with no provider or an adult, adds nothing to the payment,
-   whatever that member's age, the covered child's care schedule or the family
-   fee.
+   with the covered child's charge and schedule and the family fee held fixed.
 2. The payment never falls below zero or exceeds the bills of the children the
-   program covers. With no care schedule and no family fee, the rate matrix
-   prices nothing, and the payment equals those bills.
+   program covers. Each covered child with no daily schedule contributes their
+   bill before the family fee. A covered child with zero reported days contributes
+   zero.
 3. Before and after October 1, 2025, a lone child with a special need gets the
    same payment at 18 as at 17, with school attendance and the other rate inputs
    held fixed. The lone child receives the full aggregate bill share at both ages.
@@ -88,11 +88,12 @@ def covered(child):
     return age_eligible and child["provider"] != "NONE"
 
 
+attendance_days = st.none() | st.integers(min_value=0, max_value=23)
 covered_children = st.fixed_dictionaries(
     dict(
         age=st.integers(min_value=0, max_value=BASE_AGE_LIMIT),
         special_needs=st.booleans(),
-        days=st.integers(min_value=0, max_value=23),
+        days=attendance_days,
         provider=st.sampled_from(PROVIDERS),
     )
 )
@@ -100,7 +101,7 @@ teenagers = st.fixed_dictionaries(
     dict(
         age=st.integers(min_value=BASE_AGE_LIMIT + 1, max_value=17),
         special_needs=st.just(False),
-        days=st.integers(min_value=0, max_value=23),
+        days=attendance_days,
         provider=st.sampled_from([*PROVIDERS, "NONE"]),
     )
 )
@@ -108,7 +109,7 @@ children_without_provider = st.fixed_dictionaries(
     dict(
         age=st.integers(min_value=0, max_value=17),
         special_needs=st.booleans(),
-        days=st.integers(min_value=0, max_value=23),
+        days=attendance_days,
         provider=st.just("NONE"),
     )
 )
@@ -119,7 +120,7 @@ adults = st.one_of(
         dict(
             age=st.integers(min_value=18, max_value=22),
             special_needs=st.just(False),
-            days=st.integers(min_value=0, max_value=23),
+            days=attendance_days,
             provider=st.sampled_from([*PROVIDERS, "NONE"]),
         )
     ),
@@ -127,7 +128,7 @@ adults = st.one_of(
         dict(
             age=st.integers(min_value=SPECIAL_NEEDS_AGE_LIMIT + 1, max_value=22),
             special_needs=st.just(True),
-            days=st.integers(min_value=0, max_value=23),
+            days=attendance_days,
             provider=st.sampled_from([*PROVIDERS, "NONE"]),
         )
     ),
@@ -136,7 +137,7 @@ any_children = st.fixed_dictionaries(
     dict(
         age=st.integers(min_value=0, max_value=17),
         special_needs=st.booleans(),
-        days=st.integers(min_value=0, max_value=23),
+        days=attendance_days,
         provider=st.sampled_from([*PROVIDERS, "NONE"]),
     )
 )
@@ -207,15 +208,16 @@ def test_a_member_the_program_does_not_cover_adds_nothing(child, other, share, f
     share=800,
     fee=0,
 )
+@example(
+    children=[
+        dict(age=4, special_needs=False, days=0, provider="CENTER"),
+        dict(age=4, special_needs=False, days=None, provider="CENTER"),
+    ],
+    share=100,
+    fee=0,
+)
 @given(
-    children=st.one_of(
-        st.lists(any_children, min_size=1, max_size=3),
-        st.lists(
-            any_children.map(lambda child: {**child, "days": None}),
-            min_size=1,
-            max_size=3,
-        ),
-    ),
+    children=st.lists(any_children, min_size=1, max_size=3),
     share=st.integers(min_value=0, max_value=2_000),
     fee=st.integers(min_value=0, max_value=500),
 )
@@ -225,10 +227,14 @@ def test_the_payment_stays_within_the_covered_childrens_bills(children, share, f
     covered_bills = share * sum(covered(child) for child in children)
     assert paid >= -TOLERANCE
     assert paid <= covered_bills + TOLERANCE
-    if fee == 0 and all(child["days"] is None for child in children):
-        assert paid == pytest.approx(covered_bills, abs=TOLERANCE)
-    if all(child["days"] == 0 for child in children):
-        assert paid == pytest.approx(0, abs=TOLERANCE)
+    unpriced_bills = share * sum(
+        covered(child) and child["days"] is None for child in children
+    )
+    payable_bills = share * sum(
+        covered(child) and child["days"] != 0 for child in children
+    )
+    assert paid >= max(unpriced_bills - fee, 0) - TOLERANCE
+    assert paid <= max(payable_bills - fee, 0) + TOLERANCE
 
 
 @settings(max_examples=15, deadline=None)

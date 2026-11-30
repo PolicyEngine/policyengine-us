@@ -375,6 +375,82 @@
     ne_child_care_subsidy_maximum_provider_rate: 0
     ne_child_care_subsidy: 0
 
+- name: Reported attendance leaves a sibling's omitted schedule intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &mixed_attendance
+      reported: &rural_child
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+        ne_child_care_subsidy_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1_200
+      omitted: &billed_rural_child
+        age: 4
+        childcare_hours_per_day: 8
+        ne_child_care_subsidy_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1_200
+    spm_units:
+      unit: &attendance_unit
+        members: [reported, omitted]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: &attendance_home
+        members: [reported, omitted]
+        state_code: NE
+        ne_child_care_subsidy_location: RURAL
+  output:
+    # min($100, 1 x $39) + $100 for the child with no schedule = $139.
+    ne_child_care_subsidy_maximum_provider_rate: [39, 0]
+    ne_child_care_subsidy: 139
+
+- name: Reported attendance leaves another household's omitted schedule intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *mixed_attendance
+    spm_units:
+      first: {<<: *attendance_unit, members: [reported]}
+      second: {<<: *attendance_unit, members: [omitted]}
+    households:
+      first: {<<: *attendance_home, members: [reported]}
+      second: {<<: *attendance_home, members: [omitted]}
+  output:
+    # One full day pays $39 in the first unit. The second pays its $100 bill.
+    ne_child_care_subsidy: [39, 100]
+
+- name: Reported zero attendance caps only the reporting child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported: {<<: *rural_child, childcare_attending_days_per_month: 0}
+      omitted: *billed_rural_child
+    spm_units: {unit: *attendance_unit}
+    households: {home: *attendance_home}
+  output:
+    # min($100, 0 x $39) + $100 for the child with no schedule = $100.
+    ne_child_care_subsidy: 100
+
+- name: Zero days reported for an uncovered sibling leave the covered child's fallback intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported:
+        <<: *rural_child
+        age: 15
+        childcare_attending_days_per_month: 0
+        ne_child_care_subsidy_provider_type: NONE
+      omitted: *billed_rural_child
+    spm_units: {unit: *attendance_unit}
+    households: {home: *attendance_home}
+  output:
+    # $0 for the uncovered sibling + $1,200 / 12 for the covered child = $100.
+    ne_child_care_subsidy: 100
+
 - name: Two equally billed covered children with different caps and only a unit bill
   period: 2026-01
   absolute_error_margin: 0.01
@@ -383,7 +459,7 @@
       younger: {age: 4, ne_child_care_subsidy_maximum_provider_rate: 100}
       older: {age: 18, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
     spm_units: &equal_bill
-      unit:
+      unit: &equal_bill_unit
         members: [younger, older]
         ne_child_care_subsidy_eligible: true
         ne_child_care_subsidy_family_fee: 0
@@ -405,6 +481,23 @@
     households: *both_children
   output:
     # Each $6,000 annual charge is $500/month. The caps give $100 + $500.
+    ne_child_care_subsidy: 600
+
+- name: A reported zero charge takes no part of the unitemized remainder
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger: {age: 4, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 0, ne_child_care_subsidy_provider_type: NONE}
+    spm_units:
+      unit: {<<: *equal_bill_unit, members: [younger, older, teen]}
+    households:
+      home: {members: [younger, older, teen], state_code: NE}
+  output:
+    # ($12,000 - $6,000 - $0) / 12 = $500 for the omitted charge.
+    # min($500, $100) + min($500, $500) + $0 = $600.
     ne_child_care_subsidy: 600
 
 - name: Age 13 without special needs expires at redetermination
