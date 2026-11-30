@@ -49,6 +49,11 @@ HI:
   2015-10-01: .inf
 ID:
   2015-10-01: 5_000
+  # House Bill 730 (2026) adds Idaho Code 56-205A(6) and (7), effective
+  # July 1, 2026: no categorical eligibility for a noncash or in-kind
+  # benefit unless federal law requires it, and no gross income or resource
+  # standard above 7 U.S.C. 2014(c) and (g)(1). This ends BBCE in Idaho.
+  2026-07-01: -.inf # Non-BBCE.
 IL: # *
   2015-10-01: .inf
 IN:
@@ -136,6 +141,8 @@ metadata:
   unit: currency-USD
   period: year
   reference:
+    - title: Idaho House Bill 730 (2026), Section 1, new Idaho Code 56-205A(6) and (7), and Section 3 (effective July 1, 2026)
+      href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730.pdf#page=3
     - title: "Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 4, 2025), SNAP Certification Manual 1919, Appendix D and Act 675 #page 12,20,23"
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: "Arkansas SNAP Certification Manual, Appendix D (resource limits) and Appendix AA (Broad Based Categorical Eligibility) #page 42,80"

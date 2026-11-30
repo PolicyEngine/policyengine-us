@@ -60,6 +60,8 @@ ID:
   # eligible only when all members receive TAFI, AABD or SSI (.178), sets a
   # $5,000 resource limit for all households (.305), and holds every other
   # household to the net income limit (.549).
+  # House Bill 730 ends BBCE in Idaho from July 1, 2026 (see asset_limit),
+  # so this value has no effect after that date.
   2015-10-01: true
 IL:
   2015-10-01: false
