@@ -1,1 +1,1 @@
-Add Colorado Department of Revenue references confirming the federal deduction addback limits from Proposition MM for 2026 and later.
+Cite Colorado's Proposition MM implementation and consolidate references for the federal deduction addback exemption.
