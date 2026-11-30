@@ -8134,6 +8134,77 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the regulation. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-mt:age-65-subtraction-2026-indexed-amount
+  program: income-tax
+  years:
+    from: 2026
+    to: 2026
+    type: tax
+  question: Is Montana's 2026 age-65 subtraction the $5,810 that MCA 15-30-2120(7) and 15-30-2101(12) give from June
+    2025 CPI-U, or the $5,660 that the Department's 2026 Publication 1 prints?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(g), (5)(a), (7) and (11)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: statute
+    citation: MCA 15-30-2101(1) and (12)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html
+  - kind: statute
+    citation: HB 129, 2025 Mont. Laws ch. 638, section 2 (enrolled bill, PDF page 7)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0638.pdf#page=7
+  - kind: guidance
+    citation: 2025 Montana Publication 1, estimated tax subtractions list, printed page 9
+    url: https://revenuefiles.mt.gov/files/Forms/Publication-1/Publication-1-2025.pdf#page=11
+  - kind: guidance
+    citation: 2026 Montana Publication 1, estimated tax subtractions list, printed page 9
+    url: https://revenuefiles.mt.gov/files/Forms/Publication-1/Publication-1-2026.pdf#page=11
+  - kind: guidance
+    citation: BLS Handbook of Methods, Consumer Price Index, Presentation (revisions)
+    url: https://www.bls.gov/opub/hom/cpi/presentation.htm
+  - kind: guidance
+    citation: BLS Consumer Price Index Frequently Asked Questions (escalation and seasonal adjustment)
+    url: https://www.bls.gov/cpi/questions-and-answers.htm
+  - kind: guidance
+    citation: BLS CPI-U data file, June 2023 to 2025 rows for CUUR0000SA0 and CUSR0000SA0
+    url: https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems
+  readings:
+    statute: (3)(g) allows "an additional subtraction of $5,500" for each taxpayer aged 65 or older; (7) has the
+      Department multiply it "by the inflation factor for that tax year" and round to the nearest $10, and "The
+      resulting amounts are effective for that tax year". The (12) factor divides the June index for the previous tax
+      year by the June 2023 index, and 15-30-2101(1) defines the index as the CPI-U "as published by the bureau of
+      labor statistics", naming no seasonal adjustment. With the unadjusted series (CUUR0000SA0), for 2026,
+      5,500 x 322.561 / 305.109 = 5,814.60, or $5,810. The same formula gives the Department's $5,660 for 2025
+      (5,500 x 314.175 / 305.109 = 5,663.43), but so does the seasonally adjusted series (5,500 x 313.044 / 304.014
+      = 5,663.36), so the 2025 amount does not show which series the Department uses.
+    other: Publication 1 for 2026, created November 20, 2025, lists "A subtraction of $5,660 for taxpayers 65 and
+      older", the indexed amount already listed in the 2025 guide, created November 27, 2024. The 2026 guide also
+      prints the 529 cap at $4,500 per individual, while 15-30-2120(11) indexes it to $4,600 for 2026, as modeled
+      in the tuition cap parameter. The same list gives $3,000 for qualified volunteer firefighters and volunteer
+      emergency care providers.
+  example: A 2026 joint return with federal taxable income of $17,100 and both spouses 65 or older has Montana taxable
+    income of $5,480 and tax of $257.56 under the statute, against $5,780 and $271.66 at $5,660 each.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/old_age/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10805
+  state: ruled
+  note: The statute fixes the amount by formula and specifies rounding to the nearest $10, so the statute-first rule applies.
+    The unadjusted result is about $0.40 below the $5,815 midpoint (322.584 is the first three-decimal June 2025 CPI-U
+    at which it rounds up), and the seasonally adjusted BLS series CUSR0000SA0 would give 5,500 x 321.435 / 304.014
+    = $5,815.17, rounded to $5,820. PolicyEngine reads (1) as the unadjusted series. BLS issues the unadjusted CPI-U as
+    final, correcting it only in the rare case of an error, while it revises seasonally adjusted indexes for the
+    previous 5 years with the release of January data, and it recommends indexes that are not seasonally adjusted
+    for escalation.
+    HB 129, section 2, makes the inflation adjustment for the $3,000 subtraction under (3)(o) applicable to income tax
+    years beginning after December 31, 2026. That transition explains the $3,000 printed for 2026. The age-65
+    subtraction under (3)(g) continues to be indexed in 2026 under (7). The HB 129 and Publication 1 excerpts are
+    captured under source_conflicts/sources/us-mt/, and the BLS passages and June CPI rows under
+    source_conflicts/sources/us/ (bls-cpi-handbook-presentation-revisions.txt, bls-cpi-faq-escalation.txt and
+    bls-cpi-u-june-2023-2025.txt).
+    The Department had published no 2026 tax tables page or 2026 Form 2 instructions by November 11, 2026. If its
+    2026 Form 2 prints a different figure, recheck the CPI values and the rounding before changing the parameter.
 - id: us-mt:elderly-credit-homestead-costs
   program: income-tax
   years:
@@ -14660,6 +14731,66 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:ccfap-family-share-below-state-rate
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: When a program's tuition for a CCFAP family falls below Vermont's state rate, does the family owe tuition
+    less the state's payment, or its whole family share?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2) and (a)(4)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section IV A, with sections VI(8) and IX
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=13
+  - kind: guidance
+    citation: Child Development Division memo of June 28, 2024, effective June 30, 2024 ahead of rulemaking, restating
+      sections IV A and VI(8)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=10
+  - kind: guidance
+    citation: CCFAP Understanding Payments, questions 1, 6 and 8 and its two examples
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Understanding-Payments.pdf#page=1
+  - kind: guidance
+    citation: Child Development Division memo of January 13, 2026, separate tuition example 1
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD-Memo-UPK-and-CCFAP-family-tuition%20(1).pdf#page=6
+  - kind: agency-practice
+    citation: Child Development Division, Act 76 update to the House Human Services Committee, January 3, 2024, slide 6
+    url: https://legislature.vermont.gov/Documents/2024/WorkGroups/House%20Human%20Services/Act%2076%20of%202023/W~Janet%20McLaughlin~Act%2076%20Update~1-3-2024.pdf#page=6
+  - kind: plan
+    citation: Vermont CCDF Plan FFY 2025-2027 section 3.1.2(e)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Reports/CCDF-Plans/CCDF-Plan-2025-2027-Approved.pdf#page=39
+  readings:
+    statute: Section 3512(a)(2) has the Commissioner set the family contribution by rule, and (a)(4) lets a program set
+      tuition below the state's rate. Neither says what the family owes in that case.
+    other: In Understanding Payments, the department calls the share the amount the family pays and lets a program waive
+      or collect it. In its CCDF plan, it calls the share the required co-payment. In January 2024 testimony to the House
+      Human Services Committee, the department gave the example of a toddler whose center charges $400 a week under a
+      $443 state rate. The state pays $393, the family pays its whole $50 share, and the center receives $43 more than
+      its tuition. On these sources the family would owe its whole share. Under section IV A, the family owes the fees
+      above the state's payment. In its January 2026 sample invoices, the department takes that payment off tuition, so
+      the family would owe the remainder.
+  example: A program charges a CCFAP family $350 a week under a $439 state rate, with a $300 family share. The state pays
+    $139, and the memo's sample invoice shows $211 due. Under the share reading, the family owes $300.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/household/expense/childcare/childcare_expenses.py
+    - policyengine_us/variables/gov/hhs/ccdf/household_child_care_subsidies.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10668
+    - https://github.com/PolicyEngine/policyengine-us/pull/10678
+  state: ruled
+  note: Ruled 2026-11-06 for the remainder and kept 2026-11-07 after weighing the January 2024 testimony. Under section
+    IV A and under the January 2026 memo the family owes the remainder, so the reading stands whether or not state
+    regulations rank as law. In the testimony, the department had the family pay its whole share when tuition fell below
+    the state rate. The memo outweighs the testimony. The department issued it two years later, to programs in both
+    CCFAP and prekindergarten. In it, the department sets the invoice rule and works a case with tuition below the state
+    rate. Following the memo, the bill stands for what the program charges a CCFAP family, so a program that charges such
+    a family the full state rate collects the whole share. No department example states what the family owes when the
+    state's payment exceeds tuition, and the test of that case follows section IV A.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
@@ -17388,7 +17519,7 @@ candidates:
 - id: us:snap-bbce-income-chart-rounding
   program: snap
   years:
-    from: 2026
+    from: 2015
     to: 2026
     type: calendar
   question: Should the BBCE income limit use an exact percentage of the guideline or the rounded amounts published
@@ -17400,22 +17531,43 @@ candidates:
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0019.06, Gross Income Limits, issued 10/2025 (archived)
+    url: https://web.archive.org/web/20251204200921/https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001906
+  - kind: manual
+    citation: MDHS SNAP Manual, Volume V, Chapter 13 page 13100, Table II, revised 08-01-17 (file page 645)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/RevisedSNAPManual-16.pdf#page=645
+  - kind: guidance
+    citation: USDA FNS, SNAP FY 2018 Income Eligibility Standards, gross monthly standards (file page 1, archived)
+    url: https://web.archive.org/web/20180605200524/https://fns-prod.azureedge.net/sites/default/files/snap/FY18-Income-Eligibility-Standards.pdf#page=1
   readings:
-    statute: The cited federal rules do not prescribe rounding for this BBCE limit.
-    other: State charts apply their own rounding conventions.
-  example: California, Colorado, DC and Arizona publish $2,610 where the exact percentage gives $2,608.33.
+    statute: The cited federal rules do not prescribe rounding for this BBCE limit. 7 CFR 273.9(a)(3)(i) rounds the
+      monthly gross standard "upwards as necessary", but categorically eligible households are exempt from the 273.9
+      income standards, so on this reading that rounding does not reach the BBCE screen.
+    other: State charts apply their own rounding conventions. Where the BBCE screen is 130% of the guideline, as for
+      Mississippi's elderly or disabled households from October 2015 to June 2019, the state manual and USDA print
+      the gross standard rounded up to a whole dollar as 273.9(a)(3)(i) prescribes.
+  example: For one person in FY2026, California, Colorado, DC and Arizona publish $2,610 and Minnesota's Combined
+    Manual 0019.06 (10/2025 issue) $2,609, where the exact 200% gives $2,608.33. For one person in FY2018, Mississippi's
+    Table II and USDA's FY 2018 standards give $1,307, where the exact 130% gives $1,306.50.
   pe_us:
     follows: unknown
     code:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
-  state: unreviewed
+    - https://github.com/PolicyEngine/policyengine-us/pull/11245
+  state: open
   note: PE-US uses the exact percentage of the poverty guideline, not any state chart's rounding, and the comment
     notes that where a chart rounds up, a household between the two limits is ineligible here though the chart admits
     it (tanf_non_cash_gross_income_limit.py, meets_tanf_non_cash_gross_income_test.py). This is a disputed gap-fill,
-    so neither statutory adherence nor following the charts is established.
+    so neither statutory adherence nor following the charts is established. PR 11245 applies the same exact 130% to
+    Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
+    person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
+    The gap for one person in Minnesota in FY2026 is $2,608.34 to $2,609. Review of PR 11245 asked whether to round
+    the screen up or keep the exact percentage; a ruling is needed.
 - id: us:snap-conditional-entrant-waiting-period
   program: snap
   years:
