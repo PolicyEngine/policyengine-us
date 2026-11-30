@@ -1,1 +1,1 @@
-- Corrected the 2024 Arkansas low-income table threshold, added a check for duplicate scale thresholds, and dated the deduplicated IRS SOI AGI amounts to tax year 2020 (#9604, 0865b61260).
+Corrected the 2024 Arkansas low-income table threshold and added a check for duplicate scale thresholds (#9599, 38d67750f8), and dated the deduplicated IRS SOI AGI amounts to tax year 2020 (#9604, 0865b61260).

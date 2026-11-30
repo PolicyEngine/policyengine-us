@@ -1,1 +1,1 @@
-- Updated Arizona's 2026 and 2027 standard deductions by filing status and projected later increases from the 2025 statutory amounts using September–August chained CPI-U (#10683, 3cc31c8078 and #10783, 74676f6078).
+Updated Arizona's 2026 and 2027 standard deductions by filing status and projected later increases from the 2025 statutory amounts using September–August chained CPI-U (#9928, 4419d14a9c; #10683, 3cc31c8078; #10783, 74676f6078).
