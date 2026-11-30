@@ -38,6 +38,10 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.default_uprating import add_default_uprating
+from .tools.itemization_inputs import (
+    add_filed_itemization_inputs,
+    preserve_partial_itemization_inputs,
+)
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
@@ -116,7 +120,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        return preserve_partial_itemization_inputs(situation, default_period, self)
 
     def __init__(
         self,
@@ -129,6 +134,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         super().__init__(entities, reform=reform)
         self.spm_forecast_provider = create_spm_provider(spm)
         self.add_variables(*build_policyengine_variables())
+        add_filed_itemization_inputs(self)
         self.load_parameters(COUNTRY_DIR / "parameters")
         self.add_abolition_parameters()
         self.parameters = set_irs_uprating_parameter(self.parameters)

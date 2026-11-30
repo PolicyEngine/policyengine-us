@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
 
 
 class StateDeductionMethod(Enum):
@@ -21,5 +22,15 @@ class state_deduction_method(Variable):
             and parameters(period).gov.simulation.joint_federal_state_itemization
         ):
             choices = tax_unit("tax_unit_joint_itemization", period)
-            return choices % len(StateDeductionMethod)
-        return np.full(tax_unit.count, StateDeductionMethod.AUTOMATIC.index)
+            return apply_partial_input(
+                tax_unit,
+                period,
+                "state_deduction_method",
+                choices % len(StateDeductionMethod),
+            )
+        return apply_partial_input(
+            tax_unit,
+            period,
+            "state_deduction_method",
+            np.full(tax_unit.count, StateDeductionMethod.AUTOMATIC.index),
+        )

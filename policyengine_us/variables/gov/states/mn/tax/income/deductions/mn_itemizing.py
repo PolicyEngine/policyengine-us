@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
 from policyengine_us.tools.state_itemization import state_itemization_uses_itemized
 
 
@@ -20,4 +21,9 @@ class mn_itemizing(Variable):
         std_ded = tax_unit("mn_standard_deduction", period)
         itm_ded = tax_unit("mn_itemized_deductions", period)
         method = tax_unit("state_deduction_method", period)
-        return state_itemization_uses_itemized(method, itm_ded > std_ded)
+        return apply_partial_input(
+            tax_unit,
+            period,
+            "mn_itemizing",
+            state_itemization_uses_itemized(method, itm_ded > std_ded),
+        )

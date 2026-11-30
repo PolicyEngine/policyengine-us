@@ -40,7 +40,8 @@
     salt_cap: 10_000
     salt_deduction: 10_000
     itemized_taxable_income_deductions: 30_000
-    ne_itemized_deductions: 0
+    # Form 1040N line 9 is $30,000 - $35,000. Line 10 uses $8,600.
+    ne_itemized_deductions: -5_000
     ne_taxable_income: 700_000 - 8_600
 
 - name: Electing the smaller general sales tax keeps the capped SALT deduction in Nebraska
@@ -77,3 +78,18 @@
     itemized_taxable_income_deductions: 50_000
     ne_itemized_deductions: 15_000
     ne_taxable_income: 685_000
+
+- name: Nebraska exposes a negative line 9 and uses the standard deduction on line 10.
+  period: 2025
+  input:
+    state_code: NE
+    employment_income: 700_000
+    deductible_mortgage_interest: 25_000
+    state_and_local_sales_or_income_tax: 35_001
+    state_and_local_sales_tax_elected: false
+  output:
+    # Line 7 is $25,000 + $10,000. Line 8 is $35,001, so line 9 is -$1.
+    # Line 10 is $8,600, giving $700,000 - $8,600 = $691,400.
+    ne_itemized_deductions: -1
+    state_itemized_deductions: -1
+    ne_taxable_income: 691_400

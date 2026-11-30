@@ -12,8 +12,8 @@ class va_medical_expense_deduction(Variable):
     def formula(tax_unit, period, parameters):
         return tax_unit("medical_expense_deduction", period)
 
-    def formula_2024(tax_unit, period, parameters):
+    def formula_2019(tax_unit, period, parameters):
         p = parameters(period).gov.states.va.tax.income.deductions.itemized
         medical_expenses = add(tax_unit, period, ["itemized_medical_expenses"])
-        federal_agi = max_(tax_unit("adjusted_gross_income", period), 0)
-        return max_(medical_expenses - p.medical_expense_floor * federal_agi, 0)
+        conformity_agi = max_(tax_unit("va_conformity_agi", period), 0)
+        return max_(medical_expenses - p.medical_expense_floor * conformity_agi, 0)

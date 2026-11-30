@@ -7,7 +7,9 @@
     state_and_local_sales_or_income_tax: 1_000
     state_code: VA
   output:
-    va_reduced_itemized_deductions: 4_461.25
+    # The $646.50 limitation divided by $6,000 rounds to .108.
+    # Deduct $6,000 - $646.50 - ($1,000 - $108).
+    va_reduced_itemized_deductions: 4_461.50
 
 - name: 2021 Virginia limited itemized deduction for a head of household filer
   period: 2021

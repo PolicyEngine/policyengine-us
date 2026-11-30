@@ -27,5 +27,4 @@ class ne_itemized_deductions(Variable):
         # Form 1040N line 8 removes the entire Schedule A line 5a amount
         # when it is income tax, even if the federal SALT cap binds.
         income_tax = where(elected_sales_tax, 0, line_5a)
-        # A negative line 9 can never exceed the standard deduction on line 10.
-        return max_(0, federal_itemized - income_tax)
+        return federal_itemized - income_tax

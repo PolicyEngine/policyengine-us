@@ -55,12 +55,12 @@ class va_reduced_itemized_deductions(Variable):
 
         excess_ded_fraction = excess_ded * va_itemized_deduction_rate(period)
         # Line 5 Federal AGI
-        federal_agi = tax_unit("adjusted_gross_income", period)
+        conformity_agi = tax_unit("va_conformity_agi", period)
         # Line 6 - applicable amount
         filing_status = tax_unit("filing_status", period)
         applicable_amount = p_va.applicable_amount[filing_status]
         # Line 7 - excess
-        excess = max_(federal_agi - applicable_amount, 0)
+        excess = max_(conformity_agi - applicable_amount, 0)
         # Line 8 - excess times federal item. ded. AGI rate
 
         # Here again, Virginia follows the IRS, except for TCJA-related policies,

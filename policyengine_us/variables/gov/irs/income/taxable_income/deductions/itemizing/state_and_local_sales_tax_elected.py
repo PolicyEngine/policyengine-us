@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import has_input
+from policyengine_us.tools.itemization_inputs import (
+    SCHEDULE_A_LINE_5A,
+    apply_partial_input,
+    filed_input,
+)
 from policyengine_us.tools.state_itemization import (
     SALT_ELECTION_STATES,
     SALT_ELECTION_WHEN_STATE_ITEMIZED,
@@ -17,22 +21,19 @@ class state_and_local_sales_tax_elected(Variable):
     entity = TaxUnit
     label = "Elect state and local general sales taxes on federal Schedule A"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/164#b_5"
+    reference = "https://www.irs.gov/instructions/i1040sca"
 
     def formula(tax_unit, period, parameters):
         # A filer who supplies only a combined total can also supply the election.
-        if has_input(
-            tax_unit.simulation, "state_and_local_sales_or_income_tax", period
-        ):
-            return False
+        _, combined_supplied = filed_input(tax_unit, period, SCHEDULE_A_LINE_5A)
         income_tax = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        default = sales_tax > income_tax
+        elected = ~combined_supplied & (sales_tax > income_tax)
         if joint_itemization_is_enabled(period, parameters):
             state = tax_unit.household("state_code_str", period)
-            compares_sales = np.isin(state, SALT_ELECTION_STATES)
+            compares_sales = np.isin(state, SALT_ELECTION_STATES) & ~combined_supplied
             if compares_sales.any():
                 choices = tax_unit("tax_unit_joint_itemization", period)
                 optional_itemizers = np.isin(state, SALT_ELECTION_WHEN_STATE_ITEMIZED)
@@ -40,11 +41,13 @@ class state_and_local_sales_tax_elected(Variable):
                     choices % len(StateDeductionMethod)
                     == StateDeductionMethod.STANDARD.index
                 )
-                return where(
+                elected = where(
                     compares_sales
                     & joint_federal_itemizes(choices)
                     & ~(optional_itemizers & uses_standard),
                     joint_uses_alternative(choices),
-                    default,
+                    elected,
                 )
-        return default
+        return apply_partial_input(
+            tax_unit, period, "state_and_local_sales_tax_elected", elected
+        )

@@ -8,7 +8,7 @@
   output:
     va_capped_state_and_local_sales_or_income_tax: 10_000
 
-- name: Cap reduced by the amount of real estate taxes
+- name: Real estate taxes do not reduce the separate line 5a cap
   period: 2021
   input:
     filing_status: SINGLE
@@ -16,9 +16,10 @@
     state_and_local_sales_or_income_tax: 11_000
     state_code: VA
   output:
-    va_capped_state_and_local_sales_or_income_tax: 7_000
+    # Schedule A line 5a caps $11,000 at $10,000 before line 5b.
+    va_capped_state_and_local_sales_or_income_tax: 10_000
 
-- name: Cap fully reduced by the amount of real estate taxes
+- name: Real estate taxes above the cap do not reduce line 5a
   period: 2021
   input:
     filing_status: SINGLE
@@ -26,4 +27,5 @@
     state_and_local_sales_or_income_tax: 11_000
     state_code: VA
   output:
-    va_capped_state_and_local_sales_or_income_tax: 0
+    # Schedule A line 5a caps $11,000 at $10,000 before line 5b.
+    va_capped_state_and_local_sales_or_income_tax: 10_000

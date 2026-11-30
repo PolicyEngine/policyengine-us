@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
 from policyengine_us.tools.state_itemization import (
     joint_itemization_is_enabled,
     joint_uses_alternative,
@@ -23,7 +24,12 @@ class ny_elects_tuition_credit_when_itemizing(Variable):
 
     def formula(tax_unit, period, parameters):
         if joint_itemization_is_enabled(period, parameters):
-            return joint_uses_alternative(
-                tax_unit("tax_unit_joint_itemization", period)
+            return apply_partial_input(
+                tax_unit,
+                period,
+                "ny_elects_tuition_credit_when_itemizing",
+                joint_uses_alternative(tax_unit("tax_unit_joint_itemization", period)),
             )
-        return False
+        return apply_partial_input(
+            tax_unit, period, "ny_elects_tuition_credit_when_itemizing", False
+        )

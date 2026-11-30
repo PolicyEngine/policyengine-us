@@ -190,3 +190,60 @@
     income_tax: 204_920.25
     state_income_tax: 34_191.032
     federal_state_income_tax: 239_111.282
+
+- name: New York recomputes a filed itemized deduction below the standard deduction.
+  period: 2025
+  input:
+    gov.simulation.joint_federal_state_itemization: true
+    state_code: NY
+    age: 40
+    employment_income: 60_000
+    deductible_mortgage_interest: 7_999
+    state_and_local_sales_or_income_tax: 0
+    state_deduction_method: ITEMIZED
+  output:
+    # $7,999 is below both the $8,000 NY and $15,750 federal standard deductions.
+    # N.Y. Tax Law section 613 requires recomputing the state return.
+    tax_unit_itemizes: false
+    ny_itemizes: false
+    ny_deductions: 8_000
+
+- name: A filed Texas Schedule A election leaves Virginia free to elect sales tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.joint_federal_state_itemization: true
+    people:
+      texan:
+        age: 40
+      virginian:
+        age: 40
+        employment_income: 150_000
+        deductible_mortgage_interest: 20_000
+    households:
+      tx:
+        members: [texan]
+        state_code: TX
+      va:
+        members: [virginian]
+        state_code: VA
+    tax_units:
+      tx:
+        members: [texan]
+        state_and_local_sales_tax_elected: false
+      va:
+        members: [virginian]
+        state_withheld_income_tax: 8_000
+        state_sales_tax: 7_800
+        local_sales_tax: 0
+  output:
+    tax_units:
+      tx:
+        state_and_local_sales_tax_elected: false
+      va:
+        # Federal tax rises by $200 x 24% = $48 with the sales election.
+        # Virginia deducts $20,000 + $7,800 and saves $7,800 x 5.75% = $448.50.
+        # The combined tax falls by $400.50 to $22,175 + $6,715.525.
+        state_and_local_sales_tax_elected: true
+        va_deductions: 27_800
+        federal_state_income_tax: 28_890.525

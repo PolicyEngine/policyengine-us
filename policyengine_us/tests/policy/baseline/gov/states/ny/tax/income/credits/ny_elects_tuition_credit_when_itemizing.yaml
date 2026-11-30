@@ -213,3 +213,69 @@
     ny_college_tuition_credit: [200, 0]
     ny_college_tuition_deduction: [0, 3_000]
     ny_taxable_income: [44_000, 41_000]
+
+- name: Default New York itemization claims the tuition deduction once.
+  period: 2025
+  input:
+    state_code: NY
+    age: 40
+    employment_income: 60_000
+    deductible_mortgage_interest: 10_000
+    qualified_tuition_expenses: 3_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # $10,000 is below the $15,750 federal standard deduction.
+    # NY itemizes $10,000 + $3,000 = $13,000, above its $8,000 standard.
+    # IT-272 bars a credit for the same $3,000.
+    tax_unit_itemizes: false
+    ny_itemizes: true
+    ny_deductions: 13_000
+    ny_college_tuition_credit: 0
+
+- name: Filed methods and tuition elections apply to their own New York returns.
+  period: 2025
+  input:
+    gov.simulation.joint_federal_state_itemization: true
+    people:
+      filed:
+        age: 40
+        employment_income: 60_000
+        deductible_mortgage_interest: 16_000
+        qualified_tuition_expenses: 3_000
+      unfiled:
+        age: 40
+        employment_income: 60_000
+        deductible_mortgage_interest: 16_000
+        qualified_tuition_expenses: 3_000
+    households:
+      filed:
+        members: [filed]
+        state_code: NY
+      unfiled:
+        members: [unfiled]
+        state_code: NY
+    tax_units:
+      filed:
+        members: [filed]
+        tax_unit_itemizes: false
+        state_deduction_method: AUTOMATIC
+        ny_itemizes: true
+        ny_elects_tuition_credit_when_itemizing: false
+        state_and_local_sales_or_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+      unfiled:
+        members: [unfiled]
+        state_withheld_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # The filed tax unit deducts $16,000 + $3,000 in NY and claims no credit.
+    # The other tax unit itemizes $16,000 federally, above $15,750. Its
+    # $200 NY credit exceeds the $3,000 tuition deduction's tax savings.
+    tax_unit_itemizes: [false, true]
+    state_deduction_method: [AUTOMATIC, ITEMIZED]
+    ny_itemizes: [true, true]
+    ny_elects_tuition_credit_when_itemizing: [false, true]
+    ny_deductions: [19_000, 16_000]
+    ny_college_tuition_credit: [0, 200]

@@ -3,7 +3,12 @@ from itertools import product
 import numpy as np
 from policyengine_core.errors import ParameterNotFoundError
 
-from policyengine_us.tools.period_branch import get_override_branch, has_input
+from policyengine_us.tools.itemization_inputs import (
+    NATIVE_STATE_ELECTION_INPUTS,
+    SCHEDULE_A_LINE_5A,
+    filed_input,
+)
+from policyengine_us.tools.period_branch import get_override_branch
 from policyengine_us.variables.gov.states.tax.income.state_deduction_method import (
     StateDeductionMethod,
 )
@@ -17,17 +22,6 @@ JOINT_FILING_CHOICE_COUNT = 2 * JOINT_METHOD_COUNT
 CENT = 0.01
 SALT_ELECTION_WHEN_STATE_ITEMIZED = ("MD", "MO")
 SALT_ELECTION_STATES = (*SALT_ELECTION_WHEN_STATE_ITEMIZED, "NE", "VA")
-NATIVE_STATE_ELECTION_INPUTS = {
-    "AR": "ar_tax_unit_itemizes",
-    "CA": "ca_itemizes",
-    "DE": "de_tax_unit_itemizes",
-    "HI": "hi_itemizes",
-    "ID": "id_itemizes",
-    "KY": "ky_tax_unit_itemizes",
-    "MN": "mn_itemizing",
-    "MS": "ms_tax_unit_itemizes",
-    "NY": "ny_itemizes",
-}
 
 
 def joint_itemization_is_enabled(period, parameters):
@@ -102,29 +96,29 @@ def joint_itemization(tax_unit, period, parameters):
     requires_federal_itemizing = (status == status.possible_values.SEPARATE) & tax_unit(
         "separate_filer_itemizes", period
     )
-    forced_federal = (
-        tax_unit("tax_unit_itemizes", period)
-        if has_input(sim, "tax_unit_itemizes", period)
-        else None
+    forced_federal, federal_supplied = filed_input(
+        tax_unit, period, "tax_unit_itemizes"
     )
-    state_supplied = has_input(sim, "state_deduction_method", period)
-    forced_state = (
-        np.asarray(tax_unit("state_deduction_method", period))
-        if state_supplied
-        else np.full(tax_unit.count, AUTOMATIC)
+    declared_state, state_supplied = filed_input(
+        tax_unit, period, "state_deduction_method"
     )
+    forced_state = np.where(state_supplied, declared_state, AUTOMATIC)
     keep_automatic = state_supplied & (forced_state == AUTOMATIC)
     native_supplied = np.full(tax_unit.count, AUTOMATIC)
     for jurisdiction, variable in NATIVE_STATE_ELECTION_INPUTS.items():
         residents = state == jurisdiction
-        if residents.any() and has_input(sim, variable, period):
-            declared = np.where(tax_unit(variable, period), ITEMIZED, STANDARD)
-            native_supplied = np.where(residents, declared, native_supplied)
-    fixed_tuition = has_input(sim, "ny_elects_tuition_credit_when_itemizing", period)
-    fixed_salt = has_input(sim, "state_and_local_sales_tax_elected", period)
-    known_salt_components = not has_input(
-        sim, "state_and_local_sales_or_income_tax", period
+        if residents.any():
+            declared, supplied = filed_input(tax_unit, period, variable)
+            native_supplied = np.where(
+                residents & supplied,
+                np.where(declared == 1, ITEMIZED, STANDARD),
+                native_supplied,
+            )
+    _, fixed_tuition = filed_input(
+        tax_unit, period, "ny_elects_tuition_credit_when_itemizing"
     )
+    _, fixed_salt = filed_input(tax_unit, period, "state_and_local_sales_tax_elected")
+    _, combined_salt = filed_input(tax_unit, period, SCHEDULE_A_LINE_5A)
     any_claim_of_right = tax_unit("claim_of_right_section_1341_eligible", period).any()
     choices = []
     federal_methods = []
@@ -134,8 +128,7 @@ def joint_itemization(tax_unit, period, parameters):
         (False, True), ("standard", "itemized", "alternative")
     ):
         allowable = federal_itemizes | ~requires_federal_itemizing
-        if forced_federal is not None:
-            allowable &= forced_federal == federal_itemizes
+        allowable &= ~federal_supplied | (forced_federal == federal_itemizes)
         linked_method = ITEMIZED if federal_itemizes else STANDARD
         linked = np.where(follows_federal, linked_method, AUTOMATIC)
         if trial == "standard":
@@ -151,12 +144,12 @@ def joint_itemization(tax_unit, period, parameters):
             allowable &= ~keep_automatic
         else:
             # Each resident can use only one of these alternatives.
-            ny_tuition = (state == "NY") & (not fixed_tuition)
+            ny_tuition = (state == "NY") & ~fixed_tuition
             salt_sales = (
                 np.isin(state, SALT_ELECTION_STATES)
                 & federal_itemizes
-                & (not fixed_salt)
-                & known_salt_components
+                & ~fixed_salt
+                & ~combined_salt
             )
             methods = np.where(
                 (state == "NY") | federal_itemizers_only, ITEMIZED, linked
@@ -197,12 +190,18 @@ def joint_itemization(tax_unit, period, parameters):
             ny_items = (state == "NY") & (
                 (methods == ITEMIZED) | (keep_automatic & (native_supplied == ITEMIZED))
             )
+            ny_recomputed = np.zeros_like(allowable)
             if (allowable & ny_items).any():
                 # N.Y. Tax Law §613 requires the standard deduction when the
                 # elected itemized amount is smaller, including the tuition option.
-                allowable &= ~ny_items | (
+                ny_recomputed = ny_items & (
                     branch.calculate("ny_itemized_deductions", period)
-                    >= branch.calculate("ny_standard_deduction", period)
+                    < branch.calculate("ny_standard_deduction", period)
+                )
+                allowable &= (
+                    ~ny_recomputed
+                    | (forced_state == ITEMIZED)
+                    | (native_supplied == ITEMIZED)
                 )
             # Local liability differs from the Schedule A measure of taxes paid.
             total = np.asarray(branch.calculate("income_tax", period), dtype=float)
@@ -230,6 +229,7 @@ def joint_itemization(tax_unit, period, parameters):
             | (native_supplied == AUTOMATIC)
             | (native_supplied == methods)
         )
+        methods = np.where(ny_recomputed & ~keep_automatic, STANDARD, methods)
         choices.append(
             method_code + methods + JOINT_FILING_CHOICE_COUNT * claim_of_right_credit
         )

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
 from policyengine_us.tools.state_itemization import (
     joint_federal_itemizes,
     joint_itemization_is_enabled,
@@ -89,10 +90,20 @@ class tax_unit_itemizes(Variable):
             # deduction comparison. This matches the non-branching path below and
             # the IRS / TaxAct / TAXSIM-comparison default of itemizing whenever
             # itemized deductions exceed the standard deduction.
-            return where(
-                federal_tax_equal,
-                itemized_deductions > standard_deduction,
-                tax_liability_if_itemizing < tax_liability_if_not_itemizing,
+            return apply_partial_input(
+                tax_unit,
+                period,
+                "tax_unit_itemizes",
+                where(
+                    federal_tax_equal,
+                    itemized_deductions > standard_deduction,
+                    tax_liability_if_itemizing < tax_liability_if_not_itemizing,
+                ),
             )
         # determine federal itemization behavior by comparing deductions
-        return itemized_deductions > standard_deduction
+        return apply_partial_input(
+            tax_unit,
+            period,
+            "tax_unit_itemizes",
+            itemized_deductions > standard_deduction,
+        )

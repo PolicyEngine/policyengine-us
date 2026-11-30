@@ -22,7 +22,7 @@ class va_itemized_deductions(Variable):
             itm_deds_less_salt + uncapped_property_taxes + uncapped_state_and_local_tax
         )
 
-        federal_agi = tax_unit("adjusted_gross_income", period)
+        conformity_agi = tax_unit("va_conformity_agi", period)
 
         filing_status = tax_unit("filing_status", period)
         applicable_amount = p_va.applicable_amount[filing_status]
@@ -50,7 +50,7 @@ class va_itemized_deductions(Variable):
             "va_reduced_itemized_deductions", period
         )
         return where(
-            federal_agi > applicable_amount,
+            conformity_agi > applicable_amount,
             selected_ded_reduced_by_reduced_state_and_local,
             itemized_ded_reduced_by_uncapped_state_and_local,
         )

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
 from policyengine_us.tools.state_itemization import state_itemization_uses_itemized
 
 
@@ -23,4 +24,6 @@ class hi_itemizes(Variable):
             tax_unit("state_deduction_method", period),
             itemized > standard + nonitemizer_charity,
         )
-        return required | (eligible & itemizes)
+        return apply_partial_input(
+            tax_unit, period, "hi_itemizes", required | (eligible & itemizes)
+        )
