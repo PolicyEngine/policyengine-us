@@ -10,7 +10,7 @@ values:
   # 2026, 64,471.82 rounds to 64,500, and 64,500 * 1.21 / 52 = 1,500.87. DLIR's
   # notices use the average before rounding (1,500.21 for 2026), so the values
   # from 2003 run from 0.84 below to 1.15 above the published bases.
-  # No notice survives for 2000-2002. Those values take the rounded average from
+  # No notice was found for 2000-2002. Those values take the rounded average from
   # that year's unemployment insurance taxable wage base, which HRS 383-61(b)
   # sets at the same average: 27,500 * 1.21 / 52 = 639.90 for 2000. That base
   # equals the notice's average rounded to $100 in every year from 2003 to 2026
@@ -55,10 +55,8 @@ metadata:
       href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
     - title: Hawaii Session Laws 1999, Act 30
       href: https://data.capitol.hawaii.gov/slh/Years/SLH1999/SLH1999_Act30.pdf#page=1
-    - title: Hawaii DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December 2019 (taxable wage bases, 2000 to 2002)
+    - title: Hawaii DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December 2019 (taxable wage bases, 2000 to 2003)
       href: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
-    - title: Hawaii DLIR, 2003 maximum weekly wage base notice
-      href: https://web.archive.org/web/20030315040801/http://dlir.state.hi.us:80/dcd/WC%20weekly%20wage%20base.pdf#page=1
     - title: Hawaii DLIR, 2004 maximum weekly wage base notice
       href: https://web.archive.org/web/20050226051453/http://hawaii.gov:80/labor/dcd/pdf/TDI/2004%20TDI%20Wage%20Base.pdf#page=1
     - title: Hawaii DLIR, 2005 maximum weekly wage base notice

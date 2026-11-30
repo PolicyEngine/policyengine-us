@@ -193,7 +193,7 @@
         # these, since the model's split of the couple's SSI and income is
         # being reworked separately.
         ssi: 994
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
         ca_state_supplement_person: 239.94
       person2:
         age: 68
@@ -205,7 +205,7 @@
         # her own income, as it does the citizen's values, to isolate the
         # CAPI mixed-couple formula.
         pension_income: 5_040
-        ssi_countable_income: 4_800
+        ssi_countable_income: {2026: 4_800}
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -368,13 +368,13 @@
         # supplement 239.94.
         pension_income: 5_040
         ssi: 594
-        ssi_countable_income: 4_800
+        ssi_countable_income: {2026: 4_800}
         ca_state_supplement_person: 239.94
       person2:
         age: 68
         immigration_status: LEGAL_PERMANENT_RESIDENT
         ssi_qualifying_quarters_earnings: 39
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -775,19 +775,19 @@
         is_tax_unit_head: true
         ssi: 994
         ca_state_supplement_eligible_person: true
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
       spouse:
         age: 68
         is_tax_unit_spouse: true
         immigration_status: LEGAL_PERMANENT_RESIDENT
         ssi_qualifying_quarters_earnings: 39
         pension_income: 5_040
-        ssi_countable_income: 4_800
+        ssi_countable_income: {2026: 4_800}
         ca_capi_payment_standard: 2_098.83
       third:
         age: 70
         ssi: 500
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
         ca_state_supplement_eligible_person: false
     tax_units:
       couple:
@@ -818,19 +818,19 @@
         is_tax_unit_head: true
         ssi: 994
         ca_state_supplement_eligible_person: true
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
       spouse:
         age: 68
         is_tax_unit_spouse: true
         immigration_status: LEGAL_PERMANENT_RESIDENT
         ssi_qualifying_quarters_earnings: 39
         pension_income: 5_040
-        ssi_countable_income: 4_800
+        ssi_countable_income: {2026: 4_800}
         ca_capi_payment_standard: 2_098.83
       third:
         age: 70
         ssi: 0
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
         ca_state_supplement_eligible_person: true
     tax_units:
       couple:
@@ -862,19 +862,19 @@
         is_tax_unit_head: true
         ssi: 994
         ca_state_supplement_eligible_person: true
-        ssi_countable_income: 0
+        ssi_countable_income: {2026: 0}
       spouse:
         age: 68
         is_tax_unit_spouse: true
         immigration_status: LEGAL_PERMANENT_RESIDENT
         ssi_qualifying_quarters_earnings: 39
         pension_income: 5_040
-        ssi_countable_income: 4_800
+        ssi_countable_income: {2026: 4_800}
         ca_capi_payment_standard: 2_098.83
       third:
         age: 70
         ssi: 0
-        ssi_countable_income: 6_000
+        ssi_countable_income: {2026: 6_000}
         ca_state_supplement_eligible_person: false
     tax_units:
       couple:
@@ -893,3 +893,143 @@
         state_code: CA
   output:
     ca_capi_person: [0, 464.89, 0]
+
+- name: A CAPI child counts income deemed from an ineligible parent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        ssi_unearned_income: 24_000
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: CA
+  output:
+    people:
+      child:
+        ca_capi_eligible_person: true
+        # SSI excludes the child from its recipient pool.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 0
+        # CAPI: 2,000 - 20 - 994 = 986 deemed; 986 - 20 = 966 countable.
+        # The child receives 1,091.27 - 966 = 125.27.
+        ca_capi_person: 125.27
+
+- name: A CAPI child shares parental income with an SSI recipient
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        ssi_unearned_income: 24_000
+      ssi_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: CITIZEN
+      capi_child:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      family:
+        members: [parent, ssi_child, capi_child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      ssi_child_unit:
+        members: [ssi_child]
+      capi_child_unit:
+        members: [capi_child]
+    households:
+      home:
+        members: [parent, ssi_child, capi_child]
+        state_code: CA
+  output:
+    people:
+      ssi_child:
+        # SSI allocates 497 for its ineligible sibling: 2,000 - 497 - 20 - 994.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 489
+        ssi: 525
+      capi_child:
+        # CAPI divides 2,000 - 20 - 994 among its two recipients.
+        # It pays 1,091.27 - (986 / 2 - 20) = 618.27.
+        ca_capi_person: 618.27
+
+- name: Two CAPI children share parental income without an allocation for each other
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        ssi_unearned_income: 24_000
+      first_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: UNDOCUMENTED
+      second_child:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      family:
+        members: [parent, first_child, second_child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      first_child_unit:
+        members: [first_child]
+      second_child_unit:
+        members: [second_child]
+    households:
+      home:
+        members: [parent, first_child, second_child]
+        state_code: CA
+  output:
+    people:
+      first_child:
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 0
+        # Each child is a CAPI recipient, so neither takes an ineligible-child
+        # allocation from the other's budget. CAPI divides 2,000 - 20 - 994 =
+        # 986 between the two children: 493 each, 493 - 20 = 473 countable.
+        # Each receives 1,091.27 - 473 = 618.27. An allocation of 497 for the
+        # sibling would deem (986 - 497) / 2 = 244.50 instead.
+        ca_capi_person: 618.27
+      second_child:
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 0
+        ca_capi_person: 618.27
