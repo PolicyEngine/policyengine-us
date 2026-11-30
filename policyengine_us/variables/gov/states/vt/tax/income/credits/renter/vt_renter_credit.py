@@ -40,7 +40,8 @@ def _hud_renter_credit_bases(year):
     statewide = county_keys.isin(["FRANKLIN_COUNTY_VT", "GRAND_ISLE_COUNTY_VT"])
     # Franklin and Grand Isle share Chittenden's HUD area, so the mean of the
     # other counties counts each of Vermont's twelve HUD areas once.
-    four_bedroom[statewide] = four_bedroom[~statewide].mean()
+    # Keep the sum so annualizing the statewide mean preserves half-dollar ties.
+    four_bedroom[statewide] = four_bedroom[~statewide].sum()
     return county_keys, very_low, four_bedroom, statewide
 
 
@@ -84,24 +85,31 @@ class vt_renter_credit(Variable):
         year = period.start.year
         county_keys, very_low, four_bedroom, statewide = _hud_renter_credit_bases(year)
         county_index = county_keys.get_indexer(safe_county.astype(str))
+        area_count = where(statewide[county_index], (~statewide).sum(), 1)
         sizes, size_index = np.unique(tax_unit_size, return_inverse=True)
         # HUD uses 132% of the four-person limit at size eight and adds
         # eight percentage points per additional person. HUD permits using
         # unrounded limits for sizes above eight.
-        large_very_low = (1 + 0.08 * (sizes[:, None] - 4)) * very_low
+        # The size factor is in hundredths. Keep the extended limits in
+        # thousandths of a dollar to represent 60% and the 1.3 multiplier.
+        size_percent = 100 + 8 * (sizes[:, None].astype(np.int64) - 4)
+        very_low_hundredths = size_percent * very_low
+        large_very_low = very_low_hundredths * (10 * p.very_low_income_limit_multiplier)
         income_year = min_(year, available_income_limit_years[-1])
         fpg = parameters(str(income_year)).gov.hhs.fpg
         poverty = (
             fpg.first_person.CONTIGUOUS_US
             + (sizes[:, None] - 1) * fpg.additional_person.CONTIGUOUS_US
         )
-        large_extremely_low = min_(large_very_low, max_(0.60 * large_very_low, poverty))
+        large_extremely_low = min_(
+            10 * very_low_hundredths, max_(6 * very_low_hundredths, 1_000 * poverty)
+        )
+        # Scale income by the same denominator as each limit. This keeps
+        # repeating statewide averages exact through the phase-out.
         for limit in (large_very_low, large_extremely_low):
-            limit[:, statewide] = limit[:, ~statewide].mean(axis=1, keepdims=True)
-            # Drop binary rounding error (39,150 x 2.68 is stored just below
-            # 104,922) so that an income equal to the limit is not above it.
-            np.round(limit, 6, out=limit)
+            limit[:, statewide] = limit[:, ~statewide].sum(axis=1, keepdims=True)
         large_tax_unit = tax_unit_size > table_size
+        income_scale = where(large_tax_unit, 1_000 * area_count, 1)
         full_credit_income_limit = where(
             large_tax_unit,
             large_extremely_low[size_index, county_index],
@@ -109,28 +117,29 @@ class vt_renter_credit(Variable):
         )
         partial_credit_income_limit = where(
             large_tax_unit,
-            p.very_low_income_limit_multiplier
-            * large_very_low[size_index, county_index],
+            large_very_low[size_index, county_index],
             partial_credit_income_limit,
         )
         # HUD adds 15% of the four-bedroom rent for each additional bedroom.
-        fmr = where(
+        bedroom_percent = 100 + (100 * EXTRA_BEDROOM_FMR_INCREMENT) * (exemptions - 4.0)
+        annual_credit_base = where(
             exemptions > table_size,
-            np.round(
-                four_bedroom[county_index]
-                * (1 + EXTRA_BEDROOM_FMR_INCREMENT * (exemptions - 4)),
-                6,
-            ),
-            fmr,
+            four_bedroom[county_index]
+            * bedroom_percent
+            * (MONTHS_IN_YEAR * (100 * p.fmr_rate))
+            / (10_000 * area_count),
+            fmr * MONTHS_IN_YEAR * p.fmr_rate,
         )
         # The department rounds the credit amount to whole dollars, half up,
         # before applying the income phase-out: its 2021 calculator computes
         # ROUND(FMR * 12 * 10%, 0), and its published tables are whole dollars.
-        base_credit_amount = np.floor(fmr * MONTHS_IN_YEAR * p.fmr_rate + 0.5)
+        base_credit_amount = np.floor(annual_credit_base + 0.5)
 
         # Compute what the spreadsheet calls the "percent rebate claimable"
-        vt_renter_credit_income = tax_unit("vt_renter_credit_income", period)
-        income_diff = partial_credit_income_limit - vt_renter_credit_income
+        income = (
+            tax_unit("vt_renter_credit_income", period).astype(float) * income_scale
+        )
+        income_diff = partial_credit_income_limit - income
         limit_gap = partial_credit_income_limit - full_credit_income_limit
         # The two limits coincide for some large tax units before 2024. No
         # income then falls between them, so the phase-out is never selected.
@@ -155,8 +164,8 @@ class vt_renter_credit(Variable):
         ## if no subsidized: (partial credit income limit - income)/(partial credit income limit - full credit income limit) * fair market rent
         ## if subsidized: (partial credit income limit - income)/(partial credit income limit - full credit income limit) * actual pay rent amount * rent rate
         # for all of the above situations, multiply by the share rent rate if the the rental unit was shared
-        high_income = vt_renter_credit_income > partial_credit_income_limit
-        low_income = vt_renter_credit_income <= full_credit_income_limit
+        high_income = income > partial_credit_income_limit
+        low_income = income <= full_credit_income_limit
         mid_income = ~(high_income | low_income)
         credit_value = select(
             [

@@ -390,3 +390,55 @@
     # $79,620, above 60% of $59,450 x 1.72. Half of $1,609 is $804.50, rounded
     # half up.
     vt_renter_credit: 805
+
+- name: Franklin keeps the half-dollar annual base for fourteen bedrooms
+  period: 2026
+  input:
+    state_code: VT
+    county: FRANKLIN_COUNTY_VT
+    tax_unit_size: 14
+    exemptions_count: 14
+    vt_renter_credit_income: 115_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+  output:
+    # The four-bedroom mean is $23,890 / 12. At 14 bedrooms the factor
+    # is 2.5, so the annual 10% base is exactly $5,972.50, rounded to $5,973.
+    # Phase-out: $5,973 x ($127,110.75 - $115,000) / ($127,110.75 - $89,800).
+    vt_renter_credit: 1_939
+
+- name: Franklin preserves a repeating partial-credit limit through the phase-out
+  period: 2022
+  input:
+    state_code: VT
+    county: FRANKLIN_COUNTY_VT
+    tax_unit_size: 9
+    exemptions_count: 9
+    vt_renter_credit_income: 56_225
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+  output:
+    # The limits are $51,350 and $186,550 / 3. The phase-out fraction is
+    # ($186,550 - 3 x $56,225) / ($186,550 - 3 x $51,350) = 55%.
+    # The annual base rounds from $1,481 x 1.75 x 12 x 10% to $3,110.
+    # 55% of $3,110 is $1,710.50, rounded half up.
+    vt_renter_credit: 1_711
+
+- name: Franklin preserves a repeating full-credit limit through the phase-out
+  period: 2022
+  input:
+    state_code: VT
+    county: FRANKLIN_COUNTY_VT
+    tax_unit_size: 29
+    exemptions_count: 9
+    vt_renter_credit_income: 132_300
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+  output:
+    # The limits are $395,950 / 3 and $133,250. The phase-out fraction is
+    # ($133,250 - $132,300) / ($133,250 - $395,950 / 3) = 75%.
+    # 75% of the rounded $3,110 base is $2,332.50, rounded half up.
+    vt_renter_credit: 2_333
