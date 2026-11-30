@@ -1,1 +1,1 @@
-Corrected New Jersey's historical property tax deduction caps, floored rent and property tax payments at zero, applied the nonrefundable child and dependent care credit for 2018–2020, and included the credit in TAXSIM from 2018.
+Corrected New Jersey's historical property tax deduction caps, floored rent and property tax payments at zero, applied the nonrefundable child and dependent care credit and its $500 and $1,000 limits for 2018–2020, and included the credit in TAXSIM from 2018.

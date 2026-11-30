@@ -131,3 +131,32 @@
     nj_taxable_income: [30_000, 30_001, 60_000, 60_001, 90_000, 90_001, 120_000, 120_001, 150_000, 150_001]
     cdcc: *federal_credits
   output: *cdcc_at_edges
+
+# At 50 percent, $1,000 and $1,050 give $500 and $525, and $2,000 and $2,100
+# give $1,000 and $1,050. The limits are $500 for one qualifying individual
+# and $1,000 for two or more.
+- name: New Jersey limits the 2018 credit by the number of qualifying individuals
+  period: 2018
+  input: &limit_filers
+    state_code: [NJ, NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_000, 20_000, 20_000, 20_000]
+    count_cdcc_eligible: [1, 1, 2, 2, 3]
+    cdcc: [1_000, 1_050, 2_000, 2_100, 2_100]
+  output: &limited_credits
+    nj_cdcc: [500, 500, 1_000, 1_000, 1_000]
+
+- name: New Jersey limits the 2019 credit by the number of qualifying individuals
+  period: 2019
+  input: *limit_filers
+  output: *limited_credits
+
+- name: New Jersey limits the 2020 credit by the number of qualifying individuals
+  period: 2020
+  input: *limit_filers
+  output: *limited_credits
+
+- name: New Jersey removes the limit in 2021
+  period: 2021
+  input: *limit_filers
+  output:
+    nj_cdcc: [500, 525, 1_000, 1_050, 1_050]
