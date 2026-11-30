@@ -44,3 +44,17 @@ class ca_premium_subsidy(Variable):
         ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
         # Eligibility is enforced by defined_for = ca_premium_subsidy_eligible.
         return max_(0, slcsp - aca_ptc - ca_pct * income)
+
+    def formula_2027(tax_unit, period, parameters):
+        income = max_(tax_unit("aca_magi", period), 0)
+        ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
+        months = period.get_subperiods(MONTH)
+        monthly_contribution = ca_pct * income / len(months)
+        # Program Design (a) and (b)(1)(B) floor each coverage month's
+        # benchmark less the monthly contribution at zero.
+        benchmark_after_contribution = sum(
+            max_(0, tax_unit("aca_ptc_slcsp", month) - monthly_contribution)
+            for month in months
+        )
+        aca_ptc = tax_unit("aca_ptc", period)
+        return max_(0, benchmark_after_contribution - aca_ptc)
