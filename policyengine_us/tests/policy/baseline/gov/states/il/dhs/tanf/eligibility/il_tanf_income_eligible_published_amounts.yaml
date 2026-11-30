@@ -1,0 +1,78 @@
+- name: Applicant qualifies one dollar below the October 2026 payment level
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        is_tax_unit_head_or_spouse:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+        employment_income_before_lsr:
+          2026: 10_812 # $901 per month
+      child:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: IL
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+  output:
+    # MR 26.25 and PM 10-01-02: $901 - $271 = $630, one dollar below $631.
+    il_tanf_payment_level_for_initial_eligibility: 631
+    il_tanf_initial_employment_deduction_person: [271, 0]
+    il_tanf_countable_income_for_initial_eligibility: 630
+    il_tanf_income_eligible: true
+    il_tanf_eligible: true
+    # $901 × 25% = $225.25. The monthly grant rounds down to $405.
+    il_tanf: 405
+
+- name: Applicant at the October 2026 payment level is ineligible
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        is_tax_unit_head_or_spouse:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+        employment_income_before_lsr:
+          2026: 10_824 # $902 per month
+      child:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: IL
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+  output:
+    # MR 26.25 and PM 10-01-02: $902 - $271 = $631, the payment level.
+    il_tanf_countable_income_for_initial_eligibility: 631
+    il_tanf_income_eligible: false
+    il_tanf_eligible: false
+    il_tanf: 0
