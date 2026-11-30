@@ -196,3 +196,98 @@
     charitable_deduction: 500
     # 25% of (500 - 300)
     az_increased_standard_deduction_for_charitable_contributions: 50
+
+- name: 2026 no qualifying gifts
+  period: 2026
+  input: {state_code: AZ, employment_income: 60_000}
+  output:
+    # min($0 gifts, $1,000 cap) = $0.
+    az_increased_standard_deduction_for_charitable_contributions: 0
+
+- name: 2026 negative cash gifts do not produce a deduction
+  period: 2026
+  input: {state_code: AZ, employment_income: 60_000, charitable_cash_donations: -100}
+  output:
+    # max(-$100, $0) = $0.
+    az_increased_standard_deduction_for_charitable_contributions: 0
+
+- name: 2026 separate filer gift exactly at both the Arizona cap and the federal floor
+  period: 2026
+  input:
+    state_code: AZ
+    filing_status: SEPARATE
+    employment_income: 200_000
+    charitable_cash_donations: 1_000
+  output:
+    # Federal deduction: max($1,000 - 0.005 * $200,000, $0) = $0.
+    charitable_deduction: 0
+    # Arizona increase: min($1,000, $1,000) = $1,000.
+    az_increased_standard_deduction_for_charitable_contributions: 1_000
+
+- name: 2026 cash and noncash gifts by joint filers exactly at the joint cap
+  period: 2026
+  input:
+    people:
+      filer: {age: 40, employment_income: 40_000, charitable_cash_donations: 700}
+      spouse: {age: 39, charitable_non_cash_donations_50_pct_orgs: 1_300}
+    tax_units:
+      return: {members: [filer, spouse], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse], state_code: AZ}
+  output:
+    # min($700 + $1,300, $2,000 joint cap) = $2,000.
+    az_increased_standard_deduction_for_charitable_contributions: 2_000
+
+- name: 2026 Arizona treats a federal surviving spouse as head of household
+  period: 2026
+  input: {state_code: AZ, filing_status: SURVIVING_SPOUSE, employment_income: 60_000, charitable_cash_donations: 1_500}
+  output:
+    az_filing_status: HEAD_OF_HOUSEHOLD
+    # min($1,500, $1,000 head-of-household cap) = $1,000.
+    az_increased_standard_deduction_for_charitable_contributions: 1_000
+
+- name: 2026 a gift fully used for the Arizona charitable credit
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 400
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    az_charitable_contributions_credit: 400
+    # max($400 paid - $400 used for the credit, $0) = $0.
+    az_increased_standard_deduction_for_charitable_contributions: 0
+
+- name: 2026 a dependent pays for a gift from the dependent's own funds
+  period: 2026
+  input:
+    people:
+      filer: {age: 40, employment_income: 60_000}
+      child: {age: 10, is_tax_unit_dependent: true, charitable_cash_donations: 300}
+    tax_units:
+      return: {members: [filer, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [filer, child], state_code: AZ}
+  output:
+    # min($0 paid by the filer, $1,000 cap) = $0.
+    az_increased_standard_deduction_for_charitable_contributions: 0
+    az_standard_deduction: 24_150
+    # ($60,000 - $24,150) * 0.025 - $125 dependent credit = $771.25.
+    az_income_tax_before_refundable_credits: 771.25
+
+- name: 2026 credit for a March 2027 gift leaves unrelated 2026 gifts intact
+  period: 2026
+  input:
+    state_code: {'2026': AZ, '2027': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: {'2026': 600, '2027': 400}
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+    az_charitable_credit_contributions_paid_after_year_end: 400
+  output:
+    az_charitable_contributions_credit: 400
+    az_increased_standard_deduction_for_charitable_contributions:
+      '2026': 600 # min($600 - ($400 credit - $400 paid later), $1,000) = $600.
+      '2027': 0 # $400 paid in 2027 - $400 credited on the 2026 return = $0.
+    az_standard_deduction: 16_700
+    # ($60,000 - $16,100 - $600) * 0.025 - $400 = $682.50.
+    az_income_tax_before_refundable_credits: 682.50
