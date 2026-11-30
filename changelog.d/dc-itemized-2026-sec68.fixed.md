@@ -1,1 +1,1 @@
-Use the federal total after the section 68 limit to calculate DC itemized deductions from 2026. Keep investment interest outside DC's 5% reduction from 2021.
+Applied the federal section 68 limit to DC itemized deductions and excluded allowable investment interest from the DC reduction.

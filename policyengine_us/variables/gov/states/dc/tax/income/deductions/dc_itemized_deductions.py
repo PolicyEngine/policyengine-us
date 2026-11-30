@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions_reduction import (
+    obbb_itemized_deductions_reduction,
+)
 
 
 class dc_itemized_deductions(Variable):
@@ -18,28 +21,37 @@ class dc_itemized_deductions(Variable):
     defined_for = StateCode.DC
 
     def formula(tax_unit, period, parameters):
-        # follows Calculation F in references
-        # calculate US itemized deductions less state non-property taxes
+        # Calculation F, lines a-f, removes federal SALT and adds real estate taxes.
         itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
         uncapped_property_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        # calculate DC itemized deductions before partial phase-out
-        dc_itm_deds = itm_deds_less_salt + uncapped_property_taxes
+        investment_interest = tax_unit("dc_investment_interest_deduction", period)
+        # Replace the raw non-mortgage interest included in the federal model.
+        raw_interest = add(tax_unit, period, ["non_mortgage_interest"])
+        interest_adjustment = investment_interest - raw_interest
+        dc_itm_deds = itm_deds_less_salt + uncapped_property_taxes + interest_adjustment
         limitation = parameters(period).gov.irs.deductions.itemized.limitation
-        if limitation.obbb.applies:
-            # Start from the Schedule A total after section 68.
-            dc_itm_deds = dc_itm_deds - tax_unit(
+        if limitation.applies and limitation.obbb.applies:
+            federal_reduction = tax_unit(
                 "itemized_taxable_income_deductions_reduction", period
             )
-        # apply partial phase-out of DC itemized deductions
-        EXEMPT_ITEMS = [
-            "medical_expense_deduction",
-            # interest_deduction includes this through non_mortgage_interest.
-            "investment_interest_expense",
-            "casualty_loss_deduction",
-            # Losses described in section 165(d) of the Internal Revenue Code.
-            "wagering_losses_deduction",
-        ]
-        exempt_deds = add(tax_unit, period, EXEMPT_ITEMS)
+            federal_total = tax_unit("total_itemized_taxable_income_deductions", period)
+            corrected_reduction = obbb_itemized_deductions_reduction(
+                tax_unit, period, parameters, federal_total + interest_adjustment
+            )
+            dc_itm_deds = dc_itm_deds - where(
+                interest_adjustment == 0, federal_reduction, corrected_reduction
+            )
+        dc_itm_deds = max_(0, dc_itm_deds)
+        exempt_deds = investment_interest + add(
+            tax_unit,
+            period,
+            [
+                "medical_expense_deduction",
+                "casualty_loss_deduction",
+                # D.C. Code 47-1803.04(c)(2)(B)(ii)(III) includes section 165(d).
+                "wagering_losses_deduction",
+            ],
+        )
         nonexempt_deds = max_(0, dc_itm_deds - exempt_deds)
         dc_agi = add(tax_unit, period, ["dc_agi"])
         filing_status = tax_unit("filing_status", period)
@@ -47,5 +59,5 @@ class dc_itemized_deductions(Variable):
         phase_out_start = p.itemized.phase_out.start[filing_status]
         excess_agi = max_(0, dc_agi - phase_out_start)
         phase_out_amount = excess_agi * p.itemized.phase_out.rate
-        limited_nonexempt_deds = max_(0, nonexempt_deds - phase_out_amount)
-        return exempt_deds + limited_nonexempt_deds
+        # The DC phase-out can reduce only the nonexempt part of the federal base.
+        return dc_itm_deds - min_(nonexempt_deds, phase_out_amount)

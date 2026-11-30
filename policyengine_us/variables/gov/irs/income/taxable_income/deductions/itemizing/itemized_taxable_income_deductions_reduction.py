@@ -28,24 +28,9 @@ class itemized_taxable_income_deductions_reduction(Variable):
                 "total_itemized_taxable_income_deductions", period
             )
             if p.obbb.applies:
-                top_rate_threshold = parameters(
-                    period
-                ).gov.irs.income.bracket.thresholds["6"][filing_status]
-                # Section 68(a)(2): taxable income determined without regard
-                # to section 68 and increased by the itemized deductions, that
-                # is, net of every other deduction, such as the qualified
-                # business income deduction.
-                taxable_income = tax_unit(
-                    "taxable_income_before_itemized_deductions", period
+                return obbb_itemized_deductions_reduction(
+                    tax_unit, period, parameters, maximum_deductions
                 )
-                taxable_income_excess = max_(0, taxable_income - top_rate_threshold)
-                total_itemized_deductions = tax_unit(
-                    "total_itemized_taxable_income_deductions", period
-                )
-                lesser_of_deductions_or_excess = min_(
-                    total_itemized_deductions, taxable_income_excess
-                )
-                return p.obbb.rate * lesser_of_deductions_or_excess
             # Section 68(c) excludes medical expenses, investment interest,
             # and casualty, theft and wagering losses from the itemized
             # deductions the 80 percent ceiling applies to.
@@ -56,3 +41,17 @@ class itemized_taxable_income_deductions_reduction(Variable):
             )
             return min_(agi_excess_reduction, maximum_deductions_reduction)
         return 0
+
+
+def obbb_itemized_deductions_reduction(
+    tax_unit, period, parameters, itemized_deductions
+):
+    p = parameters(period).gov.irs
+    filing_status = tax_unit("filing_status", period)
+    top_rate_threshold = p.income.bracket.thresholds["6"][filing_status]
+    # Section 68(a)(2) measures taxable income before itemized deductions
+    # and after every other deduction, including qualified business income.
+    taxable_income = tax_unit("taxable_income_before_itemized_deductions", period)
+    taxable_income_excess = max_(0, taxable_income - top_rate_threshold)
+    rate = p.deductions.itemized.limitation.obbb.rate
+    return rate * min_(itemized_deductions, taxable_income_excess)

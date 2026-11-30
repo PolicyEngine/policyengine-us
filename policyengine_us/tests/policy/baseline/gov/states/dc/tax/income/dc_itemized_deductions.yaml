@@ -187,3 +187,196 @@
     dc_itemized_deductions: 70_000
     # Integration check. $42,775 + 9.75% x ($930,000 - $500,000).
     dc_income_tax_before_credits: 84_700
+
+- name: DC caps investment interest at the filer's net investment income.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 970_000
+    taxable_interest_income: 30_000
+    investment_interest_expense: 50_000
+  output:
+    # Form 4952 allows min($50,000, $30,000), all exempt from the DC reduction.
+    dc_itemized_deductions: 30_000
+    dc_deduction_joint: 30_000
+    # $42,775 + 9.75% x ($1,000,000 - $30,000 - $500,000).
+    dc_income_tax_before_credits: 88_600
+
+- name: DC allows no investment interest without net investment income.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 200_000
+    charitable_cash_donations: 25_000
+    investment_interest_expense: 30_000
+  output:
+    # min($30,000, $0) = $0. DC AGI is at the threshold, so the full gift remains.
+    dc_itemized_deductions: 25_000
+
+- name: A dependent's investment interest belongs on the dependent's own return.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 120_000
+        taxable_interest_income: 20_000
+        investment_interest_expense: 4_000
+        charitable_cash_donations: 20_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 130_000
+        taxable_interest_income: 10_000
+        investment_interest_expense: 8_000
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        investment_interest_expense: 10_000
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    spm_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: DC
+  output:
+    dc_agi: [140_000, 140_000, 0]
+    # min($4,000 + $8,000, $30,000) + $20,000 - 5% x ($280,000 - $200,000).
+    dc_itemized_deductions: 28_000
+
+- name: At the DC threshold, the federal reduction still limits exempt interest.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    dc_agi: 200_000
+    employment_income: 950_000
+    taxable_interest_income: 50_000
+    investment_interest_expense: 50_000
+    salt_deduction: 10_000
+  output:
+    # 2/37 x ($50,000 of allowed interest + $10,000 of SALT).
+    itemized_taxable_income_deductions_reduction: 3_243.24
+    # Stop at the DC threshold with $50,000 - $3,243.24.
+    dc_itemized_deductions: 46_756.76
+
+- name: Above the DC threshold, the local reduction leaves the federal cut in place.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 950_000
+    taxable_interest_income: 50_000
+    investment_interest_expense: 50_000
+    salt_deduction: 10_000
+  output:
+    # 2/37 x $60,000. The remaining $50,000 - $3,243.24 is all exempt in DC.
+    itemized_taxable_income_deductions_reduction: 3_243.24
+    dc_itemized_deductions: 46_756.76
+
+- name: DC uses capped investment interest when figuring the federal reduction.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 950_000
+    taxable_interest_income: 50_000
+    investment_interest_expense: 70_000
+    salt_deduction: 10_000
+  output:
+    # Allowed interest is min($70,000, $50,000). Apply 2/37 to $60,000,
+    # including SALT. Without SALT, DC has $50,000 - $3,243.24, all exempt.
+    dc_itemized_deductions: 46_756.76
+
+- name: Negative investment interest expense produces no deduction.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 200_000
+    investment_interest_expense: -10_000
+  output:
+    # Interest paid is floored at zero. DC AGI is at the threshold.
+    dc_itemized_deductions: 0
+    dc_investment_interest_deduction: 0
+
+- name: DC counts the Form 4952 election and subtracts other investment expenses.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 200_000
+    taxable_interest_income: 10_000
+    non_qualified_dividend_income: 2_000
+    qualified_dividend_income: 8_000
+    long_term_capital_gains: 7_000
+    short_term_capital_gains: 3_000
+    investment_income_elected_form_4952: 4_000
+    investment_expenses: 5_000
+    investment_interest_expense: 30_000
+  output:
+    # $10,000 + $2,000 + $3,000 + $4,000 - $5,000 = $14,000.
+    # The allowed $14,000 is all exempt from the DC reduction.
+    dc_itemized_deductions: 14_000
+
+- name: DC protects wagering losses when there are no other itemized deductions.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 190_000
+    gambling_winnings: 20_000
+    gambling_losses: 20_000
+  output:
+    dc_agi: 210_000
+    # D.C. Code § 47-1803.04(c)(2)(B)(ii)(III) exempts all $20,000.
+    # No deduction remains for the 5% x ($210,000 - $200,000) reduction.
+    dc_itemized_deductions: 20_000
+
+- name: DC accepts a reported Schedule A line 9 that includes a carryforward.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 220_000
+    taxable_interest_income: 10_000
+    investment_interest_expense: 2_000
+    dc_investment_interest_deduction: 8_000
+  output:
+    # $8,000 allowed from $2,000 paid and $6,000 carried forward,
+    # capped by $10,000 of income. All $8,000 is exempt in DC.
+    dc_itemized_deductions: 8_000
+
+- name: DC uses the filer's Schedule D amounts for Form 4952.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 200_000
+    net_capital_gains: 20_000
+    long_term_capital_gains: 10_000
+    short_term_capital_gains: -2_000
+    investment_interest_expense: 15_000
+  output:
+    # The supplied total gain is $20,000. Net capital gain is
+    # $10,000 - $2,000 = $8,000. Investment income is $12,000.
+    dc_itemized_deductions: 12_000

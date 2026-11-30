@@ -1,0 +1,6 @@
+Source: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20
+Retrieved: 2026-11-29
+Source SHA-256: 6c1df426c2a6b4cdbe5182f7b83b3f9c0cf31011ce177f1ce404ed566d1754d0
+PDF page 20, Calculation F, line g. Extracted with pdftotext (Poppler).
+
+g Enter the sum of Form 1040 or 1040-SR, Schedule A, Lines 4, 9 and 15

@@ -2720,6 +2720,34 @@ candidates:
   note: The statutory dependent definition controls the actual-claim wording in the confirmed 2021, 2022 and 2025
     instructions. The same statutory definition applies in 2026. The federal exception for claiming one's own
     dependents does not remove the claimant's dependent status. Either eligible spouse may claim for the couple.
+- id: us-dc:wagering-losses-itemized-limitation-exclusion
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does DC exclude wagering losses from its itemized deduction reduction when Calculation F omits Schedule A line 16?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 47-1803.04(c)(2)(B)(ii)(III)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(c)(2)(B)(ii)(III)
+  - kind: instructions
+    citation: 2025 D-40 booklet, Calculation F, PDF page 20, lines g–n
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20
+  - kind: instructions
+    citation: 2025 Schedule A instructions, PDF page 11, line 16
+    url: https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=11
+  readings:
+    statute: DC excludes deductible wagering losses under IRC § 165(d) from its 5% reduction.
+    other: Calculation F protects Schedule A lines 4, 9 and 15. A literal reading reduces wagering losses on line 16.
+  example: A single filer with $210,000 of DC AGI and $20,000 of wagering losses as the only deduction retains $20,000 under the statute. The worksheet reduces this to $19,500.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_itemized_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11292
+  state: ruled
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
