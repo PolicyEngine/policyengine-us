@@ -1,0 +1,16 @@
+description: The District of Columbia requires full-time enrollment for the higher public assistance child age limit when this is true.
+values:
+  1999-01-01: false
+  1999-04-20: true
+
+metadata:
+  unit: bool
+  period: month
+  label: DC public assistance student age limit requires full-time enrollment
+  reference:
+    - title: Code of the District of Columbia § 4-201.01(5A)(B)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-201.01#(5A)(B)
+    - title: Self-Sufficiency Promotion Amendment Act of 1998, D.C. Law 12-241, § 2(a)(5)
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/12-241.pdf#page=4
+    - title: D.C. Law 12-241 effective date
+      href: https://code.dccouncil.gov/us/dc/council/laws/12-241

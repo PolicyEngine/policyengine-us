@@ -30,6 +30,7 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
     immigration_status: CITIZEN
     state_code: DC
   output:
@@ -41,7 +42,37 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
     immigration_status: UNDOCUMENTED
     state_code: DC
   output:
     dc_pap_eligible_child: false
+
+- name: A part-time secondary student aged 18 is ineligible for PAP
+  period: 2026-01
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_student: false
+    immigration_status: CITIZEN
+    state_code: DC
+  output:
+    # The ordinary limit applies: 18 < 18 is false.
+    dc_pap_eligible_child: false
+
+- name: The full-time student rule starts with the first full month it applies
+  period: 1999
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_student: false
+    immigration_status: CITIZEN
+    state_code: DC
+  output:
+    # D.C. Law 12-241 took effect April 20. At the start of April, 18 < 19.
+    # At the start of May, the ordinary limit applies and 18 < 18 is false.
+    dc_pap_eligible_child:
+      1999-04: true
+      1999-05: false
