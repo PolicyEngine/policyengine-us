@@ -1,4 +1,4 @@
 Source: https://delcode.delaware.gov/title30/c011/sc02/index.html#1110
-Extraction: HTML text, 30 Del. C. § 1110(b)(1), whitespace normalized.
+30 Del. C. § 1110(b)(1), fetched 2026-11-29. Text extracted from the HTML, whitespace normalized.
 
 $110 for each personal exemption to which such individual is entitled for the taxable year for federal income tax purposes;

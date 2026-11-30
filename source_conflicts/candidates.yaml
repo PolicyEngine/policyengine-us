@@ -2785,11 +2785,11 @@ candidates:
 - id: us-de:personal-credit-claimable-filer
   program: income-tax
   years:
-    from: 2025
+    from: 2021
     to: 2025
     type: tax
-  question: Does Delaware deny a personal credit when another taxpayer can claim the filer or when that taxpayer lists
-    the filer as a dependent?
+  question: Does Delaware deny the filer's own personal credit when another taxpayer can claim the filer or when that
+    taxpayer lists the filer as a dependent?
   sources:
   - kind: statute
     citation: 30 Del. C. § 1110(b)(1)
@@ -2798,12 +2798,25 @@ candidates:
     citation: 26 U.S.C. § 151(d)(2) and (d)(5)(B)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partV-sec151.pdf
   - kind: instructions
+    citation: Delaware 2021 PIT-RES instructions, Line 26a
+    url: https://revenuefiles.delaware.gov/2021/PIT-RES_TY21_2021-01_Instructions.pdf#page=8
+  - kind: instructions
+    citation: Delaware 2022 PIT-RES instructions, Line 26a
+    url: https://revenuefiles.delaware.gov/2022/PIT-RES_TY22_2022-02_Instructions.pdf#page=8
+  - kind: instructions
+    citation: Delaware 2023 PIT-RES instructions, Line 26a
+    url: https://revenuefiles.delaware.gov/2023/PIT-RES_TY23_2023-01_Instructions.pdf#page=8
+  - kind: instructions
+    citation: Delaware 2024 PIT-RES instructions, Line 27a
+    url: https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf#page=8
+  - kind: instructions
     citation: Delaware 2025 PIT-RES instructions, Line 27a
     url: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=8
   readings:
-    statute: Apply the federal personal exemption eligibility test and deny the credit when another taxpayer can claim
-      the filer.
-    other: Apply the instructions' listing test and deny the credit when another taxpayer lists the filer.
+    statute: Apply the federal personal exemption eligibility test and deny the filer's own personal credit when another
+      taxpayer can claim the filer.
+    other: Apply the instructions' listing test and deny the filer's own personal credit when another taxpayer lists the
+      filer.
   pe_us:
     follows: statute
     code:
@@ -2811,10 +2824,12 @@ candidates:
     - policyengine_us/variables/gov/states/de/tax/income/credits/personal/de_personal_credit_indv.py
     - policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+    - https://github.com/PolicyEngine/policyengine-us/pull/11289
   state: unreviewed
   note: The instructions expressly address a filer listed on another return. Applying the listing test to an unlisted
-    filer implies that they can take the credit. The baseline and the contributed repeal use federal eligibility.
+    filer implies that they can take the credit. The baseline and the contributed repeal use federal eligibility. The
+    years give the instruction editions checked, 2021 to 2025; the statute's entitlement test has no end year. Captures
+    of § 1110(b)(1) and the 2025 Line 27a note are in source_conflicts/sources/us-de/.
 - id: us-de:eitc-combined-separate-spouse-routing
   program: income-tax
   years:
