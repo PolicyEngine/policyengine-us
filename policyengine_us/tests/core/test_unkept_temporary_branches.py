@@ -16,8 +16,11 @@ give chosen simulations a ``get_branch`` that removes each new branch from
 formula must give the value it gives on a plain simulation of the same
 household, after creating its branch on the simulation that keeps none.
 
-Cost: each case builds two one-person simulations; the reform case also
-applies a parametric reform to each, the largest part of the file's cost.
+Cost: the file builds seven one-person simulations: two per case for the
+plain-value test, one per case for the refusal test, and one to check the
+replacement ``get_branch``. Most of the time goes to the employer revenue
+formulas, each of which copies the tax-benefit system for its branch, and to
+building the reformed simulations.
 """
 
 import numpy as np
@@ -148,6 +151,10 @@ def test_formulas_give_their_plain_values_when_their_branches_are_not_kept(
         variable: plain.calculate(variable, YEAR)
         for variable in branch_name_of_variable
     }
+    # A simulation that keeps its branches still has each formula's branch
+    # removed once the formula is done.
+    for variable, branch_name in branch_name_of_variable.items():
+        assert branch_name not in plain.branches, variable
 
     simulation = build_simulation(situation, parameter_changes)
     registered_before = dict(simulation.branches)
