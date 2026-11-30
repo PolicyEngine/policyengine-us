@@ -163,7 +163,7 @@
       2026: 2_567.52
     snap_unearned_income: 876.63
     spm_unit_benefits:
-      2026: 10_519.52
+      2026: 10_519.56  # 12 payments of $876.63.
 
 - name: Case 6, July domiciliary care uses monthly benefits and annual income inputs.
   # $1,200 monthly Social Security - $20 = $1,180 countable income.
