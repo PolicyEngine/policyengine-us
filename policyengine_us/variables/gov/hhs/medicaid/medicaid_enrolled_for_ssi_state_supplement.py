@@ -14,10 +14,13 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
     )
     documentation = (
         "Medicaid enrollment condition for SSI/aged/blind/disabled state "
-        "supplement candidates only (Indiana SAPN/RCAP and Kansas SSPP). "
-        "Uses supplied enrollment or the supplied SNAP/TANF community engagement "
-        "exclusion when available. Otherwise it calculates enrollment without "
-        "the exclusion to avoid the dependency on SNAP."
+        "supplement candidates that require Medicaid enrollment. "
+        "Uses supplied enrollment or the supplied SNAP/TANF community "
+        "engagement exclusion when available. Otherwise it calculates "
+        "enrollment without the exclusion to avoid the dependency on SNAP. "
+        "SSI-recipient Medicaid coverage and RCAP age, blindness, and "
+        "disability exemptions do not rely on that exclusion. Other "
+        "consumers must use medicaid_enrolled, which retains the exclusion."
     )
 
     def formula(person, period, parameters):

@@ -13,6 +13,7 @@ from functools import lru_cache
 from inspect import ismethod, signature
 
 from policyengine_core import periods as periods_
+from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from spm_calculator.errors import SPMInputError
@@ -639,17 +640,33 @@ def share_spm_policy(system):
     return policy
 
 
-def clone_spm_system(system, *, copy_receipts=True):
+class LentParameters:
+    """Stands in for a tree that core's system clone should not rebuild."""
+
+    def __init__(self, tree):
+        self.tree = tree
+
+    def clone(self):
+        return self.tree
+
+
+def clone_spm_system(system, *, copy_receipts=True, parameters=None):
     """Clone policy state without reconstructing partially defined reforms.
 
     Core's Variable.clone() calls the variable class with no baseline metadata,
     losing instance changes such as neutralization and inherited reform fields.
     Let core clone parameters/entities, then copy the actual variable state.
+
+    Pass ``parameters`` to give the clone that tree instead of a clone of
+    ``system``'s own.
     """
     policy = plain_policy_copy(system)
     policy.variables = {}
+    if parameters is not None:
+        policy.parameters = LentParameters(parameters)
     cloned = TaxBenefitSystem.clone(policy)
-    unmark_tree_shared(cloned.parameters)
+    if parameters is None:
+        unmark_tree_shared(cloned.parameters)
     # Core copies ``entities``, ``person_entity`` and ``group_entities``
     # separately, leaving two objects per group entity key; keep one, so a
     # rebind reaches every reader of that entity.
@@ -668,6 +685,10 @@ def clone_spm_system(system, *, copy_receipts=True):
     cloned.spm_forecast_provider = system.spm_forecast_provider.snapshot(
         copy_receipts=copy_receipts
     )
+    # The record a default system keeps to derive reform systems holds its
+    # own variable objects, which the clone has replaced: keeping it would
+    # keep those objects alive for as long as the clone.
+    cloned.__dict__.pop("_unreformed_build", None)
     # A clone owns its tree outright, but it does not keep it to itself: a
     # branch copies the system, and another simulation can be built on it, at
     # which point a reform must clone before it writes. ``plain_policy_copy``
@@ -676,6 +697,76 @@ def clone_spm_system(system, *, copy_receipts=True):
     # policy, which is the defect this class exists to prevent.
     with_parameter_barrier(cloned)
     return cloned
+
+
+def copy_metadata(value):
+    """Copy the dictionaries in ``value``, the only part of it core writes to.
+
+    Its lists, and whatever they hold, stay shared. They are three quarters of
+    its memory.
+    """
+    if isinstance(value, dict):
+        return {key: copy_metadata(item) for key, item in value.items()}
+    return value
+
+
+def copy_parameter_nodes(node, parent=None):
+    """Copy a parameter tree, sharing only its dated entries and metadata lists.
+
+    Everything else matches a clone: each node, history, at-instant cache and
+    metadata dictionary outside those lists is the copy's own, so the copy builds
+    every view from its histories, and an update, interpolation or added child on
+    either tree leaves the other's numbers alone. Only a reform modifier assigns
+    an entry's value after core builds the entry, and it runs on a private tree
+    (see :class:`SharedParameterPolicy`). The 1.3 million entries are what a
+    clone spends most of its time rebuilding.
+    """
+    copied = object.__new__(type(node))
+    copied.__dict__.update(node.__dict__)
+    copied.metadata = copy_metadata(node.metadata)
+    if isinstance(node, Parameter):
+        copied.values_list = list(node.values_list)
+    elif isinstance(node, ParameterScale):
+        copied.brackets = [
+            copy_parameter_nodes(bracket, copied) for bracket in node.brackets
+        ]
+    else:
+        copied.children = {
+            name: copy_parameter_nodes(child, copied)
+            for name, child in node.children.items()
+        }
+        for name, child in copied.children.items():
+            setattr(copied, name, child)
+        copied._at_instant_cache = {}
+    # After the children, as in a clone, because each child sets an attribute of
+    # its own name: Medicaid's categories have a child named ``parent``.
+    copied.parent = parent
+    return copied
+
+
+def pin_spm_policy(system):
+    """Clone ``system`` for a pin to edit, rebuilding no dated values if it can.
+
+    A pin edits a few hundred of the tree's 143,000 nodes through
+    ``Parameter.update``, which never touches an entry it replaces. So the result
+    differs from a clone only in sharing what :func:`copy_parameter_nodes`
+    shares, which makes both trees count as shared: a reform of either system
+    takes a full clone before it writes. A system with no barrier cannot do that,
+    and marking a tree while a reform writes to it would detach the system from
+    that tree, so both of those get an ordinary clone. Assigning an entry's value
+    still reaches the other tree outside a reform method, as it reaches every
+    reader of any shared tree, and in a reform that builds this pin once its
+    barrier has fired.
+    """
+    if (
+        not isinstance(system, SharedParameterPolicy)
+        or system.detaching_shared_parameters
+    ):
+        return system.clone()
+    tree = mark_tree_shared(system.parameters)
+    return clone_spm_system(
+        system, parameters=mark_tree_shared(copy_parameter_nodes(tree))
+    )
 
 
 class SPMSimulationMixin:
@@ -864,9 +955,7 @@ class SPMSimulationMixin:
         if supplied is None:
             if reform is not None:
                 chosen = with_parameter_barrier(
-                    self.default_tax_benefit_system(
-                        reform=reform, spm=config, start_instant=start_instant
-                    )
+                    self._reform_system(reform, config, start_instant)
                 )
             else:
                 # No reform and no supplied system: nothing distinguishes this
@@ -902,6 +991,28 @@ class SPMSimulationMixin:
         return (), {
             key: value for key, value in arguments.arguments.items() if key != "self"
         }
+
+    def _reform_system(self, reform, config, start_instant):
+        """The system ``default_tax_benefit_system(reform=...)`` would build.
+
+        Derive it from the shared default system when that system can give
+        the same result (``CountryTaxBenefitSystem.can_derive_reform_systems``),
+        which skips loading and processing every parameter and variable file.
+        Otherwise build it.
+        """
+        default = self.default_tax_benefit_system_instance
+        can_derive = getattr(default, "can_derive_reform_systems", None)
+        if (
+            type(default) is self.default_tax_benefit_system
+            and can_derive is not None
+            and can_derive()
+        ):
+            return default.derive_reform_system(
+                reform, start_instant=start_instant, spm=config
+            )
+        return self.default_tax_benefit_system(
+            reform=reform, spm=config, start_instant=start_instant
+        )
 
     def clone(self, debug=False, trace=False, clone_tax_benefit_system=True):
         """Retain cached-result receipts while isolating future calculations."""
@@ -1051,6 +1162,25 @@ class SPMSimulationMixin:
                 "Use primitive inputs and retain observed outputs under report-only names."
             )
         result = super().set_input(variable_name, period, value)
+        # Core snapshots input_variables during construction, but later
+        # explicit inputs must also survive counterfactual branches. Keep
+        # only stored inputs; neutralized and expired writes are ignored.
+        input_variables = getattr(self, "input_variables", None)
+        if input_variables is not None and variable_name not in input_variables:
+            holder = self.get_holder(variable_name)
+            variable = holder.variable
+            input_period = periods_.period(period)
+            if (
+                not variable.is_neutralized
+                and (variable.end is None or input_period.start.date <= variable.end)
+                and any(
+                    branch_name == self.branch_name
+                    for branch_name, _ in holder.get_known_branch_periods()
+                )
+            ):
+                # Core shallow-copies metadata when branching. Assign a new
+                # list so this input cannot change another branch's registry.
+                self.input_variables = [*input_variables, variable_name]
         if variable_name == "county_fips":
             self._record_county_input_types(period)
         return result
