@@ -828,11 +828,17 @@ def test_the_rest_check_aggregates_the_plan_and_shards_without_hiding_failure(
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda path: path.name)
-def test_spm_and_dataset_suites_run_once_in_separate_steps_with_reports(workflow):
+def test_spm_and_dataset_suites_run_once_in_their_own_jobs_with_reports(workflow):
+    # Both suites on the Microsimulation runner took 44-60 minutes in November
+    # 2026 and hit its 60-minute timeout on release runs 44389486017 and
+    # 44576070741, so the SPM suite has a job of its own.
     jobs = yaml.safe_load(workflow.read_text())["jobs"]
-    selected = []
     reports = []
-    for target in ("test-other-python-spm", "test-microsimulation"):
+    artifacts = []
+    for target, owner in (
+        ("test-other-python-spm", "SPM"),
+        ("test-microsimulation", "Microsimulation"),
+    ):
         calls = [
             (job, step)
             for job, config in jobs.items()
@@ -841,7 +847,7 @@ def test_spm_and_dataset_suites_run_once_in_separate_steps_with_reports(workflow
         ]
         assert len(calls) == 1, (target, calls)
         job, step = calls[0]
-        assert job == "Microsimulation", (target, job)
+        assert job == owner, (target, job)
         command = shlex.split(step["run"])
         assert command[:3] == ["/usr/bin/time", "-v", "-o"]
         assert command[4:] == ["uv", "run", "--no-sync", "make", target]
@@ -852,40 +858,74 @@ def test_spm_and_dataset_suites_run_once_in_separate_steps_with_reports(workflow
             if arg.startswith("--junitxml=")
         ]
         assert len(junit) == 1
+        steps = jobs[job]["steps"]
+        assert_system_ca_precedes(steps, step)
+        (upload,) = [
+            candidate
+            for candidate in steps
+            if candidate.get("uses", "").startswith("actions/upload-artifact")
+        ]
+        assert upload["if"] == "always()"
+        assert steps.index(step) < steps.index(upload)
+        patterns = upload["with"]["path"].split()
+        assert all(
+            any(fnmatch(report, pattern) for pattern in patterns)
+            for report in (command[3], *junit)
+        )
         reports.extend([command[3], *junit])
-        selected.append(step)
-    steps = jobs["Microsimulation"]["steps"]
-    assert steps.index(selected[0]) < steps.index(selected[1])
-    assert selected[1]["if"] == KEEP_RUNNING_WITH_SYSTEM_CA
-    assert_system_ca_precedes(steps, selected[0])
+        artifacts.append(upload["with"]["name"])
     assert len(set(reports)) == 4
-    uploads = [
-        step
-        for step in steps
-        if step.get("uses", "").startswith("actions/upload-artifact")
-    ]
-    assert len(uploads) == 1
-    assert uploads[0]["if"] == "always()"
-    patterns = uploads[0]["with"]["path"].split()
-    assert all(
-        any(fnmatch(report, pattern) for pattern in patterns) for report in reports
-    )
-    assert uploads[0]["with"]["name"] != "rest-test-timings"
+    assert len(set(artifacts)) == 2
+    assert "rest-test-timings" not in artifacts
+    if workflow.name == "push.yaml":
+        # A release run starts both suites together and publishes after both.
+        assert jobs["SPM"]["needs"] == jobs["Microsimulation"]["needs"]
+        assert " ".join(jobs["SPM"]["if"].split()) == RELEASE_ONLY
+        assert {"Microsimulation", "SPM"} <= set(jobs["Publish"]["needs"])
+    else:
+        # A PR runs SPM on the runner Microsimulation frees, even after it
+        # fails, so it holds no more runners at once.
+        assert jobs["SPM"]["needs"] == ["Microsimulation"]
+        assert jobs["SPM"]["if"] == "${{ !cancelled() }}"
 
 
-@pytest.mark.parametrize("name", ["engine", "differential"])
+@pytest.mark.parametrize(
+    "group,files",
+    [
+        (
+            "ss-calculator-engine",
+            ["policyengine_us/tests/unit/test_ss_calculator_engine.py"],
+        ),
+        (
+            "ss-calculator-differential",
+            [
+                "policyengine_us/tests/unit/test_ss_calculator_differential.py",
+                "policyengine_us/tests/core/test_ss_calculator_reference_invariants.py",
+            ],
+        ),
+        (
+            "ss-history-engine",
+            ["policyengine_us/tests/unit/test_ss_history_engine.py"],
+        ),
+        (
+            "ss-history-differential",
+            ["policyengine_us/tests/unit/test_ss_history_differential.py"],
+        ),
+    ],
+)
 def test_calculator_api_files_run_once_in_separate_rest_processes(
-    groups, group_files, name
+    groups, group_files, group, files
 ):
-    file = f"policyengine_us/tests/unit/test_ss_calculator_{name}.py"
-    group = f"ss-calculator-{name}"
-    assert group_files[group] == [file]
-    assert [owner for owner, files in group_files.items() if file in files] == [group]
+    assert group_files[group] == files
+    for file in files:
+        assert [
+            owner for owner, owned_files in group_files.items() if file in owned_files
+        ] == [group]
+        assert all(file not in command for command in dry_run("test-other-python-spm"))
     assert groups[group]["reports"] == [
         f"{REPORT_DIR}/rest-python-{group}.xml",
         f"{REPORT_DIR}/rest-python-{group}-resources.txt",
     ]
-    assert all(file not in command for command in dry_run("test-other-python-spm"))
 
 
 def test_groups_run_as_plain_pytest_without_a_report_dir(groups):
@@ -952,22 +992,25 @@ def stub_environment(tmp_path, outcomes):
     return env, calls
 
 
-@pytest.mark.parametrize("failed_index", [None, 0, 1, 2])
+@pytest.mark.parametrize("failed_index", [None, 0, 1, 2, 3])
 def test_social_security_processes_keep_reports_and_run_after_failures(
     tmp_path, groups, failed_index
 ):
-    """Keep three isolated processes after moving synthetic inputs to Rest."""
+    """Keep four isolated processes, including both synthetic input files."""
     report_option = "--junitxml=simulation-microsimulation.xml"
     microsimulation_commands = dry_run(
         "test-microsimulation", f"PYTEST_ADDOPTS={report_option}"
     )
     assert len(microsimulation_commands) == 2
     input_target = "test-other-python-rest-social-security-inputs"
-    (input_command,) = dry_run(input_target)
-    input_group = groups["social-security-inputs"]
-    assert input_command == ["pytest", *input_group["args"]]
-    commands = [*microsimulation_commands, input_command]
-    assert len(commands) == 3
+    input_commands = dry_run(input_target)
+    input_groups = [
+        groups[name]
+        for name in ("social-security-inputs", "social-security-pia-ratio-inputs")
+    ]
+    assert input_commands == [["pytest", *group["args"]] for group in input_groups]
+    commands = [*microsimulation_commands, *input_commands]
+    assert len(commands) == 4
     reports = []
     process_files = {}
     for index, command in enumerate(microsimulation_commands):
@@ -976,22 +1019,29 @@ def test_social_security_processes_keep_reports_and_run_after_failures(
         process_files[str(index)] = collected_files(
             [a for a in command[1:] if not a.startswith("--junitxml=")]
         )
-    input_file = "policyengine_us/tests/core/test_social_security_inputs.py"
-    process_files["inputs"] = collected_files(input_command[1:])
-    assert process_files["inputs"] == [input_file]
-    reference = collected_files([str(TESTS / "microsimulation"), input_file])
+    input_files = [
+        "policyengine_us/tests/core/test_social_security_inputs.py",
+        "policyengine_us/tests/core/test_ss_pia_ratio_inputs.py",
+    ]
+    for index, (command, file) in enumerate(zip(input_commands, input_files)):
+        process_files[f"inputs-{index}"] = collected_files(command[1:])
+        assert process_files[f"inputs-{index}"] == [file]
+    reference = collected_files([str(TESTS / "microsimulation"), *input_files])
     assert partition_problems(reference, process_files) == []
     assert all(
         fnmatch(report.split("=", 1)[1], "simulation-*.xml") for report in reports
     )
-    (input_report,) = [
-        report for report in input_group["reports"] if report.endswith(".xml")
-    ]
-    assert input_report == f"{REPORT_DIR}/rest-python-social-security-inputs.xml"
-    reports.append(f"--junitxml={input_report}")
-    assert len(set(reports)) == 3
+    for name, group in zip(
+        ("social-security-inputs", "social-security-pia-ratio-inputs"), input_groups
+    ):
+        (input_report,) = [
+            report for report in group["reports"] if report.endswith(".xml")
+        ]
+        assert input_report == f"{REPORT_DIR}/rest-python-{name}.xml"
+        reports.append(f"--junitxml={input_report}")
+    assert len(set(reports)) == 4
 
-    outcomes = ["0"] * 3
+    outcomes = ["0"] * 4
     if failed_index is not None:
         outcomes[failed_index] = "1"
     env, calls = stub_environment(tmp_path, outcomes)
@@ -1013,7 +1063,7 @@ def test_social_security_processes_keep_reports_and_run_after_failures(
     )
     assert calls.read_text().splitlines() == ["|".join(c[1:]) for c in commands]
     assert (microsimulation_result.returncode != 0) == (failed_index in (0, 1))
-    assert (input_result.returncode != 0) == (failed_index == 2)
+    assert (input_result.returncode != 0) == (failed_index in (2, 3))
 
 
 def scenario_outcomes(scenario, count):
@@ -1044,7 +1094,14 @@ def test_every_group_runs_and_any_failure_fails_the_target(tmp_path, groups, sce
     failed = [group for group, outcome in zip(groups, outcomes) if outcome != "0"]
     assert (result.returncode != 0) == bool(failed), result.stdout + result.stderr
     if failed:
-        assert f"Failed Rest Python groups: {' '.join(failed)}" in result.stdout
+        # Both input report groups run inside the same existing Make target.
+        failed_targets = dict.fromkeys(
+            "social-security-inputs"
+            if group == "social-security-pia-ratio-inputs"
+            else group
+            for group in failed
+        )
+        assert f"Failed Rest Python groups: {' '.join(failed_targets)}" in result.stdout
 
 
 @pytest.mark.parametrize("scenario", ["one-fails-one-killed", "all-fail", "all-pass"])

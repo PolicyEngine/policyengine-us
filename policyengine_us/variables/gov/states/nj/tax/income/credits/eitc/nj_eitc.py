@@ -22,18 +22,11 @@ class nj_eitc(Variable):
         # Get parameter tree for federal EITC.
         p_fed = parameters(period).gov.irs.credits.eitc
 
-        # Calculate NJ EITC.
-        # If eligible for federal EITC, return federal EITC * percent_of_federal_eitc.
-        # If ineligible for federal EITC only because of age, return (max federal EITC for zero children) * percent_of_federal_eitc.
-        #     Note: this implies that they have no children.
-        # Otherwise, return 0.
-
-        # Section 1a(1): a percentage "of the federal earned income tax credit
-        # that would be allowed". The federal credit already reflects its
-        # phase-in, phase-out, take-up and filing, so a federally eligible
-        # filer gets the match on it, whatever its size. The select below
-        # takes this path first, so such a filer never reaches the age path.
-        federal_eitc_eligible = tax_unit("eitc_eligible", period)
+        # Section 1a(1) matches the federal credit. Section 1a(3) also
+        # requires married filers to file jointly, subject to NJ's exceptions.
+        federal_eitc_eligible = tax_unit("eitc_eligible", period) & tax_unit(
+            "nj_eitc_separate_filer_eligible", period
+        )
 
         # Section 1a(4): a childless filer "ineligible to claim the federal
         # earned income tax credit due to age requirements" gets the match on

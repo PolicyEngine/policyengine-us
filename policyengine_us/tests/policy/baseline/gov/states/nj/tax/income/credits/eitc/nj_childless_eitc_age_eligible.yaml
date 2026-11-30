@@ -114,6 +114,35 @@
   output:
     nj_childless_eitc_age_eligible: true
 
+
+- name: 2025 the NJ age test applies to the filer, not to a dependent
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 17
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+      relative:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person_a, relative]
+        nj_eitc_income_eligible: true
+    households:
+      household:
+        members: [person_a, relative]
+        state_code: NJ
+  output:
+    # A 17-year-old filer misses the age-18 minimum even with an adult dependent.
+    nj_childless_eitc_age_eligible: false
+
 # P.L. 2021, c.130, section 1a(4): the filer "shall meet all qualifications,
 # except for the minimum or maximum age, for the federal earned income tax
 # credit", including 26 U.S.C. 32(c)(1)(C) (no credit for an individual who
