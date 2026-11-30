@@ -1,12 +1,13 @@
 description: The One Big Beautiful Bill Act phases out itemized deductions at this rate of the lesser of the itemized deductions or taxable income above the highest income tax rate threshold.
 
 values:
-  0000-01-01: 0.05405405 # 2/37
+  0000-01-01: 0.05405405
+  2026-01-01: 0.05405405405405406 # 2/37
 
 metadata:
   unit: /1
   period: year
   label: OBBB itemized deductions limitation rate
   reference:
-    - title: H.R.1 - One Big Beautiful Bill Act
-      href: https://www.congress.gov/bill/119th-congress/house-bill/1/text
+    - title: "Public Law 119-21, § 70111, Limitation on tax benefit of itemized deductions #page 94-95"
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=94

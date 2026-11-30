@@ -27,6 +27,22 @@
   output: 
     itemized_taxable_income_deductions_reduction: 54
 
+- name: 2026 single filer uses the statutory two thirty-sevenths rate
+  period: 2026
+  # Allow half the float32 spacing at the expected reduction.
+  absolute_error_margin: 0.0078125
+  input:
+    age: 40
+    employment_income: 4_000_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 2_500_000
+  output:
+    # The smaller amount is 2_500_000 since 4_000_000 - 640_600 = 3_359_400.
+    # The reduction is 2_500_000 * 2 / 37 = 5_000_000 / 37.
+    itemized_taxable_income_deductions_reduction: 135_135.135135
+
 # 26 U.S.C. 68(c) before P.L. 119-21: medical expenses, investment interest,
 # and casualty, theft and wagering losses are not "itemized deductions" for
 # the 80 percent ceiling. Expected values follow the Itemized Deductions
