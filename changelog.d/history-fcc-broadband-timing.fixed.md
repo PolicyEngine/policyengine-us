@@ -1,1 +1,1 @@
-Calculated EBB and ACP from funded months, applied the legacy EBB enrollment and discount-reduction rules, and let households specify their May 2024 ACP discount. Reported annual ACP qualification independently of EBB payments. Counted tax unit dependents' gross income, including their taxable Social Security, in the FCC poverty ratio.
+Calculated EBB and ACP from funded months, applied the legacy EBB enrollment and discount-reduction rules, and let households specify their May 2024 ACP discount. Reported annual ACP qualification independently of EBB payments.

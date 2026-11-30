@@ -265,9 +265,9 @@
     ebb: 180
     acp: 180
 
-# Household income of $42,000 is 210% of a $20,000 guideline, above ACP's 200% limit,
-# and no program qualifies the household. ACP would pay $0, so EBB pays 2 × $30.
-- name: A dependent's wages above the ACP income limit leave legacy EBB in place
+# Calculated IRS gross income is $38,000, or 190% of the $20,000 guideline.
+# Both discounts are $360 / 12 = $30. There is no reduction, so ACP pays 12 × $30.
+- name: Calculated IRS gross income qualifies a household with dependent wages for ACP
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -314,10 +314,10 @@
         members: [parent, student]
         state_code: TX
   output:
-    fcc_fpg_ratio: 2.1
-    is_acp_eligible: false
-    ebb: 60
-    acp: 0
+    fcc_fpg_ratio: 1.9
+    is_acp_eligible: true
+    ebb: 0
+    acp: 360
 
 # $40,000 is 200% of the guideline, at ACP's inclusive limit. Both discounts are $30.
 - name: A dependent's supplied gross income at the ACP income limit leaves ACP in place
@@ -374,8 +374,9 @@
     ebb: 0
     acp: 360
 
-# $40,500 is 202.5% of the guideline, counting $1,000 of taxable Social Security.
-- name: A dependent's taxable Social Security above the ACP income limit leaves legacy EBB in place
+# Calculated IRS gross income is $17,500, or 87.5% of the $20,000 guideline.
+# Both discounts are $360 / 12 = $30. There is no reduction, so ACP pays 12 × $30.
+- name: Calculated IRS gross income qualifies a household with dependent survivor benefits for ACP
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -423,10 +424,10 @@
         members: [parent, student]
         state_code: TX
   output:
-    fcc_fpg_ratio: 2.025
-    is_acp_eligible: false
-    ebb: 60
-    acp: 0
+    fcc_fpg_ratio: 0.875
+    is_acp_eligible: true
+    ebb: 0
+    acp: 360
 
 # $359.88 / 12 = $29.99, under both caps, so only ACP pays.
 - name: A cost one cent a month below the ACP cap has no legacy reduction

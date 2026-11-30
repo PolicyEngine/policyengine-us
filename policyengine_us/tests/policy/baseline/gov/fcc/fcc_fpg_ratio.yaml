@@ -31,7 +31,7 @@
   output:
     fcc_fpg_ratio: 3
 
-- name: A dependent's wages count toward household income
+- name: The FCC ratio uses calculated IRS gross income for a household with dependent wages
   period: 2022
   input:
     people:
@@ -62,9 +62,9 @@
         members: [parent, student]
         state_code: TX
   output:
-    # 47 CFR 54.400(f): ($38,000 + $4,000) / $20,000.
+    # Calculated IRS gross income is $38,000 + $0; $38,000 / $20,000 = 1.9.
     irs_gross_income: [38_000, 0]
-    fcc_fpg_ratio: 2.1
+    fcc_fpg_ratio: 1.9
 
 - name: A dependent's supplied gross income counts once
   period: 2022
@@ -103,7 +103,7 @@
     irs_gross_income: [36_000, 4_000]
     fcc_fpg_ratio: 2
 
-- name: A dependent's taxable Social Security counts toward household income
+- name: The FCC ratio uses calculated IRS gross income for a household with dependent survivor benefits
   period: 2022
   absolute_error_margin: 0.0001
   input:
@@ -137,6 +137,88 @@
         state_code: TX
   output:
     # The student's benefits are taxable at 50% × ($22,000 + $5,000 - $25,000)
-    # = $1,000 (26 U.S.C. 86). ($17,500 + $22,000 + $1,000) / $20,000 = 2.025.
+    # = $1,000 (26 U.S.C. 86). Calculated IRS gross income for the student
+    # is $0, so the FCC ratio is ($17,500 + $0) / $20,000 = 0.875.
     dependent_taxable_social_security: [0, 1_000]
-    fcc_fpg_ratio: 2.025
+    fcc_fpg_ratio: 0.875
+
+- name: Excluded 2020 unemployment leaves a New York household eligible for Lifeline
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 26_000
+        medicaid_enrolled: false
+        ssi: 0
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        unemployment_compensation: 2_000
+        medicaid_enrolled: false
+        ssi: 0
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+    families:
+      family:
+        members: [parent, student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        spm_unit_fpg: 20_000
+        broadband_cost: 1_200
+        snap: 0
+    households:
+      household:
+        members: [parent, student]
+        state_code: NY
+        is_on_tribal_land: false
+  output:
+    # IRC 85(c) excludes min($2,000, $10,200). $26,000 / $20,000 = 1.3,
+    # below the 1.35 limit; Lifeline pays 12 × $9.25 = $111.
+    taxable_unemployment_compensation: [0, 0]
+    fcc_fpg_ratio: 1.3
+    lifeline: 111
+
+- name: A supplied zero IRS gross income counts as zero in the FCC ratio
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        irs_gross_income: 38_000
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 4_000
+        irs_gross_income: 0
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+    families:
+      family:
+        members: [parent, student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        spm_unit_fpg: 20_000
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # ($38,000 + $0) / $20,000 = 1.9, using the two supplied amounts.
+    fcc_fpg_ratio: 1.9

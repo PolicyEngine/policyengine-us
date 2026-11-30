@@ -7,11 +7,10 @@ Emergency Broadband Benefit (EBB), and the Affordable Connectivity Program (ACP)
 For these two benefits, it allocates the nonnegative annual cost after Lifeline
 uniformly across 12 months and sums the lesser of that monthly cost and each
 month's cap. This allocation assumes uniform bills; it does not reconstruct
-actual bills, enrollment changes, or receipt. The Lifeline discount formula
-and annual qualification inputs remain unchanged. The income ratio counts the gross
-income of every SPM unit member, including tax unit dependents and the taxable part
-of their Social Security. A supplied `irs_gross_income` counts as given. These formulas do not
-calculate the statutory high-cost enhancement.
+actual bills, enrollment changes, or receipt. The FCC poverty ratio sums SPM
+unit members' `irs_gross_income`. Calculated IRS gross income excludes people
+marked as tax unit dependents. Supplied amounts, including zero, enter the sum
+as given. These formulas do not calculate the statutory high-cost enhancement.
 
 The formulas read caps at each month's end. They count May 2021 as an EBB billing
 month after the May 12 launch, without daily proration. ACP legal enrollment
