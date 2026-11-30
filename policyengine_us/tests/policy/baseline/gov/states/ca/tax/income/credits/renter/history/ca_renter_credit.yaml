@@ -191,3 +191,62 @@
   output:
     ca_agi: 40_079
     ca_renter_credit: 0
+
+# Zero California AGI is below the $38,259 single cap. The otherwise
+# qualified renter has a $60 nominal credit.
+- name: 2015 zero-AGI renter has a nominal nonrefundable credit
+  period: 2015
+  input: {state_code: CA, filing_status: SINGLE, ca_agi: 0, rent: 6_000}
+  output: {ca_renter_credit: 60}
+
+# Negative $1,000 California AGI is below $38,259, so the credit is $60.
+- name: 2015 negative AGI passes the income cap
+  period: 2015
+  input: {state_code: CA, filing_status: SINGLE, ca_agi: -1_000, rent: 6_000}
+  output: {ca_renter_credit: 60}
+
+# $30,000 is below $38,259, but $0 rent yields a $0 renter credit.
+- name: 2015 no rent disqualifies a filer below the cap
+  period: 2015
+  input: {state_code: CA, filing_status: SINGLE, ca_agi: 30_000, rent: 0}
+  output: {ca_renter_credit: 0}
+
+# $40,078 + $40,078 = $80,156, so the joint credit is $120 at the cap.
+# $40,078 + $40,079 = $80,157, so the credit is $0 one dollar above it.
+# Under Form 540, page 2, lines 46–48, max($80 - $120, $0) = $0 at the cap
+# and max($80 - $0, $0) = $80 above it, with other credits and taxes at $0.
+# https://www.ftb.ca.gov/forms/2017/17_540.pdf#page=2
+- name: 2017 joint wages are combined and the credit cannot reduce tax below zero
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_head: {age: 40, is_tax_unit_head: true, employment_income_before_lsr: 40_078, rent: 6_000}
+      at_spouse: {age: 40, is_tax_unit_spouse: true, employment_income_before_lsr: 40_078}
+      above_head: {age: 40, is_tax_unit_head: true, employment_income_before_lsr: 40_078, rent: 6_000}
+      above_spouse: {age: 40, is_tax_unit_spouse: true, employment_income_before_lsr: 40_079}
+    tax_units:
+      at:
+        members: [at_head, at_spouse]
+        filing_status: JOINT
+        ca_income_tax_before_credits: 80
+        ca_exemptions: 0
+        ca_cdcc: 0
+        ca_amt: 0
+        ca_mental_health_services_tax: 0
+      above:
+        members: [above_head, above_spouse]
+        filing_status: JOINT
+        ca_income_tax_before_credits: 80
+        ca_exemptions: 0
+        ca_cdcc: 0
+        ca_amt: 0
+        ca_mental_health_services_tax: 0
+    households:
+      at: {members: [at_head, at_spouse], state_code: CA}
+      above: {members: [above_head, above_spouse], state_code: CA}
+  output:
+    ca_agi: [80_156, 80_157]
+    ca_renter_credit: [120, 0]
+    ca_non_refundable_credits: [120, 0]
+    ca_income_tax_before_refundable_credits: [0, 80]
