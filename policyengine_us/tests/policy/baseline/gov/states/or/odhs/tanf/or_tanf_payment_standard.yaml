@@ -66,3 +66,79 @@
     spm_unit_size: 11
   output:
     or_tanf_payment_standard: 1_314
+
+- name: Citizen child with an ineligible noncitizen parent uses the child-only standard
+  # One benefit-group member in a two-person household gives $228.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_tanf_payment_standard: 228
+
+- name: Benefit group with an adult excludes an ineligible noncitizen child
+  # Two benefit-group members (one adult and one child) give $432.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+      citizen_child:
+        age: 7
+        immigration_status: CITIZEN
+      noncitizen_child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      family:
+        members: [parent, citizen_child, noncitizen_child]
+    households:
+      home:
+        members: [parent, citizen_child, noncitizen_child]
+        state_code: OR
+  output:
+    or_tanf_payment_standard: 432
+
+- name: Child-only standard counts a housemate outside the SPM unit for household size
+  # Two benefit-group members in a four-person household give $322.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      older_child:
+        age: 7
+        immigration_status: CITIZEN
+      younger_child:
+        age: 5
+        immigration_status: CITIZEN
+      housemate:
+        age: 35
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+      other:
+        members: [housemate]
+    households:
+      home:
+        members: [parent, older_child, younger_child, housemate]
+        state_code: OR
+  output:
+    spm_units:
+      family:
+        or_tanf_payment_standard: 322

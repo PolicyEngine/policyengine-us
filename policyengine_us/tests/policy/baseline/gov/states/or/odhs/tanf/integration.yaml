@@ -16,7 +16,7 @@
         age: 30
         is_adult: true
         employment_income_before_lsr: 0
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 5
         is_child: true
@@ -53,7 +53,7 @@
         age: 28
         is_adult: true
         employment_income_before_lsr: 7_200
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 7
         is_child: true
@@ -93,12 +93,12 @@
         age: 35
         is_adult: true
         employment_income_before_lsr: 9_600
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 32
         is_adult: true
         social_security_retirement: 1_200
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person3:
         age: 10
         is_child: true
@@ -139,7 +139,7 @@
         age: 25
         is_adult: true
         employment_income_before_lsr: 12_000
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 3
         is_child: true
@@ -170,7 +170,7 @@
         age: 40
         is_adult: true
         employment_income_before_lsr: 0
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
     spm_units:
       spm_unit:
         members: [person1]
@@ -201,7 +201,7 @@
         age: 38
         is_adult: true
         employment_income_before_lsr: 4_800
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 15
         is_child: true
@@ -252,7 +252,7 @@
         age: 30
         is_adult: true
         employment_income_before_lsr: 10_200
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 6
         is_child: true
@@ -289,7 +289,7 @@
         age: 32
         is_adult: true
         employment_income_before_lsr: 10_800
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 8
         is_child: true
@@ -334,7 +334,7 @@
         is_adult: true
         employment_income_before_lsr: 7_200
         child_support_received: 1_200
-        is_citizen_or_legal_immigrant: true
+        immigration_status: CITIZEN
       person2:
         age: 7
         is_child: true

@@ -1,0 +1,156 @@
+description: Oregon sets this Temporary Assistance for Needy Families payment standard by benefit group and household size when the benefit group contains no adult.
+
+# Zero marks a combination with no amount in the chart.
+1:
+  2:
+    2020-07-06: 228
+  3:
+    2020-07-06: 180
+  4:
+    2020-07-06: 167
+  5:
+    2020-07-06: 156
+  6:
+    2020-07-06: 150
+  7:
+    2020-07-06: 143
+  8:
+    2020-07-06: 140
+  9:
+    2020-07-06: 133
+  10:
+    2020-07-06: 132
+2:
+  2: &no_amount
+    2020-07-06: 0
+  3:
+    2020-07-06: 348
+  4:
+    2020-07-06: 322
+  5:
+    2020-07-06: 300
+  6:
+    2020-07-06: 288
+  7:
+    2020-07-06: 274
+  8:
+    2020-07-06: 268
+  9:
+    2020-07-06: 254
+  10:
+    2020-07-06: 252
+3:
+  2: *no_amount
+  3: *no_amount
+  4:
+    2020-07-06: 477
+  5:
+    2020-07-06: 444
+  6:
+    2020-07-06: 426
+  7:
+    2020-07-06: 405
+  8:
+    2020-07-06: 396
+  9:
+    2020-07-06: 375
+  10:
+    2020-07-06: 372
+4:
+  2: *no_amount
+  3: *no_amount
+  4: *no_amount
+  5:
+    2020-07-06: 588
+  6:
+    2020-07-06: 564
+  7:
+    2020-07-06: 536
+  8:
+    2020-07-06: 524
+  9:
+    2020-07-06: 496
+  10:
+    2020-07-06: 492
+5:
+  2: *no_amount
+  3: *no_amount
+  4: *no_amount
+  5: *no_amount
+  6:
+    2020-07-06: 702
+  7:
+    2020-07-06: 667
+  8:
+    2020-07-06: 652
+  9:
+    2020-07-06: 617
+  10:
+    2020-07-06: 612
+6:
+  2: *no_amount
+  3: *no_amount
+  4: *no_amount
+  5: *no_amount
+  6: *no_amount
+  7:
+    2020-07-06: 798
+  8:
+    2020-07-06: 780
+  9:
+    2020-07-06: 738
+  10:
+    2020-07-06: 732
+7:
+  2: *no_amount
+  3: *no_amount
+  4: *no_amount
+  5: *no_amount
+  6: *no_amount
+  7: *no_amount
+  8:
+    2020-07-06: 908
+  9:
+    2020-07-06: 859
+  10:
+    2020-07-06: 852
+8:
+  2: *no_amount
+  3: *no_amount
+  4: *no_amount
+  5: *no_amount
+  6: *no_amount
+  7: *no_amount
+  8: *no_amount
+  9:
+    2020-07-06: 980
+  10:
+    2020-07-06: 972
+9:
+  2: *no_amount
+  3: *no_amount
+  4: *no_amount
+  5: *no_amount
+  6: *no_amount
+  7: *no_amount
+  8: *no_amount
+  9: *no_amount
+  10:
+    2020-07-06: 1_092
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  label: Oregon TANF child-only payment standard
+  breakdown:
+    - range(1, 10) # 9 represents 9 or more
+    - range(2, 11) # 10 represents 10 or more
+  breakdown_labels:
+    - Benefit group size
+    - Household size
+  reference:
+    - title: OAR 461-155-0030(5)(b) - Income and Payment Standards; REF, TANF
+      href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=268185
+    - title: OAR 461-155-0030 attachment, Payment Standards for groups containing no adult, pages 3–4
+      href: https://secure.sos.state.or.us/oard/viewAttachment.action?ruleVrsnRsn=268185#page=3

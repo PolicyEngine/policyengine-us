@@ -92,3 +92,32 @@
     or_tanf_adjusted_income: 0
   output:
     or_tanf: 339
+
+- name: Citizen child with an ineligible noncitizen parent receives the child-only grant
+  # One benefit-group member in a two-person household gives $228 - $0 = $228.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 0
+      child:
+        age: 5
+        immigration_status: CITIZEN
+        employment_income_before_lsr: 0
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_tanf: 228
+    or_tanf_adjusted_income: 0
+    or_tanf_eligible: true

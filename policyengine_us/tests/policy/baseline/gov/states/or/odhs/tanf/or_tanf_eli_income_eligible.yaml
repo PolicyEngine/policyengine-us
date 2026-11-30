@@ -73,3 +73,27 @@
     or_tanf_countable_income: 2_627
   output:
     or_tanf_eli_income_eligible: true
+
+- name: Exit Limit Increase uses the adult need group for a child-only grant
+  # The two-person need group has an adult, so $500 < $864.
+  # The one-person benefit group in the same household has a $228 standard.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, child]
+        or_tanf_countable_income: 500
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_tanf_eli_income_eligible: true
+    or_tanf_payment_standard: 228
