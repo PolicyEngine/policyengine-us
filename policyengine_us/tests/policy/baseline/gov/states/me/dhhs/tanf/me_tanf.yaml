@@ -156,3 +156,41 @@
     me_tanf:
       2026-09: 12
       2026-10: 38
+
+- name: Eight members use the last adult-included row.
+  period: 2026
+  input:
+    state_code: ME
+    spm_unit_size: 8
+  output:
+    # Rule 127A, PDF page 4. At size eight, add 8 - 8 = 0 increments.
+    me_tanf_standard_of_need: {2026-10: 2_459}
+    me_tanf_maximum_benefit: {2026-10: 2_150}
+
+- name: Nine members add one increment at both October boundaries.
+  period: 2026
+  input:
+    state_code: {2025: ME, 2026: ME}
+    spm_unit_size: {2025: 9, 2026: 9}
+  output:
+    # Rules 125A and 127A, PDF pages 2 and 4. Add one increment to size eight.
+    me_tanf_standard_of_need:
+      2025-09: 2_612 # 2,349 + 263
+      2025-10: 2_669 # 2,400 + 269
+      2026-09: 2_669 # 2,400 + 269
+      2026-10: 2_735 # 2,459 + 276
+    me_tanf_maximum_benefit:
+      2025-09: 2_268 # 2,040 + 228
+      2025-10: 2_325 # 2,091 + 234
+      2026-09: 2_325 # 2,091 + 234
+      2026-10: 2_391 # 2,150 + 241
+
+- name: Ten members add twice the October 2026 increment.
+  period: 2026
+  input:
+    state_code: ME
+    spm_unit_size: 10
+  output:
+    # Rule 127A, PDF page 4. Two members are above size eight.
+    me_tanf_standard_of_need: {2026-10: 3_011} # 2,459 + 2 * 276
+    me_tanf_maximum_benefit: {2026-10: 2_632} # 2,150 + 2 * 241
