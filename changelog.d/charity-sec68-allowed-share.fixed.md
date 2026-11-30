@@ -1,1 +1,1 @@
-Apply the 2026 federal section 68 reduction to itemized deductions in Oregon, Mississippi and Kentucky.
+Applied the 2026 section 68 reduction to Oregon, Mississippi and Kentucky itemized deductions, used the phased federal cap for Oregon and Mississippi property taxes, and included qualifying Oregon local income taxes.
