@@ -695,3 +695,97 @@
         state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Both Illinois spouses keep their exemption at $2,850 when only one is claimed
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 2_850
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5_700
+
+- name: Only the unclaimed Illinois spouse keeps the exemption at $2,851
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        employment_income: 2_851
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_850
+
+- name: A 2025 Illinois joint return with $4,000 and one claimed spouse owes $56.93
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 4_000
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
+  output:
+    il_income_tax: 56.925
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_850
+
+- name: Only the unclaimed Illinois spouse keeps the 2021 exemption at $2,376
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 2_376
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_375

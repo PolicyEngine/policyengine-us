@@ -57,12 +57,14 @@ class il_personal_exemption_eligibility_status(Variable):
             )
         )
 
-        # Criteria for partial ineligibility
+        # Use one basic amount for the joint base-income threshold when only one
+        # spouse is claimed. See the 2025 IL-1040 Line 10a chart.
+        # https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf#page=8
         partner_ineligible = (
             (
                 joint
                 & (claimed_count == 1)
-                & (il_base_income > tax_unit_personal_eligibility_amount)
+                & (il_base_income > personal_eligibility_amount)
             )
             | (~joint & (claimed_count == 0))
             | (
