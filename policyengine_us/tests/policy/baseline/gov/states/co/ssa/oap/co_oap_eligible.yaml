@@ -38,7 +38,7 @@
   output:
     co_oap_eligible: true
 
-- name: Eligible couple
+- name: A couple at the $3,000 limit fails
   period: 2023
   input:
     age: 60
@@ -46,10 +46,9 @@
     ssi_claim_is_joint: true
     state_code: CO
   output:
-    co_oap_eligible: true
+    co_oap_eligible: false
 
-# 1,157.81 + 285.17 + 557.02 = 2,000.00, at the limit.
-# The float32 balances add to a fraction of a cent above 2,000 unless rounded to cents.
+# 1,157.81 + 285.17 + 557.02 = 2,000.00, at the single limit.
 - name: Three accounts that total exactly the resource limit pass
   period: 2025
   input:
@@ -106,3 +105,108 @@
         state_code: CO
   output:
     co_oap_eligible: [false, false]
+
+# 1,157.81 + 285.17 + 557.01 = 1,999.99, below the 2,000 single limit.
+- name: Three accounts one cent below the single limit pass
+  period: 2025
+  input:
+    age: 70
+    bank_account_assets: 1_157.81
+    stock_assets: 285.17
+    bond_assets: 557.01
+    state_code: CO
+  output:
+    co_oap_eligible: true
+
+# 2,499.99 + 500 = 2,999.99, below the 3,000 married limit.
+- name: Intact separately filing spouses living apart pass just below the limit
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        bank_account_assets: 2_499.99
+      spouse:
+        age: 55
+        bank_account_assets: 500
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      first:
+        members: [applicant]
+        filing_status: SEPARATE
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+    households:
+      first:
+        members: [applicant]
+        state_code: CO
+      second:
+        members: [spouse]
+        state_code: CO
+  output:
+    co_oap_eligible: [true, false]
+
+# 2,500 + 500 = 3,000, which equals the strict married limit.
+- name: Intact separately filing spouses at the married limit fail
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        bank_account_assets: 2_500
+      spouse:
+        age: 55
+        bank_account_assets: 500
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      first:
+        members: [applicant]
+        filing_status: SEPARATE
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: CO
+  output:
+    co_oap_eligible: [false, false]
+
+# The applicant's 1,500 is below the 2,000 single limit.
+# The legally separated spouse's 2,000 is separately owned.
+- name: Legal separation excludes the nonrecipient spouse's resources
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        bank_account_assets: 1_500
+        is_separated_under_decree: true
+      spouse:
+        age: 55
+        bank_account_assets: 2_000
+        is_separated_under_decree: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      first:
+        members: [applicant]
+        filing_status: SEPARATE
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+    households:
+      first:
+        members: [applicant]
+        state_code: CO
+      second:
+        members: [spouse]
+        state_code: CO
+  output:
+    co_oap_eligible: [true, false]

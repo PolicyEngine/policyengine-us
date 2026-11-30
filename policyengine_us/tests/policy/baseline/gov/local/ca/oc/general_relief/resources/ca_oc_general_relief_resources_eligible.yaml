@@ -66,3 +66,100 @@
     household_vehicles_value: 4_650
   output:
     ca_oc_general_relief_resources_eligible: true
+
+# Exclude the 4,650 vehicle. 100 + 900 = 1,000.
+- name: One of two vehicles is exempt at the property limit
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_750
+    ca_oc_general_relief_exempt_vehicle_equity: 4_650
+    spm_unit_cash_assets: 900
+  output:
+    ca_oc_general_relief_resources_eligible: true
+
+# Exclude the 4,650 vehicle. 100 + 900.01 = 1,000.01.
+- name: One of two vehicles is exempt just above the property limit
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_750
+    ca_oc_general_relief_exempt_vehicle_equity: 4_650
+    spm_unit_cash_assets: 900.01
+  output:
+    ca_oc_general_relief_resources_eligible: false
+
+# Exclude the 4,550 vehicle. 100 + 900 = 1,000.
+- name: The second vehicle counts at the limit when both vehicles qualify
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_650
+    ca_oc_general_relief_exempt_vehicle_equity: 4_550
+    spm_unit_cash_assets: 900
+  output:
+    ca_oc_general_relief_resources_eligible: true
+
+# Exclude the 4,550 vehicle. 100 + 900.01 = 1,000.01.
+- name: The second vehicle counts when both vehicles qualify for the exemption
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_650
+    ca_oc_general_relief_exempt_vehicle_equity: 4_550
+    spm_unit_cash_assets: 900.01
+  output:
+    ca_oc_general_relief_resources_eligible: false
+
+# 4,650 + 0.01 = 4,650.01. After the exemption, 0.01 + 999.99 = 1,000.
+- name: A second vehicle with one cent of equity leaves property at the limit
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_650.01
+    ca_oc_general_relief_exempt_vehicle_equity: 4_650
+    spm_unit_cash_assets: 999.99
+  output:
+    ca_oc_general_relief_resources_eligible: true
+
+# 4,650 + 0.01 = 4,650.01. After the exemption, 0.01 + 1,000 = 1,000.01.
+- name: A second vehicle with one cent of equity takes property above the limit
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_650.01
+    ca_oc_general_relief_exempt_vehicle_equity: 4_650
+    spm_unit_cash_assets: 1_000
+  output:
+    ca_oc_general_relief_resources_eligible: false
+
+# 2,325 + 2,325.01 = 4,650.01 too. After the exemption, 2,325 + 999.99 = 3,324.99.
+- name: The same total vehicle equity can leave more countable property
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_650.01
+    ca_oc_general_relief_exempt_vehicle_equity: 2_325.01
+    spm_unit_cash_assets: 999.99
+  output:
+    ca_oc_general_relief_resources_eligible: false
+
+# 4,650.01 - 0.01 of secured debt = 4,650 in exempt equity.
+- name: A financed vehicle at the net equity threshold is exempt
+  period: 2026-01
+  input:
+    in_oc: true
+    household_vehicles_owned: 1
+    household_vehicles_value: 4_650.01
+    household_vehicles_debt: 0.01
+    household_vehicles_equity: 4_650
+    spm_unit_cash_assets: 1_000
+  output:
+    ca_oc_general_relief_resources_eligible: true

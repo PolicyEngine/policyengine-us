@@ -439,7 +439,7 @@
       2027-07: [true, true]
 
 # 42 U.S.C. 1396d(p)(1)(C): 2,885.40 + 5,798.41 + 976.19 = 9,660.00, at the
-# 2025 individual limit. The float32 balances add to 9,660.001 unless rounded.
+# 2025 individual limit.
 - name: Three accounts that total exactly the individual limit pass
   period: 2025-01
   input:
@@ -500,3 +500,53 @@
     ssi_countable_resources: 130_000
   output:
     msp_asset_eligible: true
+
+# 150,000.01 + 44,999.99 = 195,000.00, at the California couple limit.
+- name: California MSP accepts uneven balances at the January 2026 couple limit
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        bank_account_assets: 150_000.01
+      second:
+        age: 68
+        bank_account_assets: 44_999.99
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+        spm_unit_is_married: true
+    households:
+      home:
+        members: [first, second]
+        state_code: CA
+  output:
+    msp_asset_eligible: [true, true]
+
+# 150,000.02 + 44,999.99 = 195,000.01. The first balance differs by one cent.
+- name: California MSP rejects uneven balances one cent above the couple limit
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        bank_account_assets: 150_000.02
+      second:
+        age: 68
+        bank_account_assets: 44_999.99
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+        spm_unit_is_married: true
+    households:
+      home:
+        members: [first, second]
+        state_code: CA
+  output:
+    msp_asset_eligible: [false, false]

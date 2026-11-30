@@ -50,7 +50,7 @@ class msp_asset_eligible(Variable):
                     california, precise_resources, personal_resources
                 )
         married = person.spm_unit("spm_unit_is_married", year)
-        # Inputs are stored as float32, so compare whole cents with the limit.
+        # Compare whole cents after combining both spouses' resources.
         countable_resources = round_to_cents(
             where(
                 married,

@@ -2654,3 +2654,38 @@
     ssi_resources_deemed_from_ineligible_parent:
       2024-01: [0, 4_000, 4_000]
       2024-12: [0, 2_000, 2_000]
+
+# 2,500 + 2,500 - 2,999.996 = 2,000.004 for the only child, above 2,000.
+- name: A fractional-cent reformed parental allowance keeps its precision
+  period: 2026-01
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        bank_account_assets: 2_500
+        is_parent: true
+      spouse:
+        age: 40
+        bank_account_assets: 2_500
+        is_parent: true
+      child:
+        age: 12
+        is_ssi_disabled: true
+    tax_units:
+      unit:
+        members: [parent, spouse, child]
+        tax_unit_is_joint: true
+    marital_units:
+      parents:
+        members: [parent, spouse]
+      child:
+        members: [child]
+    households:
+      home:
+        members: [parent, spouse, child]
+        state_code: CA
+    gov.ssa.ssi.eligibility.resources.limit.couple: 2_999.996
+  output:
+    ssi_resources_deemed_from_ineligible_parent: [0, 0, 2_000.004]
+    meets_ssi_resource_test: [false, false, false]

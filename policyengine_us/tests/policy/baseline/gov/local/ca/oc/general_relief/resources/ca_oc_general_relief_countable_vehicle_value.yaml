@@ -14,3 +14,25 @@
   output:
     # 4,800 > 4,650, so all 4,800 is countable.
     ca_oc_general_relief_countable_vehicle_value: 4_800
+
+# With two vehicles and only 4,650 in aggregate equity, the amount of
+# equity in the one excluded vehicle is unknown. Count all 4,650.
+- name: A multi-vehicle aggregate alone does not identify exempt equity
+  period: 2026
+  input:
+    household_vehicles_owned: 2
+    household_vehicles_value: 4_650
+    in_oc: true
+  output:
+    ca_oc_general_relief_countable_vehicle_value: 4_650
+
+# 4,700 in gross value minus 4,700 in secured debt leaves no net equity.
+- name: A fully encumbered vehicle has no countable equity
+  period: 2026
+  input:
+    household_vehicles_owned: 1
+    household_vehicles_value: 4_700
+    household_vehicles_debt: 4_700
+    in_oc: true
+  output:
+    ca_oc_general_relief_countable_vehicle_value: 0
