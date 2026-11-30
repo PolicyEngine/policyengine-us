@@ -225,3 +225,104 @@
     # benefits of section 911.
     federal_eitc_without_age_minimum: 0
     md_eitc: 0
+
+# IRC 32(i): no credit when disqualified income exceeds $11,950 (2025, Rev.
+# Proc. 2024-40). Md. Code Tax-Gen. 10-704(c)(3)(i) waives only the minimum
+# age and section 32(m), so the investment income limit still applies.
+- name: Investment income above the federal limit bars the pro forma federal EITC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 21
+        employment_income: 5_000
+        taxable_interest_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    federal_eitc_without_age_minimum: 0
+    md_eitc: 0
+
+- name: Investment income below the federal limit leaves the pro forma federal EITC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 21
+        employment_income: 5_000
+        taxable_interest_income: 11_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # AGI $16,000: $649 - 7.65% x ($16,000 - $10,620) = $237.43, below the
+    # phased-in $382.50.
+    federal_eitc_without_age_minimum: 237.43
+    # Maryland's unmarried childless credit, 100% of it, non-refundable.
+    md_eitc: 237.43
+
+- name: Maryland childless ITIN filer claimable as a dependent gets no EITC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    employment_income: 1_000
+    ssn_card_type: NONE
+    has_tin: true
+    state_code: MD
+    claimed_as_dependent_on_another_return: true
+  output:
+    # The dependent-filer bar disallows the $1,000 x 7.65% = $76.50 basis.
+    federal_eitc_without_age_minimum: 0
+    md_eitc: 0
+
+- name: Maryland childless ITIN filer aged 64.5 has not attained age 65
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 64.5
+    employment_income: 5_000
+    ssn_card_type: NONE
+    has_tin: true
+    state_code: MD
+  output:
+    # $5,000 x 7.65% = $382.50, below the federal and Maryland caps.
+    federal_eitc_without_age_minimum: 382.50
+    md_eitc: 382.50
+
+- name: Maryland ITIN parent with no TIN for the only qualifying child in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 1_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # Former IRC 32(c)(1)(F) bars the credit, including the $76.50 childless amount.
+    federal_eitc_without_age_minimum: 0
+    md_eitc: 0
