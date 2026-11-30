@@ -75,3 +75,35 @@
         state_code: WI
   output:
     wi_property_tax_credit_rent_inputs_available: false
+
+- name: Case 8, complete and fallback payments both count in the same tax unit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        rent: 8_000
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 3_000
+      person2:
+        age: 38
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        rent: 3_000
+        wi_property_tax_credit_rent_without_heat: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+    # $3,000 × 25% for the complete split + $3,000 × 20% for the fallback.
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_350

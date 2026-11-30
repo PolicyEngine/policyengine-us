@@ -1,5 +1,6 @@
 Source: Wisconsin Legislature, chapter 71, published and certified November 4, 2026.
 URL: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf
+Retrieved: 2026-11-30
 Original PDF SHA256: 64e05a40f8348c226e605504eb88076a41230eb6df863992b22d4a7155ca077c
 Physical and printed page: 52.
 The following relevant passages are transcribed from the rendered official PDF;

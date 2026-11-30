@@ -1,5 +1,6 @@
 Source: Wisconsin Department of Revenue, 2025 Form 1 instructions.
 URL: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf
+Retrieved: 2026-11-30
 Original PDF SHA256: dd7e88901ac4ec560aaa85024511a918656e2d90aaf7bcc10b37d615e505913c
 Physical and printed pages: 18-20.
 The following relevant passages and rows are transcribed from the rendered official
