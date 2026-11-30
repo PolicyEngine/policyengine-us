@@ -66,10 +66,14 @@ MI:
 MN:
   # Elderly or disabled units with gross income within the BBCE limit are
   # categorically eligible; units above it are not and take the regular net
-  # income and asset tests (Combined Manual 0013.06, 12/2016 and 05/2025
-  # issues). The limit rose from 165% to 200% of the poverty guidelines on
-  # 2022-09-01 (Minn. Stat. 142F.101; Laws 2022, c. 98, art. 9, s. 1). The
-  # section's revision log records no policy change in 2024.
+  # income test (Combined Manual 0013.06, 12/2016 and 05/2025 issues). The
+  # asset test above the limit ("Asset limit. See 0015.81") comes from the
+  # 05/2025 issue only: the 12/2016 issue had no asset test for these units
+  # ("There is NO asset test for elderly/disabled units"). The model does not
+  # represent that earlier no-asset-test rule (#11360). The
+  # limit rose from 165% to 200% of the poverty guidelines on 2022-09-01
+  # (Minn. Stat. 142F.101; Laws 2022, c. 98, art. 9, s. 1). The section's
+  # revision log records no policy change in 2024.
   2015-10-01: 1.65
   2022-09-01: 2
 MS:

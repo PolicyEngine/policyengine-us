@@ -73,8 +73,12 @@ MN:
   # Units that meet BBCE are exempt from the net income test (Combined
   # Manual 0013.06, 12/2016 and 05/2025 issues). Elderly or disabled units
   # above the BBCE gross limit are not BBCE and take the regular net income
-  # and asset tests, which gross_hheod.yaml routes them to. The section's
-  # revision log records no policy change in 2024.
+  # test (12/2016 and 05/2025 issues), which gross_hheod.yaml routes them to.
+  # The asset test for these units ("Asset limit. See 0015.81") comes from
+  # the 05/2025 issue only: the 12/2016 issue had no asset test for them
+  # ("There is NO asset test for elderly/disabled units"). The model does not
+  # represent that earlier no-asset-test rule (#11360). The
+  # section's revision log records no policy change in 2024.
   2015-10-01: false
 MS:
   # BBCE removed only the resource test: "BBCE households are subject to

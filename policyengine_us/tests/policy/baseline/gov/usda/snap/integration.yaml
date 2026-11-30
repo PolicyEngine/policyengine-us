@@ -318,7 +318,7 @@
   output:
     # Gross income of $1,700 a month is within the 130% BBCE limit, but net
     # income of $1,540 is above the two-person FY 2018 net standard of
-    # $1,353, which BBCE households still had to meet (MDHS SNAP Manual,
+    # $1,354, which BBCE households still had to meet (MDHS SNAP Manual,
     # Volume V, pages 5000 and 6101).
     is_snap_eligible: false
     snap: 0
