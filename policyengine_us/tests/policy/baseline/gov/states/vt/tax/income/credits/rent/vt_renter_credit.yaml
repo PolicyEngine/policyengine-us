@@ -1413,3 +1413,52 @@
     # Base: round($4,492.25 x 12 x 10%) = $5,391. The two income limits
     # are $59,650 and $118,118. Round($5,391 x $18,118 / $58,468) = $1,671.
     vt_renter_credit: 1_671
+
+- name: Vermont applies no multiplier to the nine-person income limit before 2024
+  period: 2023
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 9
+    exemptions_count: 9
+    vt_renter_credit_income: 90_000
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    rent: 12_000
+  output:
+    # Nine-person limit: $56,800 x 1.40 = $79,520, below $90,000.
+    vt_renter_credit: 0
+
+- name: Franklin County averages each HUD area once for nine people
+  period: 2025
+  input:
+    state_code: VT
+    county: FRANKLIN_COUNTY_VT
+    tax_unit_size: 9
+    exemptions_count: 9
+    vt_renter_credit_income: 95_000
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    rent: 12_000
+  output:
+    # The twelve areas' four-person limits sum to $650,400: $54,200 x 1.40 x
+    # 1.3 = $98,644. The poverty floor, $59,650, is the lower limit.
+    # Four-bedroom rents sum to $21,945: $1,828.75 x 1.75 x 12 x 10% = $3,840.
+    # ($98,644 - $95,000) x $3,840 / ($98,644 - $59,650) = $358.85.
+    vt_renter_credit: 359
+
+- name: Franklin County income above the nine-person average limit earns no credit
+  period: 2025
+  input:
+    state_code: VT
+    county: FRANKLIN_COUNTY_VT
+    tax_unit_size: 9
+    exemptions_count: 9
+    vt_renter_credit_income: 100_000
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    rent: 12_000
+  output:
+    # $100,000 exceeds the $98,644 limit. Counting Burlington's area three
+    # times would give $101,426 and a credit.
+    vt_renter_credit: 0

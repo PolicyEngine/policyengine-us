@@ -38,7 +38,9 @@ def _hud_renter_credit_bases(year):
         .to_numpy(copy=True)
     )
     statewide = county_keys.isin(["FRANKLIN_COUNTY_VT", "GRAND_ISLE_COUNTY_VT"])
-    four_bedroom[statewide] = four_bedroom.mean()
+    # Franklin and Grand Isle share Chittenden's HUD area, so the mean of the
+    # other counties counts each of Vermont's twelve HUD areas once.
+    four_bedroom[statewide] = four_bedroom[~statewide].mean()
     return county_keys, very_low, four_bedroom, statewide
 
 
@@ -94,10 +96,8 @@ class vt_renter_credit(Variable):
             + (sizes[:, None] - 1) * fpg.additional_person.CONTIGUOUS_US
         )
         large_extremely_low = min_(large_very_low, max_(0.60 * large_very_low, poverty))
-        large_very_low[:, statewide] = large_very_low.mean(axis=1, keepdims=True)
-        large_extremely_low[:, statewide] = large_extremely_low.mean(
-            axis=1, keepdims=True
-        )
+        for limit in (large_very_low, large_extremely_low):
+            limit[:, statewide] = limit[:, ~statewide].mean(axis=1, keepdims=True)
         large_tax_unit = tax_unit_size > table_size
         full_credit_income_limit = where(
             large_tax_unit,
@@ -106,7 +106,8 @@ class vt_renter_credit(Variable):
         )
         partial_credit_income_limit = where(
             large_tax_unit,
-            1.3 * large_very_low[size_index, county_index],
+            p.very_low_income_limit_multiplier
+            * large_very_low[size_index, county_index],
             partial_credit_income_limit,
         )
         # HUD adds 15% of the four-bedroom rent for each additional bedroom.
