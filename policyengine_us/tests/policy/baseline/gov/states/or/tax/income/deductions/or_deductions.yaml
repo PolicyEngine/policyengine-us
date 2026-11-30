@@ -6,3 +6,235 @@
     or_standard_deduction: 1
   output:
     or_deductions: 2
+
+- name: F1 Oregon standard deduction includes the federal non-itemizer deduction
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    or_itemized_deductions: 1_000
+    or_standard_deduction: 2_910
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # max(1,000, 2,910 + 1,000) = 3,910.
+    or_deductions: 3_910
+
+- name: F2 Federal itemizer takes the Oregon standard deduction
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    or_itemized_deductions: 1_000
+    or_standard_deduction: 2_910
+    tax_unit_itemizes: true
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # The federal election makes the extra amount zero. max(1,000, 2,910) = 2,910.
+    or_deductions: 2_910
+
+- name: F3 Oregon itemizer deducts the gift once
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    or_itemized_deductions: 6_000
+    or_standard_deduction: 2_910
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # max(6,000, 2,910 + 1,000) = 6,000.
+    or_deductions: 6_000
+
+- name: F4 Oregon standard deduction plus charity exceeds itemized deductions
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    or_itemized_deductions: 3_500
+    or_standard_deduction: 2_910
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # max(3,500, 2,910 + 1,000) = 3,910.
+    or_deductions: 3_910
+
+- name: H1 Single Oregon filer keeps the 2026 non-itemizer deduction
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OR
+  output:
+    # Itemized deductions are 1,000 - 0.5% x 75,000 = 625.
+    # The existing Oregon standard deduction parameter is 2,910.
+    # max(625, 2,910 + 1,000) = 3,910.
+    or_deductions: 3_910
+
+- name: H2 Joint Oregon filers keep the 2026 non-itemizer deduction
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 150_000
+        charitable_cash_donations: 2_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OR
+  output:
+    # Itemized deductions are 2,000 - 0.5% x 150,000 = 1,250.
+    # The existing Oregon standard deduction parameter is 5,820.
+    # max(1,250, 5,820 + 2,000) = 7,820.
+    or_deductions: 7_820
+
+- name: H3 Integration check for 2026 single Oregon taxable income and tax
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OR
+  output:
+    # Integration check using the existing federal standard deduction of 16,100
+    # and federal brackets of 10% to 12,400, 12% to 50,400 and 22% above that.
+    # The gift lowers federal taxable income from 58,900 to 57,900.
+    # Federal tax falls from 7,670 to 1,240 + 4,560 + 7,500 x 22% = 7,450.
+    # Oregon subtracts 7,450 under its existing 8,750 cap.
+    # 75,000 - 7,450 - (2,910 Oregon standard deduction + 1,000) = 63,640.
+    or_taxable_income: 63_640
+    # At Oregon's existing rates and thresholds, 4,550 x 4.75% + 6,850 x 6.75%
+    # + 52,240 x 8.75% = 5,249.50. Subtract the existing 263 exemption credit.
+    or_income_tax: 4_986.50
+
+- name: H4 Integration check for 2026 joint Oregon taxable income and tax
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 150_000
+        charitable_cash_donations: 2_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OR
+  output:
+    # Integration check using the existing federal standard deduction of 32,200
+    # and federal brackets of 10% to 24,800, 12% to 100,800 and 22% above that.
+    # Federal taxable income is 150,000 - 32,200 - 2,000 = 115,800.
+    # Federal tax is 2,480 + 9,120 + 15,000 x 22% = 14,900.
+    # Oregon subtracts its existing 8,750 cap and 5,820 standard deduction.
+    # 150,000 - 8,750 - (5,820 + 2,000) = 133,430.
+    or_taxable_income: 133_430
+    # At Oregon's existing rates and thresholds, 9,100 x 4.75% + 13,700 x 6.75%
+    # + 110,630 x 8.75% = 11,037.125. Subtract two exemption credits of 263 each.
+    # The 2026 kicker rate is zero.
+    or_income_tax: 10_511.125
+
+- name: H5 Single Oregon filer keeps the 2021 non-itemizer deduction
+  period: 2021
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        charitable_cash_donations: 500
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OR
+  output:
+    # Federal itemized deductions are 3,912.375 of Oregon withholding plus 500.
+    # That total of 4,412.375 falls below 12,550 + min(300, 500) = 12,850.
+    # max(500, 2,350 + 300) = 2,650.
+    or_deductions: 2_650
+
+- name: H6 Joint Oregon filers keep the 2021 non-itemizer deduction
+  period: 2021
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OR
+  output:
+    # Federal itemized deductions are 8,287.375 of Oregon withholding plus 1,000.
+    # That total of 9,287.375 falls below 25,100 + min(600, 1,000) = 25,700.
+    # max(1,000, 4,700 + 600) = 5,300.
+    or_deductions: 5_300
+
+- name: H7 Oregon standard deduction with a cash gift in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OR
+  output:
+    # The 2025 federal non-itemizer deduction is zero. max(1,000, 2,835) = 2,835.
+    or_deductions: 2_835
