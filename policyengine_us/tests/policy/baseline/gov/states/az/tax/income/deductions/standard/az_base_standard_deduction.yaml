@@ -142,8 +142,20 @@
     state_code: [AZ, AZ, AZ, AZ, AZ]
     filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
   output:
-    # Index ratio: 186.096 / 172.797. The $1,212.17 single increase rounds
-    # down to $1,200 and the $1,818.25 HOH increase rounds down to $1,800.
-    # Single is $15,750 + $1,200, joint is twice single, and HOH and
-    # surviving spouse are $23,625 + $1,800.
-    az_base_standard_deduction: [16_950, 16_950, 33_900, 25_425, 25_425]
+    # September–August CPI ratio: 186.280 / 173.0934167. The single and
+    # separate increase of $1,199.86 rounds down to $1,150, giving $16,900.
+    # Joint is 2 * $16,900 = $33,800. The $1,799.80 increase for HOH and
+    # surviving spouses rounds down to $1,750, giving $23,625 + $1,750.
+    az_base_standard_deduction: [16_900, 16_900, 33_800, 25_375, 25_375]
+
+- name: Arizona's projected deduction also reduces individual withholding
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    adjusted_gross_income_person: 30_000
+  output:
+    # $15,750 + $1,150 = $16,900. Withholding is ($30,000 - $16,900) * 2.5%.
+    az_withheld_income_tax: 327.50
+    az_base_standard_deduction: 16_900

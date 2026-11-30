@@ -108,12 +108,24 @@ def extend_or_ctc_parameters(parameters: ParameterNode, end_year: int) -> None:
         )
 
 
+def get_az_standard_deduction_cpi(cpi: Parameter, tax_year: int) -> Fraction:
+    """Average chained CPI-U over September through August before the tax year."""
+    start = instant(f"{tax_year - 2}-09-01")
+    return (
+        sum(
+            Fraction(str(cpi(start.offset(month, MONTH))))
+            for month in range(MONTHS_IN_YEAR)
+        )
+        / MONTHS_IN_YEAR
+    )
+
+
 def extend_az_standard_deduction(parameters: ParameterNode, end_year: int) -> None:
     """Project Arizona's deduction under A.R.S. 43-1041(H) and 26 U.S.C. 63(c)(7)."""
     amount = parameters.gov.states.az.tax.income.deductions.standard.amount
-    index = parameters.gov.irs.uprating
+    cpi = parameters.gov.bls.cpi.c_cpi_u
     base_date = "2025-01-01"  # The index for tax year 2025 covers calendar year 2024.
-    base_index = Fraction(str(index(base_date)))
+    base_index = get_az_standard_deduction_cpi(cpi, 2025)
 
     for deduction, base, multiplier in (
         (amount.SINGLE, amount.SINGLE(base_date), 1),
@@ -124,7 +136,7 @@ def extend_az_standard_deduction(parameters: ParameterNode, end_year: int) -> No
         last_published_year = int(deduction.values_list[0].instant_str[:4])
         for year in range(last_published_year + 1, end_year + 1):
             effective_date = f"{year}-01-01"
-            growth = Fraction(str(index(effective_date))) / base_index - 1
+            growth = get_az_standard_deduction_cpi(cpi, year) / base_index - 1
             increase = 50 * (max(0, base * growth) // 50)
             deduction.update(start=effective_date, value=multiplier * (base + increase))
 
@@ -417,8 +429,6 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         uprating_index.update(period=f"year:{year}-01-01:1", value=irs_cpi)
     uprating_index.update(start=instant(f"{END_YEAR}-01-01"), value=irs_cpi)
 
-    extend_az_standard_deduction(parameters, end_year=END_YEAR)
-
     # SNAP uprating (October values, last projection year 2034)
     extend_parameter_values(
         parameters.gov.usda.snap.uprating,
@@ -492,6 +502,9 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=2,
         period_day=1,
     )
+
+    # Arizona's September–August windows use the extended chained CPI-U series.
+    extend_az_standard_deduction(parameters, end_year=END_YEAR)
 
     # CPI-W (February values, last projection year 2034)
     extend_parameter_values(

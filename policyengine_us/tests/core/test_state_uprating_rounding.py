@@ -4,8 +4,13 @@ from fractions import Fraction
 from math import floor, isinf
 
 import pytest
+from policyengine_core.parameters import ParameterNode
 
 from policyengine_us import CountryTaxBenefitSystem
+from policyengine_us.parameters.uprating_extensions import (
+    extend_az_standard_deduction,
+    get_az_standard_deduction_cpi,
+)
 
 
 SYSTEM = CountryTaxBenefitSystem()
@@ -252,7 +257,14 @@ def test_az_standard_deduction_projects_from_2025(status):
     arizona = getattr(
         SYSTEM.parameters.gov.states.az.tax.income.deductions.standard.amount, status
     )
-    uprating = SYSTEM.parameters.gov.irs.uprating
+    cpi = SYSTEM.parameters.gov.bls.cpi.c_cpi_u
+
+    def index(calendar_year):
+        months = [(calendar_year - 1, m) for m in range(9, 13)]
+        months += [(calendar_year, m) for m in range(1, 9)]
+        return sum(Fraction(str(cpi(f"{y}-{m:02d}-01"))) for y, m in months) / 12
+
+    base_index = index(2024)
     base = arizona("2025-01-01")
     assert arizona("2026-01-01") == (
         24_150 if status == "HEAD_OF_HOUSEHOLD" else 16_100
@@ -266,12 +278,49 @@ def test_az_standard_deduction_projects_from_2025(status):
         amount = arizona(period)
         assert amount >= previous, (status, year)
         previous = amount
-        increase = Fraction(base) * (
-            Fraction(repr(uprating(period))) / Fraction(repr(uprating("2025-01-01")))
-            - 1
-        )
+        increase = Fraction(base) * (index(year - 1) / base_index - 1)
         assert amount == base + floor(increase / 50) * 50, (status, year)
     assert arizona("2035-01-01") > arizona("2027-01-01")
+
+
+def test_az_standard_deduction_includes_august_in_the_inflation_window():
+    bases = {
+        "SINGLE": 15_750,
+        "SEPARATE": 15_750,
+        "HEAD_OF_HOUSEHOLD": 23_625,
+        "JOINT": 31_500,
+    }
+    amounts = {
+        status: {"values": {"2025-01-01": base}} for status, base in bases.items()
+    }
+    cpi_values = {
+        "2023-09-01": 100,
+        "2026-08-01": 88,
+        "2026-09-01": 100,
+        "2027-08-01": 112,
+        "2027-09-01": 88,
+    }
+    gov = {
+        "bls": {"cpi": {"c_cpi_u": {"values": cpi_values}}},
+        "states": {
+            "az": {"tax": {"income": {"deductions": {"standard": {"amount": amounts}}}}}
+        },
+    }
+    parameters = ParameterNode("parameters", data={"gov": gov})
+    cpi = parameters.gov.bls.cpi.c_cpi_u
+    # Eleven months carry forward 100. August is 112, so the average is 101.
+    assert get_az_standard_deduction_cpi(cpi, 2025) == 100
+    assert get_az_standard_deduction_cpi(cpi, 2028) == 101
+
+    extend_az_standard_deduction(parameters, end_year=2028)
+
+    # A 1% increase gives $157.50 and $236.25, rounded down to $150 and $200.
+    # The joint increase doubles the rounded single increase to $300.
+    amount = parameters.gov.states.az.tax.income.deductions.standard.amount
+    assert amount.SINGLE("2028-01-01") == 15_900
+    assert amount.SEPARATE("2028-01-01") == 15_900
+    assert amount.HEAD_OF_HOUSEHOLD("2028-01-01") == 23_825
+    assert amount.JOINT("2028-01-01") == 31_800
 
 
 def test_az_joint_standard_deduction_is_twice_the_single_amount():
