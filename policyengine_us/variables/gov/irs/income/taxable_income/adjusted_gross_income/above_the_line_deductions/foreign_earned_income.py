@@ -1,14 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_core.parameters import get_parameter
-from policyengine_core.simulations.simulation import (
-    _latest_input_key,
-    _uprating_index_value,
+from policyengine_us.tools.section_911 import (
+    LegacyExclusionInput,
+    has_section_911_leaf_inputs,
+    uprate_legacy_exclusion,
 )
-from policyengine_us.tools.default_uprating import DEFAULT_DOLLAR_INPUT_UPRATING
-from policyengine_us.tools.section_911 import has_section_911_leaf_inputs
 
 
-class foreign_earned_income_exclusion(Variable):
+class foreign_earned_income_exclusion(LegacyExclusionInput, Variable):
     value_type = float
     entity = TaxUnit
     label = "Foreign earned income exclusion"
@@ -29,32 +27,8 @@ class foreign_earned_income_exclusion(Variable):
             # reads. A year this simulation calculated was itself uprated
             # and rounded to float32, so uprating from it would make the
             # result depend on which years were calculated first.
-            simulation = tax_unit.simulation
-            holder = simulation.get_holder("foreign_earned_income_exclusion")
-            earlier_inputs = [
-                input_period
-                for input_period in holder.get_input_periods(simulation.branch_name)
-                if input_period.unit == period.unit
-                and input_period.start < period.start
-            ]
-            if not earlier_inputs:
-                return None
-            # Core's tie-break: of two inputs starting the same year, the one
-            # that ends last, so the source never depends on storage order.
-            latest = max(
-                earlier_inputs,
-                key=lambda input_period: _latest_input_key(input_period, period.unit),
-            )
-            index = get_parameter(
-                simulation.tax_benefit_system.parameters,
-                DEFAULT_DOLLAR_INPUT_UPRATING + "_per_capita",
-            )
-            before = _uprating_index_value(index, latest.start)
-            after = _uprating_index_value(index, period.start)
-            factor = (
-                1 if before is None or after is None or before == 0 else after / before
-            )
-            return holder.get_array(latest, simulation.branch_name) * factor
+            holder = tax_unit.simulation.get_holder("foreign_earned_income_exclusion")
+            return uprate_legacy_exclusion(holder, period)
         gross = tax_unit("foreign_earned_income_exclusion_gross", period)
         allocable_deductions = tax_unit(
             "foreign_earned_income_exclusion_allocable_deductions", period

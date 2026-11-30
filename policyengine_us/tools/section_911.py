@@ -1,7 +1,14 @@
 """Input provenance and election detection for Form 2555 amounts."""
 
 import numpy as np
+from policyengine_core.parameters import get_parameter
 from policyengine_core.periods import period as parse_period
+from policyengine_core.simulations.simulation import (
+    _latest_input_key,
+    _uprating_index_value,
+)
+
+from policyengine_us.tools.default_uprating import DEFAULT_DOLLAR_INPUT_UPRATING
 
 
 SECTION_911_LEAF_INPUTS = (
@@ -97,6 +104,91 @@ def elects_section_911_exclusion(tax_unit, period):
             )
         ]
     )
+
+
+class ExclusionInputArray(np.ndarray):
+    """Track supplied entries while Core builds a legacy exclusion input."""
+
+    def __array_finalize__(self, source):
+        supplied = getattr(source, "supplied", None)
+        self.supplied = (
+            supplied if supplied is not None and supplied.shape == self.shape else None
+        )
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        if self.supplied is not None:
+            self.supplied[key] = True
+
+    def __array_function__(self, func, types, args, kwargs):
+        if func is np.tile and self.supplied is not None:
+            return self._tile(*args, **kwargs)
+        return super().__array_function__(func, types, args, kwargs)
+
+    @staticmethod
+    def _tile(A, reps):
+        # Core tiles a builder buffer when installing it on a population.
+        values = np.tile(np.asarray(A), reps)
+        if A.supplied.all():
+            return values
+        values = values.view(type(A))
+        values.supplied = np.tile(A.supplied, reps)
+        return values
+
+    def copy(self, order="C"):
+        copied = super().copy(order)
+        if self.supplied is not None:
+            copied.supplied = self.supplied.copy()
+        return copied
+
+
+class LegacyExclusionInput:
+    def default_array(self, array_size):
+        values = super().default_array(array_size).view(ExclusionInputArray)
+        values.supplied = np.zeros(array_size, dtype=bool)
+        return values
+
+
+def uprate_legacy_exclusion(holder, period):
+    """Uprate each unit's latest earlier input directly to the target period."""
+    simulation = holder.simulation
+    branch = simulation.branch_name
+    earlier = sorted(
+        (
+            source
+            for source in holder.get_input_periods(branch)
+            if source.unit == period.unit and source.start < period.start
+        ),
+        key=lambda source: _latest_input_key(source, period.unit),
+        reverse=True,
+    )
+    if not earlier:
+        return None
+
+    index = get_parameter(
+        simulation.tax_benefit_system.parameters,
+        DEFAULT_DOLLAR_INPUT_UPRATING + "_per_capita",
+    )
+    after = _uprating_index_value(index, period.start)
+    result = None
+    remaining = None
+    for source in earlier:
+        values = holder.get_array(source, branch)
+        supplied = getattr(values, "supplied", None)
+        before = _uprating_index_value(index, source.start)
+        factor = 1 if before is None or after is None or before == 0 else after / before
+        values = np.asarray(values)
+        if result is None:
+            if supplied is None or supplied.all():
+                return values * factor
+            result = np.asarray(holder.default_array())
+            remaining = np.ones(result.shape, dtype=bool)
+        selected = remaining if supplied is None else remaining & supplied
+        result[selected] = values[selected] * factor
+        remaining[selected] = False
+        if not remaining.any():
+            break
+    return result
 
 
 def validate_section_911_batch_inputs(situation, default_period):

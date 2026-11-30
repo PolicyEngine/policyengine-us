@@ -1,1 +1,1 @@
-Without Form 2555 leaf inputs, the foreign earned income exclusion now uprates only from the latest earlier entered amount, as Core does, so a later year no longer depends on whether earlier years were calculated first, and an amount stored only under a branch the simulation cannot read no longer raises a TypeError.
+Without Form 2555 inputs, each tax unit's foreign earned income exclusion uprates directly from its own latest supplied earlier amount, including zero. Only inputs visible from the active branch serve as uprating bases.

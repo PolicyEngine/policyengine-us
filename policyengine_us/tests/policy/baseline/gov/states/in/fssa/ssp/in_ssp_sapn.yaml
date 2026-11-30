@@ -75,3 +75,23 @@
     # person1: individual amount = $22
     # person2: ineligible = $0
     in_ssp_sapn: [22, 0]
+
+- name: Indiana SAPN counts Medicaid enrollment through a supplied SNAP exclusion
+  period: 2027-01
+  input:
+    people:
+      resident:
+        age: {2027: 40}
+        receives_ssi: {2027: true}
+        ssi: {2027-01: 30}
+        is_ssi_recipient_for_medicaid: {2027: false}
+        ssi_lives_in_medical_treatment_facility: {2027: true}
+        ssi_medicaid_pays_majority_of_care: {2027: true}
+        medicaid_community_engagement_pass_through_eligible: {2027-01: true}
+    households:
+      home: {members: [resident], state_code: {2027: IN}}
+  output:
+    medicaid_enrolled: true
+    in_ssp_sapn_eligible: true
+    # $52 personal needs allowance - $30 reduced SSI - $0 other income.
+    in_ssp_sapn: 22

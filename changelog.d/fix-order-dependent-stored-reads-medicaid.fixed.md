@@ -1,1 +1,1 @@
-The Medicaid enrollment that SSI state supplements read (medicaid_enrolled_for_ssi_state_supplement) now reads medicaid_enrolled directly only when it was supplied, so whether medicaid_enrolled had already been calculated no longer changes it.
+SSI state supplements honor Medicaid enrollment through a supplied SNAP or TANF community engagement exclusion, regardless of calculation order. When the exclusion needs to be calculated, the supplement's Medicaid calculation avoids the SNAP dependency.

@@ -3,8 +3,6 @@ import pytest
 
 from policyengine_us import Simulation
 
-hypothesis = pytest.importorskip("hypothesis")
-st = pytest.importorskip("hypothesis.strategies")
 from policyengine_us.variables.household.demographic.geographic.state_code import (
     StateCode,
 )
@@ -114,28 +112,38 @@ def supplied_situation(state, supplied, year=2027):
     return data
 
 
-@hypothesis.settings(max_examples=6, deadline=None, derandomize=True)
-# The reproducing case: with SNAP supplied, the SNAP pass-through adult's SSP
-# enrollment was False asked alone, but True once medicaid_enrolled, which
-# keeps the pass-through, had been calculated.
-@hypothesis.example(state="IN", supplied="snap", first=["medicaid_enrolled"])
-@hypothesis.given(
-    state=st.sampled_from(["IN", "KS"]),
-    supplied=st.sampled_from([None, "snap", "pass_through", "medicaid_enrolled"]),
-    first=st.lists(st.sampled_from(list(CALCULATED_FIRST)), unique=True, max_size=4),
-)
-def test_ssp_medicaid_enrollment_does_not_depend_on_calculation_order(
-    state, supplied, first
-):
-    benefit, eligibility = SSP[state]
-    fresh = Simulation(situation=supplied_situation(state, supplied))
-    simulation = Simulation(situation=supplied_situation(state, supplied))
-    for name in first:
-        simulation.calculate(name, CALCULATED_FIRST[name])
-    for name, year in ((SSP_MEDICAID, 2027), (eligibility, "2027-01"), (benefit, 2027)):
-        np.testing.assert_array_equal(
-            simulation.calculate(name, year), fresh.calculate(name, year)
-        )
+def test_ssp_medicaid_enrollment_does_not_depend_on_calculation_order():
+    hypothesis = pytest.importorskip("hypothesis")
+    st = pytest.importorskip("hypothesis.strategies")
+
+    @hypothesis.settings(max_examples=6, deadline=None, derandomize=True)
+    # The reproducing case: with SNAP supplied, the SNAP pass-through adult's SSP
+    # enrollment was False asked alone, but True once medicaid_enrolled, which
+    # keeps the pass-through, had been calculated.
+    @hypothesis.example(state="IN", supplied="snap", first=["medicaid_enrolled"])
+    @hypothesis.given(
+        state=st.sampled_from(["IN", "KS"]),
+        supplied=st.sampled_from([None, "snap", "pass_through", "medicaid_enrolled"]),
+        first=st.lists(
+            st.sampled_from(list(CALCULATED_FIRST)), unique=True, max_size=4
+        ),
+    )
+    def check_order(state, supplied, first):
+        benefit, eligibility = SSP[state]
+        fresh = Simulation(situation=supplied_situation(state, supplied))
+        simulation = Simulation(situation=supplied_situation(state, supplied))
+        for name in first:
+            simulation.calculate(name, CALCULATED_FIRST[name])
+        for name, year in (
+            (SSP_MEDICAID, 2027),
+            (eligibility, "2027-01"),
+            (benefit, 2027),
+        ):
+            np.testing.assert_array_equal(
+                simulation.calculate(name, year), fresh.calculate(name, year)
+            )
+
+    check_order()
 
 
 @pytest.mark.parametrize("route", ["snap", "tanf"])
@@ -164,14 +172,13 @@ def test_ssi_recipient_in_the_adult_group_gets_the_same_sapn_in_either_order(fir
     this 40-year-old, institutionalized SSI recipient with no disability
     finding in the adult group, where the community engagement requirement
     applies; ``is_ssi_recipient_for_medicaid: False`` does the same here. The
-    recipient is exempt only through the supplied SNAP pass-through, which
-    the SSP's enrollment drops. SAPN was $22 when medicaid_enrolled had been
-    calculated first and $0 otherwise; it is now $0 in either order."""
+    recipient is exempt through the supplied SNAP pass-through."""
     year = 2027
     people = {
         "recipient": {
             "age": {year: 40},
             "receives_ssi": {year: True},
+            "ssi": {f"{year}-01": 30},
             "is_ssi_recipient_for_medicaid": {year: False},
             "ssi_lives_in_medical_treatment_facility": {year: True},
             "ssi_medicaid_pays_majority_of_care": {year: True},
@@ -192,11 +199,11 @@ def test_ssi_recipient_in_the_adult_group_gets_the_same_sapn_in_either_order(fir
         simulation.calculate(name, CALCULATED_FIRST[name])
     # Ask for the SSP before medicaid_enrolled, so that with nothing
     # calculated first this is the order in which the SSP comes first.
-    assert simulation.calculate(SSP_MEDICAID, year).tolist() == [False]
-    assert simulation.calculate("in_ssp_sapn_eligible", f"{year}-01").tolist() == [
-        False
-    ]
-    assert simulation.calculate("in_ssp", year).tolist() == [0]
+    assert simulation.calculate(SSP_MEDICAID, year).tolist() == [True]
+    assert simulation.calculate("in_ssp_sapn_eligible", f"{year}-01").tolist() == [True]
+    # January is $52 - $30. All 12 months reach the $22 individual cap.
+    assert simulation.calculate("in_ssp_sapn", f"{year}-01").tolist() == [22]
+    assert simulation.calculate("in_ssp", year).tolist() == [264]
     assert simulation.calculate("medicaid_category", year).decode_to_str().tolist() == [
         "ADULT"
     ]
