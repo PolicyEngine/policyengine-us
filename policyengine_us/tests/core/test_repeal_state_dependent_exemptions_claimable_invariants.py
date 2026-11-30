@@ -5,7 +5,7 @@ The contributed reform `repeal_state_dependent_exemptions` overrides 21 state
 formulas so that they count only the filers' own exemptions. Where a state's
 baseline gives no personal exemption to a filer whom another taxpayer can
 claim, the override keeps that rule; where the baseline lets such a filer keep
-it (Georgia, Indiana, Iowa, Kansas from 2024, Kentucky and Massachusetts), so
+it (Georgia, Indiana, Iowa, Kansas from 2024, Maryland and Massachusetts), so
 does the override.
 
 The YAML tests in tests/policy/contrib/state_dependent_exemptions check fixed
@@ -26,13 +26,13 @@ YAML case cannot express because it runs only one system:
    has no dependents (IRC 152(b)(1)) unless the would-be claimant meets the
    filing exception, so on such a return the reform equals the baseline.
 
-Each property runs one baseline and one reform simulation over a vectorized
-batch. The reform is built once and cached by policyengine-core.
+Each check uses a vectorized batch. Only comparisons with the baseline
+construct an unreformed simulation.
 """
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, Phase, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
@@ -68,10 +68,7 @@ STATES = [
 ]
 # Kansas switches from per-person to filing-status exemptions in 2024.
 YEARS = [2023, 2026]
-# The reform's outputs, each compared with the baseline variable named here:
-# the reform overrides Delaware's applied personal credit with its amount
-# before the tax-liability limit, which ordered_capped_state_non_refundable_
-# credits applies afterwards, so it is compared with the baseline's potential.
+# Each output is compared with the same variable in the baseline.
 TAX_UNIT_OUTPUTS = {
     "hi_regular_exemptions": "hi_regular_exemptions",
     "md_total_personal_exemptions": "md_total_personal_exemptions",
@@ -91,7 +88,7 @@ TAX_UNIT_OUTPUTS = {
     "ks_exemptions": "ks_exemptions",
     "ma_income_tax_exemption_threshold": "ma_income_tax_exemption_threshold",
     "wi_base_exemption": "wi_base_exemption",
-    "de_personal_credit": "de_personal_credit_potential",
+    "de_personal_credit_potential": "de_personal_credit_potential",
     "ky_family_size_tax_credit_threshold": "ky_family_size_tax_credit_threshold",
     "ok_child_care_child_tax_credit": "ok_child_care_child_tax_credit",
 }
@@ -257,12 +254,9 @@ def _monotone_variants(unit):
     ]
 
 
-def _simulations(units, year, variants):
-    situation = _situation(units, year, variants)
-    baseline = Simulation(situation=situation)
+def _reformed_simulation(situation):
     # The module-level reform applies whatever the in_effect parameter says.
-    reformed = Simulation(situation=situation, reform=repeal_state_dependent_exemptions)
-    return baseline, reformed
+    return Simulation(situation=situation, reform=repeal_state_dependent_exemptions)
 
 
 def _values(sim, name, year):
@@ -290,7 +284,7 @@ def _describe(units, rows, a, b):
 
 def check_swap(units, year):
     """1. Each output is the same under either head/spouse labelling."""
-    _, reformed = _simulations(units, year, _swap_variants)
+    reformed = _reformed_simulation(_situation(units, year, _swap_variants))
     copies, _ = _person_index(units, _swap_variants)
     for name in TAX_UNIT_OUTPUTS:
         values = _values(reformed, name, year)
@@ -312,7 +306,7 @@ def check_swap(units, year):
 
 def check_monotone(units, year):
     """2. Marking another filer as claimable never raises an exemption."""
-    _, reformed = _simulations(units, year, _monotone_variants)
+    reformed = _reformed_simulation(_situation(units, year, _monotone_variants))
     for name in TAX_UNIT_OUTPUTS:
         if name in NOT_MONOTONE:
             continue
@@ -334,7 +328,9 @@ def check_monotone(units, year):
 
 def check_against_baseline(units, year):
     """3-5. The reform against the baseline, return by return."""
-    baseline, reformed = _simulations(units, year, _as_drawn)
+    situation = _situation(units, year, _as_drawn)
+    baseline = Simulation(situation=situation)
+    reformed = _reformed_simulation(situation)
     no_dependents = np.array([not u["dependents"] for u in units])
     # The baseline's own flag: a filer can be claimed and the would-be
     # claimant does not meet the filing exception.
@@ -379,6 +375,7 @@ def check_against_baseline(units, year):
 
 @settings(
     max_examples=2,
+    phases=(Phase.explicit, Phase.reuse, Phase.generate, Phase.target),
     deadline=None,
     derandomize=True,
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],

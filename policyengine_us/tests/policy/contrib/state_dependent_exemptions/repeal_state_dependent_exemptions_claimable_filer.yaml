@@ -592,6 +592,7 @@
         state_code: DE
   output:
     # As in the baseline, a filer who can be claimed has no exemption.
+    de_personal_credit_potential: 0
     de_personal_credit: 0
 
 - name: Delaware - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
@@ -624,6 +625,7 @@
   output:
     # One exemption for the spouse who cannot be claimed; $110 each.
     # The reform drops the child's exemption.
+    de_personal_credit_potential: 110
     de_personal_credit: 110
 
 - name: Delaware - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
@@ -655,6 +657,7 @@
         state_code: DE
   output:
     # The same couple with the head and spouse labels exchanged.
+    de_personal_credit_potential: 110
     de_personal_credit: 110
 
 - name: Delaware - joint return where neither spouse can be claimed keeps both personal exemptions
@@ -686,6 +689,7 @@
         state_code: DE
   output:
     # 2 x 110; the reform drops the child's exemption.
+    de_personal_credit_potential: 220
     de_personal_credit: 220
 
 - name: West Virginia - a single filer who can be claimed elsewhere gets only the $500 exemption under the reform
@@ -710,7 +714,7 @@
     # exemption count is zero (11-21-16(d)), as in the baseline.
     wv_personal_exemption: 500
 
-- name: West Virginia - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+- name: West Virginia - mixed joint return keeps the spouse's exemption and the head's allowance
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
   input:
@@ -738,11 +742,11 @@
         members: [person_a, person_b, child]
         state_code: WV
   output:
-    # One exemption for the spouse who cannot be claimed; W. Va. Code 11-21-16; $2,000 each.
-    # The reform drops the child's exemption.
-    wv_personal_exemption: 2_000
+    # $2,000 for the independent spouse + $500 for the claimable head.
+    # The child adds $0 under the repeal.
+    wv_personal_exemption: 2_500
 
-- name: West Virginia - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+- name: West Virginia - mixed joint return keeps the head's exemption and the spouse's allowance
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
   input:
@@ -770,8 +774,8 @@
         members: [person_a, person_b, child]
         state_code: WV
   output:
-    # The same couple with the head and spouse labels exchanged.
-    wv_personal_exemption: 2_000
+    # $2,000 for the independent head + $500 for the claimable spouse.
+    wv_personal_exemption: 2_500
 
 - name: West Virginia - joint return where neither spouse can be claimed keeps both personal exemptions
   period: 2025
@@ -1306,7 +1310,7 @@
     # the reform drops only the child's credit.
     ia_exemption_credit: 80
 
-- name: West Virginia - joint return where both spouses can be claimed elsewhere gets the $500 exemption once
+- name: West Virginia - joint return gets $500 for each claimable filer
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
   input:
@@ -1334,9 +1338,8 @@
         members: [person_a, person_b, child]
         state_code: WV
   output:
-    # No filer has a federal exemption and the return has no dependents (IRC 152(b)(1)),
-    # so $500 once per return (11-21-16(d)), as in the baseline.
-    wv_personal_exemption: 500
+    # Two claimable filers × $500 each under 11-21-16(d). The child adds $0.
+    wv_personal_exemption: 1_000
 
 - name: Oklahoma - a single filer who can be claimed elsewhere has no regular exemption under the reform
   period: 2025
@@ -1359,3 +1362,167 @@
     # Form 511 item F: no regular exemption for a filer who can be claimed;
     # the filer is under 65 and not blind, so no special or blind exemption.
     ok_count_exemptions: 0
+
+- name: Michigan - the repeal preserves the exemption for a veteran with a partial disability rating
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse:
+        age: 22
+        is_tax_unit_spouse: true
+        is_service_connected_disabled_veteran: true
+        is_fully_disabled_service_connected_veteran: false
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child]
+    households:
+      household:
+        members: [filer, spouse, child]
+        state_code: MI
+  output:
+    # $5,800 for the spouse + $1,500 for the claimable head + $500 for the
+    # qualified disabled veteran + $0 for the child = $7,800.
+    mi_exemptions: 7_800
+
+- name: Oklahoma - a claimable blind filer age 70 keeps both special exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 70
+        is_blind: true
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: OK}}
+  output:
+    # $8,000 is below the $15,000 single-filer AGI limit. 0 regular + 1
+    # for age 65 or older + 1 for blindness = 2 exemptions.
+    ok_count_exemptions: 2
+
+- name: California - a claimable blind filer age 70 receives none of the three exemption credits
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 70
+        is_blind: true
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: CA}}
+  output:
+    # Form 540 lines 7–9 disallow each credit. 0 eligible exemptions × $153 = $0.
+    ca_exemptions: 0
+
+- name: Kansas - a claimable single filer has no ordinary exemption in 2023
+  period: 2023
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: KS}}
+  output:
+    # 0 eligible filers × $2,250 + $0 veteran exemption = $0.
+    ks_exemptions: 0
+
+- name: Kansas - a claimable single filer keeps the filing-status exemption in 2024
+  period: 2024
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: KS}}
+  output:
+    # Notice 24-08. $9,160 single-filer amount + $0 dependent or veteran exemptions.
+    ks_exemptions: 9_160
+
+- name: Delaware - zero tax limits an independent filer's personal credit to zero
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 40
+        employment_income: 0
+    households: {household: {members: [filer], state_code: DE}}
+  output:
+    # 1 eligible filer × $110 = $110 potential. min($110, $0 liability) = $0 applied.
+    de_income_tax_before_non_refundable_credits_unit: 0
+    de_personal_credit_potential: 110
+    de_personal_credit: 0
+
+- name: Nebraska - a claimable filer ineligible for either federal credit keeps the own credit
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        ne_claimable_for_federal_child_or_dependent_credit: false
+    households: {household: {members: [filer], state_code: NE}}
+  output:
+    # 1 eligible filer × $171; the out-of-unit credit exclusion does not apply.
+    ne_exemptions: 171
+
+- name: Maryland - a low-income claimable single filer keeps the own exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: MD}}
+  output:
+    # Md. Tax-General §10-211(a)(1), (b)(1). 1 filer × $3,200 = $3,200.
+    md_total_personal_exemptions: 3_200
+
+- name: Delaware - the repeal removes a dependent credit restored by the claimant filing exception
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse:
+        age: 22
+        is_tax_unit_spouse: true
+        employment_income: 8_000
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units: {tax_unit: {members: [filer, spouse, child]}}
+    households: {household: {members: [filer, spouse, child], state_code: DE}}
+  output:
+    # The baseline counts the spouse and child. The repeal counts only the
+    # spouse, so the potential personal credit is 1 × $110.
+    de_personal_credit_potential: 110

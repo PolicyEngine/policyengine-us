@@ -9399,6 +9399,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the specific unit-size rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ne:personal-exemption-credit-claimability
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Nebraska exclude a filer who is eligible for a federal child or dependent credit on another
+    return even when the other taxpayer does not take that credit?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 77-2716.01(1)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: instructions
+    citation: 2025 Nebraska Form 1040N booklet, lines 4a and 4b, PDF page 12
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+  readings:
+    statute: Excludes an individual who can be claimed for a child or dependent credit on another federal return.
+    other: The instructions use actual claims for federal credit purposes. The printed form on PDF page 34
+      instead asks about general dependency eligibility.
+  example: In 2025 an unclaimed single filer who qualifies for a federal dependent credit on another return
+    receives $0 under the statute and $171 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_claimable_for_federal_child_or_dependent_credit.py
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: The model defaults to general dependency eligibility when the filer does not supply credit-specific
+    eligibility on the other return.
 - id: us-nh:fanf-resource-limit-equality
   program: tanf
   years:

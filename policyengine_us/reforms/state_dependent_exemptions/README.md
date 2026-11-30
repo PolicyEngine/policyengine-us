@@ -6,15 +6,15 @@ Hawaii: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewh
 Illinois: Neutralize dependent exemptions
 Indiana: Change the `tax_unit_size` to `head_spouse_count`
 Iowa: Remove the dependent exemption structure from `ia_exemption_credit`
-Kansas: Remove the dependents from the exemption count
+Kansas: Before 2024, count one ordinary exemption per filer who cannot be claimed as a dependent. From 2024, keep the filing-status amount.
 Louisiana: Neutralize dependent exemptions
-Maryland: Change the `tax_unit_size` to `head_spouse_count`
+Maryland: Keep the filers’ own exemptions, including $3,200 for a low-income single filer who can be claimed.
 Massachusetts: Remove the dependent exemption structure from `ma_income_tax_exemption_threshold`
-Michigan: Change the `tax_unit_size` to `head_spouse_count`, and remove the dependents from `mi_exemptions` on a return with a filer who can be claimed as a dependent
+Michigan: Keep the filers’ own exemptions and the qualified disabled veteran allowance. Remove dependent exemptions that the claimant filing exception restores.
 Minnesota: Neutralize dependent exemptions
 Mississippi: Neutralize dependent exemptions
 Montana: Neutralize the dependent exemptions person
-Nebraska: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
+Nebraska: Keep the personal exemption credit for each filer who is ineligible for a federal child or dependent credit on another return.
 New Jersey: Neutralize dependent exemptions
 New Mexico: Neutralize the deduction for certain dependents
 New York: Neutralize dependent exemptions
@@ -26,16 +26,19 @@ South Carolina: Neutralize dependent exemptions
 Utah: Neutralize the personal exemption amount
 Vermont: Remove the dependents from the personal exemptions, counting `head_spouse_count_not_dependent_elsewhere`
 Virginia: Only apply the personal exemptions to a head or spouse who cannot be claimed as a dependent
-West Virginia: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
+West Virginia: Keep $2,000 per independent filer and $500 per filer who can be claimed as a dependent.
 Wisconsin: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
 Arizona: Neutralize dependent exemptions
 Arkansas: Neutralize dependent exemptions
-Delaware: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
+Delaware: Count eligible filers in `de_personal_credit_potential`. The applied credit remains limited by tax liability. Filing Status 4 uses `de_personal_credit_indv` and retains its dependent allocation.
 Idaho: Neutralize dependent exemptions CTC
 Iowa: Change the `tax_unit_size` to `head_spouse_count`
 Kentucky: Change the `tax_unit_size` in family_size to `head_spouse_count`
 Maine: Neutralize dependent exemptions
-Nebraska: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
 Oklahoma: Remove CTC portion and update return
 
-Where a state's baseline gives no personal exemption (in Oklahoma, no regular exemption) to a filer who can be claimed as a dependent on another return, the reform keeps that rule: California, Delaware, Hawaii, Kansas before 2024, Maryland, Michigan, Nebraska, Ohio, Oklahoma, Rhode Island, Vermont, Virginia, West Virginia and Wisconsin. Where the baseline lets such a filer keep it, so does the reform: Georgia, Indiana, Iowa, Kansas from 2024, Kentucky's family size and Massachusetts.
+The reform preserves the claimable-filer restriction on ordinary personal exemptions
+or credits in California, Delaware, Hawaii, Kansas before 2024, Ohio, Oklahoma,
+Rhode Island, Vermont, Virginia, and Wisconsin. A claimable filer keeps their
+own allowance in Georgia, Indiana, Iowa, Kansas from 2024, Maryland, and
+Massachusetts. Kentucky keeps the filer in its family-size calculation.

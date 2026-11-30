@@ -3,6 +3,12 @@ from policyengine_core.periods import period as period_
 from policyengine_us.variables.gov.states.ca.tax.income.exemptions.ca_exemptions import (
     ca_personal_aged_blind_exemption_count,
 )
+from policyengine_us.variables.gov.states.mi.tax.income.exemptions.mi_exemptions import (
+    mi_exemptions as baseline_mi_exemptions,
+)
+from policyengine_us.variables.gov.states.ne.tax.income.exemptions.ne_exemptions import (
+    ne_personal_exemption_filer_count,
+)
 
 
 def create_repeal_state_dependent_exemptions() -> Reform:
@@ -84,54 +90,28 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         defined_for = StateCode.MI
         unit = USD
         definition_period = YEAR
-        reference = (
-            "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
-            "https://www.legislature.mi.gov/Publications/TaxpayerGuide.pdf",
-        )
+        reference = baseline_mi_exemptions.reference
 
         def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states.mi.tax.income.exemptions
-
-            # Personal Exemptions & Stillborn Exemptions
-            personal_exemption = tax_unit("mi_personal_exemptions", period)
-
-            # Disabled exemptions
-            disabled_people = add(
-                tax_unit, period, ["mi_disabled_exemption_eligible_person"]
-            )
-            disabled_exemption = disabled_people * p.disabled.amount.base
-
-            # Disabled veteran exemptions
-            disabled_veterans = add(
-                tax_unit, period, ["is_fully_disabled_service_connected_veteran"]
-            )
-            disabled_veteran_exemption = disabled_veterans * p.disabled.amount.veteran
-
-            # MCL 206.30(4), as in the baseline: a filer who can be claimed as
-            # a dependent gets no personal exemption but subtracts $1,500, and
-            # the other spouse keeps their own. The baseline also allows that
-            # return's dependents when the would-be claimant meets the filing
-            # exception; the reform repeals those too.
+            # The baseline already uses the reformed personal exemption on
+            # returns without a claimable filer. Its separate claimable-filer
+            # calculation can still grant dependent exemptions under the
+            # claimant filing exception.
+            exemptions = baseline_mi_exemptions.formula(tax_unit, period, parameters)
             filers = add(tax_unit, period, ["is_tax_unit_head_or_spouse"])
             independent_filers = tax_unit(
                 "head_spouse_count_not_dependent_elsewhere", period
             )
-            dependent_filers = filers - independent_filers
-            stillborn = tax_unit("tax_unit_stillborn_children", period)
-            independent_filer_exemptions = (
-                independent_filers + where(independent_filers > 0, stillborn, 0)
-            ) * p.personal
-            dependent_filer_exemptions = dependent_filers * p.dependent_on_other_return
-
-            return (
-                where(
-                    dependent_filers > 0,
-                    independent_filer_exemptions + dependent_filer_exemptions,
-                    personal_exemption,
-                )
-                + disabled_exemption
-                + disabled_veteran_exemption
+            dependent_taxpayer = tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
+            restored_dependents = where(
+                (filers > independent_filers) & ~dependent_taxpayer,
+                max_(tax_unit("tax_unit_size", period) - filers, 0),
+                0,
+            )
+            p = parameters(period).gov.states.mi.tax.income.exemptions
+            return exemptions - restored_dependents * p.personal
 
     class ne_exemptions(Variable):
         value_type = float
@@ -139,21 +119,14 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         label = "Nebraska exemptions amount"
         unit = USD
         definition_period = YEAR
-        reference = (
-            "https://revenue.nebraska.gov/files/doc/tax-forms/2021/f_1040n_booklet.pdf",
-            "https://revenue.nebraska.gov/files/doc/2022_Ne_Individual_Income_Tax_Booklet_8-307-2022_final_5.pdf",
-        )
         defined_for = StateCode.NE
+        reference = (
+            "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01"
+        )
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ne.tax.income.exemptions
-            # The filers' own credits: none for a filer who can be claimed as
-            # a dependent (Neb. Rev. Stat. 77-2716.01), as in the baseline's
-            # federal count.
-            own_exemptions = tax_unit(
-                "head_spouse_count_not_dependent_elsewhere", period
-            )
-            return own_exemptions * p.amount
+            return ne_personal_exemption_filer_count(tax_unit, period) * p.amount
 
     class oh_personal_exemptions_eligible_person(Variable):
         value_type = bool
@@ -506,19 +479,17 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             )
             return own_exemptions * p.exemption.base
 
-    class de_personal_credit(Variable):
+    class de_personal_credit_potential(Variable):
         value_type = float
         entity = TaxUnit
-        label = "Delaware personal credit"
+        label = "Delaware personal credit before the liability limit"
         unit = USD
         definition_period = YEAR
-        reference = "https://revenuefiles.delaware.gov/2022/PIT-RES_TY22_2022-02_Instructions.pdf"
+        reference = "https://delcode.delaware.gov/title30/c011/sc02/index.html#1110"
         defined_for = StateCode.DE
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.de.tax.income.credits
-            # The filers' own credits: none for a filer who can be claimed as
-            # a dependent, as in the baseline's federal count.
             own_exemptions = tax_unit(
                 "head_spouse_count_not_dependent_elsewhere", period
             )
@@ -611,7 +582,7 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             self.update_variable(ma_income_tax_exemption_threshold)
             self.update_variable(wi_base_exemption)
             self.update_variable(ia_exemption_credit)
-            self.update_variable(de_personal_credit)
+            self.update_variable(de_personal_credit_potential)
             self.update_variable(ky_family_size_tax_credit_threshold)
             self.update_variable(ok_child_care_child_tax_credit)
 
