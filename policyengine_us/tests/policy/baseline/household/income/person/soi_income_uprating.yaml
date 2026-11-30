@@ -1,0 +1,81 @@
+# Each dated $1,000 input is multiplied by (output-year SOI total / population)
+# divided by (input-year SOI total / population). The arithmetic below uses
+# thousands for both totals and population. IRS Publication 1304 Table 1.4 is the source
+# for income, Table 1.4A for short-term gains, and the CBO 2025 Demographic
+# Outlook, Figure 2, for population.
+
+- name: Dated income inputs follow IRS SOI actuals for 2021 through 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    alimony_income:
+      2020: 1_000
+    tip_income:
+      2021: 1_000
+    farm_operations_income:
+      2022: 1_000
+    farm_rent_income:
+      2022: 1_000
+    non_qualified_dividend_income:
+      2020: 1_000
+    partnership_income:
+      2022: 1_000
+    qualified_dividend_income:
+      2020: 1_000
+    rental_income:
+      2022: 1_000
+    partnership_self_employment_net_earnings:
+      2020: 1_000
+    short_term_capital_gains:
+      2022: 1_000
+    social_security_retirement_reported:
+      2022: 1_000
+    tax_exempt_interest_income:
+      2020: 1_000
+    tax_exempt_private_pension_income:
+      2020: 1_000
+    taxable_interest_income:
+      2020: 1_000
+    taxable_private_pension_income:
+      2020: 1_000
+    unemployment_compensation:
+      2022: 1_000
+  output:
+    alimony_income:
+      # 1,000 × (7,432,678 / 339,654) / (9,659,488 / 336,810)
+      2022: 763.03
+      # 1,000 × (6,686,429 / 342,835) / (9,659,488 / 336,810)
+      2023: 680.05
+    # 1,000 × (10,204,095,705 / 342,835) / (9,022,352,941 / 338,039)
+    tip_income: 1_115.16
+    # 1,000 × (-27,788,190 / 342,835) / (-25,342,708 / 339,654)
+    farm_operations_income: 1_086.32
+    # 1,000 × (6,281,620 / 342,835) / (6,073,960 / 339,654)
+    farm_rent_income: 1_024.59
+    # 1,000 × (168,154,685 / 342,835) / (67,632,347 / 336,810)
+    non_qualified_dividend_income: 2_442.61
+    # 1,000 × (991,100,084 / 342,835) / (1,031,207,920 / 339,654)
+    partnership_income: 952.19
+    # 1,000 × (336,070,296 / 342,835) / (260,244,440 / 336,810)
+    qualified_dividend_income: 1_268.67
+    # 1,000 × (56,372,332 / 342,835) / (51,428,727 / 339,654)
+    rental_income: 1_085.95
+    # 1,000 × (530,380,019 / 342,835) / (436,378,623 / 336,810)
+    partnership_self_employment_net_earnings: 1_194.05
+    # 1,000 × (70,482,448 / 342,835) / (77,731,595 / 339,654)
+    short_term_capital_gains: 898.33
+    # 1,000 × (973,642,779 / 342,835) / (871,307,268 / 339,654)
+    social_security_retirement_reported: 1_107.08
+    # 1,000 × (66,091,992 / 342,835) / (59,449,107 / 336,810)
+    tax_exempt_interest_income: 1_092.20
+    # 1,000 × (662,770,341 / 342,835) / (580,350,454 / 336,810)
+    tax_exempt_private_pension_income: 1_121.95
+    taxable_interest_income:
+      # 1,000 × (103,535,203 / 338,039) / (127,375,994 / 336,810)
+      2021: 809.88
+      # 1,000 × (313,812,674 / 342,835) / (127,375,994 / 336,810)
+      2023: 2_420.38
+    # 1,000 × (932,130,236 / 342,835) / (827,597,726 / 336,810)
+    taxable_private_pension_income: 1_106.51
+    # 1,000 × (30,939,046 / 342,835) / (30,247,572 / 339,654)
+    unemployment_compensation: 1_013.37
