@@ -1,3 +1,31 @@
+## [2.156.3] - 2026-11-30
+
+### Fixed
+
+- Apply the SNAP net income test to Idaho BBCE households without an elderly or disabled member.
+
+
+## [2.156.2] - 2026-11-30
+
+### Changed
+
+- Test Vermont's child care family balance against the department's sample invoices.
+
+
+## [2.156.1] - 2026-11-30
+
+### Fixed
+
+- Divide monthly income by 4.33 weeks in New Hampshire's child care cost share, as He-C 6910.18(b) directs.
+
+
+## [2.156.0] - 2026-11-30
+
+### Added
+
+- Capture official sources for the source-conflict register and add a Hawaii claim-of-right AGI test without changing the model. Require nonempty excerpts in source capture checks.
+
+
 ## [2.155.8] - 2026-11-30
 
 ### Fixed
