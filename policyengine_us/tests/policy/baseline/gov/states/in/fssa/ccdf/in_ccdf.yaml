@@ -1,6 +1,7 @@
 # Tests for in_ccdf (SPMUnit, MONTH, USD) — the monthly subsidy.
 # Subsidy = max(min(pre-subsidy childcare expenses, sum of per-child max rates)
 #               - monthly copay, 0).
+# The active-voucher minimum applies when the copay exceeds positive capped expenses.
 # The copay variable converts Indiana's weekly copay to monthly (* 52 / 12).
 # The family pays directly for any provider charge above the reimbursement rate.
 # Policy Manual Section 2.6. The October 2025 schedule sets the mixed rates.
@@ -200,3 +201,39 @@
     # (387 + 51) * 52/12 = 1,898/month. Expenses 5,000/month are capped at 1,898.
     # Income 22,720 is below the 3-person guideline of 27,320, so the copay is zero.
     in_ccdf: 1_898
+
+- name: Active single-child voucher retains the weekly dollar minimum.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN]}
+    county: {2026: [ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN]}
+    age: {2026: [8, 8, 8, 8, 8]}
+    in_ccdf_provider_type: [REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY, REGISTERED_MINISTRY]
+    in_ccdf_eligible: [true, true, true, true, true]
+    is_in_ccdf_enrolled: [true, false, true, true, true]
+    in_ccdf_copay: [185, 185, 185, 185, 150]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [3_600, 3_600, 0, -12, 3_600]}
+  output:
+    # min(300/month in charges, 40/week * 52/12) = 173.33/month.
+    # 185 exceeds 173.33, so the active voucher pays 1/week * 52/12 = 4.33.
+    # The minimum applies only to an enrolled family with positive capped expenses.
+    # With a 150 copay, the active voucher pays 173.33 - 150 = 23.33.
+    in_ccdf: [4.33, 0, 0, 0, 23.33]
+
+- name: October 2026 prorates the active voucher minimum from October 4.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN}
+    county: {2026: ADAMS_COUNTY_IN}
+    age: {2026: 8}
+    in_ccdf_provider_type: REGISTERED_MINISTRY
+    in_ccdf_eligible: true
+    is_in_ccdf_enrolled: true
+    in_ccdf_copay: 185
+    spm_unit_pre_subsidy_childcare_expenses: {2026: 3_600}
+  output:
+    # The copay exceeds the 40/week * 52/12 = 173.33 monthly cap.
+    # 1/week * 52/12 * 28/31 = 3.91/month for the documented 28 days.
+    in_ccdf: 3.91

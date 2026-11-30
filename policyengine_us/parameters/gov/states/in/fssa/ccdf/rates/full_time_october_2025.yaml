@@ -9,6 +9,11 @@ metadata:
   period: week
   unit: currency-USD
   label: Indiana CCDF regional full-time weekly reimbursement rates
+  documentation: >-
+    October 2025 combines four days at the prior rate and 27 days at the
+    regional rate, which took effect October 5. The Benton county web table
+    lists $389 per week for a Level 3 licensed-center toddler. The statewide
+    schedule and final report both list $315, which this parameter uses.
   breakdown:
     - [URBAN, MIXED, RURAL]
     - in_ccdf_provider_type
@@ -19,7 +24,9 @@ metadata:
       href: https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=1
     - title: "Indiana OECOSL, Frequently Asked Questions (Sept. 22, 2025) #page 1-2"
       href: https://www.in.gov/fssa/carefinder/files/ReimbursementRateFAQs.pdf#page=1
-    - title: Indiana OECOSL, Provider Reimbursements (Exempt Centers tables)
+    - title: Indiana OECOSL, 2025 reimbursement rate final report (Figure 1)
+      href: https://www.in.gov/dA/4768ac0976/2025ChildCareSubsidyReimbRate.pdf.pdf?language_id=1#page=3
+    - title: Indiana OECOSL, Provider Reimbursements (Benton and Exempt Centers tables)
       href: https://www.in.gov/fssa/carefinder/provider-reimbursements
 
 URBAN:

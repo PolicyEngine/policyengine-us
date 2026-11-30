@@ -300,9 +300,7 @@
     # 51/week * 52/12 = 221.00/month
     in_ccdf_max_rate_per_child: 221.00
 
-# --- Pre-cut rate era (before October 5, 2025) ---
-
-- name: Case 17, October 2025 starts under the FY2023 rate.
+- name: Case 17, Benton infant ceiling includes the October 5 rate change.
   period: 2025-10
   absolute_error_margin: 0.1
   input:
@@ -318,8 +316,8 @@
         state_code: {2025: IN}
         county: {2025: BENTON_COUNTY_IN}
   output:
-    # On October 1, the FY2023 infant rate was 416/week * 52/12 = 1,802.67/month
-    in_ccdf_max_rate_per_child: 1_802.67
+    # (4 days * 416/week + 27 days * 369/week) / 31 * 52/12 = 1,625.28/month.
+    in_ccdf_max_rate_per_child: 1_625.28
 
 - name: Case 18, licensed center base infant rate by county.
   period: 2026-01
@@ -347,3 +345,46 @@
   output:
     # Marion is urban. Weekly rates of 47 (base), 51, and 56 times 52/12.
     in_ccdf_max_rate_per_child: [203.67, 221, 242.67]
+
+- name: Marion infant ceiling includes the October 5 rate change.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    county: {2025: MARION_COUNTY_IN}
+    age: {2025: 0.5}
+  output:
+    # (4 days * 416/week + 27 days * 411/week) / 31 * 52/12 = 1,783.80/month.
+    in_ccdf_max_rate_per_child: 1_783.80
+
+- name: Marion infants can attend providers in different counties.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      benton_infant:
+        age: 0.5
+        in_ccdf_provider_county: BENTON_COUNTY_IN
+      marion_infant:
+        age: 0.5
+    households:
+      household:
+        members: [benton_infant, marion_infant]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Rural Benton is 369/week * 52/12 = 1,599/month.
+    # The second infant defaults to urban Marion at 411/week * 52/12 = 1,781/month.
+    in_ccdf_max_rate_per_child: [1_599, 1_781]
+
+- name: Rural Level 3 licensed-center toddlers use the state PDF rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county: [BENTON_COUNTY_IN, WHITE_COUNTY_IN]
+    age: [2, 2]
+    in_ccdf_ptq_level: [PTQ_3, PTQ_3]
+  output:
+    # Both state PDFs give 315/week * 52/12 = 1,365/month in the rural region.
+    in_ccdf_max_rate_per_child: [1_365, 1_365]
