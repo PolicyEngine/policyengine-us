@@ -1,0 +1,1 @@
+Exempt eligible student earnings and use eligible group size for Iowa Family Investment Program need and payment standards. Apply the five-year immigration bar and require a qualifying child for assistance.

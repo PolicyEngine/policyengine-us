@@ -142,3 +142,28 @@
     # 20% deduction: $1,000 * 0.20 = $200
     # Net: $1,000 - $200 = $800 < $986
     ia_fip_net_income_eligible: true
+
+- name: Exempt wages do not increase the applicant's earned income deduction
+  # The child's $400 is exempt. The parent's $900 × 0.80 = $720
+  # is above the two-person standard of need of $719.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 10_800
+      child:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4_800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_net_income_eligible: false
+    ia_fip_gross_income: 900

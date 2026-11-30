@@ -195,3 +195,44 @@
   output:
     # defined_for StateCode.IA, other states return 0
     ia_fip_standard_of_need: 0
+
+- name: An SSI recipient is excluded from the standard of need
+  # The parent gets $600 of SSI. 2 - 1 = 1 eligible member, with a $365 standard of need.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        ssi: 600
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_standard_of_need: 365
+
+- name: An ineligible immigrant is excluded from the standard of need
+  # The parent is undocumented. 2 - 1 = 1 eligible member, with a $365 standard of need.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        years_since_us_entry: 2
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_standard_of_need: 365

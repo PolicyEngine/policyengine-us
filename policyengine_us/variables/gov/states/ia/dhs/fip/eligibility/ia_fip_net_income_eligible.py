@@ -18,7 +18,7 @@ class ia_fip_net_income_eligible(Variable):
         # Note: Does NOT include the 58% work incentive disregard
         p = parameters(period).gov.states.ia.dhs.fip.income
         gross_income = spm_unit("ia_fip_gross_income", period)
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = spm_unit("ia_fip_nonexempt_earned_income", period)
         earned_income_deduction = gross_earned * p.earned_income_deduction
         net_income = gross_income - earned_income_deduction
         standard_of_need = spm_unit("ia_fip_standard_of_need", period)

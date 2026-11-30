@@ -58,3 +58,24 @@
     # After 58% work incentive disregard: $1,600 * 0.42 = $672
     # Annual: $672 * 12 = $8,064
     ia_fip_countable_earned_income: 8_064
+
+- name: The earned income deductions start after the student exclusion
+  # $4,800 / 12 = $400 in exempt wages. $0 × 0.80 × 0.42 = $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4_800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_countable_earned_income: 0

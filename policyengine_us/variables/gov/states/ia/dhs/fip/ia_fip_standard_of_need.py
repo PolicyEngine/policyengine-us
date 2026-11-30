@@ -14,10 +14,10 @@ class ia_fip_standard_of_need(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
-        people = spm_unit("spm_unit_size", period.this_year)
-        capped_people = min_(people, p.max_unit_size).astype(int)
-        additional_people = people - capped_people
+        people = spm_unit("ia_fip_eligible_group_size", period)
+        capped_people = max_(1, min_(people, p.max_unit_size)).astype(int)
+        additional_people = max_(people - capped_people, 0)
 
         base = p.need_standard.main[capped_people]
         additional_amount = p.need_standard.additional * additional_people
-        return base + additional_amount
+        return where(people > 0, base + additional_amount, 0)

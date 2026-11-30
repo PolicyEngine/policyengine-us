@@ -154,7 +154,7 @@
     # Recipients have $5,000 limit, $6,000 > $5,000
     ia_fip_eligible: false
 
-- name: Case 7, eligible pregnant woman.
+- name: Case 7, pregnancy alone at the July 2025 rule date.
   period: 2025
   input:
     people:
@@ -175,8 +175,11 @@
         members: [person1]
         state_code: IA
   output:
-    # Pregnant woman is demographically eligible
-    ia_fip_eligible: true
+    # The prior formula includes pregnancy in June. In July, the family has
+    # 0 qualifying children.
+    ia_fip_eligible:
+      2025-06: true
+      2025-07: false
 
 - name: Case 8, eligible family with moderate income.
   period: 2025
@@ -212,3 +215,68 @@
     # 58% work incentive: $4,800 * 0.58 = $2,784
     # Countable income: $4,800 - $2,784 = $2,016 < $5,112 - PASS Test 3
     ia_fip_eligible: true
+
+- name: Two recent permanent residents are barred from FIP
+  # Both entered 2 years ago. 2 < 5, so no one qualifies and the grant is $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+      child:
+        age: 5
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_eligible: false
+    ia_fip: 0
+
+- name: Pregnancy alone does not qualify for FIP
+  # There are 0 dependent children, so the grant is $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_pregnant: true
+    spm_units:
+      family:
+        members: [parent]
+    households:
+      home:
+        members: [parent]
+        state_code: IA
+  output:
+    ia_fip_eligible: false
+    ia_fip: 0
+
+- name: A citizen parent with only a barred child cannot receive FIP
+  # The child entered 2 years ago. 2 < 5, so there are 0 eligible children.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_eligible: false
+    ia_fip: 0

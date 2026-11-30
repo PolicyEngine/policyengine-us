@@ -377,3 +377,28 @@
         state_code: IL
   output:
     ia_fip: 0
+
+- name: A full-time high-school student's wages do not reduce the grant
+  # $4,800 / 12 = $400 in exempt wages. Gross and countable income are $0.
+  # The grant is $361 - $0 = $361.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4_800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_gross_income: 0
+    ia_fip_countable_income: 0
+    ia_fip: 361

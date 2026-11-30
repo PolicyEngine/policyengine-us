@@ -1,0 +1,16 @@
+description: Iowa exempts these immigration statuses from the Family Investment Program five-year waiting period.
+
+values:
+  2025-07-01:
+    - REFUGEE
+    - ASYLEE
+    - CUBAN_HAITIAN_ENTRANT
+    - DEPORTATION_WITHHELD
+
+metadata:
+  unit: list
+  period: month
+  label: Iowa FIP immigration statuses exempt from the five-year bar
+  reference:
+    - title: Iowa Administrative Code 441-41.23(5)(a)(2)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=9
