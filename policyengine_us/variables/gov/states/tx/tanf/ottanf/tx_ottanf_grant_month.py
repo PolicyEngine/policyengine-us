@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 def _monthly_values(spm_unit, variable, year):
@@ -27,7 +28,7 @@ class tx_ottanf_grant_month(Variable):
         # Look back until no earlier grant can affect the next year's choice.
         options_by_year = [(period, offers)]
         prior_year = period.last_year
-        while True:
+        while prior_year.start.year >= FIRST_MODELED_YEAR:
             offers = _monthly_values(spm_unit, "tx_ottanf", prior_year)
             took_up_tanf = spm_unit("takes_up_tanf_if_eligible", prior_year)
             offers = offers * took_up_tanf

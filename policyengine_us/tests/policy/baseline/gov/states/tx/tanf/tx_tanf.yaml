@@ -220,3 +220,23 @@
     # The 2026 household declines the $1,000 offer, so January's $100 is payable.
     tanf: {2026: 0, 2027: 100}
     tx_tanf: {2027-01: 100}
+
+- name: No One-Time TANF grant from before the first modeled year restricts regular TANF
+  period: 2015
+  input:
+    state_code: {2014: TX, 2015: TX}
+    tx_regular_tanf: {2015-01: 100}
+    tx_ottanf_eligible: {2014-12: true}
+  output:
+    # The model starts in 2015, so it computes no 2014 grant and pays January's $100.
+    tx_tanf: {2015-01: 100}
+
+- name: The One-Time TANF choice looks back no further than the first modeled year
+  period: 2015
+  input:
+    state_code: {2014: TX, 2015: TX}
+    tx_regular_tanf: {2015-01: 100}
+    tx_ottanf_eligible: {2014-12: true, 2015-01: true}
+  output:
+    # No 2014 grant is computed, so January 2015's $1,000 offer beats $100.
+    tx_tanf: {2015-01: 1_000}
