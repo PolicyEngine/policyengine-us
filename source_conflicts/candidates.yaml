@@ -11519,6 +11519,35 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:tanf-maximum-reserve-boundary
+  program: tanf
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Is a TANF case eligible when its countable reserve is exactly $2,250?
+  sources:
+  - kind: plan
+    citation: Oklahoma TANF State Plan, Resources (printed page 7)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8
+  - kind: form
+    citation: Oklahoma TANF State Plan, Attachment A, Appendix C-1, Schedule IX.C (July 2023, printed page 5)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=27
+  - kind: form
+    citation: OKDHS Appendix C-1, Schedule IX.C (July 2026, page 5)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
+  readings:
+    statute: No statute supplies the boundary. The state plan's Resources section describes a reserve below $2,250.
+    other: The July 2023 and July 2026 editions of Schedule IX.C include reserves equal to $2,250.
+  example: A nine-person case with $2,250 in savings and no income qualifies for the $650 grant under Schedule IX.C.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ok/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_resources_eligible.py
+    prs: []
+  state: open
+  note: PolicyEngine applies the specific TANF reserve standard in Schedule IX.C from the July 2023 edition.
 - id: us-ok:ssp-ineligible-child-allocation
   program: ssi-state-supplement
   years:

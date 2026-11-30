@@ -1,0 +1,14 @@
+description: Oklahoma excludes up to this amount of equity in one automobile under the Temporary Assistance for Needy Families program.
+
+values:
+  2023-07-01: 5_000
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Oklahoma TANF automobile equity exclusion
+  reference:
+    - title: Oklahoma TANF State Plan, Attachment A, Appendix C-1, Schedule IX.C (July 2023)
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=27
+    - title: OKDHS Appendix C-1, Maximum Income, Resource, and Payment Standards, Schedule IX.C (July 2026)
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
