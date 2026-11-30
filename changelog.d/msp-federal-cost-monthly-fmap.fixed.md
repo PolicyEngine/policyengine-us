@@ -1,1 +1,1 @@
-Corrected how the model splits Qualified Medicare Beneficiary and Specified Low-Income Medicare Beneficiary costs between federal and state budgets by using each month's matching rate.
+Corrected the federal and state split for Qualified Medicare Beneficiary and Specified Low-Income Medicare Beneficiary costs using the regular FMAP table entry for each month. The table excludes temporary increases, including the 2023 increase. FY 2027 rates are tracked in #10891.

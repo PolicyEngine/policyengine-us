@@ -105,3 +105,58 @@
     msp_cost: 349.40
     msp_federal_cost: 349.40
     msp_state_cost: 0
+
+- name: Arizona SLMB crosses October and QMB and QI stay person-specific
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_medicare_eligible: true
+        is_federal_medicaid_immigration_status_eligible: true
+        is_medicaid_eligible: false
+        medicaid_enrolled: false
+        msp_asset_eligible: true
+        msp_fpg: {2024: 15_000}
+        msp_countable_income:
+          2024-09: 1_400
+          2024-10: 1_400
+          2024-11: 2_000
+          2024: 22_800
+      person2:
+        is_medicare_eligible: true
+        is_federal_medicaid_immigration_status_eligible: true
+        is_medicaid_eligible: false
+        medicaid_enrolled: false
+        is_premium_free_part_a: true
+        msp_asset_eligible: true
+        msp_fpg: {2024: 15_000}
+        msp_countable_income:
+          2024-09: 1_250
+          2024-10: 1_500
+          2024-11: 1_687.50
+          2024: 22_437.50
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      couple:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      home:
+        members: [person1, person2]
+        state_code: AZ
+  output:
+    msp_category:
+      2024-09: [SLMB, QMB]
+      2024-10: [SLMB, QI]
+      2024-11: [NONE, NONE]
+    # SLMB total = 2 × $174.70. Federal = $174.70 × (66.29% + 64.89%).
+    # QMB in September = $174.70 + ($16,779 / 12) × 20% = $454.35.
+    # With QI in October, total = $454.35 + $174.70.
+    # Federal = $454.35 × 66.29% + $174.70 × 100%.
+    # State = total minus federal for each person.
+    msp_cost: [349.40, 629.05]
+    msp_federal_cost: [229.17, 475.89]
+    msp_state_cost: [120.23, 153.16]
