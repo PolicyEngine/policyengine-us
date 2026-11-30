@@ -38,3 +38,28 @@
     own_children_in_household: 0
   output:
     ca_la_infant_supplement_eligible_person: false
+
+- name: A foster parent first qualifies in the child's birth month
+  period: 2026-06
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: {2026-06: true, 2026-07: true}
+        own_children_in_household: {2026: 1}
+        current_pregnancy_month: {2026-06: 9, 2026-07: 0}
+      child:
+        person_id: {2026: 12}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        social_security_birth_month: {2026: 7}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement_eligible_person:
+      2026-06: [false, false]  # One annual child minus one unborn child leaves zero.
+      2026-07: [true, false]  # One annual child minus zero unborn children leaves one.

@@ -436,3 +436,85 @@
         county_str: {2015: FRESNO_COUNTY_CA}
   output:
     ca_la_infant_supplement: 411  # $411 * 1 own child * 1 month.
+
+- name: Two foster parents receive one supplement for their shared child
+  period: 2026-07
+  input:
+    people:
+      first_parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      second_parent:
+        person_id: {2026: 12}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      child:
+        person_id: {2026: 13}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+    households:
+      household:
+        members: [first_parent, second_parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 932  # One child * $932 for July.
+
+- name: A shared child receives the primary custodian's placement rate
+  period: 2026-07
+  input:
+    people:
+      home_based_parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      residential_parent:
+        person_id: {2026: 12}
+        age: {2026: 19}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: {2026: 1}
+      child:
+        person_id: {2026: 13}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        ca_infant_supplement_primary_custody_parent_id: 12
+    households:
+      household:
+        members: [home_based_parent, residential_parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 1_429  # One child * $1,429 for the residential custodian.
+
+- name: A July birth receives six months of infant supplement
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+        current_pregnancy_month: {2026-01: 4, 2026-02: 5, 2026-03: 6, 2026-04: 7, 2026-05: 8, 2026-06: 9, 2026-07: 0}
+      child:
+        person_id: 12
+        age: 0
+        parent_1_id: 11
+        social_security_birth_month: 7
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement:
+      2026-06: 0  # No born child * $900.
+      2026-07: 932  # One born child * $932.
+      2026: 5_592  # 6 months * $932.

@@ -1,0 +1,11 @@
+description: California pays one infant supplement per eligible child.
+values:
+  0001-01-01: false
+  2020-02-07: true
+metadata:
+  unit: bool
+  period: month
+  label: California infant supplement limit of one payment per child
+  reference:
+    - title: California Department of Social Services All County Information Notice I-10-20
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2020/I-10_20.pdf#page=3
