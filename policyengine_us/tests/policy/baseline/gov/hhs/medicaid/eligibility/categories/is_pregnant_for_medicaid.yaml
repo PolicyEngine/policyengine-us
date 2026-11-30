@@ -1091,3 +1091,86 @@
     medicaid_household_size: 2
     is_pregnant_for_medicaid_fc: true
     is_medicaid_eligible: true
+
+# Appendix A-7, p. 1: ($4,212 + $137 + $114) x 12 = $53,556.
+- name: FL pregnant joint filer at size-three cutoff
+  period: 2026
+  input:
+    people:
+      applicant: {age: 30, is_pregnant: true, employment_income: 25000}
+      spouse: {age: 30, employment_income: 28556}
+    tax_units:
+      couple: {members: [applicant, spouse], filing_status: JOINT}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      couple: {members: [applicant, spouse], state_code: FL}
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 3
+        medicaid_household_income: 53556
+        is_medicaid_eligible: true
+
+# The spouses earn $25,000 + $28,568 = $53,568, or $4,464 per month.
+# The size-three cutoff is $4,212 + $137 + $114 = $4,463.
+- name: FL separately filing pregnant applicant includes cohabiting spouse
+  period: 2026
+  input:
+    people:
+      applicant: {age: 30, is_pregnant: true, employment_income: 25000}
+      spouse: {age: 30, employment_income: 28568}
+    tax_units:
+      filer: {members: [applicant], filing_status: SEPARATE, cohabitating_spouses: true}
+      spouse: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      couple: {members: [applicant, spouse], state_code: FL}
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 3
+        medicaid_household_income: 53568
+        is_medicaid_eligible: false
+
+# Appendix A-7, p. 1: ($3,337 + $109 + $91) x 12 = $42,444.
+- name: FL single pregnant filer at exact cutoff
+  period: 2026
+  input:
+    state_code: FL
+    age: 28
+    is_pregnant: true
+    filing_status: SINGLE
+    employment_income: 42444
+  output: {medicaid_household_size: 2, is_medicaid_eligible: true, is_chip_eligible: false}
+
+# $0 / 12 = $0, below the $3,537 size-two cutoff.
+- name: FL pregnant applicant with zero MAGI
+  period: 2026
+  input: {state_code: FL, age: 28, is_pregnant: true, filing_status: SINGLE}
+  output: {medicaid_household_income: 0, is_medicaid_eligible: true}
+
+# The Medicaid MAGI floor turns the $1,000 loss into $0 countable income.
+- name: FL pregnant applicant with negative business income
+  period: 2026
+  input:
+    state_code: FL
+    age: 28
+    is_pregnant: true
+    filing_status: SINGLE
+    self_employment_income: -1000
+  output: {medicaid_household_income: 0, is_medicaid_eligible: true}
+
+# Appendix A-7 extension: $22,601 + 6 x $876 + $904 + $753 = $29,514.
+# Round up $180,680 / 12 to $15,057, then round 6% and 5% up separately.
+# $354,156 / 12 = $29,513.
+- name: FL pregnancy at size 30 above the ratio cutoff
+  period: 2026
+  input:
+    state_code: FL
+    age: 28
+    is_pregnant: true
+    medicaid_household_size: 30
+    medicaid_household_income: 354156
+  output: {is_medicaid_eligible: true, is_chip_eligible: false}

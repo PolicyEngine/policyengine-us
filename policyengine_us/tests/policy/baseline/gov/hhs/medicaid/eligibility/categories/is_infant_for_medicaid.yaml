@@ -295,3 +295,23 @@
         is_infant_for_medicaid_fc: true
         is_medicaid_eligible: true
         is_chip_eligible: false
+
+# Appendix A-7, p. 1: ($24,434 + $734 + $611) x 12 = $309,348.
+- name: FL infant at the last explicit row
+  period: 2026
+  input: {state_code: FL, age: 0, medicaid_household_size: 24, medicaid_household_income: 309348}
+  output: {is_infant_for_medicaid_fc: true, is_medicaid_eligible: true, is_chip_eligible: false}
+
+# $309,348.12 / 12 = $25,779.01, one cent above the $25,779 cutoff.
+- name: FL infant one cent above the last explicit monthly cutoff
+  period: 2026
+  input: {state_code: FL, age: 0, medicaid_household_size: 24, medicaid_household_income: 309348.12}
+  output: {is_infant_for_medicaid_fc: false, is_medicaid_eligible: false, is_chip_eligible: true}
+
+# Appendix A-7 extension: $24,434 + $947 + $762 + $635 = $26,778.
+# At size 25, $12,690 monthly FPL gives $762 and $635 after rounding
+# 6% and 5% up separately. $321,318 / 12 = $26,776.50.
+- name: FL infant at size 25 just above the ratio cutoff
+  period: 2026
+  input: {state_code: FL, age: 0, medicaid_household_size: 25, medicaid_household_income: 321318}
+  output: {is_medicaid_eligible: true, is_chip_eligible: false}

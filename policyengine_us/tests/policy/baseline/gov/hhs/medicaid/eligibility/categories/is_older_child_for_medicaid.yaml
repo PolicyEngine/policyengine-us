@@ -325,3 +325,74 @@
         is_older_child_for_medicaid_fc: true
         is_medicaid_eligible: true
         is_chip_eligible: false
+
+# Appendix A-7, p. 1: $2,399 + $91 = $2,490. $29,880.12 / 12 = $2,490.01.
+- name: FL older child one cent above size-two cutoff, head of household
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 29880.12}
+      child: {age: 18}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      family: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      child: {medicaid_household_size: 2, is_medicaid_eligible: false, is_chip_eligible: true}
+
+# Appendix A-7, p. 1: ($2,399 + $91) x 12 = $29,880.
+- name: FL older child at size-two cutoff, surviving spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 29880}
+      child: {age: 6}
+    tax_units:
+      family: {members: [parent, child], filing_status: SURVIVING_SPOUSE}
+    households:
+      family: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      child: {medicaid_household_size: 2, is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7 extension: $16,248 + 2 x $630 + $659 = $18,167.
+# Round up $157,960 / 12 to $13,164, then round up 5% to $659.
+# $18,167 x 12 = $218,004.
+- name: FL older child at the size-26 Appendix A-7 extension
+  period: 2026
+  input: {state_code: FL, age: 18, medicaid_household_size: 26, medicaid_household_income: 218004}
+  output:
+    is_older_child_for_medicaid_fc: true
+    is_medicaid_eligible: true
+    is_chip_eligible: false
+
+# Georgia's ratio limit rounds $21,640 x 1.38 / 12 up to $2,489.
+- name: GA older child uses Georgia limit
+  period: 2026
+  input: {state_code: GA, age: 10, medicaid_household_size: 2, medicaid_household_income: 29880}
+  output: {is_older_child_for_medicaid_fc: false}
+
+# Florida's 2025 ratio limit rounds $37,650 x 1.38 / 12 up to $4,330.
+- name: FL older child before the annual table
+  period: 2025
+  input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53400}
+  output: {is_older_child_for_medicaid_fc: false}
+
+# The model uprates $38,680 by 331.359 / 321.943 for 2027.
+# The rounded-up 138% limit is $4,579. $53,412 / 12 = $4,451.
+- name: FL older child after the annual table
+  period: 2027
+  input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53412}
+  output: {is_older_child_for_medicaid_fc: true}
+
+# Before either round-up, $16,248 + 2 x $630 + 5% x ($157,960 / 12)
+# is $18,166.17 to the cent. $217,993.20 / 12 = $18,166.10.
+- name: FL older child at size 26 qualifies before rounding the disregard
+  period: 2026
+  input:
+    state_code: FL
+    age: 18
+    medicaid_household_size: 26
+    medicaid_household_income: 217993.20
+  output: {is_medicaid_eligible: true, is_chip_eligible: false}

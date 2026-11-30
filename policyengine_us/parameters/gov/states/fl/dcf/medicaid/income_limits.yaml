@@ -30,6 +30,29 @@ max_household_size:
   metadata:
     unit: person
     label: Florida Medicaid maximum listed household size
+additional_person:
+  description: Florida adds these monthly amounts to the category income standards for each person beyond the last listed household size.
+  metadata:
+    unit: currency-USD
+    period: month
+  infant:
+    description: Florida adds this amount to the monthly infant income standard for each additional person.
+    values:
+      2026-04-01: 947
+    metadata:
+      label: Florida Medicaid infant additional-person amount
+  older_child:
+    description: Florida adds this amount to the monthly income standard for ages 6 through 18 for each additional person.
+    values:
+      2026-04-01: 630
+    metadata:
+      label: Florida Medicaid older child additional-person amount
+  pregnant:
+    description: Florida adds this amount to the monthly pregnancy income standard for each additional person.
+    values:
+      2026-04-01: 876
+    metadata:
+      label: Florida Medicaid pregnancy additional-person amount
 infant:
   description: Florida limits infant MAGI to the monthly standard plus the standard and five-point MAGI disregards.
   metadata:
