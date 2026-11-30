@@ -1,3 +1,10 @@
+## [2.155.7] - 2026-11-30
+
+### Changed
+
+- Expanded Montana deduction coverage for the 2021 joint and 2023 single standard deduction caps, 2021 joint medical expenses, 2022 separate columns and dependent expenses, the dependent Treasury-interest regression, and the 2026 federal medical floor.
+
+
 ## [2.155.6] - 2026-11-30
 
 ### Fixed
