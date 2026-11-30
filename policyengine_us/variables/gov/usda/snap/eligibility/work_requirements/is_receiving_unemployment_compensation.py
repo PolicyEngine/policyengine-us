@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.unemployment_compensation_inputs import (
     START_MONTH as STORED_START_MONTH,
+    validate_start_month,
 )
 
 # Start months (0 = January) for household positions 0 to 11 when a household
@@ -119,7 +120,9 @@ class is_receiving_unemployment_compensation(Variable):
 
     def formula(person, period, parameters):
         months = person("unemployment_compensation_months", period.this_year)
-        stored = person(STORED_START_MONTH, period.this_year)
+        # Core stores some months without the input check: a restored dump, or
+        # a reform that gives the start month a formula.
+        stored = validate_start_month(person(STORED_START_MONTH, period.this_year))
         if person.simulation.is_over_dataset:
             start = stored_start_month_index(person, stored, period)
         else:

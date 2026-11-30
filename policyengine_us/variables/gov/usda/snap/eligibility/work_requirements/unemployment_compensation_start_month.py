@@ -10,13 +10,22 @@ class _StartMonthInputArray(np.ndarray):
 
 
 class _ValidateStartMonthSituation:
-    """Keep raw situation and axis values until validation."""
+    """Keep raw situation and axis values until validation.
+
+    Core ignores a neutralized variable's inputs with a warning, so they are
+    not checked.
+    """
 
     def check_set_value(self, value):
-        return super().check_set_value(validate_start_month(value).item())
+        if not self.is_neutralized:
+            value = validate_start_month(value).item()
+        return super().check_set_value(value)
 
     def default_array(self, array_size):
-        return super().default_array(array_size).view(_StartMonthInputArray)
+        array = super().default_array(array_size)
+        if self.is_neutralized:
+            return array
+        return array.view(_StartMonthInputArray)
 
 
 class unemployment_compensation_start_month(_ValidateStartMonthSituation, Variable):
