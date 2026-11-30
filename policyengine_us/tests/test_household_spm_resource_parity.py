@@ -190,8 +190,8 @@ PROPERTY_TAX_CREDITS_IN_INCOME_TAX = {
     "refundable.yaml",
     "mt_elderly_homeowner_or_renter_credit": "variables/gov/states/mt/tax/income/"
     "tax_calculation/mt_refundable_credits.py",
-    "nj_property_tax_credit": "variables/gov/states/nj/tax/income/"
-    "nj_refundable_credits.py",
+    "nj_property_tax_credit": "parameters/gov/states/nj/tax/income/credits/"
+    "refundable.yaml",
     "nm_property_tax_rebate": "parameters/gov/states/nm/tax/income/credits/"
     "refundable.yaml",
     "ny_real_property_tax_credit": "parameters/gov/states/ny/tax/income/credits/"
