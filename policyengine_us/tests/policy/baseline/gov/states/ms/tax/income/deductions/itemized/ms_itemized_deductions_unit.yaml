@@ -152,3 +152,31 @@
     ms_itemized_deductions_unit: 99_324.32
     # (1,000,000 - 99,324.32 - 6,000 - 10,000) x 4% = 35,387.03.
     ms_income_tax: 35_387.03
+
+# Form 80-108 subtracts state income tax on line 3b before the limit on the
+# total taxes paid deduction, so $30,000 of real estate tax is left to limit.
+- name: Mississippi limits the taxes left after state income tax
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 550_000
+    state_withheld_income_tax: 20_000
+    real_estate_taxes: 30_000
+  output:
+    # 40,000 - 0.30 x (550,000 - 500,000) = 25,000.
+    salt_deduction: 25_000
+    ms_itemized_deductions_unit: 25_000
+
+- name: Mississippi stops the 2025 phase-down at $10,000
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 650_000
+    real_estate_taxes: 50_000
+  output:
+    # max(10,000, 40,000 - 0.30 x (650,000 - 500,000)) = 10,000.
+    ms_itemized_deductions_unit: 10_000

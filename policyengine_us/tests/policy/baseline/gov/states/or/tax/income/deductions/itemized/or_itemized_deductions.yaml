@@ -160,3 +160,79 @@
     # Oregon excludes withholding and caps the remaining $14,000 at $10,000.
     # (100,000 - 5,000 + 10,000) x 35/37 = 99,324.32.
     or_itemized_deductions: 99_324.32
+
+- name: Oregon removes local income tax after a federal sales tax election
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    local_income_tax: 2_000
+  output:
+    # The federal return deducts the $10,000 sales tax.
+    salt_deduction: 10_000
+    # Schedule OR-A line 5 is zero: 100,000 + 0.
+    or_itemized_deductions: 100_000
+
+- name: Oregon keeps local income tax above the sales tax
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    local_income_tax: 12_000
+  output:
+    salt_deduction: 12_000
+    # 100,000 + 12,000.
+    or_itemized_deductions: 112_000
+
+- name: Oregon keeps local income tax equal to the sales tax
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    local_income_tax: 10_000
+  output:
+    # 100,000 + 10,000.
+    or_itemized_deductions: 110_000
+
+- name: Oregon phases the 2025 SALT cap down
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 550_000
+    real_estate_taxes: 50_000
+  output:
+    # 40,000 - 0.30 x (550,000 - 500,000) = 25,000.
+    or_itemized_deductions: 25_000
+
+- name: Oregon halves a separate filer's 2026 phase-down
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    filing_status: SEPARATE
+    employment_income: 300_000
+    real_estate_taxes: 50_000
+  output:
+    # 20,200 - 0.50 x 0.30 x (300,000 - 252,500) = 13,075.
+    or_itemized_deductions: 13_075
