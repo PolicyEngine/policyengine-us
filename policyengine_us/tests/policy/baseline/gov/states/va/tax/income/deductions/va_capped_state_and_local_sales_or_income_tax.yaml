@@ -27,3 +27,28 @@
     state_code: VA
   output:
     va_capped_state_and_local_sales_or_income_tax: 0
+
+- name: Virginia separately caps line 5a for a married filer filing separately
+  period: 2024
+  input:
+    state_code: VA
+    filing_status: SEPARATE
+    adjusted_gross_income: 80_000
+    real_estate_taxes: 13_000
+    state_and_local_sales_or_income_tax: 8_000
+    state_and_local_sales_tax_elected: true
+  output:
+    # Line 5a: min($8,000, $5,000). Line 19: $13,000 + $5,000.
+    va_capped_state_and_local_sales_or_income_tax: 5_000
+    va_itemized_deductions: 18_000
+
+- name: Virginia line 5a cap phases down for married filers filing separately
+  period: 2025
+  input:
+    state_code: [VA, VA, VA]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [250_000, 300_000, 400_000]
+    state_and_local_sales_or_income_tax: [23_000, 23_000, 23_000]
+  output:
+    # $20,000 less 15% of MAGI above $250,000, with a $5,000 floor.
+    va_capped_state_and_local_sales_or_income_tax: [20_000, 12_500, 5_000]

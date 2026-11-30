@@ -1,0 +1,54 @@
+- name: A combined amount affects only the return supplying it
+  period: 2024
+  input:
+    people:
+      alex: {age: 40}
+      drew: {age: 40}
+      sam: {age: 40}
+    households:
+      home: {members: [alex, drew, sam], state_code: VA}
+    tax_units:
+      first: {members: [alex], state_and_local_sales_or_income_tax: 1000}
+      second:
+        members: [drew]
+        state_sales_tax: 2000
+        state_withheld_income_tax: 1000
+        local_sales_tax: 0
+        local_income_tax: 0
+      third:
+        members: [sam]
+        state_and_local_sales_or_income_tax: 0
+        state_sales_tax: 3000
+        local_sales_tax: 0
+  output:
+    # The first reports $1,000 and the third reports $0. The second return
+    # leaves the amount blank and elects $2,000 over $1,000.
+    state_and_local_sales_tax_elected: [false, true, false]
+    state_and_local_sales_or_income_tax: [1000, 2000, 0]
+
+- name: An explicit election affects only the return supplying it
+  period: 2024
+  input:
+    people:
+      alex: {age: 40}
+      drew: {age: 40}
+    households:
+      home: {members: [alex, drew], state_code: VA}
+    tax_units:
+      first:
+        members: [alex]
+        state_and_local_sales_tax_elected: false
+        state_sales_tax: 3000
+        state_withheld_income_tax: 500
+        local_sales_tax: 0
+        local_income_tax: 0
+      second:
+        members: [drew]
+        state_sales_tax: 2000
+        state_withheld_income_tax: 1000
+        local_sales_tax: 0
+        local_income_tax: 0
+  output:
+    # The first elects $500 of income tax. The second elects $2,000 over $1,000.
+    state_and_local_sales_or_income_tax: [500, 2000]
+    state_and_local_sales_tax_elected: [false, true]

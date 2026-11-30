@@ -23,7 +23,5 @@ class va_capped_state_and_local_sales_or_income_tax(Variable):
 
     def formula_2024(tax_unit, period, parameters):
         # Virginia caps line 5a separately from lines 5b and 5c.
-        return min_(
-            tax_unit("state_and_local_sales_or_income_tax", period),
-            tax_unit("salt_cap", period),
-        )
+        taxes_paid = max_(tax_unit("state_and_local_sales_or_income_tax", period), 0)
+        return min_(taxes_paid, tax_unit("salt_cap", period))

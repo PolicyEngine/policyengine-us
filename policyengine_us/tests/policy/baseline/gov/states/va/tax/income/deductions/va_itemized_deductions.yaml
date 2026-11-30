@@ -17,7 +17,7 @@
     va_medical_expense_deduction: 4_000
     va_itemized_deductions: 29_000
 
-- name: Virginia limits line 5a and rounds the income tax reduction fraction
+- name: Virginia rounds the income-tax reduction fraction below the line 5a cap
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -164,3 +164,101 @@
     state_code: VA
   output:
     va_itemized_deductions: 30_000
+
+- name: Virginia uses a reported federal medical deduction when expenses are unavailable
+  period: 2024
+  input:
+    state_code: VA
+    adjusted_gross_income: 80_000
+    medical_expense_deduction: 6_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Federal deduction implies $6,000 + 7.5% x $80,000 = $12,000 of expenses.
+    # Virginia deducts $12,000 - 10% x $80,000 = $4,000.
+    va_itemized_deductions: 4_000
+
+- name: Virginia rounds exact half-thousandths up on worksheet line 11
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: [VA, VA, VA, VA]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [574_650, 825_149, 825_150, 825_151]
+    real_estate_taxes: [50_000, 20_000, 20_000, 20_000]
+    state_and_local_sales_or_income_tax: [10_000, 10_000, 10_000, 10_000]
+  output:
+    # Line 9: 3% x (AGI - $323,650) = $7,530, $15,044.97, $15,045, $15,045.03.
+    # Line 11: $7,530 / $60,000 = .1255 -> .126. The other ratios have a
+    # $30,000 denominator and round to .501, .502 and .502, respectively.
+    # Line 19 subtracts line 9 and $8,740, $4,990, $4,980 or $4,980.
+    va_itemized_deductions: [43_730, 9_965.03, 9_975, 9_974.97]
+
+- name: Virginia caps line 5a in the 2025 limited worksheet
+  period: 2025
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 344_800
+    real_estate_taxes: 20_000
+    state_and_local_sales_or_income_tax: 50_000
+    state_and_local_sales_tax_elected: false
+  output:
+    va_capped_state_and_local_sales_or_income_tax: 40_000
+    # Line 9: 3% x ($344,800 - $332,700) = $363.
+    # Line 11: $363 / $60,000 -> .006. Line 18: $40,000 x .994 = $39,760.
+    # Line 19: $60,000 - $363 - $39,760.
+    va_itemized_deductions: 19_877
+
+- name: Virginia excludes a negative sales tax payment and keeps charity
+  period: 2024
+  input:
+    state_code: VA
+    adjusted_gross_income: 80_000
+    charitable_deduction: 2_000
+    state_sales_tax: -100
+    local_sales_tax: 0
+    state_and_local_sales_tax_elected: true
+  output:
+    # Line 5a: max(-$100, $0) = $0. Line 19: $2,000 + $0.
+    va_capped_state_and_local_sales_or_income_tax: 0
+    va_itemized_deductions: 2_000
+
+- name: Virginia uses the combined amount as income tax when no election is supplied
+  period: 2024
+  input:
+    state_code: VA
+    adjusted_gross_income: 80_000
+    state_sales_tax: 2_000
+    state_withheld_income_tax: 1_000
+    local_sales_tax: 0
+    local_income_tax: 0
+    state_and_local_sales_or_income_tax: 1_000
+  output:
+    state_and_local_sales_tax_elected: false
+    # The supplied $1,000 is income tax. Line 19: $1,000 - $1,000.
+    va_itemized_deductions: 0
+
+- name: Virginia starts limiting deductions above each filing-status threshold
+  period: 2025
+  input:
+    state_code: [VA, VA, VA, VA, VA, VA, VA, VA, VA, VA]
+    filing_status: [SINGLE, SINGLE, JOINT, JOINT, SEPARATE, SEPARATE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    adjusted_gross_income: [332_700, 332_800, 399_200, 399_300, 199_600, 199_700, 365_950, 366_050, 399_200, 399_300]
+    charitable_deduction: [1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000]
+    state_and_local_sales_or_income_tax: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    # At the threshold, $1,000 remains. At $100 over, subtract 3% x $100.
+    va_itemized_deductions: [1_000, 997, 1_000, 997, 1_000, 997, 1_000, 997, 1_000, 997]
+
+- name: Virginia keeps the medical deduction when worksheet line 3 is zero
+  period: 2025
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 350_000
+    itemized_medical_expenses: 36_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # $36,000 - 10% x $350,000 = $1,000. Lines 1 and 2 are both $1,000.
+    va_medical_expense_deduction: 1_000
+    va_itemized_deductions: 1_000

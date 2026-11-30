@@ -291,3 +291,23 @@
     vt_2017_itemized_deduction_addback: 14_125
     # Federal taxable income 55,950 + IN-155 addback 14,125.
     vt_taxable_income: 70_075
+
+- name: Vermont respects explicitly elected sales tax in its 2017 addback
+  period: 2017
+  input:
+    state_code: VT
+    filing_status: SINGLE
+    adjusted_gross_income: 80000
+    state_sales_tax: 3000
+    state_withheld_income_tax: 4000
+    local_sales_tax: 0
+    local_income_tax: 0
+    state_and_local_sales_tax_elected: true
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 15000
+    itemized_taxable_income_deductions_reduction: 0
+  output:
+    state_and_local_sales_or_income_tax: 3000
+    # $0 income tax was deducted. Other deductions of $15,000 are below
+    # 2.5 x $6,350 = $15,875, so neither addback applies.
+    vt_2017_itemized_deduction_addback: 0

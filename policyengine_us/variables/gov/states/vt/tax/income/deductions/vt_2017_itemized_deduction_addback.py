@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_inputs import NO_REPORTED_ELECTION
 
 
 class vt_2017_itemized_deduction_addback(Variable):
@@ -18,13 +19,10 @@ class vt_2017_itemized_deduction_addback(Variable):
     definition_period = YEAR
     defined_for = StateCode.VT
     reference = (
-        # Former 32 V.S.A. § 5811(21)(A)(iii)-(iv), reproduced in 2017 Vt.
-        # Acts No. 73, § 13a. PDF pages 21-22.
+        # Former 32 V.S.A. § 5811(21)(A)(iii)-(iv), as amended in 2015
+        # and repealed for tax years beginning in 2018.
+        "https://legislature.vermont.gov/Documents/2016/Docs/ACTS/ACT057/ACT057%20As%20Enacted.pdf#page=90",
         "https://legislature.vermont.gov/Documents/2018/Docs/ACTS/ACT073/ACT073%20As%20Enacted.pdf#page=21",
-        # 2017 Schedule IN-155 and the Department's 2017 worksheet for limited
-        # itemized deductions.
-        "https://web.archive.org/web/20250629013817/https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf",
-        "https://web.archive.org/web/20201019064237/https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx",
     )
 
     def formula_2017(tax_unit, period, parameters):
@@ -34,16 +32,22 @@ class vt_2017_itemized_deduction_addback(Variable):
         # after the section 68 limitation on IN-155 line 1 (Schedule A line 29).
         itemized = tax_unit("itemized_taxable_income_deductions", period)
         standard = tax_unit("standard_deduction", period)
-        # The SALT deduction holds income taxes only when they exceed sales
-        # taxes (state_and_local_sales_or_income_tax takes the larger).
+        # Use the reported election when supplied. Otherwise infer it from
+        # the two tax amounts, with income tax winning ties.
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
         salt = tax_unit("salt_deduction", period)
-        deducted_income_taxes = where(
-            income_taxes >= sales_taxes, min_(income_taxes, salt), 0
+        reported_election = tax_unit(
+            "reported_state_and_local_sales_tax_election", period
         )
+        deducts_income_taxes = where(
+            reported_election == NO_REPORTED_ELECTION,
+            income_taxes >= sales_taxes,
+            reported_election == 0,
+        )
+        deducted_income_taxes = where(deducts_income_taxes, min_(income_taxes, salt), 0)
         # Filers scale income taxes and charity by the share of limited
         # deductions that section 68 leaves, following the Department's worksheet.
         # Filers exclude medical expenses and wagering losses under section 68(c).

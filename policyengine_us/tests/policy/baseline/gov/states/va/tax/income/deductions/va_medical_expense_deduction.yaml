@@ -1,0 +1,24 @@
+- name: Virginia medical floor at negative AGI, zero, equality and negative expense
+  period: 2024
+  input:
+    state_code: [VA, VA, VA, VA]
+    adjusted_gross_income: [-2_000, 0, 10_000, 10_000]
+    itemized_medical_expenses: [500, 0, 1_000, -10]
+  output:
+    # Subtract 10% of nonnegative AGI and floor the result at zero.
+    va_medical_expense_deduction: [500, 0, 0, 0]
+
+- name: Virginia joint filers apply one floor to both spouses' medical expenses
+  period: 2024
+  input:
+    people:
+      head: {age: 40, other_medical_expenses: 6_000}
+      spouse: {age: 40, other_medical_expenses: 6_000}
+    households:
+      home: {members: [head, spouse], state_code: VA}
+    tax_units:
+      return: {members: [head, spouse], filing_status: JOINT, adjusted_gross_income: 80_000}
+  output:
+    itemized_medical_expenses: 12_000
+    # $6,000 + $6,000 - 10% x $80,000 = $4,000.
+    va_medical_expense_deduction: 4_000

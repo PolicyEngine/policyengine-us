@@ -53,9 +53,17 @@ class va_reduced_itemized_deductions(Variable):
             if not (entry.value == np.inf or entry.value == -np.inf)
         ]
 
-        excess_ded_fraction = excess_ded * va_itemized_deduction_rate(period)
         # Line 5 Federal AGI
         federal_agi = tax_unit("adjusted_gross_income", period)
+        scale = 1
+        if p_va.worksheet_allows_sales_tax:
+            # Scale the rates first to keep exact half-thousandths on line 11.
+            scale = p_va.reduction.income_tax_fraction_scale
+            excess_ded = excess_ded.astype(np.float64)
+            federal_agi = federal_agi.astype(np.float64)
+        scaled_deduction_limit = excess_ded * (
+            va_itemized_deduction_rate(period) * scale
+        )
         # Line 6 - applicable amount
         filing_status = tax_unit("filing_status", period)
         applicable_amount = p_va.applicable_amount[filing_status]
@@ -72,9 +80,10 @@ class va_reduced_itemized_deductions(Variable):
             if not (entry.value == np.inf or entry.value == -np.inf)
         ]
 
-        agi_adjustment = va_agi_rate(period) * excess
+        scaled_agi_adjustment = excess * (va_agi_rate(period) * scale)
         # Line 9 - min of line 4 and line 8
-        va_itm_deds_adjustment = min_(agi_adjustment, excess_ded_fraction)
+        scaled_adjustment = min_(scaled_agi_adjustment, scaled_deduction_limit)
+        va_itm_deds_adjustment = scaled_adjustment / scale
         # Output from Part A (Line 1 - Line 9)
         # Line 17 of the VA Schedule A
         reduced_selected_ded = max_(applicable_ded - va_itm_deds_adjustment, 0)
@@ -83,10 +92,9 @@ class va_reduced_itemized_deductions(Variable):
         # Form Part A - line 11 - Line 9 divided by line 3
         adjustment_fraction = np.zeros_like(excess_ded)
         mask = excess_ded != 0
-        adjustment_fraction[mask] = va_itm_deds_adjustment[mask] / excess_ded[mask]
+        adjustment_fraction[mask] = scaled_adjustment[mask] / excess_ded[mask]
         if p_va.worksheet_allows_sales_tax:
-            scale = p_va.reduction.income_tax_fraction_scale
-            adjustment_fraction = np.floor(adjustment_fraction * scale + 0.5) / scale
+            adjustment_fraction = np.floor(adjustment_fraction + 0.5) / scale
         # Part B Line 13 - capped state and local income tax
 
         # Line 14 - Multiply line 11 by line 13

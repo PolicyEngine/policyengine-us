@@ -13,7 +13,18 @@ class va_medical_expense_deduction(Variable):
         return tax_unit("medical_expense_deduction", period)
 
     def formula_2024(tax_unit, period, parameters):
-        p = parameters(period).gov.states.va.tax.income.deductions.itemized
-        medical_expenses = add(tax_unit, period, ["itemized_medical_expenses"])
+        p = parameters(period).gov
+        virginia_floor = (
+            p.states.va.tax.income.deductions.itemized.medical_expense_floor
+        )
+        medical_expenses = tax_unit("itemized_medical_expenses", period)
         federal_agi = max_(tax_unit("adjusted_gross_income", period), 0)
-        return max_(medical_expenses - p.medical_expense_floor * federal_agi, 0)
+        federal_deduction = tax_unit("medical_expense_deduction", period)
+        federal_floor = p.irs.deductions.itemized.medical.floor * federal_agi
+
+        # A positive federal deduction implies expenses above the federal floor.
+        implied_expenses = where(
+            federal_deduction > 0, federal_deduction + federal_floor, 0
+        )
+        expenses = where(medical_expenses > 0, medical_expenses, implied_expenses)
+        return max_(expenses - virginia_floor * federal_agi, 0)

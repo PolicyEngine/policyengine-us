@@ -800,3 +800,20 @@
     itemized_taxable_income_deductions: 90_000
   output:
     ut_federal_deductions_for_taxpayer_credit: 72_000
+
+- name: Utah preserves an explicit sales election when tax amounts tie
+  period: 2025
+  input:
+    state_code: UT
+    filing_status: SINGLE
+    state_sales_tax: 4000
+    state_withheld_income_tax: 4000
+    local_sales_tax: 0
+    local_income_tax: 0
+    state_and_local_sales_tax_elected: true
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 30000
+  output:
+    state_and_local_sales_or_income_tax: 4000
+    # The $4,000 is sales tax. The Utah base is $30,000 - $0.
+    ut_federal_deductions_for_taxpayer_credit: 30000
