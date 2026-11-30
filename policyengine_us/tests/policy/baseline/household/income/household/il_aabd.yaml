@@ -341,6 +341,81 @@
       2024-01: 827.33
       '2024': 9927.96
 
+# IDHS PM 11-01-07 sets the monthly grant adjustment at $816.90 from
+# January 2026. For a household that meets non-financial eligibility and
+# has no countable income, the $62.43 personal allowance brings the annual
+# award to ($816.90 + $62.43) * 12 = $10,551.96.
+- name: Calculated Illinois AABD cash uses the January 2026 grant adjustment
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 68
+    state_code: IL
+    social_security: 0
+    ssi: 0
+    snap: 0
+    wic: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    acp: 0
+    ebb: 0
+    tanf: 0
+    high_efficiency_electric_home_rebate: 0
+    residential_efficiency_electrification_rebate: 0
+    unemployment_compensation: 0
+    child_support_received: 0
+    workers_compensation: 0
+    educational_assistance: 0
+    financial_assistance: 0
+    survivor_benefits: 0
+    household_head_start_benefits: 0
+    basic_income: 0
+    spm_unit_capped_housing_subsidy: 0
+    household_health_benefits: 0
+    commodity_supplemental_food_program: 0
+    spm_unit_energy_subsidy: 0
+    household_market_income: 0
+    household_refundable_tax_credits: 0
+    household_tax_before_refundable_credits: 0
+    household_health_costs: 0
+    spm_unit_market_income: 0
+    spm_unit_taxes: 0
+    spm_unit_spm_expenses: 0
+    immigration_status: CITIZEN
+    county_str: COOK_COUNTY_IL
+    employment_income: 0
+    il_aabd_non_financial_eligible_person: true
+    il_aabd_countable_assets: 0
+  output:
+    il_aabd_grant_amount:
+      2026-01: 816.90
+    il_aabd: 10551.96
+    household_state_benefits: 10551.96
+    household_benefits: 10551.96
+    household_net_income: 10551.96
+    spm_unit_benefits: 10551.96
+    spm_unit_net_income: 10551.96
+    il_aabd_person:
+      2026-01: 879.33
+      '2026': 10551.96
+
+# The $816.90 grant adjustment plus the $62.43 personal allowance gives a
+# need standard of $879.33. Subtract $878.75 of countable income for $0.58.
+- name: Illinois AABD pays a small award just below the 2026 need standard
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    immigration_status: CITIZEN
+    il_aabd_non_financial_eligible_person: true
+    il_aabd_countable_assets: 0
+    il_aabd_countable_income: 878.75
+  output:
+    il_aabd_need_standard_person: 879.33
+    il_aabd: 0.58
+
 - name: Illinois AABD sums two recipients across one SPM unit
   period: 2024
   absolute_error_margin: 0.02
