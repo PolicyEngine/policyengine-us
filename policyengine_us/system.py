@@ -52,6 +52,7 @@ from .tools.social_security_inputs import (
     migrate_social_security_inputs,
 )
 from .tools.section_911 import validate_section_911_batch_inputs
+from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
@@ -82,6 +83,7 @@ from policyengine_us.spm import (
 )
 
 install_social_security_input_compatibility()
+install_start_month_validation()
 
 COUNTRY_DIR = Path(__file__).parent
 

@@ -1,10 +1,9 @@
-"""Storing the unemployment compensation start month changes no result.
+"""Storing the legacy unemployment compensation start month preserves receipt.
 
 is_receiving_unemployment_compensation used to place each person's months
 of unemployment compensation by hashing person_id (the splitmix64 finalizer,
-modulo 12) inside the formula. The dataset build now assigns that start month
-and stores it as unemployment_compensation_start_month; the model only
-compares months (policyengine-core#500).
+modulo 12) inside the formula. The synthetic datasets in these tests store
+the same month as unemployment_compensation_start_month.
 
 Invariants checked on one dataset, against a frozen copy of the retired
 formula:
@@ -41,10 +40,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from policyengine_core.errors import SituationParsingError
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
-from policyengine_us import Microsimulation
+from policyengine_us import Microsimulation, Simulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
 
 YEAR = 2024
@@ -527,12 +527,62 @@ def test_population_built_simulation_follows_a_stored_column(people, stored_simu
     assert (_receipt_by_month(stored, YEAR) != _receipt_by_month(unstored, YEAR)).any()
 
 
-def test_out_of_range_start_month_raises_naming_it(people):
-    stored = _with_stored_column(people)
-    stored.loc[stored.index[0], COLUMN] = 13
-    simulation = Microsimulation(dataset=_dataset(stored))
+@pytest.mark.parametrize("start_month", [13, -1, 4294967297, -4294967295, 12.9])
+def test_out_of_range_start_month_raises_naming_it(people, start_month):
+    person = people.iloc[:1].assign(
+        unemployment_compensation=5000, weeks_unemployed=13, **{COLUMN: start_month}
+    )
     with pytest.raises(ValueError, match=COLUMN):
+        simulation = Microsimulation(dataset=_dataset(person))
         simulation.calculate("is_receiving_unemployment_compensation", f"{YEAR}-01")
+
+
+@pytest.mark.parametrize("axis", [False, True], ids=["scalar", "axis"])
+def test_fractional_household_start_month_raises_naming_it(axis):
+    person = {
+        "unemployment_compensation": {YEAR: 5000},
+        "weeks_unemployed": {YEAR: 13},
+    }
+    situation = {"people": {"p": person}}
+    if axis:
+        situation["axes"] = [
+            [{"name": COLUMN, "period": YEAR, "min": 12.9, "max": 12.9, "count": 1}]
+        ]
+    else:
+        person[COLUMN] = {YEAR: 12.9}
+    # Truncating 12.9 to December puts January inside the three-month block.
+    with pytest.raises((ValueError, SituationParsingError), match=COLUMN):
+        simulation = Simulation(situation=situation)
+        simulation.calculate("is_receiving_unemployment_compensation", f"{YEAR}-01")
+
+
+def test_holder_rejects_start_month_that_wraps_in_int32():
+    simulation = Simulation(situation={"people": {"p": {COLUMN: {YEAR: 2}}}})
+    holder = simulation.get_holder(COLUMN)
+    with pytest.raises(ValueError, match=COLUMN):
+        holder.set_input(YEAR, [4294967297])
+    assert simulation.calculate(COLUMN, YEAR).tolist() == [2]
+
+
+def test_cached_receipt_uses_new_start_month_after_a_cache_refresh(people):
+    person = people.iloc[:1].assign(
+        unemployment_compensation=5000, weeks_unemployed=13, **{COLUMN: 1}
+    )
+    simulation = Microsimulation(dataset=_dataset(person))
+    receipt = "is_receiving_unemployment_compensation"
+    january = f"{YEAR}-01"
+    assert simulation.calculate(receipt, january).values.tolist() == [True]
+
+    # Thirteen weeks gives three months. A February start excludes January.
+    simulation.set_input(COLUMN, YEAR, [2])
+    simulation.drop_computed_arrays()
+    assert simulation.calculate(receipt, january).values.tolist() == [False]
+
+    # A supplied zero is invalid for a dataset even after a result was cached.
+    simulation.set_input(COLUMN, YEAR, [0])
+    simulation.drop_computed_arrays()
+    with pytest.raises(ValueError, match=COLUMN):
+        simulation.calculate(receipt, january)
 
 
 def test_neutralizing_a_stored_column_on_a_live_simulation_raises(people):

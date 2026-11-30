@@ -536,3 +536,69 @@
   output:
     # Each household's first member starts in January and second in February.
     is_receiving_unemployment_compensation: [true, false, true, false]
+
+- name: The thirteenth household member starts in January.
+  period: 2026-01
+  input:
+    people:
+      p01: {}
+      p02: {}
+      p03: {}
+      p04: {}
+      p05: {}
+      p06: {}
+      p07: {}
+      p08: {}
+      p09: {}
+      p10: {}
+      p11: {}
+      p12: {}
+      p13:
+        unemployment_compensation: {2026: 5000}
+        weeks_unemployed: {2026: 13}
+    households:
+      household:
+        members: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10, p11, p12, p13]
+  output:
+    # Only p13 has receipt months. Position 12 % 12 = 0 starts in January.
+    # ceil(13 * 12 / 52) = 3 months, and January is the first.
+    is_receiving_unemployment_compensation: [false, false, false, false, false, false, false, false, false, false, false, false, true]
+
+- name: Receipt and SNAP exemption stay person-specific in a shared unit.
+  period: 2026-01
+  input:
+    people:
+      recipient:
+        age: {2026: 35}
+        unemployment_compensation: {2026: 5000}
+        weeks_unemployed: {2026: 13}
+        unemployment_compensation_start_month: {2026: 11}
+      ended:
+        age: {2026: 35}
+        unemployment_compensation: {2026: 5000}
+        weeks_unemployed: {2026: 13}
+        unemployment_compensation_start_month: {2026: 10}
+      zero:
+        age: {2026: 35}
+        unemployment_compensation: {2026: 0}
+        weeks_unemployed: {2026: 13}
+        unemployment_compensation_start_month: {2026: 1}
+      negative:
+        age: {2026: 35}
+        unemployment_compensation: {2026: -1}
+        weeks_unemployed: {2026: 13}
+        unemployment_compensation_start_month: {2026: 1}
+    households:
+      household:
+        members: [recipient, ended, zero, negative]
+    tax_units:
+      tax_unit:
+        members: [recipient, ended, zero, negative]
+    spm_units:
+      spm_unit:
+        members: [recipient, ended, zero, negative]
+  output:
+    # ceil(13 * 12 / 52) = 3 for positive UI. November puts January at
+    # position 2 < 3. October puts it at position 3. $0 and -$1 give zero months.
+    is_receiving_unemployment_compensation: [true, false, false, false]
+    is_snap_work_registration_exempt_non_age: [true, false, false, false]

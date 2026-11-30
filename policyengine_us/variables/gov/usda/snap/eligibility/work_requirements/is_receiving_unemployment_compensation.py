@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-
-STORED_START_MONTH = "unemployment_compensation_start_month"
+from policyengine_us.tools.unemployment_compensation_inputs import (
+    START_MONTH as STORED_START_MONTH,
+)
 
 # Start months (0 = January) for household positions 0 to 11 when a household
 # situation supplies no unemployment_compensation_start_month. They are the
@@ -10,7 +11,7 @@ STORED_START_MONTH = "unemployment_compensation_start_month"
 SITUATION_START_MONTH_INDEX = np.array([0, 1, 10, 8, 8, 0, 4, 4, 4, 3, 5, 5])
 
 # TRANSITIONAL: datasets built before the start month was stored, among them
-# every Populace US release to date, carry no
+# the Microcosm releases pinned by the engine and its API adapter, carry no
 # unemployment_compensation_start_month. For those datasets alone the start
 # month is still hashed from person_id, exactly as before, so their results
 # do not change. The hash is deleted, and such a dataset raises instead, once
@@ -91,14 +92,15 @@ class is_receiving_unemployment_compensation(Variable):
         "which describes a current status. The unemployment_compensation_months "
         "of the year are placed as one contiguous block of calendar months "
         "that wraps within the year, starting in "
-        "unemployment_compensation_start_month. Datasets store that start "
-        "month, assigned when the dataset is built; for now a dataset that "
-        "stores none keeps the start month the model used to hash from "
+        "unemployment_compensation_start_month. Datasets can store that start "
+        "month at build time; a dataset without the column keeps the legacy "
+        "start month hashed from "
         "person_id. A household situation "
         "may supply it; otherwise the start follows the person's position in "
         "their household, which is the same in every axis copy: the first "
         "member starts in January, the second in February, the third in "
-        "November and the fourth in September. A person with 12 "
+        "November and the fourth in September. The sequence repeats from "
+        "January for the thirteenth member. A person with 12 "
         "months (including anyone with unemployment compensation but no "
         "weeks unemployed) receives in every month. Known limitations: the "
         "block is an allocation device, "
@@ -111,18 +113,13 @@ class is_receiving_unemployment_compensation(Variable):
         "it after the block can be stricter than practice."
     )
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_v",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_2",
+        "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/section-273.7#p-273.7(b)(1)(v)",
+        "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/section-273.7#p-273.7(b)(2)(ii)",
     )
 
     def formula(person, period, parameters):
         months = person("unemployment_compensation_months", period.this_year)
         stored = person(STORED_START_MONTH, period.this_year)
-        if np.any((stored < 0) | (stored > MONTHS_IN_YEAR)):
-            raise ValueError(
-                f"{STORED_START_MONTH} must be a calendar month from 1 to 12, "
-                "or 0 when not supplied."
-            )
         if person.simulation.is_over_dataset:
             start = stored_start_month_index(person, stored, period)
         else:
