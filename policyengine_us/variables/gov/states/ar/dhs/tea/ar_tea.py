@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.dhs.tea.income._ar_tea_income import (
+    countable_gross_earned_income,
+    countable_unearned_income,
+)
 
 
 class ar_tea(Variable):
@@ -8,7 +12,7 @@ class ar_tea(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/arkansas/208-00-13-Ark-Code-R-SS-001"
+        "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52682&subChapterID=230&subPartID=7993&titleID=20",
     )
     defined_for = "ar_tea_eligible"
 
@@ -26,12 +30,10 @@ class ar_tea(Variable):
 
         maximum_benefit = spm_unit("ar_tea_maximum_benefit", period)
 
-        # Countable monthly gross income, excluding assigned child support.
-        gross_income = add(
-            spm_unit,
-            period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
-        )
+        # Countable monthly gross income before work deductions.
+        gross_earned = countable_gross_earned_income(spm_unit, period, p.income)
+        unearned = countable_unearned_income(spm_unit, period, p.income)
+        gross_income = gross_earned + unearned
 
         # When gross income >= trigger: payment reduced by 50% of the maximum.
         # When gross income < trigger: payment is the full maximum grant.

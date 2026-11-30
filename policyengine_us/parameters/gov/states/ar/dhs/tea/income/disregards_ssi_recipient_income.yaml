@@ -1,0 +1,13 @@
+description: Arkansas disregards income of Supplemental Security Income recipients under the Transitional Employment Assistance program.
+values:
+  1900-01-01: false
+  2019-04-08: true
+metadata:
+  unit: bool
+  period: month
+  label: Arkansas TEA disregards SSI recipient income
+  reference:
+    - title: 20 CAR § 502-506(a)(1) - Unearned income to disregard
+      href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52668&subChapterID=230&subPartID=7993&titleID=20
+    - title: Arkansas DHS Transitional Employment Assistance Policy Manual, section 2331
+      href: https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-10.1.24.pdf#page=78

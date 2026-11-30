@@ -171,3 +171,54 @@
     ar_tea: 81
     # Gross income 0 < 1,026 -> full maximum grant of 81
     # (countable income is not subtracted, so no negative-clip occurs)
+
+- name: Child wages do not trigger a reduced grant.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 16
+        tanf_gross_earned_income: 1_100
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ar_tea_eligible: true
+        ar_tea_maximum_benefit: 162
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+  output:
+    # Exclude the child's $1,100. Gross income of $0 is below $1,026.
+    ar_tea: 162
+
+- name: An SSI parent's other income does not trigger a reduced grant.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 450
+      parent_with_ssi:
+        age: 34
+        receives_ssi: true
+        tanf_gross_earned_income: 50
+        tanf_gross_unearned_income: 600
+      child_1:
+        age: 10
+      child_2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, parent_with_ssi, child_1, child_2]
+        ar_tea_eligible: true
+        ar_tea_maximum_benefit: 204
+    households:
+      household:
+        members: [parent, parent_with_ssi, child_1, child_2]
+        state_code: AR
+  output:
+    # Exclude $50 + $600 for the SSI parent. Gross income of $450 is below $1,026.
+    ar_tea: 204

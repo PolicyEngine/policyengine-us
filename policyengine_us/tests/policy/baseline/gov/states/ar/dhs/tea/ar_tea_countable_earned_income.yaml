@@ -141,3 +141,25 @@
     # Step 1: 800 * 0.80 = 640 (after 20% work expense)
     # Step 2: 640 * 0.40 = 256 (after 60% work incentive)
     # Note: 256 > 223 eligibility standard, so would be income ineligible
+
+- name: A child's wages are excluded before the work deduction.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 300
+      child:
+        age: 16
+        tanf_gross_earned_income: 700
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+  output:
+    # Exclude the child's $700. The parent's $300 x 80% = $240.
+    ar_tea_countable_earned_income: 240
