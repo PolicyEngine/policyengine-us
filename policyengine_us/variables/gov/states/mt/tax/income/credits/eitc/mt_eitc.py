@@ -7,7 +7,11 @@ class mt_eitc(Variable):
     label = "Montana EITC"
     unit = USD
     definition_period = YEAR
-    reference = "https://leg.mt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html"
+    reference = (
+        "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html",
+        # Laws of Montana 2017, chapter 381, sections 1 and 4.
+        "https://docs.legmt.gov/download-ticket?ticketId=c64da15b-15fd-4015-9901-7aa12b3f6855#page=1",
+    )
     defined_for = StateCode.MT
 
     def formula(person, period, parameters):
@@ -16,7 +20,17 @@ class mt_eitc(Variable):
         # Since the eitc amount can be attributed to either spouse, we will allocate the
         # value to the head
         is_head = person("is_tax_unit_head", period)
-        state_eitc = federal_eitc * p.match
+        earned_income = person.tax_unit("eitc_earned_income", period)
+        disallowed_income = tax_unit_non_dep_sum(
+            "mt_eitc_section_501d_income", person.tax_unit, period
+        )
+        reduction = np.divide(
+            max_(disallowed_income, 0),
+            earned_income,
+            out=np.zeros_like(earned_income),
+            where=earned_income > 0,
+        )
+        state_eitc = federal_eitc * p.match * max_(1 - reduction, 0)
         # Separate filers are inleigible for the Montana EITC, this case is currently
         # excluded as we only model separate filing on the same return
         return is_head * state_eitc

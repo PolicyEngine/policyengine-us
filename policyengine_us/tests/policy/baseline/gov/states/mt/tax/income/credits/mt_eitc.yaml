@@ -199,3 +199,70 @@
     state_code: MT
   output:
     mt_refundable_credits_before_renter_credit: 50
+
+- name: 2025 Worksheet A examples 3 and 4, applying the statutory EITC reduction.
+  # Example 3: $2,000 × 10% × ($25,000 − $10,000) / $25,000 = $120.
+  # Example 4: § 15-30-2318 applies the 10% match to $4,000, giving $400.
+  period: 2025
+  input:
+    people:
+      organization_member:
+        age: 40
+        employment_income: 15_000
+        non_qualified_dividend_income: 10_000
+        mt_eitc_section_501d_income: 10_000
+      servicemember:
+        age: 40
+        employment_income: 40_000
+        military_service_income: 40_000
+        mt_other_subtractions: 40_000
+      spouse:
+        age: 38
+        employment_income: 5_000
+    tax_units:
+      organization_unit:
+        members: [organization_member]
+        eitc_earned_income: 25_000
+        eitc: 2_000
+      military_unit:
+        members: [servicemember, spouse]
+        eitc: 4_000
+    marital_units:
+      single:
+        members: [organization_member]
+      couple:
+        members: [servicemember, spouse]
+    households:
+      organization_household:
+        members: [organization_member]
+        state_code: MT
+      military_household:
+        members: [servicemember, spouse]
+        state_code: MT
+  output:
+    mt_eitc: [120, 400, 0]
+
+- name: Section 501(d) dividends are all the earned income on a 2019 joint return.
+  # HB 391, sections 1 and 4: $1,000 × 3% × (1 − $10,000 / $10,000) = $0.
+  period: 2019
+  input:
+    people:
+      head:
+        age: 40
+      spouse:
+        age: 38
+        mt_eitc_section_501d_income: 10_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        eitc_earned_income: 10_000
+        eitc: 1_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_eitc: [0, 0]
