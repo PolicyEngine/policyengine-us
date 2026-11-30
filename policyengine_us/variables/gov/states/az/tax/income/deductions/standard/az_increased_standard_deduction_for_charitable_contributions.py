@@ -7,7 +7,7 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
     label = "Arizona increased standard deduction for charitable contributions"
     unit = USD
     reference = (
-        "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01041.htm",
+        "https://www.azleg.gov/ars/43/01041.htm",
         # 2020 Form 140 booklet, Standard Deduction Increase for Charitable
         # Contributions worksheet, Note 1 and line 5C.
         "https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2020_140BOOKLET.pdf#page=25",
@@ -32,13 +32,13 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
             - charitable_contributions_credit,
             0,
         )
-        # Through TY2025, the add-on is a share of charitable contributions
-        # (the rate). From TY2026 (HB 4168), the rate is zero and the add-on
-        # becomes the full IRC 170(c) charitable contribution amount, capped
-        # by filing status. The two regimes do not overlap.
+        # Through 2025, the rate applies to the deductible charitable amount.
         rate_based_amount = p.rate * charitable_deduction_after_credit
-        filing_status = tax_unit("az_filing_status", period)
-        capped_full_amount = min_(
-            charitable_deduction_after_credit, p.cap[filing_status]
+        # From 2026, the cap applies to total IRC 170(c) contributions.
+        contributions = add(tax_unit, period, ["total_charitable_donations"])
+        contributions_after_credit = max_(
+            contributions - charitable_contributions_credit, 0
         )
+        filing_status = tax_unit("az_filing_status", period)
+        capped_full_amount = min_(contributions_after_credit, p.cap[filing_status])
         return rate_based_amount + capped_full_amount

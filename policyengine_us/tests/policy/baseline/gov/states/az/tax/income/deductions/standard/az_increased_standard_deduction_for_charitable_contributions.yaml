@@ -69,19 +69,18 @@
     # ($10,000 - $1,500) * 0.34 = $2,890
     az_increased_standard_deduction_for_charitable_contributions: 2_890
 
-# HB 4168 (2026): rate drops to 0 and the add-on becomes the full charitable
-# contribution amount, capped by filing status ($1,000 single/separate/HOH,
-# $2,000 joint). The rate-based and cap-based regimes do not overlap.
+# From 2026, Arizona caps total qualifying contributions by filing status.
 
 - name: test for 2026 single filer over cap
   period: 2026
   input:
     state_code: AZ
     filing_status: SINGLE
-    charitable_deduction: 1_500
+    employment_income: 40_000
+    charitable_cash_donations: 1_500
     az_charitable_contributions_credit_potential: 0
   output:
-    # rate (0) * 1_500 + min($1,500, $1,000 single cap) = $1,000
+    # min($1,500, $1,000 single cap) = $1,000
     az_increased_standard_deduction_for_charitable_contributions: 1_000
 
 - name: test for 2026 single filer under cap
@@ -89,10 +88,11 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    charitable_deduction: 600
+    employment_income: 40_000
+    charitable_cash_donations: 600
     az_charitable_contributions_credit_potential: 0
   output:
-    # rate (0) * 600 + min($600, $1,000 single cap) = $600
+    # min($600, $1,000 single cap) = $600
     az_increased_standard_deduction_for_charitable_contributions: 600
 
 - name: test for 2026 joint filer over cap
@@ -100,10 +100,11 @@
   input:
     state_code: AZ
     filing_status: JOINT
-    charitable_deduction: 2_500
+    employment_income: 40_000
+    charitable_cash_donations: 2_500
     az_charitable_contributions_credit_potential: 0
   output:
-    # rate (0) * 2_500 + min($2,500, $2,000 joint cap) = $2,000
+    # min($2,500, $2,000 joint cap) = $2,000
     az_increased_standard_deduction_for_charitable_contributions: 2_000
 
 - name: test for 2026 cap applied after charitable contributions credit
@@ -111,11 +112,46 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    charitable_deduction: 1_200
+    employment_income: 40_000
+    charitable_cash_donations: 1_200
     az_charitable_contributions_credit_potential: 400
   output:
     # charitable after credit = max($1,200 - $400, 0) = $800
-    # rate (0) * 800 + min($800, $1,000 single cap) = $800
+    # min($800, $1,000 single cap) = $800
+    az_increased_standard_deduction_for_charitable_contributions: 800
+
+- name: 2026 Arizona standard deduction with gifts subject to the federal floor
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 60_000
+        charitable_cash_donations: 600
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # Federal itemized deduction: $600 - (0.005 * $60,000) = $300.
+    charitable_deduction: 300
+    # A.R.S. 43-1041(I)(2): min($600, $1,000) = $600.
+    az_increased_standard_deduction_for_charitable_contributions: 600
+    # ($60,000 - $16,100 - $600) * 0.025 = $1,082.50.
+    az_income_tax_before_refundable_credits: 1_082.50
+
+- name: 2026 Arizona standard deduction with gifts above the federal AGI ceiling
+  period: 2026
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    employment_income: 1_000
+    charitable_cash_donations: 800
+  output:
+    # A.R.S. 43-1041(I)(2): min($800, $1,000) = $800.
     az_increased_standard_deduction_for_charitable_contributions: 800
 
 - name: test for 2020 federal non-itemizer, whose line 10b deduction is subtracted
