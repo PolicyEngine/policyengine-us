@@ -1,13 +1,18 @@
+# These cases start in November, so annual inputs name their year.
 - name: A dependent student's wages are exempt in the needs test and the grant.
   period: 2026-11
   input:
     people:
       parent:
-        age: 35
-        pre_subsidy_rent: 12_000
+        age:
+          2026: 35
+        pre_subsidy_rent:
+          2026: 12_000
       child:
-        age: 16
-        employment_income_before_lsr: 12_000
+        age:
+          2026: 16
+        employment_income_before_lsr:
+          2026: 12_000
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -17,7 +22,8 @@
     households:
       household:
         members: [parent, child]
-        state_code: NY
+        state_code:
+          2026: NY
   output:
     ny_tanf_earned_income_exempt: [false, true]
     ny_tanf_gross_earned_income: [0, 0]
@@ -30,12 +36,17 @@
   input:
     people:
       parent:
-        age: 35
-        pre_subsidy_rent: 12_000
+        age:
+          2026: 35
+        pre_subsidy_rent:
+          2026: 12_000
       child:
-        age: 16
-        is_full_time_student: false
-        employment_income_before_lsr: 12_000
+        age:
+          2026: 16
+        is_full_time_student:
+          2026: false
+        employment_income_before_lsr:
+          2026: 12_000
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -45,7 +56,8 @@
     households:
       household:
         members: [parent, child]
-        state_code: NY
+        state_code:
+          2026: NY
   output:
     ny_tanf_earned_income_exempt: [false, false]
     ny_tanf_gross_earned_income: [0, 1_000]
@@ -56,21 +68,32 @@
   input:
     people:
       parent:
-        age: 45
+        age:
+          2026: 45
       child_17:
-        age: 17
+        age:
+          2026: 17
       student_18:
-        age: 18
-        is_tax_unit_dependent: true
-        is_in_secondary_school: true
+        age:
+          2026: 18
+        is_tax_unit_dependent:
+          2026: true
+        is_in_secondary_school:
+          2026: true
       college_18:
-        age: 18
-        is_tax_unit_dependent: true
-        is_full_time_college_student: true
+        age:
+          2026: 18
+        is_tax_unit_dependent:
+          2026: true
+        is_full_time_college_student:
+          2026: true
       student_19:
-        age: 19
-        is_tax_unit_dependent: true
-        is_in_secondary_school: true
+        age:
+          2026: 19
+        is_tax_unit_dependent:
+          2026: true
+        is_in_secondary_school:
+          2026: true
     tax_units:
       tax_unit:
         members: [parent, child_17, student_18, college_18, student_19]
@@ -80,7 +103,8 @@
     households:
       household:
         members: [parent, child_17, student_18, college_18, student_19]
-        state_code: NY
+        state_code:
+          2026: NY
   output:
     ny_tanf_earned_income_exempt: [false, true, true, false, false]
 
@@ -89,11 +113,15 @@
   input:
     people:
       parent:
-        age: 17
-        is_tax_unit_head: true
+        age:
+          2026: 17
+        is_tax_unit_head:
+          2026: true
       child:
-        age: 1
-        is_tax_unit_dependent: true
+        age:
+          2026: 1
+        is_tax_unit_dependent:
+          2026: true
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -103,6 +131,7 @@
     households:
       household:
         members: [parent, child]
-        state_code: NY
+        state_code:
+          2026: NY
   output:
     ny_tanf_earned_income_exempt: [false, false]

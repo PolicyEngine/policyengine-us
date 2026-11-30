@@ -15,8 +15,9 @@ class ny_tanf_has_recent_assistance(Variable):
     documentation = (
         "Whether the family receives Family Assistance or Safety Net "
         "Assistance this month or received either in any of the preceding "
-        "months New York looks back to. Months without an input count as "
-        "months without assistance."
+        "months New York looks back to. An input to receives_tanf or "
+        "ny_safety_net_assistance_received carries forward until a later "
+        "input, and without one there is no receipt."
     )
 
     def formula_2015_06_01(spm_unit, period, parameters):
