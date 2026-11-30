@@ -7,7 +7,11 @@ class mn_property_tax_deduction(Variable):
     label = "Minnesota property tax deduction"
     unit = USD
     definition_period = YEAR
-    documentation = "Real estate and personal property taxes allowable for Minnesota itemized deductions."
+    documentation = (
+        "Before 2019, real estate taxes limited by the federal SALT cap. "
+        "From 2019, combined qualifying real estate and personal property taxes "
+        "limited by the Minnesota cap for the filing status."
+    )
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.3",
         # Laws 2019, First Special Session, chapter 6, article 1, section 16
