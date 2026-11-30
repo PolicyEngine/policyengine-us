@@ -20,7 +20,7 @@ class own_long_term_capital_loss_carryover(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1212(b)(1)(B)",
-            href="https://www.law.cornell.edu/uscode/text/26/1212#b_1_B",
+            href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section1212&num=0&edition=prelim",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), Capital Loss Carryover Worksheet—Lines 6 and 14",

@@ -12,18 +12,14 @@ class az_property_tax_credit_capital_gains(Variable):
         "property for the Arizona property tax credit (Form 140PTC Part 1 line D): "
         "the year's gains and losses combined, including capital gain "
         "distributions, with a net loss counted only up to the per-member limit. "
-        "No prior-year capital loss carryover is used: the long-term and "
-        "short-term carryovers that long_term_capital_gains and "
-        "short_term_capital_gains net are added back, including unused losses "
-        "transferred by a terminating estate or trust."
+        "The model adds back the long-term and short-term carryovers already "
+        "netted in Schedule D gains and losses. It treats unused losses "
+        "transferred by a terminating estate or trust as carryovers."
     )
     reference = [
-        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R15-2C-502",
-        "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2012_itr12-1.pdf#page=2",
-        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf#page=4",
-        "https://www.law.cornell.edu/uscode/text/26/852#b_3_B",
-        "https://www.law.cornell.edu/uscode/text/26/1212#b_1_B",
-        "https://www.law.cornell.edu/cfr/text/26/1.642(h)-1",
+        "https://apps.azsos.gov/public_services/Title_15/15-02.pdf#page=13",
+        "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=10",
+        "https://www.ecfr.gov/current/title-26/section-1.642(h)-1",
     ]
     defined_for = StateCode.AZ
 
@@ -36,18 +32,10 @@ class az_property_tax_credit_capital_gains(Variable):
         # Capital gain distributions reported without Schedule D are long-term
         # capital gains (26 U.S.C. 852(b)(3)(B)), so they are combined with the
         # member's other gains and losses before the limit.
-        # ITR 12-1 item (7): a prior-year capital loss carryover cannot reduce
-        # the year's gains. long_term_capital_gains and short_term_capital_gains
-        # include the carryovers as losses, as Schedule D lines 15 and 7 do:
-        # the person's own (26 U.S.C. 1212(b)(1)) and any allowed under 26
-        # U.S.C. 642(h)(1) from a terminated estate or trust. So they are added
-        # back to give the year's own net gain or loss. Reg. 1.642(h)-1(a)
-        # transfers a terminating estate/trust's unused capital loss as a
-        # carryover. Max's d1107 ruling (2026-10-09) keeps final Form 1041 K-1
-        # box 11 code D losses in this addback, and his d1512 ruling
-        # (2026-10-14) treats code C, the short-term counterpart under the
-        # same regulation, the same way. The estate_or_trust_* leaves hold
-        # those losses apart from the person's own carryovers.
+        # ITR 12-1 item (7) excludes prior-year capital loss carryovers.
+        # Schedule D lines 15 and 7 net those losses against the year's
+        # gains. Add them back, including the loss a beneficiary receives
+        # as a carryover under Treas. Reg. 1.642(h)-1(a).
         carryover = max_(0, person("long_term_capital_loss_carryover", period)) + max_(
             0, person("short_term_capital_loss_carryover", period)
         )

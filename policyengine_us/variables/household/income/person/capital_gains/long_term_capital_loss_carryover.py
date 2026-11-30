@@ -15,13 +15,15 @@ class long_term_capital_loss_carryover(Variable):
         "are line 5 of the 28% Rate Gain Worksheet and line 16 of the "
         "Unrecaptured Section 1250 Gain Worksheet. The sum of "
         "own_long_term_capital_loss_carryover and "
-        "estate_or_trust_long_term_capital_loss_carryover. A nonzero amount "
-        "entered here for a year is filed as the person's own carryover when "
-        "a Simulation or Microsimulation is built, in place of the leaves "
-        "entered for that year, so it uprates to later years as that leaf "
-        "does. A simulation built directly by policyengine-core, as YAML "
-        "tests are, uses it for the year entered only. Memo item: long_term_capital_gains already "
-        "includes it as a loss, as Schedule D line 15 does, so it does not "
+        "estate_or_trust_long_term_capital_loss_carryover. Simulation and "
+        "Microsimulation file an entered total as the person's own carryover, "
+        "so it uprates. A zero clears the carryover unless the same person and "
+        "year have split inputs in the situation. A later set_input call "
+        "replaces both parts for the year, including when it sets a zero. "
+        "Direct Core simulations use an entered total only in that year. "
+        "Use the split inputs for Core projections. Memo item: "
+        "long_term_capital_gains already includes it as a loss, as Schedule D "
+        "line 15 does, so it does not "
         "change gross income. It reduces collectibles_gain_or_loss and "
         "section_1202_gain in the 28-percent rate gain, and what they do not "
         "absorb reduces unrecaptured_section_1250_gain_before_losses."
@@ -34,15 +36,15 @@ class long_term_capital_loss_carryover(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(4)(B)(iii)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_4_B_iii",
+            href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section1&num=0&edition=prelim",
         ),
         dict(
             title="26 U.S. Code § 1212(b)(1)(B)",
-            href="https://www.law.cornell.edu/uscode/text/26/1212#b_1_B",
+            href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section1212&num=0&edition=prelim",
         ),
         dict(
             title="26 U.S. Code § 642(h)(1)",
-            href="https://www.law.cornell.edu/uscode/text/26/642#h_1",
+            href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section642&num=0&edition=prelim",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), Capital Loss Carryover Worksheet, 28% Rate Gain Worksheet and Unrecaptured Section 1250 Gain Worksheet #page 10-11,13",

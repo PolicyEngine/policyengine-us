@@ -52,3 +52,30 @@
         age: 10
   output:
     short_term_capital_loss_carryover: [1_500, 2_000, 0]
+
+- name: A Core aggregate override applies only in its entered year
+  period: 2025
+  input:
+    short_term_capital_loss_carryover:
+      2024: 3_000
+  output:
+    # 2024 uses the explicit 3,000. In 2025 the two empty split inputs add to 0.
+    short_term_capital_loss_carryover:
+      2024: 3_000
+      2025: 0
+
+- name: Core projects the separate own and estate or trust inputs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+      beneficiary:
+        estate_or_trust_short_term_capital_loss_carryover:
+          2024: 500
+  output:
+    # Per-capita factor: (1,639.5 / 1,290.9) * (346.588 / 349.806) = 1.25836053.
+    # Apply it separately to 3,000 and 500, then add each person's two amounts.
+    short_term_capital_loss_carryover: [3_775.08, 629.18]

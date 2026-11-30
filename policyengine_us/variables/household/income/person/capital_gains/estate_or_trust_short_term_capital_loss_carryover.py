@@ -24,11 +24,11 @@ class estate_or_trust_short_term_capital_loss_carryover(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 642(h)(1)",
-            href="https://www.law.cornell.edu/uscode/text/26/642#h_1",
+            href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section642&num=0&edition=prelim",
         ),
         dict(
             title="26 CFR § 1.642(h)-1",
-            href="https://www.law.cornell.edu/cfr/text/26/1.642(h)-1",
+            href="https://www.ecfr.gov/current/title-26/section-1.642(h)-1",
         ),
         dict(
             title="2025 Instructions for Schedule K-1 (Form 1041) for a Beneficiary Filing Form 1040 or 1040-SR, Box 11, Codes C and D",

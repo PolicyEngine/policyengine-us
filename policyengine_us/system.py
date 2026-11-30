@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from policyengine_core.periods import period as parse_period
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
@@ -578,84 +579,132 @@ CAPITAL_LOSS_CARRYOVER_SUMS = {
 }
 
 
-def _file_capital_loss_carryover_sums(simulation):
-    """File an entered capital loss carryover sum as the person's own carryover.
+def _carryover_input_presence(simulation):
+    """Read which people supplied each carryover in the original situation."""
+    situation = simulation.situation_input or {}
+    if "person" in situation:
+        people = {"person": situation["person"]}
+    else:
+        people = situation.get("people")
+    if people is None:
+        # Datasets and flat situations supply full person arrays.
+        return None
 
-    Each sum adds the person's own carryover and one from a terminated estate
-    or trust. Core does not uprate a variable that adds others, and a sum
-    entered for anyone in a simulation would otherwise be an input for
-    everyone in it. So, mirroring the ``employment_income`` ->
-    ``employment_income_before_lsr`` moves, for each period a sum is entered
-    for and each person it is nonzero for, the person's own carryover becomes
-    the sum, which uprates to later periods as that leaf does, and their
-    estate or trust carryover becomes zero, even if it would otherwise uprate
-    from an earlier period. Everyone else keeps the leaf values they had for
-    that period, read before any period is filed, so a sum filed for one
-    period never feeds another's. The sum is then computed from its leaves.
+    carryovers = set(CAPITAL_LOSS_CARRYOVER_SUMS)
+    for leaves in CAPITAL_LOSS_CARRYOVER_SUMS.values():
+        carryovers.update(leaves)
+    supplied = {}
 
-    Core clones a reform's baseline branch before this runs, so every branch
-    that exists at construction is filed the same way.
-    """
-    for branch in [simulation, *simulation.branches.values()]:
-        _file_branch_capital_loss_carryover_sums(branch)
+    def mark(name, period, index):
+        key = name, str(parse_period(period))
+        if key not in supplied:
+            supplied[key] = np.zeros(len(people), dtype=bool)
+        supplied[key][index] = True
 
+    for index, person in enumerate(people.values()):
+        for name in carryovers.intersection(person):
+            values = person[name]
+            if not isinstance(values, dict):
+                values = {simulation.default_input_period: values}
+            for period, value in values.items():
+                if value is not None:
+                    mark(name, period, index)
 
-def _file_branch_capital_loss_carryover_sums(simulation):
-    filings = []
-    for total, (own, estate_or_trust) in CAPITAL_LOSS_CARRYOVER_SUMS.items():
-        holder = simulation.get_holder(total)
-        for known_period in holder.get_known_periods():
-            filings.append(
-                (
-                    holder,
-                    known_period,
-                    holder.get_array(known_period),
-                    {
-                        leaf: _leaf_value(simulation, leaf, known_period)
-                        for leaf in (own, estate_or_trust)
-                    },
-                    own,
-                    estate_or_trust,
+    for dimension in situation.get("axes") or ():
+        for axis in dimension:
+            if axis["name"] in carryovers:
+                mark(
+                    axis["name"],
+                    axis.get("period", simulation.default_input_period),
+                    axis.get("index", 0),
                 )
+
+    copies = simulation.persons.count // len(people)
+    return {key: np.tile(mask, copies) for key, mask in supplied.items()}
+
+
+def _file_capital_loss_carryover_sums(simulation):
+    """File legacy carryover inputs in order so omitted amounts can uprate."""
+    supplied = _carryover_input_presence(simulation)
+    for branch in [simulation, *simulation.branches.values()]:
+        for total, (own, estate_or_trust) in CAPITAL_LOSS_CARRYOVER_SUMS.items():
+            holder = branch.get_holder(total)
+            periods = holder.get_input_periods(branch.branch_name)
+            for period in sorted(periods, key=lambda period: period.start):
+                amount = branch.get_array(total, period)
+                if supplied is None:
+                    entered = True
+                    split_entered = any(
+                        period
+                        in branch.get_holder(leaf).get_input_periods(branch.branch_name)
+                        for leaf in (own, estate_or_trust)
+                    )
+                else:
+                    key = str(period)
+                    entered = supplied.get((total, key), False)
+                    split_entered = np.logical_or(
+                        supplied.get((own, key), False),
+                        supplied.get((estate_or_trust, key), False),
+                    )
+                replace = entered & ((amount != 0) | np.logical_not(split_entered))
+                _file_capital_loss_carryover(branch, total, period, amount, replace)
+            if periods:
+                _sync_carryover_inputs(branch, total)
+
+
+def _file_capital_loss_carryover(simulation, total, period, amount, replace=True):
+    own, estate_or_trust = CAPITAL_LOSS_CARRYOVER_SUMS[total]
+    if np.any(replace):
+        replace_all = np.all(replace)
+        for leaf, value in ((own, amount), (estate_or_trust, np.zeros_like(amount))):
+            holder = simulation.get_holder(leaf)
+            has_source = bool(holder.get_input_periods(simulation.branch_name)) or (
+                not holder.variable.is_input_variable()
             )
-    for holder, known_period, amount, current, own, estate_or_trust in filings:
-        entered = amount != 0
-        for leaf, value in [(own, amount), (estate_or_trust, 0)]:
-            if current[leaf] is None and leaf == estate_or_trust:
-                # Zero for everyone already.
+            if leaf == estate_or_trust and not has_source:
                 continue
-            other = 0 if current[leaf] is None else current[leaf]
-            simulation.set_input(leaf, known_period, np.where(entered, value, other))
-        holder.delete_arrays(known_period)
-    if getattr(simulation, "input_variables", None) is not None:
-        names = [
-            name
-            for name in simulation.input_variables
-            if name not in CAPITAL_LOSS_CARRYOVER_SUMS
-        ]
-        for leaves in CAPITAL_LOSS_CARRYOVER_SUMS.values():
-            for leaf in leaves:
-                known = simulation.get_holder(leaf).get_known_periods()
-                if known and leaf not in names:
-                    names.append(leaf)
-        simulation.input_variables = names
+            if not replace_all:
+                current = (
+                    np.asarray(simulation.calculate(leaf, period)) if has_source else 0
+                )
+                value = np.where(replace, value, current)
+            simulation.set_input(leaf, period, value)
+    simulation.delete_arrays(total, period)
 
 
-def _leaf_value(simulation, leaf, period):
-    """A carryover leaf's value for the period: its input for the period, or
-    what it uprates to from an earlier input, or what a formula a reform gave
-    it returns. None when it has none of those, so it is zero for everyone."""
-    holder = simulation.get_holder(leaf)
-    array = holder.get_array(period)
-    if array is not None:
-        return array
-    variable = simulation.tax_benefit_system.get_variable(leaf)
-    if holder.get_known_periods() or not variable.is_input_variable():
-        return np.asarray(simulation.calculate(leaf, period))
-    return None
+def _sync_carryover_inputs(simulation, total):
+    names = [name for name in simulation.input_variables if name != total]
+    for leaf in CAPITAL_LOSS_CARRYOVER_SUMS[total]:
+        if leaf not in names and simulation.get_holder(leaf).get_input_periods(
+            simulation.branch_name
+        ):
+            names.append(leaf)
+    simulation.input_variables = names
 
 
-class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
+class _CapitalLossCarryoverInputMixin:
+    def set_input(self, variable_name, period, value):
+        result = super().set_input(variable_name, period, value)
+        # Core records the situation after loading all the constructor inputs.
+        if variable_name in CAPITAL_LOSS_CARRYOVER_SUMS and hasattr(
+            self, "situation_input"
+        ):
+            holder = self.get_holder(variable_name)
+            period = holder._storage_period(parse_period(period))
+            if period in holder.get_input_periods(self.branch_name):
+                amount = self.get_array(variable_name, period)
+                _file_capital_loss_carryover(self, variable_name, period, amount)
+                _sync_carryover_inputs(self, variable_name)
+                self.drop_computed_arrays()
+        return result
+
+
+class Simulation(
+    TobCalculationMixin,
+    _CapitalLossCarryoverInputMixin,
+    SPMSimulationMixin,
+    CoreSimulation,
+):
     """
     A simulation of the tax-benefit system for the United States,
     defined against the base simulation class in the -core package.
@@ -824,7 +873,12 @@ def _is_hdfstore_format(file_path):
         return False
 
 
-class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulation):
+class Microsimulation(
+    TobCalculationMixin,
+    _CapitalLossCarryoverInputMixin,
+    SPMSimulationMixin,
+    CoreMicrosimulation,
+):
     """
     A microsimulation of the tax-benefit system for the United States,
     defined against the base microsimulation class in the -core package.
