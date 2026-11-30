@@ -100,8 +100,9 @@
   output:
     # NY TANF for family of 2 with no income, annual.
     # Need standard (no shelter) = basic $252 + home energy $22.50
-    # + supplemental energy $17 = $291.50/month → $3,498/year.
-    tanf: 3_498
+    # + supplemental energy $17 = $291.50, rounded down to $291/month
+    # → $3,492/year.
+    tanf: 3_492
 
 - name: TANF abolition test with full household
   period: 2023
@@ -124,3 +125,4 @@
         state_code_str: CA
   output:
     tanf: 0  # Abolished despite being in CA
+

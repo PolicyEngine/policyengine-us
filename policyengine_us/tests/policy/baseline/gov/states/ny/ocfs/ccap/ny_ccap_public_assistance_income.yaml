@@ -192,15 +192,16 @@
         state_code: NY
         county_str: NEW_YORK_COUNTY_NY
   output:
-    # Two people receive $252 + $22.50 + $17 = $291.50/month before shelter.
-    # Zero earnings, other income, housing costs, and assets leave the full grant.
+    # Two people need $252 + $22.50 + $17 = $291.50, rounded down to $291/month
+    # before shelter. Zero earnings, other income, housing costs, and assets
+    # leave the full grant: 12 * $291 = $3,492/year.
     ny_tanf:
-      2025-01: 291.50
-      2025: 3_498
+      2025-01: 291
+      2025: 3_492
     ny_ccap_countable_income:
-      2025-01: 291.50
-      2025: 3_498
-    # $3,498 falls below the 2025 state income standard for two,
+      2025-01: 291
+      2025: 3_492
+    # $3,492 falls below the 2025 state income standard for two,
     # $15,650 + $5,500 = $21,150, so no income-based share applies.
     ny_ccap_family_share: 0
     # min($24,000 / 12 expenses, $1,000 rate) - $0 share = $1,000/month.
@@ -252,16 +253,18 @@
         county_str: NEW_YORK_COUNTY_NY
   output:
     # Need for three: $336 + $30 + $23 + min($1,000 rent, $400) = $789.
-    # Countable earnings: $1,000 * (1 - 0.64) - $150 = $210.
-    # Grant: $789 - $210 = $579/month, $6,948/year. SSI is not TANF income.
+    # Countable earnings: $1,000 * (1 - 0.64) - $150 = $210 through May, and
+    # $1,000 * (1 - 0.65) - $150 = $200 from June. SSI is not TANF income.
+    # Grant: $789 - $210 = $579, then $789 - $200 = $589;
+    # 5 * $579 + 7 * $589 = $7,018/year.
     ny_tanf:
       2026-01: 579
-      2026: 6_948
-    # $12,000 earnings + $6,948 grant + $11,928 SSI = $30,876.
+      2026: 7_018
+    # $12,000 earnings + $7,018 grant + $11,928 SSI = $30,946.
     ny_ccap_countable_income:
-      2026: 30_876
+      2026: 30_946
     # The 2026 standard for three, $15,960 + 2 * $5,680 = $27,320, falls
-    # short of $30,876, so only the waiver keeps the share at zero.
+    # short of $30,946, so only the waiver keeps the share at zero.
     ny_ccap_family_share: 0
     # min($24,000 / 12 expenses, $1,000 rate) - $0 share = $1,000/month.
     ny_ccap: 1_000
@@ -274,7 +277,7 @@
       parent:
         age: 30
         immigration_status: CITIZEN
-        employment_income_before_lsr: 12_000
+        employment_income_before_lsr: 11_064
         pre_subsidy_rent: 12_000
         ssi: {2026: 0}
         ny_ssp: {2026: 0}
@@ -305,11 +308,16 @@
         state_code: NY
         county_str: NEW_YORK_COUNTY_NY
   output:
-    # The same $579/month grant and $30,876 of income as the case above.
-    ny_ccap_family_assistance: 579
+    # The applicant test counts $11,064 / 12 - $150 = $772, under the $789 need.
+    # Countable earnings: $922 * (1 - 0.64) - $150 = $181.92 through May, and
+    # $922 * (1 - 0.65) - $150 = $172.70 from June.
+    # Grant: $789 - $181.92 = $607.08, rounded down to $607, then
+    # $789 - $172.70 = $616.30, rounded down to $616.
+    ny_ccap_family_assistance: 607
+    # $11,064 earnings + (5 * $607 + 7 * $616) grant + $11,928 SSI = $30,339.
     ny_ccap_countable_income:
-      2026: 30_876
-    # Without the waiver the share would be max(($30,876 - $27,320) / 12
+      2026: 30_339
+    # Without the waiver the share would be max(($30,339 - $27,320) / 12
     # * 1%, $1 * 52 / 12) = $4.33/month. The grant the family takes up
     # waives it.
     ny_ccap_family_share_exempt: true
@@ -412,3 +420,4 @@
     # $400 SSI + $100 supplement per month, counted January to September:
     # $10,000 + 9 * $500 = $14,500.
     ny_ccap_countable_income: 14_500
+
