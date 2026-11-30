@@ -332,6 +332,7 @@
     nm_premium_assistance_mih_eligible: true
 
 - name: Case 13, $62,755.56 (400.994%) is above 400% though truncated to 4.00.
+  # This income marks the upper end of the old truncation range.
   # Addendum 1, Section I.A(3): "Have a household income above 400% of the FPL."
   period: 2026
   input:

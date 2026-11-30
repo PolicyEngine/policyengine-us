@@ -311,7 +311,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi: 37_650  # 250% of the 2024 one-person guideline ($15,060)
+        aca_magi: 39_000
+        aca_fpg: 15_600
         aca_magi_fraction: 2.50
         slcsp: 6_000
         aca_ptc: 3_000
@@ -431,12 +432,8 @@
     nm_premium_assistance: 4_900
 
 - name: Case 16, base->MIH handoff just above 400% FPL (4.01) routes to MIH.
-  # magi_frac 4.01 > 4.0 -> base ineligible, MIH eligible. is_aca_ptc_eligible
-  # is false above 400% FPL, so MIH uses pays_aca_premium & non-separate filing.
-  # 401% of the 2025 one-person guideline ($15,650) is 62_756.50.
-  # MIH amount = max(0, 10_000 - 0 - 0.085*62_756.50) = max(0, 10_000 - 5_334.30)
-  # = 4_665.70. Same 8.5% rate as the base 300-400% top, so the handoff is
-  # nearly continuous here; the routing branch is what changes.
+  # 60_150 / 15_000 = 4.01, above the 400% cutoff.
+  # MIH amount = max(0, 10_000 - 0.085 * 60_150) = 4_887.25.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -451,7 +448,8 @@
         members: [person1]
         filing_status: SINGLE
         tax_unit_is_filer: true
-        aca_magi: 62_756.50
+        aca_magi: 60_150
+        aca_fpg: 15_000
         aca_magi_fraction: 4.01
         slcsp: 10_000
         aca_ptc: 0
@@ -460,7 +458,7 @@
         members: [person1]
         state_code: NM
   output:
-    nm_premium_assistance: 4_665.70
+    nm_premium_assistance: 4_887.25
 
 - name: Case 17, MIH unit where only one member pays the ACA premium is eligible.
   # No member is is_aca_ptc_eligible (base gate fails), but person1 pays_aca_premium
@@ -500,10 +498,8 @@
     nm_premium_assistance: 4_449.45
 
 - name: Case 18, negative MAGI in the base band is clamped to zero (guarded).
-  # aca_magi_fraction is supplied at 3.00 only so the target percentage is
-  # nonzero (0.05) and the clamp matters. Eligibility and the gross-up read the
-  # exact ratio, max(-10_000, 0) / FPG = 0, which is up to 200% FPL, so the PY2026
-  # gross-up applies: benchmark = 9_000 * 1.1 = 9_900.
+  # A supplied 5% target makes the income clamp affect the amount. The ratio
+  # uses zero income, so the PY2026 gross-up gives a 9_900 benchmark.
   # income is clamped to max(-10_000, 0) = 0, so the target term is 0.05*0 = 0.
   # amount = max(0, 9_900 - 4_000 - 0) = 5_900. Without the clamp the
   # -target%*income term would ADD 500, inflating the top-up to 6_400 above the
@@ -520,7 +516,7 @@
         members: [person1]
         tax_unit_is_filer: true
         aca_magi: -10_000
-        aca_magi_fraction: 3.00
+        nm_premium_assistance_target_contribution_percentage: 0.05
         slcsp: 9_000
         aca_ptc: 4_000
     households:
@@ -979,6 +975,7 @@
     nm_premium_assistance: 2_000
 
 - name: Case 34, $31,455.56 (200.994%) gets no PY2026 gross-up though truncated to 2.00.
+  # This income marks the upper end of the old truncation range.
   # PY2026: "up to 200% FPL" (the next range starts at "200.01"); PY2027: "under
   # 200% (< 200%)". Eligibility and a 0% target are supplied, so the amount shows
   # only the gross-up: 6_000 - 4_000 = 2_000.

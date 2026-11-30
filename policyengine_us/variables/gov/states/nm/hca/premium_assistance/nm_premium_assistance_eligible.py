@@ -33,22 +33,6 @@ class nm_premium_assistance_eligible(Variable):
         # (IRC 36B(a); aca_ptc does), so gate it explicitly here, as aca_ptc
         # does.
         is_filer = tax_unit("files_return_for_aca_ptc", period)
-        # The PY2026 manual excludes "consumers with household income over
-        # 400% of the FPL". Test the exact ratio, not the truncated
-        # aca_magi_fraction: truncation maps 400.00%-400.99% to 4.00, which
-        # would admit incomes above 400%.
-        # 8.401.2.7(G) NMAC defines the FPL as the level HHS issues "for the
-        # applicable coverage year for the health insurance exchange". It names
-        # no guideline year, and no New Mexico source defines family size, so
-        # aca_fpg is a modeling choice on both points. Its prior-year guideline
-        # is the one 45 CFR 155.300(a) has the Exchange use: the most recently
-        # published when open enrollment starts. Its section 36B tax family
-        # follows the program's federal PTC criteria (8.401.2.8(C)(1)(b) NMAC)
-        # and leaves out a filer who can be claimed on another return.
-        magi = max_(tax_unit("aca_magi", period), 0)
-        fpg = tax_unit("aca_fpg", period)
-        # Divide in float64: a float32 quotient can round a ratio just above
-        # a limit down onto it.
-        exact_magi_frac = magi.astype(np.float64) / fpg
-        income_eligible = exact_magi_frac <= p.fpl_limit
+        ratio = tax_unit("nm_premium_assistance_fpl_ratio", period)
+        income_eligible = np.isfinite(ratio) & (ratio <= p.fpl_limit)
         return in_effect & aptc_eligible & is_filer & income_eligible

@@ -48,13 +48,7 @@ class nm_premium_assistance(Variable):
         # Middle Income Household component except for income).
         slcsp = add(tax_unit, period, ["aca_ptc_slcsp"])
         aca_ptc = tax_unit("aca_ptc", period)
-        # The exact ratio of income to the poverty line, not the truncated
-        # aca_magi_fraction, which maps 200.00%-200.99% to 2.00.
-        # nm_premium_assistance_eligible explains the choice of aca_fpg.
-        fpg = tax_unit("aca_fpg", period)
-        # Divide in float64: a float32 quotient can round a ratio just above
-        # a limit down onto it.
-        exact_magi_frac = income.astype(np.float64) / fpg
+        ratio = tax_unit("nm_premium_assistance_fpl_ratio", period)
 
         # Base NMPA: gross up the benchmark by 10% up to the gross-up FPL limit,
         # subtract the federal APTC and the target contribution, floor at zero.
@@ -64,8 +58,8 @@ class nm_premium_assistance(Variable):
         limit = p.benchmark_gross_up.fpl_limit
         gross_up_applies = where(
             p.benchmark_gross_up.boundary_inclusive,
-            exact_magi_frac <= limit,
-            exact_magi_frac < limit,
+            ratio <= limit,
+            ratio < limit,
         )
         gross_up = where(gross_up_applies, 1 + p.benchmark_gross_up.rate, 1)
         benchmark = slcsp * gross_up

@@ -246,7 +246,8 @@
       tax_unit:
         members: [person1]
         tax_unit_is_filer: true
-        aca_magi: 37_650  # 250% of the 2024 one-person guideline ($15,060)
+        aca_magi: 39_125
+        aca_fpg: 15_650
         aca_magi_fraction: 2.50
         slcsp: 6_000
         aca_ptc: 2_500
@@ -451,10 +452,9 @@
     nm_premium_assistance: 2_600
 
 - name: Scenario 14, exactly 200% FPL in 2027 -> gross-up NOT applied (strict <).
-  # 200% of the 2026 one-person guideline ($15,960), the prior year for 2027, is
-  # 31_920. The ratio 2.00 is NOT < 2.0 in PY2027, so the gross-up is off and the plain
-  # benchmark applies. amount = 6_000 - 4_000 = 2_000. Same inputs as Scenario 13
-  # except the year; the 600 drop is exactly the withdrawn 10% gross-up.
+  # Use the same income and guideline as Scenario 13: 31_300 / 15_650 = 2.00.
+  # PY2027 requires a ratio below 2.00, so the benchmark stays at 6_000.
+  # Amount = 6_000 - 4_000 = 2_000.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -466,7 +466,8 @@
       tax_unit:
         members: [person1]
         tax_unit_is_filer: true
-        aca_magi: 31_920
+        aca_magi: 31_300
+        aca_fpg: 15_650
         aca_magi_fraction: 2.00
         slcsp: 6_000
         aca_ptc: 4_000
@@ -478,3 +479,80 @@
     nm_premium_assistance_eligible: true
     nm_premium_assistance_mih_eligible: false
     nm_premium_assistance: 2_000
+
+- name: Scenario 15, a single filer at exactly 400% FPL gets base assistance.
+  # The federal and state contribution rates are 9.96% and 8.5%. The federal
+  # credit is 8_000 - 0.0996 * 62_600 = 1_765.04. The state award is
+  # 8_000 - 1_765.04 - 0.085 * 62_600 = 913.96.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_600
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    is_aca_ptc_eligible: true
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 913.96
+
+- name: Scenario 16, a single filer just above 400% FPL gets MIH assistance.
+  # MIH amount = 8_000 - 0.085 * 62_600.47 = 2_678.96 to the nearest cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_600.47
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    is_aca_ptc_eligible: false
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: true
+    nm_premium_assistance: 2_678.96
+
+- name: Scenario 17, a single filer with a zero poverty guideline gets no award.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_700
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        aca_fpg: 0
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0

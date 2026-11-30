@@ -49,15 +49,6 @@ class nm_premium_assistance_mih_eligible(Variable):
         # stand for filing (files_return_for_aca_ptc); only filing for another
         # reason counts.
         is_filer = tax_unit("tax_unit_is_filer", period)
-        # Addendum 1, Section I.A(3): "Have a household income above 400% of
-        # the FPL." Test the exact ratio, not the truncated aca_magi_fraction:
-        # truncation maps 400.00%-400.99% to 4.00, which would leave incomes
-        # just above 400% out of both this component and the base program.
-        # nm_premium_assistance_eligible explains the choice of aca_fpg.
-        magi = max_(tax_unit("aca_magi", period), 0)
-        fpg = tax_unit("aca_fpg", period)
-        # Divide in float64: a float32 quotient can round a ratio just above
-        # a limit down onto it.
-        exact_magi_frac = magi.astype(np.float64) / fpg
-        income_eligible = exact_magi_frac > p.fpl_limit
+        ratio = tax_unit("nm_premium_assistance_fpl_ratio", period)
+        income_eligible = np.isfinite(ratio) & (ratio > p.fpl_limit)
         return in_effect & pays_premium & not_separate & is_filer & income_eligible

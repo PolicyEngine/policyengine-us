@@ -405,6 +405,7 @@
     nm_premium_assistance_eligible: false
 
 - name: Case 16, $62,755.56 (400.994%) is base-ineligible though truncated to 4.00.
+  # This income marks the upper end of the old truncation range.
   # The PY2026 manual: "consumers with household income over 400% of the FPL do
   # not qualify". is_aca_ptc_eligible is supplied to isolate the state ceiling.
   period: 2026
