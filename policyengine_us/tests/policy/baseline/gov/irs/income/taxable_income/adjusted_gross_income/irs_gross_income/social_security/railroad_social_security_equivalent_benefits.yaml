@@ -191,3 +191,73 @@
     dependent_taxable_social_security: [0, 3_210]
     dependent_taxable_railroad_social_security_equivalent_benefits: [0, 2_140]
     dependent_gross_income: [0, 35_350]
+
+- name: Signed railroad repayments offset benefits within each return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        employment_income: 20_000
+        social_security_retirement: 20_000
+        railroad_social_security_equivalent_benefits: -5_000
+      head2:
+        age: 70
+        employment_income: 20_000
+        railroad_social_security_equivalent_benefits: 20_000
+      head3:
+        age: 70
+        employment_income: 60_000
+        railroad_social_security_equivalent_benefits: -5_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+      tax_unit2:
+        members: [head2]
+      tax_unit3:
+        members: [head3]
+    households:
+      household1:
+        members: [head1]
+        state_code: TX
+      household2:
+        members: [head2]
+        state_code: TX
+      household3:
+        members: [head3]
+        state_code: TX
+  output:
+    # Pub. 915 Worksheet 1: 20,000 - 5,000 = 15,000 of net benefits.
+    # 20,000 + 15,000 / 2 = 27,500. Half of 27,500 - 25,000 is 1,250.
+    # The second return has 20,000 + 20,000 / 2 = 30,000 of combined
+    # income and 2,500 of taxable benefits. The third has zero taxable
+    # benefits because repayments exceed the amount received.
+    tax_unit_section_86_benefits: [15_000, 20_000, 0]
+    tax_unit_taxable_section_86_benefits: [1_250, 2_500, 0]
+    tax_unit_taxable_social_security: [1_250, 0, 0]
+    tax_unit_taxable_railroad_social_security_equivalent_benefits: [0, 2_500, 0]
+    adjusted_gross_income: [21_250, 22_500, 60_000]
+
+- name: A current business loss reduces railroad benefits provisional income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        self_employment_income: -10_000
+        railroad_social_security_equivalent_benefits: 60_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: TX
+  output:
+    # Pub. 915 Worksheet 1: -10,000 + 60,000 / 2 = 20,000. That is below
+    # the single base amount of 25,000, so taxable benefits are zero.
+    taxable_ss_magi: -10_000
+    tax_unit_combined_income_for_social_security_taxability: 20_000
+    tax_unit_taxable_section_86_benefits: 0

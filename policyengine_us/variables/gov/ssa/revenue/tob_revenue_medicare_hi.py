@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tob import income_tax_with_social_security_override
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.tax_unit_taxable_social_security import (
+    section_86_share,
+)
+from policyengine_us.variables.gov.ssa.revenue.tax_unit_taxable_social_security_pre_1993 import (
+    taxable_section_86_pre_1993,
+)
 
 
 class tob_revenue_medicare_hi(Variable):
@@ -21,10 +28,9 @@ class tob_revenue_medicare_hi(Variable):
         "amount. Section 121(e)(3)(C) gives social security benefits the "
         "section 86(d)(1) meaning, so section 121(e)(1)(B) also credits HI "
         "with the 1993 amendments' increase on the social security "
-        "equivalent part of tier 1 railroad retirement benefits. The "
-        "counterfactuals change only title II benefits' taxable share "
-        "(tax_unit_taxable_social_security), so this variable leaves that "
-        "railroad amount out."
+        "equivalent part of tier 1 railroad retirement benefits. "
+        "The railroad comparison caps its pre-1993 inclusion at actual "
+        "inclusion, just as the Title II comparison does."
     )
     unit = USD
     reference = (
@@ -37,4 +43,37 @@ class tob_revenue_medicare_hi(Variable):
     def formula(tax_unit, period, parameters):
         total = tax_unit("tob_revenue_total", period)
         oasdi = tax_unit("tob_revenue_oasdi", period)
-        return total - oasdi
+        title_ii_increase = total - oasdi
+        railroad_variable = (
+            "tax_unit_taxable_railroad_social_security_equivalent_benefits"
+        )
+        actual_railroad = tax_unit(railroad_variable, period)
+        if not actual_railroad.any():
+            return title_ii_increase
+
+        pre_1993 = taxable_section_86_pre_1993(tax_unit, period, parameters)
+        railroad_share = section_86_share(
+            tax_unit,
+            period,
+            "tax_unit_railroad_social_security_equivalent_benefits_for_taxability",
+        )
+        old_railroad = min_(actual_railroad, pre_1993 * railroad_share)
+        if np.array_equal(old_railroad, actual_railroad):
+            return title_ii_increase
+
+        old_title_ii = min_(
+            tax_unit("tax_unit_taxable_social_security_pre_1993", period),
+            tax_unit("tax_unit_taxable_social_security", period),
+        )
+        # The existing comparison holds the current railroad inclusion fixed.
+        # Hold Title II at its old-law amount for the railroad comparison.
+        title_ii_old_law_tax = tax_unit(
+            "income_tax_with_pre_1993_social_security", period
+        )
+        both_old_law_tax = income_tax_with_social_security_override(
+            tax_unit.simulation,
+            period,
+            taxable_social_security=old_title_ii,
+            taxable_railroad=old_railroad,
+        )
+        return title_ii_increase + (title_ii_old_law_tax - both_old_law_tax)

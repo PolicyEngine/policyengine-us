@@ -15,3 +15,26 @@
     us_govt_interest: 1_000
   output:
     vt_2017_subtractions: 0
+
+- name: Vermont excludes a railroad pension from its 2017 taxable income
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        taxable_railroad_pension_benefits: 30_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: VT
+  output:
+    # All 30,000 of the annuity is exempt under 45 U.S.C. 231m(a).
+    # The Vermont base before this subtraction is 18,050.
+    # max(18,050 - 30,000, 0) = 0.
+    adjusted_gross_income: 30_000
+    vt_2017_subtractions: 30_000
+    vt_taxable_income: 0

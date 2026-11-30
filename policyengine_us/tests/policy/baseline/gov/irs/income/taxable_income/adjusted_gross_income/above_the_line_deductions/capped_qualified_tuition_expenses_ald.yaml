@@ -221,3 +221,28 @@
     standard_deduction: 12400
     exemptions: 0
     taxable_income: 23600
+
+- name: Taxable railroad benefits count toward the 2020 tuition deduction limit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        employment_income: 78_000
+        qualified_tuition_expenses: 4_000
+        railroad_social_security_equivalent_benefits: 20_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: TX
+  output:
+    # Section 86 caps the benefit inclusion at 85% x 20,000 = 17,000.
+    # Form 8917 MAGI is 78,000 + 17,000 = 95,000, above the 80,000
+    # single limit. No tuition deduction is allowed.
+    tax_unit_taxable_section_86_benefits: 17_000
+    adjusted_gross_income: 95_000
+    capped_qualified_tuition_expenses_ald: 0

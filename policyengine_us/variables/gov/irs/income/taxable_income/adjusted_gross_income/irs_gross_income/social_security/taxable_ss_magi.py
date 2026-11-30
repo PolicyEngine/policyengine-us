@@ -55,4 +55,4 @@ class taxable_ss_magi(Variable):
             deductions,
             include_dependents=irs.ald.filer_amounts_recorded_on_dependents,
         )
-        return max_(0, gross_income - total_deductions)
+        return gross_income - total_deductions

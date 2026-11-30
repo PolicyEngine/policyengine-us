@@ -32,7 +32,7 @@ class or_retirement_credit(Variable):
 
         # Line 5, total social security. ORS 316.157(2)(f) counts tier 1
         # railroad retirement benefits as Social Security benefits.
-        social_security = add(
+        social_security = tax_unit_non_dep_add(
             tax_unit,
             period,
             ["social_security", "railroad_social_security_equivalent_benefits"],

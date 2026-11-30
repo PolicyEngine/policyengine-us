@@ -412,3 +412,53 @@
     # the excluded child's additions leave ACA household income.
     medicaid_magi: 29_000
     aca_magi: 25_000
+
+- name: ACA MAGI excludes railroad benefits of a child who need not file
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 40
+        employment_income: 20_000
+      child1:
+        age: 10
+        railroad_social_security_equivalent_benefits: 10_000
+    tax_units:
+      tax_unit1:
+        members: [head1, child1]
+    households:
+      household1:
+        members: [head1, child1]
+        state_code: TX
+  output:
+    # The child's combined income is 10,000 / 2 = 5,000, below 25,000.
+    # The child has no taxable income and need not file. ACA MAGI is
+    # the parent's 20,000 under Form 8962 line 2b.
+    medicaid_person_is_required_to_file: [true, false]
+    aca_magi: 20_000
+
+- name: ACA MAGI includes railroad benefits of a child required to file
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 40
+        employment_income: 20_000
+      child1:
+        age: 10
+        railroad_social_security_equivalent_benefits: 60_000
+    tax_units:
+      tax_unit1:
+        members: [head1, child1]
+    households:
+      household1:
+        members: [head1, child1]
+        state_code: TX
+  output:
+    # The child has 2,500 of taxable benefits: (60,000 / 2 - 25,000) / 2.
+    # That exceeds the 1,350 filing threshold. ACA MAGI is the parent's
+    # 20,000 plus the child's taxable 2,500 and exempt 57,500.
+    medicaid_person_is_required_to_file: [true, true]
+    aca_magi: 80_000

@@ -480,13 +480,8 @@ def test_d1_dependent_and_filer_section_86_agree(wages, title_ii, tier_1):
     )
 
 
-@pytest.mark.parametrize("amount", [-5_000, float("inf")])
-def test_negative_or_infinite_tier_1_benefits_raise(amount):
-    """Box 5 of Form RRB-1099 can be negative when repayments exceed the
-    year's benefits. The model doesn't net such amounts as IRS Publication 915
-    does, so it rejects them, as it rejects negative title II benefits. It
-    also rejects an infinite amount. policyengine-core refuses a NaN input
-    before any formula runs, so that case needs no test here."""
+def test_infinite_tier_1_benefits_raise():
+    """Reject an infinite Form RRB-1099 box 5 amount."""
     simulation = Simulation(
         situation=situation(
             [
@@ -497,12 +492,14 @@ def test_negative_or_infinite_tier_1_benefits_raise(amount):
                             "age": 70,
                             "employment_income": 20_000,
                             "social_security_retirement": 20_000,
-                            "railroad_social_security_equivalent_benefits": amount,
+                            "railroad_social_security_equivalent_benefits": float(
+                                "inf"
+                            ),
                         }
                     ],
                 )
             ]
         )
     )
-    with pytest.raises(ValueError, match="finite and nonnegative"):
+    with pytest.raises(ValueError, match="must be finite"):
         simulation.calculate("adjusted_gross_income", YEAR)

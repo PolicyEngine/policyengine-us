@@ -25,4 +25,4 @@ class tax_unit_railroad_social_security_equivalent_benefits_for_taxability(Varia
         is_dependent = person("is_tax_unit_dependent", period)
         benefits = person("railroad_social_security_equivalent_benefits", period)
         dependent_benefits = tax_unit.sum(is_dependent * benefits)
-        return max_(0, total - dependent_benefits)
+        return total - dependent_benefits

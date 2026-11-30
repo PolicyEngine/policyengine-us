@@ -59,3 +59,25 @@
     # 3% x (200,000 - 100,000) = 3,000.
     adjusted_gross_income: 200_000
     vt_amt: 3_000
+
+- name: Vermont minimum tax starts strictly above 150000 of federal AGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 40
+        employment_income: 100_000
+        taxable_railroad_pension_benefits: 50_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: VT
+  output:
+    # 100,000 + 50,000 = 150,000. Section 5822(a)(6) applies only when
+    # federal AGI exceeds 150,000, so the minimum tax is zero.
+    adjusted_gross_income: 150_000
+    vt_amt: 0

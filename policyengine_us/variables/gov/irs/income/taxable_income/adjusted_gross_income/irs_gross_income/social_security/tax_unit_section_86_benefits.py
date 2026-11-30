@@ -20,7 +20,18 @@ class tax_unit_section_86_benefits(Variable):
         "https://www.irs.gov/pub/irs-prior/p915--2024.pdf#page=4",
     )
 
-    adds = [
-        "tax_unit_social_security_for_taxability",
-        "tax_unit_railroad_social_security_equivalent_benefits_for_taxability",
-    ]
+    def formula(tax_unit, period, parameters):
+        # Pub. 915 nets signed box 5 amounts across the filer's forms. A
+        # return with total repayments at least as large as benefits has
+        # no taxable benefits.
+        return max_(
+            0,
+            add(
+                tax_unit,
+                period,
+                [
+                    "tax_unit_social_security_for_taxability",
+                    "tax_unit_railroad_social_security_equivalent_benefits_for_taxability",
+                ],
+            ),
+        )

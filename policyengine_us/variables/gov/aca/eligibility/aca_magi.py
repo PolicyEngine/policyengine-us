@@ -22,16 +22,31 @@ class aca_magi(Variable):
         "filer can be claimed elsewhere, including a filer inferred to "
         "complete absent or partial head/spouse roles; otherwise this equals "
         "medicaid_magi. "
-        "Tax unit AGI already leaves dependents' income out."
+        "Tax unit AGI leaves dependents' income out. A dependent's tier 1 "
+        "railroad benefits enter this calculation when the dependent is in "
+        "the tax family and required to file."
     )
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         files_return = person("is_aca_filer", period)
-        outside_family = ~files_return & ~person("is_aca_tax_family_member", period)
+        family_member = person("is_aca_tax_family_member", period)
+        outside_family = ~files_return & ~family_member
         needs_exclusion = tax_unit.any(outside_family)
         medicaid_magi = tax_unit("medicaid_magi", period)
-        if not needs_exclusion.any():
+
+        # Form 8962 line 2b includes the MAGI of dependents required to file.
+        # Their railroad benefits are absent from both of the filer's MAGIs.
+        railroad = person("railroad_social_security_equivalent_benefits", period)
+        railroad_recipient = ~files_return & family_member & (railroad != 0)
+        dependent_railroad = 0
+        if railroad_recipient.any():
+            required_to_file = person("medicaid_person_is_required_to_file", period)
+            dependent_railroad = tax_unit.sum(
+                where(railroad_recipient & required_to_file, railroad, 0)
+            )
+        needs_adjustment = needs_exclusion | (dependent_railroad != 0)
+        if not needs_adjustment.any():
             return medicaid_magi
         excluded = tax_unit.sum(
             outside_family
@@ -46,10 +61,9 @@ class aca_magi(Variable):
         unfloored = tax_unit("adjusted_gross_income", period) + add(
             tax_unit, period, additions
         )
-        # Keep supplied Medicaid MAGI when no dependent is excluded. Only
-        # reconstruct the unfloored amount when removing family income.
+        # Keep supplied Medicaid MAGI when no income adjustment is needed.
         return where(
-            needs_exclusion,
-            max_(0, unfloored - excluded),
+            needs_adjustment,
+            max_(0, unfloored - excluded + dependent_railroad),
             medicaid_magi,
         )

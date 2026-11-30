@@ -8,6 +8,8 @@ class mn_social_security_subtraction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.revisor.mn.gov/statutes/2022/cite/290.0132#stat.290.0132.26",
+        "https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.26",
         "https://www.taxformfinder.org/forms/2021/2021-minnesota-form-m1m.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m-22.pdf",
         # 2020 Schedule M1M instructions, line 39 worksheet, step 8: federal
@@ -43,11 +45,17 @@ class mn_social_security_subtraction(Variable):
         # ... US-taxable social security benefits
         # ... alternative benefit subtraction amount
         us_gross_income = add(tax_unit, period, ["irs_gross_income"])
-        adj_income = us_gross_income - us_taxable_oasdi
-        total_oasdi = add(tax_unit, period, ["social_security"])
-        oasdi_amount = total_oasdi * total_benefit_fraction
+        # Candidate: us-mn:social-security-alternate-taxable-benefits
+        # Subdivision 26 uses modified AGI plus half of taxable section 86
+        # benefits. Schedule M1M uses gross benefits on line 6a instead.
+        taxable_railroad = add(
+            tax_unit, period, ["taxable_railroad_social_security_equivalent_benefits"]
+        )
+        taxable_section_86 = us_taxable_oasdi + taxable_railroad
+        adj_income = us_gross_income - taxable_section_86
+        half_benefits = taxable_section_86 * total_benefit_fraction
         tax_exempt_int = add(tax_unit, period, ["tax_exempt_interest_income"])
-        sum_income = adj_income + oasdi_amount + tax_exempt_int
+        sum_income = adj_income + half_benefits + tax_exempt_int
         us_ald = tax_unit("above_the_line_deductions", period)
         student_loan_int = add(tax_unit, period, ["student_loan_interest"])
         # Step 8 counts the Schedule 1 adjustments, so not the 2020
@@ -57,6 +65,7 @@ class mn_social_security_subtraction(Variable):
         income = max_(0, sum_income - mn_ald)
         net_income = max_(0, income - income_amount)
         alt_sub_amt = max_(0, alt_amount - (net_income * p.net_income_fraction))
+        # Minnesota subtracts the railroad amount separately.
         main_reduction = min_(us_taxable_oasdi, alt_sub_amt)
         if p.reduction.applies:
             return where(

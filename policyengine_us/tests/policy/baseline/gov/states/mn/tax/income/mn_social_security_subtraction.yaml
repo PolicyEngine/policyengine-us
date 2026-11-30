@@ -135,9 +135,9 @@
     state_code: MN
   output:
     # Simplified: AGI is $39,220 over $110,780, so 10 x 10% = 100% reduction, $0.
-    # Provisional income = (150,000 - 85,000) + 50% x 100,000 = 115,000.
-    # Alternate = 5,840 - 20% x (115,000 - 88,630) = 5,840 - 5,274 = 566.
-    mn_social_security_subtraction: 566
+    # Provisional income = (150,000 - 85,000) + 50% x 85,000 = 107,500.
+    # Alternate = 5,840 - 20% x (107,500 - 88,630) = 2,066.
+    mn_social_security_subtraction: 2_066
 
 - name: MN social security subtraction 2026 single at the simplified phase-out threshold
   absolute_error_margin: 0.01
@@ -154,7 +154,7 @@
     # reduced and the full $20,000 of taxable benefits is subtracted.
     mn_social_security_subtraction: 20_000
 
-- name: MN social security subtraction 2020 worksheet step 8 leaves out Form 1040 line 10b
+- name: MN social security subtraction 2020 Schedule 1 adjustments leave out Form 1040 line 10b
   absolute_error_margin: 0.01
   period: 2020
   input:
@@ -180,8 +180,33 @@
     # Federal: provisional income 65,000 - 300 + 5,000 = 69,700, so 85% of
     # benefits, 8,500, are taxable.
     tax_unit_taxable_social_security: 8_500
-    # Steps 1-3: 73,500 - 8,500 = 65,000; step 5: 5,000; step 7: 70,000;
+    # Steps 1-3: 73,500 - 8,500 = 65,000; add half of taxable benefits (4,250) per subd. 26;
     # step 8: Schedule 1 lines 10-19 and 22 only, 0 (not line 10b);
-    # step 9: 70,000; step 11: 70,000 - 62,090 = 7,910; step 12: 1,582;
-    # step 14: 4,090 - 1,582 = 2,508; step 18: min(2,508, 8,500).
-    mn_social_security_subtraction: 2_508
+    # provisional income is 69,250; 20% x (69,250 - 62,090) = 1,432;
+    # 4,090 - 1,432 = 2,658, below the taxable-benefit cap.
+    mn_social_security_subtraction: 2_658
+
+- name: Minnesota's statutory alternate subtraction uses both taxable section 86 benefits
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        employment_income: 60_000
+        social_security_retirement: 20_000
+        railroad_social_security_equivalent_benefits: 30_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: MN
+  output:
+    # Section 86 includes 85% x (20,000 + 30,000) = 42,500 in gross income.
+    # Under Minn. Stat. 290.0132, subd. 26(e), provisional income is
+    # 60,000 + 42,500 / 2 = 81,250. The subtraction is
+    # 4,260 - 20% x (81,250 - 64,670) = 944, below taxable Title II of 17,000.
+    # Schedule M1M uses gross benefits instead and would give 194.
+    mn_social_security_subtraction: 944

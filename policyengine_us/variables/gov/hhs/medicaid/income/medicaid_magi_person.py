@@ -29,7 +29,33 @@ class medicaid_magi_person(Variable):
         total = agi
         for addition in additions:
             variable = person.entity.get_variable(addition, check_existence=True)
-            if variable.entity.is_person:
+            if addition == "tax_exempt_railroad_social_security_equivalent_benefits":
+                dependent = person("is_tax_unit_dependent", period)
+                taxable = where(
+                    dependent,
+                    person(
+                        "dependent_taxable_railroad_social_security_equivalent_benefits",
+                        period,
+                    ),
+                    person(
+                        "taxable_railroad_social_security_equivalent_benefits", period
+                    ),
+                )
+                own_amount = (
+                    person("railroad_social_security_equivalent_benefits", period)
+                    - taxable
+                )
+                # Reconcile any tax-unit input with the amounts on the
+                # filers' returns while keeping each dependent's own amount.
+                filer_amount = person.tax_unit.sum(where(dependent, 0, own_amount))
+                unallocated = person.tax_unit(addition, period) - filer_amount
+                total = (
+                    total
+                    + own_amount
+                    + unallocated
+                    * filer_share(person, period, np.zeros_like(own_amount))
+                )
+            elif variable.entity.is_person:
                 total = total + person(addition, period)
             else:
                 amount = person.tax_unit(addition, period)

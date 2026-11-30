@@ -7,6 +7,7 @@ values:
     - vt_retirement_income_exemption
     - salt_refund_income
     - vt_other_subtractions
+    - taxable_railroad_benefits  # 45 U.S.C. 231m(a)
   # 2021, No. 138 (Adj. Sess.) added the student loan interest subtraction from 2022
   # (32 V.S.A. 5811(21)(B)(vi)); the 2021 Schedule IN-112 has no such line.
   2022-01-01:

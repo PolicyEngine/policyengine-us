@@ -29,6 +29,6 @@ class vt_amt(Variable):
         # benefits it includes. The threshold test still uses federal AGI,
         # as section 5822(a)(6) writes it.
         railroad = add(tax_unit, period, ["taxable_railroad_benefits"])
-        amt_rate = p.amt.calc(federal_agi)
+        amt_rate = p.amt.calc(federal_agi, right=True)
         base_amt = amt_rate * max_(federal_agi - railroad, 0)
         return max_(base_amt - us_govt_interest, 0)

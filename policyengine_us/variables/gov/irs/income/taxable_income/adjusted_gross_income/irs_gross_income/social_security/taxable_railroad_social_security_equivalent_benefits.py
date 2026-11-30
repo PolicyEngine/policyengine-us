@@ -25,7 +25,9 @@ class taxable_railroad_social_security_equivalent_benefits(Variable):
         unit_taxable = person.tax_unit(
             "tax_unit_taxable_railroad_social_security_equivalent_benefits", period
         )
-        benefits = person("railroad_social_security_equivalent_benefits", period)
+        benefits = max_(
+            0, person("railroad_social_security_equivalent_benefits", period)
+        )
         unit_benefits = person.tax_unit(
             "tax_unit_railroad_social_security_equivalent_benefits_for_taxability",
             period,

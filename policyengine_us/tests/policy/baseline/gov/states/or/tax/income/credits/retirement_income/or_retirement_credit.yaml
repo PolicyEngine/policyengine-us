@@ -266,3 +266,27 @@
     # (2)(d)(B): 7,500 - 0 Social Security - (18,000 - 15,000) = 4,500, less
     # than the 14,000 pension. 4,500 x 9% = 405.
     or_retirement_credit: 405
+
+- name: Oregon's retirement credit ignores a child's railroad benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 66
+        taxable_private_pension_income: 10_000
+      child1:
+        age: 10
+        railroad_social_security_equivalent_benefits: 8_000
+    tax_units:
+      tax_unit1:
+        members: [head1, child1]
+    households:
+      household1:
+        members: [head1, child1]
+        state_code: OR
+  output:
+    # Publication OR-17 worksheet line 5 uses filer and spouse benefits.
+    # The head has none, and household income of 10,000 is below 15,000.
+    # The credit before the tax limit is 9% x min(10,000, 7,500) = 675.
+    or_retirement_credit: 675

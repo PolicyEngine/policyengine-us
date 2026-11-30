@@ -145,3 +145,25 @@
     # Subd. 1(c) and 2(b)(2): 9,600 - (1,000 + 2,000) - 0.5 x (15,000 -
     # 14,500) = 6,350.
     mn_elderly_disabled_subtraction: 6_350
+
+- name: A total-only railroad input affects Minnesota's elderly subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        employment_income: 24_000
+        railroad_benefits: 6_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: MN
+  output:
+    # The total supplies no taxable pension component, so federal AGI is
+    # 24,000. The remaining Minnesota amount is 4,850 - 6,000, floored at zero.
+    adjusted_gross_income: 24_000
+    mn_elderly_disabled_subtraction: 0

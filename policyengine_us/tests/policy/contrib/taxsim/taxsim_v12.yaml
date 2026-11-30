@@ -59,3 +59,28 @@
     # 2,500 enters AGI.
     taxsim_v12: 2_500
     adjusted_gross_income: 22_500
+
+- name: TAXSIM leaves a dependent's railroad benefits off the filer's return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 40
+        employment_income: 50_000
+      child1:
+        age: 10
+        railroad_social_security_equivalent_benefits: 10_000
+    tax_units:
+      tax_unit1:
+        members: [head1, child1]
+    households:
+      household1:
+        members: [head1, child1]
+        state_code: TX
+  output:
+    # Pub. 915 assigns the 10,000 to the child. The parent has zero
+    # benefits to include, even with wage income above the section 86 base.
+    taxsim_gssi: 0
+    tax_unit_taxable_section_86_benefits: 0
+    taxsim_v12: 0

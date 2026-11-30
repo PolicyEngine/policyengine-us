@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.tax_unit_taxable_section_86_benefits import (
-    SECTION_86_GROSS_INCOME_SOURCES,
-)
 
 
 class capped_qualified_tuition_expenses_ald(Variable):
@@ -37,10 +34,11 @@ class capped_qualified_tuition_expenses_ald(Variable):
         qualified_tuition_expenses = add(
             tax_unit, period, ["qualified_tuition_expenses"]
         )
-        # Build a simple MAGI from non-dependent person-level income sources,
-        # excluding sources that depend on MAGI themselves (taxable SS, UI).
-        # Total UI stands in for taxable UI, so reforms that drop taxable UI
-        # from gross income drop it here too.
+        if not np.any(qualified_tuition_expenses):
+            return 0
+        # Use taxable section 86 benefits from Form 1040 line 6b. Publication
+        # 915 Worksheet 1 computes them before the tuition deduction. Total
+        # UI stands in for taxable UI; keep the gross-income source gating.
         irs = parameters(period).gov.irs
         gross_income_sources = irs.gross_income.sources
         person = tax_unit.members
@@ -52,7 +50,6 @@ class capped_qualified_tuition_expenses_ald(Variable):
                 else src
             )
             for src in gross_income_sources
-            if src not in SECTION_86_GROSS_INCOME_SOURCES
         ]
         magi = 0
         for source in safe_sources:

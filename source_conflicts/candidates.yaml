@@ -7298,6 +7298,34 @@ candidates:
     carryovers after its floor; the example uses only current-year gifts.
     The conflict ends if the department takes the federal section 170 amount
     on line 11 of its final 2026 Schedule M1MT.
+- id: us-mn:social-security-alternate-taxable-benefits
+  program: income-tax
+  years:
+    from: 2020
+    type: tax
+  question: Does provisional income for Minnesota's alternate Social Security subtraction include half of gross or taxable section 86 benefits?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subd. 26(e) (2022)
+    url: https://www.revisor.mn.gov/statutes/2022/cite/290.0132#stat.290.0132.26
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subd. 26(i)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.26
+  - kind: instructions
+    citation: 2022 Schedule M1M, line 12 worksheet, steps 2 and 4–5, PDF page 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m-22.pdf#page=4
+  readings:
+    statute: Add half of the taxable benefits to modified AGI. The section 86(d)(1) definition includes the railroad equivalent.
+    other: Schedule M1M subtracts federal line 6b from total income and adds half of gross benefits from line 6a.
+  example: In 2022 a single filer with $60,000 in wages and $50,000 in combined benefits has $42,500 in taxable benefits.
+    The statutory provisional income is $81,250 and the subtraction is $944. The worksheet uses $85,000 and gives $194.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/subtractions/mn_social_security_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10696
+  state: unreviewed
 - id: us-mo:claim-of-right-federal-tax-deduction
   program: income-tax
   years:

@@ -45,3 +45,31 @@
     adjusted_gross_income: 22_500
     medicaid_magi: 40_000
     aca_magi: 40_000
+
+- name: A child's railroad benefits count as the child's Medicaid MAGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 40
+        employment_income: 20_000
+      child1:
+        age: 10
+        railroad_social_security_equivalent_benefits: 60_000
+    tax_units:
+      tax_unit1:
+        members: [head1, child1]
+    households:
+      household1:
+        members: [head1, child1]
+        state_code: TX
+  output:
+    # The child's combined income is 60,000 / 2 = 30,000. Taxable
+    # benefits are (30,000 - 25,000) / 2 = 2,500, above the 1,350
+    # filing threshold for unearned income. The child's MAGI is
+    # 2,500 + 57,500 = 60,000. The parent's MAGI is 20,000 of wages.
+    dependent_taxable_railroad_social_security_equivalent_benefits: [0, 2_500]
+    medicaid_irs_gross_income: [20_000, 2_500]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi_person: [20_000, 60_000]

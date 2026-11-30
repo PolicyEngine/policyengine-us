@@ -593,3 +593,28 @@
     # Surtax variable still computes but income_tax_before_credits should not include it
     watca_alternative_tax_eligible: false
     watca_millionaire_surtax: 50_000
+
+- name: WATCA MAGI excludes a dependent's railroad benefits
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.congress.watca.working_americans_tax_cut_act.watca_reform_object
+  input:
+    gov.contrib.congress.watca.in_effect: true
+    people:
+      head1:
+        age: 40
+        employment_income: 20_000
+      child1:
+        age: 10
+        railroad_social_security_equivalent_benefits: 10_000
+    tax_units:
+      tax_unit1:
+        members: [head1, child1]
+    households:
+      household1:
+        members: [head1, child1]
+        state_code: TX
+  output:
+    # Proposed section 1A(d) adds the taxpayer's own exempt benefits.
+    # The parent has 20,000 of wages and zero railroad benefits.
+    watca_alternative_tax_magi: 20_000
