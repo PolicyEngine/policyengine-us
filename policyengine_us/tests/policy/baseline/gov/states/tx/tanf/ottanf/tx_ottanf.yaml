@@ -45,3 +45,31 @@
     # Meets TANF eligibility + $10 grant + crisis criteria
     # C-112 leaves the $1,000 award unprorated.
     tx_ottanf: 1_000
+
+- name: A paid December award makes the next January grant unavailable
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 35, 2027: 36}
+        is_tax_unit_head: true
+        immigration_status_str: CITIZEN
+      child:
+        age: {2026: 8, 2027: 9}
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: {2026: true, 2027: true}
+        tx_ottanf_crisis_criteria: {2026-12: true, 2027-01: true}
+        tx_tanf_countable_resources: {2026: 13_200, 2026-12: 0, 2027: 13_200, 2027-01: 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: TX, 2027: TX}
+  output:
+    # $1,000 beats $336 in December. January is month 2 of the 12-month restriction.
+    tx_regular_tanf: {2026-12: 336, 2027-01: 336}
+    tx_ottanf: {2026-12: 1_000, 2027-01: 0}
+    tx_tanf: {2026-12: 1_000, 2027-01: 0}

@@ -14,8 +14,7 @@ class tx_ottanf_paid(Variable):
 
     def formula(spm_unit, period, parameters):
         grant_month = spm_unit("tx_ottanf_grant_month", period.this_year)
-        return where(
-            grant_month == period.start.month,
-            spm_unit("tx_ottanf", period),
-            0,
-        )
+        selected = grant_month == period.start.month
+        if not selected.any():
+            return spm_unit.filled_array(0.0)
+        return where(selected, spm_unit("tx_ottanf", period), 0)

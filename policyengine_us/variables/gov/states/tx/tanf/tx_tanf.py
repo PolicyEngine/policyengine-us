@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.tx.tanf.ottanf.tx_ottanf_grant_month import (
+    prior_award_restricts,
+)
 
 
 class tx_tanf(Variable):
@@ -16,14 +18,11 @@ class tx_tanf(Variable):
 
     def formula(spm_unit, period, parameters):
         prefers_ottanf = spm_unit("tx_tanf_prefers_ottanf", period.this_year)
-        previous_year = period.last_year
-        restricted = spm_unit.filled_array(False)
-        if previous_year.start.year >= FIRST_MODELED_YEAR:
-            took_up_tanf = spm_unit("takes_up_tanf_if_eligible", previous_year)
-            prior_grant_month = spm_unit("tx_ottanf_grant_month", previous_year)
-            restricted = took_up_tanf & (period.start.month < prior_grant_month)
+        grant_month = spm_unit("tx_ottanf_grant_month", period.this_year)
+        elects_by_month = prefers_ottanf & (period.start.month >= grant_month)
+        restricted = prior_award_restricts(spm_unit, period, parameters)
         return select(
-            [prefers_ottanf, ~restricted],
+            [elects_by_month, ~restricted],
             [
                 spm_unit("tx_ottanf_paid", period),
                 spm_unit("tx_regular_tanf", period),

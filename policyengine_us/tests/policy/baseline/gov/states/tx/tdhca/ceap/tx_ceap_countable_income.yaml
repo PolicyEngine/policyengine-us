@@ -189,3 +189,17 @@
     # Federal TANF pays $1,000. CEAP counts $1,000 - $1,000 + $0 = $0.
     tanf: 1_000
     tx_ceap_countable_income: 0
+
+- name: A modeled One-Time TANF election does not reduce reported regular TANF
+  period: 2026
+  input:
+    state_code: TX
+    tanf: 180
+    tx_regular_tanf: {2026-11: 80, 2026-12: 100}
+    tx_ottanf_eligible: {2026-11: true}
+    tx_ceap_countable_income_person: 0
+  output:
+    # $1,000 beats the modeled $80 + $100. The separate $180 report is all regular TANF.
+    tx_ottanf_grant_month: 11
+    tanf: 180
+    tx_ceap_countable_income: 180

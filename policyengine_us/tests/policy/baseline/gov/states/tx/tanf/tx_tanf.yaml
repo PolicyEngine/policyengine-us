@@ -240,3 +240,78 @@
   output:
     # No 2014 grant is computed, so January 2015's $1,000 offer beats $100.
     tx_tanf: {2015-01: 1_000}
+
+- name: A November award preserves payments from a regular TANF case that closed
+  period: 2026
+  input:
+    state_code: TX
+    takes_up_tanf_if_eligible: true
+    tx_regular_tanf:
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+      2026-05: 60
+      2026-06: 60
+      2026-07: 60
+      2026-08: 60
+      2026-09: 60
+      2026-10: 0
+      2026-11: 80
+      2026-12: 90
+    tx_ottanf_eligible: {2026-11: true}
+    tx_ceap_countable_income_person: 0
+  output:
+    # $1,000 beats $80 + $90 for the new case. Earlier payments total 9 x $60.
+    tx_tanf: {2026-01: 60, 2026-09: 60, 2026-10: 0, 2026-11: 1_000, 2026-12: 0}
+    tanf: 1_540
+    # CEAP counts the earlier $1,540 - $1,000 = $540.
+    tx_ceap_countable_income: 540
+
+- name: The election compares regular payments from the grant month onward
+  period: 2026
+  input:
+    state_code: TX
+    tx_regular_tanf: {2026-01: 450, 2026-02: 450, 2026-03: 0, 2026-11: 80, 2026-12: 90}
+    tx_ottanf_eligible: {2026-11: true}
+  output:
+    # The $900 already paid is common to both options. $1,000 beats $170.
+    tx_tanf: {2026: 1_900, 2026-11: 1_000, 2026-12: 0}
+
+- name: TANF abolition prevents an unpaid award from restricting the next year
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX}
+    gov.hhs.tanf.abolish_tanf: true
+    takes_up_tanf_if_eligible: {2026: true, 2027: true}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100}
+    tx_ottanf_eligible: {2026-12: true}
+  output:
+    # $1,000 beats $60, but federal TANF pays $0. The January state grant is $100.
+    tx_ottanf_grant_month: {2026: 12}
+    tanf: {2026: 0}
+    tx_tanf: {2027-01: 100}
+
+- name: An unpaid December offer leaves the January One-Time TANF option available
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX}
+    gov.hhs.tanf.abolish_tanf: true
+    takes_up_tanf_if_eligible: {2026: true, 2027: true}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100}
+    tx_ottanf_eligible: {2026-12: true, 2027-01: true}
+  output:
+    # Federal TANF pays $0 in December. January's $1,000 option beats $100.
+    tanf: {2026: 0}
+    tx_ottanf_grant_month: {2027: 1}
+    tx_tanf: {2027-01: 1_000}
+
+- name: A grant in the first modeled year restricts payments the next year
+  period: 2015
+  input:
+    state_code: {2015: TX, 2016: TX}
+    tx_regular_tanf: {2015-12: 60, 2016-01: 100, 2016-12: 100}
+    tx_ottanf_eligible: {2015-12: true}
+  output:
+    # $1,000 beats $60 in December 2015. The $100 resumes at month 13.
+    tx_tanf: {2015-12: 1_000, 2016-01: 0, 2016-12: 100}
