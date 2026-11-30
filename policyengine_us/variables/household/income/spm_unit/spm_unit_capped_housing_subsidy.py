@@ -9,7 +9,7 @@ class spm_unit_capped_housing_subsidy(Variable):
     label = "Housing subsidies"
     definition_period = YEAR
     unit = USD
-    reference = "https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf"
+    reference = "https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=15"
 
     def formula(spm_unit, period, parameters):
         included = spm_universe_mask(spm_unit, period)

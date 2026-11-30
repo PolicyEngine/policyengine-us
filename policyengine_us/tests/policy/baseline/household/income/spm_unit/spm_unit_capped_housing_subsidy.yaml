@@ -79,3 +79,12 @@
   output:
     housing_assistance: 5_000
     spm_unit_capped_housing_subsidy: 0
+
+- name: Zero allocated housing assistance needs no SPM geography.
+  period: 2024
+  input:
+    age: 40
+    spm_unit_allocated_housing_subsidy: 0
+  output:
+    # An award of 0 gives a capped value of 0 for any nonnegative cap.
+    spm_unit_capped_housing_subsidy: 0

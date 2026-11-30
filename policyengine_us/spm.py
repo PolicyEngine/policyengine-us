@@ -92,8 +92,9 @@ REJECTED_DATASET_INPUTS = (
 # fallback formula as ownership of the input. This declaration permits source
 # delivery; it does not permit synthesizing a default value when data are absent.
 # Annual measurement scope is also source-owned despite its household fallback.
+SPM_UNIVERSE_STATUS = "spm_unit_spm_universe_status"
 DATASET_SOURCE_INPUTS = frozenset(
-    {"is_spm_independent_minor_role", "spm_unit_spm_universe_status"}
+    {"is_spm_independent_minor_role", SPM_UNIVERSE_STATUS}
 )
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
@@ -111,28 +112,89 @@ def default_spm_universe_status(unit):
     In particular, missing age or tenure never makes a unit outside the universe.
     """
     values = unit.simulation.tax_benefit_system.variables[
-        "spm_unit_spm_universe_status"
+        SPM_UNIVERSE_STATUS
     ].possible_values
     status = values.UNRESOLVED if unit.simulation.is_over_dataset else values.INCLUDED
     return unit.filled_array(status.index)
 
 
+def _spm_universe_required():
+    return SPMInputError(
+        "SPM_UNIVERSE_REQUIRED",
+        "Declare INCLUDED or OUTSIDE for every SPM unit from the source "
+        "measurement universe; an unresolved or unreadable declaration "
+        "cannot be measured.",
+    )
+
+
+def _spm_universe_index(value, statuses):
+    if isinstance(value, statuses):
+        return value.index
+    if isinstance(value, (int, np.integer)) and not isinstance(value, bool):
+        return int(value) if 0 <= value < len(statuses) else statuses.UNRESOLVED.index
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    if isinstance(value, str) and value in statuses.__members__:
+        return statuses[value].index
+    raise _spm_universe_required()
+
+
+def _normalize_spm_universe_input(value, statuses):
+    # Keep mixed Python sequences as objects so names cannot turn indices into
+    # strings, and compare integer columns before Core casts them to int16.
+    array = np.asarray(
+        value, dtype=object if isinstance(value, (list, tuple)) else None
+    )
+    if array.dtype.kind in "iu":
+        valid = (array >= 0) & (array < len(statuses))
+        return np.where(valid, array, statuses.UNRESOLVED.index)
+    if array.dtype.kind in "SU":
+        try:
+            return statuses.encode(np.atleast_1d(array))
+        except ValueError as error:
+            raise _spm_universe_required() from error
+    return np.array(
+        [_spm_universe_index(item, statuses) for item in array.flat], dtype=np.intp
+    ).reshape(array.shape)
+
+
+def _normalize_spm_situation(situation, variable):
+    # Core's explicit entity builder checks and narrows scalar inputs before
+    # calling a holder directly. Validate scope before it enters that buffer.
+    def normalize_value(value):
+        if value is None:
+            return None
+        index = _spm_universe_index(value, variable.possible_values)
+        return index if isinstance(value, (int, np.integer)) else value
+
+    def normalize_unit(unit):
+        if not isinstance(unit, dict) or variable.name not in unit:
+            return unit
+        value = unit[variable.name]
+        normalized = (
+            {period: normalize_value(status) for period, status in value.items()}
+            if isinstance(value, dict)
+            else normalize_value(value)
+        )
+        return {**unit, variable.name: normalized}
+
+    if not isinstance(situation, dict):
+        return situation
+    singular, plural = variable.entity.key, variable.entity.plural
+    if singular in situation:
+        return {**situation, singular: normalize_unit(situation[singular])}
+    if isinstance(situation.get(plural), dict):
+        units = {key: normalize_unit(unit) for key, unit in situation[plural].items()}
+        return {**situation, plural: units}
+    return situation
+
+
 def spm_universe_mask(unit, period):
     """Require a resolved source decision and return included unit positions."""
-    status = unit("spm_unit_spm_universe_status", period).decode_to_str()
+    status = unit(SPM_UNIVERSE_STATUS, period).decode_to_str()
     included = status == "INCLUDED"
-    # A dataset may store this enum as member indices, and core decodes an index
-    # outside the enum to "unknown" rather than rejecting it. Reading anything
-    # but a declaration as exclusion would silently drop a mis-encoded unit from
-    # the measurement, which is the inference from missing data this declaration
-    # exists to prevent, so only the two declared decisions resolve scope.
     if not np.all(included | (status == "OUTSIDE")):
-        raise SPMInputError(
-            "SPM_UNIVERSE_REQUIRED",
-            "Declare INCLUDED or OUTSIDE for every SPM unit from the source "
-            "measurement universe; an unresolved or unreadable declaration "
-            "cannot be measured.",
-        )
+        raise _spm_universe_required()
     return included
 
 
@@ -947,6 +1009,11 @@ class SPMSimulationMixin:
         if config is not None:
             chosen.spm_forecast_provider = create_spm_provider(config)
         arguments.arguments["tax_benefit_system"] = chosen
+        scope = chosen.variables.get(SPM_UNIVERSE_STATUS)
+        if scope is not None and "situation" in arguments.arguments:
+            arguments.arguments["situation"] = _normalize_spm_situation(
+                arguments.arguments["situation"], scope
+            )
 
         # Core constructs a baseline branch for policy reforms. It must use the
         # same SPM selection while retaining baseline tax/benefit policy.
@@ -1048,6 +1115,9 @@ class SPMSimulationMixin:
                 f"Dataset supplies formula-owned SPM output {variable_name}. "
                 "Use primitive inputs and retain observed outputs under report-only names."
             )
+        if variable_name == SPM_UNIVERSE_STATUS:
+            statuses = self.tax_benefit_system.variables[variable_name].possible_values
+            value = _normalize_spm_universe_input(value, statuses)
         result = super().set_input(variable_name, period, value)
         if variable_name in DATASET_SOURCE_INPUTS:
             # Scope and observed roles govern cached measurements and summaries.

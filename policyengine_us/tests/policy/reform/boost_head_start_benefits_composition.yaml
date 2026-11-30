@@ -41,3 +41,18 @@
   output:
     household_head_start_benefits: 29_000
     household_benefits: 29_000
+
+- name: BOOST household benefits include the ordinary housing award outside SPM scope.
+  period: 2027
+  reforms: policyengine_us.reforms.congress.tlaib.boost.boost_middle_class_tax_credit.boost_middle_class_tax_credit
+  input:
+    gov.contrib.harris.lift.middle_class_tax_credit.in_effect: true
+    gov.contrib.congress.tlaib.boost.middle_class_tax_credit.administered_through_ssa: false
+    age: 40
+    employment_income: 500_000
+    spm_unit_spm_universe_status: OUTSIDE
+    basic_income: 325
+    housing_assistance: 500
+  output:
+    # The statically listed benefits are 325 of basic income plus 500 of housing.
+    household_benefits: 825

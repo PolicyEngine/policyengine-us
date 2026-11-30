@@ -17,9 +17,9 @@ Supply `spm_unit_spm_universe_status` for every SPM unit and year:
 Store the declaration on the SPM-unit table, for every year, as either the
 member name (`"INCLUDED"`, `"OUTSIDE"`, `"UNRESOLVED"`) or the member index
 (`0`, `1`, `2`); both encodings resolve the same scope. Any other stored value
-raises `SPM_UNIVERSE_REQUIRED`: a name the enum does not define is rejected on
-load, and an index the enum does not define fails closed at measurement rather
-than removing the unit from the universe.
+raises the typed `SPM_UNIVERSE_REQUIRED` error. Loading rejects unknown names.
+An invalid index is stored as `UNRESOLVED` and raises the error when scope-dependent
+outputs are requested.
 
 Dataset simulations default to `UNRESOLVED`. A household situation defaults to
 `INCLUDED`. The model never infers scope from missing tenure, age, county or a
@@ -59,7 +59,7 @@ raises `SPM_HOUSING_ASSISTANCE_INVALID`.
 
 Census first values housing assistance using market rent less tenant payment,
 then caps the amount added to SPM resources at shelter need less tenant payment.
-See the [SPM technical documentation, page 14](https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=14).
+See the [SPM technical documentation, pages 14–15](https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=14).
 That definition does not establish a housing valuation outside the SPM universe
 or authorize changing CBO and CPUC conventions; those aggregates use the actual
 award instead.

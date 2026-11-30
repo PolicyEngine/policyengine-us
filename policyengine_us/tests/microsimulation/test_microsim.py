@@ -4,6 +4,17 @@ CPS_2023 = "hf://policyengine/policyengine-us-data/cps_2023.h5"
 ENHANCED_CPS_2024 = "hf://policyengine/policyengine-us-data/enhanced_cps_2024.h5"
 
 
+def _included_spm_units(simulation, period):
+    scope = simulation.calculate(
+        "spm_unit_spm_universe_status", period, use_weights=False, decode_enums=True
+    )
+    included = scope == "INCLUDED"
+    assert (included | (scope == "OUTSIDE")).all(), (
+        f"Every SPM unit must declare INCLUDED or OUTSIDE in {period}."
+    )
+    return included
+
+
 def test_legacy_cps_file_with_stored_measurements_is_rejected_at_load():
     """cps_2023 stores a formula-owned SPM output, so it cannot be loaded.
 
@@ -126,15 +137,16 @@ def test_default_dataset_loads_and_runs():
         "Total AGI should be positive on the default dataset."
     )
     # Deciles are 1-10, with -1 for negative income.
-    for decile_variable in (
-        "household_income_decile",
-        "spm_unit_income_decile",
-        "income_decile",
-    ):
+    for decile_variable in ("household_income_decile", "income_decile"):
         decile = sim.calc(decile_variable)
         assert np.all(decile >= -1) and np.all(decile <= 10), (
             f"{decile_variable} out of bounds."
         )
+    period = sim.default_calculation_period
+    included = _included_spm_units(sim, period)
+    spm_decile = np.asarray(sim.calculate("spm_unit_income_decile", period))
+    assert np.all((spm_decile[included] >= -1) & (spm_decile[included] <= 10))
+    assert np.isnan(spm_decile[~included]).all()
     for variable in ("employment_income", "self_employment_income"):
         assert sim.calc(variable, period=2024).sum() > 0, f"{variable} is zero in 2024."
 
@@ -145,18 +157,14 @@ def test_default_dataset_allocates_no_housing_share_to_an_unclassified_unit():
     `spm_unit_allocated_housing_subsidy` prorates a household's modeled
     `housing_assistance` to every SPM unit in that household by member share,
     and `spm_unit_capped_housing_subsidy` consults the canonical housing
-    portion for every unit holding a positive share. That consultation reaches
-    `SPM_COMPOSITION_REQUIRED`, so a co-resident unit that classifies no
-    measurement adult - everyone under 15, or 15 to 17 without a source-backed
-    independence role - would now fail the whole population's resource chain
-    where the shipped 2.0.1 valuation left it at zero.
+    portion for every included unit holding a positive share. An included unit
+    without a measurement adult can trigger `SPM_COMPOSITION_REQUIRED`. This can
+    happen when everyone is under 15, or 15 to 17 without a source-backed
+    independence role.
 
     This probe is over `populace_us_2024`, the certified default build, at full
     population with no subsample: `test_default_dataset_loads_and_runs`
-    subsamples 1,000 units, which cannot rule out a pattern this rare. If the
-    count below is ever nonzero, the allocation needs a guard - allocate only
-    among units that classify an adult and leave the remainder with the awarded
-    unit - and that decision belongs to a reviewer, not to this test.
+    subsamples 1,000 units, which cannot rule out a pattern this rare.
     """
     import gc
 
@@ -170,29 +178,30 @@ def test_default_dataset_allocates_no_housing_share_to_an_unclassified_unit():
         simulation.calculate("spm_unit_allocated_housing_subsidy", 2024)
     )
     adults = np.asarray(simulation.calculate("spm_measurement_adults", 2024))
-    unclassified = int(((allocated > 0) & (adults < 1)).sum())
+    included = _included_spm_units(simulation, 2024)
+    unclassified = int((included & (allocated > 0) & (adults < 1)).sum())
     assert unclassified == 0, (
         f"populace_us_2024 (certified default build): {unclassified} of "
-        f"{allocated.size} SPM units hold an allocated housing share while "
+        f"{included.sum()} included SPM units hold an allocated housing share while "
         "classifying no measurement adult, so the member-share allocation "
         "raises SPM_COMPOSITION_REQUIRED over the whole population."
     )
 
     # The whole-population resource chain does not fit the hosted runner's
     # memory beside the arrays above (the job was killed twice at this point),
-    # so the completion check runs on a subsample. The count above is the
-    # full-population fact; this only shows the chain still completes.
-    del allocated, adults, simulation
+    # so the resource and missingness checks use a subsample.
+    del allocated, adults, included, simulation
     gc.collect()
     sample = Microsimulation()
     sample.subsample(10_000)
+    included = _included_spm_units(sample, 2024)
     try:
         net_income = np.asarray(sample.calculate("spm_unit_net_income", 2024))
     except SPMInputError as error:
         pytest.fail(
             "populace_us_2024 (certified default build, 10,000-unit subsample): "
             f"the SPM resource chain raised {error.code} even though "
-            f"{unclassified} allocated units classify no measurement adult, so "
+            f"{unclassified} included allocated units classify no measurement adult, so "
             f"the housing allocation is not what failed: {error}"
         )
     assert (
@@ -202,6 +211,8 @@ def test_default_dataset_allocates_no_housing_share_to_an_unclassified_unit():
         "populace_us_2024 (certified default build): net income and the "
         "housing allocation must cover the same SPM units."
     )
+    assert np.isfinite(net_income[included]).all()
+    assert np.isnan(net_income[~included]).all()
 
 
 def test_legacy_enhanced_cps_allocates_no_housing_share_to_an_unclassified_unit():

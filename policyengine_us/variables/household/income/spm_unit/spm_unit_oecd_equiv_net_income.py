@@ -5,10 +5,11 @@ from spm_calculator.errors import SPMInputError
 
 class spm_unit_oecd_equiv_net_income(Variable):
     value_type = float
+    quantity_type = STOCK
     entity = SPMUnit
     label = "Equivalised income"
     unit = USD
-    documentation = "Equivalised net income for the SPM unit under the OECD method (divided by the sqare root of the number of persons in the household)"
+    documentation = "SPM-unit net income divided by the square root of the number of people in the SPM unit"
     definition_period = YEAR
     reference = "https://www.oecd.org/economy/growth/OECD-Note-EquivalenceScales.pdf"
 

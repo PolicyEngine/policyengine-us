@@ -1,8 +1,10 @@
-"""A household fallback formula must not hide an observed population role."""
+"""Source inputs retain explicit roles and scope without unsafe coercion."""
 
+import numpy as np
+import pytest
 from policyengine_core.enums import Enum
 from policyengine_core.periods import ETERNITY, YEAR
-import pytest
+from spm_calculator.errors import SPMInputError
 
 from policyengine_us import Simulation
 from policyengine_us.spm import DATASET_SOURCE_INPUTS, REJECTED_DATASET_INPUTS
@@ -55,3 +57,61 @@ def test_observed_role_can_override_household_fallback(source_role, adults):
         True,
         bool(source_role),
     ]
+
+
+@pytest.mark.parametrize("status", [65536, 65537, np.uint64(2**64 - 1)])
+def test_invalid_scope_indices_remain_unresolved(status):
+    simulation = Simulation(
+        situation={"age": {2024: 40}},
+        spm={"geography_kind": "national"},
+    )
+    simulation.set_input("spm_unit_spm_universe_status", 2024, np.array([status]))
+    assert simulation.calculate(
+        "spm_unit_spm_universe_status", 2024, decode_enums=True
+    ).tolist() == ["UNRESOLVED"]
+    with pytest.raises(SPMInputError) as error:
+        simulation.calculate("spm_unit_spm_threshold", 2024)
+    assert error.value.code == "SPM_UNIVERSE_REQUIRED"
+
+
+def test_unknown_scope_name_raises_typed_error_on_input():
+    simulation = Simulation(situation={"age": {2024: 40}})
+    with pytest.raises(SPMInputError) as error:
+        simulation.set_input("spm_unit_spm_universe_status", 2024, ["INCLUDD"])
+    assert error.value.code == "SPM_UNIVERSE_REQUIRED"
+
+
+@pytest.mark.parametrize("status", [65536, 65537, "INCLUDD"])
+def test_explicit_household_scope_raises_typed_error(status):
+    with pytest.raises(SPMInputError) as error:
+        simulation = Simulation(
+            situation={
+                "people": {"adult": {"age": {2024: 40}}},
+                "spm_units": {
+                    "unit": {
+                        "members": ["adult"],
+                        "spm_unit_spm_universe_status": {2024: status},
+                    }
+                },
+            },
+            spm={"geography_kind": "national"},
+        )
+        simulation.calculate("spm_unit_spm_threshold", 2024)
+    assert error.value.code == "SPM_UNIVERSE_REQUIRED"
+
+
+@pytest.mark.parametrize("allocation", [-1, np.inf])
+def test_invalid_housing_allocation_raises_typed_error(allocation):
+    simulation = Simulation(situation={"age": {2024: 40}})
+    simulation.set_input("spm_unit_allocated_housing_subsidy", 2024, [allocation])
+    with pytest.raises(SPMInputError) as error:
+        simulation.calculate("spm_unit_capped_housing_subsidy", 2024)
+    assert error.value.code == "SPM_HOUSING_ASSISTANCE_INVALID"
+
+
+@pytest.mark.parametrize("declaration", [np.array([1]), np.array(["OUTSIDE"])])
+def test_outside_measurements_remain_missing(declaration):
+    simulation = Simulation(situation={"age": {2024: 40}})
+    simulation.set_input("spm_unit_spm_universe_status", 2024, declaration)
+    for variable in ("spm_unit_income_decile", "spm_unit_net_income"):
+        assert np.isnan(simulation.calculate(variable, 2024)).all()
