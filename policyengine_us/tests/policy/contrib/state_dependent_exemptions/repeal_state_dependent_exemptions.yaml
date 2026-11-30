@@ -1122,7 +1122,7 @@
     de_personal_credit_indv: [110, 110, 0, 0]
     de_income_tax: 4_196.25
 
-- name: DE gives the child care credit to the spouse with enough tax after personal credits
+- name: DE assigns the child care credit to the spouse when either column can use it
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
   input:
@@ -1151,6 +1151,36 @@
     de_personal_credit_indv: [110, 110, 0, 0]
     de_cdcc_indv: [0, 200, 0, 0]
     de_income_tax: 448
+
+- name: DE assigns the child care credit to the spouse when only the spouse's column can use all of it
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head:
+        age: 60
+        employment_income: 12_500
+        is_tax_unit_head: true
+      spouse:
+        age: 59
+        employment_income: 12_500
+        is_tax_unit_spouse: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], cdcc: 200, eitc: 0}
+    households:
+      house: {members: [head, spouse, child1, child2], state_code: DE}
+  output:
+    de_files_separately: true
+    de_personal_credit_indv: [110, 110, 0, 0]
+    de_cdcc_indv: [0, 100, 0, 0]
+    de_income_tax: 33.5
 
 - name: MI keeps the claimable filer allowance and drops the dependent exemption under the filing exception
   period: 2025

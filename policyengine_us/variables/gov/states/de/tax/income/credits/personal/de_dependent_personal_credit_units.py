@@ -5,7 +5,7 @@ class de_dependent_personal_credit_units(Variable):
     value_type = int
     entity = TaxUnit
     label = "Delaware dependent personal credit units for combined separate filing"
-    unit = USD
+    unit = "credit"
     definition_period = YEAR
     reference = (
         "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=8",
