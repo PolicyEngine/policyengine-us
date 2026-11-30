@@ -51,3 +51,23 @@
     charitable_deduction_for_non_itemizers: 300
   output:
     wi_itemized_deduction_credit_charitable_deduction: 10_000
+
+- name: Wisconsin counts the full 2026 cash gift for its itemized deduction credit
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # min(10,000, 200,000 x 60%) = 10,000 before the floor.
+    wi_itemized_deduction_credit_charitable_deduction: 10_000
