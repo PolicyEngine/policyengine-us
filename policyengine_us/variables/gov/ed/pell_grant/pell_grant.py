@@ -31,7 +31,9 @@ class pell_grant(Variable):
             months_in_school = person("pell_grant_months_in_school", period)
             efc = person("pell_grant_efc", period)
             unbounded = coa - efc
-            ineligible = (efc > p.efc.max_eligible) | (unbounded < p.amount.min)
+            # The 2022–2023 EFC Formula Guide (p. 7) rounds half dollars up.
+            above_efc_limit = np.floor(efc + 0.5) > p.efc.max_eligible
+            ineligible = above_efc_limit | (unbounded < p.amount.min)
             amount = where(ineligible, 0, unbounded)
             uncapped = amount * (months_in_school / p.months_in_school_year)
 

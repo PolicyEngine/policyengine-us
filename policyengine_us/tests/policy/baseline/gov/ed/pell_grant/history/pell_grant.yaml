@@ -114,6 +114,52 @@
     # GEN-22-04: 7,000 exceeds 6,206, so the award is 0.
     pell_grant: 0
 
+- name: 2022 Formula A EFC rounds down to the eligible limit
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_206
+    pell_grant_dependent_available_income: 7_040
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 1
+  output:
+    # Income equals allowances. Raw EFC is 6,206 + 1 * 0.20 = 6,206.20.
+    # It rounds to 6,206 for eligibility. (20,000 - 6,206.20) * 9/9 caps at 6,895.
+    pell_grant_efc: 6_206.20
+    pell_grant: 6_895
+
+- name: 2022 Formula A EFC rounds up above the eligible limit
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_206
+    pell_grant_dependent_available_income: 7_040
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 3
+  output:
+    # Income equals allowances. Raw EFC is 6,206 + 3 * 0.20 = 6,206.60.
+    # It rounds to 6,207, above the 6,206 limit, so the award is 0.
+    pell_grant_efc: 6_206.60
+    pell_grant: 0
+
+- name: 2022 award at the whole-dollar EFC limit
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_efc: 6_206
+    pell_grant_months_in_school: 9
+  output:
+    # GEN-22-04: 6,206 is eligible. (20,000 - 6,206) * 9/9 caps at 6,895.
+    pell_grant: 6_895
+
 - name: 2022 no award immediately above the eligible EFC limit
   period: 2022
   input:

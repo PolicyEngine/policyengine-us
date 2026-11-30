@@ -1,1 +1,1 @@
-Set regular maximum Pell Grant Scheduled Awards for model years 2015–2022 and apply the published expected family contribution eligibility limits for 2015–2023. Document award-year labels and historical coverage.
+Set regular maximum Pell Grant Scheduled Awards for model years 2015–2022 and round expected family contributions to the nearest dollar before applying the 2015–2023 eligibility limits. Document award-year labels and historical coverage.
