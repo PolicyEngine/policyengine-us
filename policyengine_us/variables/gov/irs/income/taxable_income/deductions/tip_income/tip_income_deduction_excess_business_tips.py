@@ -13,9 +13,12 @@ class tip_income_deduction_excess_business_tips(Variable):
         "after allocable deductions from its qualified tips and floor the "
         "excess at zero. Enter the sum of those excess amounts. Enter zero "
         "if all tips are employee tips or fall within their business limits. "
-        "When omitted, the model treats tips as coming from a single business "
-        "if the person is marked self-employed or has nonzero Schedule C "
-        "self-employment income. Otherwise it treats the tips as employee tips."
+        "When omitted, the model limits tips only for a person with a single "
+        "business: one marked self-employed or with nonzero Schedule C income, "
+        "and with no wages, farm, partnership or S corporation income and not "
+        "both specified service and other Schedule C income. It then treats "
+        "that income as one business. Otherwise it applies no business limit. "
+        "Enter this amount if Schedule C income combines several businesses."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=100",

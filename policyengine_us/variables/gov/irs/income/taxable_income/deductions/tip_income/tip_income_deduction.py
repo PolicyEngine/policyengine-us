@@ -2,8 +2,23 @@ from policyengine_us.model_api import *
 
 
 def limit_self_employment_tips(person, period, tip_income):
-    business_profit = person("self_employment_income", period)
+    self_employment_income = person("self_employment_income", period)
+    sstb_income = person("sstb_self_employment_income", period)
+    business_profit = self_employment_income + sstb_income
     is_self_employed = person("is_self_employed", period) | (business_profit != 0)
+    # Aggregate inputs show which business earned the tips only when the person
+    # has no wages and one kind of business income.
+    other_sources = [
+        "employment_income",
+        "farm_operations_income",
+        "partnership_s_corp_income",
+        "partnership_self_employment_net_earnings",
+    ]
+    has_other_source = np.any(
+        [person(source, period) != 0 for source in other_sources], axis=0
+    )
+    has_two_kinds = (self_employment_income != 0) & (sstb_income != 0)
+    has_single_business = is_self_employed & ~has_other_source & ~has_two_kinds
     allocable_deductions = add(
         person,
         period,
@@ -16,7 +31,7 @@ def limit_self_employment_tips(person, period, tip_income):
     # Section 224(c): each business's tips can count up to its net income.
     net_income = max_(0, business_profit - allocable_deductions)
     single_business_excess = where(
-        is_self_employed, max_(0, tip_income - net_income), 0
+        has_single_business, max_(0, tip_income - net_income), 0
     )
     reported_excess = person("tip_income_deduction_excess_business_tips", period)
     excess_tips = where(reported_excess >= 0, reported_excess, single_business_excess)
