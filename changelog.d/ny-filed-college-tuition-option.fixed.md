@@ -1,0 +1,1 @@
+Apply New York's deduction eligibility and recomputation rules, coordinate separate spouses' deduction elections, and compare city tax even without tuition. Floor each student's net qualified tuition at zero.

@@ -9,7 +9,7 @@ TAXES_THE_ELECTION_MOVES = [
 ]
 # The refundable credits that follow the election.
 CREDITS_THE_ELECTION_MOVES = [
-    # Itemizing gives up the college tuition credit.
+    # The tuition credit depends on the deduction and tuition elections.
     "ny_college_tuition_credit",
     # The school tax credit's rate reduction amount is a schedule of City
     # taxable income.
@@ -25,18 +25,55 @@ EITCS_THE_ELECTION_MOVES = ["ny_eitc", "ny_supplemental_eitc"]
 
 
 def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
-    """
-    The branch of ``tax_unit``'s simulation that fixes ``ny_itemizes``.
-
-    With the election an input, the branch calculates New York taxes without
-    calling the ``ny_itemizes`` formula that asks for them.
-    """
+    """Calculate the tax under a hypothetical New York election."""
+    overrides = {"ny_itemizes": np.full(tax_unit.count, itemizes, dtype=bool)}
+    if itemizes:
+        # Before 2018, federal itemization depends on NYC tax under the
+        # proposed election. Set the deduction before testing that election.
+        overrides["ny_deductions"] = max_(
+            tax_unit("ny_itemized_deductions", period),
+            tax_unit("ny_standard_deduction", period),
+        )
     return get_override_branch(
         tax_unit.simulation,
         "ny_itemizing" if itemizes else "ny_not_itemizing",
         period,
-        {"ny_itemizes": np.full(tax_unit.count, itemizes, dtype=bool)},
+        overrides,
     )
+
+
+def require_matching_spouse_elections(tax_unit, period, elects):
+    filing_status = tax_unit("filing_status", period)
+    separate = filing_status == filing_status.possible_values.SEPARATE
+    if not (separate & elects).any():
+        return elects
+
+    # Without marital units in a household situation, Core can put
+    # unrelated filers in one default unit.
+    situation = tax_unit.simulation.situation_input
+    if (
+        situation is not None
+        and not {"marital_unit", "marital_units"} & situation.keys()
+    ):
+        return elects
+
+    person = tax_unit.members
+    head = person("is_tax_unit_head", period)
+    in_ny = person.household("state_code", period) == StateCode.NY
+    separate_head = head & in_ny & tax_unit.project(separate)
+    marital_unit = person.marital_unit
+    # The marital unit represents cohabiting spouses. The default unit
+    # can span unrelated households in a batch of returns.
+    home = person.household.members_entity_id
+    same_home = marital_unit.min(home) == marital_unit.max(home)
+    couple = (
+        same_home
+        & (marital_unit.nb_persons() == 2)
+        & (marital_unit.sum(separate_head) == 2)
+    )
+    electing_head = separate_head & tax_unit.project(elects)
+    split = couple & (marital_unit.sum(electing_head) != 2)
+    return elects & ~tax_unit.any(separate_head & split)
 
 
 def tax_the_election_moves(branch, period, credits):
@@ -57,14 +94,12 @@ class ny_itemizes(Variable):
     entity = TaxUnit
     label = "Itemizes New York deductions"
     documentation = (
-        "Whether the tax unit takes the New York itemized deduction rather "
-        "than the New York standard deduction. Among filers who may itemize "
-        "(before 2018, only federal itemizers), a filer with college tuition "
-        "expenses itemizes when that gives less New York State plus New York "
-        "City income tax, counting the college tuition credit given up by "
-        "itemizing, and a tie takes the standard deduction. A filer without "
-        "them gives up no credit by itemizing, and itemizes when the "
-        "itemized deduction is larger."
+        "Whether the tax unit elects to itemize on its New York return. "
+        "The deduction must exceed the standard deduction. Before 2018, "
+        "only federal itemizers may elect. For City residents and filers "
+        "with tuition expenses, compare State and City tax under both "
+        "elections. On a tie, filers with tuition take the standard "
+        "deduction. Spouses filing separate New York returns must both elect."
     )
     definition_period = YEAR
     defined_for = StateCode.NY
@@ -108,13 +143,13 @@ class ny_itemizes(Variable):
                 return may_itemize
         else:
             may_itemize = np.ones(tax_unit.count, dtype=bool)
-        larger = itemized > standard
-        # Without college tuition expenses, itemizing gives up no credit, so
-        # the larger deduction gives no more tax. Only a filer with both a
-        # larger itemized deduction and tuition expenses needs the taxes.
-        trades_credit = may_itemize & larger & (tuition > 0)
-        if not trades_credit.any():
-            return may_itemize & larger
+        candidates = may_itemize & (itemized > standard)
+        in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
+        # NYC's refundable school tax credit can shrink with taxable income
+        # even when neither choice includes a tuition benefit.
+        compare_tax = candidates & ((tuition > 0) | in_nyc)
+        if not compare_tax.any():
+            return require_matching_spouse_elections(tax_unit, period, candidates)
         itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
         not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
         # The election moves New York taxable income, which New York City
@@ -130,12 +165,15 @@ class ny_itemizes(Variable):
         household_credit_moves = itemizing.calculate(
             "ny_household_credit", period
         ) != not_itemizing.calculate("ny_household_credit", period)
-        if (trades_credit & household_credit_moves).any():
+        if (compare_tax & household_credit_moves).any():
             credits += EITCS_THE_ELECTION_MOVES
         tax_if_itemizing = tax_the_election_moves(itemizing, period, credits)
         tax_if_not_itemizing = tax_the_election_moves(not_itemizing, period, credits)
-        # Itemize only when it saves more than a rounding error: a tie takes
-        # the standard deduction, which keeps the college tuition credit.
-        TOLERANCE = 0.01
-        lower = tax_if_itemizing < tax_if_not_itemizing - TOLERANCE
-        return may_itemize & where(trades_credit, lower, larger)
+        # Preserve the larger deduction on a tie without a tuition credit.
+        tolerance = 0.01
+        savings = tax_if_not_itemizing - tax_if_itemizing
+        prefers_itemizing = where(
+            tuition > 0, savings > tolerance, savings >= -tolerance
+        )
+        elects = candidates & (~compare_tax | prefers_itemizing)
+        return require_matching_spouse_elections(tax_unit, period, elects)

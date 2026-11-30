@@ -12,3 +12,49 @@
     ny_itemized_deductions: 0
     ny_itemizes: false
     ny_deductions: 8_000
+
+- name: Section 613 recomputes a forced itemized deduction below standard
+  period: 2025
+  input:
+    state_code: NY
+    employment_income: 50_000
+    ny_itemizes: true
+    ny_elects_tuition_credit_when_itemizing: true
+    deductible_mortgage_interest: 5_000
+    qualified_tuition_expenses: 2_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+  output:
+    # The credit election leaves 5,000 + 0 in itemized deductions.
+    # Section 613 applies the 8,000 standard deduction because it is larger.
+    ny_deductions: 8_000
+
+- name: A 2017 federal standard filer cannot use a forced NY itemized amount
+  period: 2017
+  input:
+    state_code: NY
+    employment_income: 50_000
+    tax_unit_itemizes: false
+    ny_itemizes: true
+    ny_itemized_deductions: 12_000
+  output:
+    # The federal standard deduction bars New York itemization in 2017.
+    # New York applies the 8,000 standard deduction even though 12,000 is larger.
+    ny_deductions: 8_000
+
+- name: Separate NY returns cannot apply a split filed deduction election
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 12_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: false}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # Only one spouse elects to itemize, so both use the 8,000 standard amount.
+    ny_deductions: [8_000, 8_000]

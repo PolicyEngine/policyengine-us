@@ -6,3 +6,31 @@
     ny_allowable_college_tuition_expenses: 10_000
   output:
     ny_college_tuition_deduction: 10_000
+
+- name: Negative net tuition cannot reduce other itemized deductions
+  period: 2025
+  input:
+    state_code: NY
+    ny_itemizes: true
+    qualified_tuition_expenses: -100
+  output:
+    # A net refund leaves 0 qualified tuition, and 100% of 0 is 0.
+    ny_college_tuition_credit: 0
+    ny_college_tuition_deduction: 0
+
+- name: A refund for one student cannot reduce another student's tuition
+  period: 2025
+  input:
+    people:
+      a: {age: 35, qualified_tuition_expenses: -100}
+      b: {age: 35, qualified_tuition_expenses: 5_000}
+    tax_units:
+      return: {members: [a, b], ny_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # At 100%, the deduction is 0 for the first student plus 5,000
+    # for the second student, whose tuition is below the 10,000 cap.
+    ny_college_tuition_deduction: 5_000
