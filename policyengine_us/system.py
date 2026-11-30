@@ -521,10 +521,6 @@ def _rebuild_baseline_branch(simulation):
     another entity or with other ``ETERNITY`` storage, which core's branch
     dropped too. Where it would drop such an input, it raises instead,
     naming the variable (``_refuse_inputs_baseline_policy_drops``).
-
-    ``reload_source_inputs`` calls this too, for a marked snapshot reloaded
-    with a reform, after it sets the overrides the arm shares, so the
-    reload's arm copies them as a dataset simulation's arm does.
     """
     baseline = simulation.branches.pop("baseline", None)
     if baseline is None:
