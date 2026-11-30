@@ -1,1 +1,1 @@
-Without Form 2555 inputs, each tax unit's foreign earned income exclusion uprates directly from its own latest supplied earlier amount, including zero. Only inputs visible from the active branch serve as uprating bases.
+Without Form 2555 inputs, the foreign earned income exclusion uprates directly from the latest earlier input that the active branch reads, never from a year the simulation calculated.
