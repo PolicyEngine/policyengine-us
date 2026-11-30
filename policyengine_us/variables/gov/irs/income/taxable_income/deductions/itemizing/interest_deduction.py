@@ -7,7 +7,7 @@ class interest_deduction(Variable):
     label = "Interest deduction"
     unit = USD
     documentation = """
-    Schedule A line 10: "Add lines 8e and 9." Line 8e is mortgage interest
+    Schedule A line 10: "Add lines 8e and 9." Line 8e is mortgage interest (including deductible mortgage insurance premiums)
     and line 9 is "Investment interest. Attach Form 4952 if required."
     Start from the existing aggregate of deductible_interest_expense over
     every tax unit member, remove all current-year investment interest paid,
@@ -33,4 +33,10 @@ class interest_deduction(Variable):
         investment_interest_allowed = tax_unit(
             "investment_interest_expense_deduction", period
         )
-        return interest_paid - investment_interest_paid + investment_interest_allowed
+        mortgage_insurance = tax_unit("deductible_mortgage_insurance_premiums", period)
+        return (
+            interest_paid
+            - investment_interest_paid
+            + investment_interest_allowed
+            + mortgage_insurance
+        )

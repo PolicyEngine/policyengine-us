@@ -1,30 +1,37 @@
-- name: Default household meets California's BBCE net income test (100%).
+# California's Modified Categorical Eligibility (MCE) has no net income
+# test (CDSS ACL 12-62, ACL 13-32, ACL 14-56, ACL 15-42), so the cases on the
+# mechanics of the net standard use Rhode Island, whose BBCE keeps the net
+# test for both household types.
+- name: Default California household meets the BBCE net income test because MCE has none.
   period: 2022
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: California household with net income exactly at the standard meets the net income test.
+- name: Rhode Island household with net income exactly at the standard meets the net income test.
   period: 2022
   input:
     snap_fpg: 12_000
     snap_net_income: 12_000
+    state_code: RI
   output:
     # Monthly standard is ceil(1.0 x 1,000) = 1,000; net income of 1,000
     # per month is exactly at it.
     meets_tanf_non_cash_net_income_test: true
 
-- name: California household with net income above the standard fails the net income test.
+- name: Rhode Island household with net income above the standard fails the net income test.
   period: 2022
   input:
     snap_fpg: 12_000
     snap_net_income: 12_120
+    state_code: RI
   output:
     # Net income of 1,010 per month exceeds the 1,000 standard.
     meets_tanf_non_cash_net_income_test: false
 
-- name: California household at the rounded-up whole-dollar standard meets the net income test.
+- name: Rhode Island household at the rounded-up whole-dollar standard meets the net income test.
   period: 2022
   input:
+    state_code: RI
     # Monthly poverty guideline of 2,220.83 yields a whole-dollar standard
     # of ceil(2,220.83) = 2,221, so a rounded net income of exactly 2,221
     # still passes; a raw ratio comparison (2,221 / 2,220.83 > 1) would
@@ -34,7 +41,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: California nine-person household at the published FY 2026 net standard meets the net income test.
+- name: Rhode Island nine-person household at the published FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
     people:
@@ -50,11 +57,11 @@
     households:
       household:
         members: [person1]
-        state_code: CA
+        state_code: RI
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: California nine-person household just above the FY 2026 net standard fails the net income test.
+- name: Rhode Island nine-person household just above the FY 2026 net standard fails the net income test.
   period: 2026-01
   input:
     people:
@@ -73,6 +80,276 @@
     households:
       household:
         members: [person1]
-        state_code: CA
+        state_code: RI
   output:
     meets_tanf_non_cash_net_income_test: false
+
+- name: California MCE household of four above the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 4
+        is_tanf_non_cash_hheod: false
+        # $286 above the four-person FY 2026 net standard of $2,680 (CDSS
+        # ACIN I-46-25, attachment I).
+        snap_net_income: 2_966
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # An MCE household of three or more gets the issuance-table allotment
+    # "even if the household's net income exceeds the maximum amount
+    # allowable" (CDSS ACL 12-62, example 5; ACL 14-56; ACL 15-42).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: California MCE elderly or disabled household above the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $486 above the one-person FY 2026 net standard of $1,305 (CDSS
+        # ACIN I-46-25, attachment I).
+        snap_net_income: 1_791
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # Elderly or disabled households at or below 200% of the poverty line
+    # are conferred MCE, and MCE households of one or two get the minimum
+    # allotment even above the net standard (CDSS ACL 13-32, note).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Rhode Island household of four above the FY 2026 net standard fails the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 4
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 2_966
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # The same household fails where the state's BBCE keeps the net test:
+    # $2,966 exceeds the four-person FY 2026 standard of $2,680.
+    meets_tanf_non_cash_net_income_test: false
+
+# Arkansas BBCE raises only the resource limit: households "still need to
+# meet all other financial and non-financial eligibility rules" (SNAP
+# Certification Manual Appendix AA), so the net test stays for both
+# household types.
+- name: Arkansas BBCE household of three above the FY 2026 net standard fails the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 2_300
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    # $2,300 exceeds the three-person FY 2026 standard of $2,221.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Arkansas BBCE aged or disabled household above the FY 2026 net standard fails the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    # $1,400 exceeds the one-person FY 2026 standard of $1,305.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Idaho elderly or disabled household above the FY 2024 net standard fails the net income test.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $285 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # Idaho exempts these households from the gross income limit but not
+    # from the net income limit (IDAPA 16.03.04.532 and 16.03.04.549).
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Idaho elderly or disabled household at the FY 2024 net standard meets the net income test.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        snap_net_income: 1_215
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado ECE household above the FY 2024 net standard meets the net income test in January 2024.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $285 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # Expanded Categorical Eligibility households need only gross income
+    # within 200% of the poverty level (10 CCR 2506-1 4.401(A)(1)).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado ECE elderly or disabled household above the FY 2024 net standard meets the net income test in January 2024.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado household above the FY 2018 net standard fails the net income test in May 2018.
+  period: 2018-05
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    # Before the emergency rules effective 2018-06-01 (10 CCR 2506-1,
+    # Editor's Notes), the net income standard still applied.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Colorado ECE household above the FY 2018 net standard meets the net income test from June 2018.
+  period: 2018-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    # From 2018-06-01, Expanded Categorical Eligibility households need only
+    # gross income within 200% of the poverty level (4.401(A)(1)).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado elderly or disabled household above the FY 2018 net standard fails the net income test in May 2018.
+  period: 2018-05
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Colorado ECE elderly or disabled household above the FY 2018 net standard meets the net income test from June 2018.
+  period: 2018-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    meets_tanf_non_cash_net_income_test: true

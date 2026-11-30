@@ -392,6 +392,40 @@ def test_baseline_schedule_is_unchanged_in_every_year():
             assert np.array_equal(below, old_below), (status, year)
 
 
+def test_shipped_separate_thresholds_equal_half_joint_thresholds():
+    thresholds = baseline_system.parameters.get_child(f"{BRACKET}.thresholds")
+    expected_brackets = {str(i) for i in range(1, N_BRACKETS + 1)}
+    assert set(thresholds.children) == expected_brackets
+    checked = set()
+
+    for bracket in sorted(thresholds.children, key=int):
+        columns = thresholds.children[bracket].children
+        joint, separate = columns["JOINT"], columns["SEPARATE"]
+        instants = sorted(
+            {
+                value_at_instant.instant_str
+                for leaf in (joint, separate)
+                for value_at_instant in leaf.values_list
+            }
+        )
+        for instant_str in instants:
+            joint_value = joint._get_at_instant(instant_str)
+            separate_value = separate._get_at_instant(instant_str)
+            if joint_value is None and separate_value is None:
+                continue
+            assert joint_value is not None and separate_value is not None, (
+                bracket,
+                instant_str,
+            )
+            assert separate_value == joint_value / 2, (
+                f"{BRACKET}.thresholds.{bracket}: SEPARATE {separate_value} "
+                f"does not equal half JOINT {joint_value} at {instant_str}"
+            )
+            checked.add(bracket)
+
+    assert checked == expected_brackets
+
+
 # ---------------------------------------------------------------------------
 # The reform in simulations
 # ---------------------------------------------------------------------------
@@ -456,8 +490,8 @@ def calculate(variables, year, reforms=None):
     changes, or under the baseline when ``reforms`` is None.
 
     A reformed simulation runs on its own clone of the loaded default system.
-    This file also runs inside the contrib YAML batch, whose memory is
-    budgeted, so collect each simulation before building the next.
+    Collect each simulation before building the next to keep memory bounded
+    in the dedicated contrib Python step.
     """
     sim = Simulation(
         tax_benefit_system=baseline_system,
@@ -563,8 +597,8 @@ SHAPES_8 = {status: shape[1] for status, shape in THRESHOLD_SHAPES.items()}
 
 
 # Each example runs two simulations, each on its own clone of the default
-# system, and the file runs in two CI steps, so the generated examples are
-# few; the schedule properties above take 300 examples each.
+# system, so the generated examples are few; the schedule properties above
+# take 300 examples each.
 @hypothesis.settings(
     max_examples=3,
     deadline=None,

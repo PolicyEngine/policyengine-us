@@ -10,8 +10,9 @@ population makes the weighted total of the input track the national total.
 For every national total that a variable uprates by, this module adds a
 sibling parameter holding the total divided by population
 (``<path>_per_capita``) and points the variable at it. Series that are
-already per-person rates or price indices (CMS per-capita spending, CPI-U)
-are left alone, as is the population series that uprates the weights.
+already per-person rates or price indices (CMS per-capita spending, CMS
+premiums per enrollee, CPI-U) are left alone, as is the population series
+that uprates the weights.
 
 Parameters can follow a per-capita series too: a parameter whose ``uprating``
 metadata names ``<national total>_per_capita`` gets that sibling built before
@@ -32,16 +33,26 @@ NATIONAL_TOTAL_PREFIXES = (
     "calibration.gov.irs.soi.",
 )
 CALIBRATION_PREFIX = "calibration."
-PER_CAPITA_MARKER = "per_capita"
+# Fragments that mark a per-person rate when they appear in a path's last
+# segment: spending per capita, or premiums per enrollee. Such a series already
+# divides by the people it covers, so it is neither a national total nor
+# divided again. A marker in an ancestor segment (a folder of estimates) does
+# not make the series under it a rate.
+PER_PERSON_MARKERS = ("per_capita", "per_enrollee")
 PER_CAPITA_SUFFIX = "_per_capita"
 DERIVED_FROM = "derived_from"
+
+
+def _is_per_person_rate(path: str) -> bool:
+    name = path.rpartition(".")[2]
+    return any(marker in name for marker in PER_PERSON_MARKERS)
 
 
 def is_national_total_path(path: str | None) -> bool:
     """Whether an uprating parameter path names a national total."""
     if not path:
         return False
-    return path.startswith(NATIONAL_TOTAL_PREFIXES) and PER_CAPITA_MARKER not in path
+    return path.startswith(NATIONAL_TOTAL_PREFIXES) and not _is_per_person_rate(path)
 
 
 def per_capita_path(path: str) -> str:
@@ -50,12 +61,12 @@ def per_capita_path(path: str) -> str:
 
 def _is_unclassified_calibration_path(path: str | None) -> bool:
     """A ``calibration`` path this module cannot classify: not a national
-    total, not already per capita, not the population series."""
+    total, not already a per-person rate, not the population series."""
     if not path or not path.startswith(CALIBRATION_PREFIX):
         return False
     return not (
         is_national_total_path(path)
-        or PER_CAPITA_MARKER in path
+        or _is_per_person_rate(path)
         or path == POPULATION_PATH
     )
 
@@ -171,7 +182,7 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
 
 
 def add_per_capita_uprating(system) -> None:
-    """Point every variable that uprates by a national total at its
+    """Point every input variable that uprates by a national total at its
     per-capita sibling, building or refreshing the sibling parameters.
 
     Runs at the end of system init and again after every parameter reform, so
@@ -204,8 +215,98 @@ def add_per_capita_uprating(system) -> None:
     for path in sorted(totals):
         _add_per_capita_parameter(system.parameters, path)
     for variable in system.variables.values():
-        if is_national_total_path(variable.uprating):
+        # A reform can replace an input with a computed variable, which inherits
+        # the input's uprating. Assigning it would count as declaring uprating
+        # on a computed variable, which core rejects. The inherited path is read
+        # only in a period the variable has no formula for.
+        if variable.is_input_variable() and is_national_total_path(variable.uprating):
             variable.uprating = per_capita_path(variable.uprating)
+
+
+def derived_per_capita_series(parameters) -> dict[str, Parameter]:
+    """The per-capita series this module has added to the tree, by path."""
+    series = {}
+    for prefix in NATIONAL_TOTAL_PREFIXES:
+        family = _find(parameters, prefix.rstrip("."))
+        if family is None:
+            continue
+        for node in family.get_descendants():
+            if getattr(node, "metadata", {}).get(DERIVED_FROM):
+                series[node.name] = node
+    return series
+
+
+def detached_copy(series: Parameter) -> Parameter:
+    """A copy of a series that belongs to no tree."""
+    copied = series.clone()
+    copied.parent = None
+    return copied
+
+
+def _derived_series_and_parent(parameters, path: str):
+    parent_path, _, name = path.rpartition(".")
+    parent = _find(parameters, parent_path)
+    series = parent.children[name]
+    if series.metadata.get(DERIVED_FROM) is None:
+        raise ValueError(f"{path} was not derived by this module.")
+    return parent, name, series
+
+
+def remove_per_capita_series(parameters, path: str) -> None:
+    """Remove a series this module added, so that the tree is as it was
+    before ``add_per_capita_uprating`` added it."""
+    parent, name, series = _derived_series_and_parent(parameters, path)
+    del parent.children[name]
+    if parent.__dict__.get(name) is series:
+        delattr(parent, name)
+    series.parent = None
+    parent.clear_parent_cache()
+
+
+def restore_per_capita_series(parameters, path: str, earlier: Parameter) -> None:
+    """Put back, in place of the series at ``path``, an earlier version of it
+    that ``add_per_capita_uprating`` replaced when it refreshed the series.
+
+    ``earlier`` must belong to no tree (``detached_copy``).
+    """
+    parent, name, series = _derived_series_and_parent(parameters, path)
+    # Assigning to the same key keeps the child's position.
+    parent.children[name] = earlier
+    if parent.__dict__.get(name) is series:
+        setattr(parent, name, earlier)
+    series.parent = None
+    earlier.parent = parent
+    parent.clear_parent_cache()
+
+
+def per_capita_nodes_unchanged(parameters, series_paths, children_by_parent) -> bool:
+    """Whether each of ``series_paths`` holds a series this module derived,
+    and each parent in ``children_by_parent`` holds exactly the children
+    named there: what removing and restoring series needs."""
+    for path in series_paths:
+        series = _find(parameters, path)
+        if series is None or getattr(series, "metadata", {}).get(DERIVED_FROM) is None:
+            return False
+    for parent_path, names in children_by_parent.items():
+        parent = _find(parameters, parent_path)
+        if parent is None or set(getattr(parent, "children", {})) != names:
+            return False
+    return True
+
+
+def restore_child_order(parameters, parent_path: str, order) -> None:
+    """Put a node's children back in ``order``.
+
+    Refreshing a series deletes it and adds it again, which moves it to the
+    end of its parent's children, so restoring the earlier version in its
+    key leaves it there.
+    """
+    parent = _find(parameters, parent_path)
+    if set(parent.children) != set(order):
+        raise ValueError(f"{parent_path} no longer holds the children recorded for it.")
+    reordered = {name: parent.children[name] for name in order}
+    parent.children.clear()
+    parent.children.update(reordered)
 
 
 def check_per_capita_series_is_current(parameters, total_path: str, period: str):
@@ -240,6 +341,12 @@ __all__ = [
     "add_per_capita_parameters_for_parameter_uprating",
     "add_per_capita_uprating",
     "check_per_capita_series_is_current",
+    "derived_per_capita_series",
+    "detached_copy",
     "is_national_total_path",
+    "per_capita_nodes_unchanged",
     "per_capita_path",
+    "remove_per_capita_series",
+    "restore_child_order",
+    "restore_per_capita_series",
 ]

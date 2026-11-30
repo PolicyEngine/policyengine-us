@@ -1,6 +1,9 @@
 from collections import namedtuple
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 ScheduleDTaxWorksheetForm4952Lines = namedtuple(
     "ScheduleDTaxWorksheetForm4952Lines", ["line_3", "line_4", "line_7"]
@@ -32,21 +35,11 @@ def schedule_d_tax_worksheet_form_4952_lines(tax_unit, period):
     distributions reported without Schedule D
     (non_sch_d_capital_gains) belong on Schedule D line 13 (2025 Instructions
     for Schedule D, "Capital Gain Distributions"), so they enter lines 15 and
-    16.
+    16. Only the head and spouse's amounts belong on the worksheet.
     """
-    long_term_gains = tax_unit_non_dep_add(
-        tax_unit, period, ["long_term_capital_gains"]
-    )
-    short_term_gains = tax_unit_non_dep_add(
-        tax_unit, period, ["short_term_capital_gains"]
-    )
-    distributions = tax_unit("form_4952_capital_gain_distributions", period)
-    # Schedule D line 15 (net long-term gain or loss, with line 13) and line
-    # 16 (Schedule D line 7 plus line 15).
-    schedule_d_line_15 = long_term_gains + distributions
-    schedule_d_line_16 = schedule_d_line_15 + short_term_gains
+    lines = filer_schedule_d_lines(tax_unit, period)
     return ScheduleDTaxWorksheetForm4952Lines(
         line_3=tax_unit("form_4952_elected_investment_income", period),
         line_4=tax_unit("form_4952_net_capital_gain", period),
-        line_7=min_(schedule_d_line_15, schedule_d_line_16),
+        line_7=min_(lines.line_15, lines.line_16),
     )

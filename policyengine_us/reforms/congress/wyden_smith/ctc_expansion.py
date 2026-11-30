@@ -74,8 +74,13 @@ def create_ctc_expansion() -> Reform:
             ctc_capped_by_tax = min_(total_ctc, limiting_tax)
             ctc_capped_by_increased_tax = min_(total_ctc, limiting_tax + tax_increase)
             amount_ctc_would_increase = ctc_capped_by_increased_tax - ctc_capped_by_tax
+            refundable_amount = min_(maximum_refundable_ctc, amount_ctc_would_increase)
 
-            return min_(maximum_refundable_ctc, amount_ctc_would_increase)
+            # The bill's CTC changes amend section 24(h) and leave section
+            # 24(d)(3) in place: no refundable CTC for filers electing a
+            # section 911 exclusion.
+            barred = tax_unit("refundable_ctc_barred_by_section_911_exclusion", period)
+            return where(barred, 0, refundable_amount)
 
     class reform(Reform):
         def apply(self):
@@ -88,14 +93,14 @@ def create_ctc_expansion_reform(parameters, period, bypass: bool = False):
     if bypass:
         return create_ctc_expansion()
 
-    # Look ahead for the next five years
+    # Check each year of the lookahead window
 
     p = parameters.gov.contrib.congress.wyden_smith
 
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).actc_lookback or p(current_period).per_child_actc_phase_in:
             reform_active = True
             break
