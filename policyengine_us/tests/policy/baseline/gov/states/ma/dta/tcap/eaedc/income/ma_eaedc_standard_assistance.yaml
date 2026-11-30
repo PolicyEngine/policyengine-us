@@ -69,8 +69,8 @@
     state_code: MA
   output:
     # Jan-Mar 2025 (pre-FY25): (401 + 121) * 3 = 1566
-    # Apr-Dec 2025 (post-FY25): (441.1 + 133.1) * 9 = 5167.8
-    ma_eaedc_standard_assistance: 6_733.80
+    # Apr-Dec 2025: published two-person standard of 573.90 * 9 = 5165.10
+    ma_eaedc_standard_assistance: 6_731.10
 
 - name: Case 9, living arrangement A size of 2, post-FY25.
   period: 2026-01
@@ -79,4 +79,81 @@
     spm_unit_size: 2
     state_code: MA
   output:
-    ma_eaedc_standard_assistance: 574.2 # 441.1 + 133.1
+    ma_eaedc_standard_assistance: 573.90 # Published two-person row.
+
+- name: Arrangement A, six-person published standard
+  period: 2025-04
+  input:
+    ma_eaedc_living_arrangement: A
+    spm_unit_size:
+      2025: 6
+    state_code:
+      2025: MA
+  output:
+    ma_eaedc_standard_assistance: 1_105.30 # Published six-person row.
+
+- name: Arrangement A, increment after the six-person row
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: A
+    spm_unit_size:
+      2026: 7
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 1_238.40 # 1,105.30 + 133.10.
+
+- name: Arrangement B, two-person published standard
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: B
+    spm_unit_size:
+      2026: 2
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 266.10 # Published two-person row.
+
+- name: Arrangement B, increment after the two-person row
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: B
+    spm_unit_size:
+      2026: 3
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 399.20 # 266.10 + 133.10.
+
+- name: Arrangement D, three-person published standard
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: D
+    spm_unit_size:
+      2026: 3
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 706.70 # Published three-person row.
+
+- name: Arrangement H, six-person published standard
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: H
+    spm_unit_size:
+      2026: 6
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 736.80 # Published six-person row.
+
+- name: Arrangement H, increment after the six-person row
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: H
+    spm_unit_size:
+      2026: 7
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 825.70 # 736.80 + 88.90.
