@@ -1,1 +1,1 @@
-Count a shared New York primary residence once when joint filers report its full market value. Use the largest reported home value as a floor for the total property value.
+Count matching home values once for New York joint filers and add unequal positive reports when the total property value is missing. Use the largest reported home value as a floor for an explicit total.

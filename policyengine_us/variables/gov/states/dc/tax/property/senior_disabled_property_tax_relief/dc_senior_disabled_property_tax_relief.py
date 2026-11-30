@@ -34,8 +34,9 @@ class dc_senior_disabled_property_tax_relief(Variable):
         eligible = person.tax_unit(
             "dc_senior_disabled_property_tax_relief_eligible", period
         )
-        candidate = person("is_tax_unit_head", period) & eligible
-        # Use the largest eligible bill once for the household's residence.
-        # Equal bills go to the first qualifying return in household member order.
+        is_head = person("is_tax_unit_head", period)
+        # Rank a return by its head when present, or by its members otherwise.
+        candidate = eligible & (is_head | ~tax_unit.project(tax_unit.any(is_head)))
+        # Use the largest eligible bill once. Break ties by person order.
         rank = person.get_rank(person.household, -reported_tax, condition=candidate)
         return where(tax_unit.any(rank == 0), tax * p.rate, 0)

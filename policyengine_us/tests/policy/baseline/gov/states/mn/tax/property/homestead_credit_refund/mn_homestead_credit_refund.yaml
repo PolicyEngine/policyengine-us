@@ -445,3 +445,27 @@
     # $22,250 x 1.8% = $400.50, rounded to $401.
     # ($3,500 - $401) x 83% = $2,572.17, rounded to $2,572.
     mn_homestead_credit_refund: 2_572
+
+- name: Minnesota worksheet preserves the contribution rate override
+  period: 2025
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 120_820
+    mn_homestead_credit_refund_qualified_property_taxes: 3_625
+    gov.states.mn.tax.property.homestead_credit_refund.percent_of_income[18].amount: 0.024049
+  output:
+    # $120,820 x 2.4049% = $2,905.60018, rounded to $2,906.
+    # $719 x 58% rounds to $417. $417 x 14.88% rounds to $62, totaling $479.
+    mn_homestead_credit_refund: 479
+
+- name: Minnesota worksheet preserves the refund rate override
+  period: 2025
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 120_820
+    mn_homestead_credit_refund_qualified_property_taxes: 3_625
+    gov.states.mn.tax.property.homestead_credit_refund.refund_rate[18].amount: 0.579951
+  output:
+    # $120,820 x 2.4% rounds to $2,900. $725 x 57.9951% = $420.464475.
+    # The $420 base plus its rounded 14.88% increase of $62 gives $482.
+    mn_homestead_credit_refund: 482

@@ -1286,7 +1286,7 @@
     # The shared home is worth exactly $85,000 and passes the value test.
     ny_real_property_tax_credit: 375
 
-- name: Case 49, the reported total for distinct properties exceeds the limit.
+- name: Case 49, distinct properties exceed the limit without a reported total.
   period: 2025
   input:
     people:
@@ -1306,13 +1306,40 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
-        ny_real_property_tax_credit_property_market_value: 85_001
     households:
       household:
         members: [person1, person2]
         state_code: NY
   output:
     # The distinct properties total $40,000 + $45,001 = $85,001.
+    ny_real_property_tax_credit: 0
+
+- name: New York joint filers report unequal shares of one home above the limit
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 42_500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 70
+        primary_residence_value: 42_501
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # The two reported shares total $42,500 + $42,501 = $85,001.
     ny_real_property_tax_credit: 0
 
 - name: Case 50, a nonclaimant dependent's property does not disqualify the claimant.

@@ -193,3 +193,28 @@
     # The two returns share one $4,000 bill. The reduction is $4,000 x 50%.
     dc_senior_disabled_property_tax_relief: [2_000, 0]
     taxsim_state_property_tax_credit: [2_000, 0]
+
+- name: District of Columbia grants relief to an eligible disabled owner without a tax unit head
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 17
+        dc_senior_disabled_property_tax_relief_qualifying_disability: true
+        dc_senior_disabled_property_tax_relief_ownership_share: 1
+    tax_units:
+      owner_return:
+        members: [owner]
+        dc_senior_disabled_property_tax_relief_pre_relief_tax: 4_000
+    households:
+      home:
+        members: [owner]
+        state_code: DC
+        dc_senior_disabled_property_tax_relief_household_prior_agi: 100_000
+        dc_senior_disabled_property_tax_relief_household_prior_agi_available: true
+        dc_senior_disabled_property_tax_relief_residence_eligible: true
+  output:
+    is_tax_unit_head: false
+    dc_senior_disabled_property_tax_relief_eligible: true
+    # The approved $4,000 bill qualifies for a 50% reduction of $2,000.
+    dc_senior_disabled_property_tax_relief: 2_000

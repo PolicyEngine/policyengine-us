@@ -108,15 +108,26 @@ class ny_real_property_tax_credit_potential(Variable):
             & person.tax_unit("tax_unit_is_joint", period)
         )
         primary_residence_values = where(
-            property_claimant, person("primary_residence_value", period), 0
+            property_claimant, max_(person("primary_residence_value", period), 0), 0
         )
         reported_market_value = tax_unit(
             "ny_real_property_tax_credit_property_market_value", period
         )
-        # Joint filers can each report the full value of the same home.
-        # Use the largest reported home value as a floor for the property total.
-        primary_home_value = max_(tax_unit.max(primary_residence_values), 0)
-        property_market_value = max_(reported_market_value, primary_home_value)
+        largest_home_value = max_(tax_unit.max(primary_residence_values), 0)
+        # Treat matching reports as one home and add unequal positive reports.
+        has_smaller_home_value = tax_unit.any(
+            (primary_residence_values > 0)
+            & (primary_residence_values < tax_unit.project(largest_home_value))
+        )
+        property_market_value = where(
+            reported_market_value >= 0,
+            max_(reported_market_value, largest_home_value),
+            where(
+                has_smaller_home_value,
+                tax_unit.sum(primary_residence_values),
+                largest_home_value,
+            ),
+        )
         meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
             rent_paid <= rptc.max_rent
         )
