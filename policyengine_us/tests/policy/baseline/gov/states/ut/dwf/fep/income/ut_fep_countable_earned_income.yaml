@@ -125,3 +125,39 @@
     # After work expense = max(100 - 100, 0) = 0
     # Countable = 0 * 0.50 = 0
     ut_fep_countable_earned_income: 0
+
+- name: Case 7, a full-time dependent student earns wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        employment_income_before_lsr: {2026: 4_800}
+        is_in_k12_school: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # Test 2 income is $400 - $100 = $300, below the $456 budget.
+    # Excluding the student's remaining earnings leaves $0 countable
+    # for the grant. Grant = $531 - $0 = $531.
+    ut_fep_gross_income: 400
+    ut_fep_net_income_eligible: true
+    ut_fep_countable_earned_income: 0
+    ut_fep_countable_income: 0
+    ut_fep: 531

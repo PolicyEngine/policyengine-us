@@ -1,7 +1,7 @@
 # Unit test for Utah Family Employment Program (TANF)
 # Based on October 2022 payment standards
 #
-# Test case: Family of 3, single parent, $1,000/month earned income
+# Test case: Family of 3 receiving FEP, single parent, $1,000/month earned income
 # Gross income = $1,000/month (earned)
 # Gross limit for 3 = $1,050 -> PASS gross test
 # After work expense = max(1000 - 100, 0) = 900
@@ -27,6 +27,19 @@
       spm_unit:
         members: [parent, child1, child2]
         spm_unit_cash_assets: 1_000
+        is_tanf_enrolled:
+          2022-12: true
+          2023-01: true
+          2023-02: true
+          2023-03: true
+          2023-04: true
+          2023-05: true
+          2023-06: true
+          2023-07: true
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
     households:
       household:
         members: [parent, child1, child2]

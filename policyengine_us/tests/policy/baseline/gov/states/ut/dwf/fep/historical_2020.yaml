@@ -70,7 +70,7 @@
     # After work expense = max(600 - 100, 0) = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250
-    # Net limit = $568 (100% SNB), $250 < $568 -> PASS
+    # Test 2 income = $500, below the $568 net limit
     # Payment standard = $498 (old value, not $662)
     # Benefit = $498 - $250 = $248
     ut_fep_payment_standard: 498

@@ -11,7 +11,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 0
+    tanf_gross_unearned_income: 0
   output:
     # Net limit for size 3 = $568
     # Net income = 0 < 568 - eligible
@@ -22,7 +22,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 400
+    tanf_gross_unearned_income: 400
   output:
     # Net limit for size 3 = $568
     # Net income = 400 < 568 - eligible
@@ -33,7 +33,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 568
+    tanf_gross_unearned_income: 568
   output:
     # Net limit for size 3 = $568
     # Net income = 568 NOT < 568 - ineligible (strict less than)
@@ -44,7 +44,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 600
+    tanf_gross_unearned_income: 600
   output:
     # Net limit for size 3 = $568
     # Net income = 600 > 568 - ineligible
@@ -55,7 +55,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 567
+    tanf_gross_unearned_income: 567
   output:
     # Net limit for size 3 = $568
     # Net income = 567 < 568 - eligible
@@ -66,7 +66,7 @@
   input:
     state_code: UT
     spm_unit_size: 1
-    ut_fep_countable_income: 329
+    tanf_gross_unearned_income: 329
   output:
     # Net limit for size 1 = $329
     # Net income = 329 NOT < 329 - ineligible (strict less than)
@@ -77,8 +77,39 @@
   input:
     state_code: UT
     spm_unit_size: 5
-    ut_fep_countable_income: 500
+    tanf_gross_unearned_income: 500
   output:
     # Net limit for size 5 = $757
     # Net income = 500 < 757 - eligible
     ut_fep_net_income_eligible: true
+
+- name: Case 1, first-time applicant at the net income limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_672}
+      child:
+        age: {2026: 11}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # Test 2 income is $6,672 / 12 - $100 = $456.
+    # Income must be below $456 for two people, so the grant is $0.
+    ut_fep_net_income_eligible: false
+    ut_fep: 0

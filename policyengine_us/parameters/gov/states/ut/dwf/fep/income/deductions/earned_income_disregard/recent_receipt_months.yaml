@@ -1,0 +1,14 @@
+description: Utah looks back this many months for a Family Employment Program payment before applying the earned income disregard in the net income test.
+
+values:
+  2019-06-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: Utah FEP recent receipt lookback
+  reference:
+    - title: Utah Administrative Code, June 1, 2019, R986-200-239(2)(b)
+      href: https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211
+    - title: Utah State Bulletin, September 15, 2022, R986-200-239(2)(b)
+      href: https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126

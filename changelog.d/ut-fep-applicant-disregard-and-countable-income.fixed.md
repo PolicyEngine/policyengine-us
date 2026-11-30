@@ -1,0 +1,1 @@
+Apply Utah Family Employment Program income deductions at the correct stage, including the recent-recipient disregard, the full-time student earnings exclusion, and child support paid outside the household. Compare gross income to the inclusive limit in cents.

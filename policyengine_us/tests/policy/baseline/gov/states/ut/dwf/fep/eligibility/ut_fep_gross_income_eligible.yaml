@@ -89,3 +89,38 @@
     # Gross limit for size 5 = $1,400
     # Gross income = 1,000 + 400 = 1,400 <= 1,400 - eligible
     ut_fep_gross_income_eligible: true
+
+- name: Case 2, recent recipient at the gross income limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 10_123.20}
+      child:
+        age: {2026: 11}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-09: true
+          2025-10: false
+          2025-11: false
+          2025-12: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # $10,123.20 / 12 = $843.60, exactly 185% of the $456 budget.
+    # September is in the four-month window. Test 2 income and countable
+    # income are ($843.60 - $100) / 2 = $371.80. Grant = $531 - $371.80.
+    ut_fep_gross_income: 843.60
+    ut_fep_gross_income_eligible: true
+    ut_fep_net_income_eligible: true
+    ut_fep_countable_income: 371.80
+    ut_fep: 159.20

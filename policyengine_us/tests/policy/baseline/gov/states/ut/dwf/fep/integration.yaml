@@ -5,9 +5,10 @@
 # Key Program Parameters (October 2022):
 #   - Gross income limit: 185% of Standard Needs Budget (SNB)
 #   - Net income limit: 100% of SNB (strict less than)
-#   - Payment standard: 87.5% of SNB
+#   - Payment standard: DWS monthly assistance amount for the household size
 #   - Work expense deduction: $100 per employed person
-#   - Earned income disregard: 50% of remaining earned income
+#   - Earned income disregard: 50% before Test 2 for recent recipients
+#     or after Test 2 for applicants who pass it
 #   - Resource limit: $2,000
 
 - name: Case 1 - Single parent with one child, no income, receives maximum benefit.
@@ -80,7 +81,7 @@
     # After work expense = max(600 - 100, 0) = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250 + 0 (unearned) = 250
-    # Net limit = $568 (100% SNB), $250 < $568 -> PASS
+    # Test 2 income = $500, below the $568 net limit
     # Resources = $1,000 <= $2,000 -> PASS
     # Eligible = true
     # Benefit = Payment standard ($662) - Countable income ($250) = $412
@@ -132,7 +133,7 @@
     # After work expense = max(400-100,0) + max(300-100,0) = 300 + 200 = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250 + 0 (unearned) = 250
-    # Net limit = $757 (100% SNB), $250 < $757 -> PASS
+    # Test 2 income = $500, below the $757 net limit
     # Resources = $1,500 <= $2,000 -> PASS
     # Eligible = true
     # Benefit = Payment standard ($882) - Countable income ($250) = $632
@@ -240,7 +241,7 @@
     # After work expense = max(400 - 100, 0) = 300
     # Countable earned = 300 * 0.50 = 150
     # Countable income = 150 + 0 (unearned) = 150
-    # Net limit = $456, $150 < $456 -> PASS
+    # Test 2 income = $300, below the $456 net limit
     # Resources = $3,000 > $2,000 -> FAIL
     # Ineligible due to excess resources
     ut_fep_payment_standard: 531
@@ -302,3 +303,39 @@
     ut_fep_income_eligible: true
     ut_fep_eligible: true
     ut_fep: 482
+
+- name: Case 4, recent recipient pays child support outside the household.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 3_600}
+        pension_income: {2026: 1_200}
+        child_support_expense: {2026: 720}
+      child:
+        age: {2026: 11}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # Gross income is $300 wages + $100 pension = $400.
+    # Countable income is ($300 - $100) / 2 + $100 - $60 = $140.
+    # $140 is below the $456 budget. Grant = $531 - $140 = $391.
+    ut_fep_gross_income: 400
+    ut_fep_net_income_eligible: true
+    ut_fep_countable_income: 140
+    ut_fep: 391
