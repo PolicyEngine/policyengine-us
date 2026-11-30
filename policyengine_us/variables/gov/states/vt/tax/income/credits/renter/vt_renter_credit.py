@@ -125,7 +125,10 @@ class vt_renter_credit(Variable):
         # Compute what the spreadsheet calls the "percent rebate claimable"
         vt_renter_credit_income = tax_unit("vt_renter_credit_income", period)
         income_diff = partial_credit_income_limit - vt_renter_credit_income
-        income_threshold_diff = partial_credit_income_limit - full_credit_income_limit
+        limit_gap = partial_credit_income_limit - full_credit_income_limit
+        # The two limits coincide for some large tax units before 2024. No
+        # income then falls between them, so the phase-out is never selected.
+        income_threshold_diff = where(limit_gap > 0, limit_gap, 1)
         percent_rebate_claimable = income_diff / income_threshold_diff
         # Multiply before dividing so whole-dollar inputs preserve exact
         # half-dollar credits instead of floating-point values just below them.
@@ -141,13 +144,13 @@ class vt_renter_credit(Variable):
         base_credit_subsidized = rent_amount * p.fmr_rate
 
         # income > partial credit income limit, then credit is 0
-        # income < full credit income limit, then credit is fair market rent
+        # income <= full credit income limit, then credit is fair market rent
         # income is between partial credit income limit and full credit income limit:
         ## if no subsidized: (partial credit income limit - income)/(partial credit income limit - full credit income limit) * fair market rent
         ## if subsidized: (partial credit income limit - income)/(partial credit income limit - full credit income limit) * actual pay rent amount * rent rate
         # for all of the above situations, multiply by the share rent rate if the the rental unit was shared
         high_income = vt_renter_credit_income > partial_credit_income_limit
-        low_income = vt_renter_credit_income < full_credit_income_limit
+        low_income = vt_renter_credit_income <= full_credit_income_limit
         mid_income = ~(high_income | low_income)
         credit_value = select(
             [

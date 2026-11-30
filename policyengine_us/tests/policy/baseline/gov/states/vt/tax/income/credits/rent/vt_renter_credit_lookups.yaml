@@ -222,3 +222,100 @@
     # Chittenden, size 2: midpoint of the income limits gives half the
     # rounded $2,323 base credit, rounded half up to $1,162.
     vt_renter_credit: [1_162, 0]
+
+- name: Coincident income limits give the full credit up to the limit and nothing above it
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 40
+        rent: 12_000
+      person2:
+        age: 40
+        rent: 12_000
+      person3:
+        age: 40
+        rent: 12_000
+      person4:
+        age: 40
+        rent: 12_000
+      person5:
+        age: 40
+        rent: 12_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        tax_unit_size: 13
+        exemptions_count: 13
+        vt_renter_credit_income: 67_337
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit2:
+        members: [person2]
+        tax_unit_size: 13
+        exemptions_count: 13
+        vt_renter_credit_income: 67_338
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit3:
+        members: [person3]
+        tax_unit_size: 13
+        exemptions_count: 13
+        vt_renter_credit_income: 67_339
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit4:
+        members: [person4]
+        tax_unit_size: 13
+        exemptions_count: 13
+        vt_renter_credit_income: 67_338
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit5:
+        members: [person5]
+        tax_unit_size: 9
+        exemptions_count: 9
+        vt_renter_credit_income: 52_566
+        rent_is_shared_with_another_tax_unit: false
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        housing_assistance: 0
+      spm_unit2:
+        members: [person2]
+        housing_assistance: 0
+      spm_unit3:
+        members: [person3]
+        housing_assistance: 0
+      spm_unit4:
+        members: [person4]
+        housing_assistance: 1
+      spm_unit5:
+        members: [person5]
+        housing_assistance: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: VT
+        county: CALEDONIA_COUNTY_VT
+      household2:
+        members: [person2]
+        state_code: VT
+        county: CALEDONIA_COUNTY_VT
+      household3:
+        members: [person3]
+        state_code: VT
+        county: CALEDONIA_COUNTY_VT
+      household4:
+        members: [person4]
+        state_code: VT
+        county: CALEDONIA_COUNTY_VT
+      household5:
+        members: [person5]
+        state_code: VT
+        county: CALEDONIA_COUNTY_VT
+  output:
+    # Thirteen people: both limits are $39,150 x 1.72 = $67,338, because the
+    # poverty guideline, $67,360, is above the very low-income limit. The
+    # credit at or under $67,338 is round($1,431 x 2.35 x 12 x 10%) = $4,035,
+    # capped at $2,500. With housing assistance it is 10% of $12,000 of rent.
+    # Nine people: $39,150 x 1.40 = $54,810 and the $49,200 guideline.
+    # ($54,810 - $52,566) / $5,610 x round($1,431 x 1.75 x 12 x 10%) = 40% of
+    # $3,005 = $1,202.
+    vt_renter_credit: [2_500, 2_500, 0, 1_200, 1_202]
