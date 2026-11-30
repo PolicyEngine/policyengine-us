@@ -1,1 +1,1 @@
-Withhold Pennsylvania TANF cash grants below the $10 monthly minimum.
+Apply Pennsylvania’s $10 TANF minimum throughout the modeled period and round regular grants down to whole dollars. Recognize TANF enrollment for Head Start when no cash is paid and exclude Pennsylvania’s historical work expense reimbursement from SNAP income.

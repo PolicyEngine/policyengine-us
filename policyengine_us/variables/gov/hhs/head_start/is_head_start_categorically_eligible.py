@@ -21,7 +21,10 @@ class is_head_start_categorically_eligible(Variable):
             "was_in_foster_care", period
         )
 
-        # Family-level: family eligible for public assistance (aggregated at spm_unit)
+        # An enrolled TANF family can qualify even when no payment is issued.
+        tanf_enrolled = person.spm_unit("is_tanf_enrolled", period, options=[ADD]) > 0
+
+        # Public assistance eligibility applies to the whole family.
         family_eligible = (
             add(person.spm_unit, period, ["tanf", "ssi", "snap"]) > 0
         ) | (
@@ -33,4 +36,4 @@ class is_head_start_categorically_eligible(Variable):
             > 0
         )
 
-        return family_eligible | person_eligible
+        return tanf_enrolled | family_eligible | person_eligible

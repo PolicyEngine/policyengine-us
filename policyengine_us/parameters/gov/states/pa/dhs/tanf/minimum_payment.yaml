@@ -1,9 +1,8 @@
 description: Pennsylvania issues a regular monthly Temporary Assistance for Needy Families grant only if it meets this minimum.
 
 values:
-  2009-04-01: 0
-  # Cash Assistance Handbook section 168.31, reissued February 7, 2013.
-  2013-02-07: 10
+  # 55 Pa. Code § 183.108 took effect November 1, 1988.
+  2009-04-01: 10
 
 metadata:
   unit: currency-USD
@@ -12,5 +11,5 @@ metadata:
   reference:
     - title: Pennsylvania DHS Cash Assistance Handbook, Section 168.31, Minimum Payment Amount
       href: http://services.dpw.state.pa.us/oimpolicymanuals/cash/168_Determining_Eligibility_and_Payment_Amount/168.3_Computing_the_Monthly_Assistance_Payment_Amount.htm
-    - title: Pennsylvania DHS Cash Assistance Handbook, Section 168.31, February 7, 2013 reissue
-      href: http://services.dpw.state.pa.us/OIMPolicyManuals/OIMArchive/2025-1/CASH/168_Determining_Eligibility_and_Payment_Amount/168.3_Computing_the_Monthly_Assistance_Payment_Amount.htm
+    - title: 55 Pa. Code § 183.108, Minimum payment (printed page 183-47)
+      href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter183/055_0183.pdf

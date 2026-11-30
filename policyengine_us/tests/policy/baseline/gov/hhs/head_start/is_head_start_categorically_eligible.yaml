@@ -239,3 +239,57 @@
     # Income too high for computed TANF/SSI/SNAP, but reported SNAP receipt
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
+
+- name: Withheld Pennsylvania cash preserves the TANF eligibility pathway.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_income_before_lsr: 12_156, ssi: 0}
+      person2: {age: 4, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+        receives_tanf: false
+        takes_up_tanf_if_eligible: true
+        snap: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+        county: PHILADELPHIA_COUNTY_PA
+  output:
+    # ($12,156 / 12) × 50% - $200 = $306.50 in countable income.
+    # $316 - $306.50 rounds to $9. The open TANF case qualifies both members.
+    pa_tanf_eligible: {2026-11: true}
+    tanf_if_takes_up: 0
+    tanf: 0
+    is_head_start_categorically_eligible: [true, true]
+
+- name: Texas TANF enrollment qualifies in a month with no cash.
+  period: 2024
+  input:
+    age: 4
+    state_code: TX
+    is_tanf_enrolled: {2024-12: true}
+    receives_tanf: false
+    tanf: 0
+    ssi: 0
+    snap: 0
+  output:
+    # One month of enrollment is enough despite $0 in public assistance cash.
+    is_head_start_categorically_eligible: true
+
+- name: Washington TANF enrollment qualifies in a month with no cash.
+  period: 2024
+  input:
+    age: 4
+    state_code: WA
+    is_tanf_enrolled: {2024-02: true}
+    receives_tanf: false
+    tanf: 0
+    ssi: 0
+    snap: 0
+  output:
+    # One month of enrollment is enough despite $0 in public assistance cash.
+    is_head_start_categorically_eligible: true

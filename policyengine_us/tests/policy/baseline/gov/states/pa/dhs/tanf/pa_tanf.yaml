@@ -183,3 +183,122 @@
   output:
     # $316 - $307 = $9. The grant is $0 and the reimbursement is $50.
     pa_tanf: 50
+
+- name: April 2009 handbook floor.
+  period: 2009-04
+  input:
+    tanf_gross_earned_income: 0
+    pa_tanf_maximum_benefit: 316
+    pa_tanf_countable_income: 307
+    pa_tanf_eligible: true
+  output:
+    # $316 - $307 = $9, below the $10 minimum in 55 Pa. Code § 183.108.
+    pa_tanf: 0
+
+- name: October 2012 handbook floor.
+  period: 2012-10
+  input:
+    pa_tanf_maximum_benefit: 316
+    pa_tanf_countable_income: 307
+    pa_tanf_eligible: true
+  output:
+    # $316 - $307 = $9, below the $10 minimum.
+    pa_tanf: 0
+
+- name: February 2013 handbook floor.
+  period: 2013-02
+  input:
+    pa_tanf_maximum_benefit: 316
+    pa_tanf_countable_income: 307
+    pa_tanf_eligible: true
+  output:
+    # $316 - $307 = $9, below the $10 minimum.
+    pa_tanf: 0
+
+- name: March 2013 handbook floor.
+  period: 2013-03
+  input:
+    pa_tanf_maximum_benefit: 316
+    pa_tanf_countable_income: 307
+    pa_tanf_eligible: true
+  output:
+    # $316 - $307 = $9, below the $10 minimum.
+    pa_tanf: 0
+
+- name: Round a payable fractional grant down to whole dollars.
+  period: 2026-11
+  input:
+    pa_tanf_maximum_benefit: 316
+    pa_tanf_countable_income: 305.50
+    pa_tanf_eligible: true
+  output:
+    # $316 - $305.50 = $10.50, rounded down to $10.
+    pa_tanf: 10
+
+- name: Two Philadelphia workers get one reimbursement excluded from SNAP income.
+  period: 2019-01
+  input:
+    people:
+      person1: {age: 30, employment_income_before_lsr: {2019: 4_728}}
+      person2: {age: 30, employment_income_before_lsr: {2019: 4_728}}
+      person3: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: {2019: true}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: PA
+        county: PHILADELPHIA_COUNTY_PA
+  output:
+    # Two workers earn $4,728 / 12 = $394 each. The 50% disregard leaves
+    # 2 × $197 = $394. The $403 allowance leaves a $9 grant, which is withheld.
+    # One $50 reimbursement is paid. SNAP counts $50 - $50 = $0.
+    pa_tanf_countable_income: 394
+    pa_tanf_eligible: true
+    pa_tanf: 50
+    snap_unearned_income: 0
+
+- name: SNAP still counts payable Pennsylvania TANF cash.
+  period: 2019-01
+  input:
+    people:
+      person1: {age: 30, employment_income_before_lsr: {2019: 4_680}}
+      person2: {age: 30, employment_income_before_lsr: {2019: 4_680}}
+      person3: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: {2019: true}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: PA
+        county: PHILADELPHIA_COUNTY_PA
+  output:
+    # Two workers earn $4,680 / 12 = $390 each. The 50% disregard leaves
+    # 2 × $195 = $390. TANF pays $403 - $390 = $13 plus $50 reimbursement.
+    # SNAP counts $63 - $50 = $13.
+    pa_tanf: 63
+    snap_unearned_income: 13
+
+- name: SNAP counts a supplied annual TANF cash amount.
+  period: 2019-01
+  input:
+    people:
+      person1: {age: 30, employment_income_before_lsr: {2019: 4_680}}
+      person2: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: {2019: true}
+        tanf: {2019: 240}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+        county: PHILADELPHIA_COUNTY_PA
+  output:
+    # The supplied regular grant is $240 / 12 = $20 per month.
+    snap_unearned_income: 20
