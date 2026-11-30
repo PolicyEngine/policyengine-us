@@ -9,8 +9,14 @@ class ne_itemized_deductions(Variable):
     definition_period = YEAR
     reference = (
         "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01",
-        "https://revenue.nebraska.gov/files/doc/tax-forms/2021/f_1040n_booklet.pdf",
-        "https://revenue.nebraska.gov/files/doc/2022_Ne_Individual_Income_Tax_Booklet_8-307-2022_final_5.pdf",
+        "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2021/f_1040n_booklet.pdf#page=8",
+        "https://revenue.nebraska.gov/sites/default/files/doc/2022_Ne_Individual_Income_Tax_Booklet_8-307-2022_final_5.pdf#page=9",
+        "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2023/incometax/f_1040n_booklet_2023_Final.pdf#page=9",
+        "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf#page=10",
+        "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=14",
+        "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=3",
+        # PDF pages 94-95.
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=94",
     )
     defined_for = StateCode.NE
 
