@@ -1,0 +1,1 @@
+Starting in 2026, cap pretax 401(k) and 403(b) deferrals at the regular limit for employees whose prior-year wages exceed the Roth catch-up threshold. Eligible employees can use their catch-up room for Roth deferrals.

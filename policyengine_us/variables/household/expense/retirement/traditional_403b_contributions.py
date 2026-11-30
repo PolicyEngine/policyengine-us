@@ -10,12 +10,13 @@ class traditional_403b_contributions(Variable):
         "Traditional 403(b) contributions after applying the combined "
         "401(k) and 403(b) elective deferral limit. If desired deferrals "
         "exceed the limit, PolicyEngine preserves desired allocation shares "
-        "by scaling each deferral in the shared limit group proportionally."
+        "by scaling each deferral in the shared limit group proportionally. "
+        "A separate pretax cap applies when catch-up deferrals must be Roth."
     )
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/402#g"
 
     def formula(person, period, parameters):
         desired = person("traditional_403b_contributions_desired", period)
-        scale = person("elective_deferral_contribution_scale", period)
+        scale = person("traditional_elective_deferral_contribution_scale", period)
         return desired * scale

@@ -385,3 +385,102 @@
     - 24_500
     - 32_500
     - 35_750
+
+- name: A high-wage employee can make catch-up deferrals before tax through 2025.
+  period: 2026
+  input:
+    people:
+      employee:
+        age:
+          2025: 54
+          2026: 55
+        employment_income:
+          2024: 175_000
+          2025: 175_000
+          2026: 175_000
+        traditional_401k_contributions_desired:
+          2025: 31_000
+          2026: 32_500
+    tax_units:
+      tax_unit:
+        members: [employee]
+    households:
+      household:
+        members: [employee]
+        state_code: TX
+  output:
+    # 2025: $23,500 + $7,500 can be pretax during the transition.
+    # 2026: $24,500 + $8,000 total room, with $24,500 of pretax room
+    # because $175,000 exceeds $150,000 in prior-year wages.
+    traditional_401k_contributions:
+      2025: 31_000
+      2026: 24_500
+    elective_deferral_limit: 32_500
+    roth_401k_contributions: 0
+    # $175,000 - $24,500 = $150,500 AGI.
+    adjusted_gross_income: 150_500
+    # $150,500 - $16,100 = $134,400 in taxable income.
+    taxable_income: 134_400
+    # $17,966 + 24% × ($134,400 - $105,700) = $24,854.
+    income_tax_main_rates: 24_854
+
+- name: Roth catch-up depends on whether prior-year payroll wages exceed the threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_threshold:
+        age: 62
+        employment_income:
+          2025: 150_000
+        traditional_401k_contributions_desired: 35_750
+      above_threshold:
+        age: 62
+        employment_income:
+          2025: 150_001
+        traditional_401k_contributions_desired: 35_750
+      current_year_only:
+        age: 62
+        employment_income: 175_000
+        traditional_401k_contributions_desired: 35_750
+      below_threshold_after_payroll_deductions:
+        age: 62
+        employment_income:
+          2025: 150_001
+        fica_pre_tax_contributions:
+          2025: 2
+        traditional_401k_contributions_desired: 35_750
+  output:
+    # $24,500 + $11,250 = $35,750. Only $150,001 of 2025 payroll wages
+    # is over $150,000, so only that person's pretax room falls to $24,500.
+    # The last person has $150,001 - $2 = $149,999 in 2025 payroll wages.
+    traditional_401k_contributions: [35_750, 24_500, 35_750, 35_750]
+    elective_deferral_limit: [35_750, 35_750, 35_750, 35_750]
+
+- name: Traditional 401(k) and 403(b) deferrals share the pretax cap for Roth catch-up.
+  period: 2026
+  input:
+    people:
+      mixed_deferrals:
+        age: 55
+        employment_income:
+          2025: 175_000
+        traditional_401k_contributions_desired: 16_000
+        traditional_403b_contributions_desired: 12_000
+        roth_401k_contributions_desired: 4_500
+      roth_catch_up:
+        age: 55
+        employment_income:
+          2025: 175_000
+        traditional_401k_contributions_desired: 24_500
+        roth_403b_contributions_desired: 8_000
+  output:
+    # Both request $32,500, equal to the $24,500 + $8,000 combined limit.
+    # The first person's $28,000 of pretax deferrals scale by
+    # $24,500 / $28,000 = 0.875: $16,000 × 0.875 = $14,000 and
+    # $12,000 × 0.875 = $10,500. The requested Roth deferrals fit.
+    traditional_401k_contributions: [14_000, 24_500]
+    traditional_403b_contributions: [10_500, 0]
+    roth_401k_contributions: [4_500, 0]
+    roth_403b_contributions: [0, 8_000]
+    pre_tax_contributions: [24_500, 24_500]
