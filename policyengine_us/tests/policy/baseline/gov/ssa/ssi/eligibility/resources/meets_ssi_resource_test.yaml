@@ -485,3 +485,154 @@
   output:
     ssi_claim_is_joint: [true, true]
     meets_ssi_resource_test: [false, false]
+
+
+# (104,400.01 - 2,000) / 100 = 1,024.0001. The first child's 976
+# makes 2,000.0001, so they fail and the other 99 divide the excess.
+- name: A child with resources a fraction of a cent over the limit fails
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        is_tax_unit_head: true
+        bank_account_assets: 104_400.01
+      child00:
+        <<: &child
+          age: 10
+          is_ssi_disabled: true
+          is_tax_unit_dependent: true
+          ssi_countable_income_monthly: 0
+        bank_account_assets: 976
+      child01: *child
+      child02: *child
+      child03: *child
+      child04: *child
+      child05: *child
+      child06: *child
+      child07: *child
+      child08: *child
+      child09: *child
+      child10: *child
+      child11: *child
+      child12: *child
+      child13: *child
+      child14: *child
+      child15: *child
+      child16: *child
+      child17: *child
+      child18: *child
+      child19: *child
+      child20: *child
+      child21: *child
+      child22: *child
+      child23: *child
+      child24: *child
+      child25: *child
+      child26: *child
+      child27: *child
+      child28: *child
+      child29: *child
+      child30: *child
+      child31: *child
+      child32: *child
+      child33: *child
+      child34: *child
+      child35: *child
+      child36: *child
+      child37: *child
+      child38: *child
+      child39: *child
+      child40: *child
+      child41: *child
+      child42: *child
+      child43: *child
+      child44: *child
+      child45: *child
+      child46: *child
+      child47: *child
+      child48: *child
+      child49: *child
+      child50: *child
+      child51: *child
+      child52: *child
+      child53: *child
+      child54: *child
+      child55: *child
+      child56: *child
+      child57: *child
+      child58: *child
+      child59: *child
+      child60: *child
+      child61: *child
+      child62: *child
+      child63: *child
+      child64: *child
+      child65: *child
+      child66: *child
+      child67: *child
+      child68: *child
+      child69: *child
+      child70: *child
+      child71: *child
+      child72: *child
+      child73: *child
+      child74: *child
+      child75: *child
+      child76: *child
+      child77: *child
+      child78: *child
+      child79: *child
+      child80: *child
+      child81: *child
+      child82: *child
+      child83: *child
+      child84: *child
+      child85: *child
+      child86: *child
+      child87: *child
+      child88: *child
+      child89: *child
+      child90: *child
+      child91: *child
+      child92: *child
+      child93: *child
+      child94: *child
+      child95: *child
+      child96: *child
+      child97: *child
+      child98: *child
+      child99: *child
+    households:
+      home:
+        members: &members [
+      parent, child00, child01, child02, child03, child04, child05, child06,
+      child07, child08, child09, child10, child11, child12, child13, child14,
+      child15, child16, child17, child18, child19, child20, child21, child22,
+      child23, child24, child25, child26, child27, child28, child29, child30,
+      child31, child32, child33, child34, child35, child36, child37, child38,
+      child39, child40, child41, child42, child43, child44, child45, child46,
+      child47, child48, child49, child50, child51, child52, child53, child54,
+      child55, child56, child57, child58, child59, child60, child61, child62,
+      child63, child64, child65, child66, child67, child68, child69, child70,
+      child71, child72, child73, child74, child75, child76, child77, child78,
+      child79, child80, child81, child82, child83, child84, child85, child86,
+      child87, child88, child89, child90, child91, child92, child93, child94,
+      child95, child96, child97, child98, child99
+        ]
+    tax_units:
+      unit:
+        members: *members
+  output:
+    meets_ssi_resource_test: [
+      false, false, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true
+    ]

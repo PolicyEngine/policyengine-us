@@ -76,3 +76,33 @@
     state_code: CO
   output:
     co_oap_eligible: false
+
+
+# 2,607.87 + 29.87 + 362.26 + 1,000 = 4,000, above the 3,000 married limit.
+- name: Spouses with combined resources above the married limit both fail
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 2_607.87
+        stock_assets: 29.87
+        bond_assets: 362.26
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        bank_account_assets: 1_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+    tax_units:
+      couple:
+        members: [head, spouse]
+        tax_unit_is_joint: true
+    households:
+      home:
+        members: [head, spouse]
+        state_code: CO
+  output:
+    co_oap_eligible: [false, false]

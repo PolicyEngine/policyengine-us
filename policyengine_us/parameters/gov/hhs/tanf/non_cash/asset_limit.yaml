@@ -49,6 +49,7 @@ HI:
   2015-10-01: .inf
 ID:
   2015-10-01: 5_000
+  2026-07-01: -.inf # H730 ends non-cash categorical eligibility.
 IL: # *
   2015-10-01: .inf
 IN:
@@ -140,6 +141,10 @@ metadata:
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: "Arkansas SNAP Certification Manual, Appendix D (resource limits) and Appendix AA (Broad Based Categorical Eligibility) #page 42,80"
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=42
+    - title: Idaho SNAP resource limit, IDAPA 16.03.04.305
+      href: https://adminrules.idaho.gov/rules/current/16/160304.pdf#page=37
+    - title: Idaho H730, sections 1 and 3
+      href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730.pdf#page=2
     - title: USDA BBCE States Chart, June 2026
       href: https://www.fns.usda.gov/sites/default/files/resource-files/BBCE-States-Chart-June2026.pdf#page=1
     - title: USDA Broad-based Categorical Eligibility

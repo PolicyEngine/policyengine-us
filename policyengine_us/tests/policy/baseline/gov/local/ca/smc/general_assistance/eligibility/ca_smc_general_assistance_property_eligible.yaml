@@ -68,12 +68,38 @@
   output:
     ca_smc_general_assistance_property_eligible: true
 
-- name: Cash and vehicle equity below the limit by a fraction of a cent pass
+# This case assumes the model's average-value proxy and deduction.
+# 999.99 + (5,088.01 x 2/3 - 2,928) = 1,463.99666..., below 1,464.
+- name: Cash and modeled vehicle equity below the limit by a fraction of a cent pass
   period: 2026
   input:
     in_smc: true
     bank_account_assets: 999.99
     household_vehicles_owned: 3
     household_vehicles_value: 5088.01
+  output:
+    ca_smc_general_assistance_property_eligible: true
+
+
+# These cases use the model's combined-equity deduction.
+# 1,463.87 + (5,856.26 / 2 - 2,928) = 1,464.00. The limit is strict.
+- name: Cash and modeled vehicle equity at the strict property limit fail
+  period: 2026
+  input:
+    in_smc: true
+    bank_account_assets: 1_463.87
+    household_vehicles_owned: 2
+    household_vehicles_value: 5_856.26
+  output:
+    ca_smc_general_assistance_property_eligible: false
+
+# 1,463.86 + (5,856.26 / 2 - 2,928) = 1,463.99.
+- name: Cash and modeled vehicle equity one cent below the property limit pass
+  period: 2026
+  input:
+    in_smc: true
+    bank_account_assets: 1_463.86
+    household_vehicles_owned: 2
+    household_vehicles_value: 5_856.26
   output:
     ca_smc_general_assistance_property_eligible: true

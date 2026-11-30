@@ -464,3 +464,39 @@
     state_code: TX
   output:
     msp_asset_eligible: false
+
+
+# 38,164.84 + 87,274.17 + 4,560.99 = 130,000.00, the California limit.
+- name: California MSP accepts split balances at the January 2026 limit
+  period: 2026-01
+  input:
+    age: 70
+    state_code: CA
+    bank_account_assets: 38_164.84
+    stock_assets: 87_274.17
+    bond_assets: 4_560.99
+  output:
+    msp_asset_eligible: true
+
+# 87,908.16 + 14,020.12 + 28,071.73 = 130,000.01, one cent over.
+- name: California MSP rejects split balances a cent over the January 2026 limit
+  period: 2026-01
+  input:
+    age: 70
+    state_code: CA
+    bank_account_assets: 87_908.16
+    stock_assets: 14_020.12
+    bond_assets: 28_071.73
+  output:
+    msp_asset_eligible: false
+
+# The supplied SSI total of 130,000 overrides the 200,000 account balance.
+- name: California MSP uses an explicitly supplied SSI resource total
+  period: 2026-01
+  input:
+    age: 70
+    state_code: CA
+    bank_account_assets: 200_000
+    ssi_countable_resources: 130_000
+  output:
+    msp_asset_eligible: true

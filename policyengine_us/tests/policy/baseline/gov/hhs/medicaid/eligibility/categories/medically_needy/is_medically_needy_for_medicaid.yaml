@@ -1821,3 +1821,61 @@
     ssi_resources_deemed_from_ineligible_parent:
       2026-01: [0, 100.01]
     is_medically_needy_for_medicaid: [false, true]
+
+# (101,114.01 - 2,000) / 3 = 33,038.00333..., above the 33,038 cap.
+# The first child fails the SSI income test and receives the same share.
+- name: New York counts a parental share fractionally above the asset limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        is_parent: true
+        employment_income_before_lsr: 80_000
+        bank_account_assets: 101_114.01
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 21_358
+        medicaid_medically_needy_medical_expenses: 16_000
+        is_optional_senior_or_disabled_for_medicaid: false
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child3:
+        age: 12
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child4:
+        age: 14
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child1_unit:
+        members: [child1]
+      child2_unit:
+        members: [child2]
+      child3_unit:
+        members: [child3]
+      child4_unit:
+        members: [child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: NY
+  output:
+    is_medically_needy_for_medicaid: [false, false, false, false, false]

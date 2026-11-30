@@ -1,4 +1,4 @@
-- name: Vehicle value below the exclusion has no countable value.
+- name: A vehicle at the exemption threshold is fully excluded.
   period: 2026
   input:
     household_vehicles_value: 4_650
@@ -6,11 +6,11 @@
   output:
     ca_oc_general_relief_countable_vehicle_value: 0
 
-- name: Vehicle value above the exclusion counts the excess.
+- name: A vehicle above the exemption threshold counts in full.
   period: 2026
   input:
     household_vehicles_value: 4_800
     in_oc: true
   output:
-    # 4,800 - 4,650 exclusion = 150.
-    ca_oc_general_relief_countable_vehicle_value: 150
+    # 4,800 > 4,650, so all 4,800 is countable.
+    ca_oc_general_relief_countable_vehicle_value: 4_800

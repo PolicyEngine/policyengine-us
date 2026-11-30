@@ -109,6 +109,11 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501330340",
     )
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Eligibility thresholds can distinguish shares that float32 merges.
+        self.dtype = np.dtype(np.float64)
+
     def formula(person, period, parameters):
         p = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         # Under 416.1167 a temporarily absent person should be entered in
@@ -124,6 +129,7 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         # the deemors' totals, so the sum can land a fraction of a cent off
         # the total it represents: round it to cents before the limit comes off.
         excess = max_(0, round_to_cents(parental_resources) - allowance)
+        excess_cents = np.rint(excess * 100)
         # Do not discard ABD parents. SI 01330.310 B-C says zero if parent(s)
         # meets resource eligibility, usual deeming if not. The Ryder example
         # (.340) has an ABD mother failing the couple limit: 3100-3000=100.
@@ -160,7 +166,7 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
             # excess are whole cents, so test own + share in whole cents.
             # https://secure.ssa.gov/poms.nsf/lnx/0501330200
             # https://www.ecfr.gov/current/title-20/section-416.1202
-            share = excess / divisor
+            share = excess_cents / (100 * divisor)
             deemed = where(active, share, deemed)
             remaining = active & meets_limit_with_share(
                 own_resources, excess, divisor, p.individual
@@ -168,6 +174,4 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
             if np.array_equal(active, remaining):
                 break
             active = remaining
-        # Stored as float32, a share must not round up: own resources plus
-        # the share read back would then exceed a limit the exact total meets.
-        return float32_at_most(deemed)
+        return deemed

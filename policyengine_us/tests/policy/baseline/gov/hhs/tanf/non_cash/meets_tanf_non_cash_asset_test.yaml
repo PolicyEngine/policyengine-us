@@ -140,7 +140,8 @@
 
 # Idaho's 5,000 BBCE asset limit: 4,338.99 + 609.03 + 51.98 = 5,000.00.
 # The float32 balances add to 5,000.0005 unless rounded to cents.
-- name: Three accounts that total exactly the Idaho limit pass
+# Idaho ends non-cash categorical eligibility on July 1, 2026.
+- name: Idaho households at the resource limit pass in June but fail in July
   period: 2026
   input:
     state_code_str: ID
@@ -148,10 +149,15 @@
     stock_assets: 609.03
     bond_assets: 51.98
   output:
-    meets_tanf_non_cash_asset_test: true
+    meets_tanf_non_cash_asset_test:
+      2026-06: true
+      2026-07: false
+    is_tanf_non_cash_eligible:
+      2026-06: true
+      2026-07: false
 
 # 4,338.99 + 609.03 + 51.99 = 5,000.01, a cent over the limit.
-- name: Three accounts a cent over the Idaho limit fail
+- name: Three accounts a cent over the Idaho limit fail in June
   period: 2026
   input:
     state_code_str: ID
@@ -159,4 +165,5 @@
     stock_assets: 609.03
     bond_assets: 51.99
   output:
-    meets_tanf_non_cash_asset_test: false
+    meets_tanf_non_cash_asset_test:
+      2026-06: false

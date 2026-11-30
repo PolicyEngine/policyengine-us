@@ -24,14 +24,14 @@ class meets_ssi_resource_test(Variable):
         spouse_resources = person("ssi_resources_deemed_from_ineligible_spouse", period)
         parent_resources = person("ssi_resources_deemed_from_ineligible_parent", period)
         # Count the two spouses' resources for an eligible couple (20 CFR 416.1205(b)).
-        # Round summed balances to cents. Add the exact share of parental excess
-        # separately (SI 01330.200 B).
+        # Compare parental excess separately from whole-cent own and spouse balances.
         spouse = np.maximum(_ssi_spouse_index(person, period), 0)
-        countable_resources = where(
-            _ssi_resource_couple(person, period),
-            round_to_cents(personal_resources + personal_resources[spouse]),
-            round_to_cents(personal_resources + spouse_resources) + parent_resources,
+        combines_spouses = _ssi_resource_couple(person, period)
+        own_and_spouse = round_to_cents(
+            personal_resources
+            + where(combines_spouses, personal_resources[spouse], spouse_resources)
         )
+        parental_share = where(combines_spouses, 0, parent_resources)
         # 416.1205(a): an individual living with an ineligible spouse counts
         # 'including the resources of the spouse' against the spouse limit.
         # This applies even when no income is deemed or the spouse owns zero.
@@ -40,4 +40,4 @@ class meets_ssi_resource_test(Variable):
             p.eligibility.resources.limit.couple,
             p.eligibility.resources.limit.individual,
         )
-        return countable_resources <= resource_limit
+        return meets_limit_after_deeming(own_and_spouse, parental_share, resource_limit)

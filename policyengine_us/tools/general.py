@@ -57,6 +57,20 @@ def meets_limit_with_share(own, excess, divisor, limit):
     return np.where(finite, within_limit, np.isposinf(limit))
 
 
+def meets_limit_after_deeming(own, deemed, limit):
+    """Compare an unrounded parental share with the remaining whole-cent limit."""
+    with np.errstate(invalid="ignore"):
+        remaining = limit - own
+        remaining = np.where(
+            has_whole_cents(limit), round_to_cents(remaining), remaining
+        )
+        return np.where(
+            np.isfinite(own) & np.isfinite(limit),
+            deemed <= remaining,
+            own + deemed <= limit,
+        )
+
+
 def float32_at_most(amount):
     """The largest float32 at or below each amount.
 

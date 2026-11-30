@@ -79,9 +79,9 @@ class is_medically_needy_for_medicaid(Variable):
         )
         # Balances are float32 inputs, so round their sum to cents. The SSI
         # parental share is an equal division with no rounding rule (SI
-        # 01330.200 B, 416.1202(b)(1)), so it is added unrounded.
+        # 01330.200 B, 416.1202(b)(1)), so compare it with the remaining limit.
         own_assets = round_to_cents(marital_unit.sum(personal_assets))
-        assets = own_assets + marital_unit.sum(deemed_assets)
+        parental_share = marital_unit.sum(deemed_assets)
         ma = parameters(period).gov.hhs.medicaid
         mn = ma.eligibility.categories.medically_needy
         is_joint = marital_unit.nb_persons() == 2
@@ -92,7 +92,9 @@ class is_medically_needy_for_medicaid(Variable):
             mn.limit.assets.couple[state],
             mn.limit.assets.individual[state],
         )
-        under_limits = (income <= income_limit) & (assets <= asset_limit)
+        under_limits = (income <= income_limit) & meets_limit_after_deeming(
+            own_assets, parental_share, asset_limit
+        )
         other_categories = [
             category
             for category in ma.eligibility.categories.covered
