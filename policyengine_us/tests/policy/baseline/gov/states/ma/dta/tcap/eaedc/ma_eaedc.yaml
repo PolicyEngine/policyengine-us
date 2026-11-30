@@ -225,3 +225,19 @@
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
     ma_eaedc: 0  # because tafdc is higher than eaedc    
+
+- name: Rest-home applicant with non-home real-estate equity above the asset limit
+  period: 2026-01
+  input:
+    age: 67
+    is_ssi_eligible: false
+    state_code: MA
+    ma_eaedc_living_arrangement: E
+    household_other_real_estate_value: 2_501
+    household_other_real_estate_debt: 500
+    household_other_real_estate_equity: 2_001
+  output:
+    # $2,501 market value - $500 debt = $2,001, above the $2,000 limit.
+    ma_eaedc_countable_assets: 2_001
+    ma_eaedc_assets_limit_eligible: false
+    ma_eaedc: 0

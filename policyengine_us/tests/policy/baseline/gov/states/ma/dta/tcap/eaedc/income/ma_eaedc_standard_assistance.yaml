@@ -80,3 +80,18 @@
     state_code: MA
   output:
     ma_eaedc_standard_assistance: 574.2 # 441.1 + 133.1
+
+- name: Rest-home applicant charged an approved public per diem
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    age: 67
+    is_ssi_eligible: false
+    state_code: MA
+    ma_eaedc_living_arrangement: E
+    ma_eaedc_rest_home_daily_rate: 100
+  output:
+    # $72.80 + $100 x 7 days x 4.333 weeks = $3,105.90.
+    ma_eaedc_standard_assistance: 3_105.90
+    # With no countable income, the grant equals the standard.
+    ma_eaedc: 3_105.90

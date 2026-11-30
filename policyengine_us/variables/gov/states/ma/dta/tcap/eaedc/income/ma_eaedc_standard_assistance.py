@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 
 
+DAYS_PER_WEEK = 7
+
+
 class ma_eaedc_standard_assistance(Variable):
     value_type = float
     entity = SPMUnit
@@ -16,4 +19,16 @@ class ma_eaedc_standard_assistance(Variable):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
         p1 = p.base[living_arrangement]
         pn = p.additional[living_arrangement]
-        return p1 + pn * (n - 1)
+        daily_rate = spm_unit("ma_eaedc_rest_home_daily_rate", period)
+        rest_home_amount = (
+            max_(daily_rate, 0) * DAYS_PER_WEEK * p.rest_home_weeks_per_month
+        )
+        return (
+            p1
+            + pn * (n - 1)
+            + where(
+                living_arrangement == living_arrangement.possible_values.E,
+                rest_home_amount,
+                0,
+            )
+        )
