@@ -1,3 +1,10 @@
+## [2.156.4] - 2026-11-30
+
+### Fixed
+
+- Limit 2026 charitable gifts in the Wisconsin itemized deduction credit to 50% of federal adjusted gross income as computed for Wisconsin, without the 10% add-back for gifts to other organizations.
+
+
 ## [2.156.3] - 2026-11-30
 
 ### Fixed
