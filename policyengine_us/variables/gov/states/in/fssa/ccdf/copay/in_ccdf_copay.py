@@ -9,7 +9,8 @@ class in_ccdf_copay(Variable):
     definition_period = MONTH
     defined_for = "in_ccdf_eligible"
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=39",
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=44",
+        # PDF pages 1-2
         "https://www.in.gov/fssa/carefinder/files/CCDFSlidingFeeSchedule_withCopays_2026.pdf#page=1",
     )
 
@@ -27,3 +28,19 @@ class in_ccdf_copay(Variable):
         # The schedule sets a weekly copay; convert it to a monthly amount.
         weekly_copay = countable_income * fee_factor
         return weekly_copay * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+
+    def formula_2026_04_05(spm_unit, period, parameters):
+        p = parameters(period).gov.states["in"].fssa.ccdf.copay
+        countable_income = max_(spm_unit("in_ccdf_countable_income", period), 0)
+        family_size = spm_unit("spm_unit_size", period.this_year)
+        band_starts = np.asarray(p.monthly_band_starts, dtype=float)
+        row = min_(max_(family_size, 1), len(band_starts)) - 1
+        band = (countable_income[:, None] >= band_starts[row]).sum(axis=1) - 1
+        fee_factor = np.asarray(p.fee_factor.amounts)[band]
+        monthly_copay = countable_income * fee_factor * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+        # The FPG scale still covers family sizes outside the published table.
+        return where(
+            (family_size >= 1) & (family_size <= len(band_starts)),
+            monthly_copay,
+            in_ccdf_copay.formula(spm_unit, period, parameters),
+        )
