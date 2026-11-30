@@ -714,3 +714,198 @@
     # margin is about half a float32 step at this size, so the case fails
     # if the limit is rounded to float32 before the comparison.
     mt_military_retirement_exemption: 128_889.015
+
+- name: Out-of-state wages do not count when Montana wages are zero
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 40_000
+    mt_military_retirement_montana_wages: 0
+  output:
+    # All work was in North Dakota, so min(30,000 * 0.5, 0) = 0.
+    mt_military_retirement_exemption: 0
+
+- name: Nonpassive Montana rental business income raises the wage cap
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    rental_income: 20_000
+    mt_military_retirement_active_montana_rental_income: 20_000
+  output:
+    # A materially participating real estate professional gets min(15,000, 20,000).
+    mt_military_retirement_exemption: 15_000
+
+- name: Passive Schedule C income does not count toward the wage cap
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    self_employment_income: 20_000
+    mt_military_retirement_passive_schedule_c_income: 20_000
+  output:
+    # min(15,000, max(0, 20,000 - 20,000)) = 0.
+    mt_military_retirement_exemption: 0
+
+- name: A skipped claim does not extend a five-year window starting in 2024
+  period: 2028
+  input:
+    state_name: {2028: MT, 2029: MT}
+    military_retirement_pay: {2028: 30_000, 2029: 30_000}
+    employment_income: {2028: 50_000, 2029: 50_000}
+    mt_military_retirement_exemption_first_year: 2024
+  output:
+    # 2028 is year five: min(15,000, 50,000) = 15,000. 2029 is year six.
+    mt_military_retirement_exemption: {2028: 15_000, 2029: 0}
+
+- name: June 30 mover can qualify in 2026 after a 2025 denial
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: {2025: 30_000, 2026: 30_000}
+    employment_income: {2025: 50_000, 2026: 50_000}
+    mt_military_retirement_exemption_first_year: 2026
+    mt_military_retirement_exemption_eligible: {2025: false}
+  output:
+    # The inclusive rule starts in 2026: min(0.5 * 30,000, 50,000) = 15,000.
+    mt_military_retirement_exemption: {2025: 0, 2026: 15_000}
+
+- name: A negative adjustment does not reduce unrelated Montana subtractions
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: -10_000
+    employment_income: 50_000
+    mt_other_subtractions: 8_000
+  output:
+    # The negative pay adds zero to federal gross income and WMRE.
+    # (50,000 - 16,100 - 8,000) * 0.047 = 1,217.30.
+    mt_military_retirement_exemption: 0
+    mt_subtractions: 8_000
+    mt_income_tax: 1_217.30
+
+- name: A negative survivor adjustment does not reduce the retirement exemption
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    military_retirement_pay_survivors: -10_000
+    employment_income: 50_000
+  output:
+    # min(0.5 * 30,000, 50,000) + 0.5 * max(0, -10,000) = 15,000.
+    mt_military_retirement_exemption: 15_000
+
+- name: Remove the saved manual WMRE amount before applying the modeled exemption
+  period: 2026
+  input:
+    people:
+      saved: &saved_filer
+        age: 45
+        military_retirement_pay: 30_000
+        employment_income: 50_000
+        mt_other_subtractions: 15_000
+      updated:
+        <<: *saved_filer
+        mt_other_subtractions: 0
+    tax_units:
+      saved: {members: [saved]}
+      updated: {members: [updated]}
+    households:
+      saved: {members: [saved], state_name: MT}
+      updated: {members: [updated], state_name: MT}
+  output:
+    # Saved: 15,000 + 15,000 = 30,000; (80,000 - 16,100 - 30,000) * 0.047 = 1,593.30.
+    # Updated: 15,000; tax is 47,500 * 0.047 + 1,400 * 0.0565 = 2,311.60.
+    mt_subtractions: [30_000, 15_000]
+    mt_income_tax: [1_593.30, 2_311.60]
+
+- name: A part-year resident can enter pension received while resident
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    mt_military_retirement_qualifying_pay: 10_000
+    employment_income: 50_000
+    mt_military_retirement_montana_source_wage_income_override: 50_000
+  output:
+    # Of 30,000, the filer received 10,000 while resident: min(0.5 * 10,000, 50,000).
+    mt_military_retirement_exemption: 5_000
+
+- name: The retirement exemption excludes NOAA Corps pay from mixed service
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    mt_military_retirement_qualifying_pay: 10_000
+    employment_income: 50_000
+  output:
+    # 10,000 is armed-forces pay and 20,000 is NOAA pay: min(0.5 * 10,000, 50,000).
+    mt_military_retirement_exemption: 5_000
+
+- name: A qualifying survivor amount applies only in the year supplied
+  period: 2026
+  input:
+    state_name: {2026: MT, 2027: MT}
+    military_retirement_pay_survivors: {2026: 30_000, 2027: 30_000}
+    mt_military_retirement_qualifying_survivor_benefits: {2026: 10_000}
+  output:
+    # 2026 uses 0.5 * 10,000. All 30,000 qualifies in 2027, so 0.5 * 30,000.
+    mt_military_retirement_exemption: {2026: 5_000, 2027: 15_000}
+
+- name: An explicit ineligible year leaves unrelated subtractions intact
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: -10_000
+    employment_income: 50_000
+    mt_other_subtractions: 8_000
+    mt_military_retirement_exemption_eligible: false
+  output:
+    # WMRE is zero. (50,000 - 16,100 - 8,000) * 0.047 = 1,217.30.
+    mt_military_retirement_exemption: 0
+    mt_subtractions: 8_000
+    mt_income_tax: 1_217.30
+
+- name: Equality at the cap across the five filing statuses
+  period: 2026
+  input:
+    people:
+      single: &retiree {age: 45, military_retirement_pay: 30_000, employment_income: 15_000}
+      joint: *retiree
+      spouse: {age: 45}
+      separate: *retiree
+      head_of_household: *retiree
+      surviving_spouse: *retiree
+    tax_units:
+      single: {members: [single], filing_status: SINGLE}
+      joint: {members: [joint, spouse], filing_status: JOINT}
+      separate: {members: [separate], filing_status: SEPARATE}
+      head_of_household: {members: [head_of_household], filing_status: HEAD_OF_HOUSEHOLD}
+      surviving_spouse: {members: [surviving_spouse], filing_status: SURVIVING_SPOUSE}
+    households:
+      household: {members: [single, joint, spouse, separate, head_of_household, surviving_spouse], state_name: MT}
+  output:
+    # The 15,000 cap equals half of 30,000 in all five returns. The spouse gets no separate amount.
+    mt_military_retirement_exemption: [15_000, 15_000, 0, 15_000, 15_000, 15_000]
+
+- name: A joint return uses each spouse's own eligibility window
+  period: 2029
+  input:
+    people:
+      head:
+        military_retirement_pay: 30_000
+        employment_income: 50_000
+        mt_military_retirement_exemption_first_year: 2024
+      spouse:
+        military_retirement_pay: 10_000
+        mt_military_retirement_exemption_first_year: 2026
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_name: MT}
+  output:
+    # The head's window ended in 2028. Half the spouse's 10,000 is 5,000.
+    mt_military_retirement_exemption: [5_000, 0]

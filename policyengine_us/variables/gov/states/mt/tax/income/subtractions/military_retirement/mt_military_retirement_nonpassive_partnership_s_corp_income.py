@@ -15,7 +15,7 @@ class mt_military_retirement_nonpassive_partnership_s_corp_income(Variable):
         "only an owner actively engaged in the business."
     )
     reference = (
-        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-42.15.1501",
+        "https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3",
         # PDF page 3
         "https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3",
     )

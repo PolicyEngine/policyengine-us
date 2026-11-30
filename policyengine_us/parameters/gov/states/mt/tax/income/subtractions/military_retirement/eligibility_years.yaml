@@ -1,0 +1,10 @@
+description: Montana limits its military retirement and survivor benefit exemption to this many consecutive tax years.
+values:
+  2024-01-01: 5
+metadata:
+  unit: year
+  period: year
+  label: Montana military retirement exemption eligibility window
+  reference:
+    - title: MCA 15-30-2120(9)(b)
+      href: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
