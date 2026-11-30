@@ -6,6 +6,12 @@ class nm_eitc_demographic_eligible(Variable):
     entity = TaxUnit
     label = "Meets demographic eligibility for New Mexico EITC"
     definition_period = YEAR
+    reference = (
+        # NMSA 1978, § 7-2-18.15(A) and (B), as explained in the PIT-1 instructions.
+        "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=29",
+        # 26 U.S.C. § 32(c)(1)(A)(ii)(II) and (n)(2).
+        "https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
+    )
     defined_for = StateCode.NM
 
     def formula(tax_unit, period, parameters):

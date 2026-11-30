@@ -1151,6 +1151,9 @@
 # https://www.irs.gov/pub/irs-prior/p596--2017.pdf#page=16
 # IRC 32(n)(2) removes the upper age only for tax years beginning in 2021.
 # https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
+# In ordinary years, the completed ages 64, 64, 65, and 65 compare with 64
+# to give [true, true, false, false]. In 2021, all four ages are below
+# the unbounded maximum and pass the age test.
 # These Boolean cases do not establish DOB, deceased-filer, identification,
 # income, full-return or population eligibility. No output is supplied as input.
 
