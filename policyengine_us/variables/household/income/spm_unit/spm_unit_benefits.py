@@ -7,6 +7,11 @@ class spm_unit_benefits(Variable):
     label = "Benefits"
     definition_period = YEAR
     unit = USD
+    reference = (
+        "https://www.census.gov/content/dam/Census/library/publications/2015/demo/p60-254.pdf#page=4",
+        # PDF pages 3-4
+        "https://www2.census.gov/programs-surveys/cps/methodology/Appendix%20A%20P60-200%20income%20measurement%20definition.pdf#page=3",
+    )
 
     def formula(spm_unit, period, parameters):
         BENEFITS = [
