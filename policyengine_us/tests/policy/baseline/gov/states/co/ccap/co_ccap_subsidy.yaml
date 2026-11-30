@@ -222,3 +222,84 @@
   output:
     # The 3-year-old's $100 a month falls short of the $200 fee.
     co_ccap_subsidy: 0
+
+- name: Both children keep their authorized care until redetermination
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      young:
+        age: 3
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true}
+      older:
+        age: 13
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true}
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_is_in_entry_process: {2026-09: false, 2026-10: false, 2026-11: false}
+        co_ccap_is_in_re_determination_process: {2026-09: false, 2026-10: true, 2026-11: false}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0, 2026-11: 0}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September: $1,000 + $1,000. October review: $1,000 + $0.
+      # Neither authorization is reported for November: $0.
+      2026-09: 2_000
+      2026-10: 1_000
+      2026-11: 0
+
+- name: Both children in custody count when the other parent claims one
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      young:
+        age: 3
+        is_tax_unit_dependent: false
+        co_ccap_child_custody_status: {2026-09: IN_CUSTODY}
+        pre_subsidy_childcare_expenses: 12_000
+      older:
+        age: 5
+        is_tax_unit_dependent: true
+        co_ccap_child_custody_status: {2026-10: NOT_IN_CUSTODY}
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_eligible: {2026-09: true, 2026-10: true}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September: $12,000 / 12 for each of the two children in custody.
+      # October: neither child meets the modeled custody test, so $0.
+      2026-09: 2_000
+      2026-10: 0
+
+- name: A documented SPM bill covers the eligible child's care
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      young: {age: 3}
+      teen: {age: 15}
+    spm_units:
+      family:
+        members: [parent, young, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: {2026-09: true}
+        co_ccap_eligible: {2026-09: true, 2026-10: true}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0}
+    households:
+      home: {members: [parent, young, teen], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September: $12,000 / 12 - $0 goes to one eligible child.
+      # October: with no attribution, the eligible child gets half of $1,000.
+      2026-09: 1_000
+      2026-10: 500

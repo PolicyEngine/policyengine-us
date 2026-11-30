@@ -10,22 +10,41 @@ class cdcc_qualifying_childcare_expenses(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/21#b_2_A",
         "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        # IRS Instructions for Form 2441, PDF pages 1-2
+        "https://www.irs.gov/pub/irs-pdf/i2441.pdf#page=1",
     )
 
     def formula(tax_unit, period, parameters):
         childcare = tax_unit("tax_unit_childcare_expenses", period)
-        # IRC 21(b)(2)(A)(ii) counts only expenses "for the care of a
-        # qualifying individual". A return on which a filer can be claimed as
-        # a dependent (outside the claimant filing exception) has no
-        # qualifying child unless the child is incapable of self-care, so its
-        # childcare expenses do not count otherwise. Childcare expenses are
-        # those of the tax unit's children under 18, recorded as a tax-unit
-        # total, so one child's share cannot be left out when another child
-        # qualifies.
         person = tax_unit.members
-        qualifying_child = person("is_cdcc_eligible", period) & person(
-            "is_child", period
+        qualifying_person = person("is_cdcc_eligible", period)
+        colorado = tax_unit.household("state_code", period) == StateCode.CO
+        # Preserve net expenses or subsidies supplied as totals. For modeled
+        # Colorado payments, use each qualifying person's unreimbursed bill.
+        aggregate_inputs = (
+            "tax_unit_childcare_expenses",
+            "childcare_expenses",
+            "child_care_subsidies",
+            "co_child_care_subsidies",
         )
+        if np.any(colorado) and not any(
+            has_input_for_period(tax_unit.simulation, name, period)
+            for name in aggregate_inputs
+        ):
+            reimbursed = colorado & (
+                tax_unit.spm_unit("co_child_care_subsidies", period) > 0
+            )
+            if np.any(reimbursed):
+                net = person(
+                    "co_ccap_unreimbursed_childcare_expenses", period, options=[ADD]
+                )
+                childcare = where(
+                    reimbursed, tax_unit.sum(net * qualifying_person), childcare
+                )
+
+        # Under IRC 152(b)(1), a filer who can be claimed as a dependent
+        # generally has no qualifying child unless the child cannot self-care.
+        qualifying_child = qualifying_person & person("is_child", period)
         dependent_filer = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
