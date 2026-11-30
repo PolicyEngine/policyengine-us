@@ -9,7 +9,8 @@ uniformly across 12 months and sums the lesser of that monthly cost and each
 month's cap. This allocation assumes uniform bills; it does not reconstruct
 actual bills, enrollment changes, or receipt. The Lifeline discount formula
 and annual qualification inputs remain unchanged. The income ratio counts the gross
-income of every household member, including tax unit dependents. These formulas do not
+income of every SPM unit member, including tax unit dependents and the taxable part
+of their Social Security. A supplied `irs_gross_income` counts as given. These formulas do not
 calculate the statutory high-cost enhancement.
 
 The formulas read caps at each month's end. They count May 2021 as an EBB billing
@@ -35,9 +36,11 @@ During the legacy transition, the model compares the EBB discount with the
 regular ACP discount available to the household at its allocated monthly cost.
 EBB continues only if ACP would reduce the discount. Legacy months also require
 prior enrollment, including when the annual period starts in 2021.
-This follows section 60502(b)(2). The FCC's guidance kept every enrolled household
-on EBB through March 1, 2022, including households whose discount is the same under
-both programs. For those households the model reports the January and February
+This follows section 60502(b)(2). The FCC's guidance kept households enrolled at the
+cutoff on EBB through March 1, 2022, if they were not otherwise subject to
+de-enrollment, including households whose discount is the same under both programs.
+For those households, if they kept using a service that passed the discount through,
+the model reports the January and February
 discounts as ACP and the FCC reimbursed them as EBB. The total is the same. See
 `us:ebb-acp-transition-discount-reduction` in `source_conflicts/candidates.yaml`.
 The annual `enrolled_in_ebb` input represents cutoff enrollment. Continuing

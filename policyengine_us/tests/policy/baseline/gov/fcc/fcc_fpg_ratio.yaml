@@ -65,3 +65,78 @@
     # 47 CFR 54.400(f): ($38,000 + $4,000) / $20,000.
     irs_gross_income: [38_000, 0]
     fcc_fpg_ratio: 2.1
+
+- name: A dependent's supplied gross income counts once
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 36_000
+        irs_gross_income: 36_000
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 4_000
+        irs_gross_income: 4_000
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+    families:
+      family:
+        members: [parent, student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        spm_unit_fpg: 20_000
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # The supplied amounts count once: ($36,000 + $4,000) / $20,000.
+    irs_gross_income: [36_000, 4_000]
+    fcc_fpg_ratio: 2
+
+- name: A dependent's taxable Social Security counts toward household income
+  period: 2022
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 17_500
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        taxable_interest_income: 22_000
+        social_security_survivors: 10_000
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+    families:
+      family:
+        members: [parent, student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        spm_unit_fpg: 20_000
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # The student's benefits are taxable at 50% × ($22,000 + $5,000 - $25,000)
+    # = $1,000 (26 U.S.C. 86). ($17,500 + $22,000 + $1,000) / $20,000 = 2.025.
+    dependent_taxable_social_security: [0, 1_000]
+    fcc_fpg_ratio: 2.025

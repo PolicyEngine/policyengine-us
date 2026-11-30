@@ -18625,7 +18625,7 @@ candidates:
   readings:
     statute: A household that qualified before the effective date keeps the earlier benefit for the 60 days only if it would otherwise "see a reduction in the amount of the affordable connectivity benefit".
     other: All households enrolled by 6:00 p.m. EST on December 30, 2021 and not otherwise subject to de-enrollment "continue to receive the $50 per month EBB Program subsidy" through March 1, 2022.
-  example: In 2022 a non-Tribal household enrolled at the cutoff with a $30 monthly bill receives a $30 discount under either program. The statute's reading gives $0 of Emergency Broadband Benefit and $360 of Affordable Connectivity Program. The guidance gives $60 and $300. The total is $360 under both.
+  example: In 2022 a non-Tribal household enrolled at the cutoff with a $30 monthly bill, still eligible, still using the service and passed the full discount, receives a $30 discount under either program. The statute's reading gives $0 of Emergency Broadband Benefit and $360 of Affordable Connectivity Program. The guidance gives $60 and $300. The total is $360 under both.
   pe_us:
     follows: statute
     code:
