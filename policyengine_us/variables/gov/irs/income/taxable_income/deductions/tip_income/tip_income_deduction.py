@@ -7,10 +7,14 @@ def limit_self_employment_tips(person, period, tip_income):
     business_profit = self_employment_income + sstb_income
     is_self_employed = person("is_self_employed", period) | (business_profit != 0)
     # Aggregate inputs show which business earned the tips only when the person
-    # has no wages and one kind of business income.
+    # has no wages and one kind of business income. Partnership and S
+    # corporation income are checked one by one, so a gain and a loss cannot
+    # cancel, and together, for a supplied total.
     other_sources = [
         "employment_income",
         "farm_operations_income",
+        "partnership_income",
+        "s_corp_income",
         "partnership_s_corp_income",
         "partnership_self_employment_net_earnings",
     ]

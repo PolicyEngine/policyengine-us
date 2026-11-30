@@ -985,6 +985,56 @@
     tip_income: 1_000
     treasury_tipped_occupation_code: 102
   output:
+    # A fallback that keeps main's result, not the section 224(c) amount: the
+    # inputs do not show which business earned the tips.
+    tip_income_deduction: 1_000
+
+- name: A supplied excess limits tips that the Schedule C business earned beside a farm
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    self_employment_income: 100
+    farm_operations_income: 500
+    tip_income: 1_000
+    tip_income_deduction_excess_business_tips: 907.07
+    treasury_tipped_occupation_code: 102
+  output:
+    # The deductible half of self-employment tax is $600 x 92.35% x 15.3% / 2
+    # = $42.39, and $7.07 of it belongs to the $100 business. Section 224(c)
+    # counts $100 - $7.07 = $92.93 of the tips.
+    tip_income_deduction: 92.93
+
+- name: Partnership income and an S corporation loss that cancel leave tips of unknown source deductible
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    self_employment_income: 100
+    partnership_income: 1_000
+    s_corp_income: -1_000
+    tip_income: 1_000
+    treasury_tipped_occupation_code: 102
+  output:
+    # The same fallback: three businesses could have earned the tips.
+    tip_income_deduction: 1_000
+
+- name: A supplied partnership and S corporation total leaves tips of unknown source deductible
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    self_employment_income: 100
+    partnership_s_corp_income: 1_000
+    tip_income: 1_000
+    treasury_tipped_occupation_code: 102
+  output:
     tip_income_deduction: 1_000
 
 - name: A supplied excess separates a profitable business from another's loss
