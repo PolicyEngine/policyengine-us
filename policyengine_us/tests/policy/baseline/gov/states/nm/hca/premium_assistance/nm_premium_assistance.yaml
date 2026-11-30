@@ -686,14 +686,9 @@
   output:
     nm_premium_assistance: 5_493.6875
 
-# ---- Derived 400%-FPL boundary pair (A10) ----
-# These two cases do NOT inject aca_magi/aca_magi_fraction/is_aca_ptc_eligible;
-# they drive the whole federal ACA chain from raw employment_income for a single
-# NM filer in 2026 and inject only slcsp. The pair straddles the 400% FPL cliff:
-# 62_700 -> 4.00 truncated and 62_800 -> 4.01 truncated; both are base-
-# ineligible, MIH-eligible on the exact ratio: 62_700 is 400.64% and 62_800 is
-# 401.28% of $15,650, both "above 400% of the FPL" (Addendum 1). Truncation maps
-# 62_700 to 4.00, which once left it in neither component.
+# Derived single-filer cases above 400% FPL on either side of 401%.
+# Both incomes exceed 4 * 15_650 = 62_600. Truncation once mapped
+# 62_700 to 4.00 and 62_800 to 4.01, leaving 62_700 in neither component.
 
 - name: Case 24, derived single NM filer 2026 at 400.64% FPL is a Middle Income Household.
   # employment_income 62_700 is 400.64% of the 2025 one-person guideline
@@ -702,7 +697,6 @@
   # Addendum 1 covers income "above 400% of the FPL", decided on the exact ratio,
   # so the household is MIH-eligible (main left it in neither component):
   # MIH amount = max(0, 8_000 - 0 - 0.085*62_700) = 8_000 - 5_329.50 = 2_670.50.
-  # Paired with Case 25 across the cliff.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -726,9 +720,8 @@
     nm_premium_assistance: 2_670.50
 
 - name: Case 25, derived single NM filer 2026 at ~401% FPL (MIH-eligible).
-  # employment_income 62_800 derives aca_magi_fraction ~4.01 -> base-ineligible,
-  # MIH-eligible (> 4.0). The MIH 8.5% cap gives a small positive top-up against
-  # the 8_000 benchmark. Paired with Case 24 across the 400% FPL cliff.
+  # Income of 62_800 is 401.28% of 15_650 and qualifies for MIH.
+  # The former truncated ratio was 4.01, which also exceeded 4.00.
   period: 2026
   input:
     people:
@@ -1328,3 +1321,58 @@
     aca_tax_family_size: 1
     aca_fpg: 15_960
     nm_premium_assistance: 2_000
+
+- name: Case 43, one cent above the reformed PY2026 gross-up limit uses the plain benchmark.
+  # The cutoff is 2.13 * 37_650 = 80_194.50. At 80_194.51, the award is
+  # 6_000 - 4_000 - 0 * 80_194.51 = 2_000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.benchmark_gross_up.fpl_limit: 2.13
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 80_194.51
+        aca_fpg: 37_650
+        slcsp: 6_000
+        aca_ptc: 4_000
+        nm_premium_assistance_target_contribution_percentage: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance: 2_000
+
+- name: Case 44, the reformed PY2026 gross-up includes income exactly at the limit.
+  # 80_194.50 = 2.13 * 37_650. The award is 6_000 * 1.10 - 4_000 = 2_600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.benchmark_gross_up.fpl_limit: 2.13
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 80_194.50
+        aca_fpg: 37_650
+        slcsp: 6_000
+        aca_ptc: 4_000
+        nm_premium_assistance_target_contribution_percentage: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance: 2_600

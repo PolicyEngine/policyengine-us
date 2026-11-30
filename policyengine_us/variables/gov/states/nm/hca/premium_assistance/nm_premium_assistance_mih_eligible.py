@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.premium_assistance.nm_premium_assistance_fpl_ratio import (
+    calculate_fpl_ratio,
+)
 
 
 class nm_premium_assistance_mih_eligible(Variable):
@@ -50,5 +53,6 @@ class nm_premium_assistance_mih_eligible(Variable):
         # reason counts.
         is_filer = tax_unit("tax_unit_is_filer", period)
         ratio = tax_unit("nm_premium_assistance_fpl_ratio", period)
-        income_eligible = np.isfinite(ratio) & (ratio > p.fpl_limit)
+        unrounded_ratio = calculate_fpl_ratio(tax_unit, period)
+        income_eligible = np.isfinite(ratio) & (unrounded_ratio > p.fpl_limit)
         return in_effect & pays_premium & not_separate & is_filer & income_eligible

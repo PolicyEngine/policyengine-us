@@ -556,3 +556,64 @@
     nm_premium_assistance_eligible: false
     nm_premium_assistance_mih_eligible: false
     nm_premium_assistance: 0
+
+- name: Scenario 18, a joint return one cent above the reformed 401% cutoff gets MIH assistance.
+  # The cutoff is 4.01 * 21_150 = 84_811.50. Federal eligibility ends at 400%.
+  # MIH amount = 12_000 - 0.085 * 84_811.51 = 4_791.02 to the nearest cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.01
+    people:
+      person1:
+        age: 40
+        employment_income: 84_811.51
+        pays_aca_premium: true
+      person2:
+        age: 40
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    aca_fpg: 21_150
+    is_aca_ptc_eligible: [false, false]
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: true
+    nm_premium_assistance: 4_791.02
+
+- name: Scenario 19, a joint return at the reformed 401% cutoff does not get MIH assistance.
+  # 4.01 * 21_150 = 84_811.50. MIH starts above that amount. The federal
+  # ceiling is 4 * 21_150 = 84_600, so the base gate also fails and the award is zero.
+  period: 2026
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.01
+    people:
+      person1:
+        age: 40
+        employment_income: 84_811.50
+        pays_aca_premium: true
+      person2:
+        age: 40
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    aca_fpg: 21_150
+    is_aca_ptc_eligible: [false, false]
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0

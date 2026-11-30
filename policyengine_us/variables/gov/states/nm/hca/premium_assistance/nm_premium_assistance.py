@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.premium_assistance.nm_premium_assistance_fpl_ratio import (
+    calculate_fpl_ratio,
+)
 
 
 class nm_premium_assistance(Variable):
@@ -49,6 +52,7 @@ class nm_premium_assistance(Variable):
         slcsp = add(tax_unit, period, ["aca_ptc_slcsp"])
         aca_ptc = tax_unit("aca_ptc", period)
         ratio = tax_unit("nm_premium_assistance_fpl_ratio", period)
+        unrounded_ratio = calculate_fpl_ratio(tax_unit, period)
 
         # Base NMPA: gross up the benchmark by 10% up to the gross-up FPL limit,
         # subtract the federal APTC and the target contribution, floor at zero.
@@ -56,10 +60,10 @@ class nm_premium_assistance(Variable):
         # next range starts at "200.01"); PY2027 treats it as strict ("under
         # 200% (< 200%)"), toggled by benchmark_gross_up.boundary_inclusive.
         limit = p.benchmark_gross_up.fpl_limit
-        gross_up_applies = where(
+        gross_up_applies = np.isfinite(ratio) & where(
             p.benchmark_gross_up.boundary_inclusive,
-            ratio <= limit,
-            ratio < limit,
+            unrounded_ratio <= limit,
+            unrounded_ratio < limit,
         )
         gross_up = where(gross_up_applies, 1 + p.benchmark_gross_up.rate, 1)
         benchmark = slcsp * gross_up

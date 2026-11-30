@@ -493,3 +493,26 @@
     aca_tax_family_size: 1
     aca_fpg: 15_650
     nm_premium_assistance_eligible: false
+
+- name: A filer one cent above the reformed state base cutoff fails the state income test.
+  # Supply federal eligibility to isolate the state gate. 84_811.51 is one
+  # cent above the reformed state cutoff of 4.01 * 21_150 = 84_811.50.
+  period: 2026
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.01
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 84_811.51
+        aca_fpg: 21_150
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: false

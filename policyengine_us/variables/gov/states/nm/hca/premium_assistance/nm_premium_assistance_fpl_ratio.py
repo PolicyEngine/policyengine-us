@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def calculate_fpl_ratio(tax_unit, period):
+    magi = max_(tax_unit("aca_magi", period), 0).astype(np.float64)
+    guideline = tax_unit("aca_fpg", period)
+    has_guideline = guideline > 0
+    ratio = magi / where(has_guideline, guideline, 1)
+    return where(has_guideline, ratio, np.inf)
+
+
 class nm_premium_assistance_fpl_ratio(Variable):
     value_type = float
     entity = TaxUnit
@@ -18,8 +26,7 @@ class nm_premium_assistance_fpl_ratio(Variable):
         "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-155/subpart-D/section-155.305#p-155.305(f)",
     )
     documentation = (
-        "Household income as an exact share of the federal poverty line, the "
-        "one New Mexico ratio the premium assistance income limits read: ACA "
+        "Household income as an untruncated share of the federal poverty line: ACA "
         "MAGI, with negative income counted as zero, over aca_fpg. Unlike "
         "aca_magi_fraction it is not truncated to whole percentage points. "
         "8.401.2.7(G) NMAC defines the poverty line for the Exchange coverage "
@@ -27,15 +34,10 @@ class nm_premium_assistance_fpl_ratio(Variable):
         "use household income under 45 CFR 155.305(f). The model uses the ACA "
         "tax family and the most recent guideline published by the first day "
         "of open enrollment under 45 CFR 155.300(a). A nonpositive guideline "
-        "gives an infinite ratio. The quotient is taken in float64 and stored in "
-        "float32; for the 100%, 200% and 400% limits, which are powers of two, "
-        "that rounding cannot move a ratio of the stored income and guideline "
-        "onto or across a limit."
+        "gives an infinite ratio. Core stores the float64 quotient in float32. "
+        "The base, Middle Income Household and benchmark gross-up cutoffs use "
+        "the quotient before storage for their income comparisons."
     )
 
     def formula(tax_unit, period, parameters):
-        magi = max_(tax_unit("aca_magi", period), 0).astype(np.float64)
-        guideline = tax_unit("aca_fpg", period)
-        has_guideline = guideline > 0
-        ratio = magi / where(has_guideline, guideline, 1)
-        return where(has_guideline, ratio, np.inf)
+        return calculate_fpl_ratio(tax_unit, period)
