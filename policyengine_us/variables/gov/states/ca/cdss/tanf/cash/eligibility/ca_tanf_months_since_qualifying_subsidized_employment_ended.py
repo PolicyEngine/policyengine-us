@@ -12,6 +12,10 @@ class ca_tanf_months_since_qualifying_subsidized_employment_ended(Variable):
         "For a family reapplying after leaving aid due to AB 98 or expanded "
         "subsidized employment under EAS 44-207.111, enter the number of calendar "
         "months from the end of that employment to the reapplication month. "
-        "The default of zero leaves the ordinary applicant and enrollment rules "
-        "in effect."
+        "An entry applies only to the month supplied. The default of zero signals "
+        "no qualifying reapplication in that month."
     )
+
+    def formula(spm_unit, period, parameters):
+        # Default unreported months to zero so a past reapplication cannot carry forward.
+        return 0

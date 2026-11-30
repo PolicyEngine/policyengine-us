@@ -142,3 +142,51 @@
     ca_tanf_recipient_financial_test: true
   output:
     ca_tanf_financial_eligible: false
+
+- name: February returner after qualifying subsidized employment ended in January
+  period: 2023
+  # February is one calendar month after January. $21,288 / 12 - $450 = $1,324,
+  # exactly MBSAC. ($1,774 - $600) / 2 = $587 < $895 under recipient rules.
+  # Frozen-budget cash is 12 x ($895 - $587) = $3,696.
+  input:
+    people: &returner_people
+      parent: {age: 30, employment_income: 21_288, immigration_status: CITIZEN}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      au:
+        members: *family
+        is_tanf_enrolled: {2023-01: false, 2023-02: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-02: 1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households: &returner_households
+      home: {members: *family, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 3_696
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0, 2023-02: 1, 2023-03: 0}
+
+- name: A prior year's returner history does not bypass the applicant test
+  period: 2023
+  # January 2022 was one month after December 2021. January 2023 is 13 months
+  # after December 2021. $21,288 / 12 - $450 = $1,324, so equality gives $0.
+  input:
+    people: *returner_people
+    spm_units:
+      au:
+        members: *family
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2022-01: 1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households: *returner_households
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: false
+    ca_tanf: 0
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2022-01: 1, 2023-01: 0}
