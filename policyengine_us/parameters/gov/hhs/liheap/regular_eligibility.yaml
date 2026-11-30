@@ -63,8 +63,7 @@ values:
     - vt_liheap_eligible  # Vermont Seasonal Fuel Assistance
     - wa_liheap_eligible  # Washington LIHEAP
     - wi_wheap_eligible  # Wisconsin WHEAP
-    # West Virginia's only eligibility output is its income test.
-    - wv_lieap_income_eligible  # West Virginia LIEAP
+    - wv_lieap_eligible  # West Virginia LIEAP
     - wy_lieap_eligible  # Wyoming LIEAP
 
 metadata:
