@@ -174,11 +174,63 @@
   output:
     nj_cdcc: [1_000, 500, 525, 500]
 
+# $600 × 30% × 6 / 12 = $90.
+- name: Six qualifying months halve the historical New Jersey credit
+  period: 2020
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_qualifying_individuals: 1
+    nj_cdcc_residency_months: 6
+  output:
+    nj_cdcc: 90
+    taxsim_state_cdcc: 90
+
+# The 50% matches of $525 and $1,050 hit the $500 and $1,000 limits.
+# Six of 12 months gives $250 and $500. The Pennsylvania filer gets no NJ credit.
+- name: New Jersey prorates after applying the historical Form 2441 limits
+  period: 2020
+  input:
+    state_code: [NJ, NJ, PA]
+    nj_taxable_income: [20_000, 20_000, 20_000]
+    cdcc: [1_050, 2_100, 1_050]
+    nj_cdcc_qualifying_individuals: [1, 2, 1]
+    nj_cdcc_residency_months: [6, 6, 6]
+  output:
+    nj_cdcc: [250, 500, 0]
+    taxsim_state_cdcc: [250, 500, 0]
+
+# $600 × 40% × 6 / 12 = $120.
+- name: Six qualifying months halve the refundable New Jersey credit
+  period: 2021
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_residency_months: 6
+  output:
+    nj_cdcc: 120
+    taxsim_state_cdcc: 120
+
+# Both filers get $2,100 × 50% = $1,050 once the limits expire.
+- name: New Jersey's 2021 credit is independent of the supplied Form 2441 count
+  period: 2021
+  input:
+    state_code: [NJ, NJ]
+    nj_taxable_income: [20_000, 20_000]
+    cdcc: [2_100, 2_100]
+    nj_cdcc_qualifying_individuals: [1, 2]
+  output:
+    nj_cdcc: [1_050, 1_050]
+    taxsim_state_cdcc: [1_050, 1_050]
+
 # A separate filer lives apart from a spouse who itemizes and pays $3,000 for
 # the care of a five-year-old and of a child who turns 13 during the year. The
-# federal credit is $3,000 x 35% = $1,050, below the $1,609.50 of federal tax on
-# $15,000. New Jersey taxable income is $15,000 - $1,000 - $3,000 = $11,000, so
-# the match is $1,050 x 50% = $525.
+# federal credit is $3,000 × 35% = $1,050, below the $1,545.54 of modeled tax
+# on $15,000 - $533 of optional sales tax = $14,467 of taxable income.
+# New Jersey taxable income is $15,000 - $1,000 - $3,000 = $11,000, so
+# the match is $1,050 × 50% = $525.
 - name: New Jersey's 2018 limit counts one qualifying individual from annual ages
   period: 2018
   input:
@@ -210,6 +262,8 @@
   output:
     count_cdcc_eligible: 1
     nj_cdcc_qualifying_individuals: 1
+    taxable_income: 14_467
+    income_tax_before_credits: 1_545.54
     cdcc: 1_050
     nj_taxable_income: 11_000
     nj_cdcc: 500

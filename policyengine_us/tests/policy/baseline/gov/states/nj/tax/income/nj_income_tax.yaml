@@ -140,3 +140,23 @@
     nj_income_tax: -39.60
     nj_non_refundable_credits: 0
     nj_refundable_credits: 300
+
+# Worksheet H compares $350 without the deduction with $349 after deducting
+# $100. The $1 saving is less than the $50 property tax credit.
+# The $50 refund reduces the $350 liability to $300.
+- name: New Jersey refunds the property tax credit in 2018
+  period: 2018
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    age: 40
+    nj_agi: 25_000
+    nj_taxable_income_before_property_tax_deduction: 24_000
+    real_estate_taxes: 100
+  output:
+    nj_property_tax_deduction: 0
+    nj_property_tax_credit: 50
+    nj_non_refundable_credits: 0
+    nj_refundable_credits: 50
+    state_refundable_credits: 50
+    nj_income_tax: 300
