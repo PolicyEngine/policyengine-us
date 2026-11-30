@@ -1,11 +1,13 @@
-- name: Case 1, has disabled dependent with income below limit, eligible
+- name: Case 1, care recipient with income below the limit
   period: 2022
   input:
     people:
       person1:
+        ma_eaedc_caregiver_applicant: true
         is_disabled: false
         is_tax_unit_head_or_spouse: true
       person2:
+        ma_eaedc_care_recipient: true
         is_disabled: true
         is_tax_unit_dependent: true
         ma_tcap_gross_earned_income: 1_000
@@ -22,16 +24,19 @@
   output:
     ma_eaedc_eligible_disabled_dependent_present: true
 
-- name: Case 2, has disabled dependent with income above limit, not eligible
+- name: Case 2, care recipient with income above the limit
   period: 2022-06
   input:
     people:
       person1:
+        ma_eaedc_caregiver_applicant: true
         is_disabled:
           2022: false
         is_tax_unit_head_or_spouse:
           2022: true
       person2:
+        ma_eaedc_care_recipient: true
+        ma_eaedc_earnings_disregard_month: 6
         is_disabled:
           2022: true
         is_tax_unit_dependent:
@@ -52,11 +57,12 @@
   output:
     ma_eaedc_eligible_disabled_dependent_present: false
 
-- name: Case 3, no disabled dependents, not eligible
+- name: Case 3, applicant has no qualifying care recipient
   period: 2022
   input:
     people:
       person1:
+        ma_eaedc_caregiver_applicant: true
         is_disabled: true
         is_tax_unit_head_or_spouse: true
       person2:
@@ -81,17 +87,20 @@
   input:
     people:
       applicant:
+        ma_eaedc_caregiver_applicant: true
         age:
           2026: 45
         is_tax_unit_head_or_spouse:
           2026: true
       care_recipient:
+        ma_eaedc_care_recipient: true
         age:
           2026: 25
         is_tax_unit_dependent:
           2026: true
         is_disabled:
           2026: true
+        ma_eaedc_earnings_disregard_month: 6
         employment_income_before_lsr:
           2026: 18_000
     spm_units:
@@ -108,19 +117,21 @@
   output:
     # $18,000 / 12 - $200 - $30 = $1,270, below the $1,500 limit.
     ma_eaedc_eligible_disabled_dependent_present: true
-    # Countable income also exceeds the two-person Arrangement A standard.
-    ma_eaedc: 0
+    # The applicant's one-person grant is $441.10 - $0.
+    ma_eaedc: 441.10
 
 - name: Care recipient with interest alone is over the cap
   period: 2026-06
   input:
     people:
       applicant:
+        ma_eaedc_caregiver_applicant: true
         age:
           2026: 45
         is_tax_unit_head_or_spouse:
           2026: true
       care_recipient:
+        ma_eaedc_care_recipient: true
         age:
           2026: 25
         is_tax_unit_dependent:
@@ -143,7 +154,7 @@
   output:
     # $18,012 / 12 = $1,501, above the $1,500 limit.
     ma_eaedc_eligible_disabled_dependent_present: false
-    # Countable income also exceeds the two-person Arrangement A standard.
+    # The care recipient is over the cap, so the grant is $0.
     ma_eaedc: 0
 
 - name: Care recipient with earnings and interest exactly at the cap qualifies
@@ -151,17 +162,20 @@
   input:
     people:
       applicant:
+        ma_eaedc_caregiver_applicant: true
         age:
           2026: 45
         is_tax_unit_head_or_spouse:
           2026: true
       care_recipient:
+        ma_eaedc_care_recipient: true
         age:
           2026: 25
         is_tax_unit_dependent:
           2026: true
         is_disabled:
           2026: true
+        ma_eaedc_earnings_disregard_month: 6
         employment_income_before_lsr:
           2026: 20_400
         interest_income:
@@ -180,5 +194,250 @@
   output:
     # $20,400 / 12 - $200 - $30 + $360 / 12 = $1,500, at the limit.
     ma_eaedc_eligible_disabled_dependent_present: true
-    # Countable income also exceeds the two-person Arrangement A standard.
+    # The applicant's one-person grant is $441.10 - $0.
+    ma_eaedc: 441.10
+
+- name: Sole caregiver and adult recipient can be in separate tax units
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &separate
+    people:
+      applicant: &applicant
+        age: {2026: 45}
+        ma_eaedc_caregiver_applicant: true
+      recipient: &recipient
+        age: {2026: 25}
+        is_disabled: {2026: true}
+        ma_eaedc_care_recipient: true
+        interest_income: {2026: 18_000}
+    households:
+      home: {members: [applicant, recipient], state_code: {2026: MA}}
+    spm_units:
+      unit: {members: [applicant, recipient]}
+    tax_units:
+      filer: {members: [applicant]}
+      care: {members: [recipient]}
+    marital_units:
+      filer: {members: [applicant]}
+      care: {members: [recipient]}
+  output:
+    # $18,000 / 12 = $1,500, at the cap. The applicant's grant is $441.10 - $0.
+    ma_eaedc_eligible_disabled_dependent_present: true
+    ma_eaedc_standard_assistance: 441.10
+    ma_eaedc_net_income: 0
+    ma_eaedc: 441.10
+
+- name: A nondependent recipient with no income qualifies
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *recipient
+        interest_income: {2026: 0}
+  output:
+    # $0 of countable income is below the $1,500 cap.
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: Only the caregiver's own countable income reduces the grant
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      applicant:
+        <<: *applicant
+        interest_income: {2026: 1_200}
+      recipient: *recipient
+  output:
+    # The recipient meets the cap. The grant is $441.10 - ($1,200 / 12).
+    ma_eaedc_net_income: 100
+    ma_eaedc: 341.10
+
+- name: A disabled tax dependent without a qualifying care relationship does not qualify
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *recipient
+        ma_eaedc_care_recipient: false
+        is_tax_unit_dependent: {2026: true}
+        interest_income: {2026: 0}
+    tax_units:
+      filer: {members: [applicant, recipient]}
+  output:
+    # $0 is below the cap, but the tax dependent has no qualifying care relationship.
+    ma_eaedc_eligible_disabled_dependent_present: false
     ma_eaedc: 0
+
+- name: An unrelated dependent cannot substitute for an over-cap recipient
+  period: 2026-06
+  input:
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *recipient
+        interest_income: {2026: 18_012}
+      other:
+        age: {2026: 29}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+    households:
+      home: {members: [applicant, recipient, other], state_code: {2026: MA}}
+    spm_units:
+      unit: {members: [applicant, recipient, other]}
+    tax_units:
+      filer: {members: [applicant, other]}
+      care: {members: [recipient]}
+  output:
+    # The recipient has $18,012 / 12 = $1,501. The other person's $0 is irrelevant.
+    ma_eaedc_eligible_disabled_dependent_present: false
+    ma_eaedc: 0
+
+- name: June first receipt month with 2000 dollars of wages
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient: &wage_recipient
+        <<: *recipient
+        interest_income: {2026: 0}
+        ma_eaedc_earnings_disregard_month: 1
+        ma_tcap_gross_earned_income: 2_000
+  output:
+    # ($2,000 - $200 - $30) * 2 / 3 = $1,180, below the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_180]
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: First receipt month at the exact one-third boundary
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *wage_recipient
+        ma_tcap_gross_earned_income: 2_480
+  output:
+    # ($2,480 - $200 - $30) * 2 / 3 = $1,500, at the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_500]
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: Thirteenth receipt month with 1701 dollars of wages
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *wage_recipient
+        ma_eaedc_earnings_disregard_month: 13
+        ma_tcap_gross_earned_income: 1_701
+  output:
+    # $1,701 - $200 = $1,501, above the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_501]
+    ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: Recurring workers' compensation is countable
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *recipient
+        interest_income: {2026: 0}
+        workers_compensation: {2026: 18_012}
+  output:
+    # $18,012 / 12 = $1,501 of recurring wage replacement, above the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_501]
+    ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: A recipient's earnings are excluded in a month of SSI receipt
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *wage_recipient
+        receives_ssi: true
+        ma_eaedc_earnings_disregard_month: 6
+        ma_tcap_gross_earned_income: 1_731
+  output:
+    # SSI excludes all income, including the otherwise countable $1,501 in wages.
+    ma_eaedc_caregiver_case_countable_income: [0, 0]
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: An allowable dependent-care deduction reduces the recipient's countable wages
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      applicant: *applicant
+      recipient:
+        <<: *wage_recipient
+        ma_eaedc_earnings_disregard_month: 6
+        ma_tcap_gross_earned_income: 1_731
+        ma_eaedc_allowable_dependent_care_deduction: 100
+  output:
+    # $1,731 - $200 - $30 - $100 = $1,401, below the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_401]
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: In 2021, 1501 dollars of monthly interest is above the cap
+  period: 2021-06
+  input: &historical
+    <<: *separate
+    households:
+      home: {members: [applicant, recipient], state_code: {2021: MA}}
+    people:
+      applicant: &historical_applicant
+        age: {2021: 45}
+        ma_eaedc_caregiver_applicant: true
+      recipient: &historical_recipient
+        age: {2021: 25}
+        is_disabled: {2021: true}
+        ma_eaedc_care_recipient: true
+        interest_income: {2021: 18_012}
+  output:
+    # $18,012 / 12 = $1,501, above the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_501]
+    ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: In 2021, 1500 dollars of gross wages is below the cap
+  period: 2021-06
+  input:
+    <<: *historical
+    people:
+      applicant: *historical_applicant
+      recipient:
+        <<: *historical_recipient
+        interest_income: {2021: 0}
+        ma_tcap_gross_earned_income: 1_500
+  output:
+    # $1,500 - $200 = $1,300, below the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_300]
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: In 2021, the first receipt month can end exactly at the cap
+  period: 2021-06
+  input:
+    <<: *historical
+    people:
+      applicant: *historical_applicant
+      recipient:
+        <<: *historical_recipient
+        interest_income: {2021: 0}
+        ma_eaedc_earnings_disregard_month: 1
+        ma_tcap_gross_earned_income: 2_480
+  output:
+    # ($2,480 - $200 - $30) * 2 / 3 = $1,500, at the cap.
+    ma_eaedc_caregiver_case_countable_income: [0, 1_500]
+    ma_eaedc_eligible_disabled_dependent_present: true

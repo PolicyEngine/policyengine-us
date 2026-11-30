@@ -1,0 +1,12 @@
+description: Massachusetts allows the flat EAEDC earnings disregard alone for this many receipt months after the percentage disregard ends.
+values:
+  2021-01-01: 8
+metadata:
+  unit: month
+  period: month
+  label: Massachusetts EAEDC flat-only earnings disregard duration
+  reference:
+    - title: 106 CMR 704.286(B), EAEDC Earned Income Disregards
+      href: https://www.mass.gov/doc/106-cmr-704-transitional-cash-assistance-program-financial-eligibility/download#page=21
+    - title: March 2018 regulation, 106 CMR 704.286(B)
+      href: https://www.mass.gov/files/documents/2018/02/26/704.pdf#page=52

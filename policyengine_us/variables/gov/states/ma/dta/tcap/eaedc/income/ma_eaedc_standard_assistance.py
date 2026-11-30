@@ -8,10 +8,16 @@ class ma_eaedc_standard_assistance(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.MA
-    reference = "https://www.mass.gov/lists/emergency-aid-to-the-elderly-disabled-and-children-eaedc-grant-calculation"
+    reference = (
+        "https://www.mass.gov/doc/106-cmr-704-transitional-cash-assistance-program-financial-eligibility/download#page=23",
+        "https://www.mass.gov/lists/emergency-aid-to-the-elderly-disabled-and-children-eaedc-grant-calculation",
+    )
 
     def formula(spm_unit, period, parameters):
-        n = spm_unit("spm_unit_size", period)
+        caregiver_application = spm_unit.any(
+            spm_unit.members("ma_eaedc_caregiver_applicant", period)
+        )
+        n = where(caregiver_application, 1, spm_unit("spm_unit_size", period))
         living_arrangement = spm_unit("ma_eaedc_living_arrangement", period)
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
         p1 = p.base[living_arrangement]

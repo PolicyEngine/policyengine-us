@@ -5,7 +5,7 @@
       person1:
         age: 67
         is_disabled: false
-        is_ssi_eligible: false
+        ma_eaedc_ssi_application_pending_or_denied: true
         is_tax_unit_head_or_spouse: true
         ma_tcap_gross_earned_income: 0
         ma_tcap_gross_unearned_income: 0
@@ -101,22 +101,25 @@
     # dependent care deduction: 175 per month 
     # 515.9 - 175 < 522 
 
-- name: Case 4, applicant is caring a disabled person with income higher than $1500 monthly.
+- name: Case 4, applicant cares for a disabled person with more than $1,500 in monthly countable income.
   period: 2022
   input:
     people:
       person1:
         age: 45
+        ma_eaedc_caregiver_applicant: true
         is_disabled: false
         is_tax_unit_head_or_spouse: true
         ma_tcap_gross_earned_income: 2_400
         ma_tcap_gross_unearned_income: 0
       person2:
         age: 25
+        ma_eaedc_care_recipient: true
         is_disabled: true
         is_tax_unit_dependent: true
         is_tafdc_related_to_head_or_spouse: false
-        ma_tcap_gross_earned_income: 18_001
+        # $20,412 / 12 - $200 = $1,501 with no receipt-month disregard.
+        ma_tcap_gross_earned_income: 20_412
         ma_tcap_gross_unearned_income: 0
     spm_units:
       spm_unit:
