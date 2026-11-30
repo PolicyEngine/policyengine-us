@@ -16,26 +16,22 @@ class marketplace_csr_category(Variable):
     label = "Marketplace cost-sharing reduction category"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/18071#c_2",
-        "https://www.law.cornell.edu/cfr/text/45/155.305#g_2",
+        "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(g)(2)",
+        "https://www.ecfr.gov/current/title-45/section-156.420#p-156.420(a)",
     )
 
     def formula(tax_unit, period, parameters):
         eligible = tax_unit("marketplace_csr_eligible", period)
-        # 42 U.S.C. 18071(c)(2) and 45 CFR 155.305(g)(2) set each tier by
-        # household income "not more than" (the regulation: "less than or equal
-        # to") 150, 200 and 250 percent of the poverty line. Test the exact
-        # ratio, not the truncated aca_magi_fraction: truncation maps
-        # 150.00%-150.99% to 1.50, which would put incomes above 150% in the
-        # 94% tier.
         magi = max_(tax_unit("aca_magi", period), 0)
-        magi_fraction = magi / tax_unit("tax_unit_fpg", period.last_year)
+        guideline = tax_unit("aca_fpg", period).astype(np.float64)
+        # A float32 ratio can round income just above an inclusive limit
+        # down to that limit. Compare against dollar cutoffs in float64.
         p = parameters(period).gov.aca.csr.income_threshold
         return select(
             [
-                eligible & (magi_fraction <= p.highest_av_maximum),
-                eligible & (magi_fraction <= p.middle_av_maximum),
-                eligible & (magi_fraction <= p.maximum),
+                eligible & (magi <= guideline * p.highest_av_maximum),
+                eligible & (magi <= guideline * p.middle_av_maximum),
+                eligible & (magi <= guideline * p.maximum),
             ],
             [
                 MarketplaceCSRCategory.AV_94,

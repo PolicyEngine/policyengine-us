@@ -1,9 +1,8 @@
 # Tiers follow 42 U.S.C. 18071(c)(2) and 45 CFR 155.305(g)(2): household income
 # "not more than" (the regulation: "less than or equal to") 150, 200 and 250
-# percent of the FPL, on the exact ratio of ACA MAGI to the prior-year guideline,
-# not the truncated aca_magi_fraction. Supplied-income cases pin the prior-year
-# guideline to $10,000; income-derived cases use the 2025 one-person guideline,
-# $15,650.
+# percent of the FPL. The Texas boundary cases use the 2025 one-person
+# guideline ($15,650). Other cases supply a synthetic guideline or test the
+# coverage-year residence.
 
 - name: Case 1, silver enrollee at 125 percent FPL receives 94 percent AV CSR.
   absolute_error_margin: 0.001
@@ -12,8 +11,7 @@
     pays_aca_premium: true
     is_aca_ptc_eligible: true
     aca_magi: 12_500
-    tax_unit_fpg:
-      2025: 10_000
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     person_receives_aca: true
@@ -30,8 +28,7 @@
     pays_aca_premium: true
     is_aca_ptc_eligible: true
     aca_magi: 17_500
-    tax_unit_fpg:
-      2025: 10_000
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     marketplace_csr_eligible: true
@@ -46,8 +43,7 @@
     pays_aca_premium: true
     is_aca_ptc_eligible: true
     aca_magi: 22_500
-    tax_unit_fpg:
-      2025: 10_000
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     marketplace_csr_eligible: true
@@ -62,8 +58,7 @@
     pays_aca_premium: true
     is_aca_ptc_eligible: true
     aca_magi: 27_500
-    tax_unit_fpg:
-      2025: 10_000
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     marketplace_csr_eligible: false
@@ -88,8 +83,7 @@
       tax_unit:
         members: [person1]
         aca_magi: 7_500
-        tax_unit_fpg:
-          2024: 10_000
+        aca_fpg: 10_000
         filing_status: SINGLE
         selected_marketplace_plan_category: SILVER
     households:
@@ -124,8 +118,7 @@
       tax_unit:
         members: [person1]
         aca_magi: 7_500
-        tax_unit_fpg:
-          2025: 10_000
+        aca_fpg: 10_000
         filing_status: SINGLE
         selected_marketplace_plan_category: SILVER
     households:
@@ -257,3 +250,29 @@
     aca_magi_fraction: 2.50
     marketplace_csr_eligible: false
     marketplace_csr_category: NONE
+
+- name: 2026 Alaska silver enrollee at 150% uses the coverage-year residence.
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 29_325
+    state_code: {2025: TX, 2026: AK}
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $19,550 (2025 Alaska guideline) × 1.50 = $29,325, in the 94% tier.
+    aca_fpg: 19_550
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_94
+
+- name: 2026 silver enrollee just above 150% of a fractional guideline gets AV 87.
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 60_000.02
+    aca_fpg: 40_000.01
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $60,000.02 > $40,000.01 × 1.50 = $60,000.015.
+    marketplace_csr_category: AV_87

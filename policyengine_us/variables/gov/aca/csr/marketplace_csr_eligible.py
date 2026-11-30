@@ -6,7 +6,7 @@ class marketplace_csr_eligible(Variable):
     entity = TaxUnit
     label = "Tax unit is eligible for ordinary Marketplace cost-sharing reductions"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/45/155.305#g"
+    reference = "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(g)"
     documentation = (
         "The model prices one Marketplace policy per tax unit. Under 45 CFR "
         "155.305(g)(3), a policy covering people who would be eligible for "
@@ -32,14 +32,12 @@ class marketplace_csr_eligible(Variable):
         every_enrollee_eligible = ~tax_unit.any(enrollee & ~ptc_eligible)
         category = tax_unit("selected_marketplace_plan_category", period)
         silver_selected = category == category.possible_values.SILVER
-        # 45 CFR 155.305(g)(1)(i)(C): household income that "does not exceed
-        # 250 percent of the FPL". Test the exact ratio, not the truncated
-        # aca_magi_fraction, which maps 250.00%-250.99% to 2.50.
         magi = max_(tax_unit("aca_magi", period), 0)
-        magi_fraction = magi / tax_unit("tax_unit_fpg", period.last_year)
-        income_eligible = (
-            magi_fraction <= parameters(period).gov.aca.csr.income_threshold.maximum
-        )
+        guideline = tax_unit("aca_fpg", period).astype(np.float64)
+        # Zero represents an undefined guideline. Compare against the
+        # inclusive dollar ceiling in float64 to avoid rounding onto it.
+        maximum = parameters(period).gov.aca.csr.income_threshold.maximum
+        income_eligible = (guideline > 0) & (magi <= guideline * maximum)
         return (
             receives_aca & every_enrollee_eligible & silver_selected & income_eligible
         )

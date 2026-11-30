@@ -5,8 +5,7 @@
     pays_aca_premium: true
     is_aca_ptc_eligible: true
     aca_magi: 12_500
-    tax_unit_fpg:
-      2025: 10_000
+    aca_fpg: 10_000
     selected_marketplace_plan_category: BRONZE
   output:
     marketplace_csr_eligible: false
@@ -22,8 +21,7 @@
     pays_aca_premium: true
     is_aca_ptc_eligible: false
     aca_magi: 12_500
-    tax_unit_fpg:
-      2025: 10_000
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     person_receives_aca: false
@@ -328,4 +326,44 @@
     is_aca_marketplace_enrollee: [true, true]
     is_aca_ptc_eligible_before_premium: [true, true]
     person_receives_aca: [true, false]
+    marketplace_csr_eligible: false
+
+- name: 2026 Alaska silver enrollee is eligible at 250% of Alaska's guideline.
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 48_875
+    state_code: {2025: TX, 2026: AK}
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $19,550 (2025 Alaska guideline) × 2.50 = $48,875, the inclusive ceiling.
+    aca_fpg: 19_550
+    marketplace_csr_eligible: true
+
+- name: No ordinary CSR where there is no federal poverty guideline.
+  period: 2026
+  input:
+    # Supply coverage to isolate the CSR income test.
+    person_receives_aca: true
+    aca_magi: 0
+    state_code: PR
+    selected_marketplace_plan_category: SILVER
+  output:
+    # Zero is the model's placeholder for an undefined guideline.
+    # $0 MAGI has no valid percentage of the guideline in this case.
+    aca_fpg: 0
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+
+- name: 2026 silver enrollee just above 250% of a fractional guideline gets no CSR.
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 50_000.13
+    aca_fpg: 20_000.05
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $50,000.13 > $20,000.05 × 2.50 = $50,000.125.
     marketplace_csr_eligible: false
