@@ -58,13 +58,15 @@ def dependent_borrower_discretionary_income(
 ):
     """Monthly discretionary income of a borrower claimed as someone else's
     tax dependent: their own income above the plan's multiple of the poverty
-    guideline for a family of one (34 CFR 685.209(b)(4), (b)(9), (e)(1))."""
+    guideline for their own family size (34 CFR 685.209(b)(4), (b)(9),
+    (e)(1))."""
     year = period.this_year
     income = person(DEPENDENT_BORROWER_INCOME, year)
-    # 685.209(b)(9): the borrower, plus a spouse on a joint return and anyone
-    # the borrower supports. A dependent is modeled as supporting no one.
+    # 685.209(b)(9): the borrower and the children they support. A dependent
+    # files no joint return, so no spouse is counted.
+    family_size = person("income_driven_repayment_dependent_family_size", year)
     poverty_guideline = poverty_guideline_for_family_size(
-        person.household, year, parameters, 1
+        person.household, year, parameters, family_size
     )
     exempt_income = fpg_exempt_rate * poverty_guideline
     return max_(income - exempt_income, 0) / MONTHS_IN_YEAR

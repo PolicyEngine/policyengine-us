@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.ed.student_loans.student_loan_borrower_income
 from policyengine_us.variables.gov.ed.student_loans.student_loan_amortization_helpers import (
     amortized_monthly_payment,
 )
+from policyengine_us.variables.gov.ed.student_loans.student_loan_payment_adjustment_helpers import (
+    income_contingent_minimum_payment_adjustment,
+)
 
 
 class income_contingent_repayment_payment(Variable):
@@ -18,7 +21,9 @@ class income_contingent_repayment_payment(Variable):
         "Repayment plan: the lesser of the 12-year fixed payment on the "
         "borrower's balance times the income percentage factor, and the plan "
         "rate times discretionary income, then with the plan's minimum "
-        "payment. The fixed payment amortizes the current balance at the "
+        "payment of 685.209(g)(2) on that unrounded amount (greater than $0 "
+        "and at most $5 is $5), rounded to the cent. The fixed payment "
+        "amortizes the current balance at the "
         "loans' interest rate, not the balance when the borrower entered the "
         "plan. Joint filers use the couple's combined income, and each "
         "spouse's payment uses only their own balance; the payment is not "
@@ -27,12 +32,16 @@ class income_contingent_repayment_payment(Variable):
         "not modeled. A borrower whom another taxpayer claims as a dependent "
         "pays on their own income "
         "(income_driven_repayment_dependent_adjusted_gross_income): the "
-        "single table's income percentage factor at that income, and "
-        "discretionary income above the poverty guideline for a family of "
-        "one. The claiming taxpayer's income does not enter. A dependent who "
-        "is married and would use the married table is not modeled. "
-        "A borrower with a Direct Loan made on or after July 1, "
-        "2026 cannot use the plan and owes nothing under it. The other limits "
+        "income percentage factor at that income, and discretionary income "
+        "above the poverty guideline for their own family size "
+        "(income_driven_repayment_dependent_family_size). The factor comes "
+        "from the single table, or from the married or head of household "
+        "table for a dependent who lives with their spouse "
+        "(dependent_lives_with_spouse), since a dependent files no joint "
+        "return. The claiming taxpayer's income does not enter. A borrower "
+        "with a Direct Loan made on or after July 1, 2026 cannot use the "
+        "plan (income_driven_repayment_eligible) and owes nothing under it. "
+        "The other limits "
         "on who can repay under the plan are not modeled: repaying under the "
         "plan on July 1, 2024, and the plan's end on June 30, 2028 "
         "(685.209(c)(5)). Consolidation loans that repaid Parent PLUS loans "
@@ -40,12 +49,7 @@ class income_contingent_repayment_payment(Variable):
         "repay them, except that one being repaid under this plan, PAYE or "
         "IBR at any time from July 4, 2025 through June 30, 2028 is not an "
         "excepted consolidation loan (20 U.S.C. 1098e(a)(2)(B); "
-        "685.209(b)(6)(ii)). The calculated payment is rounded to the cent "
-        "before the minimum, a modeling choice: for a single borrower with "
-        "adjusted gross income one cent above the 2026 poverty guideline "
-        "($15,960.01), the calculated payment of about $0.0002 rounds to $0 "
-        "rather than becoming $5 under 685.209(g)(2), which applies to a "
-        "payment greater than $0 but less than or equal to $5."
+        "685.209(b)(6)(ii))."
     )
     unit = USD
     definition_period = MONTH
@@ -72,13 +76,15 @@ class income_contingent_repayment_payment(Variable):
             balance, annual_rate, number_of_payments
         )
         # A head or spouse uses the tax unit's factor and discretionary
-        # income. A borrower claimed as a tax dependent uses their own income:
-        # the single table's factor and a family of one (685.209(b)(9),
-        # (b)(10), (e)(1)(ii)).
+        # income. A borrower claimed as a tax dependent uses their own income
+        # and family size (685.209(b)(9), (b)(10), (e)(1)(ii)). Their factor
+        # comes from the single table unless they are married, when the
+        # married or head of household table applies.
         is_dependent = person("is_tax_unit_dependent", period.this_year)
+        is_married = person("dependent_lives_with_spouse", period.this_year)
         dependent_factor = income_contingent_repayment_factor(
             person(DEPENDENT_BORROWER_INCOME, period.this_year),
-            True,
+            ~is_married,
             period,
             parameters,
         )
@@ -97,23 +103,11 @@ class income_contingent_repayment_payment(Variable):
             p.fpg_exempt_rate,
         )
         income_payment = p.rate * discretionary_income
-        # Payments are set in whole cents. Rounding before the minimum keeps
-        # floating-point residue from turning a $0 payment into the $5
-        # minimum. It also sends a positive amount below half a cent to $0
-        # rather than $5, a modeling choice described in the documentation.
-        calculated_payment = np.round(min_(fixed_payment * factor, income_payment), 2)
-        # A calculated payment above zero and at or below the minimum is raised
-        # to the minimum.
-        adjusted_payment = where(
-            calculated_payment > 0,
-            max_(calculated_payment, p.minimum_payment),
-            0,
+        calculated_payment = min_(fixed_payment * factor, income_payment)
+        adjusted_payment = income_contingent_minimum_payment_adjustment(
+            calculated_payment, p.minimum_payment
         )
-        payment = min_(adjusted_payment, balance)
         # 20 U.S.C. 1087e(d)(6)-(7) and 34 CFR 685.209(c)(5)(i)(C), (d)(5)
         # limit the plan to borrowers with no Direct Loan made on or after
-        # July 1, 2026.
-        has_new_loan = person(
-            "has_federal_student_loan_made_on_or_after_2026_07_01", period.this_year
-        )
-        return where(has_new_loan, 0, payment)
+        # July 1, 2026, through income_driven_repayment_eligible.
+        return min_(adjusted_payment, balance)

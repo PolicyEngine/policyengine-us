@@ -215,7 +215,7 @@
     income_contingent_repayment_payment:
       2026-10: 5.01
 
-- name: Case 9, a positive calculated payment that rounds to 0 dollars stays 0.
+- name: Case 9, a positive calculated payment below half a cent rises to the 5 dollar minimum.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -236,11 +236,11 @@
   output:
     # Factor: 2,243.01 / 5,156 = 0.435029; 55 + 2.79 x 0.435029 = 56.2137 ->
     # 56.21%. (A) 292.76 x 56.21% = 164.56.
-    # (B) 20% x (15,960.01 - 15,960) / 12 = 20% x 0.01 / 12 = 0.000167, which
-    # rounds to 0.00 before the minimum, so it is not raised to 5. This is a
-    # modeling choice: 685.209(g)(2) raises any payment above 0 and at most 5.
+    # (B) 20% x (15,960.01 - 15,960) / 12 = 20% x 0.01 / 12 = 0.000167. It is
+    # greater than 0 and at most 5, so 685.209(g)(2) raises it to 5; the test
+    # uses the unrounded amount.
     income_contingent_repayment_payment:
-      2026-10: 0
+      2026-10: 5
 
 - name: Case 10, a borrower with a loan made on or after July 1, 2026 can't use the plan.
   period: 2026
@@ -330,3 +330,62 @@
     # 146.38 x 66.42% = 97.22 < 20% x (30,000 - 15,960) / 12 = 234.
     income_contingent_repayment_payment:
       2026-10: [0, 97.22]
+
+- name: A married dependent filing separately uses the married ICR factor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 50, tax_unit_role_input: HEAD}
+      borrower:
+        age: 22
+        is_full_time_student: true
+        tax_unit_role_input: DEPENDENT
+        federal_student_loan_balance: 15000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 30000
+      partner: {age: 23, tax_unit_role_input: HEAD}
+    tax_units:
+      claim: {members: [parent, borrower], filing_status: HEAD_OF_HOUSEHOLD}
+      separate: {members: [partner], filing_status: SEPARATE}
+    marital_units:
+      single: {members: [parent]}
+      couple: {members: [borrower, partner]}
+    households:
+      home: {members: [parent, borrower, partner], state_code: TX}
+  output:
+    # Married or head of household factor at 30,000 between 25,790 (59.56%)
+    # and 33,717 (67.79%): 59.56 + 8.23 x 4,210 / 7,927 = 63.93%.
+    # 146.38 x 63.93% = 93.58 < 20% x (30,000 - 15,960) / 12 = 234. The
+    # single factor (66.42%) would give 97.22.
+    income_contingent_repayment_payment: {2026-10: [0, 93.58, 0]}
+
+- name: A dependent's calculated payment just above 0 dollars rises to the 5 dollar minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 15_000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 15_960.10
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 20% x (15,960.10 - 15,960) / 12 = 0.0017, the lesser amount; above 0
+    # and at most 5, so 685.209(g)(2) makes it 5.
+    income_contingent_repayment_payment:
+      2026-10: [0, 5]

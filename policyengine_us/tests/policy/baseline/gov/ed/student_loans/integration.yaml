@@ -193,3 +193,42 @@
       2026-10: [205.12, 97.22]
     tiered_standard_repayment_payment:
       2026-10: [0, 0]
+
+- name: A dependent with a loan made on or after July 1, 2026 can use RAP but not the legacy plans.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 22
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 15_000
+        federal_student_loan_interest_rate: 0.06
+        has_federal_student_loan_made_on_or_after_2026_07_01: true
+        income_driven_repayment_dependent_adjusted_gross_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 685.209(c)(6): RAP at 3% x 40,000 / 12 = 100. 685.209(c)(4)(v),
+    # (c)(5)(i)(C) and (d)(5) bar IBR, PAYE and ICR.
+    income_driven_repayment_eligible:
+      2026-10: [false, false]
+    repayment_assistance_plan_payment:
+      2026-10: [0, 100]
+    income_based_repayment_payment:
+      2026-10: [0, 0]
+    pay_as_you_earn_payment:
+      2026-10: [0, 0]
+    income_contingent_repayment_payment:
+      2026-10: [0, 0]

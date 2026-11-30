@@ -1,1 +1,1 @@
-Compute each federal student loan plan's payment for a borrower claimed as a tax dependent from the borrower's own income and a family of one, instead of treating them as ineligible.
+Compute each federal student loan plan's payment for a borrower claimed as a tax dependent from the borrower's own adjusted gross income and family size, instead of treating them as ineligible. Apply the small payment adjustments to the unrounded payment, and stop treating borrowers with a Direct Loan made on or after July 1, 2026 as eligible for the legacy income-driven plans.

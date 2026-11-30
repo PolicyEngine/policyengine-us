@@ -14,8 +14,8 @@ class income_driven_repayment_poverty_guideline(Variable):
         "residents of the territories, uses the 48 contiguous states' "
         "guideline. Tax unit size stands in for the regulation's family size. "
         "This is the guideline for the head and spouse of the tax unit. A "
-        "borrower claimed as a tax dependent uses the guideline for a family "
-        "of one."
+        "borrower claimed as a tax dependent uses the guideline for their "
+        "own family size (income_driven_repayment_dependent_family_size)."
     )
     unit = USD
     definition_period = YEAR
