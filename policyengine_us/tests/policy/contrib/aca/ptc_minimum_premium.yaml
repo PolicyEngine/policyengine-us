@@ -186,6 +186,7 @@
   absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
   input:
+    state_code: CA
     gov.contrib.aca.minimum_premium.in_effect: true
     is_aca_ptc_eligible: true
     is_aca_marketplace_enrollee: true
@@ -195,8 +196,8 @@
     tax_unit_is_filer: true
     selected_marketplace_plan_premium_proxy: 3_000
   output:
-    aca_ptc: 5_940  # min(6,000, max(6,000, 3,000) - 60)
-    used_aca_ptc: 2_940  # min(5,940, 3,000 - 60)
+    aca_ptc: 2_940  # 12 * min(6,000 / 12, 3,000 / 12 - 5)
+    used_aca_ptc: 2_940
     marketplace_net_premium: 60  # 3,000 - 2,940
 
 - name: An inactive minimum premium preserves the historical credit in 2014
