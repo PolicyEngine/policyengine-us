@@ -1,0 +1,73 @@
+- name: A1 - A working student's entire exclusion applies to their own earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        ssi_earned_income: 30_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 10
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: true
+        ssi_earned_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 2_562]
+    ssi_blind_or_disabled_working_student_exclusion: [0, 1_000]
+    ssi: [0, 9_606]
+
+- name: A2 - A working student with the capped exclusion has excess countable income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+      son:
+        person_id: 2
+        parent_1_id: 1
+        age: 16
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: true
+        ssi_earned_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [mother, son]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      son_unit:
+        members: [son]
+    households:
+      household:
+        members: [mother, son]
+        state_code: TX
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 11_562]
+    ssi_blind_or_disabled_working_student_exclusion: [0, 9_730]
+    ssi: [0, 0]

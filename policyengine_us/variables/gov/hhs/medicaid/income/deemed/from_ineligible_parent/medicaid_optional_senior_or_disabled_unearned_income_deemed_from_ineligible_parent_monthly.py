@@ -71,16 +71,9 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
         earned = person("ssi_earned_income", period)
         unearned = person("ssi_unearned_income", period)
 
-        prereduction_parental_earned_income = eligible_child * tax_unit.sum(
+        parental_earned_income = eligible_child * tax_unit.sum(
             earned * ineligible_parent
             + where(spouse_files_elsewhere, earned[spouse], 0)
-        )
-        blind_disabled_working_student_income = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
-        )
-        parental_earned_income = max_(
-            prereduction_parental_earned_income - blind_disabled_working_student_income,
-            0,
         )
 
         parental_unearned_income = eligible_child * tax_unit.sum(

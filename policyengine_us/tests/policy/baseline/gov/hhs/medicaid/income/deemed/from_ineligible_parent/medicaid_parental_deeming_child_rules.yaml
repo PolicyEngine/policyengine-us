@@ -1,0 +1,37 @@
+- name: A3 - Missouri deems the parent's wages without the child's student exclusion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        person_id: 1
+        parent_1_id: 2
+        age: 10
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+      mother:
+        person_id: 2
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 48_000
+      stepfather:
+        person_id: 3
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 120_000
+    tax_units:
+      tax_unit:
+        members: [child, mother, stepfather]
+    marital_units:
+      parents:
+        members: [mother, stepfather]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [child, mother, stepfather]
+        state_code: MO
+  output:
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [11_562, 0, 0]
