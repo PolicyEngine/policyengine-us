@@ -361,3 +361,52 @@
     oh_medicaid_child_has_other_creditable_coverage: true
   output:
     is_older_child_for_medicaid: true
+
+- name: Ohio counts TRICARE and IHS for each covered child
+  period: 2026
+  input:
+    # 180% exceeds 156% + 5% for covered children and is below 206% + 5%
+    # for the uninsured child. Each child's coverage is evaluated separately.
+    people:
+      tricare:
+        age: 10
+        medicaid_income_level: 1.80
+        has_tricare_health_coverage_at_interview: true
+      ihs:
+        age: 10
+        medicaid_income_level: 1.80
+        has_indian_health_service_coverage_at_interview: true
+      uninsured:
+        age: 10
+        medicaid_income_level: 1.80
+    households:
+      family:
+        state_code: OH
+        members: [tricare, ihs, uninsured]
+  output:
+    oh_medicaid_child_has_other_creditable_coverage: [true, true, false]
+    is_older_child_for_medicaid: [false, false, true]
+
+- name: Ohio rounds the insured child standard and disregard separately
+  period: 2026
+  input:
+    # For two people, ceil($21,640 x 156% / 12) = $2,814 and
+    # ceil($21,640 x 5% / 12) = $91. The $2,905 monthly ceiling gives
+    # $34,860 annually. Income of $34,872 is $1 per month above it.
+    people:
+      at_ceiling:
+        age: 10
+        has_esi: true
+        medicaid_household_size: 2
+        medicaid_household_income: 34_860
+      above_ceiling:
+        age: 10
+        has_esi: true
+        medicaid_household_size: 2
+        medicaid_household_income: 34_872
+    households:
+      family:
+        state_code: OH
+        members: [at_ceiling, above_ceiling]
+  output:
+    is_older_child_for_medicaid: [true, false]

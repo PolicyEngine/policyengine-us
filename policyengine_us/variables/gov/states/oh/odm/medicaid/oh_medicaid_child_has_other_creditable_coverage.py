@@ -12,8 +12,8 @@ class oh_medicaid_child_has_other_creditable_coverage(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-02",
     )
     documentation = (
-        "Uses the listed employer and individual insurance fields and modeled "
-        "Medicare enrollment. Supply this input directly when a child has other "
+        "Uses employer and individual insurance, Medicare enrollment, TRICARE, "
+        "and Indian Health Service coverage. Supply this input directly when a child has other "
         "qualifying coverage. "
         "Ohio Medicaid and its CHIP-funded expansion are the coverage being tested."
     )

@@ -1,1 +1,1 @@
-Apply Ohio’s lower child Medicaid income limit when a child has other creditable coverage, beginning with the 2017 model year.
+Applied Ohio's lower Medicaid income standard from 2017 to children with other creditable coverage, including TRICARE and Indian Health Service, and rounded the monthly standard and disregard separately.

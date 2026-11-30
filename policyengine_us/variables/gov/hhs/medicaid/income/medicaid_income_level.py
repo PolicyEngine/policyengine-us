@@ -20,8 +20,10 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
-def medicaid_income_eligible(person, period, parameters, income_limit):
-    """Apply one monthly whole-dollar ceiling convention in every state.
+def medicaid_income_eligible(
+    person, period, parameters, income_limit, *, separate_fpl_disregard=0
+):
+    """Compare income with the applicable monthly whole-dollar ceiling.
 
     The MAGI standards are inclusive: household income "at or below" the
     standard qualifies (42 CFR 435.110(b), 435.116(b), 435.118(b),
@@ -45,7 +47,7 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
 
-    This function applies that round-up convention uniformly. It is a modeling
+    By default this function rounds the combined limit. It is a modeling
     approximation, not an assertion that every state rounds identically:
     against a state that publishes an exact or annual standard (for example,
     California's DHCS program income eligibility comparison chart,
@@ -68,7 +70,13 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
     )
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(annual_fpg * income_limit / MONTHS_IN_YEAR, 2))
+    monthly_standard = (
+        annual_fpg * (income_limit - separate_fpl_disregard) / MONTHS_IN_YEAR
+    )
+    monthly_disregard = annual_fpg * separate_fpl_disregard / MONTHS_IN_YEAR
+    monthly_limit = np.ceil(np.round(monthly_standard, 2)) + np.ceil(
+        np.round(monthly_disregard, 2)
+    )
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
@@ -78,16 +86,16 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
 
 def medicaid_child_income_eligible(person, period, parameters, income_limit):
     """Apply the lower Ohio limit to children with other creditable coverage."""
-    ohio_limit = parameters(
-        period
-    ).gov.states.oh.odm.medicaid.child_income_limit_with_other_coverage
+    ohio_medicaid = parameters(period).gov.states.oh.odm.medicaid
+    ohio_limit = ohio_medicaid.child_income_limit_with_other_coverage
     ohio = person.household("state_code", period) == StateCode.OH
     has_other_coverage = person(
         "oh_medicaid_child_has_other_creditable_coverage", period
     )
-    effective_limit = where(
-        ohio & has_other_coverage,
-        min_(income_limit, ohio_limit),
-        income_limit,
+    uses_ohio_limit = ohio & has_other_coverage & (ohio_limit <= income_limit)
+    effective_limit = where(uses_ohio_limit, ohio_limit, income_limit)
+    # Ohio publishes separate whole-dollar amounts for the standard and disregard.
+    disregard = where(uses_ohio_limit, ohio_medicaid.child_fpl_disregard, 0)
+    return medicaid_income_eligible(
+        person, period, parameters, effective_limit, separate_fpl_disregard=disregard
     )
-    return medicaid_income_eligible(person, period, parameters, effective_limit)

@@ -1,0 +1,13 @@
+description: Ohio deducts this share of the federal poverty guideline when comparing household income with the highest applicable MAGI standard.
+values:
+  0000-01-01: 0
+  2017-01-01: 0.05
+metadata:
+  unit: /1
+  period: year
+  label: Ohio Medicaid child income disregard
+  reference:
+    - title: Ohio Admin. Code 5160:1-4-01(D)(3), effective August 1, 2016
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/4/5160%241-4-01_20160801.pdf#page=3
+    - title: Ohio Department of Medicaid, Medicaid Standards Help Sheet, effective September 1, 2026
+      href: https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
