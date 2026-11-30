@@ -20,7 +20,10 @@ class hi_student_loan_interest_deduction(Variable):
             return 0
         person = tax_unit.members
         eligible = person("student_loan_interest_ald_eligible", period)
-        interest_paid = tax_unit.sum(person("student_loan_interest", period) * eligible)
+        # A negative expense entry cannot produce negative qualified interest.
+        interest_paid = tax_unit.sum(
+            max_(0, person("student_loan_interest", period)) * eligible
+        )
         capped_interest = min_(interest_paid, p_sli.cap)
 
         hi_magi = tax_unit("hi_modified_agi", period)

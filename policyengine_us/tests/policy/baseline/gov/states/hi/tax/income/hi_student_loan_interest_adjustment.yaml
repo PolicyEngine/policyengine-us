@@ -407,3 +407,79 @@
     # equals federal AGI.
     hi_student_loan_interest_adjustment: 0
     hi_agi: 1_000
+
+- name: 2024 U.S. bond interest can make the Hawaii deduction exceed the federal deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: SINGLE, is_tax_unit_head: true, employment_income: 40_000, taxable_interest_income: 50_000, us_govt_interest: 50_000, student_loan_interest: 2_500}
+  output:
+    hi_modified_agi: 40_000
+    hi_student_loan_interest_subtraction: 1_666.67
+    hi_agi: 37_500
+
+- name: A negative expense cannot produce negative qualified interest paid
+  period: 2024
+  input: {state_code: HI, filing_status: SINGLE, is_tax_unit_head: true, employment_income: 50_000, student_loan_interest: -100}
+  output:
+    hi_student_loan_interest_deduction: 0
+    hi_student_loan_interest_addition: 0
+    hi_agi: 50_000
+
+- name: 2024 single filer at the $50,000 phase-out start keeps the full Hawaii deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: SINGLE, is_tax_unit_head: true, employment_income: 50_000, student_loan_interest: 2_500}
+  output:
+    # Hawaii MAGI = $47,500 federal AGI + $2,500 federal deduction added back = $50,000.
+    hi_modified_agi: 50_000
+    hi_student_loan_interest_deduction: 2_500
+
+- name: 2024 single filer at the $65,000 phase-out end receives no Hawaii deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: SINGLE, is_tax_unit_head: true, employment_income: 65_000, student_loan_interest: 2_500}
+  output:
+    hi_student_loan_interest_deduction: 0
+
+- name: 2024 head of household uses the $50,000 start and $15,000 divisor
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: HEAD_OF_HOUSEHOLD, is_tax_unit_head: true, employment_income: 55_000, student_loan_interest: 2_500}
+  output:
+    # $2,500 * (1 - 5,000 / 15,000) = $1,666.67.
+    hi_student_loan_interest_deduction: 1_666.67
+
+- name: 2024 joint filers use the $100,000 start and $30,000 divisor
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 115_000
+        student_loan_interest: 2_500
+        is_tax_unit_head: true
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: HI
+  output:
+    # $2,500 * (1 - 15,000 / 30,000) = $1,250.
+    hi_student_loan_interest_deduction: 1_250
+
+- name: 2024 married filing separately receives no Hawaii deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: SEPARATE, is_tax_unit_head: true, employment_income: 30_000, student_loan_interest: 2_500}
+  output:
+    hi_student_loan_interest_deduction: 0

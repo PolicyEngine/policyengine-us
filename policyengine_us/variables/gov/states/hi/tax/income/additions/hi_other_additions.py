@@ -12,6 +12,6 @@ class hi_other_additions(Variable):
         "Hawaii other additions to federal adjusted gross income reported on "
         "Form N-11, Line 10 (Other Hawaii additions), entered as a positive amount. "
         "Do not include the student loan interest deduction add-back on the line 10 worksheet, "
-        "which PolicyEngine computes from 2025."
+        "which PolicyEngine computes from 2021."
     )
     reference = "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=11"
