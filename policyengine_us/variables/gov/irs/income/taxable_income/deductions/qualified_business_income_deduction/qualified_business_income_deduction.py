@@ -13,6 +13,8 @@ class qualified_business_income_deduction(Variable):
         "https://www.irs.gov/pub/irs-prior/p535--2018.pdf",
         "https://www.irs.gov/pub/irs-prior/f8995--2025.pdf",
         "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf#page=4",
+        # PDF pages 91-92
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=91",
     )
 
     def formula(tax_unit, period, parameters):
@@ -35,8 +37,8 @@ class qualified_business_income_deduction(Variable):
         taxinc_cap = p.max.rate * max_(0, taxinc_less_qbid - netcg_qdiv)
         pre_floor_qbid = min_(uncapped_qbid, taxinc_cap)
         if p.deduction_floor.in_effect:
-            # Section 199A(i) uses eligible QBI: apply the section 199A(d)(3)
-            # SSTB exclusion before netting signed income for the minimum.
+            # Section 199A(i) uses active QBI. Apply the section 199A(d)(3)
+            # SSTB exclusion before netting signed active income.
             filing_status = tax_unit("filing_status", period)
             excess = max_(0, taxinc_less_qbid - p.phase_out.start[filing_status])
             length = p.phase_out.length[filing_status]
@@ -44,15 +46,25 @@ class qualified_business_income_deduction(Variable):
                 excess, length, out=np.ones_like(excess, dtype=float), where=length > 0
             )
             applicable_rate = 1 - min_(1, reduction)
-            qbi = person("qualified_business_income", period)
-            legacy_sstb = person("business_is_sstb", period)
-            non_sstb = where(legacy_sstb, 0, qbi)
-            sstb = person("sstb_qualified_business_income", period) + where(
-                legacy_sstb, qbi, 0
+            qualified_pass_through = (
+                person("business_is_qualified", period)
+                & person("partnership_s_corp_income_would_be_qualified", period)
+                & ("partnership_s_corp_income" in p.income_definition)
             )
-            total_qbi = tax_unit.sum(
+            passive_qbi = where(
+                qualified_pass_through,
+                person("passive_partnership_s_corp_income", period),
+                0,
+            )
+            active_qbi = person("qualified_business_income", period) - passive_qbi
+            legacy_sstb = person("business_is_sstb", period)
+            non_sstb = where(legacy_sstb, 0, active_qbi)
+            sstb = person("sstb_qualified_business_income", period) + where(
+                legacy_sstb, active_qbi, 0
+            )
+            total_active_qbi = tax_unit.sum(
                 (non_sstb + sstb * tax_unit.project(applicable_rate)) * filer
             )
-            floor = p.deduction_floor.amount.calc(total_qbi)
+            floor = p.deduction_floor.amount.calc(total_active_qbi)
             return max_(pre_floor_qbid, floor)
         return pre_floor_qbid

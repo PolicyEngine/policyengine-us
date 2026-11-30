@@ -47,6 +47,52 @@
   output:
     qualified_business_income_deduction: 0
 
+- name: Passive S-corporation income does not qualify for the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 60_000
+    s_corp_income: 1_000
+    passive_partnership_s_corp_income: 1_000
+  output:
+    # Ordinary deduction: 20% x $1,000 = $200.
+    qbid_amount: 200
+    # Active QBI: $1,000 - $1,000 = $0, below the $1,000 minimum threshold.
+    qualified_business_income_deduction: 200
+    # Taxable income: $61,000 - $16,100 - $200 = $44,700.
+    # Main-rate tax: $1,240 + 12% x ($44,700 - $12,400) = $5,116.
+    income_tax_main_rates: 5_116
+
+- name: Passive partnership income cannot bring active QBI up to the minimum threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    s_corp_income: 999
+    partnership_income: 501
+    passive_partnership_s_corp_income: 501
+  output:
+    # Ordinary deduction: 20% x ($999 + $501) = $300.
+    qbid_amount: 300
+    # Active QBI: $1,500 - $501 = $999, below the $1,000 minimum threshold.
+    qualified_business_income_deduction: 300
+
+- name: A passive partnership loss does not reduce active QBI for the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    s_corp_income: 1_000
+    partnership_income: -500
+    passive_partnership_s_corp_income: -500
+  output:
+    # Ordinary deduction: 20% x ($1,000 - $500) = $100.
+    qbid_amount: 100
+    # Active QBI: $500 - (-$500) = $1,000, qualifying for the $400 minimum.
+    qualified_business_income_deduction: 400
+
 - name: QBID above floor
   absolute_error_margin: 0.01
   period: 2026
