@@ -894,3 +894,51 @@
     is_snap_eligible: true
     # $785 - ceil(30% x $2,031 = $609.30) = $785 - $610.
     snap: 175
+
+# Texas Works Handbook A-1341 denies zero ongoing allotments. The USDA FY 2026
+# maximum for four is $994 (table 1), and the standard deduction is $223 (table 2).
+# At $4,416 and $4,417 in monthly wages, subtract 20% of wages and $223 to get
+# $3,309.80 and $3,310.60. With no housing costs, the utility allowance is
+# below half of either amount, so the excess shelter deduction is zero.
+# Rounded net income is $3,310 and $3,311. Round 30% up to $993 and $994.
+# The allotments are $994 - $993 = $1 and $994 - $994 = $0.
+# At $4,418 through $4,420, rounded net income is $3,311, $3,312, and $3,313.
+# In each case, rounding 30% up gives $994 and a zero allotment.
+- name: Texas household of four loses SNAP eligibility at a zero allotment.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        age: 33
+      child1:
+        age: 5
+      child2:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [adult, spouse, child1, child2]
+        housing_cost: 0
+        has_heating_cooling_expense: true
+    tax_units:
+      tax_unit:
+        members: [adult, spouse, child1, child2]
+    households:
+      household:
+        members: [adult, spouse, child1, child2]
+        state_code: TX
+    axes:
+      - - name: employment_income
+          min: 52_992
+          max: 53_040
+          count: 5
+          period: 2026
+  output:
+    snap_net_income: [3_310, 3_311, 3_311, 3_312, 3_313]
+    snap_expected_contribution: [993, 994, 994, 994, 994]
+    meets_snap_categorical_eligibility: [true, true, true, true, true]
+    snap_allotment_before_eligibility: [1, 0, 0, 0, 0]
+    is_snap_eligible: [true, false, false, false, false]
+    snap: [1, 0, 0, 0, 0]
