@@ -1,3 +1,105 @@
+## [2.156.6] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor benefits, veterans benefits, Railroad Retirement, union strike benefits and contributions from relatives as unearned income for Illinois TANF, which had treated pensions and veterans benefits as exempt and left the others out.
+- Idaho House Bill 730 ends SNAP broad-based categorical eligibility in Idaho from July 1, 2026.
+
+
+## [2.156.5] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor annuities, veterans benefits and Railroad Retirement benefits as unearned income for Illinois Aid to the Aged, Blind or Disabled (AABD), which had paid about $850 a month to pensioners whose pension alone exceeds the need standard.
+- Remove Minnesota's unsupported July 2024 change to the SNAP BBCE income tests for households with an elderly or disabled member.
+- Apply the SNAP net income test to Mississippi BBCE households from October 2015 to June 2019, and route elderly or disabled households above 130% of the poverty line to the regular tests.
+
+
+## [2.156.4] - 2026-11-30
+
+### Fixed
+
+- Limit 2026 charitable gifts in the Wisconsin itemized deduction credit to 50% of federal adjusted gross income as computed for Wisconsin, without the 10% add-back for gifts to other organizations.
+
+
+## [2.156.3] - 2026-11-30
+
+### Fixed
+
+- Apply the SNAP net income test to Idaho BBCE households without an elderly or disabled member.
+
+
+## [2.156.2] - 2026-11-30
+
+### Changed
+
+- Test Vermont's child care family balance against the department's sample invoices.
+
+
+## [2.156.1] - 2026-11-30
+
+### Fixed
+
+- Divide monthly income by 4.33 weeks in New Hampshire's child care cost share, as He-C 6910.18(b) directs.
+
+
+## [2.156.0] - 2026-11-30
+
+### Added
+
+- Capture official sources for the source-conflict register and add a Hawaii claim-of-right AGI test without changing the model. Require nonempty excerpts in source capture checks.
+
+
+## [2.155.8] - 2026-11-30
+
+### Fixed
+
+- Corrected Rhode Island’s 2025 property tax credit income ceiling to $40,730.
+- Start Vermont’s medical expense deduction in tax year 2019 and require federal itemization.
+
+
+## [2.155.7] - 2026-11-30
+
+### Changed
+
+- Expanded Montana deduction coverage for the 2021 joint and 2023 single standard deduction caps, 2021 joint medical expenses, 2022 separate columns and dependent expenses, the dependent Treasury-interest regression, and the 2026 federal medical floor.
+
+
+## [2.155.6] - 2026-11-30
+
+### Fixed
+
+- Apply New Mexico’s first senior property tax rebate bracket at zero modified gross income.
+
+
+## [2.155.5] - 2026-11-30
+
+### Fixed
+
+- Correct New Mexico's minimum childless Working Families Tax Credit age for 2015-2020.
+
+
+## [2.155.4] - 2026-11-29
+
+### Fixed
+
+- Limit Massachusetts TAFDC's computed full earned income disregard to 2018 and later, preserving the existing annual approximation.
+
+
+## [2.155.3] - 2026-11-29
+
+### Fixed
+
+- The additional tax bracket contrib reform now ends the separate-filer 33% band at half the joint upper threshold for 2026–2035 and ends the 2022 single-filer 35% band at $539,900. Tests require mapped thresholds to increase, with repeated positive infinity allowed. They reject Python float NaNs in scalar values, nested values and lone thresholds. Both shipped ordinary-income schedules must have consecutive active rate keys and a positive-infinite threshold for the final active rate.
+
+
+## [2.155.2] - 2026-11-29
+
+### Fixed
+
+- Apply the New Mexico child income tax credit formula from tax year 2023 onward.
+
+
 ## [2.155.1] - 2026-11-29
 
 ### Fixed
