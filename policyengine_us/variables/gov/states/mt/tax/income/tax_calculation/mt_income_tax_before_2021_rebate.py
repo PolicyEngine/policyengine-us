@@ -9,26 +9,17 @@ class mt_income_tax_before_2021_rebate(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # MCA 15-30-2191(1)(a), (2) and (6): rebate capped at the 2021 liability
-        # as properly reported on Form 2 line 20
-        "https://web.archive.org/web/20250210203531/https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0910/0150-0300-0210-0910.html",
-        # Montana HB 192 (Ch. 44, L. 2023), enrolled bill, Sec. 2(1)(a) and (2)
-        "https://web.archive.org/web/20230626082025/https://leg.mt.gov/bills/2023/billpdf/HB0192.pdf#page=2",
-        # Montana HB 816 (2023), Sec. 4 (MCA 15-30-2191(6)): "properly reported"
-        # covers the timely 2021 return or an amended return filed on or before
-        # May 1, 2023
-        "https://web.archive.org/web/20230607192457/https://leg.mt.gov/bills/2023/billpdf/HB0816.pdf#page=5",
+        # MCA 15-30-2191(1), (2) and (6): cap based on Form 2 line 20 as
+        # properly reported on the timely 2021 return or an amendment by May 1, 2023.
+        "https://mca.legmt.gov/bills/2024/mca/title_0150/chapter_0300/part_0210/section_0910/0150-0300-0210-0910.html",
         # 2021 Montana Form 2, lines 18-20 and Column B (filing status 2a)
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1",
         # 2021 Montana Form 2 instructions, Filing Status: a spouse filing
         # separately on the same form (status 2a) files a separate return
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2021_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=10",
-        # Montana Department of Revenue rebate report, May 2024, printed p. 7:
-        # married couples amended 2021 returns to maximize the rebate
+        # Montana Department of Revenue rebate report, May 2024, PDF pages 9
+        # and 13: amended returns and separate treatment of status 2a spouses.
         "https://archive.legmt.gov/content/Committees/Interim/2023-2024/Revenue/Meetings/May-2024/5.1-DOR-rebate-report.pdf#page=9",
-        # Montana Department of Revenue rebate report, May 2024, printed p. 11:
-        # couples filing separately (status 2a) treated as separate individuals
-        "https://archive.legmt.gov/content/Committees/Interim/2023-2024/Revenue/Meetings/May-2024/5.1-DOR-rebate-report.pdf#page=13",
     )
     defined_for = StateCode.MT
 
@@ -42,11 +33,8 @@ class mt_income_tax_before_2021_rebate(Variable):
     #
     # Models the 2021 return as originally filed (the MCA 15-30-2191(6)
     # default). Couples who amended from status 2a to joint by May 1, 2023
-    # (HB 816 Sec. 4) could receive up to $2,500; not modeled. The
-    # separate-vs-joint election excludes the rebate by assumption, so it is
-    # made on rebate-free liabilities here. This variable cannot read
-    # mt_files_separately, which depends on the rebate through
-    # mt_refundable_credits, so it repeats that election.
+    # could receive up to $2,500. The modeled rebate uses the same line 20
+    # comparison as the filing election when the rebate applies.
     #
     # Line 20 comes from mt_income_tax_before_refundable_credits_indiv and
     # _joint, which subtract gov.states.mt.tax.income.credits.non_refundable.

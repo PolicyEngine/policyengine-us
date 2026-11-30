@@ -76,3 +76,35 @@
     mt_income_tax_before_refundable_credits_unit: 2_000.009
     # The joint rebate covers its full line 20: 2,000.009 - 2,000.009 = 0.
     mt_income_tax: 0
+
+- name: The 2021 filing election stays joint after applying the joint rebate
+  # Separate line 20 is 2,500 + 1,000 = 3,500. The election stays joint:
+  # the 0.0103 difference is within the line 20 tolerance of about 0.010417.
+  # The joint rebate is 2 x 1,250, leaving 3,500.0103 - 2,500 = 1,000.0103.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 2_500
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        mt_income_tax_before_refundable_credits_joint: 3_500.0103
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_income_tax_before_2021_rebate: [1_750.00515, 1_750.00515]
+    mt_income_tax_rebate: [1_250, 1_250]
+    mt_files_separately: false
+    mt_income_tax_before_refundable_credits_unit: 3_500.0103
+    mt_income_tax: 1_000.0103

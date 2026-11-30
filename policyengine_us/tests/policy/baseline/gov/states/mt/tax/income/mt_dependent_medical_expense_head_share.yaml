@@ -234,3 +234,80 @@
     # leaves both columns at zero. A zero-credit kink at 0.7766666667
     # also gives zero tax but must not replace the former candidate.
     mt_dependent_medical_expense_head_share: 0.7986111111
+
+- name: Spouses exhaust a capital gain credit above the last tax threshold
+  # Both AGIs are 100,000. With the 2,960 personal exemption and 7,500
+  # medical floor, each level before bills and the dependent exemption is
+  # 104,540. Tax at 21,600 is 802. The head exhausts the 2,000 credit
+  # at 21,600 + (2,000 - 802) / 6.75% = 39,348.1481 of taxable income.
+  # Leaving the 2,960 dependent exemption with the head gives a bill
+  # share of (104,540 - 2,960 - 39,348.1481) / 150,000 = 0.414879.
+  # The spouse has taxable income of 104,540 - 87,768.1481 = 16,771.8519
+  # and owes 324 + (16,771.8519 - 13,000) x 5% = 512.5926.
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: 40
+        mt_agi_indiv: 100_000
+        long_term_capital_gains: 100_000
+        mt_non_medical_itemized_deductions_indiv: 0
+      spouse:
+        age: 40
+        mt_agi_indiv: 100_000
+        mt_non_medical_itemized_deductions_indiv: 0
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        other_medical_expenses: 150_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        mt_tax_unit_itemizes: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_dependent_medical_expense_head_share: 0.414879
+    mt_income_tax_before_refundable_credits_indiv: [0, 512.5926, 0]
+
+- name: Spouses exhaust a positive credit below balanced taxable income
+  # AGI of 20,000 each gives a 1,500 floor. After the 2,710 personal
+  # exemption and other deductions, the levels are 13,900 and 16,890.
+  # Balanced taxable income is (13,900 + 16,890 - 25,000 - 2,710) / 2
+  # = 1,540. The head's 2% x 750 = 15 credit is exhausted at 1,500
+  # of taxable income. With the dependent exemption in the spouse's column,
+  # the head share is (13,900 - 1,500) / 25,000 = 0.496.
+  # The spouse owes (16,890 - 12,600 - 2,710) x 1% = 15.80.
+  # At balance, combined tax is also 2 x 15.40 - 15 = 15.80,
+  # but the 0.496 share is closer to an equal split.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 40
+        mt_agi_indiv: 20_000
+        long_term_capital_gains: 750
+        mt_non_medical_itemized_deductions_indiv: 4_890
+      spouse:
+        age: 40
+        mt_agi_indiv: 20_000
+        mt_non_medical_itemized_deductions_indiv: 1_900
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        other_medical_expenses: 25_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        mt_tax_unit_itemizes: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_dependent_medical_expense_head_share: 0.496
+    mt_income_tax_before_refundable_credits_indiv: [0, 15.80, 0]

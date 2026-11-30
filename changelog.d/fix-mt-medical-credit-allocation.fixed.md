@@ -1,1 +1,1 @@
-Minimize Montana's separate-column tax when a capital gain credit exhausts one column's liability, and keep joint filing when separate savings stay within one cent plus float32 roundoff.
+Minimized Montana's separate-column tax when a capital gain credit exhausts one column's liability, kept joint filing on near ties, and used the same tax before refundable credits for the 2021 filing election and rebate.

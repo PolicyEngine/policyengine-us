@@ -15,13 +15,13 @@
   input:
     people: 
       person1:
-        mt_income_tax_indiv: 300
+        mt_income_tax_before_refundable_credits_indiv: 300
       person2:
-        mt_income_tax_indiv: 500
+        mt_income_tax_before_refundable_credits_indiv: 500
     tax_units:
       tax_unit:
         members: [person1, person2]
-        mt_income_tax_joint: 1_000
+        mt_income_tax_before_refundable_credits_joint: 1_000
     households:
       household:
         members: [person1, person2]
@@ -34,13 +34,13 @@
   input:
     people: 
       person1:
-        mt_income_tax_indiv: 300
+        mt_income_tax_before_refundable_credits_indiv: 300
       person2:
-        mt_income_tax_indiv: 1_500
+        mt_income_tax_before_refundable_credits_indiv: 1_500
     tax_units:
       tax_unit:
         members: [person1, person2]
-        mt_income_tax_joint: 1_000
+        mt_income_tax_before_refundable_credits_joint: 1_000
     households:
       household:
         members: [person1, person2]
