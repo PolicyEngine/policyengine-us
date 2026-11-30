@@ -1,28 +1,33 @@
 description: Hawaii leaves these payments out of wages for the temporary disability insurance contribution.
 values:
-  # HRS 383-11(1)(C) covers what an employer pays under a plan for medical or
-  # hospitalization expenses, including amounts paid for insurance or into a fund.
-  # HRS 392-5(6) leaves service in the employ of the United States government
-  # out of employment.
+  # HRS 383-11(1)(C) covers payments under a plan for medical expenses.
+  # HRS 392-5(6) excludes federal employment.
   0000-01-01:
     - pre_tax_health_insurance_premiums
-    - health_savings_account_payroll_contributions
     - military_basic_pay
-  # HRS 383-11 left these deferrals out before 1999 too. The list takes them
-  # in from 1999, the year the 2000 wages test looks back to and the first year
-  # the model holds the federal limit that the deferral variables below read.
-  # The contribution rate starts in 2000.
+  # HRS 383-11(4)(A) covers 401(a) trusts and (1)(A) covers retirement
+  # plan payments. The federal deferral limit starts in 1999, which
+  # supplies wage history for the first modeled contribution year, 2000.
   1999-01-01:
+    - pre_tax_health_insurance_premiums
+    - military_basic_pay
+    - traditional_401k_contributions
+    - traditional_403b_contributions
+  # P.L. 108-173 §1201(k) starts HSAs in 2004.
+  2004-01-01:
     - pre_tax_health_insurance_premiums
     - health_savings_account_payroll_contributions
     - military_basic_pay
-    # HRS 383-11(4)(A) covers what an employer pays on an individual's behalf to
-    # a trust described in IRC 401(a). It sets no condition on income tax
-    # treatment, so Roth deferrals come out with traditional ones.
+    - traditional_401k_contributions
+    - traditional_403b_contributions
+  # P.L. 107-16 §617(f) starts designated Roth deferrals in 2006.
+  # HRS 383-11 applies the same exclusions to both tax treatments.
+  2006-01-01:
+    - pre_tax_health_insurance_premiums
+    - health_savings_account_payroll_contributions
+    - military_basic_pay
     - traditional_401k_contributions
     - roth_401k_contributions
-    # HRS 383-11(1)(A) covers what an employer pays for annuities under a plan
-    # on account of retirement.
     - traditional_403b_contributions
     - roth_403b_contributions
 
@@ -37,3 +42,7 @@ metadata:
       href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0392/HRS_0392-0005.htm
     - title: Hawaii Revised Statutes Section 383-11
       href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0011.htm
+    - title: Public Law 108-173, Section 1201(k) (HSA effective date)
+      href: https://www.govinfo.gov/content/pkg/PLAW-108publ173/pdf/PLAW-108publ173.pdf#page=415
+    - title: Public Law 107-16, Section 617(f) (designated Roth effective date)
+      href: https://www.govinfo.gov/content/pkg/PLAW-107publ16/pdf/PLAW-107publ16.pdf#page=70

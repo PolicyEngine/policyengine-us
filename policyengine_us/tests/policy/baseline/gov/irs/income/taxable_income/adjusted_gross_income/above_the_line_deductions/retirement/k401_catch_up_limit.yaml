@@ -277,12 +277,19 @@
   output:
     k401_catch_up_limit: 0
 
-- name: Historical case, age 50 in 2002 receives the 2002 catch-up.
+- name: Historical case, ages 50, 60, and 64 receive the 2002 catch-up.
   period: 2002
   input:
-    age: 50
+    people:
+      person1:
+        age: 50
+      person2:
+        age: 60
+      person3:
+        age: 64
   output:
-    k401_catch_up_limit: 1_000
+    # The 2002 catch-up is 1,000 for each person age 50 or older.
+    k401_catch_up_limit: [1_000, 1_000, 1_000]
 
 - name: Historical case, age 49 in 2003 receives no catch-up.
   period: 2003

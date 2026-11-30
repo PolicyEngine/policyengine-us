@@ -13,9 +13,9 @@ class roth_403b_contributions(Variable):
         "each deferral in the shared limit group proportionally."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/402#g"
+    reference = "https://www.govinfo.gov/content/pkg/PLAW-107publ16/pdf/PLAW-107publ16.pdf#page=70"
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
         desired = person("roth_403b_contributions_desired", period)
         scale = person("elective_deferral_contribution_scale", period)
         return desired * scale

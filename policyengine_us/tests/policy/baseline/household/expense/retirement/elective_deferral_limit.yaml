@@ -432,3 +432,45 @@
     # 12,000 + 2,000 = 14,000.
     elective_deferral_limit: 14_000
     traditional_401k_contributions: 14_000
+
+- name: Designated Roth requests do not reduce the 2003 traditional deferral.
+  period: 2003
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 14_000
+    roth_401k_contributions_desired: 4_000
+    roth_403b_contributions_desired: 4_000
+  output:
+    # Only 14,000 is eligible. 14,000 * (12,000 / 14,000) = 12,000.
+    traditional_401k_contributions: 12_000
+    roth_401k_contributions: 0
+    roth_403b_contributions: 0
+
+- name: Designated Roth requests do not reduce the 2005 traditional deferral.
+  period: 2005
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 15_000
+    roth_401k_contributions_desired: 5_000
+    roth_403b_contributions_desired: 5_000
+  output:
+    # Only 15,000 is eligible. 15,000 * (14,000 / 15,000) = 14,000.
+    traditional_401k_contributions: 14_000
+    roth_401k_contributions: 0
+    roth_403b_contributions: 0
+
+- name: Designated Roth requests share the elective deferral limit from 2006.
+  period: 2006
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 15_000
+    roth_401k_contributions_desired: 5_000
+    roth_403b_contributions_desired: 5_000
+  output:
+    # 15,000 / (15,000 + 5,000 + 5,000) = 0.6 for all three plans.
+    traditional_401k_contributions: 9_000
+    roth_401k_contributions: 3_000
+    roth_403b_contributions: 3_000
