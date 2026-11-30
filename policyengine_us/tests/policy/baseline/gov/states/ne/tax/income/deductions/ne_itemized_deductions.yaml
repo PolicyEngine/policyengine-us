@@ -74,14 +74,10 @@
   output:
     ne_itemized_deductions: 20_000
 
-- name: Income taxes above the federal SALT cap are removed in full, floored at zero
-  # 2025, single, AGI 700,000. Federal SALT cap: 40,000 - 30% x (700,000 -
-  # 500,000) = -20,000, floored at 10,000. Schedule A line 5a: 35,000 income
-  # taxes; SALT deduction min(35,000 + 30,000, 10,000) = 10,000. Federal
-  # itemized: 10,000 + 20,000 mortgage interest = 30,000 (above the 15,750
-  # federal standard deduction, so the filer itemizes).
-  # Nebraska: 30,000 - 35,000 = -5,000, floored at 0. Taxable income takes the
-  # larger 8,600 standard deduction: 700,000 - 8,600 = 691,400.
+- name: High-income filer keeps all Nebraska deductions when both elections reach the SALT cap
+  # The SALT cap falls to $10,000. The filer reaches it with $30,000 of real
+  # estate taxes alone, so they can choose sales taxes and leave line 8 blank.
+  # $10,000 SALT plus $20,000 interest leaves $670,000 of taxable income.
   period: 2025
   input:
     filing_status: SINGLE
@@ -96,8 +92,28 @@
   output:
     salt_deduction: 10_000
     itemized_taxable_income_deductions: 30_000
-    ne_itemized_deductions: 0
-    ne_taxable_income: 691_400
+    ne_itemized_deductions: 30_000
+    ne_taxable_income: 670_000
+
+- name: Homeowner can choose sales taxes when both elections reach the SALT cap
+  # $12,000 of real estate taxes reaches the $10,000 cap under either
+  # election. The filer keeps $10,000 SALT plus $15,000 mortgage interest.
+  period: 2024
+  input:
+    filing_status: SINGLE
+    employment_income: 150_000
+    real_estate_taxes: 12_000
+    deductible_mortgage_interest: 15_000
+    state_withheld_income_tax: 7_000
+    local_income_tax: 0
+    state_sales_tax: 1_500
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 25_000
+    ne_itemized_deductions: 25_000
+    ne_taxable_income: 125_000
 
 - name: A binding SALT cap does not shield income taxes below the cap
   # 2024, single. SALT: min(8,000 income taxes + 5,000 real estate taxes,
