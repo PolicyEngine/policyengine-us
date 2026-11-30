@@ -18,6 +18,7 @@ class dc_employer_paid_leave_tax_rate(Variable):
     defined_for = StateCode.DC
     reference = (
         "https://dcpaidfamilyleave.dc.gov/employer-information/",
+        # PDF pages 6-7
         "https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/Employment%20Services%20Department%20of%20%207%20DCMR%20%20Ch.%2034%20%20Paid%20Leave%20Contributions.pdf#page=6",
     )
 

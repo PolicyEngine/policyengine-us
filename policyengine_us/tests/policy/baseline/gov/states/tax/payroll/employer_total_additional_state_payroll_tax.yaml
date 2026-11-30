@@ -12,6 +12,21 @@
     # 4,400 + 2,200 = 6,600.
     employer_total_additional_state_payroll_tax: 6_600
 
+- name: A Colorado employer owes only the Colorado FAMLI share.
+  period: 2026
+  input:
+    employment_income: 100_000
+    employer_total_taxable_earnings_for_social_security: 1_000_000
+    employer_total_dc_paid_leave_taxable_wages: 1_000_000
+    state_code: CO
+  output:
+    # Outside DC, the rate is zero and the worker-level DC tax is 0 * 100,000.
+    dc_employer_paid_leave_tax_rate: 0
+    dc_employer_paid_leave_tax: 0
+    # With the default headcount of 100 and full deduction of the employee
+    # share, the Colorado employer pays 1,000,000 * (0.88% / 2) = 4,400.
+    employer_total_additional_state_payroll_tax: 4_400
+
 # Employer-level District of Columbia Paid Family Leave tax on $1,000,000 of
 # annual wages, with wages paid evenly over the year. The Department of
 # Employment Services publishes the rate for each quarter in "Historical PFL Tax

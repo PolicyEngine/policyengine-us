@@ -27,9 +27,10 @@ simulation covering SIMULATED_YEARS. For every worker and year:
    positive wages.
 5. Monotonicity: in DC, the tax never falls as wages rise, with no wage cap, and
    wages at or below zero owe no tax.
-6. Agreement: the employer-total path equals the worker path when its taxable
-   wages equal the worker's positive wages.
-7. Geography: outside DC, the rate and both tax paths are zero in every year.
+6. Agreement: in DC, the employer-total path equals the worker path when its
+   taxable wages equal the worker's positive wages.
+7. Geography: the DC rate and worker-level tax are zero outside DC. The employer
+   total is also zero in the Maryland and Virginia cases covered here.
 """
 
 import numpy as np
