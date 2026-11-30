@@ -22,16 +22,17 @@ class income_driven_repayment_dependent_adjusted_gross_income(Variable):
         "amount based on alternative documentation of all forms of taxable "
         "income. The model does not compute a dependent's own return, so "
         "this approximates the adjusted gross income on it: gross income with "
-        "business, farm and rental losses netted against other income, net "
-        "capital losses deducted up to the IRC 1211(b) limit, and Social "
+        "business, farm and rental losses netted against other income up to "
+        "the IRC 461(l) limit, net capital losses deducted up to the IRC "
+        "1211(b) limit, and Social "
         "Security counted where it is taxable on the dependent's own return "
         "(dependent_taxable_social_security), less the above-the-line "
         "deductions the model attributes to one person, such as half of "
         "self-employment tax and a traditional IRA deduction. Deductions the "
         "model records only for the tax unit, such as health savings account "
-        "contributions, are not subtracted, the IRC 461(l) excess business "
-        "loss limit is not applied, and unemployment compensation counts in "
-        "full, including the part excluded in 2020. An explicit input "
+        "contributions, are not subtracted, and unemployment compensation "
+        "counts in full, including the part excluded in 2020. An explicit "
+        "input "
         "overrides it, such as the adjusted gross income on the dependent's "
         "own most recent return. It is zero for the head and spouse of a tax "
         "unit, whose payments use income_driven_repayment_adjusted_gross_income "
@@ -45,12 +46,14 @@ class income_driven_repayment_dependent_adjusted_gross_income(Variable):
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(1)(i)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(1)(ii)",
         "https://www.law.cornell.edu/uscode/text/26/62#a",
+        "https://www.law.cornell.edu/uscode/text/26/461#l",
         "https://www.law.cornell.edu/uscode/text/26/1211#b",
     )
 
     def formula(person, period, parameters):
-        # The dependent's own-return income, with business losses and capital
-        # losses within the IRC 1211(b) limit netted, and the above-the-line
+        # The dependent's own-return income, with business losses within the
+        # IRC 461(l) limit and capital losses within the IRC 1211(b) limit
+        # netted, and the above-the-line
         # deductions the model attributes to them. The helper leaves out the
         # deductions that IRC 86(b)(2) adds back for modified adjusted gross
         # income; none is in its person-level list, and a dependent cannot
