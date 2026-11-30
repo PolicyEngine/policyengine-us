@@ -10253,6 +10253,39 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:child-income-tax-credit-agi-rounding
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Does the child income tax credit use federal adjusted gross income at cent precision or the rounded
+    whole-dollar amount entered on PIT-1, line 9?
+  sources:
+  - kind: statute
+    citation: NMSA 7-2-2(A) and 7-2-18.34(B), Chapter 7 PDF pp. 282 and 394
+    url: https://nmonesource.com/nmos/nmsa/en/4340/1/document.do#page=394
+  - kind: instructions
+    citation: 2025 PIT-1 instructions, p. PIT-1-21, whole-dollar rounding
+    url: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=21
+  - kind: instructions
+    citation: 2025 PIT-RC instructions, pp. RC-10 and RC-11, line 25 worksheet and Table 4
+    url: https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=10
+  readings:
+    statute: Compare federal adjusted gross income at cent precision against the statutory endpoints.
+      In 2025, $75,000.25 is over $75,000 and gives $106 per qualifying child.
+    other: Round adjusted gross income to whole dollars on PIT-1, then use the line 9 amount in the
+      credit worksheet. In 2025, $75,000.25 rounds to $75,000 and gives $212 per qualifying child.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nm/tax/income/credits/ctc/amount.yaml
+    - policyengine_us/variables/gov/states/nm/tax/income/credits/nm_ctc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11321
+  state: ruled
+  note: The 2023 through 2025 filing packets give the same rounding instruction and use PIT-1, line 9
+    in the credit worksheet.
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:

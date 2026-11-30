@@ -258,3 +258,111 @@
   output:
     # FYI-109, p. 3: one child gets 1 x $218 at $75,000 and 1 x $109 at $75,001.
     nm_ctc: [218, 109]
+
+- name: 2025 filing rounding changes the credit at fractional AGI
+  period: 2025
+  input:
+    state_code: [NM, NM]
+    adjusted_gross_income: [75_000.25, 75_000]
+    nm_ctc_qualifying_children: [1, 1]
+  output:
+    # RC-11: $75,000.25 gives 1 x $106. Rounded PIT-1 AGI of $75,000 gives 1 x $212.
+    nm_ctc: [106, 212]
+
+- name: 2024 New Mexico child credit at and around both middle-tier limits
+  period: 2024
+  input:
+    state_code: [NM, NM, NM, NM, NM, NM]
+    adjusted_gross_income: [74_999.99, 75_000, 75_000.01, 75_000.50, 100_000, 100_000.01]
+    nm_ctc_qualifying_children: [1, 1, 1, 1, 1, 1]
+  output:
+    # RC-11 and NMSA 7-2-18.34(B): 1 x $207 through $75,000, 1 x $103
+    # through $100,000, and 1 x $77 above $100,000 in the next tier.
+    nm_ctc: [207, 207, 103, 103, 103, 77]
+
+- name: 2025 New Mexico child credit above the cutoff by filing status
+  period: 2025
+  input:
+    state_code: [NM, NM, NM, NM, NM]
+    filing_status: [SINGLE, JOINT, SEPARATE, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+    adjusted_gross_income: [75_001, 75_001, 75_001, 75_001, 75_001]
+    nm_ctc_qualifying_children: [2, 2, 2, 2, 2]
+  output:
+    # RC-11: 2 x $106 = $212. For the separate return, $212 / 2 = $106.
+    nm_ctc: [212, 212, 106, 212, 212]
+
+- name: 2023 New Mexico child credit with negative or zero AGI or no children
+  period: 2023
+  input:
+    state_code: [NM, NM, NM]
+    adjusted_gross_income: [-1, 0, 75_001]
+    nm_ctc_qualifying_children: [1, 1, 0]
+  output:
+    # NMSA 7-2-18.34(B)-(C) and RC-11: 1 x $600 at -$1 or $0.
+    # The $100 tier gives 0 x $100 = $0 with no qualifying children.
+    nm_ctc: [600, 600, 0]
+
+- name: 2025 joint return with two earners and two qualifying children
+  period: 2025
+  input:
+    people:
+      head: {age: 38, employment_income: 37_500}
+      spouse: {age: 36, employment_income: 37_500.25}
+      child_a: {age: 8}
+      child_b: {age: 5}
+    tax_units:
+      return:
+        members: [head, spouse, child_a, child_b]
+        filing_status: JOINT
+        nm_cdcc: 0
+        nm_medical_expense_credit: 0
+        nm_eitc: 0
+        nm_low_income_comprehensive_tax_rebate: 0
+        nm_property_tax_rebate: 0
+        nm_income_tax_before_refundable_credits: 1_000
+    households:
+      home: {members: [head, spouse, child_a, child_b], state_code: NM}
+  output:
+    # $37,500 + $37,500.25 = $75,000.25. Two children give 2 x $106 = $212.
+    # With no other credits, tax is $1,000 - $212 = $788.
+    adjusted_gross_income: 75_000.25
+    nm_ctc_qualifying_children: 2
+    nm_ctc: 212
+    taxsim_state_ctc: 212
+    state_ctc: 212
+    nm_refundable_credits: 212
+    nm_income_tax: 788
+    state_refundable_credits: 212
+    state_income_tax: 788
+
+- name: New Mexico child credit before its statutory start
+  period: 2022
+  input:
+    state_code: NM
+    adjusted_gross_income: 75_001
+    nm_ctc_qualifying_children: 1
+  output:
+    # The credit starts in 2023, so the 2022 amount is $0.
+    nm_ctc: 0
+
+- name: New Mexico child credit after its statutory sunset
+  period: 2032
+  input:
+    state_code: NM
+    adjusted_gross_income: 75_001
+    nm_ctc_qualifying_children: 1
+    nm_cdcc: 0
+    nm_medical_expense_credit: 0
+    nm_eitc: 0
+    nm_low_income_comprehensive_tax_rebate: 0
+    nm_property_tax_rebate: 0
+    nm_income_tax_before_refundable_credits: 1_000
+  output:
+    # NMSA 7-2-18.34(A): $0 from 2032. With no other credits, tax is $1,000 - $0.
+    nm_ctc: 0
+    nm_refundable_credits: 0
+    taxsim_state_ctc: 0
+    state_ctc: 0
+    state_refundable_credits: 0
+    nm_income_tax: 1_000
+    state_income_tax: 1_000

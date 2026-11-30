@@ -1,1 +1,1 @@
-Apply the lower New Mexico child income tax credit tier when adjusted gross income exceeds $75,000.
+Applied the lower New Mexico child income tax credit tier above $75,000 in adjusted gross income and ended the credit after tax year 2031.

@@ -12,6 +12,7 @@ class nm_ctc(Variable):
         "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=10",
     )
     defined_for = StateCode.NM
+    end = "2031-12-31"  # NMSA 7-2-18.34(A)
 
     # Laws 2022, Chapter 47, Section 5(A): tax years beginning January 1, 2023.
     # https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf#page=14
