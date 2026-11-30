@@ -38,4 +38,4 @@ class auto_loan_interest_deduction(Variable):
 
         # Calculate the excess part phase out amount (line 29).
         phase_out_amount = increments * p.phase_out.step
-        return max_(capped_interest - phase_out_amount, 0)
+        return where(p.in_effect, max_(capped_interest - phase_out_amount, 0), 0)

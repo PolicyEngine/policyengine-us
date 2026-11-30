@@ -178,3 +178,23 @@
     qualified_passenger_vehicle_loan_interest: 5_000
   output:
     auto_loan_interest_deduction: 4_800
+
+- name: Qualified vehicle loan interest before the deduction starts
+  period: 2024
+  input:
+    age: 40
+    employment_income: 65_000
+    qualified_passenger_vehicle_loan_interest_person: 8_000
+  output:
+    # Section 163(h)(4)(A) starts in 2025, so $0 of the $8,000 is deductible.
+    auto_loan_interest_deduction: 0
+
+- name: Qualified vehicle loan interest after the deduction expires
+  period: 2029
+  input:
+    age: 40
+    employment_income: 65_000
+    qualified_passenger_vehicle_loan_interest_person: 8_000
+  output:
+    # Section 163(h)(4)(A) ends after 2028, so $0 of the $8,000 is deductible.
+    auto_loan_interest_deduction: 0

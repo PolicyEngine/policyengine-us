@@ -295,12 +295,18 @@ def test_simulation_reform_leaves_earlier_years():
         },
     }
     before = RANGE_START_YEAR - 1
-    tip_deduction_before = {TIP_DEDUCTION_SWITCH: {f"year:{before}:1": True}}
-    baseline = Simulation(situation=situation, reform=tip_deduction_before)
+    # Enable the deductions during the historical years that exercise the caps.
+    deduction_switches = {
+        TIP_DEDUCTION_SWITCH: {f"year:{before}:1": True},
+        "gov.irs.deductions.auto_loan_interest.in_effect": {
+            f"{EARLY_SCALAR_YEAR - 1}-01-01.{EARLY_SCALAR_YEAR + 1}-12-31": True
+        },
+    }
+    baseline = Simulation(situation=situation, reform=deduction_switches)
     reformed_simulation = Simulation(
         situation=situation,
         reform={
-            **tip_deduction_before,
+            **deduction_switches,
             RANGE_PARAMETER: {f"{RANGE_START_YEAR}-01-01.2100-12-31": RANGE_VALUE},
             EARLY_SCALAR: {f"year:{EARLY_SCALAR_YEAR}:1": EARLY_SCALAR_VALUE},
         },
