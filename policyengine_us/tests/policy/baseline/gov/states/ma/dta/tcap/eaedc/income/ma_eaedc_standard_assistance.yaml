@@ -157,3 +157,143 @@
       2026: MA
   output:
     ma_eaedc_standard_assistance: 825.70 # 736.80 + 88.90.
+
+- name: March and April use their own standards
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_eaedc_living_arrangement: A
+  output:
+    # March: 401 + 121 = 522 in the model. April: published two-person row.
+    ma_eaedc_standard_assistance: {2025-03: 522, 2025-04: 573.90}
+
+- name: Mixed sizes and arrangements use their own row
+  period: 2026-05
+  input:
+    people:
+      d: {}
+      h: {}
+      f: {}
+    households:
+      mixed: {members: [d, h, f], state_code: {2026: MA}}
+    spm_units:
+      d:
+        members: [d]
+        ma_eaedc_reported_assistance_unit_size: 7
+        ma_eaedc_living_arrangement: D
+      h: {members: [h], spm_unit_size: {2026: 4}, ma_eaedc_living_arrangement: H}
+      f: {members: [f], ma_eaedc_living_arrangement: F}
+  output:
+    spm_units:
+      d: {ma_eaedc_standard_assistance: 1238.40} # 1,105.30 + 133.10.
+      h: {ma_eaedc_standard_assistance: 559.80} # Published four-person row.
+      f: {ma_eaedc_standard_assistance: 284.70} # Published one-person row.
+
+- name: H six-person unit at the exact cutoff with split income
+  period: 2026-05
+  input: &cutoff
+    people:
+      p1: {ma_tcap_gross_earned_income: 966.40}
+      p2: {ma_tcap_gross_unearned_income: 0.40}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+    households:
+      h: {members: &members [p1, p2, p3, p4, p5, p6], state_code: {2026: MA}}
+    spm_units:
+      u:
+        members: *members
+        ma_eaedc_living_arrangement: H
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_standard_assistance: 736.80 # Published six-person row.
+    ma_eaedc_net_income: 736.80 # 966.40 - 200 - 30 + 0.40.
+    ma_eaedc_income_eligible: true
+    ma_eaedc_financial_eligible: true
+    ma_eaedc_eligible: true
+    ma_eaedc_if_claimed: 0 # 736.80 - 736.80.
+    ma_tafdc_exceeds_eaedc: false # Both grants are zero.
+
+- name: H six-person unit one cent below the cutoff
+  period: 2026-05
+  absolute_error_margin: 0.000001
+  input:
+    <<: *cutoff
+    people:
+      p1: {ma_tcap_gross_earned_income: 966.40}
+      p2: {ma_tcap_gross_unearned_income: 0.39}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+  output:
+    ma_eaedc_income_eligible: true
+    ma_eaedc_if_claimed: 0.01 # 736.80 - (736.40 + 0.39).
+
+- name: H six-person unit one cent above the cutoff
+  period: 2026-05
+  input:
+    <<: *cutoff
+    people:
+      p1: {ma_tcap_gross_earned_income: 966.40}
+      p2: {ma_tcap_gross_unearned_income: 0.41}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+  output:
+    ma_eaedc_income_eligible: false # 736.40 + 0.41 > 736.80.
+    ma_eaedc_if_claimed: 0
+
+- name: Negative earnings cannot increase a zero-income grant
+  period: 2026-05
+  input:
+    people:
+      p: {ma_tcap_gross_earned_income: -1}
+    households:
+      h: {members: [p], state_code: {2026: MA}}
+    spm_units:
+      u:
+        members: [p]
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_net_income: 0 # Negative earnings are floored at zero.
+    ma_eaedc_if_claimed: 441.10 # 441.10 - 0.
+
+- name: A filing-only spouse does not increase the EAEDC standard
+  period: 2026-05
+  input: &filing_only_spouse
+    people:
+      applicant: {age: {2026: 67}}
+      spouse: {age: {2026: 55}}
+    households:
+      household: {members: &couple [applicant, spouse], state_code: {2026: MA}}
+    tax_units:
+      married: {members: *couple, tax_unit_is_joint: {2026: true}}
+    spm_units:
+      u:
+        members: *couple
+        ma_eaedc_living_arrangement: A
+        ma_tafdc_if_claimed: 500
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_standard_assistance: 441.10 # One-person arrangement A row.
+    ma_eaedc_if_claimed: 441.10 # 441.10 - 0.
+    ma_tafdc_exceeds_eaedc: true # 500 > 441.10.
+
+- name: A filing-only spouse does not raise the income ceiling
+  period: 2026-05
+  input:
+    <<: *filing_only_spouse
+    people:
+      applicant: {age: {2026: 67}, ma_tcap_gross_unearned_income: 500}
+      spouse: {age: {2026: 55}}
+  output:
+    ma_eaedc_net_income: 500 # 500 of unearned income + 0 of earnings.
+    ma_eaedc_income_eligible: false # 500 > 441.10.
+    ma_eaedc_if_claimed: 0

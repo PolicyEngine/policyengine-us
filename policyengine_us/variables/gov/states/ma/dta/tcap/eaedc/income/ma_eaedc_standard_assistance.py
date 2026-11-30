@@ -22,8 +22,10 @@ class ma_eaedc_standard_assistance(Variable):
         return p1 + pn * (n - 1)
 
     def formula_2025_04_01(spm_unit, period, parameters):
-        unit_size = spm_unit("spm_unit_size", period)
         living_arrangement = spm_unit("ma_eaedc_living_arrangement", period)
+        unit_size = _assistance_unit_size(
+            spm_unit, period, parameters, living_arrangement
+        )
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
         rows = p.published_rows
         last_row_size = rows.last_size[living_arrangement]
@@ -34,3 +36,26 @@ class ma_eaedc_standard_assistance(Variable):
             rows.amount[row_size][living_arrangement],
         )
         return row_amount + p.additional[living_arrangement] * (unit_size - row_size)
+
+
+def _assistance_unit_size(spm_unit, period, parameters, arrangement):
+    size = spm_unit("spm_unit_size", period)
+    reported_size = spm_unit("ma_eaedc_reported_assistance_unit_size", period)
+    person = spm_unit.members
+    marital_ids = person.marital_unit.reference_entity.members_entity_id
+    lives_as_couple = (spm_unit.nb_persons() == 2) & (
+        spm_unit.min(marital_ids) == spm_unit.max(marital_ids)
+    )
+    p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
+    elderly = person("monthly_age", period) >= p.elderly
+    disabled = person("is_disabled", period.this_year)
+    # In arrangement A, infer a filing-only spouse for an elderly
+    # applicant living with a younger, non-disabled spouse.
+    filing_only_spouse = (
+        (arrangement == arrangement.possible_values.A)
+        & (size == 2)
+        & lives_as_couple
+        & spm_unit.any(elderly)
+        & spm_unit.any(~elderly & ~disabled)
+    )
+    return where(reported_size > 0, reported_size, size - filing_only_spouse)

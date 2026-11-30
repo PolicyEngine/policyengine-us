@@ -1,1 +1,1 @@
-Use the published Massachusetts EAEDC assistance standards for multi-person units starting in April 2025. Apply the per-person increment above the last published row for each living arrangement.
+Applied published Massachusetts EAEDC standards from April 2025 using assistance-unit size and calculated income eligibility and grants to the cent.
