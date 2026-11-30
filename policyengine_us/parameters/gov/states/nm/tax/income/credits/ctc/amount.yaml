@@ -56,7 +56,7 @@ brackets:
       metadata:
         uprating: gov.irs.uprating
   - threshold:
-      2023-01-01: 75_001
+      2023-01-01: 75_000
     amount:
       values:
         2023-01-01: 100

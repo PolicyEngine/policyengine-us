@@ -225,3 +225,36 @@
   output:
     # 2 x 656 = 1,312
     nm_ctc: 1_312
+
+- name: 2023 New Mexico child income tax credit at and over $75,000 AGI
+  period: 2023
+  input:
+    state_code: [NM, NM]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [75_000, 75_001]
+    nm_ctc_qualifying_children: [1, 1]
+  output:
+    # NMSA 7-2-18.34(B): one child gets 1 x $200 at $75,000 and 1 x $100 above it.
+    nm_ctc: [200, 100]
+
+- name: 2025 New Mexico child income tax credit at and over $75,000 AGI
+  period: 2025
+  input:
+    state_code: [NM, NM]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [75_000, 75_001]
+    nm_ctc_qualifying_children: [1, 1]
+  output:
+    # 2025 PIT-RC, p. RC-11: one child gets 1 x $212 at $75,000 and 1 x $106 at $75,001.
+    nm_ctc: [212, 106]
+
+- name: 2026 New Mexico child income tax credit at and over $75,000 AGI
+  period: 2026
+  input:
+    state_code: [NM, NM]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [75_000, 75_001]
+    nm_ctc_qualifying_children: [1, 1]
+  output:
+    # FYI-109, p. 3: one child gets 1 x $218 at $75,000 and 1 x $109 at $75,001.
+    nm_ctc: [218, 109]
