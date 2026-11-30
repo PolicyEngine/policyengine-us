@@ -260,3 +260,55 @@
     # Monthly gross: $4,800 / 12 = $400
     # All 12 months: $400 - $90 = $310
     # Annual total: $310 x 12 = $3,720
+
+- name: Indiana TANF fall disregard period continues across the new year
+  period: 2026-11
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: {"2026": 30, "2027": 31}
+        tanf_gross_earned_income: {2026-10: 420, 2026-11: 420, 2026-12: 420, 2027-01: 420, 2027-02: 420}
+      child:
+        age: {"2026": 8, "2027": 9}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-09: false, 2026-10: true, 2026-11: true, 2026-12: true, 2027-01: true, 2027-02: true}
+        in_tanf_one_third_disregard_month: {2026-10: 1, 2026-11: 2, 2026-12: 3, 2027-01: 4, 2027-02: 5}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": IN, "2027": IN}
+  output:
+    # DFR Chapter 3400, pp. 39–40. In months 1–4, ($420 - $90 - $30) * 2/3 = $200.
+    # In month 5, only the flat deductions apply. $420 - $90 - $30 = $300.
+    in_tanf_countable_earned_income_for_eligibility: {2026-10: 200, 2026-11: 200, 2026-12: 200, 2027-01: 200, 2027-02: 300}
+
+- name: Indiana TANF one-third disregard leaves exact countable earnings
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        tanf_gross_earned_income: {2025-12: 420, 2026-01: 4140, 2026-02: 420, 2026-03: 4245}
+      child1:
+        age: {"2026": 12}
+      child2:
+        age: {"2026": 10}
+      child3:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        is_tanf_enrolled: {2025-12: true, 2026-01: true, 2026-02: true, 2026-03: true}
+        in_tanf_one_third_disregard_month: {2025-12: 1, 2026-01: 2, 2026-02: 3, 2026-03: 4}
+    households:
+      home:
+        members: [parent, child1, child2, child3]
+        state_code: {"2026": IN}
+  output:
+    # DFR Chapter 3400, pp. 38–40. ($4,140 - $90 - $30) * 2/3 = $2,680.
+    # In March, ($4,245 - $90 - $30) * 2/3 = $2,750.
+    in_tanf_countable_earned_income_for_eligibility: {2026-01: 2680, 2026-03: 2750}

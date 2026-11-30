@@ -1,0 +1,1 @@
+Use a family's consecutive Indiana TANF disregard months and an exact one-third earnings deduction when disregard history is supplied. Households without disregard history use the existing calendar-month calculation.

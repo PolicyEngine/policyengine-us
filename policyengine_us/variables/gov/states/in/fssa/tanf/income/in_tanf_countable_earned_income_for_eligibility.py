@@ -10,15 +10,13 @@ class in_tanf_countable_earned_income_for_eligibility(Variable):
     reference = (
         "https://iar.iga.in.gov/code/2026/470/10.3#470-10.3-4-4",
         "https://iga.in.gov/laws/2025/ic/titles/12/#12-14-2-3",
+        "https://www.in.gov/fssa/dfr/files/3400.pdf#page=40",
     )
     defined_for = StateCode.IN
 
     def formula(spm_unit, period, parameters):
-        # NOTE: Uses calendar month as proxy for benefit duration.
-        # Actual policy tracks cumulative months since enrollment.
-        # All deductions ($90 work expense, $30 flat, 1/3 disregard)
-        # are applied per earner per 470 IAC 10.3-4-4(c).
         p = parameters(period).gov.states["in"].fssa.tanf.income.deductions
+        disregard = p.eligibility.earned_income_disregard
         person = spm_unit.members
         gross_earned = person("tanf_gross_earned_income", period)
 
@@ -26,14 +24,25 @@ class in_tanf_countable_earned_income_for_eligibility(Variable):
         after_work_expense = max_(gross_earned - p.work_expense.amount, 0)
 
         is_enrolled = person.spm_unit("is_tanf_enrolled", period)
-        month = period.start.month
+        disregard_month = person.spm_unit("in_tanf_one_third_disregard_month", period)
+        has_disregard_history = disregard_month >= 0
+        disregard_month = where(
+            has_disregard_history, disregard_month, period.start.month
+        )
 
-        # (c)(2): $30 per earner (enrolled, months 1-12)
+        # (c)(2): $30 per enrolled earner
         after_flat = max_(after_work_expense - p.eligibility.flat_disregard.amount, 0)
 
-        # (c)(3): 1/3 per earner (enrolled, months 1-4 only)
-        in_one_third_phase = month <= p.eligibility.earned_income_disregard.months
-        with_one_third = after_flat * (1 - p.eligibility.earned_income_disregard.rate)
+        # (c)(3): One-third per enrolled earner in the first four disregard months.
+        in_one_third_phase = (disregard_month > 0) & (
+            disregard_month <= disregard.months
+        )
+        denominator = disregard.fraction_denominator
+        with_one_third = where(
+            has_disregard_history,
+            after_flat.astype(float) * (denominator - 1) / denominator,
+            after_flat * (1 - disregard.rate),
+        )
         enrolled_countable = where(in_one_third_phase, with_one_third, after_flat)
 
         # Sum per-earner results to unit level
