@@ -255,7 +255,9 @@
         members: [head, spouse, third]
         state_code: VA
   output:
-    ssi: [196, 196, 0]
+    # ($17,892 - $17,500) / 2 / 12 = $16.333... per spouse per month.
+    # Each receives $16.34 x 12.
+    ssi: [196.08, 196.08, 0]
     # The couple's budget is 17,500, above the couple limit of 17,312
     # (0.80 x 21,640). Deducting the third adult's 5,000 would leave 12,500,
     # under it.

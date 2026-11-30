@@ -128,8 +128,8 @@
     ak_ssp_claim_type: [INDIVIDUAL]
     # Payment standard: HOUSEHOLD_OF_ANOTHER.INDIVIDUAL = $368/mo * 12 = $4,416/yr
     ak_ssp_payment_standard: [4_416]
-    # Federal SSI is reduced by one-third in the household-of-another arrangement.
-    ssi: [5_392]
+    # $674 x 2 / 3 = $449.333..., which pays $449.34 x 12.
+    ssi: [5_392.08]
     ak_ssp: [4_416]
 
 - name: Case 5, individual in assisted living with zero income.
