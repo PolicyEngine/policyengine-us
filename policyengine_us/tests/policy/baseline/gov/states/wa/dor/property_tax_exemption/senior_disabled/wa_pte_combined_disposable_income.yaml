@@ -218,7 +218,7 @@
     # into the combined total. 30,000 + 25,000 = 55,000.
     wa_pte_combined_disposable_income: 55_000
 
-- name: Case 10, a dependent child's Social Security and interest stay out of combined disposable income.
+- name: Case 10, a dependent child's Social Security, interest and excluded military pay stay out of combined disposable income.
   period: 2024
   input:
     people:
@@ -230,6 +230,7 @@
         is_tax_unit_dependent: true
         social_security_dependents: 6_000
         tax_exempt_interest_income: 500
+        military_basic_pay: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -243,9 +244,9 @@
   output:
     # Combined income of 20_000 / 2 = 10_000 is below the $25,000 base
     # amount, so none of the head's benefit is taxable and AGI is 0. The
-    # child's 6_000 and 500 are the child's own disposable income (WAC
-    # 458-16A-120(2)(b)(vi) and (x)), and the child owns no part of the
-    # residence. 0 + 20_000 = 20_000, not 26_500.
+    # child's 6_000, 500 and 1_000 belong to the child under WAC
+    # 458-16A-120(2)(b)(vi), (vii) and (x). The child owns no part of the
+    # residence. Combined disposable income is 0 + 20_000 = 20_000.
     filer_tax_exempt_social_security: 20_000
     wa_pte_combined_disposable_income: 20_000
 

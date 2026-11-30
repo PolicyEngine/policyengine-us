@@ -66,3 +66,55 @@
     co_modified_agi: 50_000
     # $38 for joint filers, not the $50 that 59_000 would give.
     co_sales_tax_refund: 38
+
+- name: Qualifying bond interest brings modified AGI to the first refund tier ceiling
+  period: 2025
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 50_000
+    tax_exempt_interest_income: 2_000
+    co_taxable_state_local_bond_interest: 2_000
+  output:
+    # DR 0104 lines 34-37: 50_000 + 0 + 2_000 = 52_000.
+    co_modified_agi: 52_000
+    # Line 38: $52,000 or less returns $19 for a single filer.
+    co_sales_tax_refund: 19
+
+- name: Qualifying bond interest one dollar above the first tier raises the refund
+  period: 2025
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 50_000
+    tax_exempt_interest_income: 2_001
+    co_taxable_state_local_bond_interest: 2_001
+    co_other_additions: 3_000
+  output:
+    # Line 9 is 3_000, of which 2_001 is bond interest. Lines 34-37:
+    # 50_000 + 0 + 2_001 = 52_001.
+    co_modified_agi: 52_001
+    # Line 38: $52,001 through $105,000 returns $25 for a single filer.
+    co_sales_tax_refund: 25
+
+- name: Refund modified AGI excludes qualifying bond interest in 2000
+  period: 2000
+  input:
+    state_code: CO
+    adjusted_gross_income: 50_000
+    filer_tax_exempt_social_security: 0
+    co_taxable_state_local_bond_interest: 2_001
+  output:
+    # C.R.S. 39-22-2003(1.5)(a): 50_000 federal AGI + 0 exempt Social Security.
+    co_modified_agi: 50_000
+
+- name: Refund modified AGI includes qualifying bond interest starting in 2001
+  period: 2001
+  input:
+    state_code: CO
+    adjusted_gross_income: 50_000
+    filer_tax_exempt_social_security: 0
+    co_taxable_state_local_bond_interest: 2_001
+  output:
+    # C.R.S. 39-22-2003(1.5)(b): 50_000 + 0 + 2_001 = 52_001.
+    co_modified_agi: 52_001

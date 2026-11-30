@@ -36,3 +36,25 @@
   output:
     tax_unit_social_security: 8_400
     tax_unit_social_security_for_taxability: 0
+
+- name: An explicit tax unit Social Security total includes a dependent's benefits
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 64
+        social_security_retirement: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_social_security: 12_500
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # The explicit total takes precedence: 12_500 - 8_000 = 4_500.
+    tax_unit_social_security_for_taxability: 4_500

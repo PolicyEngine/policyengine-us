@@ -224,3 +224,28 @@
     # 21_000 is in the $20,000-$30,000 row. The parent's per-person share
     # alone (2_000) would give 17_000, the first row.
     state_sales_tax_income_bracket: 2
+
+- name: A large dependent Social Security benefit leaves the filer's cents intact
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent:
+        age: 64
+        social_security_retirement: 29_999.99
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 1_000_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Provisional income is 29_999.99 / 2 = 14_999.995, below 25_000.
+    # The filer's 29_999.99 is in the 20_000 to under 30_000 row.
+    state_sales_tax_income_bracket: 2
+    filer_tax_exempt_social_security: 29_999.99

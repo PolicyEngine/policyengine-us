@@ -47,10 +47,8 @@ Security and the nontaxable items above, and whose head may pay rent, with
 one to three dependents, each a child or an aged parent. A dependent draws
 benefits of $1 to $1,000,000, log-uniformly, and the other nontaxable items,
 each of them zero about half the time. Amounts are whole dollars and stay
-below 2**24, so their float32 sums, and the subtraction that takes
-dependents' benefits out of the tax unit's, are exact. Every unit is placed
-in each state in READERS, and each scenario runs as one vectorized
-simulation.
+below 2**24, so their float32 sums are exact. Every unit is placed in each
+state in READERS, and each scenario runs as one vectorized simulation.
 
 1. Each reader is the same whether the dependents' benefits and nontaxable
    items are zero, as drawn, or doubled, and so is each amount for the units
