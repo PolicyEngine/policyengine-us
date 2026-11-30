@@ -1,0 +1,17 @@
+description: Delaware applies the Temporary Assistance for Needy Families recipient net income test if the family received assistance in any of these months before application.
+
+values:
+  0001-01-01: 0
+  2011-10-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: Delaware TANF prior receipt lookback
+  reference:
+    - title: Delaware Social Services Manual, Section 4008, Determining Financial Eligibility and Grant Amounts in TANF
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=13
+    - title: "Delaware TANF State Plan, Federal Fiscal Year 2012 #page 1,5"
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/tanf_ffy2012_stateplan.pdf#page=1
+    - title: Delaware TANF State Plan 2026–2029
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=9

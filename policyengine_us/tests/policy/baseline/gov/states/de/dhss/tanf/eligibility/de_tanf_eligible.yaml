@@ -1,15 +1,14 @@
 # Unit tests for Delaware TANF eligibility determination
-# 16 Del. Admin. Code SS 4000-4008 - Determining Financial Eligibility
-# https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008
+# Delaware Social Services Manual sections 3028.2 and 4008
 
 - name: Case 1, has eligible child, income eligible, resources eligible.
   period: 2025-01
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -27,7 +26,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [person1]
@@ -45,9 +44,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -65,9 +64,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -85,7 +84,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [person1]
@@ -103,7 +102,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: true  # Pregnant in 9th month
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 9
     spm_units:
       spm_unit:
         members: [person1]
@@ -121,9 +122,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -146,10 +147,10 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
         is_citizen_or_legal_immigrant: false
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
         is_citizen_or_legal_immigrant: false
     spm_units:
       spm_unit:
@@ -163,3 +164,23 @@
   output:
     # Has eligible child but no citizen/legal immigrant in unit
     de_tanf_eligible: false
+
+- name: Fourth-month pregnancy alone does not qualify for TANF
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 4
+    spm_units:
+      unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code: DE
+  output:
+    # Month 4 is before month 9. With no child in the unit, the grant is $0.
+    de_tanf_eligible: false
+    de_tanf: 0

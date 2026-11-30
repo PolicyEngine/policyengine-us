@@ -1,0 +1,15 @@
+description: Delaware issues Temporary Assistance for Needy Families grants of at least this amount.
+
+values:
+  0001-01-01: 0
+  2006-03-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Delaware TANF minimum grant
+  reference:
+    - title: Delaware Social Services Manual, Section 4007, Standards of Need/Payment Standard
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=12
+    - title: "Delaware Social Services Manual, Sections 2006 and 2014.1 #page 7,14"
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/2000.pdf#page=7

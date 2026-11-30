@@ -7,7 +7,9 @@ class de_tanf(Variable):
     label = "Delaware TANF"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008"
+    reference = (
+        "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=12",
+    )
     defined_for = "de_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -27,4 +29,5 @@ class de_tanf(Variable):
         # Grant = min(Remainder, Payment Standard)
         payment_standard = spm_unit("de_tanf_payment_standard", period)
 
-        return min_(remainder, payment_standard)
+        grant = min_(remainder, payment_standard)
+        return where(grant >= p.benefit.minimum_grant, grant, 0)

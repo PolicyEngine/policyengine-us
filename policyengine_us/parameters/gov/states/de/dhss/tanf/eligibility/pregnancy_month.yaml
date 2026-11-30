@@ -1,0 +1,15 @@
+description: Delaware uses this month of pregnancy as the start of Temporary Assistance for Needy Families eligibility for applicants without children.
+
+values:
+  0001-01-01: 0
+  2006-01-01: 9
+
+metadata:
+  unit: month
+  period: month
+  label: Delaware TANF first eligible pregnancy month
+  reference:
+    - title: Delaware Social Services Manual, Section 3028.2, Optional Composition of Assistance Units
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=39
+    - title: "Delaware Social Services Manual, Section 4010, Financial Eligibility for Pregnant Women #page 18-20"
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=18

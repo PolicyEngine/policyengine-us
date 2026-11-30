@@ -244,3 +244,37 @@
     # As recipient: $300 < $1,665.625 (Standard of Need) = eligible
     # As applicant: $500 > $338 (Payment Standard) = would be ineligible
     de_tanf_net_income_eligible: true
+
+- name: TANF receipt four months earlier qualifies for the recipient income test
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 7_200
+      first_child:
+        age:
+          2026: 5
+      second_child:
+        age:
+          2026: 3
+    spm_units:
+      unit:
+        members: [parent, first_child, second_child]
+        receives_tanf:
+          2026-05: true
+          2026-09: false
+    households:
+      household:
+        members: [parent, first_child, second_child]
+        state_code:
+          2026: DE
+  output:
+    # $7,200 / 12 - $90 = $510, above the $338 applicant limit.
+    # The recipient limit is $27,320 * 0.75 / 12 = $1,707.50.
+    # Even before the earned income disregard, ($1,707.50 - $510)
+    # * 0.50 = $598.75, so the grant reaches the $338 payment cap.
+    de_tanf_net_income_eligible: true
+    de_tanf: 338

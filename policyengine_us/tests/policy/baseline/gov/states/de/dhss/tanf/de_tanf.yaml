@@ -192,7 +192,7 @@
     # Remainder: $0 * 0.50 = $0
     de_tanf: 0
 
-- name: Case 8, minimum non-zero benefit scenario.
+- name: Case 8, calculated grant below the issuance floor.
   absolute_error_margin: 0.1
   period: 2025-01
   input:
@@ -216,5 +216,33 @@
     # Standard of Need: $1,665.625
     # Countable income: $1,663.625
     # Deficit: $1,665.625 - $1,663.625 = $2
-    # Remainder: $2 * 0.50 = $1
-    de_tanf: 1
+    # Remainder: $2 * 0.50 = $1, below the $10 issuance floor.
+    de_tanf: 0
+
+- name: Pension income leaves a grant below the issuance floor
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        pension_income:
+          2026: 16_116
+      child:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf: true
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: DE
+  output:
+    # Monthly pension is $16,116 / 12 = $1,343.
+    # The standard of need is $21,640 * 0.75 / 12 = $1,352.50.
+    # ($1,352.50 - $1,343) * 0.50 = $4.75, below the $10 floor.
+    de_tanf_eligible: true
+    de_tanf: 0
