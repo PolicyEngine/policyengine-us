@@ -8,7 +8,9 @@ class va_national_guard_subtraction_person(Variable):
     defined_for = StateCode.VA
     unit = USD
     definition_period = YEAR
-    reference = "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/"
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/"
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.va.tax.income.subtractions.national_guard_pay

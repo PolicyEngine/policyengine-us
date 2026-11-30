@@ -13,4 +13,6 @@ class va_qualified_national_guard_pay(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/"
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/"
+    )
