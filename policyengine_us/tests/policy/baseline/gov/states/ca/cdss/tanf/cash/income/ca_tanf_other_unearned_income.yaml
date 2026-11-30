@@ -52,3 +52,49 @@
     railroad_benefits_nonretroactive_lump_sum: 255
   output:
     ca_tanf_other_unearned_income: 0
+
+- name: CalWORKs does not project a one-time railroad award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: CA
+          2027: CA
+  output:
+    # 12_000 - 12_000 = 0 in 2026. Uprating zero gives zero in 2027.
+    ca_tanf_other_unearned_income:
+      2026: 0
+      2027: 0
+
+- name: CalWORKs uprates only the recurring part of a mixed railroad award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 18_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 6_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: CA
+          2027: CA
+  output:
+    # (18_000 - 6_000) * 1.031171663 = 12_374.06 in 2027.
+    ca_tanf_other_unearned_income:
+      2026: 12_000
+      2027: 12_374.06

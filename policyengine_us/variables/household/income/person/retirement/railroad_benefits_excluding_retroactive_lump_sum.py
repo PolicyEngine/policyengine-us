@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.railroad_benefits import (
+    railroad_benefits_after_one_time_exclusions,
+)
 
 
 class railroad_benefits_excluding_retroactive_lump_sum(Variable):
@@ -9,11 +12,14 @@ class railroad_benefits_excluding_retroactive_lump_sum(Variable):
     definition_period = YEAR
     documentation = (
         "Railroad benefits after deducting railroad_benefits_retroactive_lump_sum "
-        "and railroad_benefits_nonretroactive_lump_sum."
+        "and railroad_benefits_nonretroactive_lump_sum. Project only the recurring "
+        "share when gross benefits are inferred from an earlier year."
     )
 
     def formula(person, period, parameters):
-        gross = person("railroad_benefits", period)
-        retroactive = person("railroad_benefits_retroactive_lump_sum", period)
-        nonretroactive = person("railroad_benefits_nonretroactive_lump_sum", period)
-        return max_(gross - max_(retroactive, 0) - max_(nonretroactive, 0), 0)
+        return railroad_benefits_after_one_time_exclusions(
+            person,
+            period,
+            "railroad_benefits_retroactive_lump_sum",
+            "railroad_benefits_nonretroactive_lump_sum",
+        )

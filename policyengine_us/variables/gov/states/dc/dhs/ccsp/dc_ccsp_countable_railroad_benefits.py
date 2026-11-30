@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.railroad_benefits import (
+    railroad_benefits_after_one_time_exclusions,
+)
 
 
 class dc_ccsp_countable_railroad_benefits(Variable):
@@ -14,12 +17,14 @@ class dc_ccsp_countable_railroad_benefits(Variable):
     documentation = (
         "Railroad benefits after deducting permanent disability payments in "
         "railroad_disability_benefits and the nonrecurrent payments in "
-        "dc_ccsp_nonrecurrent_railroad_benefits."
+        "dc_ccsp_nonrecurrent_railroad_benefits. Project only the recurring share "
+        "when gross benefits are inferred from an earlier year."
     )
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        total = person("railroad_benefits", period)
+        recurring = railroad_benefits_after_one_time_exclusions(
+            person, period, "dc_ccsp_nonrecurrent_railroad_benefits"
+        )
         disability = person("railroad_disability_benefits", period)
-        nonrecurrent = person("dc_ccsp_nonrecurrent_railroad_benefits", period)
-        return max_(total - max_(disability, 0) - max_(nonrecurrent, 0), 0)
+        return max_(recurring - max_(disability, 0), 0)

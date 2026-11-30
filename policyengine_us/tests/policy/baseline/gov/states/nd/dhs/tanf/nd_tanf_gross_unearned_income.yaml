@@ -155,3 +155,26 @@
     nd_tanf_gross_unearned_income:
       2026-01: 0
       2027-01: 1_000
+
+- name: North Dakota TANF does not project a one-time railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 255
+        railroad_benefits_nonretroactive_lump_sum:
+          2026: 255
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: ND
+          2027: ND
+  output:
+    # (255 - 255) / 12 = 0 in 2026. Uprating zero gives zero in 2027.
+    nd_tanf_gross_unearned_income:
+      2026-01: 0
+      2027-01: 0
