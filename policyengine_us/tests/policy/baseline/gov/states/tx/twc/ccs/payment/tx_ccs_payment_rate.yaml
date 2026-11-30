@@ -586,8 +586,8 @@
     # BCY26 ALAMO LCCC REG age_4yr_bt = 36.91 * 10 = 369.10
     tx_ccs_payment_rate: 369.10
 
-- name: BCY27 fallback - ALAMO LCCC REG 0-11m Full Time (uses BCY26 rates)
-  period: 2027-01
+- name: BCY27 starts in October 2026 for an Alamo regular center infant
+  period: 2026
   input:
     age: 0
     is_disabled: false
@@ -600,8 +600,51 @@
     state_code: TX
     tx_ccs_workforce_board_region: ALAMO
   output:
-    # No bcy2027.csv exists; falls back to BCY26 rate: 46.00 * 10 = 460.00
-    tx_ccs_payment_rate: 460.00
+    # TWC BCY26 p. 1: $46.00 * 10 = $460.00.
+    # TWC BCY27 p. 1: $52.00 * 10 = $520.00 from October.
+    tx_ccs_payment_rate:
+      2026-09: 460.00
+      2026-10: 520.00
+      2026-11: 520.00
+      2026-12: 520.00
+
+- name: BCY27 Alamo regular center infant rate in 2027 and fallback after September
+  period: 2027
+  input:
+    age: 0
+    is_disabled: false
+    is_tax_unit_dependent: true
+    is_citizen_or_legal_immigrant: true
+    tx_ccs_provider_type: LCCC
+    tx_ccs_provider_rating: REG
+    tx_ccs_care_schedule: FULL_TIME
+    childcare_attending_days_per_month: 10
+    state_code: TX
+    tx_ccs_workforce_board_region: ALAMO
+  output:
+    # TWC BCY27 p. 1: $52.00 * 10 = $520.00.
+    # After September the model carries forward the last published rate.
+    tx_ccs_payment_rate:
+      2027-01: 520.00
+      2027-09: 520.00
+      2027-10: 520.00
+
+- name: BCY27 Alamo regular center blended rate for a four-year-old
+  period: 2027-01
+  input:
+    age: 4
+    is_disabled: false
+    is_tax_unit_dependent: true
+    is_citizen_or_legal_immigrant: true
+    tx_ccs_provider_type: LCCC
+    tx_ccs_provider_rating: REG
+    tx_ccs_care_schedule: BLENDED
+    childcare_attending_days_per_month: 10
+    state_code: TX
+    tx_ccs_workforce_board_region: ALAMO
+  output:
+    # TWC BCY27 p. 1: $42.02 * 10 = $420.20.
+    tx_ccs_payment_rate: 420.20
 
 - name: BCY23 to BCY24 - ALAMO LCCC TRS2 Infant Full Time
   period: 2023

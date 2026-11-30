@@ -157,3 +157,8 @@ replacement = "https://dam.ldr.la.gov/taxforms/6935(11_02)F.pdf"
 prefix = "https://www.tdhca.texas.gov/section-8-housing-choice-voucher-program"
 verified = "2026-10-01"
 replacement = "https://www.tdhca.texas.gov/programs/housing-choice-voucher-section8-housing"
+
+[[dead]]
+prefix = "https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/02-20-twc.pdf"
+verified = "2026-11-29"
+replacement = "https://www.sos.state.tx.us/texreg/archive/September182026/Adopted%20Rules/40.SOCIAL%20SERVICES%20AND%20ASSISTANCE.html"
