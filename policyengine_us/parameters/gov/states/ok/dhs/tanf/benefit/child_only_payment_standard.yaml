@@ -1,0 +1,51 @@
+description: Oklahoma provides this payment standard to assistance units with only children under the Temporary Assistance for Needy Families program.
+
+metadata:
+  amount_unit: currency-USD
+  period: month
+  label: Oklahoma TANF child-only payment standard
+  type: single_amount
+  threshold_unit: person
+  reference:
+    - title: Oklahoma TANF State Plan, Appendix C-1 (7/1/2023), Schedule IX.B
+      href: https://www.oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    - title: OKDHS Appendix C-1 (7/1/2026), Schedule IX.B
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
+
+brackets:
+  - threshold:
+      2025-09-15: 1
+    amount:
+      2025-09-15: 104
+  - threshold:
+      2025-09-15: 2
+    amount:
+      2025-09-15: 205
+  - threshold:
+      2025-09-15: 3
+    amount:
+      2025-09-15: 289
+  - threshold:
+      2025-09-15: 4
+    amount:
+      2025-09-15: 373
+  - threshold:
+      2025-09-15: 5
+    amount:
+      2025-09-15: 448
+  - threshold:
+      2025-09-15: 6
+    amount:
+      2025-09-15: 526
+  - threshold:
+      2025-09-15: 7
+    amount:
+      2025-09-15: 593
+  - threshold:
+      2025-09-15: 8
+    amount:
+      2025-09-15: 658
+  - threshold:
+      2025-09-15: 9
+    amount:
+      2025-09-15: 720

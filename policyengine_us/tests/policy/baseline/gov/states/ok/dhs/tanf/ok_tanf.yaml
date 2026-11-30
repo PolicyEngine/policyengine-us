@@ -134,3 +134,66 @@
   output:
     # Family of 7: 544 - 300 = 244
     ok_tanf: 244
+
+- name: Pay the child-only grant when the parent receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        ssi:
+          2026-07: 800
+      child:
+        age:
+          2026: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OK
+  output:
+    # 2 people - 1 SSI recipient = 1 child. Schedule IX.B pays $104 - $0 = $104.
+    ok_tanf_countable_income: 0
+    ok_tanf_payment_standard: 104
+    ok_tanf: 104
+
+- name: Use the adult schedule when a second parent does not receive SSI
+  period: 2026-07
+  input:
+    people:
+      first_parent:
+        age:
+          2026: 35
+        ssi:
+          2026-07: 800
+      second_parent:
+        age:
+          2026: 34
+        ssi:
+          2026-07: 0
+      child:
+        age:
+          2026: 8
+    spm_units:
+      spm_unit:
+        members: [first_parent, second_parent, child]
+    tax_units:
+      tax_unit:
+        members: [first_parent, second_parent, child]
+    households:
+      household:
+        members: [first_parent, second_parent, child]
+        state_code:
+          2026: OK
+  output:
+    # 3 people - 1 SSI recipient = 2 members. Schedule IX.A pays $225 - $0 = $225.
+    ok_tanf_countable_income: 0
+    ok_tanf_payment_standard: 225
+    ok_tanf: 225

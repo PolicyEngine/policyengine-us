@@ -82,3 +82,59 @@
     state_code: OK
   output:
     ok_tanf_payment_standard: 650
+
+- name: Use the child-only standard when the parent receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        ssi:
+          2026-07: 800
+      child:
+        age:
+          2026: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OK
+  output:
+    # 2 people - 1 SSI recipient = 1 child. Schedule IX.B pays $104.
+    ok_tanf_payment_standard: 104
+
+- name: Use a zero standard when every member receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        receives_ssi:
+          2026-07: true
+      child:
+        age:
+          2026: 8
+        receives_ssi:
+          2026-07: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OK
+  output:
+    # 2 people - 2 SSI recipients = 0 members and a $0 standard.
+    ok_tanf_payment_standard: 0
