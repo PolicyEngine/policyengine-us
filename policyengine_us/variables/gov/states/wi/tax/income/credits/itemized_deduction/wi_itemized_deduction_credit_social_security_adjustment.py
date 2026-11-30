@@ -69,4 +69,9 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
         )
         adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
         wi_magi = max_(0, magi + shortfall + adjustment)
-        return taxable_social_security(wi_magi) - taxable_social_security(magi)
+        # With no direct difference there is no change, even in rounding.
+        return where(
+            adjustment == 0,
+            0,
+            taxable_social_security(wi_magi) - taxable_social_security(magi),
+        )
