@@ -1,3 +1,37 @@
+- name: DC GAC and the resulting SNAP allotment each count once in SPM benefits.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 40
+        employment_income: 4_000
+        wic: 0
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        wic: 0
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # GAC pays $504 per month for one eligible child: $504 * 12 = $6,048.
+    dc_gac: 6_048
+    # Monthly SNAP net income is $4,000 / 12 * 80% + $504 less the standard
+    # deduction. This rounds to $562 (subtract $209) or $554 (subtract $217).
+    # Subtract 30% rounded up from the maximum allotment for two people:
+    # 9 * ($546 - $169) + 3 * ($562 - $167) = $4,578.
+    snap: 4_578
+    # $6,048 GAC + $4,578 SNAP = $10,626.
+    spm_unit_benefits: 10_626
+
 - name: Benefits include housing subsidies by default.
   period: 2021
   input:

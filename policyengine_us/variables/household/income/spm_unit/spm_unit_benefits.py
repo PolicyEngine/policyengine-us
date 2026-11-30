@@ -18,6 +18,7 @@ class spm_unit_benefits(Variable):
             "al_ssp",
             "ak_ssp",
             "dc_ossp",  # DC benefits
+            "dc_gac",
             "id_aabd",  # Idaho benefits
             "vt_aabd",  # Vermont benefits
             "ky_ssp",  # Kentucky benefits
