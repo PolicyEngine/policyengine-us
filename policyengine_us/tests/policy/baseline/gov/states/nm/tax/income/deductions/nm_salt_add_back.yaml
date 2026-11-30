@@ -83,3 +83,172 @@
     # SALT is all income tax ($10,000), so the addback is the lesser: $81.08.
     itemized_taxable_income_deductions: 16_081.081081
     nm_salt_add_back: 81.081081
+
+- name: New Mexico adds back SALT after the federal cap phases down, 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 0
+    itemized_deductions_less_salt: 110_000
+    standard_deduction: 15_750
+  output:
+    # Line 6 = max(40,000 - 0.30 * (1,000,000 - 500,000), 10,000) = 10,000.
+    # Line 9 = 110,000 + 10,000 - 15,750 = 104,250.
+    # Line 10 = min(10,000, 104,250) = 10,000.
+    nm_salt_add_back: 10_000
+
+- name: New Mexico adds back SALT after the federal cap phases down, 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 0
+    itemized_taxable_income_deductions: 108_783.78
+    standard_deduction: 16_100
+  output:
+    # Line 6 = max(40,400 - 0.30 * (1,000,000 - 505,000), 10,000) = 10,000.
+    # Line 9 = 108,783.78 - 16,100 = 92,683.78.
+    # Line 10 = min(10,000, 92,683.78) = 10,000.
+    nm_salt_add_back: 10_000
+
+- name: New Mexico adds back the phased-down cap when it falls below line 9, 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 0
+    itemized_taxable_income_deductions: 30_000
+    standard_deduction: 16_100
+  output:
+    # Line 6 = max(40,400 - 0.30 * (1,000,000 - 505,000), 10,000) = 10,000.
+    # Line 9 = 30,000 - 16,100 = 13,900.
+    # Line 10 = min(10,000, 13,900) = 10,000.
+    nm_salt_add_back: 10_000
+
+- name: New Mexico limits the add-back to line 9 after the phase-down, 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 0
+    itemized_deductions_less_salt: 10_000
+    standard_deduction: 15_750
+  output:
+    # Line 6 = max(40,000 - 0.30 * (1,000,000 - 500,000), 10,000) = 10,000.
+    # Line 9 = 10,000 + 10,000 - 15,750 = 4,250.
+    # Line 10 = min(10,000, 4,250) = 4,250.
+    nm_salt_add_back: 4_250
+
+- name: New Mexico prorates SALT after a partial phase-down, 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 600_000
+    state_and_local_sales_or_income_tax: 30_000
+    real_estate_taxes: 10_000
+    itemized_taxable_income_deductions: 100_000
+    standard_deduction: 16_100
+  output:
+    # Line 4 = 40,400 - 0.30 * (600,000 - 505,000) = 11,900.
+    # Line 3 = 30,000 / 40,000 = 0.75.
+    # Line 6 = min(11,900 * 0.75, 11,900) = 8,925.
+    # Line 9 = 100,000 - 16,100 = 83,900.
+    # Line 10 = min(8,925, 83,900) = 8,925.
+    nm_salt_add_back: 8_925
+
+- name: New Mexico adds back SALT before the phase-down, 2024
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 0
+    itemized_deductions_less_salt: 110_000
+    standard_deduction: 14_600
+  output:
+    # Line 6 = min(10,000, 50,000) = 10,000.
+    # Line 9 = 110,000 + 10,000 - 14,600 = 105,400.
+    # Line 10 = min(10,000, 105,400) = 10,000.
+    nm_salt_add_back: 10_000
+
+- name: New Mexico tax for a $1 million single filer with $110,000 of gifts, 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 110_000
+        real_estate_taxes: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    # Line 6 = max(40,000 - 0.30 * (1,000,000 - 500,000), 10,000) = 10,000.
+    # Line 9 = 110,000 + 10,000 - 15,750 = 104,250.
+    # Line 10 = min(10,000, 104,250) = 10,000.
+    nm_salt_add_back: 10_000
+    # Federal total = 110,000 + 10,000 = 120,000.
+    # Taxable income = 1,000,000 + 10,000 - 120,000 = 890,000.
+    nm_taxable_income: 890_000  # integration check
+    # Tax = 9,748 + 0.059 * (890,000 - 210,000) = 49,868.00.
+    nm_income_tax_before_non_refundable_credits: 49_868.00  # integration check
+
+- name: New Mexico tax for a $1 million single filer with $110,000 of gifts, 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 110_000
+        real_estate_taxes: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    # Line 6 = max(40,400 - 0.30 * (1,000,000 - 505,000), 10,000) = 10,000.
+    # Gifts = 110,000 - 0.005 * 1,000,000 = 105,000.
+    # Federal total before section 68 = 105,000 + 10,000 = 115,000.
+    # 1,000,000 - 640,600 = 359,400 > 115,000.
+    # Federal total after section 68 = 115,000 * 35/37 = 108,783.78.
+    # Line 9 = 108,783.78 - 16,100 = 92,683.78.
+    # Line 10 = min(10,000, 92,683.78) = 10,000.
+    nm_salt_add_back: 10_000
+    # Taxable income = 1,000,000 + 10,000 - 108,783.78 = 901,216.22.
+    nm_taxable_income: 901_216.22  # integration check
+    # Tax = 9,748 + 0.059 * (901,216.22 - 210,000) = 50,529.76.
+    nm_income_tax_before_non_refundable_credits: 50_529.76  # integration check

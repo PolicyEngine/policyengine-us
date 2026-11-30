@@ -17,7 +17,6 @@ class nm_salt_add_back(Variable):
 
     def formula(tax_unit, period, parameters):
         itemizes = tax_unit("tax_unit_itemizes", period)
-        filing_status = tax_unit("filing_status", period)
         p = parameters(period).gov.irs.deductions
 
         # tax/income, federal Schedule A, line 5a. 1
@@ -30,9 +29,8 @@ class nm_salt_add_back(Variable):
         mask = total_salt != 0
         salt_ratio[mask] = salt_sales_or_income[mask] / total_salt[mask]
 
-        # line 5e. 4
-        salt_cap = p.itemized.salt_and_real_estate.cap[filing_status]
-        salt_claimed = min_(salt_cap, total_salt)
+        # Worksheet line 4 is Schedule A line 5e after the federal phase-down.
+        salt_claimed = min_(tax_unit("salt_cap", period), total_salt)
 
         # 5 = salt_claimed * salt_ratio
         # 6 = min(5, 4)
