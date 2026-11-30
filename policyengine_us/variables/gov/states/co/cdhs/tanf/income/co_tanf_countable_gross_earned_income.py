@@ -9,4 +9,30 @@ class co_tanf_countable_gross_earned_income(Variable):
     definition_period = YEAR
     defined_for = StateCode.CO
 
-    adds = "gov.states.co.cdhs.tanf.income.earned"
+    reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=54",
+        "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=49",
+    )
+
+    def formula(spm_unit, period, parameters):
+        sources = parameters(period).gov.states.co.cdhs.tanf.income.earned
+        return add(spm_unit, period, sources)
+
+    def formula_2018_09_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.co.cdhs.tanf.income
+        person = spm_unit.members
+        earnings = add(person, period, p.earned)
+        dependent_child = person("is_child", period) | person(
+            "co_tanf_is_older_dependent_student", period
+        )
+        in_school = (
+            person("is_in_secondary_school", period)
+            | person("is_full_time_college_student", period)
+            | person("is_part_time_college_student", period)
+        )
+        full_time_student = person("is_full_time_student", period)
+        part_time_worker = (
+            person("weekly_hours_worked", period) < p.full_time_employment_hours
+        )
+        exempt = dependent_child & in_school & (full_time_student | part_time_worker)
+        return spm_unit.sum(where(exempt, 0, earnings))

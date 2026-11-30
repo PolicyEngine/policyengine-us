@@ -1,0 +1,12 @@
+description: Colorado Works counts qualifying full-time secondary students as dependent children below this age.
+values:
+  2018-09-01: 19
+metadata:
+  unit: year
+  period: year
+  label: Colorado Works dependent student age limit
+  reference:
+    - title: 9 CCR 2503-6, Section 3.601 — Program Definitions (September 2018 edition)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=4
+    - title: 9 CCR 2503-6, Section 3.601 — Program Definitions (July 2025 edition)
+      href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=6

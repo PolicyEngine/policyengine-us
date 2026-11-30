@@ -1,0 +1,12 @@
+description: Colorado Works uses this usual weekly hours threshold as a proxy for full-time employment when applying the student earnings disregard.
+values:
+  2018-09-01: 35
+metadata:
+  unit: hour
+  period: week
+  label: Colorado Works full-time employment hours proxy
+  reference:
+    - title: 9 CCR 2503-6, Section 3.605.4.A.24.b — Student earned income disregard
+      href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=49
+    - title: U.S. Bureau of Labor Statistics Current Population Survey — Usual full time and usual part time
+      href: https://www.bls.gov/cps/definitions.htm#fullparttime

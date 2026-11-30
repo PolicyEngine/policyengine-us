@@ -102,3 +102,36 @@
   output:
     # need_standard.main[0][0] = $0
     co_tanf_need_standard: 0
+
+- name: The need standard counts an older secondary student and preserves the pregnancy count.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      pregnant_parent:
+        age: 35
+        is_pregnant: true
+      child:
+        age: 8
+    spm_units:
+      student_family:
+        members: [parent, student]
+      pregnancy_family:
+        members: [pregnant_parent, child]
+    households:
+      student_home:
+        members: [parent, student]
+        state_code: CO
+      pregnancy_home:
+        members: [pregnant_parent, child]
+        state_code: CO
+  output:
+    # One caretaker in each unit. The student counts once ($331 x 12).
+    # The child and the unborn child count once each ($421 x 12).
+    co_tanf_need_standard: [3_972, 5_052]
+    co_tanf_count_children: [1, 2]

@@ -967,3 +967,88 @@
   output:
     co_tanf_eligible: false
     co_tanf: 0
+
+- name: Case 31, a dependent full-time secondary student's earnings are disregarded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income: 1_200
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CO
+  output:
+    # Exempt all $100 x 12 in student wages. The grant is $488 x 12.
+    co_tanf_countable_gross_earned_income: 0
+    co_tanf: 5_856
+
+- name: Case 32, two dependent secondary students with exempt earnings.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      older_student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      younger_student:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income: 1_200
+    spm_units:
+      family:
+        members: [parent, older_student, younger_student]
+    households:
+      home:
+        members: [parent, older_student, younger_student]
+        state_code: CO
+  output:
+    # One caretaker and two children: need $421 x 12 and grant $620 x 12.
+    # Exempt all $100 x 12 in student wages, so the family gets the full grant.
+    co_tanf_count_children: 2
+    co_tanf_countable_gross_earned_income: 0
+    co_tanf_need_standard: 5_052
+    co_tanf_grant_standard: 7_440
+    co_tanf: 7_440
+
+- name: Case 33, part-time students who work full time have countable earnings.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 1_200
+      part_time_worker:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: false
+        weekly_hours_worked: 34
+        employment_income: 1_200
+      full_time_worker:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: false
+        weekly_hours_worked: 35
+        employment_income: 1_200
+    spm_units:
+      family:
+        members: [parent, part_time_worker, full_time_worker]
+    households:
+      home:
+        members: [parent, part_time_worker, full_time_worker]
+        state_code: CO
+  output:
+    # $1,200 from the parent + $1,200 from the 35-hour worker. Exempt the
+    # $1,200 from the 34-hour worker.
+    co_tanf_countable_gross_earned_income: 2_400
