@@ -37,3 +37,39 @@
   output:
     tanf_if_takes_up: 1_740
     tanf: 1_740
+
+- name: Minnesota pays state-funded MFIP to a family with TPS.
+  period: 2026-04
+  input:
+    people:
+      adult:
+        age:
+          2026: 30
+        immigration_status:
+          2026: TPS
+      child:
+        age:
+          2026: 8
+        immigration_status:
+          2026: TPS
+    spm_units:
+      unit:
+        members: [adult, child]
+        takes_up_tanf_if_eligible:
+          2026: true
+    households:
+      household:
+        members: [adult, child]
+        state_code:
+          2026: MN
+  output:
+    # With no income, the $1,114 combined payment includes $453 for food.
+    # The remaining $661 is state-funded cash, so federal TANF is $0.
+    is_citizen_or_legal_immigrant:
+      2026: [false, false]
+    mn_mfip_eligible: true
+    mn_mfip: 661
+    tanf_if_takes_up:
+      2026: 0
+    tanf:
+      2026: 0

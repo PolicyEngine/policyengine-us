@@ -1,0 +1,14 @@
+description: Minnesota requires a minor child to have a caregiver to qualify for MFIP on the basis of having a child.
+values:
+  0001-01-01: false
+  1998-01-01: true
+metadata:
+  unit: bool
+  label: Minnesota MFIP requires a caregiver for a minor child
+  reference:
+    - title: Minnesota Statutes § 142G.17, subdivision 2
+      href: https://www.revisor.mn.gov/statutes/cite/142G.17#stat.142G.17.2
+    - title: Minnesota Statutes § 142G.13, subdivisions 1 and 2
+      href: https://www.revisor.mn.gov/statutes/cite/142G.13
+    - title: Minnesota Laws 1997, chapter 85, article 1, sections 1 and 9
+      href: https://www.revisor.mn.gov/laws/1997/0/85/

@@ -98,8 +98,7 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # Per MN Stat. 142G.11, a member must be citizen or qualified noncitizen
-    # Child is citizen, so unit is eligible
+    # The citizen child satisfies the unit's immigration requirement.
     mn_mfip_eligible: true
 
 - name: Case 6, ineligible all undocumented.
@@ -121,5 +120,76 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # No member is citizen or qualified noncitizen
+    # No member has an eligible immigration status.
     mn_mfip_eligible: false
+
+- name: Initial income screen passes but the combined payment is zero.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income_before_lsr:
+          2026: 31_200
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [adult, child]
+        childcare_expenses:
+          2026: 2_100
+    households:
+      household:
+        members: [adult, child]
+        state_code: MN
+  output:
+    # Monthly eligibility income: ($2,600 - $175 - $65) / 2 = $1,180.
+    # Payment earnings: ($2,600 - $65) / 2 = $1,267.50, above the family wage level.
+    mn_mfip_countable_income_for_eligibility: 1_180
+    mn_mfip_income_eligible: true
+    mn_mfip_eligible: false
+    mn_mfip: 0
+
+- name: The one-dollar minimum applies to the combined payment.
+  period: 2026-01
+  input:
+    people:
+      adult_above:
+        age: 30
+        workers_compensation: 13_344
+      child_above:
+        age: 8
+      adult_at:
+        age: 30
+        workers_compensation: 13_356
+      child_at:
+        age: 8
+      adult_below:
+        age: 30
+        workers_compensation: 13_368
+      child_below:
+        age: 8
+    spm_units:
+      above:
+        members: [adult_above, child_above]
+      at:
+        members: [adult_at, child_at]
+      below:
+        members: [adult_below, child_below]
+    households:
+      household_above:
+        members: [adult_above, child_above]
+        state_code: MN
+      household_at:
+        members: [adult_at, child_at]
+        state_code: MN
+      household_below:
+        members: [adult_below, child_below]
+        state_code: MN
+  output:
+    # Monthly workers' compensation is $1,112, $1,113 and $1,114.
+    # Subtract from the $1,114 standard to get $2, $1 and $0 before food.
+    mn_mfip_countable_unearned_income: [1_112, 1_113, 1_114]
+    mn_mfip_income_eligible: [true, true, true]
+    mn_mfip_eligible: [true, true, false]
+    mn_mfip: [0, 0, 0]

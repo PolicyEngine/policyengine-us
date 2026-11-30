@@ -1,0 +1,15 @@
+description: Minnesota recognizes these additional immigration statuses for state-funded MFIP.
+values:
+  0001-01-01: []
+  2024-05-01:
+    - TPS
+metadata:
+  unit: list
+  label: Minnesota MFIP state-funded immigration statuses
+  reference:
+    - title: Minnesota Statutes § 142G.11, subdivision 1
+      href: https://www.revisor.mn.gov/statutes/cite/142G.11#stat.142G.11.1
+    - title: Minnesota Combined Manual 0031.03.21, Temporary Protected Status
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CM_00310321
+    - title: Minnesota Combined Manual 0031.03.21, May 2024 edition
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=145670

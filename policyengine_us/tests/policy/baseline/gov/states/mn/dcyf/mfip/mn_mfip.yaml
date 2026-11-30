@@ -206,3 +206,22 @@
     # Gross: max(1087-700, 0) = $387
     # Cash benefit: max(387-445, 0) = $0 (food subtraction floor hit)
     mn_mfip: 0
+
+- name: A nonpregnant minor living alone has no caregiver.
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: 17
+        is_pregnant: false
+    spm_units:
+      unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: MN
+  output:
+    # One child and zero caregivers means no eligibility and $0 cash.
+    mn_mfip_eligible: false
+    mn_mfip: 0

@@ -1,0 +1,13 @@
+description: Minnesota requires at least this monthly combined cash and food payment for MFIP eligibility.
+values:
+  0001-01-01: 0
+  1998-01-01: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota MFIP minimum combined payment
+  reference:
+    - title: Minnesota Statutes § 142G.16, subdivision 2
+      href: https://www.revisor.mn.gov/statutes/cite/142G.16#stat.142G.16.2
+    - title: Minnesota Laws 1997, chapter 85, article 1, sections 1 and 13
+      href: https://www.revisor.mn.gov/laws/1997/0/85/
