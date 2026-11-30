@@ -94,5 +94,5 @@ class nj_taking_property_tax_deduction(Variable):
             taxes_without_deduction - taxes_with_deduction + ctc_gain + cdcc_gain
         )
 
-        # choose between taxable income deduction and refundable credit
-        return deduction_benefit > credit_amount
+        # Round away floating-point noise before comparing the benefit.
+        return np.round(deduction_benefit, 8) >= credit_amount

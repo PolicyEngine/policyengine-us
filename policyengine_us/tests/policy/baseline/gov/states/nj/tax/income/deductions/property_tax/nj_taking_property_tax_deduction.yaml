@@ -296,3 +296,16 @@
     cdcc: 600
   output:
     nj_taking_property_tax_deduction: false
+
+- name: Filer takes the deduction when it saves exactly $50 in tax
+  # They save 3.5% of $1,397 and 5.525% of $20, for $50 in total.
+  period: 2023
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_property_tax_deduction_eligible: true
+    nj_taxable_income_before_property_tax_deduction: 40_020
+    nj_potential_property_tax_deduction: 1_417
+    cdcc: 0
+  output:
+    nj_taking_property_tax_deduction: true
