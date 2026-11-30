@@ -110,7 +110,7 @@
   output:
     ky_ssp_earned_income:
       2026: [6_000]
-    # MS 2450 C: active farm income is earned; ($500 - $65) / 2.
+    # MS 2450 C (unverified): active farm income is earned; ($500 - $65) / 2.
     ky_ssp_countable_income: [217.50]
 
 - name: Case 7, qualifying partnership profit is earned income.
@@ -174,7 +174,7 @@
   output:
     ky_ssp_earned_income:
       2026: [6_000]
-    # MS 2450 C.8(b) disallows loss from one business to another.
+    # MS 2450 C.8(b) (unverified) disallows loss from one business to another.
     ky_ssp_countable_income: [217.50]
 
 - name: Case 10, a partnership loss cannot reduce positive SSTB income.

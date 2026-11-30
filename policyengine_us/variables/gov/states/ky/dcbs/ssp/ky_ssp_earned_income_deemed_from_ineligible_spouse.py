@@ -16,15 +16,13 @@ class ky_ssp_earned_income_deemed_from_ineligible_spouse(Variable):
     defined_for = StateCode.KY
     reference = (
         "https://apps.legislature.ky.gov/law/kar/titles/921/002/015/",
-        # PDF pages 187-188.
-        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=187",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf",
     )
     documentation = (
         "Kentucky applies each month's SSI child allocations to the ineligible "
-        "spouse's Kentucky earnings. Under 921 KAR 2:015 section 8(1) and "
-        "MS 2450 B.4, C.7 and C.8(b), Kentucky counts each business's positive "
-        "profit and disregards its losses."
+        "spouse's Kentucky earnings. This variable takes those earnings from "
+        "ky_ssp_earned_income, which counts each business's positive profit "
+        "and disregards its losses."
     )
 
     def formula(person, period, parameters):
