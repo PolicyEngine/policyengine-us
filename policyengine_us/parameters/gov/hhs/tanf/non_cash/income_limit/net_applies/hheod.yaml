@@ -52,6 +52,8 @@ ID:
   # stay subject to the net income standard (16.03.04.010). The archived
   # 2017 and 2022 chapters carry the same text, so the test applies from
   # the start of the series.
+  # House Bill 730 ends BBCE in Idaho from July 1, 2026 (see asset_limit),
+  # so this value has no effect after that date.
   2015-10-01: true
 IL:
   2015-10-01: false

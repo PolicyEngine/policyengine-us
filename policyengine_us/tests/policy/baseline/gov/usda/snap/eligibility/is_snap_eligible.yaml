@@ -894,3 +894,30 @@
     is_snap_eligible: true
     # $785 - ceil(30% x $2,031 = $609.30) = $785 - $610.
     snap: 175
+
+# Idaho House Bill 730 ends BBCE from July 1, 2026 (Idaho Code 56-205A(6)
+# and (7)). A household with assets above the federal $3,000 limit and below
+# the $5,000 Idaho BBCE limit is eligible through BBCE in June 2026 and fails
+# the federal asset test from July 2026. The household has no children, so
+# it gets no TANF cash, which would still confer categorical eligibility.
+- name: Idaho working adult with $4,000 in assets is SNAP eligible in June 2026 but not from July 2026.
+  period: 2026
+  input:
+    people:
+      person_1:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 40
+    spm_units:
+      spm_unit:
+        members: [person_1]
+        snap_assets: 4_000
+    households:
+      household:
+        members: [person_1]
+        state_code: ID
+  output:
+    is_snap_eligible:
+      2026-06: true
+      2026-07: false
+      2026-12: false
