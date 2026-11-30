@@ -79,3 +79,65 @@
   output:
     ak_permanent_fund_dividend_eligible: [true, false]
     ak_permanent_fund_dividend: [2_072, 0]
+
+- name: Case 8, an applicant who moved to Alaska after the qualifying year gets neither payment.
+  period: 2026
+  # Alaska PFD Division, Eligibility Requirements, first 2026 requirement.
+  # https://pfd.alaska.gov/eligibility/eligibility-requirements
+  # Washington in 2025 makes eligibility false. 0 x 1,000 = 0 and 0 x 200 = 0.
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: WA, 2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: false
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Case 9, an applicant granted asylum after the qualifying year gets neither payment.
+  period: 2026
+  # Alaska PFD Division, Immigration, proof of asylum.
+  # https://pfd.alaska.gov/eligibility/immigration
+  # Fixed-term parole in 2025 falls outside the status list. 0 x 1,000 = 0 and 0 x 200 = 0.
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: ASYLEE}
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: AK, 2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: false
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Case 10, a child born after the qualifying year gets neither payment.
+  period: 2026
+  # Alaska PFD Division, Applying for a Child, birth certificate.
+  # https://pfd.alaska.gov/application/applying-for-a-child
+  # Alaska DOR release 26-004 provides 1,000 in PFD and 200 in energy relief.
+  # https://dor.alaska.gov/department-of-revenue/news-detail/2026/09/28/department-of-revenue-announces-2026-permanent-fund-dividend-amount
+  # The qualifying parent receives 1,000 + 200. A 2026 birth is after 2025,
+  # so the child receives 0 + 0.
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 0
+        birth_year: 2026
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false]
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
