@@ -321,14 +321,64 @@
     mt_medical_and_dental_expenses_indiv: [4_000, 0, 0]
     mt_medical_expense_deduction_indiv: [3_000, 0, 0]
 
-- name: Each spouse filing separately on the same form uses their own column's Montana AGI
+- name: Status 2a return with column A above its floor and column B without expenses
   period: 2022
+  absolute_error_margin: 0.01
   input:
-     other_medical_expenses: 10_000
-     mt_agi_indiv: 60_000
-     state_code: MT
-     is_tax_unit_head_or_spouse: true
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        other_medical_expenses: 10_000
+        mt_agi_indiv: 60_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        other_medical_expenses: 0
+        mt_agi_indiv: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
   output:
-     # Itemized Deductions Schedule line 1 in that spouse's column:
-     # 10,000 - 7.5% x 60,000 = 5,500.
-     mt_medical_expense_deduction_indiv: 5_500
+    # 2022 Form 2, Itemized Deductions Schedule line 1, uses each column's AGI.
+    # A: 10,000 - 7.5% x 60,000 = 5,500. B: 0 - 7.5% x 0 = 0.
+    mt_medical_expense_deduction_indiv: [5_500, 0]
+
+- name: Status 2a spouses split a dependent's medical expenses equally
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        other_medical_expenses: 1_000
+        mt_agi_indiv: 60_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        other_medical_expenses: 500
+        mt_agi_indiv: 20_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        other_medical_expenses: 6_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        # The spouses agree to split the joint-account expense in half.
+        mt_dependent_medical_expense_head_share: 0.5
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    # Line 1a: A gets 1,000 + 3,000 = 4,000. B gets 500 + 3,000 = 3,500.
+    mt_medical_and_dental_expenses_indiv: [4_000, 3_500, 0]
+    # Line 1: A gets max(0, 4,000 - 7.5% x 60,000) = 0.
+    # B gets 3,500 - 7.5% x 20,000 = 2,000.
+    mt_medical_expense_deduction_indiv: [0, 2_000, 0]

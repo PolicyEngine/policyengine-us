@@ -1,1 +1,1 @@
-Add Montana 2021–2023 joint-return medical and standard deduction tests for a dependent's Treasury interest, the 2021 joint and 2023 single maximums, a separate-filing column and the 2026 federal floor.
+Expanded Montana deduction coverage for the 2021 joint and 2023 single standard deduction caps, 2021 joint medical expenses, 2022 separate columns and dependent expenses, the dependent Treasury-interest regression, and the 2026 federal medical floor.
