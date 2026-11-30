@@ -1,4 +1,8 @@
-description: The IRS allows the qualified passenger vehicle loan interest deduction when this is true.
+description: >-
+  The IRS allows the qualified passenger vehicle loan interest deduction when this is true.
+  To extend the deduction beyond the current-law window, a reform must also add
+  auto_loan_interest_deduction to gov.irs.deductions.deductions_if_itemizing and
+  gov.irs.deductions.deductions_if_not_itemizing for the same years.
 values:
   0000-01-01: false
   2025-01-01: true

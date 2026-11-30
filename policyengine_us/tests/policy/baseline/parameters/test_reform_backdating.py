@@ -342,6 +342,27 @@ def test_simulation_reform_leaves_earlier_years():
     )
 
 
+def test_auto_loan_interest_with_cap_removed_after_expiry():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "filer": {
+                    "age": {2029: 40},
+                    "employment_income": {2029: 65_000},
+                    "qualified_passenger_vehicle_loan_interest_person": {
+                        2029: AUTO_LOAN_INTEREST
+                    },
+                },
+            },
+        },
+        reform=Reform.from_dict(
+            {"gov.irs.deductions.auto_loan_interest.cap": {"2029-01-01": None}},
+            country_id="us",
+        ),
+    )
+    assert simulation.calculate("auto_loan_interest_deduction", 2029)[0] == 0
+
+
 def test_structural_reform_detected_at_start_instant_before_2024():
     # Detection reads the structural switches from ``start_instant``. The old
     # order read them before backdating, so building at a start before some
