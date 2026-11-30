@@ -17,6 +17,8 @@ metadata:
       href: https://otda.ny.gov/policy/directives/2024/ADM/24-ADM-04.pdf
     - title: 25-ADM-04 Earned Income Disregard (64%, effective 2025-06-01)
       href: https://otda.ny.gov/policy/directives/2025/ADM/25-ADM-04.pdf
+    - title: NYC DSS Community Updates, Earned Income Disregard Effective June 2026
+      href: https://www.nyc.gov/site/hra/partners/community-updates.page#faq-earned-dis
 
 values:
   1998-01-01: 0.42
@@ -25,3 +27,4 @@ values:
   2023-06-01: 0.62
   2024-06-01: 0.63
   2025-06-01: 0.64
+  2026-06-01: 0.65

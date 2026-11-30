@@ -1,0 +1,17 @@
+description: New York applies the percentage earned income disregard in the initial TANF needs test if the family received assistance in any of this many previous months.
+
+values:
+  1998-01-01: 0
+  2015-06-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: New York TANF prior receipt lookback for the percentage earned income disregard
+  reference:
+    - title: New York City HRA Policy Directive 15-15-ELI, Applying the EID
+      href: https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=4
+    - title: New York State Register, 18 NYCRR 352.20(d)
+      href: https://dos.ny.gov/system/files/documents/2023/02/020123.pdf#page=22
+    - title: New York State Register, Notice of Adoption TDA-05-23-00017-A
+      href: https://dos.ny.gov/system/files/documents/2023/05/051023.pdf#page=28

@@ -4,6 +4,7 @@
   period: 2023-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 0
     tanf_gross_unearned_income: 0
@@ -14,6 +15,7 @@
   period: 2023-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 100
     tanf_gross_unearned_income: 100
@@ -24,6 +26,7 @@
   period: 2023-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 200
     tanf_gross_unearned_income: 200
@@ -36,6 +39,7 @@
   period: 2022-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_gross_income_eligible: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 100
@@ -47,6 +51,7 @@
   period: 2022-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_gross_income_eligible: false
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 100
@@ -58,6 +63,7 @@
   period: 2022-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_gross_income_eligible: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 200
@@ -71,6 +77,7 @@
   period: 2023-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 336
     tanf_gross_unearned_income: 0
@@ -82,6 +89,7 @@
   period: 2023-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_need_standard: 336
     ny_tanf_countable_earned_income: 335
     tanf_gross_unearned_income: 0
@@ -93,6 +101,7 @@
   period: 2023-01
   input:
     state_code: NY
+    is_tanf_enrolled: true
     ny_tanf_gross_income_eligible: false
     ny_tanf_need_standard: 336
     ny_tanf_countable_income: 100
@@ -100,3 +109,44 @@
     # Post-reform: gross income test is ignored
     # Only needs test applies: $100 < $336 → passes
     ny_tanf_income_eligible: true
+
+- name: First-time applicant fails the needs test without the percentage disregard.
+  period: 2026-11
+  input:
+    state_code:
+      2026: NY
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 12_000
+    is_tanf_enrolled: false
+    is_demographic_tanf_eligible: true
+  output:
+    # $1,000 monthly earnings - $150 work expense = $850.
+    # $850 exceeds the $574 whole-dollar need standard.
+    ny_tanf_income_eligible: false
+    ny_tanf: 0
+
+- name: An applicant retains the percentage disregard through the fourth month after receipt.
+  period: 2026-11
+  input:
+    state_code:
+      2026: NY
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 12_000
+    is_tanf_enrolled:
+      2026-07: true
+      2026-11: false
+      2026-12: false
+  output:
+    # November is the fourth month after receipt. $1,000 × 35% - $150 = $200.
+    # December is the fifth month. $1,000 - $150 = $850, above $574.
+    ny_tanf_income_eligible:
+      2026-11: true
+      2026-12: false

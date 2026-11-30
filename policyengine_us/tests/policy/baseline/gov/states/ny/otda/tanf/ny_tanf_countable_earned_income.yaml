@@ -98,3 +98,18 @@
     # $1,000 × (1 - 0.64) = $360
     # $360 - $150 = $210
     ny_tanf_countable_earned_income: 210
+
+- name: The earned income disregard increases from 64 percent in May to 65 percent in June 2026.
+  period: 2026-06
+  input:
+    state_code:
+      2026: NY
+    tanf_gross_earned_income:
+      2026-05: 2_035
+      2026-06: 2_035
+  output:
+    # May: $2,035 × 36% - $150 = $582.60.
+    # June: $2,035 × 35% - $150 = $562.25.
+    ny_tanf_countable_earned_income:
+      2026-05: 582.60
+      2026-06: 562.25

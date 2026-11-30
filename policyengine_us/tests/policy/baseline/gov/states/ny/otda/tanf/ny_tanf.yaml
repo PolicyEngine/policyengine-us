@@ -62,3 +62,62 @@
     ny_tanf_countable_income: 0
   output:
     ny_tanf: 336
+
+- name: The June disregard increase restores a November grant for a recipient.
+  period: 2026-11
+  input:
+    state_code:
+      2026: NY
+    is_tanf_enrolled: true
+    is_demographic_tanf_eligible: true
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 24_420
+  output:
+    # $2,035 × 35% - $150 = $562.25. $574 - $562.25 = $11.75.
+    # Round the grant down to $11.
+    ny_tanf: 11
+
+- name: An otherwise eligible recipient gets no payment below ten dollars.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_eligible: true
+    ny_tanf_need_standard: 574
+    ny_tanf_countable_income: 564.01
+  output:
+    # $574 - $564.01 = $9.99, below the $10 payment minimum.
+    ny_tanf: 0
+
+- name: A fractional grant above the payment minimum rounds down.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_eligible: true
+    ny_tanf_need_standard: 574
+    ny_tanf_countable_income: 563.50
+  output:
+    # $574 - $563.50 = $10.50, rounded down to $10.
+    ny_tanf: 10
+
+- name: A recipient receives exactly the ten-dollar minimum.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    is_tanf_enrolled: true
+    is_demographic_tanf_eligible: true
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 23_800
+  output:
+    # ($23,800 / 12) × 36% - $150 = $564. $574 - $564 = $10.
+    ny_tanf: 10

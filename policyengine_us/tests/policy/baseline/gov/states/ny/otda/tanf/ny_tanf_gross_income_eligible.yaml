@@ -19,9 +19,9 @@
         members: [person1, person2]
   output:
     # Need standard for 2 people, no shelter:
-    # Basic ($252) + home energy ($22.50) + supp. energy ($17) = $291.50
-    # 185% threshold: $291.50 × 1.85 = $539.275
-    # Gross income: $400/month <= $539.275 → passes
+    # $252 basic + $22.50 home energy + $17 supplemental = $291.50, rounded down to $291.
+    # 185% threshold: $291 × 1.85 = $538.35
+    # Gross income: $400/month <= $538.35 → passes
     ny_tanf_gross_income_eligible: true
 
 - name: Case 2, pre-reform gross income above 185% threshold.
@@ -41,9 +41,9 @@
       spm_unit:
         members: [person1, person2]
   output:
-    # Need standard for 2 people, no shelter: $291.50
-    # 185% threshold: $291.50 × 1.85 = $539.275
-    # Gross income: $600/month > $539.275 → fails
+    # Need standard for 2 people, no shelter: $291 after rounding
+    # 185% threshold: $291 × 1.85 = $538.35
+    # Gross income: $600/month > $538.35 → fails
     ny_tanf_gross_income_eligible: false
 
 - name: Case 3, post-reform gross income test still calculated.
@@ -65,7 +65,7 @@
   output:
     # Even post-reform, this variable calculates the gross income test
     # (ny_tanf_income_eligible handles whether to use it).
-    # Need standard for 2 people, no shelter: $291.50
-    # 185% threshold: $539.275
-    # Gross income $400/month <= $539.275 → passes
+    # Need standard for 2 people, no shelter: $291 after rounding
+    # 185% threshold: $538.35
+    # Gross income $400/month <= $538.35 → passes
     ny_tanf_gross_income_eligible: true

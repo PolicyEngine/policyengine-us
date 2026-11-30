@@ -1,0 +1,12 @@
+description: New York issues a monthly TANF payment only if the grant is at least this amount.
+
+values:
+  2012-10-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York TANF minimum monthly payment
+  reference:
+    - title: New York Social Services Law § 131-a(3)(b)
+      href: https://www.nysenate.gov/legislation/laws/SOS/131-A
