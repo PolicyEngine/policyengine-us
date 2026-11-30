@@ -42,6 +42,18 @@ programs:
     verified_start_year: 2018
     notes: Social Security and Medicare
 
+  - id: wi_veterans_property_tax_credit
+    name: Wisconsin veterans property tax credit
+    full_name: Wisconsin Veterans and Surviving Spouses Property Tax Credit
+    category: Taxes
+    agency: Wisconsin Department of Revenue
+    status: partial
+    coverage: Wisconsin
+    variable: wi_veterans_property_tax_credit
+    parameter_prefix: gov.states.wi.tax.income.credits.veterans_property_tax_credit
+    verified_start_year: 2025
+    notes: Requires source-qualified claimant, election, and municipal payment facts, including a qualified net property tax amount.
+
   # --- USDA programs ---
   - id: snap
     name: SNAP

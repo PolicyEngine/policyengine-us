@@ -206,3 +206,20 @@
   output:
     wi_veterans_property_tax_credit: [1_500, 1_500]
     wi_veterans_property_tax_credit_incompatible_credits_disallowed: [true, true]
+
+# 2025 Form 1 instructions, p. 13: $2,000.49999 × 100% is below
+# $2,000.50, so the whole-dollar credit is $2,000.
+- name: Allocated taxes just below a half dollar round down.
+  period: 2025
+  input:
+    state_code: WI
+    wi_veterans_property_tax_credit_qualified_property_taxes: 2000.49999
+    wi_veterans_property_tax_credit_claimant_type: ELIGIBLE_VETERAN
+    wi_veterans_property_tax_credit_wdva_verified: true
+    wi_veterans_property_tax_credit_property_qualified: true
+    wi_veterans_property_tax_credit_claim_permitted: true
+    wi_veterans_property_tax_credit_elected: true
+    wi_veterans_property_tax_credit_spouse_claim_status: NOT_CLAIMED
+    wi_veterans_property_tax_credit_facts_available: true
+  output:
+    wi_veterans_property_tax_credit: 2_000

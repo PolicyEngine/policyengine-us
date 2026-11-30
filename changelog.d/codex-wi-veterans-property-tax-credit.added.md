@@ -1,0 +1,1 @@
+Added Wisconsin’s Veterans and Surviving Spouses Property Tax Credit with coordinated credit and retirement elections and corrected historical School Property Tax Credit caps for married separate and married head-of-household filers.

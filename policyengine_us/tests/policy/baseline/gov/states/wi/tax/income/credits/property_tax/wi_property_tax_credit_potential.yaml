@@ -159,3 +159,26 @@
     wi_veterans_property_tax_credit_retirement_income_exclusion_claimed: [false, false, false, false]
   output:
     wi_property_tax_credit_potential: [500, 500, 300, 300]
+
+# Wis. Stat. 71.07(9)(b): 12% × $1,250 = $150 for separate filers.
+# For joint, surviving-spouse, and single filers, 12% × $2,500 = $300.
+- name: Prior-year married separate filers get the historical School ceiling.
+  period: 2024
+  input:
+    state_code: [WI, WI, WI, WI]
+    filing_status: [SEPARATE, JOINT, SURVIVING_SPOUSE, SINGLE]
+    real_estate_taxes: [2_500, 2_500, 2_500, 2_500]
+  output:
+    wi_property_tax_credit_potential: [150, 300, 300, 300]
+
+# 2024 Form 1 instructions, p. 18: 12% × $1,250 = $150 for married
+# heads of household; 12% × $2,500 = $300 for the ordinary ceiling.
+- name: Prior-year School ceilings honor a known head-of-household marital status.
+  period: 2024
+  input:
+    state_code: [WI, WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    wi_school_property_tax_credit_marital_status: [MARRIED, UNMARRIED, UNKNOWN]
+    real_estate_taxes: [2_500, 2_500, 2_500]
+  output:
+    wi_property_tax_credit_potential: [150, 300, 300]

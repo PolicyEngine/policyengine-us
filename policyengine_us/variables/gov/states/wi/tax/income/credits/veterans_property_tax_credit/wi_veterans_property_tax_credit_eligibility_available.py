@@ -13,6 +13,7 @@ class wi_veterans_property_tax_credit_eligibility_available(Variable):
     entity = TaxUnit
     label = "Wisconsin veterans property tax credit legal eligibility is known"
     definition_period = YEAR
+    defined_for = StateCode.WI
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6e",
         # PDF pages 27-30

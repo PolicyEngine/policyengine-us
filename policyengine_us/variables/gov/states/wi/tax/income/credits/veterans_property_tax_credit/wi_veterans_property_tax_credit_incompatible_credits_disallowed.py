@@ -14,6 +14,7 @@ class wi_veterans_property_tax_credit_incompatible_credits_disallowed(Variable):
     entity = TaxUnit
     label = "Wisconsin veterans claim prohibits incompatible credits"
     definition_period = YEAR
+    defined_for = StateCode.WI
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6e",
         # PDF pages 27-30

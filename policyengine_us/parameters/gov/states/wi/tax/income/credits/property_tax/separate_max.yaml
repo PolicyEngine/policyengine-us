@@ -1,6 +1,6 @@
-description: Wisconsin limits the School Property Tax Credit to this amount for a married person filing a separate return.
+description: Wisconsin limits the School Property Tax Credit to this amount for married separate and married head-of-household filers.
 values:
-  2025-01-01: 150
+  2000-01-01: 150
 metadata:
   unit: currency-USD
   period: year
@@ -8,5 +8,7 @@ metadata:
   reference:
     - title: Wis. Stat. 71.07(9)(b)
       href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/9/b
+    - title: 2024 Wisconsin Form 1 instructions
+      href: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=18
     - title: 2025 Wisconsin Form 1 instructions
       href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=18

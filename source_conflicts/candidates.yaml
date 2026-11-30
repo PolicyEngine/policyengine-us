@@ -13128,6 +13128,36 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
+  program: wi_veterans_property_tax_credit
+  years:
+    from: 2025
+    type: tax
+  question: Can the veterans property tax credit include more than one acre of land reasonably necessary for the
+    claimant's principal dwelling?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(6e)(a)4 and § 71.07(9)(a)2
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/9/a/2
+  - kind: instructions
+    citation: 2025 Wisconsin Form 1 instructions, line 34, pp. 28–29
+    url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=28
+  readings:
+    statute: The principal dwelling includes surrounding land reasonably necessary for use as the claimant's primary
+      dwelling, with no fixed acreage cap.
+    other: The instructions cap surrounding land at one acre. Worksheet 1 apportions the taxes when a parcel exceeds
+      one acre.
+  example: If both acres of a two-acre parcel are reasonably necessary for the principal dwelling, the statute includes
+    both acres and the instructions allow one acre.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/veterans_property_tax_credit/wi_veterans_property_tax_credit_qualified_property_taxes.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10926
+  state: open
+  note: The credit uses source-qualified net property taxes supplied as an input. Disputed acreage allocations remain
+    unavailable.
 - id: us-wv:claim-of-right-subtraction-authority
   program: income-tax
   years:

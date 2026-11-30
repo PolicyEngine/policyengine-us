@@ -23,3 +23,8 @@ class wi_veterans_property_tax_credit_qualified_property_taxes(Variable):
         # PDF pages 28-30
         "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=28",
     )
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep allocated fractions of a cent until the final dollar rounding.
+        self.dtype = np.float64

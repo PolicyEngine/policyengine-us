@@ -31,13 +31,6 @@ class wi_property_tax_credit_potential(Variable):
         ptax = add(tax_unit, period, ["real_estate_taxes"])
         p = parameters(period).gov.states.wi.tax.income.credits.property_tax
         proptax = ptax + rent * p.rent_fraction
-        return min_(p.max, proptax * p.rate)
-
-    def formula_2025_01_01(tax_unit, period, parameters):
-        rent = add(tax_unit, period, ["rent"])
-        ptax = add(tax_unit, period, ["real_estate_taxes"])
-        p = parameters(period).gov.states.wi.tax.income.credits.property_tax
-        proptax = ptax + rent * p.rent_fraction
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
         marital_status = tax_unit(
@@ -50,8 +43,12 @@ class wi_property_tax_credit_potential(Variable):
             filing_status == statuses.SEPARATE
         ) | married_head_of_household
         maximum = where(separate_ceiling, p.separate_max, p.max)
+        return min_(proptax * p.rate, maximum)
+
+    def formula_2025_01_01(tax_unit, period, parameters):
+        credit = wi_property_tax_credit_potential.formula(tax_unit, period, parameters)
         disallowed = tax_unit(
             "wi_veterans_property_tax_credit_incompatible_credits_disallowed",
             period,
         )
-        return where(disallowed, 0, min_(proptax * p.rate, maximum))
+        return where(disallowed, 0, credit)

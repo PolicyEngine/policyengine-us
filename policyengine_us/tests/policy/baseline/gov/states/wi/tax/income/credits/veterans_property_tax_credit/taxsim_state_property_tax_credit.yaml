@@ -35,3 +35,53 @@
     state_property_tax_refunds: 0
     wi_refundable_credits: 3_000
     wi_income_tax: -2_000
+
+# The Wisconsin claimant receives $3,000 × 100% = $3,000. The same own
+# claim or a counterpart election on a California tax unit contributes $0.
+- name: Only Wisconsin tax units report the veterans credit.
+  period: 2025
+  input:
+    state_code: [WI, CA, CA]
+    filing_status: [SINGLE, SINGLE, SEPARATE]
+    wi_veterans_property_tax_credit_qualified_property_taxes: [3_000, 3_000, 3_000]
+    wi_veterans_property_tax_credit_claimant_type: [ELIGIBLE_VETERAN, ELIGIBLE_VETERAN, NOT_ELIGIBLE]
+    wi_veterans_property_tax_credit_wdva_verified: [true, true, false]
+    wi_veterans_property_tax_credit_property_qualified: [true, true, false]
+    wi_veterans_property_tax_credit_claim_permitted: [true, true, true]
+    wi_veterans_property_tax_credit_elected: [true, true, false]
+    wi_veterans_property_tax_credit_spouse_claim_status: [NOT_CLAIMED, NOT_CLAIMED, VALID_CLAIM]
+    wi_veterans_property_tax_credit_facts_available: [true, true, false]
+    wi_homestead_credit: [0, 0, 0]
+    wi_property_tax_credit: [0, 0, 0]
+  output:
+    taxsim_state_property_tax_credit: [3_000, 0, 0]
+    wi_veterans_property_tax_credit: [3_000, 0, 0]
+    wi_veterans_property_tax_credit_eligibility_available: [true, false, false]
+    wi_veterans_property_tax_credit_inputs_available: [true, false, false]
+    wi_veterans_property_tax_credit_eligible: [true, false, false]
+    wi_veterans_property_tax_credit_incompatible_credits_disallowed: [true, false, false]
+    wi_veterans_property_tax_credit_coordination_available: [true, false, false]
+
+# The modeled veterans credit contributes $0 in 2024, so only the $300
+# School credit (12% × $2,500) enters the diagnostic for this tax unit.
+- name: The veterans credit begins with modeled tax year 2025.
+  period: 2024
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    real_estate_taxes: 2_500
+    wi_veterans_property_tax_credit_qualified_property_taxes: 3_000
+    wi_veterans_property_tax_credit_claimant_type: ELIGIBLE_VETERAN
+    wi_veterans_property_tax_credit_wdva_verified: true
+    wi_veterans_property_tax_credit_property_qualified: true
+    wi_veterans_property_tax_credit_claim_permitted: true
+    wi_veterans_property_tax_credit_elected: true
+    wi_veterans_property_tax_credit_spouse_claim_status: NOT_CLAIMED
+    wi_veterans_property_tax_credit_facts_available: true
+    wi_homestead_credit: 0
+    wi_income_tax_before_credits: 1_000
+  output:
+    wi_veterans_property_tax_credit: 0
+    wi_veterans_property_tax_credit_incompatible_credits_disallowed: false
+    wi_property_tax_credit_potential: 300
+    taxsim_state_property_tax_credit: 300
