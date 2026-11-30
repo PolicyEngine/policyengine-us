@@ -8,8 +8,7 @@ class nm_salt_add_back(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=28",
-        "https://law.justia.com/codes/new-mexico/chapter-7/article-2/section-7-2-2/",
+        "https://realfile.tax.newmexico.gov/Income%20Tax%20Act.pdf#page=9",
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=28",
         "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=24",
     )
@@ -23,11 +22,12 @@ class nm_salt_add_back(Variable):
         salt_sales_or_income = tax_unit("state_and_local_sales_or_income_tax", period)
         # state_and_local_tax, line 5d. 2
         total_salt = add(tax_unit, period, ["real_estate_taxes"]) + salt_sales_or_income
-        # ratio = round(salt_sales_or_income[0] / total_salt[0], 4)
-        # ratio. 3
+        # Worksheet line 3 rounds the share to four decimal places.
         salt_ratio = np.zeros_like(total_salt)
         mask = total_salt != 0
-        salt_ratio[mask] = salt_sales_or_income[mask] / total_salt[mask]
+        salt_ratio[mask] = np.round(
+            salt_sales_or_income[mask].astype(np.float64) / total_salt[mask], 4
+        )
 
         # Worksheet line 4 is Schedule A line 5e after the federal phase-down.
         salt_claimed = min_(tax_unit("salt_cap", period), total_salt)
@@ -37,13 +37,22 @@ class nm_salt_add_back(Variable):
         salt = min_(salt_claimed * salt_ratio, salt_claimed)
 
         standard_deduction = tax_unit("standard_deduction", period)
-        itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
-        us_itemized_deductions = itm_deds_less_salt + salt_claimed
         if p.itemized.limitation.obbb.applies:
             # From 2026, compare the allowed federal total, net of the
             # section 68 reduction, with the standard deduction.
             us_itemized_deductions = tax_unit(
                 "itemized_taxable_income_deductions", period
+            )
+        elif has_input_for_period(
+            tax_unit.simulation, "total_itemized_taxable_income_deductions", period
+        ):
+            # Worksheet line 8 takes the itemized total from the federal return.
+            us_itemized_deductions = tax_unit(
+                "total_itemized_taxable_income_deductions", period
+            )
+        else:
+            us_itemized_deductions = (
+                tax_unit("itemized_deductions_less_salt", period) + salt_claimed
             )
         item_deds = max_(us_itemized_deductions - standard_deduction, 0)
 

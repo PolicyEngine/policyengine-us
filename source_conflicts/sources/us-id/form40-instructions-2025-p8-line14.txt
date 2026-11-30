@@ -1,0 +1,6 @@
+Source: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+Retrieved: 2026-11-30
+Source SHA-256: 952263e92f7c096b10aba50555cc7c166c78efc3b6ce6e5029d4837404553005
+Extraction: pdftotext, 2025 Form 40 instructions, line 14, printed page 8 (PDF page 10), with normalized whitespace.
+
+$40,000 or less ($20,000 if married filing separately), enter the amount from federal Schedule A, line 5a.

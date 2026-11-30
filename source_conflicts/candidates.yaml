@@ -4336,6 +4336,31 @@ candidates:
   state: ruled
   note: 'Code not yet on main: ia_ssa_smme_countable_income. Iowa determines SMME income according to SSI income
     criteria (6-B p.77), and 20 CFR 416.1112(c)(3) also has no marital test.'
+- id: us-id:salt-phase-down-subtraction
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: How much income or sales tax does Idaho subtract when federal Schedule A line 5d is at or below the unreduced SALT cap and the income phase-down applies?
+  sources:
+  - kind: statute
+    citation: Idaho Code section 63-3022(j)(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022/
+  - kind: instructions
+    citation: 2025 Idaho Form 40 instructions, line 14, printed page 8 (PDF page 10)
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+  readings:
+    statute: Exclude the income or sales tax included in the federal itemized deduction, after the federal SALT cap.
+    other: Take all of Schedule A line 5a when line 5d is at most $40,000 ($20,000 for married separate filers).
+  example: A single filer with $1 million of MAGI, $40,000 of income tax, and $110,000 of federal itemized deductions keeps $100,000 under the statute and $70,000 under the Form 40 shortcut.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_salt_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11312
+  state: ruled
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:
