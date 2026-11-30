@@ -327,6 +327,7 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_total_itemized_deductions: 0
     charitable_cash_donations: 1_500
@@ -340,6 +341,7 @@
   input:
     state_code: HI
     filing_status: JOINT
+    adjusted_gross_income: 90_000
     hi_agi: 90_000
     hi_total_itemized_deductions: 0
     charitable_cash_donations: 3_000
@@ -378,6 +380,7 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_itemized_deductions: 20_000
     charitable_cash_donations: 1_500
@@ -390,6 +393,7 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_itemized_deductions: 8_500
     charitable_cash_donations: 1_500
@@ -429,6 +433,7 @@
     filing_status: SINGLE
     claimed_as_dependent_on_another_return: true
     standard_deduction_worksheet_earned_income: 100
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_total_itemized_deductions: 0
     charitable_cash_donations: 1_500

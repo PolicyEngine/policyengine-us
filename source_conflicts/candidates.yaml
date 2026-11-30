@@ -16397,6 +16397,30 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10186
   state: ruled
+- id: us:non-itemizer-charity-cash-ceiling
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does the federal non-itemizer deduction for cash gifts also apply the cash contribution ceiling?
+  sources:
+  - kind: statute
+    citation: Pub. L. 119-21, sections 70424 and 70425, 139 Stat. 235–237
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=165
+  - kind: instructions
+    citation: Draft 2026 Instructions for Form 1040, line 12f, PDF page 38
+    url: https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf#page=38
+  readings:
+    statute: Section 170(p) limits qualifying cash gifts to the lesser of the dollar cap and the section 170(b)(1)(G)(i) ceiling. It excludes the itemized floor and carryover rules.
+    other: The draft line 12f instructions direct filers to enter their total qualifying cash gifts subject to the dollar cap and omit the contribution-base limit.
+  example: A single non-itemizer with a $1,000 contribution base and a $1,000 qualifying cash gift deducts $600 under the statute. The draft instructions' calculation gives $1,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/itemizing/charitable_deduction_for_non_itemizers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11313
+  state: ruled
 - id: us:claim-of-right-same-class-aggregation
   program: income-tax
   years:

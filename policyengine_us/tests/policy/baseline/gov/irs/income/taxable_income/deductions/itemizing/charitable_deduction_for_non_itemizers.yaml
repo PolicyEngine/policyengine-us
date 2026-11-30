@@ -97,3 +97,59 @@
   output:
     # 400 total - 300 non-50% = 100 to 50% orgs; min(100, 300 cap) = 100
     charitable_deduction_for_non_itemizers: 100
+
+- name: Dependent's cash gift is excluded from the parent's federal non-itemizer deduction
+  period: 2021
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000, is_tax_unit_head: true}
+      child: {age: 17, charitable_cash_donations: 300, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [head, child], filing_status: SINGLE, tax_unit_itemizes: false}
+  output:
+    # The filer gave 0. 50,000 - 12,550 - 0 = 37,450.
+    charitable_deduction_for_non_itemizers: 0
+    taxable_income: 37_450
+
+- name: A 17-year-old can claim their gift on their own return
+  period: 2021
+  input:
+    age: 17
+    filing_status: SINGLE
+    employment_income: 10_000
+    charitable_cash_donations: 100
+  output:
+    # The only person on the return gave 100. min(100, 300) = 100.
+    charitable_deduction_for_non_itemizers: 100
+
+- name: A spouse's own gifts do not count on a separate federal return
+  period: 2021
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000, charitable_cash_donations: 100, is_tax_unit_head: true}
+      spouse: {age: 40, charitable_cash_donations: 200, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: SEPARATE}
+  output:
+    # min(100 from the filer, 300) = 100.
+    charitable_deduction_for_non_itemizers: 100
+
+- name: 2026 non-itemizer cash ceiling applies without the itemized floor
+  period: 2026
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000
+    charitable_cash_donations: 1_000
+  output:
+    # min(1,000 gift, 1,000 cap, 1,000 x 60%) = 600.
+    charitable_deduction_for_non_itemizers: 600
+
+- name: 2026 non-itemizer has no deduction with a negative contribution base
+  period: 2026
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: -100
+    charitable_cash_donations: 1_000
+  output:
+    # 60% x max(0, -100) = 0.
+    charitable_deduction_for_non_itemizers: 0

@@ -1,0 +1,6 @@
+Source: https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf#page=38
+Retrieved: 2026-11-30
+Source PDF SHA-256: d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f
+Extraction: Nov. 24, 2026 draft, PDF page 38, line 12f excerpt. Line breaks and line-end hyphenation normalized.
+
+Enter the total amount of your contributions on line 12f. Don’t enter more than $1,000 ($2,000 if married filing jointly).

@@ -1,1 +1,1 @@
-Oregon filers who take the standard deduction on both returns now receive the federal charitable deduction for non-itemizers in 2021 and from 2026.
+Applied the federal non-itemizer charitable deduction to eligible Oregon returns and corrected federal gift attribution, the cash contribution ceiling, and Oregon’s separate-filer deduction election.

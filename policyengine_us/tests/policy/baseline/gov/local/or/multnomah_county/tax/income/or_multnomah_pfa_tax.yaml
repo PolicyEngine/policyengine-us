@@ -117,3 +117,39 @@
     # Washington County resident - PFA tax does not apply
     # Tax = $0
     or_multnomah_pfa_tax: 0
+
+- name: Equal Oregon deduction options at the Multnomah County threshold
+  period: 2026
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    or_agi: 128_910
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 3_910
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # 2,910 + 1,000 = 3,910, equal to the itemized amount.
+    # 128,910 - 3,910 = 125,000. There is no excess to tax.
+    or_deductions: 3_910
+    or_taxable_income: 125_000
+    or_multnomah_pfa_tax: 0
+
+- name: Federal non-itemizer charity lowers Multnomah County tax by 15
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    or_agi: 129_910
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 625
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # 129,910 - (2,910 + 1,000) = 126,000.
+    # (126,000 - 125,000) x 1.5% = 15, down from 2,000 x 1.5% = 30.
+    or_taxable_income: 126_000
+    or_multnomah_pfa_tax: 15
