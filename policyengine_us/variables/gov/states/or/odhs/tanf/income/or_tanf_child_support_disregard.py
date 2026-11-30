@@ -15,7 +15,6 @@ class or_tanf_child_support_disregard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
-        child_support_received = add(spm_unit, period, ["child_support_received"])
         person = spm_unit.members
         year = period.this_year
         age = person("age", year)
@@ -26,8 +25,22 @@ class or_tanf_child_support_disregard(Variable):
         age_limit = where(
             full_time_secondary_student, ages.secondary_student, ages.minor_child
         )
-        num_children = spm_unit.sum(age < age_limit)
+        marital_unit = person.marital_unit
+        household = person.household.reference_entity.members_entity_id
+        lives_with_spouse = (
+            (marital_unit.nb_persons() == 2)
+            & (marital_unit.min(household) == marital_unit.max(household))
+            & ~marital_unit.any(person("is_separated", year))
+        )
+        # Use co-resident parenthood as the proxy for a caretaker relative.
+        is_parent = person("is_parent", year)
+        dependent_child = (age < age_limit) & ~lives_with_spouse & ~is_parent
+        minor_parent = (age < ages.minor_child) & is_parent
+
+        support = person("child_support_received", period)
         disregard = p.income.child_support_disregard
-        max_disregard_by_children = num_children * disregard.per_child
-        max_disregard = min_(max_disregard_by_children, disregard.max)
-        return min_(child_support_received, max_disregard)
+        per_recipient = min_(max_(support, 0), disregard.per_child)
+        return min_(
+            spm_unit.sum(where(dependent_child | minor_parent, per_recipient, 0)),
+            disregard.max,
+        )

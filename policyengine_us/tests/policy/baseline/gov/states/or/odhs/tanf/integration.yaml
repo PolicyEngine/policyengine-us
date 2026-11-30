@@ -316,7 +316,7 @@
     or_tanf_income_eligible: true
 
 - name: Child support integration - reduces countable income
-  # Scenario: Single parent receives child support payments through the state program
+  # Scenario: Two children each receive $50/month in current child support
   # 3-person household payment standard: $506/month
   # Countable income limit = $616/month
   # Gross earned income: $600/month = $7,200/year
@@ -333,16 +333,15 @@
         age: 28
         is_adult: true
         employment_income_before_lsr: 7_200
-        child_support_received: 1_200
         is_citizen_or_legal_immigrant: true
       person2:
         age: 7
         is_child: true
-        child_support_received: 0
+        child_support_received: 600
       person3:
         age: 4
         is_child: true
-        child_support_received: 0
+        child_support_received: 600
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
