@@ -13,13 +13,9 @@ class tx_tanf(Variable):
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
-        # Compare monthly TANF benefit with monthly equivalent of OTTANF
-        # Return whichever is higher for the household
-
-        # Regular TANF: monthly benefit
-        regular_tanf = spm_unit("tx_regular_tanf", period)
-
-        # OTTANF: one-time payment divided by 12 for monthly equivalent
-        ottanf = spm_unit("tx_ottanf", period)
-
-        return max_(regular_tanf, ottanf)
+        prefers_ottanf = spm_unit("tx_tanf_prefers_ottanf", period.this_year)
+        return where(
+            prefers_ottanf,
+            spm_unit("tx_ottanf", period),
+            spm_unit("tx_regular_tanf", period),
+        )

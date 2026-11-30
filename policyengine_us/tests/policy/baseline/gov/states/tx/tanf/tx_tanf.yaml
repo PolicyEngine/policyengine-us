@@ -87,3 +87,50 @@
         state_code: TX
   output:
     tx_regular_tanf: 0
+
+- name: One-Time TANF is higher over the year of the October grant increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        immigration_status_str: UNDOCUMENTED
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+        survivor_benefits: 576
+    spm_units:
+      family:
+        members: [parent, child]
+        tx_ottanf_crisis_criteria: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Child-only grant: $576 / 12 = $48 countable income per month.
+    # Regular TANF: 9 x ($130 - $48) + 3 x ($132 - $48) = $990.
+    tx_regular_tanf: {2026-09: 82, 2026-10: 84, 2026: 990}
+    tx_ottanf_eligible: {2026-09: true, 2026-10: true}
+    # One-Time TANF is $1,000, modeled as $1,000 / 12 each month.
+    tx_tanf: {2026: 1_000, 2026-09: 83.33333, 2026-10: 83.33333}
+    tanf: 1_000
+    tx_ceap_countable_income: 1_000
+
+- name: Regular TANF is higher over the year of the October grant increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    tx_tanf_assistance_unit_size: 1
+    tx_tanf_caretaker_type: NON_CARETAKER
+    tx_tanf_countable_income: 564
+    tx_tanf_eligible: true
+    tx_ottanf_crisis_criteria: true
+  output:
+    # Regular TANF: 9 x ($130 - $47) + 3 x ($132 - $47) = $1,002.
+    # That exceeds the $1,000 One-Time TANF option.
+    tx_tanf: {2026: 1_002, 2026-09: 83, 2026-10: 85}
