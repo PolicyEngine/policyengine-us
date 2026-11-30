@@ -6,11 +6,9 @@
 # household_benefits lacked CSFP and household_health_benefits.
 #
 # The reform now adds boost_middle_class_tax_credit_paid_through_ssa to the
-# gov.household benefit lists, so every baseline program counts once. The cases
-# pay the credit through the Social Security Administration, which makes it a
-# benefit, and at $500,000 of employment income it is zero. With one adult at
-# that income, no means-tested benefit fires and each total isolates the
-# program under test.
+# gov.household benefit lists, so every baseline program counts once. The
+# baseline program cases use one adult with $500,000 of income. The BOOST
+# credit and other means-tested benefits are zero at that income.
 #
 # This lives under tests/policy/reform (one subprocess per file) rather than
 # contrib/congress/tlaib because the congress structural batch runs each
@@ -117,3 +115,60 @@
   output:
     household_health_benefits: 2_000
     household_benefits: 2_000
+
+# Household benefits are $300 + $700 = $1,000. SPM benefits also
+# include $50 in assigned PTC and $250 in capped housing, for $1,300.
+- name: SSA-paid BOOST sums two tax units with assigned PTC and capped housing
+  period: 2026
+  reforms: &boost policyengine_us.reforms.congress.tlaib.boost.boost_middle_class_tax_credit.boost_middle_class_tax_credit
+  input: &boost_input
+    gov.contrib.harris.lift.middle_class_tax_credit.in_effect: true
+    gov.contrib.congress.tlaib.boost.middle_class_tax_credit.administered_through_ssa: true
+    gov.contrib.ubi_center.flat_tax.deduct_ptc: true
+    people:
+      a: {age: 40, employment_income: 500_000}
+      b: {age: 40, employment_income: 500_000}
+    tax_units:
+      a: {members: [a], boost_middle_class_tax_credit: 300, assigned_aca_ptc: 50, aca_ptc: 500}
+      b: {members: [b], boost_middle_class_tax_credit: 700, assigned_aca_ptc: 0, aca_ptc: 200}
+    spm_units:
+      ab: {members: [a, b], spm_unit_capped_housing_subsidy: 250}
+    households:
+      ab: {members: [a, b], state_name: NY}
+  output:
+    boost_middle_class_tax_credit_paid_through_ssa: [300, 700]
+    income_tax_refundable_credits: [0, 0]
+    household_benefits: 1_000
+    spm_unit_benefits: 1_300
+
+# The $300 and $700 are refundable tax credits. Household benefits
+# are $0. With HUD abolished, SPM benefits only include $50 in assigned PTC.
+- name: Tax-paid BOOST with HUD abolished
+  period: 2026
+  reforms: *boost
+  input:
+    <<: *boost_input
+    gov.contrib.congress.tlaib.boost.middle_class_tax_credit.administered_through_ssa: false
+    gov.hud.abolition: true
+  output:
+    boost_middle_class_tax_credit_paid_through_ssa: [0, 0]
+    income_tax_refundable_credits: [300, 700]
+    household_benefits: 0
+    spm_unit_benefits: 50
+
+# $100 SNAP + $0 SSA-paid BOOST = $100 in each benefit total.
+- name: Disabled SSA keeps an infinite BOOST credit out of benefit totals
+  period: 2026
+  reforms: *boost
+  input:
+    gov.contrib.harris.lift.middle_class_tax_credit.in_effect: true
+    gov.contrib.congress.tlaib.boost.middle_class_tax_credit.administered_through_ssa: false
+    state_code: NY
+    age: 40
+    employment_income: 500_000
+    snap: 100
+    boost_middle_class_tax_credit: .inf
+  output:
+    spm_unit_benefits: 100
+    household_benefits: 100
+    boost_middle_class_tax_credit_paid_through_ssa: 0

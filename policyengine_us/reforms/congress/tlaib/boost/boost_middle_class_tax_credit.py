@@ -59,8 +59,9 @@ def create_boost_middle_class_tax_credit() -> Reform:
             p = parameters(
                 period
             ).gov.contrib.congress.tlaib.boost.middle_class_tax_credit
-            credit = tax_unit("boost_middle_class_tax_credit", period)
-            return credit * p.administered_through_ssa
+            if not p.administered_through_ssa:
+                return 0
+            return tax_unit("boost_middle_class_tax_credit", period)
 
     def modify_parameters(parameters):
         # Paid through SSA, the credit is a benefit in both income totals;

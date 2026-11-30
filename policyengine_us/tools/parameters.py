@@ -33,6 +33,7 @@ def add_to_list_parameter(parameter, names) -> None:
     The names follow the existing members, in the order given. A name already
     in the list for a period is not added again for that period, so a reform
     applied twice, or two reforms that add the same variable, count it once.
+    Each dated value keeps its metadata.
 
     Every call marks the parameter, and each node above it, modified, even a
     call that adds nothing. Core's macro cache reads the flag as "differs from
@@ -44,7 +45,7 @@ def add_to_list_parameter(parameter, names) -> None:
     # values_list runs newest first. Each value lasts until the day before the
     # next newer value starts; the newest has no end.
     newer_start = None
-    for value_at_instant in list(parameter.values_list):
+    for index, value_at_instant in enumerate(list(parameter.values_list)):
         members = value_at_instant.value
         if members is not None:
             missing = [name for name in names if name not in members]
@@ -58,6 +59,8 @@ def add_to_list_parameter(parameter, names) -> None:
                     ),
                     value=list(members) + missing,
                 )
+                # Parameter.update replaces this dated entry and clears its metadata.
+                parameter.values_list[index].metadata = value_at_instant.metadata.copy()
         newer_start = value_at_instant.instant_str
     parameter.mark_as_modified()
 

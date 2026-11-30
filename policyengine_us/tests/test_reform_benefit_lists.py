@@ -377,6 +377,29 @@ def test_add_to_list_parameter_keeps_dates_from_year_zero():
     assert parameter(instant("2026-01-01")) == ["a", "b", "c"]
 
 
+def test_add_to_list_parameter_preserves_dated_metadata():
+    parameter = list_parameter(
+        {
+            "2025-01-01": {
+                "value": ["b"],
+                "metadata": {"reference": "earlier source"},
+            },
+            "2026-01-01": {
+                "value": ["a"],
+                "metadata": {"reference": "original source"},
+            },
+        }
+    )
+    add_to_list_parameter(parameter, ["c"])
+    assert [
+        (entry.instant_str, entry.value, entry.metadata)
+        for entry in parameter.values_list
+    ] == [
+        ("2026-01-01", ["a", "c"], {"unit": "list", "reference": "original source"}),
+        ("2025-01-01", ["b", "c"], {"unit": "list", "reference": "earlier source"}),
+    ]
+
+
 # --- 2 to 5. The reforms ---------------------------------------------------
 
 
