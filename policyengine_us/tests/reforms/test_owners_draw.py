@@ -19,7 +19,7 @@ import weakref
 import numpy as np
 import pytest
 from policyengine_core.parameters import Parameter, ParameterNode, ParameterScale
-from hypothesis import HealthCheck, example, given, settings
+from hypothesis import HealthCheck, Phase, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
@@ -41,6 +41,9 @@ from policyengine_us.variables.household.expense.health.self_employed_health_ins
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employment_tax_ald_person import (
     self_employment_tax_ald_person,
+)
+from policyengine_us.variables.household.expense.retirement.self_employed_pension_earned_income import (
+    self_employed_pension_earned_income,
 )
 from policyengine_us.variables.gov.irs.tax.payroll.social_security.taxable_earnings_for_social_security import (
     taxable_earnings_for_social_security,
@@ -73,6 +76,7 @@ BASELINE_VARIABLES = {
         self_employment_tax,
         self_employment_tax_ald_person,
         self_employed_health_insurance_earned_income_limit,
+        self_employed_pension_earned_income,
     )
 }
 PERIOD = period("2027")
@@ -1073,6 +1077,7 @@ def test_examples_keep_what_the_property_holds_until_teardown(collection_calls):
 SIMULATION_SETTINGS = {
     **SETTINGS,
     "max_examples": 2,
+    "phases": [phase for phase in Phase if phase is not Phase.explain],
     "suppress_health_check": [
         *SETTINGS["suppress_health_check"],
         HealthCheck.function_scoped_fixture,
