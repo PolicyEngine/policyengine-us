@@ -1,0 +1,21 @@
+description: The IRS begins phasing out direct Roth IRA contributions at this modified adjusted gross income by filing status. Separate filers who lived apart from their spouse all year use the single amount.
+SINGLE:
+  2026-01-01: 153_000
+JOINT:
+  2026-01-01: 242_000
+SEPARATE:
+  2026-01-01: 0
+HEAD_OF_HOUSEHOLD:
+  2026-01-01: 153_000
+SURVIVING_SPOUSE:
+  2026-01-01: 242_000
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Roth IRA contribution phaseout start
+  breakdown:
+    - filing_status
+  reference:
+    - title: "IRS Notice 2025-67 #page 4-5"
+      href: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4

@@ -1,0 +1,10 @@
+description: The IRS rounds the phased-out Roth IRA contribution limit up to a multiple of this amount.
+values:
+  2026-01-01: 10
+metadata:
+  unit: currency-USD
+  period: year
+  label: Roth IRA contribution phaseout rounding interval
+  reference:
+    - title: 26 CFR § 1.408A-3, A-3(b)
+      href: https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/section-1.408A-3

@@ -287,3 +287,123 @@
     traditional_ira_contributions:
     - 7_500
     - 8_600
+
+# IRS Notice 2025-67, PDF pages 4-5, and IRS Publication 590-A (2025),
+# PDF pages 40-43, give the thresholds and the limit calculation.
+- name: Single filers cross the 2026 Roth IRA phaseout thresholds.
+  period: 2026
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [153_000, 160_500, 168_000, 170_000]
+    roth_ira_contributions_desired: [7_500, 7_500, 7_500, 7_500]
+  output:
+    # At the start: $7,500. Halfway: $7,500 x 7,500 / 15,000 = $3,750.
+    # At and above $168,000: $0.
+    roth_ira_contributions: [7_500, 3_750, 0, 0]
+
+- name: The head of household Roth IRA limit rounds up to the next ten dollars.
+  period: 2026
+  input:
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    employment_income: 160_510
+    roth_ira_contributions_desired: 7_500
+  output:
+    # $7,500 x ($168,000 - $160,510) / $15,000 = $3,745, rounded up to $3,750.
+    roth_ira_contributions: 3_750
+
+- name: Joint filers use shared MAGI and each spouse's own Roth IRA limit.
+  period: 2026
+  input:
+    people:
+      earner:
+        age: 45
+        employment_income: 247_000
+        roth_ira_contributions_desired: 7_500
+      spouse:
+        age: 52
+        roth_ira_contributions_desired: 8_600
+    tax_units:
+      return:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # $247,000 is halfway through $242,000-$252,000. Half of $7,500 is
+    # $3,750. Half of ($7,500 + $1,100) is $4,300. The earner's compensation
+    # covers both spouses.
+    roth_ira_contributions: [3_750, 4_300]
+
+- name: A qualifying surviving spouse gets the Roth IRA minimum before the upper threshold.
+  period: 2026
+  input:
+    age: [40, 40]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    employment_income: [251_900, 252_000]
+    roth_ira_contributions_desired: [7_500, 7_500]
+  output:
+    # $7,500 x $100 / $10,000 = $75, rounded to $80 and raised to $200.
+    # At $252,000 the phaseout is complete and the limit is $0.
+    roth_ira_contributions: [200, 0]
+
+- name: A separate filer who lived with their spouse uses the narrower phaseout and compensation limit.
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    employment_income: 5_000
+    taxable_interest_income: 1_000
+    roth_ira_contributions_desired: 7_500
+  output:
+    # MAGI is $5,000 + $1,000 = $6,000. The base is $5,000 of compensation.
+    # $5,000 x ($10,000 - $6,000) / $10,000 = $2,000.
+    roth_ira_contributions: 2_000
+
+- name: A separate filer who lived apart uses the single range and excludes Roth conversions.
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: false
+    employment_income: 160_500
+    taxable_roth_conversions: 20_000
+    roth_ira_contributions_desired: 7_500
+  output:
+    # MAGI is $180,500 - $20,000 = $160,500. Half of $7,500 is $3,750.
+    roth_ira_contributions: 3_750
+
+- name: The Roth IRA MAGI cap applies after allocating the combined IRA allowance.
+  period: 2026
+  input:
+    age: 40
+    employment_income: 164_000
+    traditional_ira_contributions_desired: 6_000
+    roth_ira_contributions_desired: 6_000
+  output:
+    # The $7,500 combined limit allocates $3,750 to each IRA. The Roth
+    # contribution is capped at $7,500 x $4,000 / $15,000 = $2,000.
+    roth_ira_contributions: 2_000
+    traditional_ira_contributions: 3_750
+
+- name: A dependent's Roth IRA phaseout uses their own MAGI.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 200_000
+        roth_ira_contributions_desired: 7_500
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 6_000
+        roth_ira_contributions_desired: 7_500
+    tax_units:
+      return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # The parent's $200,000 exceeds $168,000. The child's $6,000 is below
+    # $153,000 on their own return, so their compensation caps the contribution.
+    roth_ira_contributions: [0, 6_000]
