@@ -1,1 +1,1 @@
-Calculate California's 2027 premium subsidy using the benchmark premium and contribution for each coverage month.
+Calculate California's 2027 premium subsidy by coverage month, using the monthly household contribution, enrolled-plan premium cap, and federal premium tax credit.

@@ -1358,3 +1358,111 @@
       2027-12: 0
   output:
     ca_premium_subsidy: 39.90
+
+- name: Full-year enrolled plan costs less than benchmark after contribution
+  # At 200% FPL, California requires 31,920 * 5.28% / 12 = 140.448 per month.
+  # Federal credit is 688 - 31,920 * 6.78% / 12 = 507.652 per month.
+  # 12 * (min(6,240 / 12, 688 - 140.448) - 507.652) = 148.176.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: &single_at_200_fpl
+      state_code: CA
+      tax_unit_is_filer: true
+      is_aca_ptc_eligible: true
+      aca_fpg: 15_960
+      aca_magi: 31_920
+    slcsp: 8_256
+    selected_marketplace_plan_premium_proxy: 6_240
+    aca_ptc: 6_091.824
+  output:
+    ca_premium_subsidy: 148.176
+
+- name: Apply the enrolled-plan cap before summing differently priced months
+  # January: max(0, min(300, 688 - 140.448) - 300) = 0.
+  # February: max(0, min(740, 688 - 140.448) - 507.652) = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: &two_benchmark_months
+      2027-01: 688
+      2027-02: 688
+      2027-03: 0
+      2027-04: 0
+      2027-05: 0
+      2027-06: 0
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+    monthly_selected_marketplace_plan_premium_proxy:
+      <<: *two_benchmark_months
+      2027-01: 300
+      2027-02: 740
+    aca_ptc: 807.652
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: Derive federal credit for six coverage months
+  # Federal credit is 6 * (688 - 180.348) = 3,045.912.
+  # California subsidy is 6 * (688 - 140.448 - 507.652) = 239.40.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: &six_benchmark_months
+      <<: *two_benchmark_months
+      2027-03: 688
+      2027-04: 688
+      2027-05: 688
+      2027-06: 688
+    monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
+  output:
+    ca_premium_subsidy: 239.40
+
+- name: Derive federal credit with one benchmark below both contributions
+  # A $100 benchmark gives zero federal and state assistance.
+  # The $688 month gives 688 - 180.348 = 507.652 federal credit and
+  # 688 - 140.448 - 507.652 = 39.90 in state assistance.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: &low_and_high_benchmark_months
+      <<: *two_benchmark_months
+      2027-01: 100
+    monthly_selected_marketplace_plan_premium_proxy: *low_and_high_benchmark_months
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: An exact zero monthly residual cannot reduce another month's subsidy
+  # January: 140.448 - 140.448 = 0 state residual and zero federal credit.
+  # February: 688 - 140.448 - 507.652 = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp:
+      <<: *two_benchmark_months
+      2027-01: 140.448
+    monthly_selected_marketplace_plan_premium_proxy: *two_benchmark_months
+    aca_ptc: 507.652
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: A supplied zero monthly premium takes precedence over an annual premium
+  # January's $0 enrollment premium gives no credit or subsidy.
+  # February uses 6,240 / 12 = 520, so min(520, 688 - 140.448) - 507.652 = 12.348.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: *two_benchmark_months
+    selected_marketplace_plan_premium_proxy: 6_240
+    monthly_selected_marketplace_plan_premium_proxy:
+      2027-01: 0
+  output:
+    ca_premium_subsidy: 12.348
