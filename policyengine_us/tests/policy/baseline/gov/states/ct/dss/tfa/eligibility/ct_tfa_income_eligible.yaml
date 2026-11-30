@@ -1,5 +1,6 @@
 # Tests for CT TFA income eligibility
-# New applicants: countable income <= need standard (55% FPG)
+# From October 2023, applicants need countable income below the standard of need.
+# From October 2020, recipients need countable unearned income below that standard.
 # Existing recipients 2024+: gross earned income <= 230% FPG
 # Existing recipients pre-2024: gross earned income <= 100% FPG
 
@@ -133,3 +134,121 @@
     tanf_fpg: 1_919.17
     # 1,919.16 <= 1,919.1667, so eligible
     ct_tfa_income_eligible: true
+
+- name: Applicant at the standard of need is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 11_520
+        child_support_received: 1_800
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        ct_tfa_need_standard: 970
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: CT
+  output:
+    # $11,520 / 12 - $90 = $870. $1,800 / 12 - $50 = $100.
+    # $870 + $100 = $970, equal to the standard of need.
+    ct_tfa_countable_earned_income_at_application: [870, 0]
+    ct_tfa_countable_unearned_income: 100
+    ct_tfa_countable_income_at_application: 970
+    ct_tfa_income_eligible: false
+    ct_tfa_eligible: false
+    ct_tfa: 0
+
+- name: Recipient above the unearned income limit is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        social_security: 12_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: CT
+  output:
+    # $12,000 / 12 = $1,000, above the $970 standard of need.
+    ct_tfa_countable_unearned_income: 1_000
+    ct_tfa_income_eligible: false
+    ct_tfa_eligible: false
+    ct_tfa: 0
+
+- name: Recipient at the unearned income limit is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        social_security: 11_640
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        ct_tfa_need_standard: 970
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: CT
+  output:
+    # $11,640 / 12 = $970, equal to the standard of need.
+    ct_tfa_countable_unearned_income: 970
+    ct_tfa_income_eligible: false
+    ct_tfa_eligible: false
+    ct_tfa: 0
+
+- name: Applicant with zero income and savings at the resource limit
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets:
+          2026: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code:
+          2026: CT
+  output:
+    # $0 countable earnings + $0 countable unearned income = $0.
+    # $6,000 in savings equals the inclusive $6,000 limit.
+    ct_tfa_countable_income_at_application: 0
+    ct_tfa_resources_eligible: true
