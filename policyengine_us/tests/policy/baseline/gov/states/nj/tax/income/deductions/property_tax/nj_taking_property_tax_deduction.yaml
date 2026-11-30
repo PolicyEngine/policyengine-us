@@ -282,3 +282,17 @@
     nj_ctc_qualifying_children: 1
     nj_ctc_eligible: false
     nj_taking_property_tax_deduction: false
+
+- name: Filer keeps the property tax credit when the care credit stays at its $30,000 rate
+  # The filer gets 50% of their $600 federal care credit either way.
+  # The deduction saves $35 in tax, below the $50 property tax credit.
+  period: 2023
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_property_tax_deduction_eligible: true
+    nj_taxable_income_before_property_tax_deduction: 30_000
+    nj_potential_property_tax_deduction: 2_000
+    cdcc: 600
+  output:
+    nj_taking_property_tax_deduction: false

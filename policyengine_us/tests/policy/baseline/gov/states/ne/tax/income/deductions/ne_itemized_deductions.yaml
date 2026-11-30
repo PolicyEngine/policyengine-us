@@ -116,18 +116,17 @@
     ne_taxable_income: 125_000
 
 - name: A binding SALT cap does not shield income taxes below the cap
-  # 2024, single. SALT: min(8,000 income taxes + 5,000 real estate taxes,
-  # 10,000) = 10,000. Federal itemized: 10,000 + 15,000 mortgage interest =
-  # 25,000. Nebraska removes all 8,000 of income taxes: 25,000 - 8,000 =
-  # 17,000.
+  # The filer deducts $10,000 of capped SALT and $15,000 of mortgage
+  # interest federally. Nebraska removes all $6,000 in state and $2,000
+  # in local income taxes, leaving $17,000.
   period: 2024
   input:
     filing_status: SINGLE
     employment_income: 100_000
     real_estate_taxes: 5_000
     deductible_mortgage_interest: 15_000
-    state_withheld_income_tax: 8_000
-    local_income_tax: 0
+    state_withheld_income_tax: 6_000
+    local_income_tax: 2_000
     state_sales_tax: 0
     local_sales_tax: 0
     state_code: NE
