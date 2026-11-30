@@ -1118,6 +1118,23 @@ def install_social_security_input_compatibility():
                         args = (args[0], input_dict, *args[2:])
                     else:
                         kwargs = {**kwargs, "input_dict": input_dict}
+                # Core builds the arm afterward, so only an overwrite has one here.
+                overwritten = kwargs.get("simulation")
+                if overwritten is None and len(args) > 2:
+                    overwritten = args[2]
+                if (
+                    from_dataset
+                    and overwritten is not None
+                    and getattr(overwritten, "baseline", None) is not None
+                    and not getattr(overwritten, "is_over_dataset", False)
+                ):
+                    raise ValueError(
+                        "A situation marked `_dataset_inputs: true` does not yet "
+                        "overwrite a simulation that holds a baseline arm and "
+                        "runs over no dataset. Build a new simulation from it "
+                        "without reform=, or overwrite one built without reform=. "
+                        "See PolicyEngine/policyengine-us#11284."
+                    )
             outermost = not _initial_social_security_ingress.get()
             token = _initial_social_security_ingress.set(True)
             writes = _initial_social_security_writes.get()
@@ -1144,6 +1161,8 @@ def install_social_security_input_compatibility():
                     # value wins. Inside core's __init__ the builder runs
                     # before core builds a reform's baseline arm, which clones
                     # this simulation and so keeps the mark too.
+                    # ``system._rebuild_baseline_branch`` then refuses a marked
+                    # simulation with an arm.
                     setattr(result, _DATASET_INPUTS_ATTRIBUTE, from_dataset)
                 return result
             finally:
@@ -1337,7 +1356,20 @@ def install_social_security_input_compatibility():
 
 def export_source_inputs(simulation):
     """Export all registered source periods and final overrides, and mark a
-    snapshot of a simulation whose inputs came from a dataset."""
+    snapshot of a simulation whose inputs came from a dataset.
+
+    Raise ``ValueError`` for such a simulation when it has a baseline arm:
+    a reform simulation over a dataset, its branches and its subsamples.
+    The arm itself, whose own ``baseline`` is None, exports, as does a
+    simulation with no arm.
+    """
+    if holds_dataset_inputs(simulation) and simulation.baseline is not None:
+        raise ValueError(
+            "export_source_inputs does not yet snapshot a reform simulation "
+            "whose inputs came from a dataset. Export simulation.baseline, or "
+            "the dataset simulation built without reform=. "
+            "See PolicyEngine/policyengine-us#11284."
+        )
     marked = holds_dataset_inputs(simulation)
     names = {
         key: [str(name) for name in population.ids]
@@ -1383,7 +1415,8 @@ def reload_source_inputs(payload, **simulation_kwargs):
 
     Set the snapshot's overrides on the simulation it builds. A snapshot
     marked as a dataset's builds a simulation that reads its inputs as a
-    dataset's.
+    dataset's. Built with ``reform=``, such a simulation raises ``ValueError``
+    (``system._rebuild_baseline_branch``).
     """
     from policyengine_us import Simulation
 

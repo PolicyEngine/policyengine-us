@@ -654,6 +654,9 @@ DATASET_INPUTS = "_dataset_inputs"
 PROVENANCE = "_social_security_input_provenance"
 DUMP_MARK_FILE = "dataset_inputs.json"
 NOT_TRUE_OR_FALSE = "the mark must be true or false"
+GUARD_A = "does not yet take reform="
+GUARD_A2 = "does not yet overwrite a simulation that holds a baseline arm"
+GUARD_B = "does not yet snapshot a reform simulation"
 
 
 @pytest.fixture(scope="module")
@@ -710,42 +713,58 @@ def test_a_dataset_snapshot_reloads_with_the_dataset_reading(new_york_source):
         assert snapshot[PROVENANCE] is not None
 
 
-def test_a_dataset_snapshot_reloaded_under_a_reform_keeps_the_reading_in_its_arm(
-    new_york_source,
-):
-    """A marked reload under a reform rebuilds its arm as a branch of the
-    reloaded simulation, so the arm copies the mark. The reform reads S0
-    from the arm, and the arm keeps the reported amount."""
+def test_a_dataset_snapshot_reloaded_under_a_reform_raises(new_york_source):
+    """A marked snapshot reloads only without a reform."""
     payload = export_source_inputs(new_york_source)
-    assert_dataset_reading(reload_source_inputs(payload, reform=REPEAL))
+    with pytest.raises(ValueError, match=GUARD_A):
+        reload_source_inputs(payload, reform=REPEAL)
 
 
-def test_a_reform_over_a_dataset_keeps_the_reading_through_a_snapshot():
-    """A source built with the reform exports the mark too, from the reform
-    and from its arm, and each reloads with the dataset reading."""
+def test_a_reform_over_a_dataset_refuses_export_and_its_arm_exports():
+    """The reform side and its branch refuse export. The arm's snapshot
+    keeps the dataset reading."""
     source = Simulation(dataset=dataset((NEW_YORK,), FAMILIES), reform=REPEAL)
     assert_dataset_reading(source)
-    payload = export_source_inputs(source)
-    assert payload[DATASET_INPUTS] is True
-    assert_dataset_reading(reload_source_inputs(payload, reform=REPEAL))
+    with pytest.raises(ValueError, match=GUARD_B):
+        export_source_inputs(source)
+    with pytest.raises(ValueError, match=GUARD_B):
+        export_source_inputs(source.get_branch("trial"))
     arm_payload = export_source_inputs(source.baseline)
     assert arm_payload[DATASET_INPUTS] is True
     assert_dataset_reading(reload_source_inputs(arm_payload))
 
 
-def test_a_person_extracted_from_a_dataset_keeps_the_reading(new_york_source):
-    """``extract_person`` marks the situation it extracts from a dataset
-    simulation, and a simulation built from it, with or without a reform,
-    reads the expense as the dataset does."""
+def test_a_dataset_extraction_keeps_the_reading_and_refuses_reform(new_york_source):
+    """A dataset extraction reads the expense as the dataset does.
+    Extracted and sampled situations raise under ``reform=``."""
     for person, households in ((0, slice(0, 1)), (2, slice(1, 2))):
         extracted = json.loads(json.dumps(new_york_source.extract_person(person)))
         built = Simulation(situation=extracted)
         assert not built.is_over_dataset
         assert_dataset_reading(built, households)
-        assert_dataset_reading(
-            Simulation(situation=extracted, reform=REPEAL), households
-        )
+        with pytest.raises(ValueError, match=GUARD_A):
+            Simulation(situation=extracted, reform=REPEAL)
         assert extracted[DATASET_INPUTS] is True
+
+    sampled = json.loads(json.dumps(new_york_source.sample_person()))
+    with pytest.raises(ValueError, match=GUARD_A):
+        Simulation(situation=sampled, reform=REPEAL)
+
+
+def test_a_hand_built_marked_situation_under_a_reform_raises():
+    with pytest.raises(ValueError, match=GUARD_A):
+        Simulation(situation={**situation(), DATASET_INPUTS: True}, reform=REPEAL)
+    assert Simulation(situation=situation(), reform=REPEAL).baseline is not None
+
+
+def test_an_unmarked_reform_situation_exports_and_reloads_unmarked():
+    source = Simulation(situation=situation(), reform=REPEAL)
+    payload = export_source_inputs(source)
+    assert DATASET_INPUTS not in payload
+    reloaded = reload_source_inputs(payload, reform=REPEAL)
+    assert reloaded.baseline is not None
+    assert not holds_dataset_inputs(reloaded)
+    np.testing.assert_allclose(value(reloaded, EXPENSE), value(source, EXPENSE))
 
 
 def test_an_unmarked_snapshot_reloads_as_a_household(new_york_source):
@@ -925,3 +944,25 @@ def test_a_builder_overwriting_a_marked_simulation_replaces_its_mark():
     overwrite(existing, situation(True))
     assert holds_dataset_inputs(existing)
     np.testing.assert_allclose(value(existing, EXPENSE), [14_000], atol=TOLERANCE)
+
+
+def test_a_builder_refuses_to_overwrite_an_arm_with_a_marked_situation():
+    sources = export_source_inputs(Simulation(dataset=illinois()))["sources"]
+
+    def illinois_situation(*mark):
+        copied = json.loads(json.dumps(sources))
+        return {**copied, DATASET_INPUTS: mark[0]} if mark else copied
+
+    def overwrite(existing, replacement):
+        builder = SimulationBuilder()
+        builder.default_period = str(YEAR)
+        builder.build_from_dict(existing.tax_benefit_system, replacement, existing)
+
+    existing = Simulation(situation=illinois_situation(), reform=REPEAL)
+    with pytest.raises(ValueError, match=GUARD_A2):
+        overwrite(existing, illinois_situation(True))
+
+    control = Simulation(situation=illinois_situation(), reform=REPEAL)
+    overwrite(control, illinois_situation())
+    assert not holds_dataset_inputs(control)
+    assert control.baseline is not None

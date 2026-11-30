@@ -48,6 +48,7 @@ from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
+    holds_dataset_inputs,
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
@@ -521,7 +522,24 @@ def _rebuild_baseline_branch(simulation):
     another entity or with other ``ETERNITY`` storage, which core's branch
     dropped too. Where it would drop such an input, it raises instead,
     naming the variable (``_refuse_inputs_baseline_policy_drops``).
+
+    A simulation built from a situation marked as a dataset's
+    (``holds_dataset_inputs`` without ``is_over_dataset``) that holds an arm
+    raises ``ValueError`` here, before anything changes.
+    PolicyEngine/policyengine-us#11284 tracks that case.
     """
+    if (
+        simulation.branches.get("baseline") is not None
+        and holds_dataset_inputs(simulation)
+        and not simulation.is_over_dataset
+    ):
+        raise ValueError(
+            "A simulation built from a situation marked `_dataset_inputs: true`, "
+            "such as a snapshot or extracted situation of a dataset simulation, "
+            "does not yet take reform=. Build the dataset simulation with "
+            "reform=, or build this one without it. "
+            "See PolicyEngine/policyengine-us#11284."
+        )
     baseline = simulation.branches.pop("baseline", None)
     if baseline is None:
         return
