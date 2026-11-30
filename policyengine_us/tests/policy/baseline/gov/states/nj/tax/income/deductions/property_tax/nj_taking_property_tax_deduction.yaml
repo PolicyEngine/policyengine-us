@@ -78,9 +78,8 @@
   output:
     nj_taking_property_tax_deduction: false
 
-- name: Separate filer with a child gets no NJ child tax credit gain, so keeps the $50 credit
-  # Tax saving 463.75 - 416.50 = 47.25 < 50; a separate filer cannot claim the
-  # NJ child tax credit, so its bracket change adds nothing.
+- name: Separate filer with a child takes the deduction when $47.25 exceeds the $25 credit
+  # The filer saves $47.25 in tax and cannot claim the child tax credit.
   period: 2023
   absolute_error_margin: 0
   input:
@@ -106,7 +105,7 @@
   output:
     nj_ctc_qualifying_children: 1
     nj_ctc_eligible: false
-    nj_taking_property_tax_deduction: false
+    nj_taking_property_tax_deduction: true
 
 - name: Deduction that raises the NJ child and dependent care credit rate beats the $50 credit
   # Tax saving: (30,500 - 28,500) x 1.75% = 35. The NJ CDCC match rate rises
@@ -253,4 +252,33 @@
         members: [parent, child]
         state_code: NJ
   output:
+    nj_taking_property_tax_deduction: false
+
+- name: Separate filer with a child keeps the credit when a $1,000 deduction saves $17.50
+  # The filer cannot claim the child tax credit. They save $17.50 in tax
+  # with the deduction and get $25 with the property tax credit.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+        nj_property_tax_deduction_eligible: true
+        nj_potential_property_tax_deduction: 1_000
+        nj_taxable_income_before_property_tax_deduction: 30_500
+        cdcc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc_qualifying_children: 1
+    nj_ctc_eligible: false
     nj_taking_property_tax_deduction: false

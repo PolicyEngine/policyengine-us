@@ -9917,6 +9917,30 @@ candidates:
     coverage is state-funded. N.J.A.C. 10:79 governs the NJ FamilyCare-Children's Program under N.J.S.A. 30:4D and
     P.L.1997, c.272, so its citizenship rule reaches children at Medicaid and CHIP income levels. Both chapters were
     read as published through 57 N.J.R. (June 16, 2025).
+- id: us-nj:property-tax-credit-separate-filer-half
+  program: income-tax
+  years:
+    from: 1996
+    type: calendar
+  question: Does a spouse who files separately get half of the property tax credit when they live apart from their spouse?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:3A-20(b)
+    url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53634/53666
+  - kind: instructions
+    citation: 2025 NJ-1040 instructions, Worksheet H line 8 and line 56, PDF pages 31 and 43
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=31
+  readings:
+    statute: Each spouse who files separately gets half of the credit.
+    other: In Worksheet H, the Division of Taxation halves the credit when spouses file separately and maintain the same main home. The line 56 instructions give separate filers half the credit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/property_tax_credit/nj_property_tax_credit.py
+    - policyengine_us/variables/gov/states/nj/tax/income/property_tax/nj_taking_property_tax_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10654
+  state: ruled
 - id: us-nj:school-meals-income-limit-carryforward
   program: school-meals
   years:

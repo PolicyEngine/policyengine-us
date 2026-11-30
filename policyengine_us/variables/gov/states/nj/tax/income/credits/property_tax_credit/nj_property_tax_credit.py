@@ -19,9 +19,8 @@ class nj_property_tax_credit(Variable):
         filing_status = tax_unit("filing_status", period)
         status = filing_status.possible_values
         separate = filing_status == status.SEPARATE
-        cohabitating = tax_unit("cohabitating_spouses", period)
         p = parameters(period).gov.states.nj.tax.income.credits.property_tax
-        credit_amount = p.amount / (1 + separate * cohabitating)
+        credit_amount = p.amount / (1 + separate)
 
         # taking credit if not taking deduction
         taking_deduction = tax_unit("nj_taking_property_tax_deduction", period)

@@ -72,8 +72,7 @@ class nj_taking_property_tax_deduction(Variable):
             period
         ).gov.states.nj.tax.income.credits.property_tax.amount
         separate = filing_status == status.SEPARATE
-        cohabitating = tax_unit("cohabitating_spouses", period)
-        credit_amount = credit_amount / (1 + separate * cohabitating)
+        credit_amount = credit_amount / (1 + separate)
 
         # The deduction also lowers NJ taxable income for the refundable NJ
         # child tax credit and NJ child and dependent care credit, whose
