@@ -7,6 +7,8 @@ class pell_grant(Variable):
     label = "Pell Grant"
     definition_period = YEAR
     unit = USD
+    # 34 CFR § 690.62 (2022) bases annual awards on the published schedules.
+    reference = "https://www.govinfo.gov/content/pkg/CFR-2022-title34-vol4/pdf/CFR-2022-title34-vol4-sec690-62.pdf#page=1"
 
     def formula(person, period, parameters):
         coa = person("cost_of_attending_college", period)
@@ -29,7 +31,8 @@ class pell_grant(Variable):
             months_in_school = person("pell_grant_months_in_school", period)
             efc = person("pell_grant_efc", period)
             unbounded = coa - efc
-            amount = where(unbounded < p.amount.min, 0, unbounded)
+            ineligible = (efc > p.efc.max_eligible) | (unbounded < p.amount.min)
+            amount = where(ineligible, 0, unbounded)
             uncapped = amount * (months_in_school / p.months_in_school_year)
 
         max_amount = min_(coa, p.amount.max)

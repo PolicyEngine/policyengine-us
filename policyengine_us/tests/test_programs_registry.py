@@ -87,6 +87,12 @@ def test_entry_labels_are_unique():
     assert not duplicates, f"Duplicate program ids or implementations: {duplicates}"
 
 
+def test_pell_grant_coverage_notes_report_historical_limits():
+    pell_grant = ENTRIES_BY_LABEL["pell_grant"]
+    assert pell_grant["verified_start_year"] == 2023
+    assert "Maximum award and EFC eligibility limit from 2015" in pell_grant["notes"]
+
+
 @pytest.mark.parametrize(
     "label, entry",
     [pytest.param(label, entry, id=label) for label, _, entry in ENTRIES],

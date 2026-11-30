@@ -103,3 +103,67 @@
     pell_grant_months_in_school: 9
   output:
     pell_grant: 7_395
+
+- name: 2022 no award when EFC exceeds the maximum Pell award
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_efc: 7_000
+    pell_grant_months_in_school: 9
+  output:
+    # GEN-22-04: 7,000 exceeds 6,206, so the award is 0.
+    pell_grant: 0
+
+- name: 2022 no award immediately above the eligible EFC limit
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_efc: 6_207
+    pell_grant_months_in_school: 9
+  output:
+    # GEN-22-04: 6,206 + 1 is outside the eligible EFC range.
+    pell_grant: 0
+
+- name: 2023 no award immediately above the eligible EFC limit
+  period: 2023
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_efc: 6_657
+    pell_grant_months_in_school: 9
+  output:
+    # GEN-23-02: 6,656 + 1 is outside the eligible EFC range.
+    pell_grant: 0
+
+- name: 2022 cap applies separately to both students in a joint tax unit
+  period: 2022
+  input:
+    people:
+      first:
+        cost_of_attending_college: 6_895
+        pell_grant_efc: 0
+        pell_grant_months_in_school: 9
+      second:
+        cost_of_attending_college: 10_000
+        pell_grant_efc: 0
+        pell_grant_months_in_school: 9
+      third:
+        cost_of_attending_college: 10_000
+        pell_grant_efc: 0
+        pell_grant_months_in_school: 0
+    tax_units:
+      joint:
+        members: [first, second, third]
+        filing_status: JOINT
+  output:
+    # The first two awards are min(COA, 6,895); the third is 10,000 * 0/9.
+    pell_grant: [6_895, 6_895, 0]
+
+- name: 2022 zero cost yields no award
+  period: 2022
+  input:
+    cost_of_attending_college: 0
+    pell_grant_efc: 0
+    pell_grant_months_in_school: 9
+  output:
+    # Zero costs cap the award at 0.
+    pell_grant: 0

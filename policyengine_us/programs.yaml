@@ -1974,7 +1974,7 @@ programs:
     variable: pell_grant
     parameter_prefix: gov.ed.pell_grant
     verified_start_year: 2023
-    notes: EFC params (head/dependent assessment rates, amount limits) from 2023; SAI formula from 2024
+    notes: Maximum award and EFC eligibility limit from 2015; broader EFC parameters from 2023; SAI formula from 2024
 
   - id: repayment_assistance_plan
     name: Repayment Assistance Plan
