@@ -34,8 +34,10 @@ A snapshot of a dataset simulation, from ``export_source_inputs`` or
 ``extract_person``, reloads with the dataset's rule for the SPM child care
 expense, and a dump of one restores with it. A snapshot or dump without the
 dataset mark reloads as a household, and a mark other than true or false
-raises. A marked reload reads ``county`` as a household. The builders set the
-mark a situation carries, true or false, on the simulation they build,
+raises. A marked reload reads ``county`` as a household. Over a dataset,
+``county`` carries a stored county to other years from inputs only, so a
+reform's expense doesn't depend on which year its arm read first. The builders
+set the mark a situation carries, true or false, on the simulation they build,
 including one they overwrite.
 
 A simulation built from a marked situation, a marked reload among them,
@@ -867,6 +869,28 @@ def illinois():
         ),
         time_period=YEAR,
     )
+
+
+def illinois_by_fips():
+    frame = illinois().load().drop(columns="county__2025")
+    frame = frame.assign(county_fips__2025="17031", county_fips__2026="17001")
+    return Dataset.from_dataframe(frame, time_period=YEAR)
+
+
+def test_a_dataset_reform_reads_the_same_county_whatever_its_arm_read_first():
+    def reading(read_earlier_county):
+        simulation = Simulation(dataset=illinois_by_fips(), reform=REPEAL)
+        arm = simulation.baseline
+        if read_earlier_county:
+            arm.calculate("county", YEAR - 1)
+        expense = value(simulation, EXPENSE)
+        county = arm.calculate("county", YEAR).decode_to_str()[0]
+        subsidy = value(arm, SUBSIDY)
+        return county, round(float(subsidy[0]), 2), round(float(expense[0]), 2)
+
+    warm = reading(True)
+    cold = reading(False)
+    assert warm == cold == ("ADAMS_COUNTY_IL", 8_778.0, 22_778.0), (warm, cold)
 
 
 def test_a_marked_reload_reads_county_as_a_household():
