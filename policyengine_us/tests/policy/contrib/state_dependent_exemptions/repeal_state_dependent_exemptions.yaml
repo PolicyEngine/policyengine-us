@@ -1381,3 +1381,168 @@
       house: {members: [head, spouse, child1], state_code: VT}
   output:
     vt_personal_exemptions: 5_300
+
+- name: MA keeps its dependent exemption up to the repeal start
+  period: 2025
+  reforms: &starts_2026 policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input: &ma_future
+    people:
+      filer: {age: {2025: 35, 2026: 36}, employment_income: {2025: 40_000, 2026: 40_000}}
+      child: {age: {2025: 5, 2026: 6}}
+    tax_units:
+      unit: {members: [filer, child], filing_status: {2025: HEAD_OF_HOUSEHOLD, 2026: HEAD_OF_HOUSEHOLD}}
+    households:
+      home: {members: [filer, child], state_code: {2025: MA, 2026: MA}}
+  output:
+    # $6,800 personal plus $1,000 for the child in 2025 and $0 in 2026.
+    ma_part_b_taxable_income_exemption: {2025: 7_800, 2026: 6_800}
+    # $7,600 base plus $6,800 personal plus the same dependent amount.
+    ma_income_tax_exemption_threshold: {2025: 15_400, 2026: 14_400}
+
+- name: IN keeps its qualifying-child exemption up to the repeal start
+  period: 2025
+  reforms: *starts_2026
+  input:
+    <<: *ma_future
+    tax_units: {unit: {members: [filer, child]}}
+    households:
+      home: {members: [filer, child], state_code: {2025: IN, 2026: IN}}
+  output:
+    # In 2025, the child adds $1,000 to the base and another $1,500.
+    # In 2026, only the filer's $1,000 base exemption remains.
+    in_additional_exemptions: {2025: 1_500, 2026: 0}
+    in_exemptions: {2025: 3_500, 2026: 1_000}
+
+- name: MA repeal applies before and after the separate MA reform starts
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.RepealNowMassachusettsLater
+  input: *ma_future
+  output:
+    # $6,800 personal plus $0 for the child in both years. The general
+    # repeal also removes the $2,000 amount the MA reform sets from 2026.
+    ma_part_b_taxable_income_exemption: {2025: 6_800, 2026: 6_800}
+
+- name: DE and MI keep their dependent amounts up to the repeal start
+  period: 2025
+  reforms: *starts_2026
+  input:
+    people:
+      a: {age: {2025: 40, 2026: 41}, employment_income: {2025: 60_000, 2026: 60_000}}
+      b: {age: {2025: 40, 2026: 41}, employment_income: {2025: 40_000, 2026: 40_000}}
+      c: {age: {2025: 5, 2026: 6}}
+      d:
+        age: {2025: 28, 2026: 29}
+        employment_income: {2025: 40_000, 2026: 40_000}
+        claimable_as_dependent_on_another_return: {2025: true, 2026: true}
+        dependent_claimant_filing_exception: {2025: true, 2026: true}
+      e: {age: {2025: 5, 2026: 6}}
+      f: {age: {2025: 35, 2026: 36}, employment_income: {2025: 40_000, 2026: 40_000}}
+      g: {age: {2025: 5, 2026: 6}}
+    tax_units:
+      de_unit: {members: [a, b, c]}
+      mi_claimable: {members: [d, e]}
+      mi_regular: {members: [f, g]}
+    households:
+      de_home: {members: [a, b, c], state_code: {2025: DE, 2026: DE}}
+      mi_claimable_home: {members: [d, e], state_code: {2025: MI, 2026: MI}}
+      mi_regular_home: {members: [f, g], state_code: {2025: MI, 2026: MI}}
+  output:
+    tax_units:
+      de_unit:
+        # $110 each for two filers and one child in 2025, then two filers in 2026.
+        de_dependent_personal_credit_units: {2025: 1, 2026: 0}
+        de_personal_credit_potential: {2025: 330, 2026: 220}
+      mi_claimable:
+        # $1,500 filer allowance plus $5,800 for the child in 2025 and $0 in 2026.
+        mi_dependent_exemptions: {2025: 5_800, 2026: 0}
+        mi_exemptions: {2025: 7_300, 2026: 1_500}
+      mi_regular:
+        # Two $5,800 exemptions in 2025 and one $5,900 exemption in 2026.
+        mi_exemptions: {2025: 11_600, 2026: 5_900}
+
+- name: IN repeal removes the exemption for an adopted dependent
+  period: 2025
+  reforms: &repeal_active policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      parent: {age: 35, employment_income: 40_000, is_tax_unit_head: true}
+      child: {age: 5, is_tax_unit_dependent: true, adopted_this_year: true}
+    tax_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: IN}}
+  output:
+    # $1,000 for the filer plus $0 in base, additional and adoption exemptions for the child.
+    in_exemptions: 1_000
+    in_adoption_exemption: 0
+    # $40,000 wages less $1,000 in exemptions.
+    in_agi: 39_000
+
+- name: DE Status 4 uses the higher remaining-tax column for nonrefundable EITC
+  period: 2025
+  reforms: *repeal_active
+  input: &de_care_eitc
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      a: {age: 60, employment_income: 18_000}
+      b: {age: 59, employment_income: 18_000}
+      c: {age: 5}
+      d: {age: 8}
+    tax_units: {unit: {members: [a, b, c, d], cdcc: 400, eitc: 1_000}}
+    households: {home: {members: [a, b, c, d], state_code: DE}}
+  output:
+    de_files_separately: true
+    # 20% of $1,000 is $200, more than $45 refundable. After credits
+    # other than EITC, the two columns owe $269 and $179. Apply the $200
+    # credit to $269, for ($269 - $200) + $179 = $248.
+    de_non_refundable_eitc_potential: 200
+    de_income_tax: 248
+
+- name: DE care example elects pooled filing with calculated federal EITC
+  period: 2025
+  reforms: *repeal_active
+  absolute_error_margin: 0.01
+  input:
+    <<: *de_care_eitc
+    tax_units: {unit: {members: [a, b, c, d], cdcc: 400}}
+  output:
+    # $7,152 maximum less 21.06% of ($36,000 - $30,470).
+    eitc: 5_987.38
+    de_files_separately: false
+    # 20% of $5,987.38 is $1,197.48, enough to offset the pooled balance.
+    de_income_tax: 0
+
+- name: DE applies the personal credit up to the remaining tax
+  period: 2025
+  reforms: *repeal_active
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    tax_units:
+      exact: {members: [a], de_income_tax_before_non_refundable_credits_unit: 110}
+      below: {members: [b], de_income_tax_before_non_refundable_credits_unit: 75}
+    households:
+      exact_home: {members: [a], state_code: DE}
+      below_home: {members: [b], state_code: DE}
+  output:
+    # Each filer qualifies for $110. The liability cap gives
+    # min($110, $110) = $110 and min($110, $75) = $75.
+    de_personal_credit_potential: [110, 110]
+    de_personal_credit: [110, 75]
+
+- name: MI repeal retains the stillbirth and blind dependent exemptions
+  period: 2025
+  reforms: *repeal_active
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer: {age: 35, employment_income: 40_000}
+      child: {age: 5, is_blind: true}
+    tax_units:
+      unit: {members: [filer, child], tax_unit_stillborn_children: 1}
+    households:
+      home: {members: [filer, child], state_code: MI}
+  output:
+    # $5,800 for the filer + $5,800 for a stillbirth + $3,400 for blindness.
+    mi_exemptions: 15_000

@@ -1,4 +1,5 @@
 Source: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=8
-Delaware 2025 PIT-RES instructions, PDF page 8, Line 27a note, fetched 2026-11-29. Text extracted with pdftotext, line breaks joined.
+Delaware 2025 PIT-RES instructions, PDF page 8, Line 27a note, fetched 2026-11-30. Text extracted with pdftotext, line breaks joined.
+PDF SHA256: b8b1dc59b9ce12b406e12a21533de0b72e5adde33f4a672859914660b08768b8
 
 You are not entitled to a Delaware Personal Credit if you are listed as a dependent on another individual’s Federal return.

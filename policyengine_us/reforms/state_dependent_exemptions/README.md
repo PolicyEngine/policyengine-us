@@ -11,7 +11,7 @@ When you enable the reform, PolicyEngine makes these changes.
 - In Hawaii, keep regular and aged exemptions for filers who cannot be claimed on another return.
 - In Idaho, remove the child tax credit.
 - In Illinois, remove the dependent exemption.
-- In Indiana, keep each filer's base exemption and remove the base exemption for dependents and the additional exemption for qualifying children.
+- In Indiana, keep each filer's base exemption and remove the base exemption for dependents, the additional exemption for qualifying children and the adoption exemption.
 - In Iowa, count filers and the head-of-household, age and blindness additions for the exemption credit.
 - In Kansas, keep the filing-status, head-of-household and veteran amounts when they apply. For years before the filing-status amounts apply, count filers who cannot be claimed on another return for the consolidated exemption.
 - In Kentucky, count filers toward the family size credit threshold.
