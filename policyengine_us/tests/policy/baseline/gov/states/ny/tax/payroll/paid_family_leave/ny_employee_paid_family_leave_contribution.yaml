@@ -93,14 +93,14 @@
     ny_employee_state_payroll_tax: 106.80
     employee_state_payroll_tax: 106.80
 
-- name: New York Paid Family Leave 2018 contribution stops at the 85.56 annual maximum.
+- name: New York Paid Family Leave 2018 caps weekly wages over 52 equal paid weeks.
   period: 2018
   input:
     employment_income: 100_000
     state_code: NY
   output:
-    # 0.126% * 100,000 = 126.00, capped at 85.56.
-    ny_employee_paid_family_leave_contribution: 85.56
+    # 0.126% * min(100,000, 52 * 1,305.92) = 85.5638784 before rounding.
+    ny_employee_paid_family_leave_contribution: 85.5638784
 
 - name: New York Paid Family Leave 2019 contribution is 0.153% of wages.
   period: 2019
@@ -162,3 +162,26 @@
     # 273.00 + 31.20 Disability Benefits = 304.20.
     ny_employee_state_payroll_tax: 304.20
     employee_state_payroll_tax: 304.20
+
+- name: New York PFL caps each of 26 equal paid weeks in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 52_000
+    weeks_worked: 26
+  output:
+    # 26 * min(2,000, 1,305.92) * 0.126% = 42.78 before paycheck rounding.
+    ny_employee_paid_family_leave_contribution: 42.78
+
+- name: New York PFL accepts the sum of individually capped paid weeks in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 4_000
+    weeks_worked: 2
+    ny_paid_family_leave_weekly_capped_wages: 2_305.92
+  output:
+    # Week 1 pays 3,000 and week 2 pays 1,000: (1,305.92 + 1,000) * 0.126% = 2.91.
+    ny_employee_paid_family_leave_contribution: 2.91

@@ -1,0 +1,13 @@
+description: New York caps each week's wages at this amount for Paid Family Leave contributions in 2018.
+values:
+  2018-01-01: 1305.92
+  2019-01-01: null
+metadata:
+  period: year
+  unit: currency-USD
+  label: New York 2018 Paid Family Leave weekly wage cap
+  reference:
+    - title: New York Department of Financial Services, Paid Family Leave 2018 premium rate decision
+      href: https://www.dfs.ny.gov/apps_and_licensing/health_insurers/pfl_rate_decision_2018_page
+    - title: New York State Office of the State Comptroller, Payroll Bulletin 1619, Background
+      href: https://www.osc.ny.gov/state-agencies/payroll-bulletins/state-agencies/1619-new-york-state-paid-family-leave-program-ny-paid-family-leave

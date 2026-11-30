@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.tax.payroll.child_care.vt_child_care_contribution_wages import (
+    vt_child_care_covered_year_fraction,
+)
 
 
 class vt_employer_child_care_contribution(Variable):
@@ -21,4 +24,5 @@ class vt_employer_child_care_contribution(Variable):
         employee_rate = person("vt_employee_child_care_contribution_rate", period)
         wages = person("vt_child_care_contribution_wages", period)
         undeducted = 1 - person("state_payroll_premium_deduction_share", period)
-        return (employer_rate + undeducted * employee_rate) * wages
+        rate = employer_rate + undeducted * employee_rate
+        return rate / vt_child_care_covered_year_fraction(period) * wages

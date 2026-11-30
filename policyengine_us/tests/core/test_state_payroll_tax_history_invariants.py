@@ -30,7 +30,8 @@ and year:
 
 3. Differential: each contribution equals the published rate, averaged over
    all twelve months where a rate starts mid-year, times the published
-   taxable wages, with New York's annual maximum. Where the law caps the
+   taxable wages, with New York's weekly cap in 2018 and annual maximum
+   thereafter. Where the law caps the
    employer's deduction and leaves the amount to the employer (Massachusetts
    PFML, New York PFL and the Vermont Child Care Contribution), the worker
    pays the deducted share, held between 0 and 1, of that permitted amount,
@@ -41,7 +42,7 @@ and year:
    cover) times positive wages, and wages at or below zero owe nothing.
 5. Monotonicity: no contribution falls when wages rise.
 6. Agreement: the employer-total path equals the worker path for
-   Massachusetts and Vermont when its taxable wages equal the worker's.
+   Massachusetts and Vermont when its covered taxable wages equal the worker's.
 7. Geography: outside its state, each contribution is zero.
 """
 
@@ -71,11 +72,13 @@ MA_SCHEDULE = (
     ((2022, 1), 0.0012, 0.0056),
     ((2023, 1), 0.0011, 0.0052),
     ((2024, 1), 0.0018, 0.0070),
+    ((2027, 1), 0.0070, 0.0018),
 )
 MA_FAMILY_EMPLOYEE_SHARE = 1
 MA_MEDICAL_EMPLOYEE_SHARE = 0.4
 MA_EMPLOYER_THRESHOLD = 25
-MA_LAST_YEAR = 2026
+MA_LAST_YEAR = 2027
+MA_2027_EMPLOYEE_SHARES = (0.4, 1)
 
 # New Jersey Department of Labor and Workforce Development, employer rate
 # information: worker TDI rate, worker FLI rate, TDI and FLI worker wage base.
@@ -93,7 +96,9 @@ NJ_WORKER = {
 }
 
 # New York Paid Family Leave, Department of Financial Services rate decisions:
-# employee rate and annual maximum contribution. Contributions began in 2018.
+# employee rate and annual maximum contribution. The 2018 annual value
+# applies to the state payroll groups covered by OSC Bulletin 1619.
+NY_2018_WEEKLY_WAGE_CAP = 1_305.92
 NY_PFL = {
     2018: (0.00126, 85.56),
     2019: (0.00153, 107.97),
@@ -238,7 +243,12 @@ def _permitted(variable, year, wages, headcount):
     """Published rate times published taxable wages, for workers in the state."""
     positive = np.maximum(wages, 0)
     rate = np.mean(_published_monthly_rates(year)[variable])
-    if variable.startswith(("ct_", "ma_")):
+    if variable.startswith("ma_"):
+        # Only evenly allocated Q4 wages are subject to the 2019 cap.
+        fraction = 0.25 if year == 2019 else 1
+        taxable = np.minimum(positive * fraction, SS_WAGE_BASE[year])
+        rate /= fraction
+    elif variable.startswith("ct_"):
         taxable = np.minimum(positive, SS_WAGE_BASE[year])
     elif variable.startswith("nj_"):
         taxable = np.minimum(positive, NJ_WORKER[year][2])
@@ -250,7 +260,11 @@ def _permitted(variable, year, wages, headcount):
     if variable == "ma_employer_paid_leave_contribution":
         amount = np.where(headcount >= MA_EMPLOYER_THRESHOLD, amount, 0)
     if variable.startswith("ny_"):
-        amount = np.minimum(amount, NY_PFL.get(year, (0, 0))[1])
+        if year == 2018:
+            # The synthetic workers have no reported weeks worked.
+            amount = rate * np.minimum(positive, 52 * NY_2018_WEEKLY_WAGE_CAP)
+        else:
+            amount = np.minimum(amount, NY_PFL.get(year, (0, 0))[1])
     return amount
 
 
@@ -288,8 +302,13 @@ def test_stored_histories_match_published_tables_in_every_month():
         assert ma.family_rate(instant) == family
         assert ma.medical_rate(instant) == medical
         if (year, month) >= MA_SCHEDULE[0][0]:
-            assert ma.family_employee_share(instant) == MA_FAMILY_EMPLOYEE_SHARE
-            assert ma.medical_employee_share(instant) == MA_MEDICAL_EMPLOYEE_SHARE
+            family_share, medical_share = (
+                MA_2027_EMPLOYEE_SHARES
+                if year == 2027
+                else (MA_FAMILY_EMPLOYEE_SHARE, MA_MEDICAL_EMPLOYEE_SHARE)
+            )
+            assert ma.family_employee_share(instant) == family_share
+            assert ma.medical_employee_share(instant) == medical_share
             assert ma.employer_headcount_threshold(instant) == MA_EMPLOYER_THRESHOLD
     for year, month, instant in _instants(2027):
         tdi, fli, base = _carried_back(NJ_WORKER, year)
@@ -299,6 +318,8 @@ def test_stored_histories_match_published_tables_in_every_month():
         ny_rate, ny_cap = NY_PFL.get(year, (0, 0))
         assert ny.employee_rate(instant) == ny_rate
         assert ny.annual_max_contribution(instant) == ny_cap
+        if year == 2018:
+            assert ny.weekly_wage_cap(instant) == NY_2018_WEEKLY_WAGE_CAP
 
 
 def test_quarter_averaged_parameters_change_only_at_quarter_starts():
@@ -381,9 +402,13 @@ def _situation(people):
             "employment_income": every_year(person["wages"]),
             "employer_headcount": every_year(person["headcount"]),
             "employer_total_ma_paid_leave_taxable_wages": {
-                year: min(positive, SS_WAGE_BASE[year]) for year in SIMULATED_YEARS
+                year: min(positive * (0.25 if year == 2019 else 1), SS_WAGE_BASE[year])
+                for year in SIMULATED_YEARS
             },
-            "employer_total_vt_child_care_contribution_wages": every_year(positive),
+            "employer_total_vt_child_care_contribution_wages": {
+                year: positive * (0.5 if year == 2024 else 1)
+                for year in SIMULATED_YEARS
+            },
         }
         if person["share"] is not None:
             situation["people"][f"person_{i}"][

@@ -89,8 +89,8 @@
     employer_total_ma_paid_leave_taxable_wages: 1_000_000
     state_code: MA
   output:
-    # 0.093% * 1,000,000 = 930.
-    employer_total_additional_state_payroll_tax: 930
+    # 0.372% * 1,000,000 of covered wages = 3,720.
+    employer_total_additional_state_payroll_tax: 3_720
 
 - name: Massachusetts employer-total PFML in 2022 applies the 0.336% employer rate.
   period: 2022
@@ -112,6 +112,6 @@
     employer_total_ma_paid_leave_taxable_wages: 1_000_000
     state_code: MA
   output:
-    # 0.093% * 1,000,000 = 930, plus half of the 0.0945% employee rate:
-    # 0.5 * 0.0945% * 1,000,000 = 472.50.
-    employer_total_additional_state_payroll_tax: 1_402.50
+    # 0.372% * 1,000,000 = 3,720, plus half of the 0.378% employee amount:
+    # 0.5 * 0.378% * 1,000,000 = 1,890.
+    employer_total_additional_state_payroll_tax: 5_610

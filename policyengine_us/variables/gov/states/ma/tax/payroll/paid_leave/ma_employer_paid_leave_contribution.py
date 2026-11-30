@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.tax.payroll.paid_leave.ma_paid_leave_taxable_wages import (
+    ma_paid_leave_covered_year_fraction,
+)
 
 
 class ma_employer_paid_leave_contribution(Variable):
@@ -28,4 +31,5 @@ class ma_employer_paid_leave_contribution(Variable):
         employee_rate = person("ma_employee_paid_leave_contribution_rate", period)
         taxable_wages = person("ma_paid_leave_taxable_wages", period)
         undeducted = 1 - person("state_payroll_premium_deduction_share", period)
-        return (employer_rate + undeducted * employee_rate) * taxable_wages
+        rate = employer_rate + undeducted * employee_rate
+        return rate / ma_paid_leave_covered_year_fraction(period) * taxable_wages

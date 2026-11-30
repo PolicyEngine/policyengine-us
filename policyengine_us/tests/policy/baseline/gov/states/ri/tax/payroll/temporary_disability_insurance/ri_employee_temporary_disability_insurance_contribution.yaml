@@ -106,3 +106,17 @@
   output:
     # 1.1% * 84,000 = 924.00.
     ri_employee_temporary_disability_insurance_contribution: 924.00
+
+- name: Rhode Island TDI exempts workers aged 14 and 15 in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 14, employment_income: 10000}
+      b: {age: 15, employment_income: 10000}
+      c: {age: 16, employment_income: 10000}
+    households:
+      ri: {members: [a, b, c], state_code: RI}
+  output:
+    # Ages 14 and 15 are exempt. At age 16, 1.1% * 10,000 = 110.
+    ri_employee_temporary_disability_insurance_contribution: [0, 0, 110]

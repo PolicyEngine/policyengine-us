@@ -137,3 +137,62 @@
     # 60% * 0.62% = 0.372% for one quarter is 0.093%; 0.093% * 100,000 = 93.00,
     # plus the 47.25 the employer does not deduct.
     ma_employer_paid_leave_contribution: 140.25
+
+- name: Massachusetts PFML applies the full rate to wages paid entirely in Q4 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 20_000
+    ma_paid_leave_2019_q4_wages: 20_000
+  output:
+    # Employee: (0.13% + 40% * 0.62%) * 20,000 = 75.60.
+    ma_employee_paid_leave_contribution: 75.60
+    # Employer: 60% * 0.62% * 20,000 = 74.40.
+    ma_employer_paid_leave_contribution: 74.40
+
+- name: Massachusetts PFML caps wages paid entirely in Q4 2019 at 132900.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 160_000
+    ma_paid_leave_2019_q4_wages: 160_000
+    employer_total_ma_paid_leave_taxable_wages: 132_900
+  output:
+    # min(160,000, 132,900) = 132,900 covered wages.
+    ma_paid_leave_taxable_wages: 132_900
+    # 0.378% * 132,900 = 502.36.
+    ma_employee_paid_leave_contribution: 502.36
+    # 0.372% * 132,900 = 494.39 on each employer path.
+    ma_employer_paid_leave_contribution: 494.39
+    employer_total_additional_state_payroll_tax: 494.39
+
+- name: Massachusetts PFML estimates Q4 2019 wages before applying the cap.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 160_000
+  output:
+    # min(160,000 / 4, 132,900) = 40,000 covered wages.
+    ma_paid_leave_taxable_wages: 40_000
+    # 0.378% * 40,000 = 151.20; 0.372% * 40,000 = 148.80.
+    ma_employee_paid_leave_contribution: 151.20
+    ma_employer_paid_leave_contribution: 148.80
+
+- name: Massachusetts PFML permits withholding the entire medical contribution in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 10_000
+    gov.states.ma.tax.payroll.paid_leave.family_rate: 0
+  output:
+    # Medical only: 100% * 0.18% * 10,000 = 18.00. Employer pays 0%.
+    ma_employee_paid_leave_contribution: 18
+    ma_employer_paid_leave_contribution: 0

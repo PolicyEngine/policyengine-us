@@ -80,3 +80,25 @@
     or_employee_statewide_transit_tax: 25
     or_employee_state_payroll_tax: 25
     employee_state_payroll_tax: 25
+
+- name: Oregon transit tax omits wages paid entirely before July 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    employment_income: 10_000
+    or_statewide_transit_taxable_wages: 0
+  output:
+    # 0.1% * 0 covered wages = 0.
+    or_employee_statewide_transit_tax: 0
+
+- name: Oregon transit tax applies the full rate to wages paid entirely after June 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    employment_income: 10_000
+    or_statewide_transit_taxable_wages: 10_000
+  output:
+    # 0.1% * 10,000 covered wages = 10.
+    or_employee_statewide_transit_tax: 10
