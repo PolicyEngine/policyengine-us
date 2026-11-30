@@ -67,7 +67,7 @@ class mn_itemized_deductions(Variable):
             period,
             [
                 "medical_expense_deduction",
-                "investment_interest_expense",
+                "investment_interest_expense_deduction",
                 "mn_casualty_loss_deduction",
                 "wagering_losses_deduction",
             ],

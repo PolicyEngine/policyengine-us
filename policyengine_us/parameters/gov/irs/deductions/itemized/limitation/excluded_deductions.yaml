@@ -3,14 +3,14 @@ values:
   # Section 68(c) excludes the medical expense deduction (section 213), any
   # deduction for investment interest (section 163(d)), and casualty, theft
   # and wagering losses (section 165(c)(2), (c)(3) and (d)).
-  # investment_interest_expense is the investment interest that
-  # interest_deduction includes through non_mortgage_interest.
+  # Form 4952 line 8 is the investment interest included in
+  # interest_deduction after the section 163(d) limit.
   # The 2017 worksheet also removes qualified disaster-relief contributions
   # (P.L. 115-63 sec. 504(a)(3), P.L. 115-123 sec. 20104(a)(3)), which are
   # not modeled.
   2009-01-01:
     - medical_expense_deduction
-    - investment_interest_expense
+    - investment_interest_expense_deduction
     - casualty_loss_deduction
     - wagering_losses_deduction
 metadata:

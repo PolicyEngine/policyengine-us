@@ -389,3 +389,14 @@
     misc_deduction: 1_000
     form_4952_investment_expenses: 1_000 # Filer pool 3,000 - 2% * 100,000.
     investment_interest_expense_deduction: 11_000
+
+- name: The California federal alias includes an allowed carryover without new interest
+  period: 2025
+  input:
+    taxable_interest_income: 3_000
+    form_4952_disallowed_investment_interest_expense_prior_year: 5_000
+  output:
+    # Line 3 = 0 + 5,000, line 6 = 3,000, and line 8 = min(5,000, 3,000).
+    # FTB 3526 line 9 takes federal line 8. Federal line 7 = 5,000 - 3,000.
+    investment_income_form_4952: 3_000
+    form_4952_investment_interest_carryforward: 2_000

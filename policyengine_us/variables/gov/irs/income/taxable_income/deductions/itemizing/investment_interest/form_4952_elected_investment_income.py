@@ -24,7 +24,7 @@ class form_4952_elected_investment_income(Variable):
     """
     reference = [
         "https://www.law.cornell.edu/uscode/text/26/163#d_4_B_iii",
-        "https://www.irs.gov/pub/irs-prior/f4952--2025.pdf#page=3",
+        "https://www.irs.gov/pub/irs-prior/f4952--2025.pdf#page=4",
     ]
 
     def formula(tax_unit, period, parameters):

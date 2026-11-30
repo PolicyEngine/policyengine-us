@@ -162,3 +162,33 @@
     mt_itemized_deductions_for_federal_itemization_joint: [4_000, 0]
     # The head allocation is reporting bookkeeping for the federal total;
     # Montana no longer computes separate limits on a joint federal return.
+
+- name: Montana applies the historical investment expense floor separately
+  period: 2017
+  input:
+    people:
+      head:
+        age: 40
+        adjusted_gross_income_person: 100_000
+        investment_expenses: 5_000
+        taxable_interest_income: 8_000
+        investment_interest_expense: 10_000
+      spouse:
+        age: 40
+        adjusted_gross_income_person: 200_000
+        investment_expenses: 3_000
+        taxable_interest_income: 8_000
+        investment_interest_expense: 10_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Form 4952 line 5 is 5,000 - 2% x 100,000 = 3,000 for the head
+    # and max(0, 3,000 - 2% x 200,000) = 0 for the spouse.
+    # Line 8 allows 8,000 - 3,000 = 5,000 and 8,000 - 0 = 8,000.
+    mt_investment_interest_expense_deduction_indiv: [5_000, 8_000]

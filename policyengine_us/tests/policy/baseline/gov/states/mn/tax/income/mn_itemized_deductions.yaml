@@ -228,6 +228,7 @@
     filing_status: SINGLE
     adjusted_gross_income: 2_000_000
     investment_interest_expense: 10_000
+    taxable_interest_income: 10_000
     charitable_deduction: 5_000
     state_code: MN
   output:
@@ -243,6 +244,7 @@
     filing_status: SINGLE
     adjusted_gross_income: 300_000
     investment_interest_expense: 10_000
+    taxable_interest_income: 10_000
     charitable_deduction: 1_000
     state_code: MN
   output:
@@ -477,3 +479,17 @@
     mn_taxable_income: 178_000
     mn_amt: 0
     mn_income_tax: 12340.99
+
+- name: Minnesota protects only allowed investment interest from limitation
+  period: 2024
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    deductible_mortgage_interest: 10_000
+    investment_interest_expense: 10_000
+    taxable_interest_income: 2_000
+  output:
+    # M1SA line 13 = min(10,000 paid, 2,000 income). Worksheet A:
+    # 12,000 total - min(3% x 88,850 + 10% x 678,650, 80% x 10,000) = 4,000.
+    mn_itemized_deductions: 4_000

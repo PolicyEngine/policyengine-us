@@ -88,6 +88,7 @@
     adjusted_gross_income: 200_000
     mn_itemizing: true
     investment_interest_expense: 10_000
+    taxable_interest_income: 10_000
     state_code: MN
   output:
     mn_amt_taxable_income: 200_000 - 10_000
@@ -141,3 +142,18 @@
     charitable_deduction: 3_500
     mn_charitable_deduction: 3_000
     mn_amt_taxable_income: 96_500
+
+- name: Minnesota AMT subtracts allowed investment interest for an itemizer
+  period: 2024
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    mn_itemizing: true
+    adjusted_gross_income: 1_000_000
+    deductible_mortgage_interest: 10_000
+    investment_interest_expense: 10_000
+    taxable_interest_income: 2_000
+  output:
+    # M1MT line 10 = min(10,000 paid, 2,000 income).
+    # AMT income before exemption: 1,000,000 - 2,000 = 998,000.
+    mn_amt_taxable_income: 998_000

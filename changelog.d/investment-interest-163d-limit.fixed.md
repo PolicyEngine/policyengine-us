@@ -1,1 +1,1 @@
-Limit itemized investment interest under 26 U.S.C. 163(d) through Form 4952, support explicit carryovers, exclude dependent investments, and align California, New York, Virginia, and Montana deductions, including Montana separate-return limits before 2024. Exclude dependents' specialty capital gains and losses from filers' Schedule D rate worksheets.
+Limited itemized investment interest under section 163(d) and Form 4952, including explicit carryovers, filer-only gains and expenses, and the allowed deduction in federal and state itemization.

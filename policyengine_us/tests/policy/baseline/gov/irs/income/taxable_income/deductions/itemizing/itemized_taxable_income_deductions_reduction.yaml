@@ -65,7 +65,8 @@
     people:
       head:
         age: 50
-        investment_interest_expense: 30_000
+        investment_interest_expense: 40_000
+        taxable_interest_income: 30_000
       spouse:
         age: 50
     tax_units:
@@ -83,6 +84,7 @@
         members: [head, spouse]
   output:
     # 2017 worksheet:
+    # Form 4952 line 8: min(40,000 paid, 30,000 income) = 30,000.
     # Line 1: 30_000 + 20_000 + 10_000 = 60_000
     # Line 2: 30_000 (line 14, investment interest) + 20_000 (line 20) = 50_000
     # Line 3: 60_000 - 50_000 = 10_000
@@ -91,6 +93,7 @@
     # Line 8: 286_200 * 3% = 8_586
     # Line 9: smaller of 8_000 or 8_586 = 8_000
     # Line 10: 60_000 - 8_000 = 52_000
+    investment_interest_expense_deduction: 30_000
     interest_deduction: 30_000
     total_itemized_taxable_income_deductions: 60_000
     itemized_taxable_income_deductions_reduction: 8_000

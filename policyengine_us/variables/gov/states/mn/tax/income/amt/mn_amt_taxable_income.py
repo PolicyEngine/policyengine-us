@@ -39,7 +39,7 @@ class mn_amt_taxable_income(Variable):
             # M1SA line 19, Minnesota's own amount.
             "mn_casualty_loss_deduction",
             # M1MT line 10 takes investment interest from M1SA line 13.
-            "investment_interest_expense",
+            "investment_interest_expense_deduction",
             # M1MT line 14 takes unreimbursed employee expenses above 2% of
             # AGI from M1SA line 23. The model has no M1SA line 20-23 amount
             # yet, so the federal misc_deduction stands in. Its switch turns

@@ -11,9 +11,17 @@
   input:
     state_code: CA
     investment_interest_expense: 10_000
+    taxable_interest_income: 8_000
+    investment_interest_expense_deduction: 6_000
     investment_expenses: 2_000
+    adjusted_gross_income: 100_000
     real_estate_taxes: 5_000
   output:
+    # California's 2% floor absorbs the 2,000 of investment expenses.
+    ca_misc_deduction: 0
+    ca_investment_interest_expense_deduction: 8_000
+    # Replace the supplied 6,000 federal allowance with California's 8,000:
+    # 5,000 property tax + 6,000 federal interest - 6,000 + 8,000 = 13,000.
     ca_itemized_deductions_pre_limitation: 13_000
 
 - name: California deducts charitable gifts below the federal charitable floor.

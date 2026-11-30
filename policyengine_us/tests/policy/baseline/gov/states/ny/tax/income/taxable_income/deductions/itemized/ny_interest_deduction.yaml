@@ -14,6 +14,7 @@
     first_home_mortgage_balance: 1_500_000
     first_home_mortgage_origination_year: 2020
     investment_interest_expense: 5_000
+    taxable_interest_income: 5_000 # Form 4952 allows min(5,000, 5,000).
   output:
     # Federal: $40,000 x $750,000 / $1,500,000 = $20,000 of mortgage
     # interest, plus $5,000 of investment interest.
@@ -35,6 +36,7 @@
     first_home_mortgage_balance: 1_500_000
     first_home_mortgage_origination_year: 2020
     investment_interest_expense: 5_000
+    taxable_interest_income: 5_000 # Form 4952 allows min(5,000, 5,000).
     mortgage_insurance_premiums: 1_000
   output:
     # Federal: $20,000 of mortgage interest, $5,000 of investment interest
@@ -58,6 +60,7 @@
     first_home_mortgage_balance: 1_500_000
     first_home_mortgage_origination_year: 2010
     investment_interest_expense: 5_000
+    taxable_interest_income: 5_000 # Form 4952 allows min(5,000, 5,000).
   output:
     # Federal: $40,000 x $1,000,000 / $1,500,000 = $26,666.67, plus $5,000.
     # New York uses the federal mortgage amount before 2018, so nothing
