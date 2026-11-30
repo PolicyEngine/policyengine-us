@@ -12,4 +12,9 @@ class tx_ceap_countable_income(Variable):
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/26-LIHEAP-Plan-Amend1.pdf#page=8",
         "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-4",
     )
-    adds = ["tx_ceap_countable_income_person", "tanf"]
+
+    def formula(spm_unit, period, parameters):
+        person_income = add(spm_unit, period, ["tx_ceap_countable_income_person"])
+        tanf_received = spm_unit("tanf", period)
+        one_time_grant = add(spm_unit, period, ["tx_ottanf_paid"])
+        return person_income + max_(tanf_received - one_time_grant, 0)

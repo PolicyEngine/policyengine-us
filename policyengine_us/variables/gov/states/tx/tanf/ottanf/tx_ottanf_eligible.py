@@ -8,18 +8,16 @@ class tx_ottanf_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2420-eligibility-requirements#A2421",
-        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-801",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2420-eligibility-requirements#A2421.1",
     )
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
-        # OTTANF eligibility per A-2421:
-        # 1. Must meet all regular TANF eligibility requirements
-        #    (child, income, resources, immigration)
-        # 2. Must be eligible for TANF grant of $10 or more
-        # 3. Must meet one of four crisis criteria
+        crisis = spm_unit("tx_ottanf_crisis_criteria", period)
+        if not crisis.any():
+            return crisis
 
-        # Regular TANF eligibility (child, income, resources, immigration)
+        # Regular TANF eligibility already requires a qualifying child.
         regular_tanf_eligible = spm_unit("tx_tanf_eligible", period)
 
         # Must be eligible for at least $10 grant
@@ -30,7 +28,12 @@ class tx_ottanf_eligible(Variable):
         p = parameters(period).gov.states.tx.tanf
         eligible_for_min_grant = potential_grant >= p.minimum_grant
 
-        # Crisis criteria (user input)
-        crisis = spm_unit("tx_ottanf_crisis_criteria", period)
+        person = spm_unit.members
+        adult = person("is_adult", period.this_year)
+        meets_citizenship = person("is_citizen_or_legal_immigrant", period.this_year)
+        ineligible_adult = person.household.any(adult & ~meets_citizenship)
+        all_adults_qualify = ~spm_unit.any(ineligible_adult)
 
-        return regular_tanf_eligible & eligible_for_min_grant & crisis
+        return (
+            regular_tanf_eligible & eligible_for_min_grant & crisis & all_adults_qualify
+        )

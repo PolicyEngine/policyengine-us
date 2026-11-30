@@ -176,3 +176,16 @@
   output:
     # 9,000 Social Security + 4,000 reported SSI = 13,000
     tx_ceap_countable_income: 13_000
+
+- name: A One-Time TANF grant is excluded from CEAP income
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    tx_regular_tanf: 0
+    tx_ottanf_eligible: {2026-12: true}
+    tx_ceap_countable_income_person: 0
+  output:
+    # Federal TANF pays $1,000. CEAP counts $1,000 - $1,000 + $0 = $0.
+    tanf: 1_000
+    tx_ceap_countable_income: 0
