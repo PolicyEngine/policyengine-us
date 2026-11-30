@@ -1,0 +1,29 @@
+description: Kentucky limits gross income to this amount by assistance unit size under the Kentucky Transitional Assistance Program.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  breakdown:
+    - range(1, 8)
+  breakdown_labels:
+    - Assistance unit size
+  label: Kentucky K-TAP gross income limit
+  reference:
+    - title: "921 KAR 2:016. Standards of need and amount for the Kentucky Transitional Assistance Program (KTAP), Section 9(2)(b) #page 12-13"
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=12
+
+1:
+  2023-02-16: 890
+2:
+  2023-02-16: 1_021
+3:
+  2023-02-16: 1_169
+4:
+  2023-02-16: 1_315
+5:
+  2023-02-16: 1_462
+6:
+  2023-02-16: 1_608
+7:
+  2023-02-16: 1_754

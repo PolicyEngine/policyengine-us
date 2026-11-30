@@ -1,0 +1,1 @@
+Apply Kentucky K-TAP's published gross income limits and exclude the first $50 of child support from the gross income test. Require a qualifying child in the home and a positive payment for eligibility.

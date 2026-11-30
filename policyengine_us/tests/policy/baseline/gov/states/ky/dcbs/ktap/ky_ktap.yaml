@@ -28,3 +28,39 @@
     # Annual: $450 * 12 = $5,400
     ky_ktap: 450 * 12
 
+
+- name: January 2026 countable income at the standard of need makes the family ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        unemployment_compensation:
+          2026: 6_624
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $6,624 / 12 = $552 countable income and $552 <= $1,021 gross limit.
+    # Grant: ($552 - $552) * 0.55 = $0, so the family is ineligible.
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 552
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: January 2026 pregnancy alone does not qualify an adult for K-TAP.
+  period: 2026-01
+  input:
+    age: 30
+    is_pregnant: true
+    state_code: KY
+  output:
+    # With zero qualifying children in the home, the grant is $0.
+    ky_ktap_eligible: false
+    ky_ktap: 0
