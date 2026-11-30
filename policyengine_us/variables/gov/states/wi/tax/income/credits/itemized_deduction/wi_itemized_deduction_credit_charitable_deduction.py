@@ -17,7 +17,7 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/01/6/n",
         # Wisconsin Tax Bulletin 234, item 8: Wisconsin has not adopted the
         # 0.5% floor, and the deduction generally cannot exceed 50% of the
-        # contribution base. PDF pages 2-3
+        # contribution base. PDF page 3
         "https://www.revenue.wi.gov/WisconsinTaxBulletin/234-07-31-WTB.pdf#page=3",
         # PDF pages 2, 17
         "https://www.revenue.wi.gov/TaxForms2020/2020-Form1-inst.pdf#page=2",
