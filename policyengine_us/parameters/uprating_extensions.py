@@ -1,6 +1,7 @@
 """Unified script to extend all uprating factors through 2100."""
 
 import math
+from fractions import Fraction
 from typing import Optional, Tuple
 
 from policyengine_us.model_api import *
@@ -105,6 +106,27 @@ def extend_or_ctc_parameters(parameters: ParameterNode, end_year: int) -> None:
             start=instant(f"{end_year}-01-01"),
             value=parameter(f"{end_year}-01-01"),
         )
+
+
+def extend_az_standard_deduction(parameters: ParameterNode, end_year: int) -> None:
+    """Project Arizona's deduction under A.R.S. 43-1041(H) and 26 U.S.C. 63(c)(7)."""
+    amount = parameters.gov.states.az.tax.income.deductions.standard.amount
+    index = parameters.gov.irs.uprating
+    base_date = "2025-01-01"  # The index for tax year 2025 covers calendar year 2024.
+    base_index = Fraction(str(index(base_date)))
+
+    for deduction, base, multiplier in (
+        (amount.SINGLE, amount.SINGLE(base_date), 1),
+        (amount.SEPARATE, amount.SEPARATE(base_date), 1),
+        (amount.HEAD_OF_HOUSEHOLD, amount.HEAD_OF_HOUSEHOLD(base_date), 1),
+        (amount.JOINT, amount.SINGLE(base_date), 2),
+    ):
+        last_published_year = int(deduction.values_list[0].instant_str[:4])
+        for year in range(last_published_year + 1, end_year + 1):
+            effective_date = f"{year}-01-01"
+            growth = Fraction(str(index(effective_date))) / base_index - 1
+            increase = 50 * (max(0, base * growth) // 50)
+            deduction.update(start=effective_date, value=multiplier * (base + increase))
 
 
 def extend_wa_millionaires_standard_deduction(
@@ -394,6 +416,8 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
             irs_cpi = uprating_index(f"{year - 1}-01-01") * growth_rate
         uprating_index.update(period=f"year:{year}-01-01:1", value=irs_cpi)
     uprating_index.update(start=instant(f"{END_YEAR}-01-01"), value=irs_cpi)
+
+    extend_az_standard_deduction(parameters, end_year=END_YEAR)
 
     # SNAP uprating (October values, last projection year 2034)
     extend_parameter_values(

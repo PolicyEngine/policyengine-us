@@ -1,1 +1,1 @@
-- Set Arizona's 2026 standard deduction by filing status and index later amounts using the IRS inflation index.
+- Updated Arizona's 2026 and 2027 standard deductions by filing status and projected later increases from the 2025 statutory amounts (#10683, 3cc31c8078 and #10783, 74676f6078).

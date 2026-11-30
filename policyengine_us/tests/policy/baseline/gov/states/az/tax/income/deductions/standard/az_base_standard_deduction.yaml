@@ -125,3 +125,25 @@
     az_filing_status: HEAD_OF_HOUSEHOLD
   output:
     az_base_standard_deduction: 24_150
+
+- name: Arizona uses the published 2027 deduction for all filing statuses
+  period: 2027
+  input:
+    state_code: [AZ, AZ, AZ, AZ, AZ]
+    filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # Rev. Proc. 2026-35 section 3.15(1): joint is 2 * $16,600.
+    # Arizona treats qualifying surviving spouses as heads of household.
+    az_base_standard_deduction: [16_600, 16_600, 33_200, 24_925, 24_925]
+
+- name: Arizona projects the increase from the 2025 statutory amounts
+  period: 2028
+  input:
+    state_code: [AZ, AZ, AZ, AZ, AZ]
+    filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # Index ratio: 186.096 / 172.797. The $1,212.17 single increase rounds
+    # down to $1,200 and the $1,818.25 HOH increase rounds down to $1,800.
+    # Single is $15,750 + $1,200, joint is twice single, and HOH and
+    # surviving spouse are $23,625 + $1,800.
+    az_base_standard_deduction: [16_950, 16_950, 33_900, 25_425, 25_425]
