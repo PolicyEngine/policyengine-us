@@ -1991,14 +1991,17 @@ candidates:
   example: In 2025, $10,000 AGI and one age-4 child give $1,200 CTC and $3,273 family credit under the statutory
     reading, versus $0 for both.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/eligible_child.yaml
     - policyengine_us/variables/gov/states/co/tax/income/credits/ctc/co_ctc_eligible_child.py
+    - policyengine_us/variables/gov/states/co/tax/income/credits/family_affordability/co_family_affordability_credit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10049
   state: ruled
-  note: 'The October 2026 statute-first ruling requires changing the exclusion if the statutory inference is confirmed;
-    verify the incorporation and guidance scope. Code not yet on main: co_family_affordability_credit.'
+  note: >-
+    From 2024, PolicyEngine keeps the qualifying-child route for both credits when a filer is claimable.
+    The child tax credit uses is_child_dependent, and the family affordability credit uses is_qualifying_child_dependent.
 - id: us-co:claimable-filer-disabled-child-care-credit
   program: income-tax
   years:
@@ -2020,13 +2023,15 @@ candidates:
   example: In 2025, $10,000 AGI, $1,000 care expenses and zero federal liability give min(0.25 × $1,000, $500) =
     $250 under the form reading, versus $0.
   pe_us:
-    follows: conflicting-source
-    code: []
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/tax/income/credits/cdcc/co_low_income_cdcc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10049
   state: ruled
-  note: 'The October 2026 statute-first ruling requires changing the $250 result if the complete-dependent reading
-    is confirmed; resolve whether the statute itself permits the exception. Code not yet on main: co_low_income_cdcc.'
+  note: >-
+    PolicyEngine requires a qualifying child dependent under 13 and applies the filer and spouse
+    dependency check even when the federal care calculation counts the child as eligible.
 - id: us-co:deduction-addback-agi-boundary
   program: income-tax
   years:
@@ -2171,12 +2176,14 @@ candidates:
     $39, half the $78 table EITC; the cited form is for 2025.
   pe_us:
     follows: statute
-    code: []
+    code:
+    - policyengine_us/variables/gov/states/co/tax/income/credits/eitc/co_eitc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10049
   state: ruled
-  note: The October 2026 ruling retains the statutory bar; verify the weak literal joint-return interpretation and
-    obtain a corresponding 2025 example.
+  note: >-
+    PolicyEngine applies the childless dependency bar to both the ITIN and under-25 routes.
+    In the dependency question, Colorado directs filers to IRS Publication 596 Rule 12.
 - id: us-co:leap-catch-all-income
   program: liheap
   years:
@@ -4628,13 +4635,16 @@ candidates:
   example: The 2021 joint-return case with AGI $0 and one claimed spouse reports $100, $50 or $0 under alternative
     mixed-spouse readings; no official guidance establishes those allocation alternatives.
   pe_us:
-    follows: unknown
-    code: []
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/tax/income/credits/il_income_tax_rebate_eligible.py
+    - policyengine_us/variables/gov/states/il/tax/income/credits/il_income_tax_rebate.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10049
   state: ruled
-  note: 'Ruled statute-first in October 2026; establish the rebate''s dependency input and resolve mixed-spouse
-    allocation separately. Code not yet on main: il_income_tax_rebate_eligible.'
+  note: >-
+    PolicyEngine lets an otherwise eligible couple receive the full joint base amount when another
+    taxpayer claims just one spouse. It applies the federal dependency rules separately to the add-on.
 - id: us-il:ctc-qualifying-child-of-a-claimable-filer
   program: income-tax
   years:
@@ -4728,12 +4738,14 @@ candidates:
   example: The 2025 childless joint-return case with $1,000 earned income gives $0 versus $16.
   pe_us:
     follows: statute
-    code: []
+    code:
+    - policyengine_us/variables/gov/states/il/tax/income/credits/il_eitc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10049
   state: ruled
-  note: Ruled statute-first in October 2026; verify the incorporated dependency bar and annual questionnaire routing,
-    including the 2026 draft.
+  note: >-
+    PolicyEngine applies the childless dependency bar in the Illinois expansion from 2023.
+    In the 2025 instructions, joint filers skip questions 5 and 6 before the Expanded EITC Worksheet.
 - id: us-il:msp-exemption-applicant-without-income
   program: medicare-savings-programs
   years:
@@ -4823,19 +4835,25 @@ candidates:
   - kind: instructions
     citation: IL-1040 instructions, line C (2021 p.6; 2025 p.6)
     url: https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf#page=6
+  - kind: instructions
+    citation: 2025 IL-1040 instructions, Line 10a chart, p.8
+    url: https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf#page=8
   readings:
     statute: A claimable but unclaimed filer retains the exemption.
     other: Claimability alone denies the exemption.
   example: A 2025 single filer with $10,000 employment income who is claimable but unclaimed receives a $2,850 exemption
     versus $0.
   pe_us:
-    follows: conflicting-source
-    code: []
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/tax/income/exemptions/il_personal_exemption_eligibility_status.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10049
   state: ruled
-  note: 'Ruled statute-first in October 2026; the rule requires changing claimability to actual claim, after confirming
-    the statutory text reproduced in the administrative rule. Code not yet on main: il_personal_exemption.'
+  note: >-
+    PolicyEngine counts actual claims on the filer and spouse. When another taxpayer claims
+    exactly one spouse on a joint return, PolicyEngine compares base income with one basic amount,
+    consistent with the Line 10a chart.
 - id: us-il:scretd-household-income-nontaxable-pension
   program: property-tax-deferral
   years:
