@@ -46,6 +46,51 @@
   output:
     ct_tfa_resources_eligible: false
 
+# $20,000 - $9,500 = $10,500, which exceeds the $6,000 limit.
+- name: Vehicle equity alone makes a family ineligible for TFA
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+      child:
+        age:
+          "2026": 5
+        is_tax_unit_dependent:
+          "2026": true
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets:
+          "2026": 0
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code:
+          "2026": CT
+        household_vehicles_equity:
+          "2026": 20_000
+  output:
+    ct_tfa_resources_eligible: false
+    ct_tfa_eligible: false
+    ct_tfa: 0
+
+# $2,999.50 + ($9,500.51 - $9,500) = $3,000.01, a cent over the old limit.
+# $2,999.50 + ($9,500.50 - $9,500) = $3,000.00, at the limit.
+# $3,000 + ($9,500 - $9,500) = $3,000, also at the limit.
+- name: Cash and vehicle equity at and above the historical limit
+  period: 2020-01
+  input:
+    state_code: [CT, CT, CT]
+    spm_unit_cash_assets: [2_999.50, 2_999.50, 3_000]
+    household_vehicles_equity: [9_500.51, 9_500.50, 9_500]
+  output:
+    ct_tfa_resources_eligible: [false, true, true]
+
 # --- Historical period: pre-2023 resource limit was $3,000 ---
 
 - name: Case 6, pre-2023 resources at old limit.
