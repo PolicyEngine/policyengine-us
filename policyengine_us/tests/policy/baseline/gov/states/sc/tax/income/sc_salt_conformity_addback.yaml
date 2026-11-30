@@ -190,3 +190,32 @@
     # Line a uses the $1,000 filed on line 5a. Line e is $6,000 - $5,000 - $1,000.
     sc_state_tax_addback: 1_000
     sc_salt_conformity_addback: 0
+
+- name: Computed SALT floors a signed Schedule A line 5c input
+  period: 2025
+  input:
+    <<: &computed_signed_line_5c_input
+      state_code: SC
+      age: 40
+      filing_status: SINGLE
+      employment_income: 80_000
+      deductible_mortgage_interest: 25_000
+      real_estate_taxes: 0
+      state_and_local_sales_or_income_tax: 0
+    personal_property_taxes: -100
+  output: &computed_signed_line_5c_output
+    # A negative line 5c contributes $0. Mortgage interest supplies all $25,000.
+    salt_deduction: 0
+    itemized_taxable_income_deductions: 25_000
+    # $80,000 - $25,000 = $55,000. Neither SC addback applies.
+    taxable_income: 55_000
+    sc_state_tax_addback: 0
+    sc_salt_conformity_addback: 0
+    sc_taxable_income: 55_000
+
+- name: Computed SALT floors a signed legacy SC line 5c input
+  period: 2025
+  input:
+    <<: *computed_signed_line_5c_input
+    sc_federal_itemized_personal_property_taxes: -100
+  output: *computed_signed_line_5c_output

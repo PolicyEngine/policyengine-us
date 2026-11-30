@@ -26,11 +26,10 @@ class mt_state_income_tax_itemized_add_back(Variable):
         local_income_tax = add(tax_unit, period, ["local_income_tax"])
         sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
         income_tax_deducted = state_income_tax + local_income_tax >= sales_tax
-        other_taxes = local_income_tax + add(
-            tax_unit,
-            period,
-            ["real_estate_taxes", "mt_federal_itemized_personal_property_taxes"],
+        property_taxes = tax_unit("real_estate_taxes", period) + max_(
+            0, tax_unit("mt_federal_itemized_personal_property_taxes", period)
         )
+        other_taxes = local_income_tax + property_taxes
         # Worksheet B isolates state income tax after the federal SALT cap.
         # Business-level state tax additions are separate from this ceiling.
         deducted_state_income_tax = min_(state_income_tax, max_(0, salt - other_taxes))

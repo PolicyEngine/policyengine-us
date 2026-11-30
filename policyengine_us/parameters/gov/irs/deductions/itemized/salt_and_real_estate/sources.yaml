@@ -3,7 +3,7 @@ values:
   2013-01-01:
     - state_and_local_sales_or_income_tax
     - real_estate_taxes
-    - personal_property_taxes
+    - personal_property_tax_deduction
 
 metadata:
   unit: list

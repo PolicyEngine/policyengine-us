@@ -1,1 +1,1 @@
-Include deductible personal property taxes in federal SALT. Apply South Carolina’s pre-OBBBA SALT limit on 2025 resident returns, account for tax already added back, and prevent negative property taxes from increasing the conformity addition.
+Include deductible personal property taxes in federal SALT and floor that component at zero. Account for personal property taxes when allocating capped SALT in Colorado, Idaho, Montana, New Mexico, and South Carolina. Apply South Carolina’s pre-OBBBA SALT limit on 2025 resident returns and account for tax already added back.

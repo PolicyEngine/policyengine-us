@@ -8,6 +8,7 @@
     real_estate_taxes: 7_500
     standard_deduction: 5_000
     state_code: NM
+    adjusted_gross_income: 30_000
   output:
     nm_salt_add_back: 4_000
 
@@ -21,6 +22,7 @@
     real_estate_taxes: 0
     standard_deduction: 2_000
     state_code: NM
+    adjusted_gross_income: 30_000
   output:
     nm_salt_add_back: 3_000
 
@@ -34,6 +36,7 @@
     real_estate_taxes: 0
     standard_deduction: 2_000
     state_code: NM
+    adjusted_gross_income: 30_000
   output:
     nm_salt_add_back: 3_000
 
@@ -83,3 +86,21 @@
     # SALT is all income tax ($10,000), so the addback is the lesser: $81.08.
     itemized_taxable_income_deductions: 16_081.081081
     nm_salt_add_back: 81.081081
+
+- name: Prorate capped SALT using all three Schedule A tax lines
+  period: 2025
+  input:
+    state_code: NM
+    age: 40
+    filing_status: SINGLE
+    employment_income: 100_000
+    deductible_mortgage_interest: 20_000
+    state_and_local_sales_or_income_tax: 5_000
+    state_withheld_income_tax: 5_000
+    real_estate_taxes: 35_000
+    personal_property_taxes: 5_000
+  output:
+    # min($40,000, $5,000 + $35,000 + $5,000) = $40,000.
+    salt_deduction: 40_000
+    # $5,000 / $45,000 rounds to 0.1111. $40,000 x 0.1111 = $4,444.
+    nm_salt_add_back: 4_444

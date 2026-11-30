@@ -17,6 +17,7 @@ class sc_state_tax_addback(Variable):
     reference = (
         # PDF pages 5–6
         "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=5",
+        "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf#page=6",
         "https://dor.sc.gov/forms-site/Forms/SC1040_2022.pdf#page=2",
         "https://dor.sc.gov/forms-site/Forms/SC1040inst_2022.pdf#page=2",
         "https://www.scstatehouse.gov/code/t12c006.php",  # SECTION 12-6-1130 (2)
@@ -43,17 +44,16 @@ class sc_state_tax_addback(Variable):
         # line 4
         salt = tax_unit("state_and_local_sales_or_income_tax", period)
         # line 5
-        real_estate_and_property_taxes = tax_unit("real_estate_taxes", period)
+        property_taxes = add(
+            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        )
         if period.start.year == 2025:
             limit = tax_unit("salt_cap", period)
-            real_estate_and_property_taxes = real_estate_and_property_taxes + tax_unit(
-                "personal_property_taxes", period
-            )
         else:
             limit = p_us.itemized.salt_and_real_estate.cap[filing_status]
         less_income_amount = max_(
             0,
-            limit - real_estate_and_property_taxes,
+            limit - property_taxes,
         )
         # compare line 3,4,5. get the minimum
         salt_or_income = min_(salt, less_income_amount)

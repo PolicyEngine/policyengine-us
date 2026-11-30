@@ -25,7 +25,7 @@ class sc_salt_conformity_addback(Variable):
         property_taxes = add(
             tax_unit,
             period,
-            ["real_estate_taxes", "personal_property_taxes"],
+            ["real_estate_taxes", "personal_property_tax_deduction"],
         )
         federal_salt = tax_unit("salt_deduction", period)
         allowed_property_taxes = min_(max_(0, property_taxes), prior_cap)
