@@ -349,3 +349,24 @@
     # Line 5a is capped at $10,000. The first return's is sales tax, so line
     # 19 is $10,000 + $10,000. The second's is income tax.
     va_itemized_deductions: [20_000, 10_000]
+
+- name: Virginia treats a supplied line 5a one dollar from the sales tax as income tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: [VA, VA, VA]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [180_000, 400_000, 180_000]
+    charitable_deduction: [10_000, 10_000, 10_000]
+    state_and_local_sales_or_income_tax: [200_000, 200_000, 200_001]
+    state_sales_tax: [200_001, 200_001, 200_001]
+    state_withheld_income_tax: [200_002, 200_002, 200_002]
+    local_sales_tax: [0, 0, 0]
+    local_income_tax: [0, 0, 0]
+  output:
+    # Line 5a is capped at $10,000, so line 3 is $20,000. The first two
+    # returns match neither tax: lines 18 and 19 are $10,000 and $10,000 for
+    # the first. For the second, line 9 is 3% x ($400,000 - $323,650) =
+    # $2,290.50, line 11 is .115, line 18 is $10,000 x .885 = $8,850, and line
+    # 19 is $20,000 - $2,290.50 - $8,850. The third matches the sales tax.
+    va_itemized_deductions: [10_000, 8_859.50, 20_000]

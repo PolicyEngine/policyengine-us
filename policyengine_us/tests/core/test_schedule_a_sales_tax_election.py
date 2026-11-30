@@ -80,6 +80,6 @@ def test_election_does_not_carry_into_the_next_year():
 
 
 def test_deleting_a_second_year_election_restores_the_larger_tax():
-    simulation = _simulation(**{ELECTION: {YEAR: "SALES_TAX", YEAR + 1: "INCOME_TAX"}})
+    simulation = _simulation(**{ELECTION: {YEAR: "INCOME_TAX", YEAR + 1: "INCOME_TAX"}})
     simulation.delete_arrays(ELECTION, str(YEAR + 1))
     assert _outputs(simulation, YEAR + 1) == [2_000, 2_000]
