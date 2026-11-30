@@ -13,3 +13,17 @@
     itemized_taxable_income_deductions_reduction: 400
   output: 
     itemized_taxable_income_deductions: 600
+
+- name: Carry the reduction into federal allowed itemized deductions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 37_916
+  output:
+    # 37,916 is less than the 259,400 excess. 37,916 × 35/37 = 35,866.486486…
+    itemized_taxable_income_deductions: 35_866.48648648649

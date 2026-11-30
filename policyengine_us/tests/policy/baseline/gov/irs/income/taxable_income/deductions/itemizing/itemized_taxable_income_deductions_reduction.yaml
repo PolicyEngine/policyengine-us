@@ -387,3 +387,80 @@
     itemized_taxable_income_deductions: 288_140.54
     # 1_000_000 - 288_140.54 - 140_000 = 571_859.46
     taxable_income: 571_859.46
+
+- name: Each filing status at the 37 percent threshold and 37 dollars above
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, JOINT, SURVIVING_SPOUSE, SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD, JOINT, SURVIVING_SPOUSE, SEPARATE]
+    taxable_income_before_itemized_deductions: [640_600, 640_600, 768_700, 768_700, 384_350, 640_637, 640_637, 768_737, 768_737, 384_387]
+    total_itemized_taxable_income_deductions: [1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000]
+  output:
+    # Excess is 0 at each threshold and 37 just above it. 37 × 2/37 = 2.
+    itemized_taxable_income_deductions_reduction: [0, 0, 0, 0, 0, 2, 2, 2, 2, 2]
+
+- name: Nonpositive income or zero allowable itemized deductions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    taxable_income_before_itemized_deductions: [-100, 0, 700_000]
+    total_itemized_taxable_income_deductions: [2_000, 2_000, 0]
+  output:
+    # Either the excess or the deduction base is zero. 0 × 2/37 = 0.
+    itemized_taxable_income_deductions_reduction: [0, 0, 0]
+
+- name: Two spouses make one joint computation with equally binding bases
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head: {age: 40, employment_income: 400_000}
+      spouse: {age: 42, employment_income: 368_737}
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        total_itemized_taxable_income_deductions: 37
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # 400,000 + 368,737 = 768,737. The joint excess and deductions are both 37.
+    taxable_income_before_itemized_deductions: 768_737
+    # 37 × 2/37 = 2. The couple can deduct 37 − 2 = 35.
+    itemized_taxable_income_deductions_reduction: 2
+    itemized_taxable_income_deductions: 35
+
+- name: No section 68 reduction in the immediately preceding tax year
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    taxable_income_before_itemized_deductions: 1_000_000
+    total_itemized_taxable_income_deductions: 95_809
+  output:
+    # The limitation starts in 2026, so the 2025 reduction is zero.
+    itemized_taxable_income_deductions_reduction: 0
+
+- name: Apply the full fraction before storing the reduction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 95_809
+  output:
+    # 900,000 − 640,600 = 259,400. The smaller base gives 95,809 × 2/37.
+    itemized_taxable_income_deductions_reduction: 5_178.864864864865
+
+- name: Negative supplied total cannot create a negative section 68 reduction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    taxable_income_before_itemized_deductions: 700_000
+    total_itemized_taxable_income_deductions: -37
+  output:
+    # 700,000 − 640,600 = 59,400. The allowable deduction base is zero.
+    itemized_taxable_income_deductions_reduction: 0

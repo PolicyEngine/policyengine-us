@@ -27,7 +27,8 @@ class amt_income_before_separate_addition(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.irs.income.amt
+        irs = parameters(period).gov.irs
+        p = irs.income.amt
         # Form 6251 line 1: Form 1040 line 15 if more than zero. If line 15
         # is zero, line 11 minus line 14, entered as a negative amount if
         # less than zero. Before 2018 the personal exemptions were not
@@ -56,18 +57,55 @@ class amt_income_before_separate_addition(Variable):
         tax_refunds = tax_unit.sum(
             filer * max_(0, person("salt_refund_income", period))
         )
+        amt_excluded_deductions = tax_unit("amt_excluded_deductions", period)
+        amt_income = (
+            line_1 + deductions_add_back + amt_excluded_deductions - tax_refunds
+        )
+
         # Section 68 does not apply to AMTI (26 U.S.C. 56(b)(1)(E), formerly
-        # (F)), so the itemized deduction reduction in line 1 comes back out
-        # (2017 line 6).
+        # (F)). Use the full itemized deductions before taxable income rounds.
+        itemizes = tax_unit("tax_unit_itemizes", period)
+        limitation = irs.deductions.itemized.limitation
+        itemized = "itemized_taxable_income_deductions"
+        itemizer_deductions = (
+            irs.deductions.deductions_if_itemizing
+            if limitation.applies and limitation.obbb.applies
+            else ()
+        )
+        if itemized in itemizer_deductions and not any(
+            has_input_for_period(tax_unit.simulation, variable, period)
+            for variable in (
+                "taxable_income",
+                "taxable_income_deductions",
+                "taxable_income_deductions_if_itemizing",
+                itemized,
+            )
+        ):
+            other_deductions = [
+                deduction for deduction in itemizer_deductions if deduction != itemized
+            ]
+            full_itemized = max_(
+                0, tax_unit("total_itemized_taxable_income_deductions", period)
+            )
+            income_without_section_68 = (
+                agi.astype(np.float64)
+                - add(tax_unit, period, other_deductions)
+                - full_itemized
+            )
+            return where(
+                itemizes,
+                income_without_section_68
+                + deductions_add_back
+                + amt_excluded_deductions
+                - tax_refunds,
+                amt_income,
+            )
+
+        # Reverse the reduction on supplied regular-tax totals and under
+        # the historical limitation (2017 Form 6251, line 6).
         section_68_reduction = where(
-            tax_unit("tax_unit_itemizes", period),
+            itemizes,
             tax_unit("itemized_taxable_income_deductions_reduction", period),
             0,
         )
-        return (
-            line_1
-            + deductions_add_back
-            + tax_unit("amt_excluded_deductions", period)
-            - tax_refunds
-            - section_68_reduction
-        )
+        return amt_income - section_68_reduction

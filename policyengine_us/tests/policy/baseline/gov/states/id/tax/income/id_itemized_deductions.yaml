@@ -169,3 +169,43 @@
     id_itemized_deductions: 66_216.21622
     id_itemizes: true
     id_health_insurance_premiums_subtraction: 60_000
+
+- name: Idaho medical adjustment applies the full fraction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    state_code: ID
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    tax_unit_itemizes: true
+    interest_deduction: 20_026
+    medical_expense_deduction: 200_000
+    salt_deduction: 0
+    id_health_insurance_premiums_medical_deduction: 0
+    id_salt_deduction: 0
+  output:
+    # 20,026 + 200,000 = 220,026. Idaho removes 200,000 of medical costs.
+    total_itemized_taxable_income_deductions: 220_026
+    # 20,026 is less than the 359,400 excess. 20,026 × 35/37 = 18,943.513513…
+    id_itemized_deductions: 18_943.513513513513
+
+- name: Idaho rounds the allowed amount after correcting federal medical deductions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    state_code: ID
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    tax_unit_itemizes: true
+    interest_deduction: 17_325
+    medical_expense_deduction: 100_000
+    salt_deduction: 0
+    id_health_insurance_premiums_medical_deduction: 0
+    id_salt_deduction: 0
+  output:
+    # 17,325 + 100,000 = 117,325. Idaho removes 100,000 of medical costs.
+    total_itemized_taxable_income_deductions: 117_325
+    # 17,325 is less than the 359,400 excess. 17,325 × 35/37 = 16,388.513513…
+    id_itemized_deductions: 16_388.513513513513

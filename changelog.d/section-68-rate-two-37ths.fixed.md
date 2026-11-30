@@ -1,1 +1,1 @@
-Use the statutory 2/37 rate for the federal section 68 itemized deduction reduction from 2026.
+Used the statutory 2/37 rate for the federal section 68 itemized deduction reduction starting in 2026, prevented negative reductions, and corrected rounding in Idaho itemized deductions and federal alternative minimum taxable income.
