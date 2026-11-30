@@ -264,3 +264,158 @@
   output:
     # 40,000 / 21,150, the 2025 poverty guideline for two.
     tax_unit_medicaid_income_level: 1.891
+
+- name: A dependent's Schedule D loss reduces their counted MAGI
+  # Schedule D allows 3,000 of the 5,000 net loss in 2025.
+  # The teen's wages require filing. Household MAGI is 40,000 + 20,000 - 3,000.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 20_000
+        capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 57_000
+    aca_magi: 57_000
+    medicaid_household_income: [57_000, 57_000]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A dependent's W-2 box 1 wages set the filing threshold
+  # W-2 box 1 is 10,000 - 6,000 = 4,000. Gross income of 4,600
+  # exceeds 4,000 + 450. Household MAGI is 40,000 + 4,600.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 10_000
+        traditional_401k_contributions: 6_000
+        taxable_interest_income: 600
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 44_600
+    aca_magi: 44_600
+    medicaid_household_income: [44_600, 44_600]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A filer's negative AGI offsets a dependent's MAGI
+  # Add the parent's -5,000 to the teen's 20,000 before flooring the sum.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        self_employment_income: -5_000
+      teen:
+        age: 17
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 15_000
+    aca_magi: 15_000
+    medicaid_household_income: [15_000, 15_000]
+
+- name: A dependent's allowable rental loss reduces their counted MAGI
+  # Assume the 5,000 rental loss is fully allowable on Schedule E.
+  # The teen files on 20,000 in wages. Household MAGI is 40,000 + 20,000 - 5,000.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 20_000
+        rental_income: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 55_000
+    aca_magi: 55_000
+    medicaid_household_income: [55_000, 55_000]
+
+- name: Positive capital gains require filing before losses are netted for MAGI
+  # Gross income counts the 3,000 gain, above the 1,350 filing threshold.
+  # AGI nets 3,000 - 4,000 = -1,000. MAGI is 40,000 - 1,000 + 5,000.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -4_000
+        tax_exempt_interest_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 44_000
+    aca_magi: 44_000
+    medicaid_household_income: [44_000, 44_000]
+    medicaid_irs_gross_income: [40_000, 3_000]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A dependent's net Social Security repayments add zero to MAGI
+  # The teen's wages require filing. A net repayment adds zero under
+  # Form 8962 Worksheet 1-2, so MAGI is 40,000 + 20,000.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 20_000
+        social_security: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 60_000
+    aca_magi: 60_000
+    medicaid_household_income: [60_000, 60_000]
+    tax_exempt_social_security_person: [0, 0]

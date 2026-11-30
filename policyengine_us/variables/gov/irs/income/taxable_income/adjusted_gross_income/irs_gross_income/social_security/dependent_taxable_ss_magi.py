@@ -30,6 +30,41 @@ PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
 }
 
 
+def dependent_business_loss(person, period, p, sources):
+    business_income = 0
+    business_loss = 0
+    for source in sources:
+        if source in BUSINESS_LOSS_SOURCES:
+            amount = person(source, period)
+            business_income += max_(0, amount)
+            business_loss += max_(0, -amount)
+
+    # IRC 461(l) applies on the dependent's own return.
+    threshold = where(
+        person("dependent_lives_with_spouse", period),
+        p.ald.loss.max["SEPARATE"],
+        p.ald.loss.max["SINGLE"],
+    )
+    return min_(business_loss, business_income + threshold)
+
+
+def dependent_net_capital_gains(person, period, p, sources, deduct_losses):
+    # Schedule D line 13 nets capital gain distributions with other gains
+    # and losses before applying the IRC 1211(b) limit.
+    capital_gains = person("capital_gains", period)
+    if "non_sch_d_capital_gains" in sources:
+        capital_gains = capital_gains + max_(
+            0, person("non_sch_d_capital_gains", period)
+        )
+    limit = p.ald.loss.capital.max
+    loss_limit = deduct_losses * where(
+        person("dependent_lives_with_spouse", period),
+        limit["SEPARATE"],
+        limit["SINGLE"],
+    )
+    return max_(capital_gains, -loss_limit)
+
+
 def dependent_income_and_deductions(person, period, parameters):
     """A dependent's own-return income before above-the-line deductions, and
     the person-level above-the-line deductions to subtract from it.
@@ -50,52 +85,19 @@ def dependent_income_and_deductions(person, period, parameters):
         "capital_gains" in sources and "non_sch_d_capital_gains" in sources
     )
 
-    # A dependent who lives with their spouse files separately; any other
-    # files as single.
-    lives_with_spouse = person("dependent_lives_with_spouse", period)
-
     income = 0
-    business_income = 0
-    business_loss = 0
     for source in sources:
         components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
         for component in components:
             if net_distributions and component == "non_sch_d_capital_gains":
                 continue
-            amount = add(person, period, [component])
-            if deduct_losses and component in BUSINESS_LOSS_SOURCES:
-                business_income += max_(0, amount)
-                business_loss += max_(0, -amount)
-            else:
-                income += max_(0, amount)
+            income += max_(0, add(person, period, [component]))
 
     if deduct_losses:
-        # IRC 461(l), as limited_business_loss applies it to the filers:
-        # business losses are deductible up to business income plus the
-        # threshold, which is infinite while the limit is suspended (2018
-        # through 2020).
-        threshold = where(
-            lives_with_spouse,
-            p.ald.loss.max["SEPARATE"],
-            p.ald.loss.max["SINGLE"],
-        )
-        income += business_income - min_(business_loss, business_income + threshold)
+        income -= dependent_business_loss(person, period, p, sources)
 
     if "capital_gains" in sources:
-        # IRC 1211(b): net capital losses are deductible up to the limit,
-        # which is lower for a married individual filing separately.
-        capital_loss_limit = p.ald.loss.capital.max
-        loss_limit = deduct_losses * where(
-            lives_with_spouse,
-            capital_loss_limit["SEPARATE"],
-            capital_loss_limit["SINGLE"],
-        )
-        capital_gains = person("capital_gains", period)
-        if net_distributions:
-            capital_gains = capital_gains + max_(
-                0, person("non_sch_d_capital_gains", period)
-            )
-        income += max_(capital_gains, -loss_limit)
+        income += dependent_net_capital_gains(person, period, p, sources, deduct_losses)
 
     deductions = [
         PERSON_ABOVE_THE_LINE_DEDUCTIONS[deduction]

@@ -13,7 +13,8 @@ class tax_exempt_social_security_person(Variable):
         "each their share of its taxable benefits. A tax unit dependent's "
         "benefits are taxed on the dependent's own return "
         "(dependent_taxable_social_security), not on the claimant's. Summed "
-        "over the head and spouse, this is filer_tax_exempt_social_security."
+        "over the head and spouse, the add-back is the return's net untaxed "
+        "benefits, floored at zero after netting any repayments."
     )
     definition_period = YEAR
     reference = (
@@ -21,6 +22,8 @@ class tax_exempt_social_security_person(Variable):
         # IRS Pub. 915 (2025), "Who is taxed": one-half of a child's benefits
         # is added to the child's other income, not the parent's.
         "https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=5",
+        "https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=15",
+        "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
     )
 
     def formula(person, period, parameters):
@@ -28,4 +31,11 @@ class tax_exempt_social_security_person(Variable):
         # Each is zero for the people the other covers.
         filer_taxable = person("taxable_social_security", period)
         dependent_taxable = person("dependent_taxable_social_security", period)
-        return social_security - filer_taxable - dependent_taxable
+        dependent = person("is_tax_unit_dependent", period)
+        filer_untaxed = social_security - filer_taxable
+        return_untaxed = person.tax_unit.sum(~dependent * filer_untaxed)
+        return where(
+            dependent,
+            max_(0, social_security - dependent_taxable),
+            where(return_untaxed > 0, filer_untaxed, 0),
+        )

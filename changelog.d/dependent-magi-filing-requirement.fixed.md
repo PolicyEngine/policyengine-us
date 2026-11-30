@@ -1,1 +1,1 @@
-Count a dependent's modified AGI in premium tax credit and Medicaid/CHIP household income only when the dependent is required to file, and keep each person's Social Security in their own MAGI, so a child's survivor benefits or tax-exempt interest no longer raise household income unless the child must file.
+Counted dependent income in ACA and Medicaid household MAGI only when the dependent had to file, with applicable losses and Social Security attributed to the return that reports them.

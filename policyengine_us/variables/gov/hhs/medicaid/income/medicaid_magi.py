@@ -1,32 +1,23 @@
 from policyengine_us.model_api import *
 
 
-def magi_household_income(tax_unit, period, parameters, counted_dependents):
-    """The modified AGI of a tax unit's head and spouse plus that of the
-    dependents `counted_dependents` (a person-level mask) selects, before
-    any floor at zero.
-
-    Tax unit AGI already leaves dependents' income out, so each person-level
-    MAGI addition is summed over the head and spouse only, and a counted
-    dependent's whole modified AGI, their own AGI and additions, is added
-    signed, as Form 8962 line 3 combines the two "even if one or both of them
-    are negative".
-    """
+def magi_household_income(tax_unit, period, parameters, counted_dependents, filers):
+    """Combine the return's MAGI and selected dependents' MAGI before flooring."""
     additions = parameters(period).gov.hhs.medicaid.income.modification
-    filer_magi = tax_unit("adjusted_gross_income", period) + tax_unit_non_dep_add(
-        tax_unit, period, additions
-    )
     person = tax_unit.members
-    person_level_additions = [
-        addition
-        for addition in additions
-        if tax_unit.entity.get_variable(addition, check_existence=True).entity.is_person
-    ]
-    dependent_magi = person("medicaid_adjusted_gross_income_person", period) + add(
-        person, period, person_level_additions
+    return_magi = tax_unit("adjusted_gross_income", period)
+    person_additions = 0
+    for addition in additions:
+        variable = tax_unit.entity.get_variable(addition, check_existence=True)
+        if variable.entity.is_person:
+            person_additions = person_additions + person(addition, period)
+        else:
+            return_magi = return_magi + add(tax_unit, period, [addition])
+    return_magi = return_magi + tax_unit.sum(filers * person_additions)
+    dependent_magi = (
+        person("medicaid_adjusted_gross_income_person", period) + person_additions
     )
-    counted = person("is_tax_unit_dependent", period) & counted_dependents
-    return filer_magi + tax_unit.sum(counted * dependent_magi)
+    return return_magi + tax_unit.sum(counted_dependents * dependent_magi)
 
 
 class medicaid_magi(Variable):
@@ -55,8 +46,10 @@ class medicaid_magi(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        required_to_file = tax_unit.members(
-            "medicaid_person_is_required_to_file", period
+        person = tax_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        required_to_file = person("medicaid_person_is_required_to_file", period)
+        income = magi_household_income(
+            tax_unit, period, parameters, dependent & required_to_file, ~dependent
         )
-        income = magi_household_income(tax_unit, period, parameters, required_to_file)
         return max_(0, income)

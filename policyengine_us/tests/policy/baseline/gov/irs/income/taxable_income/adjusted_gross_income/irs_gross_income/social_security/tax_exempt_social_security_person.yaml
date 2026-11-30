@@ -77,3 +77,30 @@
     tax_exempt_social_security_person: [0, 32_000]
     # The tax unit amount subtracts only the filers' taxable benefits.
     tax_exempt_social_security: 36_000
+
+- name: Joint filers net Social Security repayments on their return
+  # On the joint return the 5,000 benefit nets against the 6,000 repayment.
+  # The add-back is max(0, -1,000) = 0, leaving both filers' 20,000 of wages.
+  period: 2_025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10_000
+        social_security: 5_000
+      spouse:
+        age: 40
+        employment_income: 10_000
+        social_security: -6_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    tax_exempt_social_security_person: [0, 0]
+    medicaid_magi: 20_000
+    aca_magi: 20_000

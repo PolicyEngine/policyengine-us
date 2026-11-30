@@ -52,3 +52,56 @@
   output:
     medicaid_irs_gross_income: [40_000, 19_000]
     medicaid_person_is_required_to_file: [true, true]
+
+- name: Removing taxable Social Security from gross income also removes a dependent's taxable benefits
+  # Combined income of 15,000 + 36,000 / 2 = 33,000 makes 4,000 taxable.
+  # The reformed source list excludes those benefits, leaving 15,000 of wages.
+  period: 2_025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 17
+        employment_income: 15_000
+        social_security: 36_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+    gov.irs.gross_income.sources:
+      - irs_employment_income
+      - taxable_dependent_care_benefits
+      - taxable_strike_benefits
+      - self_employment_income
+      - sstb_self_employment_income
+      - partnership_s_corp_income
+      - farm_operations_income
+      - farm_rent_income
+      - other_net_gain_gross_income
+      - capital_gains
+      - non_sch_d_capital_gains
+      - taxable_interest_income
+      - rental_income
+      - dividend_income
+      - taxable_pension_income
+      - taxable_disability_benefits
+      - debt_relief
+      - estate_income
+      - taxable_unemployment_compensation
+      - illicit_income
+      - taxable_retirement_distributions
+      - taxable_roth_conversions
+      - miscellaneous_income
+      - gambling_winnings
+      - ak_permanent_fund_dividend
+      - taxable_alimony_income
+      - salt_refund_income
+      - military_retirement_income
+  output:
+    dependent_taxable_social_security: [0, 4_000]
+    medicaid_irs_gross_income: [40_000, 15_000]
