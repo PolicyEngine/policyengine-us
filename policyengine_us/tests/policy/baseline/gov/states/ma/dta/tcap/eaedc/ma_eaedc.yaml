@@ -354,3 +354,69 @@
     # $3,000 exceeds $2,000 in January. The sale leaves $0 from February on.
     ma_eaedc_countable_assets: {"2026-01": 3_000, "2026-02": 0, "2026-03": 0}
     ma_eaedc_assets_limit_eligible: {"2026-01": false, "2026-02": true, "2026-03": true}
+
+- name: A February sale updates only the filing unit that reported it
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      seller: &elderly_resident {age: 67, is_ssi_eligible: false}
+      owner: *elderly_resident
+    tax_units:
+      seller: {members: [seller]}
+      owner: {members: [owner]}
+    spm_units:
+      seller:
+        members: [seller]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: {"2026-01": 3_000, "2026-02": 0}
+      owner:
+        members: [owner]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: {"2026-01": 3_500}
+    households:
+      shared: {members: [seller, owner], state_code: MA}
+  output:
+    # Both balances exceed $2,000 in January. Only the seller falls to $0
+    # in February and qualifies for $72.80 in February and March.
+    ma_eaedc_countable_assets:
+      "2026-01": [3_000, 3_500]
+      "2026-02": [0, 3_500]
+      "2026-03": [0, 3_500]
+    ma_eaedc_assets_limit_eligible:
+      "2026-01": [false, false]
+      "2026-02": [true, false]
+      "2026-03": [true, false]
+    ma_eaedc_eligible:
+      "2026-01": [false, false]
+      "2026-02": [true, false]
+      "2026-03": [true, false]
+    ma_eaedc:
+      "2026-01": [0, 0]
+      "2026-02": [72.80, 0]
+      "2026-03": [72.80, 0]
+
+- name: A rest-home resident can use legacy equity in a shared household
+  period: 2026-01
+  input:
+    people:
+      resident: {age: 67, is_ssi_eligible: false}
+      roommate: {age: 40}
+    tax_units:
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+    spm_units:
+      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      roommate: {members: [roommate], ma_eaedc_living_arrangement: A}
+    households:
+      shared:
+        members: [resident, roommate]
+        state_code: MA
+        household_other_real_estate_equity: 3_000
+  output:
+    # The rest-home resident's $3,000 exceeds $2,000, so the grant is $0.
+    # Arrangement A has no EAEDC asset test.
+    ma_eaedc_countable_assets: [3_000, 0]
+    ma_eaedc_assets_limit_eligible: [false, true]
+    ma_eaedc_eligible: [false, false]
+    ma_eaedc: [0, 0]

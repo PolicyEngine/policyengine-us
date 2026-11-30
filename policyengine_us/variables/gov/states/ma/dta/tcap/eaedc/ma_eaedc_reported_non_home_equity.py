@@ -16,7 +16,28 @@ class ma_eaedc_reported_non_home_equity(Variable):
         "Report accessible equity after liens in non-home real estate, including "
         "rentals, for the EAEDC filing unit. Include only the filing unit's share "
         "of jointly owned property. Report zero when the unit has no accessible "
-        "equity. A reported balance carries forward until updated. Report changes "
-        "in the month they occur. If there is no report or the value is -1, use "
-        "household equity only when the filing unit comprises the whole household."
+        "equity. For the asset test, an omitted report or -1 leaves the filing "
+        "unit's prior report in effect. When a household has any filing-unit "
+        "reports, a unit that has never reported counts zero non-home equity. "
+        "Households without filing-unit reports use the household equity inputs."
     )
+
+
+def latest_reported_non_home_equity(spm_unit, period):
+    variable = "ma_eaedc_reported_non_home_equity"
+    equity = spm_unit(variable, period)
+    if (equity >= 0).all():
+        return equity
+
+    simulation = spm_unit.simulation
+    holder = simulation.get_holder(variable)
+    earlier_reports = (
+        report_period
+        for report_period in holder.get_input_periods(simulation.branch_name)
+        if report_period.start < period.start
+    )
+    for report_period in sorted(earlier_reports, reverse=True):
+        equity = where(equity >= 0, equity, spm_unit(variable, report_period))
+        if (equity >= 0).all():
+            break
+    return equity

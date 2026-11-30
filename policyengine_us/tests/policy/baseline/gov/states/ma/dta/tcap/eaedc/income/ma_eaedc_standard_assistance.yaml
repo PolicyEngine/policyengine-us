@@ -178,3 +178,42 @@
     ma_eaedc_standard_assistance: 72.80
     ma_eaedc: 0
     ma_tafdc: 400
+
+- name: Cent-denominated income equals the rounded rest-home standard
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 132.84
+    ma_eaedc_net_income: 4_101.97
+  output:
+    # $72.80 + $132.84 x 7 x 4.333 = $4,101.97004, or $4,101.97.
+    # Both amounts round to $4,101.97, leaving exactly $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0
+
+- name: Exact income equality at a $100.05 rest-home rate
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 100.05
+    ma_eaedc_net_income: 3_107.41655
+  output:
+    # $72.80 + $100.05 x 7 x 4.333 = $3,107.41655.
+    # Both amounts round to $3,107.42, leaving exactly $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0
+
+- name: Exact income equality at a $100.06 rest-home rate
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 100.06
+    ma_eaedc_net_income: 3_107.71986
+  output:
+    # $72.80 + $100.06 x 7 x 4.333 = $3,107.71986.
+    # Both amounts round to $3,107.72, leaving exactly $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0

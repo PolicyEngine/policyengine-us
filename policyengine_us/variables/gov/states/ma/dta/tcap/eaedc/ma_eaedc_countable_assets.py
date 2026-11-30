@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.ma_eaedc_reported_non_home_equity import (
+    latest_reported_non_home_equity,
+)
 
 
 class ma_eaedc_countable_assets(Variable):
@@ -16,15 +19,15 @@ class ma_eaedc_countable_assets(Variable):
         sources = parameters(period).gov.states.ma.dta.tcap.eaedc.assets.sources
         other_assets = add(spm_unit, period, sources)
         arrangement = spm_unit("ma_eaedc_living_arrangement", period)
-        reported_equity = spm_unit("ma_eaedc_reported_non_home_equity", period)
+        reported_equity = latest_reported_non_home_equity(spm_unit, period)
+        has_report = reported_equity >= 0
+        household_has_report = spm_unit.household.any(spm_unit.project(has_report))
         other_equity = spm_unit.household("household_other_real_estate_equity", period)
         rental_equity = spm_unit.household("household_rental_property_equity", period)
-        # Household totals cannot identify owners across filing units.
-        whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        household_equity = where(
-            whole_household, max_(other_equity, 0) + max_(rental_equity, 0), 0
-        )
-        non_home_equity = where(reported_equity >= 0, reported_equity, household_equity)
+        # Use legacy household totals only where no filing unit reports its share.
+        household_equity = max_(other_equity, 0) + max_(rental_equity, 0)
+        fallback_equity = where(household_has_report, 0, household_equity)
+        non_home_equity = where(has_report, reported_equity, fallback_equity)
         return other_assets + where(
             arrangement == arrangement.possible_values.E, non_home_equity, 0
         )
