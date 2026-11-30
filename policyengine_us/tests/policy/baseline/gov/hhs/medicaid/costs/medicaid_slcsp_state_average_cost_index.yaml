@@ -83,3 +83,39 @@
     medicaid_slcsp_state_average_cost_index: [250, 250, 250, 900, 1, 1]
     # Retain positive indices and replace zero indices with the household mean.
     medicaid_slcsp_cost_index_filled: [100, 300, 250, 900, 200, 1]
+
+- name: Value separate Texas and California households using state spending per enrollee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    calibration.gov.hhs.medicaid.totals.enrollment.TX: 1_000
+    calibration.gov.hhs.medicaid.totals.spending.CA: 200_000
+    calibration.gov.hhs.medicaid.totals.enrollment.CA: 500
+    people:
+      texan1:
+        medicaid_slcsp_cost_index: 100
+      texan2:
+        medicaid_slcsp_cost_index: 300
+      californian1:
+        medicaid_slcsp_cost_index: 100
+      californian2:
+        medicaid_slcsp_cost_index: 200
+    households:
+      tx1:
+        members: [texan1]
+        state_code: TX
+      tx2:
+        members: [texan2]
+        state_code: TX
+      ca1:
+        members: [californian1]
+        state_code: CA
+      ca2:
+        members: [californian2]
+        state_code: CA
+  output:
+    # Each singleton uses its own index, which cancels in S * index / (E * index).
+    # TX: 100,000 / 1,000 = 100 each. CA: 200,000 / 500 = 400 each.
+    medicaid_slcsp_state_average_cost_index: [100, 300, 100, 200]
+    medicaid_cost_if_enrolled: [100, 100, 400, 400]

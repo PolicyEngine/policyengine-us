@@ -7,7 +7,7 @@ which the policy YAML runner cannot express.
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
@@ -19,7 +19,7 @@ DENOMINATOR = "medicaid_slcsp_state_denominator"
 VALUE = "medicaid_cost_if_enrolled"
 
 
-def _simulation(indices, weights, *, dataset=True, reform=None):
+def _simulation(indices, weights, *, dataset=True):
     names = [f"person_{i}" for i in range(len(indices))]
     situation = {
         "people": {
@@ -27,11 +27,7 @@ def _simulation(indices, weights, *, dataset=True, reform=None):
                 "age": {YEAR: 40},
                 "person_weight": {YEAR: weight},
                 "medicaid_enrolled": {YEAR: True},
-                **(
-                    {"medicaid_slcsp_cost_index": {YEAR: index}}
-                    if index is not None
-                    else {}
-                ),
+                "medicaid_slcsp_cost_index": {YEAR: index},
             }
             for name, index, weight in zip(names, indices, weights)
         },
@@ -43,15 +39,12 @@ def _simulation(indices, weights, *, dataset=True, reform=None):
             name: {
                 "members": [name],
                 "state_code": {YEAR: "TX"},
-                "slcsp_rating_area": {f"{YEAR}-01": 1},
             }
             for name in names
         },
     }
-    simulation = Simulation(situation=situation, reform=reform)
+    simulation = Simulation(situation=situation)
     simulation.is_over_dataset = dataset
-    if simulation.baseline is not None:
-        simulation.baseline.is_over_dataset = dataset
     return simulation
 
 
@@ -64,9 +57,6 @@ def _spending(simulation):
 def test_adding_an_unrelated_household_preserves_medicaid_value():
     alone = _simulation([100], [1], dataset=False)
     together = _simulation([100, 300], [1, 1], dataset=False)
-    # Each singleton uses its own index: S*100/(E*100) = S/E.
-    # TX: 57,284,033,548 / 4,178,724 = 13,708.498945611148.
-    assert alone.calculate(VALUE, YEAR)[0] == pytest.approx(13_708.498945611148)
     assert together.calculate(VALUE, YEAR)[0] == pytest.approx(
         alone.calculate(VALUE, YEAR)[0]
     )
@@ -78,6 +68,7 @@ def test_adding_an_unrelated_household_preserves_medicaid_value():
     derandomize=True,
     suppress_health_check=[HealthCheck.too_slow],
 )
+@example(first_index=100, second_index=300, first_weight=1, second_weight=3)
 @given(
     first_index=st.integers(1, 1_000),
     second_index=st.integers(1, 1_000),
@@ -87,28 +78,29 @@ def test_adding_an_unrelated_household_preserves_medicaid_value():
 def test_materialized_reference_totals_preserve_values_across_splits(
     first_index, second_index, first_weight, second_weight
 ):
-    full = _simulation([first_index, second_index], [first_weight, second_weight])
-    # Both enrollees have positive indices, so D = w1*i1 + w2*i2.
-    denominator = first_weight * first_index + second_weight * second_index
-    average = denominator / (first_weight + second_weight)
-    expected = (
-        _spending(full)
-        * np.array([first_index, second_index], dtype=float)
-        / denominator
-    )
+    indices = [first_index, second_index, 0]
+    weights = [first_weight, second_weight, 1]
+    full = _simulation(indices, weights)
+    spending = _spending(full)
+    positive_total = first_weight * first_index + second_weight * second_index
+    average = positive_total / (first_weight + second_weight)
+    # The zero-index enrollee has unit weight and uses the reference average.
+    denominator = positive_total + average
+    expected = spending * np.array([first_index, second_index, average]) / denominator
     np.testing.assert_allclose(full.calculate(AVERAGE, YEAR), average, rtol=1e-6)
     np.testing.assert_allclose(
         full.calculate(DENOMINATOR, YEAR), denominator, rtol=1e-6
     )
     original = full.calculate(VALUE, YEAR)
     np.testing.assert_allclose(original, expected, rtol=1e-6)
-    for index, weight, value in zip(
-        [first_index, second_index], [first_weight, second_weight], original
-    ):
+    for index, weight, value in zip(indices, weights, original):
         subset = _simulation([index], [weight])
         subset.set_input(AVERAGE, YEAR, [average])
         subset.set_input(DENOMINATOR, YEAR, [denominator])
-        np.testing.assert_allclose(subset.calculate(VALUE, YEAR), [value], rtol=1e-6)
-    assert np.dot([first_weight, second_weight], original) == pytest.approx(
-        _spending(full), rel=1e-6
-    )
+        np.testing.assert_allclose(
+            subset.calculate(VALUE, YEAR),
+            [value],
+            rtol=1e-6,
+            err_msg=f"Split enrollee with input index {index}",
+        )
+    assert np.dot(weights, original) == pytest.approx(spending, rel=1e-6)
