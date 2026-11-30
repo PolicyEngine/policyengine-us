@@ -1,1 +1,1 @@
-Set Hawaii's employer unemployment insurance taxable wage base for every year from 1970, and its new-employer rate from 2015, when it was 3% under schedule D.
+Backfill Hawaii's employer unemployment insurance taxable wage bases to 1970 and correct the 2015 new-employer rate to 3% under schedule D.

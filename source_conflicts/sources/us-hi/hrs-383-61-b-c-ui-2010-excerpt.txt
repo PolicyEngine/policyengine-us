@@ -1,0 +1,25 @@
+Source: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
+Retrieved: 2026-11-30
+SHA-256 of downloaded source: a6d799c6c49c68297655c4f647630b19bd493d34e4617ec25ad3d5cdfd57e2f4
+Subsection (b), the 2010–2011 provision in subsection (c), and the amendment note. Whitespace normalized from official HTML.
+
+(b) Except as provided in subsections (c) and (d), the term "wages" does not
+include remuneration paid with respect to employment to an individual by an
+employer during any calendar year which exceeds the average annual wage, rounded
+to the nearest hundred dollars, for the four calendar quarter period ending on
+June 30 of the preceding year. The average annual wage shall be computed as
+follows: on or before November 30 of each year the total remuneration paid by
+employers, as reported on contribution reports on or before such date, with
+respect to all employment during the four consecutive calendar quarters ending
+on June 30 of such year shall be divided by the average monthly number of
+individuals performing services in such employment during the same four calendar
+quarters as reported on such contribution reports and rounded to the nearest
+hundred dollars.
+
+For calendar years 2010 and 2011 only, the term "wages" as used in this part
+does not include remuneration in excess of the wages paid with respect to
+employment to an individual by an employer during the calendar year that exceeds
+ninety per cent of the average annual wage.
+
+The 2010 amendment applies retroactively to January 1, 2010, for determinations
+of the employer's contribution rate and wage base. L 2010, c 2, §8.

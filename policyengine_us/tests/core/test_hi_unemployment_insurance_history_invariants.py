@@ -36,10 +36,11 @@ The tests read only parameters, so they build no simulation:
    at 50% of the average annual wage for a reserve ratio of 1.2 or more, and
    DLIR's $8,700 doubles to an average between the 1987 and 1989 bases. 2010
    and 2011 take 90% of the average annual wage, which subsection (b) rounds
-   to the nearest hundred dollars. That gives $34,920 for 2010, which the
-   parameter holds. DLIR's $34,900 also rounds the 90% figure, an intended
-   difference that source_conflicts/candidates.yaml records as
-   us-hi:ui-taxable-wage-base-2010-rounding.
+   to the nearest hundred dollars. With the stored wage input, that gives
+   $34,920 for 2010. DLIR's $34,900 is consistent with rounding the 90%
+   result. Its evaluation leaves the rounding order unspecified.
+   Source conflict candidate us-hi:ui-taxable-wage-base-2010-rounding records
+   the difference and the unverified 2010 notice figure.
 5. Federal floor: the base never falls below the highest federal unemployment
    tax base enacted by the end of its year, and 1991 meets the $7,000 federal
    base.
@@ -124,8 +125,8 @@ WAGE_BASE = {
 FIRST_YEAR = min(WAGE_BASE)
 LAST_YEAR = max(WAGE_BASE)
 
-# HRS 383-61(c) sets 2010 at 90% of the rounded average annual wage; DLIR's
-# table rounds that figure to $34,900.
+# HRS 383-61(c) sets 2010 at 90% of the rounded average annual wage. DLIR's
+# $34,900 is consistent with rounding the 90% result.
 STATUTE_READING = {2010: 34_920}
 
 # The evaluation's Appendix B, Ratio of Current to Adequate Reserve Fund. The

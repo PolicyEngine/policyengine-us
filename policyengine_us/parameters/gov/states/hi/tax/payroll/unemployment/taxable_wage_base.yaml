@@ -53,8 +53,9 @@ values:
   2009-01-01: 13_000
   # Section 383-61(c) set 2010 and 2011 at 90% of the average annual wage
   # (Act 2 of 2010, retroactive to January 1, 2010). Subsection (b) rounds the
-  # average to the nearest hundred dollars, so 2010 takes 90% of $38,800.
-  # DLIR's evaluation lists $34,900 for 2010, rounding the 90% figure too.
+  # average to the nearest hundred dollars. The model uses 90% of $38,800
+  # for 2010. DLIR's $34,900 is consistent with rounding the 90% result.
+  # Its evaluation leaves the rounding order unspecified.
   2010-01-01: 34_920
   2011-01-01: 34_200
   2012-01-01: 38_800
