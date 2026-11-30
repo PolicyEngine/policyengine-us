@@ -1,4 +1,6 @@
 Source: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+Retrieved: 2026-11-30
+SHA-256: daa0edee5badd0e6bbba71da2756201e32b08807259e642f47be092246d88dea
 Short excerpts of s. 8-101(aa)(3)(iv) and item 1 of it, copied from the official HTML page.
 
 any payment made to or on behalf of an employee

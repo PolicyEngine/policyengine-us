@@ -8,8 +8,7 @@ class md_employee_famli_contribution(Variable):
     documentation = (
         "Employee-side Maryland Family and Medical Leave Insurance "
         "contribution. The employer must deduct the employee share unless it "
-        "elects to pay some or all of it (Md. Code, Lab. & Empl. s. "
-        "8.3-601(e)(2)); this assumes the employer deducts the full share."
+        "elects to pay some or all of it. The deduction share defaults to 1."
     )
     definition_period = YEAR
     unit = USD
@@ -22,4 +21,5 @@ class md_employee_famli_contribution(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.md.tax.payroll.famli
         taxable_wages = person("md_famli_taxable_wages", period)
-        return p.total_rate * p.employee_share * taxable_wages
+        deducted = person("state_payroll_premium_deduction_share", period)
+        return p.total_rate * p.employee_share * deducted * taxable_wages

@@ -6123,10 +6123,9 @@ candidates:
     - policyengine_us/variables/gov/states/md/tax/payroll/famli/md_famli_taxable_wages.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10674
-  state: ruled
-  note: The statute does not separate employer contributions from salary reductions, and the code follows the regulation
-    and the agency's guide, under the regulations-are-law and agency-breaks-ties principles. Short excerpts of all three
-    texts are in source_conflicts/sources/us-md/.
+  state: open
+  note: The model includes elective deferrals under the regulation and the employer guide. Whether the statute's trust
+    exclusion covers salary reductions remains open.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:

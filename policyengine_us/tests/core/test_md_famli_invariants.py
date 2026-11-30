@@ -13,12 +13,12 @@ simulation, and each worker enters it as four twins: as drawn, with higher
 wages, with a larger employer, and in Virginia, which has no such program.
 
 1. Nothing before 2027: both shares and the state payroll tax are zero in 2026.
-2. Base: taxable wages equal gross wages less cafeteria plan and dependent care
-   amounts, floored at zero and capped at the Social Security wage base. 401(k)
-   deferrals stay in.
-3. Split and conservation: the employee pays 0.45% of the base at any employer.
-   At 15 or more employees the two shares sum to 0.9% of the base. Below 15 the
-   employer owes nothing.
+2. Base: taxable wages equal gross wages less excludable pre-tax deductions,
+   floored at zero and capped at the Social Security wage base. Taxable
+   dependent care benefits and 401(k) deferrals stay in.
+3. Default split and conservation: the employee pays 0.45% of the base at any
+   employer. At 15 or more employees the two shares sum to 0.9% of the base.
+   Below 15 the employer owes nothing when it deducts the full employee share.
 4. Bounds: in 2027 each share runs from 0 to 0.45% of the $192,300 wage base.
 5. Monotonicity: both shares rise weakly with wages. The employer share rises
    weakly with employer size, and the employee share ignores it.
@@ -28,8 +28,8 @@ wages, with a larger employer, and in Virginia, which has no such program.
    household_net_income falls short of it by that share. The employer share
    leaves net income unchanged. A second simulation without the income tax,
    benefit and health cost overrides shows the same fall in net income.
-8. Differential: for a one-worker employer, the employer-level total equals the
-   worker-level employer share.
+8. Differential: with matched wage bases and headcount, the employer-level
+   total equals the worker-level employer share.
 9. Parameters: the total rate never exceeds the 1.2% statutory cap, and the
    employee share stays within 0 to 1.
 
@@ -121,23 +121,25 @@ def workers(draw):
     }
 
 
-def _gross_wages(worker):
-    """Independent wage base before the cap: 401(k) deferrals stay in."""
+def _gross_wages(worker, year):
+    # These single workers have no qualifying care expenses. Their dependent
+    # care benefits are taxable but the pre-start wage diagnostic excludes them.
+    dependent_care = worker["dependent_care_employer_benefits"] if year < 2027 else 0
     return max(
         0.0,
         worker["employment_income"]
         - worker["pre_tax_health_insurance_premiums"]
         - worker["health_savings_account_payroll_contributions"]
-        - worker["dependent_care_employer_benefits"],
+        - dependent_care,
     )
 
 
 def _twins(worker, year):
     drawn = {
         **{name: worker[name] for name in DRAWN_INPUTS},
-        # The employer-level path takes a one-worker employer's capped wages.
+        # Match the per-worker wage base to compare the two employer paths.
         "employer_total_taxable_earnings_for_social_security": min(
-            _gross_wages(worker), WAGE_BASE[year]
+            _gross_wages(worker, year), WAGE_BASE[year]
         ),
     }
     return [
@@ -201,7 +203,7 @@ def _check_2027(batch):
     year = 2027
     run = _run(_rows(batch, year), year)
     cap = WAGE_BASE[year]
-    gross = np.array([_gross_wages(w) for w in batch])
+    gross = np.array([_gross_wages(w, year) for w in batch])
     base = np.minimum(gross, cap)
     size = np.array([w["employer_headcount"] for w in batch])
 
@@ -272,7 +274,7 @@ def _check_2027(batch):
         atol=NET_INCOME_TOLERANCE,
     )
 
-    # 8. Worker-level and employer-level paths agree for a one-worker employer.
+    # 8. Worker-level and employer-level paths agree on matched wage bases.
     np.testing.assert_allclose(
         _at(run, "employer_total_md_famli_taxable_wages", AS_DRAWN),
         base,

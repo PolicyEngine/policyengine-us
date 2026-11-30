@@ -47,13 +47,15 @@
   output:
     md_famli_taxable_wages: 184_500
 
-- name: Case 6, cafeteria plan and dependent care amounts come out, and 401(k) deferrals stay in.
+- name: Case 6, cafeteria plan and excludable dependent care amounts come out, and 401(k) deferrals stay in.
   period: 2027
   input:
     employment_income: 60_000
     pre_tax_health_insurance_premiums: 5_000
     health_savings_account_payroll_contributions: 1_000
     dependent_care_employer_benefits: 2_000
+    count_cdcc_eligible: 1
+    dependent_care_assistance_qualified_expenses: 2_000
     traditional_401k_contributions: 4_000
     state_code: MD
   output:
@@ -127,3 +129,47 @@
     state_code: MD
   output:
     md_famli_taxable_wages: 60_000
+
+- name: Case 15, negative wages stay at zero even with taxable dependent care benefits.
+  period: 2027
+  input:
+    employment_income: -1_000
+    dependent_care_employer_benefits: 500
+    state_code: MD
+  output:
+    # max(0, -1,000 - 500 + 500) = 0.
+    md_famli_taxable_wages: 0
+
+- name: Case 16, taxable dependent care benefits count when a spouse has no earnings.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &joint_dependent_care
+    people:
+      worker:
+        age: 40
+        employment_income: 60_000
+        dependent_care_employer_benefits: 4_000
+      spouse:
+        age: 40
+        employment_income: 0
+    tax_units:
+      tax_unit:
+        members: [worker, spouse]
+        count_cdcc_eligible: 1
+        dependent_care_assistance_qualified_expenses: 4_000
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: MD
+  output:
+    # The spouse's $0 earnings make all $4,000 taxable. $60,000 - $4,000 + $4,000 = $60,000.
+    md_famli_taxable_wages: [60_000, 0]
+    # $60,000 * 0.9% * 50% = $270.
+    md_employee_famli_contribution: [270, 0]
+
+- name: Case 17, the pre-start wage diagnostic uses the Social Security wage proxy.
+  period: 2026
+  input: *joint_dependent_care
+  output:
+    # $60,000 - $4,000 = $56,000. Contributions have yet to start.
+    md_famli_taxable_wages: [56_000, 0]

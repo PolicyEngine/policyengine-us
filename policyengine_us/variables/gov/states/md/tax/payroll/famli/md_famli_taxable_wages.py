@@ -8,9 +8,9 @@ class md_famli_taxable_wages(Variable):
     documentation = (
         "Wages subject to Maryland Family and Medical Leave Insurance "
         "contributions: Maryland unemployment insurance wages, capped at the "
-        "Social Security wage base. Those wages include 401(k) deferrals and "
-        "exclude cafeteria plan and dependent care benefits, as "
-        "payroll_tax_gross_wages does. Household state proxies work state, "
+        "Social Security wage base. The model includes elective 401(k) "
+        "deferrals and taxable dependent care benefits and excludes qualifying "
+        "pre-tax deductions. Household state proxies work state, "
         "and one person's wages proxy the cap that applies separately to each "
         "job."
     )
@@ -32,19 +32,12 @@ class md_famli_taxable_wages(Variable):
             parameters(period).gov.irs.payroll.social_security.cap,
         )
 
-
-class employer_total_md_famli_taxable_wages(Variable):
-    value_type = float
-    entity = Person
-    label = "Employer total Maryland FAMLI taxable wages"
-    documentation = (
-        "Aggregate employer wages subject to Maryland Family and Medical "
-        "Leave Insurance contributions for employer-only payroll tax "
-        "calculations."
-    )
-    definition_period = YEAR
-    unit = USD
-    defined_for = StateCode.MD
-
-    def formula(person, period, parameters):
-        return person("employer_total_taxable_earnings_for_social_security", period)
+    def formula_2027_01_01(person, period, parameters):
+        wages = person("employment_income", period)
+        fica_deductions = person("fica_pre_tax_contributions", period)
+        taxable_childcare = person("taxable_dependent_care_benefits", period)
+        # Add back taxable dependent care before applying the wage floor.
+        covered_wages = max_(wages - fica_deductions + taxable_childcare, 0)
+        return min_(
+            covered_wages, parameters(period).gov.irs.payroll.social_security.cap
+        )

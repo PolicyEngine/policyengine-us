@@ -1,4 +1,6 @@
 Source: https://labor.maryland.gov/employment/empguide/empguide.pdf#page=19
+Retrieved: 2026-11-30
+SHA-256: b5c4150cb05e758dab9aa9878b3fcf3b328acca34fc756caabbf693ffbe21280
 Short excerpt of page 19, text extracted with pdftotext (poppler).
 
 Elective employee contributions and deferrals under IRS section 401k plans are taxable.

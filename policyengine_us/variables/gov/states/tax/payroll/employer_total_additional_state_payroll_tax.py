@@ -86,12 +86,14 @@ class employer_total_additional_state_payroll_tax(Variable):
         )
 
         md_p = parameters(period).gov.states.md.tax.payroll.famli
-        md = where(
-            headcount >= md_p.employer_headcount_threshold,
+        md_wages = person("employer_total_md_famli_taxable_wages", period)
+        md_employer_share = where(
+            headcount >= md_p.employer_headcount_threshold, 1 - md_p.employee_share, 0
+        )
+        md = (
             md_p.total_rate
-            * (1 - md_p.employee_share)
-            * person("employer_total_md_famli_taxable_wages", period),
-            0,
+            * md_wages
+            * (md_employer_share + (1 - deducted) * md_p.employee_share)
         )
 
         me_p = parameters(period).gov.states.me.tax.payroll.paid_leave

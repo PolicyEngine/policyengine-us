@@ -94,6 +94,8 @@
     employer_additional_state_payroll_tax: 225
     # 8,500 * 2.6% = 221 of unemployment tax, plus the 225 contribution.
     employer_state_payroll_tax: 446
+    # 3,825 employer FICA + 42 FUTA + 446 state payroll tax = 4,313.
+    employer_payroll_tax: 4_313
 
 - name: Case 6, the employer contribution stays out of employee payroll tax.
   period: 2027
@@ -146,3 +148,36 @@
     state_code: MD
   output:
     employer_total_additional_state_payroll_tax: 0
+
+- name: Case 11, an employer of 15 deducts half the permitted employee share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    employer_total_taxable_earnings_for_social_security: 50_000
+    employer_headcount: 15
+    employer_state_payroll_premium_deduction_share: 0.5
+    state_code: MD
+  output:
+    # 50,000 * 0.9% * 50% = 225. The employer deducts 225 * 0.5 = 112.50.
+    employee_state_payroll_tax: 112.50
+    # The employer pays its 225 plus the undeducted 112.50 = 337.50.
+    employer_additional_state_payroll_tax: 337.50
+    employer_total_additional_state_payroll_tax: 337.50
+
+- name: Case 12, an employer of 14 elects to pay the full employee share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    employer_total_taxable_earnings_for_social_security: 46_000
+    employer_total_md_famli_taxable_wages: 50_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+    state_code: MD
+  output:
+    # The employee pays 225 * 0 = 0. The employer pays 50,000 * 0.9% * 50% = 225
+    # on the supplied Maryland wage base, with no separate employer share.
+    employee_state_payroll_tax: 0
+    employer_additional_state_payroll_tax: 225
+    employer_total_additional_state_payroll_tax: 225
