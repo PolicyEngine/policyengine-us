@@ -3,7 +3,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
-    ssi_nese_deduction,
     ssi_self_employment_net,
 )
 
@@ -11,7 +10,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income 
 class ssi_engaged_in_sga(Variable):
     value_type = bool
     entity = Person
-    label = "Income less than the SGA limit"
+    label = "SSI work earnings exceed the SGA limit"
     definition_period = YEAR
     reference = (
         "https://www.ssa.gov/OP_Home/cfr20/416/416-0971.htm",
@@ -29,20 +28,19 @@ class ssi_engaged_in_sga(Variable):
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.ssa.ssi.income.sources
-        income = person("ssi_earned_income", period)
-        if annual_input(person, period, "ssi_earned_income") is None:
-            # Use the gross work-earnings proxy and keep net losses out of wages.
-            income = (
-                income
-                + ssi_nese_deduction(person, period, parameters)
-                + max_(-ssi_self_employment_net(person, period, sources), 0)
-            )
-        # POMS DI 10505.010A counts payroll insurance premiums for SGA.
-        # Restore exactly the wage-limited premium exclusion made by
-        # ssi_earned_income, preserving the prior gross work-earnings base.
-        # With ssi_earned_income computed, income is wages plus the business
-        # net floored at zero.
-        if "employment_income" in sources.earned:
+        income = annual_input(person, period, "ssi_earned_income")
+        if income is None:
+            # Add gross sources directly so the SSI deduction and premium
+            # exclusion cannot introduce rounding at the SGA threshold.
+            nonbusiness_sources = [
+                name for name in sources.earned if name not in sources.self_employment
+            ]
+            income = max_(ssi_self_employment_net(person, period, sources), 0)
+            if nonbusiness_sources:
+                income = income + add(person, period, nonbusiness_sources)
+        elif "employment_income" in sources.earned:
+            # POMS DI 10505.010A counts payroll insurance premiums for SGA.
+            # Restore the wage-limited premium exclusion for supplied SSI earnings.
             wages = max_(person("employment_income", period), 0)
             pretax_premiums = max_(
                 person("pre_tax_health_insurance_premiums", period), 0

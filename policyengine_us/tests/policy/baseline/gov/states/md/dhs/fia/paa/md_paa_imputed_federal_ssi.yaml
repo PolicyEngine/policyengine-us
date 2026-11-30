@@ -142,3 +142,40 @@
         md_paa:
           2024-11: 557
           2024-12: 557
+
+- name: Maryland imputes SSI on federal net farm earnings for an SSDI-only recipient.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    is_disabled: false
+    ssi: 0
+    social_security_disability: 3_600
+    farm_operations_income: 12_000
+    md_paa_living_arrangement: CARE_HOME_LEVEL_C
+    md_paa_total_cost_of_care: 1_500
+    state_code: MD
+  output:
+    # State: ($300 − $20) + ($1,000 − $65)/2 = $747.50.
+    md_paa_countable_income: 747.50
+    # Federal: $994 − ($280 + ($923.50 − $65)/2) = $284.75.
+    md_paa_imputed_federal_ssi: 284.75
+    # $1,500 − $747.50 − $284.75 = $467.75.
+    md_paa: 467.75
+
+- name: Maryland imputes SSI on federal net farm earnings for an SSI reporter.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 20
+    receives_ssi: true
+    farm_operations_income: 12_000
+    md_paa_living_arrangement: CARE_HOME_LEVEL_C
+    state_code: MD
+  output:
+    # State: ($1,000 − $85)/2 = $457.50.
+    md_paa_countable_income: 457.50
+    # Federal: $994 − ($923.50 − $85)/2 = $574.75.
+    md_paa_imputed_federal_ssi: 574.75

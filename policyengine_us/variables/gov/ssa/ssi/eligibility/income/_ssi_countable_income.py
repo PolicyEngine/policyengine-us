@@ -39,7 +39,9 @@ def ssi_countable_income(
             student = person(
                 "is_ssi_blind_or_disabled_working_student_exclusion_eligible", year
             )
-            student_earnings = student * max_(person("ssi_earned_income", period), 0)
+            student_earnings = student * max_(
+                person("ssi_earned_income_after_spousal_loss", period), 0
+            )
             couple_earnings = _ssi_couple_total(person, year, student_earnings)
             # POMS SI 00820.510 D.2 uses one cap for the couple's student earnings.
             couple_exclusion = ssi_monthly_student_exclusion(

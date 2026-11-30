@@ -397,3 +397,49 @@
     # ($300 − $20) + ($600 − $65)/2 = $547.50. This exceeds $545.
     ssi_countable_income_monthly: 524.55
     id_aabd: 0
+
+- name: Idaho preserves supplied SSI earnings that already reflect the farm deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    ssi_earned_income: 6_649.20
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # The input is $7,200 × 0.9235. Countable income is
+    # ($300 − $20) + ($6,649.20/12 − $65)/2 = $524.55.
+    # $545 − $524.55 = $20.45, rounded up to $21.
+    id_aabd: 21
+
+- name: Idaho deducts 7.65 percent of taxed net farm income in January 2023.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # ($300 − $20) + ($600 × 0.9235 − $65)/2 = $524.55.
+    # $545 − $524.55 = $20.45, rounded up to $21.
+    id_aabd: 21
+
+- name: Idaho allows no deduction on exactly $400 of annual net business income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    employment_income: 6_000
+    farm_operations_income: 400
+    self_employment_tax: 50
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # ($300 − $20) + ($6,400/12 − $65)/2 = $514.1667.
+    # $545 − $514.1667 = $30.8333, rounded up to $31.
+    id_aabd: 31

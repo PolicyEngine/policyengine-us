@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+)
 
 
 class medicaid_ltss_gross_earned_income(Variable):
@@ -10,9 +13,8 @@ class medicaid_ltss_gross_earned_income(Variable):
     documentation = (
         "Each person's own monthly work income before Medicaid LTSS income "
         "exclusions or qualified income trust deposits. Defaults to one "
-        "twelfth of the existing gross SSI earned-income sources, which "
-        "include wages and self-employment income without SSI exclusions "
-        "or spousal deeming. A nonnegative "
+        "twelfth of the annual SSI earnings base before the federal "
+        "self-employment deduction or spousal deeming. A nonnegative "
         "medicaid_ltss_reported_gross_earned_income supplies the actual "
         "month's amount for that person, including work income outside "
         "those sources. Unspecified people retain the annual-source "
@@ -27,7 +29,8 @@ class medicaid_ltss_gross_earned_income(Variable):
         use_annual = reported == -1
         if not use_annual.any():
             return max_(reported, 0)
-        annual_default = max_(
-            person("ssi_earned_income", period.this_year) / MONTHS_IN_YEAR, 0
+        annual_earnings = ssi_earned_income_before_nese_deduction(
+            person, period.this_year, parameters
         )
+        annual_default = max_(annual_earnings / MONTHS_IN_YEAR, 0)
         return where(use_annual, annual_default, max_(reported, 0))

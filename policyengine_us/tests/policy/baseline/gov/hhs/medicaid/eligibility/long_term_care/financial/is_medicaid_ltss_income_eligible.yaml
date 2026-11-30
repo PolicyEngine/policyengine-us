@@ -2163,3 +2163,19 @@
     medicaid_ltss_qit_adjusted_earned_income: [0, 1000, 0, 800]
     medicaid_ltss_qit_adjusted_needs_based_income: [0, 0, 500, 200]
     medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED, UNMODELED, SPECIAL_INCOME]
+
+- name: Delaware counts business profit before the SSI self-employment deduction.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 70}
+    self_employment_income: {2026: 61_200}
+    medicaid_ltss_setting: INSTITUTIONAL
+    state_code: {2026: DE}
+  output:
+    # $61,200/12 = $5,100 gross after business expenses.
+    medicaid_ltss_gross_earned_income: 5_100
+    medicaid_ltss_special_income_limit: 2_485
+    # ($5,100 − $20 − $65)/2 = $2,507.50, above $2,485.
+    medicaid_ltss_countable_income: 2_507.50
+    is_medicaid_ltss_income_eligible: false

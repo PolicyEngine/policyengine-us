@@ -176,3 +176,21 @@
   output:
     # $18,000 / 12 = $1,500, below the $1,690 nonblind threshold.
     ssi_engaged_in_sga: false
+
+- name: Wages and business profit exactly at the SGA limit do not exceed it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    meets_ssi_disability_criteria: true
+    takes_up_ssi_if_eligible: true
+    employment_income: 16_908
+    self_employment_income: 3_372
+    pre_tax_health_insurance_premiums: 0.06
+  output:
+    # SGA uses gross earnings: ($16,908 + $3,372)/12 = $1,690.
+    ssi_engaged_in_sga: false
+    # SSI counts (($16,908 + $3,372 × 0.9235 − $0.06)/12 − $85)/2
+    # = $791.74925. $994 − $791.74925 = $202.25075.
+    ssi:
+      2026-01: 202.25075

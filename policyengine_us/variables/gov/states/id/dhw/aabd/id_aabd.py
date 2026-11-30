@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
-    ssi_earned_income_before_nese_deduction,
+    ssi_nese_deduction,
     ssi_self_employment_net,
 )
 from policyengine_us.variables.gov.states.id.dhw.aabd.id_aabd_living_arrangement import (
@@ -43,28 +46,30 @@ class id_aabd(Variable):
         # From Other Income", so a net farm loss counts as zero. Other
         # self-employment losses still net against other income as in SSI.
         year = period.this_year
-        income = parameters(period).gov.states.id.dhw.aabd.self_employment
-        sources = parameters(year).gov.ssa.ssi.income.sources
-        federal_earned = person("ssi_earned_income", year)
-        raw_earned = ssi_earned_income_before_nese_deduction(person, year, parameters)
-        farm_loss = max_(-person("farm_operations_income", year), 0)
-        business_net = ssi_self_employment_net(person, year, sources) + farm_loss
-        # IDAPA 401.04 ties Idaho's deduction to actual SE tax. The modeled
-        # tax liability stands in for tax paid.
-        state_deduction = 0
-        over_minimum = business_net > income.deduction_minimum
-        if income.deduction_rate and np.any(over_minimum):
-            pays_se_tax = person("self_employment_tax", year) > 0
-            state_deduction = where(
-                over_minimum & pays_se_tax, business_net * income.deduction_rate, 0
-            )
+        earnings_adjustment = 0
+        if annual_input(person, year, "ssi_earned_income") is None:
+            income = parameters(period).gov.states.id.dhw.aabd.self_employment
+            sources = parameters(year).gov.ssa.ssi.income.sources
+            farm_loss = max_(-person("farm_operations_income", year), 0)
+            business_net = ssi_self_employment_net(person, year, sources) + farm_loss
+            earnings_adjustment = ssi_nese_deduction(person, year, parameters)
+            # IDAPA 401.04 ties Idaho's deduction to actual SE tax. The
+            # modeled tax liability stands in for tax paid.
+            over_minimum = business_net > income.deduction_minimum
+            if income.deduction_rate and np.any(over_minimum):
+                pays_se_tax = person("self_employment_tax", year) > 0
+                earnings_adjustment = earnings_adjustment - where(
+                    over_minimum & pays_se_tax,
+                    business_net * income.deduction_rate,
+                    0,
+                )
         countable_income = ssi_countable_income_without_loss_offset(
             person,
             period,
             parameters,
             ["farm_operations_income"],
             state=StateCode.ID,
-            earnings_adjustment=raw_earned - federal_earned - state_deduction,
+            earnings_adjustment=earnings_adjustment,
         )
         # Section 514 pays any fractional remainder at the next dollar.
         financial_need = np.ceil(max_(0, per_person_allowance - countable_income))

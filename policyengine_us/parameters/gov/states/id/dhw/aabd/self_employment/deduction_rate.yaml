@@ -1,10 +1,12 @@
 description: Idaho AABD deducts this share of eligible net self-employment income when self-employment Social Security tax is paid.
 values:
   0000-01-01: 0
-  2024-07-01: 0.0765
+  2022-03-17: 0.0765
 metadata:
   unit: /1
   label: Idaho AABD self-employment income deduction rate
   reference:
     - title: IDAPA 16.03.05.401.04
       href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=34
+    - title: IDAPA 16.03.05.401.04 (2022 Archive)
+      href: https://adminrules.idaho.gov/rules/2022%20Archive/16/160305.pdf#page=42

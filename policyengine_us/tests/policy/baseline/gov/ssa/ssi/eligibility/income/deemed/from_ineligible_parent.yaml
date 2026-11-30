@@ -757,3 +757,90 @@
     # The child excludes their own $1,200 × 0.9235 / 12 = $92.35.
     # The parent budget deems ($3,000 − $85) / 2 − $994 = $463.50.
     ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 463.50]
+
+- name: Two working student parents share one student earnings exclusion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: 20
+        is_parent: true
+        is_full_time_student: true
+        employment_income: 42_000
+      parent_b:
+        age: 21
+        is_parent: true
+        is_full_time_student: true
+        employment_income: 42_000
+      infant:
+        age: 0
+        meets_ssi_disability_criteria: true
+        takes_up_ssi_if_eligible: true
+    tax_units:
+      family:
+        members: [parent_a, parent_b, infant]
+    marital_units:
+      parents:
+        members: [parent_a, parent_b]
+      child:
+        members: [infant]
+  output:
+    # January: ($7,000 − $2,410 − $85)/2 − $1,491 = $761.50 deemed.
+    # Four months use $9,640 of $9,730. May deems
+    # ($7,000 − $90 − $85)/2 − $1,491 = $1,921.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 0, 761.50]
+      2026-05: [0, 0, 1_921.50]
+    # $994 − ($761.50 − $20) = $252.50.
+    ssi:
+      2026-01: [0, 0, 252.50]
+
+- name: A head-of-household student parent has no student exclusion in January 2004.
+  period: 2004-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 20
+        is_parent: true
+        is_full_time_student: true
+        employment_income: 24_000
+      infant:
+        age: 0
+        meets_ssi_disability_criteria: true
+        takes_up_ssi_if_eligible: true
+    tax_units:
+      family:
+        members: [parent, infant]
+  output:
+    # ($2,000 − $85)/2 − $564 = $393.50 deemed.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 393.50]
+    # $564 − ($393.50 − $20) = $190.50.
+    ssi: [0, 190.50]
+
+- name: A student parent's 2005 exclusion starts in April and uses only eligible months.
+  period: 2005
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 20
+        is_parent: true
+        is_full_time_student: true
+        employment_income: 24_000
+      infant:
+        age: 0
+        meets_ssi_disability_criteria: true
+    tax_units:
+      family:
+        members: [parent, infant]
+  output:
+    # March: ($2,000 − $85)/2 − $579 = $378.50.
+    # April through July each exclude $1,410, using $5,640 of $5,670.
+    # August: ($2,000 − $30 − $85)/2 − $579 = $363.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2005-03: [0, 378.50]
+      2005-04: [0, 0]
+      2005-07: [0, 0]
+      2005-08: [0, 363.50]

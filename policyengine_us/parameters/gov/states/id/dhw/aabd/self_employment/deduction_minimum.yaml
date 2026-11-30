@@ -1,7 +1,7 @@
 description: Idaho AABD requires annual net self-employment income to exceed this amount before allowing the self-employment deduction.
 values:
   0000-01-01: 0
-  2024-07-01: 400
+  2022-03-17: 400
 metadata:
   unit: currency-USD
   period: year
@@ -9,3 +9,5 @@ metadata:
   reference:
     - title: IDAPA 16.03.05.401.04
       href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=34
+    - title: IDAPA 16.03.05.401.04 (2022 Archive)
+      href: https://adminrules.idaho.gov/rules/2022%20Archive/16/160305.pdf#page=42
