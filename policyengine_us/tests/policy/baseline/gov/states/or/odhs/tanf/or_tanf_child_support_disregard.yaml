@@ -188,7 +188,7 @@
   output:
     or_tanf_child_support_disregard: 200
 
-# Age 18 boundary test - 18-year-old is NOT a minor child for child support disregard
+# Age 18 boundary test for a child without qualifying school attendance
 
 - name: Age 18 not counted as minor child for disregard
   # 1 minor child (age 17) + 1 adult child (age 18)
@@ -270,3 +270,84 @@
         state_code: OR
   output:
     or_tanf_child_support_disregard: 0
+
+- name: Full-time secondary student age 18 with two caretaker relatives
+  # Current support = $1,200/year / 12 = $100/month.
+  # One qualifying child: disregard = min($100, 1 * $50, $200) = $50.
+  # With no other income, countable and adjusted income = $100 - $50 = $50.
+  # Three-person payment standard = $506, so the initial grant = $506 - $50 = $456.
+  period: 2026
+  input:
+    people:
+      caretaker_one:
+        age: 40
+      caretaker_two:
+        age: 42
+      student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        child_support_received: 1_200
+    spm_units:
+      spm_unit:
+        members: [caretaker_one, caretaker_two, student]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit:
+        members: [caretaker_one, caretaker_two, student]
+    households:
+      household:
+        members: [caretaker_one, caretaker_two, student]
+        state_code: OR
+  output:
+    or_tanf_child_support_disregard:
+      2026-08: 50
+    or_tanf_countable_income:
+      2026-08: 50
+    or_tanf_adjusted_income:
+      2026-08: 50
+    or_tanf_payment_standard:
+      2026-08: 506
+    or_tanf:
+      2026-08: 456
+
+- name: Full-time secondary student age and enrollment boundaries
+  # The child age 17 and the full-time secondary student age 18.75 each get $90/month.
+  # February: disregard = min($180, 2 * $50, $200) = $100.
+  # January 1 precedes the January 10 effective date, so the cap is 1 * $50.
+  period: 2014
+  input:
+    people:
+      caretaker:
+        age: 45
+      younger_child:
+        age: 17
+        child_support_received: 1_080
+      secondary_student:
+        age: 18.75
+        is_full_time_student: true
+        is_in_secondary_school: true
+        child_support_received: 1_080
+      part_time_student:
+        age: 18
+        is_full_time_student: false
+        is_in_secondary_school: true
+      college_student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: false
+      older_student:
+        age: 19
+        is_full_time_student: true
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, younger_child, secondary_student, part_time_student, college_student, older_student]
+    households:
+      household:
+        members: [caretaker, younger_child, secondary_student, part_time_student, college_student, older_student]
+        state_code: OR
+  output:
+    or_tanf_child_support_disregard:
+      2014-02: 100
+      2014-01: 50

@@ -1,4 +1,4 @@
-description: Oregon limits the Temporary Assistance for Needy Families child support disregard to children younger than this age.
+description: Oregon uses this general exclusive age limit for the Temporary Assistance for Needy Families child support disregard.
 
 values:
   2011-07-01: 18
@@ -8,5 +8,5 @@ metadata:
   period: year
   label: Oregon TANF minor child age threshold
   reference:
-    - title: OAR 461-001-0000(47) - Definitions for Chapter 461
-      href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=313630
+    - title: OAR 461-001-0000(23)(a) - Definitions for Chapter 461
+      href: https://ch461rules.odhs.oregon.gov/rules/461-001-0000.pdf#page=5
