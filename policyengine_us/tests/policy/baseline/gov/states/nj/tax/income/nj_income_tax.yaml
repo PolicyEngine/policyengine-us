@@ -90,3 +90,53 @@
     nj_refundable_credits: 50
   output:
     nj_income_tax: 9_950
+
+# Qualifying payments are max(-$3,200, $0) + 18% × $30,000 = $5,400.
+# The deduction leaves $24,000 - $5,400 = $18,600 of taxable income.
+# Tax table savings of $350 - $261 = $89 exceed the $50 property tax credit.
+# The model's rate schedule gives $18,600 × 1.4% = $260.40 of liability.
+# The tentative credit is $600 × 50% = $300. Through 2020, tax is floored at $0.
+- name: New Jersey dependent care credit cannot refund excess in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: &mixed_sign_renter
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 26_500
+    nj_taxable_income_before_property_tax_deduction: 24_000
+    rent: 30_000
+    real_estate_taxes: -3_200
+    cdcc: 600
+  output: &nonrefundable_renter_tax
+    nj_property_tax_deduction: 5_400
+    nj_property_tax_credit: 0
+    nj_taxable_income: 18_600
+    nj_main_income_tax: 260.40
+    nj_cdcc: 300
+    nj_income_tax: 0
+    nj_non_refundable_credits: 300
+    nj_refundable_credits: 0
+
+- name: New Jersey dependent care credit cannot refund excess in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *mixed_sign_renter
+  output: *nonrefundable_renter_tax
+
+- name: New Jersey dependent care credit cannot refund excess in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *mixed_sign_renter
+  output: *nonrefundable_renter_tax
+
+# The refundable $300 credit exceeds the $260.40 liability by $39.60.
+- name: New Jersey dependent care credit refunds excess in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *mixed_sign_renter
+  output:
+    nj_taxable_income: 18_600
+    nj_cdcc: 300
+    nj_income_tax: -39.60
+    nj_non_refundable_credits: 0
+    nj_refundable_credits: 300

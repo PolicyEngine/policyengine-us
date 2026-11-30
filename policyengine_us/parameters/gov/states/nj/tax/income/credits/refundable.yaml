@@ -1,0 +1,18 @@
+description: New Jersey provides these refundable income tax credits.
+values:
+  2015-01-01:
+    - nj_property_tax_credit
+    - nj_eitc
+    - nj_ctc
+  2021-01-01:
+    - nj_property_tax_credit
+    - nj_eitc
+    - nj_cdcc
+    - nj_ctc
+metadata:
+  unit: list
+  period: year
+  label: New Jersey refundable income tax credits
+  reference:
+    - title: P.L. 2021, c.308, §§1–2
+      href: https://pub.njleg.gov/bills/2020/PL21/308_.PDF#page=1

@@ -31,3 +31,42 @@
         state_code: OH
   output:
     taxsim_state_cdcc: 0
+
+# The credit starts in 2018, so this 2017 return reports $0.
+- name: TAXSIM has no New Jersey dependent care credit in 2017
+  period: 2017
+  input: &nj_cdcc_filer
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 42_500
+    nj_taxable_income: 40_000
+    cdcc: 600
+  output:
+    nj_cdcc: 0
+    taxsim_state_cdcc: 0
+
+# From 2018 through 2020, $40,000 of taxable income matches $600 × 30% = $180.
+- name: TAXSIM includes the New Jersey dependent care credit in 2018
+  period: 2018
+  input: *nj_cdcc_filer
+  output: &nj_historical_cdcc
+    nj_cdcc: 180
+    taxsim_state_cdcc: 180
+
+- name: TAXSIM includes the New Jersey dependent care credit in 2019
+  period: 2019
+  input: *nj_cdcc_filer
+  output: *nj_historical_cdcc
+
+- name: TAXSIM includes the New Jersey dependent care credit in 2020
+  period: 2020
+  input: *nj_cdcc_filer
+  output: *nj_historical_cdcc
+
+# The 2021 schedule matches $600 × 40% = $240 at $40,000 of taxable income.
+- name: TAXSIM includes the refundable New Jersey dependent care credit in 2021
+  period: 2021
+  input: *nj_cdcc_filer
+  output:
+    nj_cdcc: 240
+    taxsim_state_cdcc: 240

@@ -1,1 +1,1 @@
-Correct New Jersey's property tax deduction cap for 2015–2017 and floor property tax and rent payments at zero before calculating the deduction. Start the New Jersey Child and Dependent Care Credit in 2018 and apply the original income brackets through 2020.
+Corrected New Jersey's historical property tax deduction caps, floored rent and property tax payments at zero, applied the nonrefundable child and dependent care credit for 2018–2020, and included the credit in TAXSIM from 2018.

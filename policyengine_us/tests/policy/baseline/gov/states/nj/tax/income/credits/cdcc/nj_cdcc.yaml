@@ -101,3 +101,33 @@
     nj_property_tax_deduction: 10_000
     nj_taxable_income: 35_000
     nj_cdcc: 0
+
+# Each pair uses the inclusive upper edge and one dollar above it.
+# Apply 50/40, 40/30, 30/20, 20/10, and 10/0 percent to $600.
+- name: Original New Jersey dependent care credit bracket edges in 2018
+  period: 2018
+  input: &original_cdcc_edges
+    state_code: &nj_filers [NJ, NJ, NJ, NJ, NJ, NJ, NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_001, 30_000, 30_001, 40_000, 40_001, 50_000, 50_001, 60_000, 60_001]
+    cdcc: &federal_credits [600, 600, 600, 600, 600, 600, 600, 600, 600, 600]
+  output: &cdcc_at_edges
+    nj_cdcc: [300, 240, 240, 180, 180, 120, 120, 60, 60, 0]
+
+- name: Original New Jersey dependent care credit bracket edges in 2019
+  period: 2019
+  input: *original_cdcc_edges
+  output: *cdcc_at_edges
+
+- name: Original New Jersey dependent care credit bracket edges in 2020
+  period: 2020
+  input: *original_cdcc_edges
+  output: *cdcc_at_edges
+
+# The same percentage pairs now apply to brackets spaced $30,000 apart.
+- name: New Jersey dependent care credit bracket edges widen in 2021
+  period: 2021
+  input:
+    state_code: *nj_filers
+    nj_taxable_income: [30_000, 30_001, 60_000, 60_001, 90_000, 90_001, 120_000, 120_001, 150_000, 150_001]
+    cdcc: *federal_credits
+  output: *cdcc_at_edges
