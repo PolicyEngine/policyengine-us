@@ -67,3 +67,34 @@
     # rate is 0 (the 2021 rate does not apply backward), so 0 x $3,000 = $0.
     or_tax_before_credits_in_prior_year: 3_000
     or_kicker: 0
+
+- name: A 2025 tips subtraction leaves a supplied 2024 tax liability unchanged
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 33_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+    tip_income_deduction: 1_000
+    or_income_tax_before_credits:
+      2024: 2_315
+  output:
+    # 33,000 − 1,000 − 3,000 = 29,000.
+    or_taxable_income: 29_000
+    # 4,400 × 4.75% + (11,100 − 4,400) × 6.75% + (29,000 − 11,100) × 8.75%.
+    or_income_tax_before_credits: 2_227.50
+    # 2,315 × 9.863% = 228.32845.
+    or_kicker: 228.32845
+
+- name: A supplied zero liability in 2024 yields a zero kicker in 2025
+  period: 2025
+  input:
+    state_code: OR
+    or_income_tax_before_credits:
+      2024: 0
+      2025: 3_000
+  output:
+    # 0 × 9.863% = 0.
+    or_kicker: 0

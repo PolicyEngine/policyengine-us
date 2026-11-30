@@ -11,33 +11,127 @@
   period: 2025
   input:
     state_code: OR
-    or_agi: 30_000
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
     or_deductions: 3_000
     tip_income_deduction: 1_000
     overtime_income_deduction: 2_000
     auto_loan_interest_deduction: 500
     additional_senior_deduction: 6_000
   output:
+    # 30,000 − 1,000 − 2,000 − 500 − 3,000. The senior deduction is federal only.
+    or_agi: 26_500
     or_taxable_income: 23_500
 
 - name: Oregon disconnects from the vehicle interest deduction in 2026
   period: 2026
   input:
     state_code: OR
-    or_agi: 30_000
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
     or_deductions: 3_000
     tip_income_deduction: 1_000
     overtime_income_deduction: 2_000
     auto_loan_interest_deduction: 500
   output:
+    # 30,000 − 1,000 − 2,000 − 3,000. Oregon no longer allows the vehicle deduction.
+    or_agi: 27_000
     or_taxable_income: 24_000
 
 - name: Oregon taxable income floors at zero after its Schedule 1-A subtractions
   period: 2025
   input:
     state_code: OR
-    or_agi: 3_000
+    adjusted_gross_income: 3_000
+    or_federal_tax_liability_subtraction: 0
     or_deductions: 2_900
     tip_income_deduction: 500
   output:
+    # max(3,000 − 500 − 2,900, 0) = 0.
     or_taxable_income: 0
+
+- name: Oregon ignores Schedule 1-A before 2025
+  period: 2024
+  input: &schedule_1a_dates
+    state_code: OR
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+    tip_income_deduction: 1_000
+    overtime_income_deduction: 2_000
+    auto_loan_interest_deduction: 500
+  output:
+    # 30,000 − 3,000 = 27,000.
+    or_taxable_income: 27_000
+
+- name: Oregon still subtracts tips and overtime in 2028
+  period: 2028
+  input: *schedule_1a_dates
+  output:
+    # 30,000 − 1,000 − 2,000 − 3,000 = 24,000.
+    or_taxable_income: 24_000
+
+- name: Oregon ignores Schedule 1-A after 2028
+  period: 2029
+  input: *schedule_1a_dates
+  output:
+    # 30,000 − 3,000 = 27,000.
+    or_taxable_income: 27_000
+
+- name: Oregon income after subtractions includes the three Schedule 1-A amounts
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 60_000
+    or_additions: 6_950
+    or_income_subtractions: 0
+    or_deductions: 3_000
+    tip_income_deduction: 1_000
+    overtime_income_deduction: 2_000
+    auto_loan_interest_deduction: 500
+  output:
+    # OR-40 line 15: 60,000 + 6,950 − (1,000 + 2,000 + 500).
+    or_agi: 63_450
+    # Oregon deductions reduce line 15 by another 3,000.
+    or_taxable_income: 60_450
+
+- name: Oregon taxable income uses the supplied OR-40 line 15 amount
+  period: 2025
+  input:
+    state_code: OR
+    or_agi: 29_000
+    or_deductions: 3_000
+    tip_income_deduction: 1_000
+  output:
+    # Line 15 already subtracts the 1,000 in tips. 29,000 − 3,000 = 26,000.
+    or_taxable_income: 26_000
+
+- name: A negative Schedule 1-A deduction cannot offset a valid deduction
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+    tip_income_deduction: -500
+    overtime_income_deduction: 1_000
+  output:
+    # 30,000 − max(−500, 0) − 1,000 − 3,000 = 26,000.
+    or_taxable_income: 26_000
+
+- name: Oregon income after subtractions and taxable income flow to TAXSIM
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    in_multnomah_county_or: true
+    adjusted_gross_income: 130_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+    tip_income_deduction: 4_000
+  output:
+    # 130,000 − 4,000 = 126,000. 126,000 − 3,000 = 123,000.
+    taxsim_state_agi: 126_000
+    taxsim_state_taxable_income: 123_000
+    # 123,000 is below the 125,000 single-filer threshold.
+    or_multnomah_pfa_tax: 0

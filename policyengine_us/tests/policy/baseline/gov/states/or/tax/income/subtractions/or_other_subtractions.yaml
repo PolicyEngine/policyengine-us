@@ -12,3 +12,28 @@
     or_other_subtractions: 1_300
   output:
     or_income_subtractions: 1_300
+
+- name: A separate subtraction can equal the Schedule 1-A amount
+  period: 2025
+  input: &other_subtractions
+    state_code: OR
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
+    or_other_subtractions: 1_000
+    tip_income_deduction: 1_000
+    or_deductions: 3_000
+  output:
+    # An equal amount for an unrelated subtraction is still allowed.
+    # 30,000 − (1,000 + 1,000) − 3,000 = 25,000.
+    or_taxable_income: 25_000
+
+- name: Identify a duplicate tips amount in other subtractions
+  period: 2025
+  input:
+    <<: *other_subtractions
+    or_schedule_1a_subtraction_overlap: 1_000
+  output:
+    # 1,000 manual + 1,000 modeled − 1,000 overlap = 1,000 total.
+    or_income_subtractions: 1_000
+    # 30,000 − 1,000 − 3,000 = 26,000.
+    or_taxable_income: 26_000

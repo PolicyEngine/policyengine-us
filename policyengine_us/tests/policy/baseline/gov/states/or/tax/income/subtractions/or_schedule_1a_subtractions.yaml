@@ -1,0 +1,117 @@
+- name: Oregon counts both spouses' deductions once and excludes a dependent
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        ssn_card_type: CITIZEN
+        tip_income: 3_000
+        treasury_tipped_occupation_code: 102
+        fsla_overtime_premium: 4_000
+        qualified_passenger_vehicle_loan_interest_person: 700
+      spouse:
+        age: 40
+        ssn_card_type: CITIZEN
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 102
+        fsla_overtime_premium: 3_000
+        qualified_passenger_vehicle_loan_interest_person: 800
+      child:
+        age: 17
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+        tip_income: 100
+        treasury_tipped_occupation_code: 102
+        fsla_overtime_premium: 100
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 300_000
+        or_federal_tax_liability_subtraction: 0
+        or_deductions: 6_000
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: OR
+  output:
+    # Tips: 3,000 + 2,000. Overtime: 4,000 + 3,000.
+    tip_income_deduction: 5_000
+    overtime_income_deduction: 7_000
+    # The interest of 700 + 800 is offset by 100 × 200 of phaseout.
+    auto_loan_interest_deduction: 0
+    or_schedule_1a_subtractions: 12_000
+    # 300,000 − 12,000 − 6,000.
+    or_taxable_income: 282_000
+
+- name: A single filer gets full tips and overtime deductions at the phaseout threshold
+  period: 2025
+  input: &single
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 150_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+    ssn_card_type: CITIZEN
+    tip_income: 4_000
+    treasury_tipped_occupation_code: 102
+    fsla_overtime_premium: 6_000
+  output:
+    # 150,000 equals the threshold. 150,000 − 4,000 − 6,000 − 3,000.
+    tip_income_deduction: 4_000
+    overtime_income_deduction: 6_000
+    or_taxable_income: 137_000
+
+- name: A head of household reaches the first complete tips and overtime phaseout step
+  period: 2025
+  input:
+    <<: *single
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 151_000
+  output:
+    # Both deductions fall by 100 × ((151,000 − 150,000) / 1,000).
+    tip_income_deduction: 3_900
+    overtime_income_deduction: 5_900
+    # 151,000 − 3,900 − 5,900 − 3,000.
+    or_taxable_income: 138_200
+
+- name: A surviving spouse reaches the first vehicle interest phaseout step
+  period: 2025
+  input:
+    <<: *single
+    filing_status: SURVIVING_SPOUSE
+    adjusted_gross_income: 100_001
+    qualified_passenger_vehicle_loan_interest_person: 500
+  output:
+    # 500 − 200 × ceil((100,001 − 100,000) / 1,000).
+    auto_loan_interest_deduction: 300
+    # 100,001 − 4,000 − 6,000 − 300 − 3,000.
+    or_taxable_income: 86_701
+
+- name: A separate filer gets only vehicle interest at its phaseout threshold
+  period: 2025
+  input:
+    <<: *single
+    filing_status: SEPARATE
+    adjusted_gross_income: 100_000
+    tip_income: 1_000
+    fsla_overtime_premium: 2_000
+    qualified_passenger_vehicle_loan_interest_person: 500
+  output:
+    tip_income_deduction: 0
+    overtime_income_deduction: 0
+    auto_loan_interest_deduction: 500
+    # 100,000 − 500 − 3,000.
+    or_taxable_income: 96_500
+
+- name: Zero Schedule 1-A deductions preserve Oregon taxable income
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
+    or_deductions: 3_000
+  output:
+    # 30,000 − 0 − 3,000.
+    or_schedule_1a_subtractions: 0
+    or_taxable_income: 27_000

@@ -1,1 +1,1 @@
-Apply Oregon's federal tip and overtime subtractions and its 2025 vehicle-loan interest subtraction to taxable income.
+Include qualified tips, overtime and 2025 vehicle loan interest subtractions in Oregon adjusted gross income. Add them back for the Oregon Kids Credit and count identified OR-ASC overlaps once. Use supplied prior-year Oregon tax for the kicker.
