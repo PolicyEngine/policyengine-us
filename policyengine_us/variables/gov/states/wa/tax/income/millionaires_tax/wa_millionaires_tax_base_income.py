@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class wa_millionaires_tax_base_income(Variable):
@@ -8,8 +11,9 @@ class wa_millionaires_tax_base_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=7",
-        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=11",
+        # PDF pages 7, 10-11
+        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/6346-S.SL.pdf#page=7",
+        "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=10",
     )
     defined_for = "wa_millionaires_tax_applies"
 
@@ -38,9 +42,23 @@ class wa_millionaires_tax_base_income(Variable):
         )
         owes_washington_capital_gains_tax = tax_unit("wa_capital_gains_tax", period) > 0
 
+        # Section 302(2) adds back the long-term loss used in federal AGI.
+        # The federal carryover worksheet uses the net loss deduction against
+        # short-term losses first. A net long-term loss also offsets net
+        # short-term gain before the deduction.
+        lines = filer_schedule_d_lines(tax_unit, period)
+        federal_loss_deduction = tax_unit("limited_capital_loss", period)
+        long_term_loss_deduction = max_(
+            0, federal_loss_deduction - max_(0, -lines.line_7)
+        )
+        long_term_loss_addback = min_(
+            max_(0, -lines.line_15),
+            max_(0, lines.line_7) + long_term_loss_deduction,
+        )
         return (
             agi
-            - long_term_capital_gains
+            - max_(0, long_term_capital_gains)
+            + long_term_loss_addback
             + tax_exempt_interest
             + washington_capital_gains * owes_washington_capital_gains_tax
         )

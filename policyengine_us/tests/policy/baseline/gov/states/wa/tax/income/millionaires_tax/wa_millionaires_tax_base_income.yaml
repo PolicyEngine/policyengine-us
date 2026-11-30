@@ -19,3 +19,39 @@
   output:
     # $1,300,000 of AGI less $100,000 of gains plus $1,000 of interest.
     wa_millionaires_tax_base_income: 1_201_000
+
+- name: Long-term loss add-back is limited to the loss in federal AGI
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_500_000
+    long_term_capital_gains: -60_000
+  output:
+    # $1,497,000 federal AGI + $3,000 federal loss deduction = $1,500,000.
+    limited_capital_loss: 3_000
+    adjusted_gross_income: 1_497_000
+    wa_millionaires_tax_base_income: 1_500_000
+
+- name: Short-term capital losses consume the federal deduction first
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_500_000
+    short_term_capital_gains: -2_000
+    long_term_capital_gains: -60_000
+  output:
+    # Of the $3,000 federal deduction, $1,000 is long-term.
+    # $1,497,000 federal AGI + $1,000 = $1,498,000.
+    wa_millionaires_tax_base_income: 1_498_000
+
+- name: A long-term loss can offset short-term gains in federal AGI
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_500_000
+    short_term_capital_gains: 10_000
+    long_term_capital_gains: -60_000
+  output:
+    # The loss offsets $10,000 of gain and $3,000 of other income.
+    # $1,497,000 federal AGI + $13,000 = $1,510,000.
+    wa_millionaires_tax_base_income: 1_510_000

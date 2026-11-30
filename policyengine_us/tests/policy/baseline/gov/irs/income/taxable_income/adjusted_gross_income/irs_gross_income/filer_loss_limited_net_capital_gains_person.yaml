@@ -16,3 +16,29 @@
   output:
     # The $3,000 limit is 60% of the $5,000 net loss. Scale both shares by 60%.
     filer_loss_limited_net_capital_gains_person: [3_000, -6_000]
+
+- name: A sole filer gets the supplied return loss
+  period: 2025
+  input:
+    long_term_capital_gains: 5_000
+    net_capital_gains: -1_000
+  output:
+    # The $1,000 return loss is inside the $3,000 limit; the filer gets it all.
+    filer_loss_limited_net_capital_gains_person: -1_000
+
+- name: A sole filer gets the return gain when only the aggregate is supplied
+  period: 2025
+  input:
+    net_capital_gains: 1_000
+  output:
+    # The return has a $1,000 gain and one filer to receive the full amount.
+    filer_loss_limited_net_capital_gains_person: 1_000
+
+- name: A sole filer gets zero when the supplied return gain is zero
+  period: 2025
+  input:
+    long_term_capital_gains: 5_000
+    net_capital_gains: 0
+  output:
+    # The $0 return override replaces the $5,000 component.
+    filer_loss_limited_net_capital_gains_person: 0

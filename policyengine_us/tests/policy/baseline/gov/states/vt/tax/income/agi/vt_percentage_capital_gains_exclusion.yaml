@@ -162,3 +162,51 @@
   output:
     # Half the $100,000 election falls on gains. The filer excludes 40% of $50,000.
     vt_percentage_capital_gains_exclusion: 20_000
+
+- name: Vermont includes federally excluded section 1202 gain from 2026
+  period: 2026
+  input:
+    state_code: VT
+    employment_income: 150_000
+    vt_federally_excluded_section_1202_gain: 100_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 100_000
+  output:
+    adjusted_gross_income: 150_000
+    vt_additions: 100_000
+    # The federal Schedule D gain is zero. Vermont excludes 40% of $100,000.
+    vt_percentage_capital_gains_exclusion: 40_000
+
+- name: Section 1202 gain increases the flat exclusion and taxable income cap
+  period: 2026
+  input:
+    state_code: VT
+    taxable_income: 4_000
+    vt_federally_excluded_section_1202_gain: 5_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 5_000
+  output:
+    # Flat = $5,000. Percentage = 40% of $5,000 = $2,000.
+    # Overall cap = 40% of ($4,000 + $5,000) = $3,600.
+    vt_capital_gains_exclusion: 3_600
+
+- name: Vermont makes no section 1202 addition before 2026
+  period: 2025
+  input:
+    state_code: VT
+    taxable_income: 4_000
+    vt_federally_excluded_section_1202_gain: 5_000
+  output:
+    # Vermont adds zero and has no gain to exclude.
+    vt_additions: 0
+    vt_capital_gains_exclusion: 0
+
+- name: Other Vermont additions do not increase the gain ceiling
+  period: 2026
+  input:
+    state_code: VT
+    long_term_capital_gains: 10_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 10_000
+    short_term_capital_gains: -4_000
+    vt_other_additions: 100_000
+  output:
+    # Net gain = $10,000 - $4,000 = $6,000. Exclusion = 40% of $6,000.
+    vt_percentage_capital_gains_exclusion: 2_400

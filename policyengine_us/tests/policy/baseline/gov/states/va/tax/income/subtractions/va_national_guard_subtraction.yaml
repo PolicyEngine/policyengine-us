@@ -1,7 +1,7 @@
 - name: 2021 national guard pay subtraction lower than threshold
   period: 2021
   input:
-    military_service_income: 2_000
+    va_qualified_national_guard_pay: 2_000
     state_code: VA
   output:
     va_national_guard_subtraction: 2_000
@@ -9,7 +9,7 @@
 - name: 2021 national guard pay subtraction higher than threshold
   period: 2021
   input:
-    military_service_income: 4_000
+    va_qualified_national_guard_pay: 4_000
     state_code: VA
   output:
     va_national_guard_subtraction: 3_000
@@ -17,7 +17,7 @@
 - name: 2023 national guard pay subtraction lower than threshold
   period: 2023
   input:
-    military_service_income: 4_000
+    va_qualified_national_guard_pay: 4_000
     state_code: VA
   output:
     va_national_guard_subtraction: 4_000
@@ -25,7 +25,7 @@
 - name: 2023 national guard pay subtraction higher than threshold
   period: 2023
   input:
-    military_service_income: 6_000
+    va_qualified_national_guard_pay: 6_000
     state_code: VA
   output:
     va_national_guard_subtraction: 5_500
@@ -38,11 +38,11 @@
         is_tax_unit_head: true
         age: 30
         employment_income: 50_000
-        military_service_income: 5_500
+        va_qualified_national_guard_pay: 5_500
       student:
         age: 20
         is_tax_unit_dependent: true
-        military_service_income: 5_500
+        va_qualified_national_guard_pay: 5_500
     household:
       state_code: VA
   output:
@@ -59,11 +59,12 @@
         is_tax_unit_head: true
         age: 30
         employment_income: 40_000
-        military_service_income: 5_500
+        va_qualified_national_guard_pay: 5_500
       spouse:
         is_tax_unit_spouse: true
         age: 30
-        military_service_income: 5_500
+        employment_income: 40_000
+        va_qualified_national_guard_pay: 5_500
     household:
       state_code: VA
   output:
@@ -77,7 +78,7 @@
       head:
         is_tax_unit_head: true
         age: 30
-        military_service_income: 10_000
+        va_qualified_national_guard_pay: 10_000
     tax_units:
       tax_unit:
         members: [head]
@@ -88,3 +89,38 @@
         state_code: VA
   output:
     va_national_guard_subtraction_person: 3_000
+
+- name: Ordinary active-duty pay does not qualify for the Virginia Guard subtraction
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        military_service_income: 6_000
+      spouse:
+        is_tax_unit_spouse: true
+        military_service_income: 6_000
+    household:
+      state_code: VA
+  output:
+    # Neither spouse has qualifying Guard pay, so both subtract zero.
+    va_national_guard_subtraction: 0
+    va_national_guard_subtraction_person: [0, 0]
+
+- name: Only the spouse with qualifying Guard pay receives the subtraction
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        military_service_income: 6_000
+        va_qualified_national_guard_pay: 1_200
+      spouse:
+        is_tax_unit_spouse: true
+        military_service_income: 6_000
+    household:
+      state_code: VA
+  output:
+    # min($1,200 for qualifying service, $5,500) + $0 = $1,200.
+    va_national_guard_subtraction: 1_200
+    va_national_guard_subtraction_person: [1_200, 0]

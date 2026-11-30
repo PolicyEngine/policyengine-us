@@ -20,17 +20,22 @@ class ia_reportable_social_security(Variable):
         benefits = tax_unit_non_dep_add(tax_unit, period, ["social_security"])
         p = parameters(period).gov.states.ia.tax.income
         fraction = p.reportable_social_security.fraction
-        # Worksheet line 7: one-half of the benefits (line 2), other income
-        # (line 3, here AGI without taxable benefits, so already net of the
-        # line 8 adjustments) and tax-exempt interest (line 6).
+        # Federal AGI includes taxable benefits and deducts student loan
+        # interest. Iowa uses half of gross benefits and excludes the student
+        # loan interest deduction from the line 8 adjustments.
         income = (
             fraction * benefits
             + tax_unit("adjusted_gross_income", period)
             - add(tax_unit, period, ["taxable_social_security"])
             + tax_unit_non_dep_add(tax_unit, period, ["tax_exempt_interest_income"])
+            + tax_unit_non_dep_add(tax_unit, period, ["student_loan_interest_ald"])
         )
         filing_status = tax_unit("filing_status", period)
-        deduction = p.reportable_social_security.deduction[filing_status]
-        return p.reportable_social_security.fraction * min_(
-            benefits, max_(0, income - deduction)
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        lived_with_spouse = tax_unit("cohabitating_spouses", period)
+        deduction = where(
+            separate & lived_with_spouse,
+            0,
+            p.reportable_social_security.deduction[filing_status],
         )
+        return fraction * min_(benefits, max_(0, income - deduction))

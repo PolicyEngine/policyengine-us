@@ -89,3 +89,41 @@
     # Line 2 (15,000) + line 3 (20,000) = 35,000; less 25,000 = 10,000;
     # half = 5,000, smaller than 15,000.
     ia_reportable_social_security: 5_000
+
+- name: A separate filer who lived with their spouse uses the zero threshold
+  period: 2022
+  input:
+    age: 70
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    social_security_retirement: 20_000
+    state_code: IA
+  output:
+    # Half of benefits is 10,000. Half of the excess over zero is 5,000.
+    ia_reportable_social_security: 5_000
+
+- name: A separate filer who lived apart all year uses the 25,000 threshold
+  period: 2022
+  input:
+    age: 70
+    filing_status: SEPARATE
+    cohabitating_spouses: false
+    social_security_retirement: 20_000
+    state_code: IA
+  output:
+    # Half of benefits is 10,000, which is below the 25,000 threshold.
+    ia_reportable_social_security: 0
+
+- name: Iowa reportable social security leaves out the student loan deduction
+  period: 2022
+  input:
+    age: 70
+    social_security_retirement: 20_000
+    taxable_pension_income: 20_000
+    student_loan_interest: 2_000
+    state_code: IA
+  output:
+    student_loan_interest_ald: 2_000
+    # Half of benefits is 10,000. Pension adds 20,000. Line 8 leaves out
+    # the 2,000 deduction, so half of (30,000 - 25,000) is 2,500.
+    ia_reportable_social_security: 2_500

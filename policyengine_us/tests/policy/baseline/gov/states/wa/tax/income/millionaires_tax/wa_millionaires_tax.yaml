@@ -188,7 +188,7 @@
     wa_millionaires_tax_taxable_income: 200_000
     wa_millionaires_tax: 19_800
 
-- name: Case 18, long-term capital loss is added back into Washington base income.
+- name: Case 18, the federal long-term capital loss deduction is added back.
   period: 2028
   absolute_error_margin: 1
   input:
@@ -196,10 +196,10 @@
     adjusted_gross_income: 1_900_000
     long_term_capital_gains: -100_000
   output:
-    # Base income = $1.9M AGI - (-$100K LTCG) = $2M
-    # Taxable = $2M - $1M standard = $1M
-    wa_millionaires_tax_base_income: 2_000_000
-    wa_millionaires_tax: 99_000
+    # $1.9M federal AGI + $3,000 federal loss deduction = $1,903,000.
+    # ($1,903,000 - $1M standard deduction) × 9.9% = $89,397.
+    wa_millionaires_tax_base_income: 1_903_000
+    wa_millionaires_tax: 89_397
 
 - name: Case 19, MFS filer gets half of the combined standard deduction.
   period: 2028
