@@ -80,7 +80,7 @@ def post_process(amount, direct_balance):
 def near_threshold(amount):
     # A reference within a tenth of a cent of the 5 dollar threshold can fall
     # on the other side of it from the model, which counts float32 amounts
-    # within a hundredth of a cent of a threshold as equal to it.
+    # within a thousandth of a cent of the threshold as equal to it.
     return abs(amount - SMALL_THRESHOLD) < 0.001
 
 

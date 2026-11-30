@@ -476,3 +476,26 @@
     # 10% x (30,000 - 23,940) / 12 = 50.50.
     pay_as_you_earn_payment:
       2026-10: [0, 0, 0]
+
+- name: A payment less than a hundredth of a cent below 5 dollars is still zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        federal_student_loan_balance: 30_000
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 24_539.99
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 10% x (24,539.99 - 23,940) / 12 = 4.99992 < 5, so 685.209(g)(1)(iii)(A)
+    # makes it 0. The float32 tolerance in the test is narrower than this gap.
+    pay_as_you_earn_payment: 0
