@@ -1,7 +1,7 @@
-"""Armed forces pay reaches state rules through one input, and Rhode Island tests age per person.
+"""Armed forces pay reaches state rules through two inputs, and Rhode Island tests age per person.
 
 Each year uses one vectorized simulation. Every drawn tax unit appears in five
-states, once with the default input and once with its pay marked as NOAA or
+states, once with both inputs at their defaults and once with its pay marked as NOAA or
 Public Health Service pay. The copies share every other input. Ages span the
 state age tests, amounts span the deduction caps, and some units hold a dependent
 with pay of their own.
@@ -87,6 +87,7 @@ def _situation(units, year):
         )
         if noaa:
             person["military_retirement_pay_is_armed_forces"] = {year: False}
+            person["military_retirement_pay_survivors_is_armed_forces"] = {year: False}
         groups["people"][name] = person
         people.append(
             {
@@ -164,7 +165,7 @@ def _assert_close(actual, expected, message):
     )
 
 
-def test_the_default_input_counts_all_pay_as_armed_forces_pay(run):
+def test_the_default_inputs_count_all_pay_as_armed_forces_pay(run):
     people = run.people
     armed = ~people["noaa"]
     _assert_close(

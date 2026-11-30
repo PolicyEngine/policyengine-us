@@ -47,4 +47,4 @@ class sc_retirement_deduction_survivors(Variable):
             * head_or_spouse
             * surviving_spouse
         )
-        return min_(retirement_income_survivors, max_deduction_allowed)
+        return min_(max_(retirement_income_survivors, 0), max_deduction_allowed)

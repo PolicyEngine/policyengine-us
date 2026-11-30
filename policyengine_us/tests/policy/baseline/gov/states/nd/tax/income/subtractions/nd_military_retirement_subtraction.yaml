@@ -73,7 +73,7 @@
     age: 50
     is_surviving_spouse: true
     military_retirement_pay_survivors: 10_000
-    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors_is_armed_forces: false
   output:
     nd_military_retirement_subtraction: 0
 

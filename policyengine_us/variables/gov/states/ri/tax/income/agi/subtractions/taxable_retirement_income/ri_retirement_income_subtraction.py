@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ri.tax.income.agi.subtractions.taxable_retirement_income.ri_retirement_income_subtraction_eligible import (
+    retirement_birth_year,
+)
 
 
 class ri_retirement_income_subtraction(Variable):
@@ -28,10 +31,7 @@ class ri_retirement_income_subtraction(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # R.I. Gen. Laws 44-30-12(c)(9)(i)(B) applies the age test to each
         # spouse. The RI-1040 worksheet has separate columns for each filer.
-        birth_year = person("birth_year", period)
-        # Core stores zero for a birth year omitted from a partial input.
-        age_based_birth_year = period.start.year - person("age", period)
-        birth_year = where(birth_year == 0, age_based_birth_year, birth_year)
+        birth_year, _ = retirement_birth_year(person, period)
         age_eligible = birth_year <= p.birth_year
         # Cap applies per person, not per tax unit
         capped_per_person = (

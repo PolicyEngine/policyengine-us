@@ -106,8 +106,25 @@
   input:
     state_code: SC
     military_retirement_pay_survivors: 5_000
-    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors_is_armed_forces: false
     is_surviving_spouse: true
     is_tax_unit_head_or_spouse: true
   output:
     sc_military_deduction_survivors: 0
+
+- name: South Carolina classifies own NOAA pay separately from an armed forces survivor annuity.
+  # Own general deduction: min($6,000, $3,000) = $3,000.
+  # The survivor annuity defaults to armed forces pay, so all $12,000 is deductible.
+  period: 2025
+  input:
+    state_code: SC
+    age: 60
+    is_surviving_spouse: true
+    deceased_spouse_age: 70
+    military_retirement_pay: 6_000
+    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors: 12_000
+  output:
+    sc_retirement_deduction: 3_000
+    sc_military_deduction_survivors: 12_000
+    sc_military_deduction: 12_000

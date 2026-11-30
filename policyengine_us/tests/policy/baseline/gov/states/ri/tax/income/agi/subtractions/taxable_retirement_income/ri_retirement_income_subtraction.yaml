@@ -293,3 +293,102 @@
   output:
     ri_retirement_income_subtraction_eligible: true
     ri_retirement_income_subtraction: 12_000
+
+- name: Rhode Island rejects a fractional age below the retirement threshold.
+  # 2025 - 65.5 = 1959.5 > 1959, so none of the $10,000 qualifies.
+  period: 2025
+  input:
+    state_code: RI
+    age: 65.5
+    taxable_pension_income: 10_000
+  output:
+    ri_retirement_income_subtraction_eligible: false
+    ri_retirement_income_subtraction: 0
+
+- name: Rhode Island ignores a birth year supplied by an unrelated household.
+  # 2025 - 65.5 = 1959.5 > 1959. The other filer entered 1950 <= 1959.
+  period: 2025
+  input:
+    people:
+      underage_filer:
+        age: 65.5
+        taxable_pension_income: 10_000
+      other_filer:
+        birth_year: 1950
+    tax_units:
+      underage_return:
+        members: [underage_filer]
+      other_return:
+        members: [other_filer]
+    households:
+      underage_household:
+        members: [underage_filer]
+        state_code: RI
+      other_household:
+        members: [other_filer]
+        state_code: RI
+  output:
+    tax_units:
+      underage_return:
+        ri_retirement_income_subtraction_eligible: false
+        ri_retirement_income_subtraction: 0
+      other_return:
+        ri_retirement_income_subtraction_eligible: true
+
+- name: Rhode Island accepts an eligible entered birth year when age is omitted.
+  # 1955 <= 1959 and $10,000 < $107,000, so min($10,000, $50,000) = $10,000.
+  period: 2025
+  input:
+    state_code: RI
+    birth_year: 1955
+    taxable_pension_income: 10_000
+  output:
+    ri_retirement_income_subtraction_eligible: true
+    ri_retirement_income_subtraction: 10_000
+
+- name: Rhode Island rejects an ineligible entered birth year despite an older age.
+  # The entered 1960 > 1959, so none of the $10,000 qualifies.
+  period: 2025
+  input:
+    state_code: RI
+    age: 70
+    birth_year: 1960
+    taxable_pension_income: 10_000
+  output:
+    ri_retirement_income_subtraction_eligible: false
+    ri_retirement_income_subtraction: 0
+
+- name: Rhode Island accepts an entered year matching the truncated age-based year.
+  # The entered 1959 <= 1959, so min($10,000, $50,000) = $10,000.
+  period: 2025
+  input:
+    state_code: RI
+    age: 65.5
+    birth_year: 1959
+    taxable_pension_income: 10_000
+  output:
+    ri_retirement_income_subtraction_eligible: true
+    ri_retirement_income_subtraction: 10_000
+
+- name: Rhode Island excludes a fractional-age spouse's pension on an eligible joint return.
+  # Head: 2025 - 70 = 1955 <= 1959, so min($8,000, $50,000) = $8,000.
+  # Spouse: 2025 - 65.5 = 1959.5 > 1959, so none of the $10,000 qualifies.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        taxable_pension_income: 8_000
+      spouse:
+        age: 65.5
+        taxable_pension_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: RI
+  output:
+    ri_retirement_income_subtraction_eligible: true
+    ri_retirement_income_subtraction: 8_000

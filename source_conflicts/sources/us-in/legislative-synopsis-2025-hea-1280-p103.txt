@@ -1,5 +1,7 @@
 Source: https://www.in.gov/dor/files/legislative-synopsis-2025.pdf#page=103
 Excerpts from PDF page 103. Text extracted with pdftotext and line breaks joined.
+Retrieved: 2026-11-29
+Source SHA-256: 63c2edef0e370ea4eb6d926714a8bb022e73cde17c9df2f77d0728db0591c3f4
 
 military retirement or survivor's benefit to include the United Staes Space Force,
 

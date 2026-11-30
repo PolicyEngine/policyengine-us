@@ -1,4 +1,6 @@
 Source: https://www.in.gov/dor/files/ib27.pdf#page=4
 Excerpt from PDF page 4. Text extracted with pdftotext and line breaks joined.
+Retrieved: 2026-11-29
+Source SHA-256: 28071bb675805d183d7aaffade85b33087d2ca44470da5fdc3ac6df0dc67a682
 
 As of January 1, 2025, this includes military retirement pay from the United States Space Force

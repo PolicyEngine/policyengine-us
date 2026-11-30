@@ -1,4 +1,6 @@
 Source: https://www.tax.nd.gov/sites/www/files/documents/guidelines/individual/military-service-members.pdf#page=2
 Excerpt from PDF page 2. Text extracted with pdftotext and line breaks joined.
+Retrieved: 2026-11-29
+Source SHA-256: db826f6dfdb42273e24f39644ea21a2b095c43a7d3ba4db6abcf4b7fc599017d
 
 For this purpose, “U.S. armed forces” means the Army, Navy, Air Force, Marine Corps, and Coast Guard.

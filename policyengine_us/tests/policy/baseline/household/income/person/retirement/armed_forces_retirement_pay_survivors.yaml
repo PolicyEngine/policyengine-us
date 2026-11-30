@@ -9,6 +9,6 @@
   period: 2024
   input:
     military_retirement_pay_survivors: 5_000
-    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors_is_armed_forces: false
   output:
     armed_forces_retirement_pay_survivors: 0

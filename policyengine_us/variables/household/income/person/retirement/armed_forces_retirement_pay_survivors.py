@@ -15,5 +15,7 @@ class armed_forces_retirement_pay_survivors(Variable):
     reference = ("https://uscode.house.gov/us/usc/t10/s101/",)
 
     def formula(person, period, parameters):
-        armed_forces = person("military_retirement_pay_is_armed_forces", period)
+        armed_forces = person(
+            "military_retirement_pay_survivors_is_armed_forces", period
+        )
         return person("military_retirement_pay_survivors", period) * armed_forces

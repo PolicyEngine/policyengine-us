@@ -136,3 +136,28 @@
         state_code: SC
   output:
     sc_retirement_deduction_indv: [0, 0]
+
+- name: Negative NOAA retirement pay gives no South Carolina retirement deduction.
+  # min($10,000, max(0, -$500)) = $0, leaving the $15,000 senior deduction.
+  period: 2025
+  input:
+    state_code: SC
+    age: 65
+    military_retirement_pay: -500
+    military_retirement_pay_is_armed_forces: false
+  output:
+    sc_retirement_deduction_indv: 0
+    sc_senior_exemption_person: 15_000
+
+- name: South Carolina preserves fully deductible civilian pension cents with armed forces pay.
+  # min($10,000 - $5,000.17, $750.01) = $750.01.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: SC
+    age: 70
+    military_retirement_pay: 5_000.17
+    taxable_pension_income: 750.01
+  output:
+    # Exact float32 representation of the $750.01 input.
+    sc_retirement_deduction_indv: 750.010009765625
