@@ -543,3 +543,16 @@
     aca_magi: [38_144.39, 38_144.40, 38_144.41]
   output:
     aca_magi_fraction: [2.38, 2.39, 2.39]
+
+- name: 2027 Texas family of six near 296 percent of the guideline
+  # 44,360 x 2.96 = 131,305.60. Float32 stores both .59 and .60 as
+  # 131,305.59375, which rounds to 131,305.59. Both stay at 295%.
+  # The stored .61 input exceeds 131,305.60 and reaches 296%.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    state_code: [TX, TX, TX]
+    aca_tax_family_size: [6, 6, 6]
+    aca_magi: [131_305.59, 131_305.60, 131_305.61]
+  output:
+    aca_magi_fraction: [2.95, 2.95, 2.96]

@@ -45,10 +45,16 @@ class aca_magi_fraction(Variable):
         guideline = tax_unit("aca_fpg", period).astype(np.float64)
         has_guideline = guideline > 0
         safe_guideline = where(has_guideline, guideline, 1)
-        next_percent = np.ceil(100 * magi.astype(np.float64) / safe_guideline)
-        # Compare income with the whole-percent boundary at the precision of
-        # the stored MAGI, so a boundary amount represented slightly below
-        # its decimal value counts at that boundary.
-        boundary = (next_percent * safe_guideline / 100).astype(magi.dtype)
-        percent = next_percent - (magi < boundary)
+        magi_cents = 100 * magi.astype(np.float64)
+        next_percent = np.ceil(magi_cents / safe_guideline)
+        boundary_cents = next_percent * safe_guideline
+        # Recover a boundary rounded down by float32 only if the stored
+        # amount also rounds to the boundary in cents. If cent inputs
+        # share a float32 value, they still share a band: $131,305.59 and
+        # $131,305.60 both store as 131305.59375 and stay below $131,305.60.
+        stored_boundary = (boundary_cents / 100).astype(magi.dtype)
+        at_boundary = (magi == stored_boundary) & (
+            np.rint(magi_cents) == boundary_cents
+        )
+        percent = next_percent - ((magi_cents < boundary_cents) & ~at_boundary)
         return where(has_guideline, percent / 100, np.inf)
