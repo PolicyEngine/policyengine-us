@@ -18,6 +18,8 @@ GU:
   2015-10-01: 0
 HI:
   2015-10-01: 0
+  2025-10-01: 1
+  2026-10-01: 0
 VI:
   2015-10-01: 0
 
@@ -30,6 +32,8 @@ metadata:
   reference:
     - title: 7 U.S. Code § 2017(a)
       href: https://www.law.cornell.edu/uscode/text/7/2017#a
+    - title: SNAP FY2026 Cost-of-Living Adjustments memo
+      href: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf#page=5
     - title: SNAP FY2027 Cost-of-Living Adjustments
       href: https://www.fns.usda.gov/snap/allotment/cola/fy27
     - title: SNAP FY2027 Cost-of-Living Adjustments memo

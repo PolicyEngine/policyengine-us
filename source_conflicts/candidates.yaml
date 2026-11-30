@@ -17571,7 +17571,10 @@ candidates:
     url: https://www.law.cornell.edu/uscode/text/7/2017#a
   - kind: regulation
     citation: 7 CFR 273.10(e)(2)(ii)(C)
-    url: https://www.law.cornell.edu/cfr/text/7/273.10
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8
+  - kind: guidance
+    citation: USDA FY2026 SNAP COLA memorandum, p. 5
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf#page=5
   - kind: guidance
     citation: USDA FY2027 SNAP COLA memorandum (Aug 21, 2026), p. 5
     url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf
@@ -17580,6 +17583,7 @@ candidates:
     other: The regulation uses the one-person maximum; the described USDA practice uses unrounded thrifty food plan
       cost.
   example: FY2023 gives $22 from the rounded maximum versus USDA's $23; FY2027 gives $24 versus USDA's $25.
+    In Hawaii for FY2026, 8% of $506 rounds to $40 and USDA publishes $41.
   pe_us:
     follows: unknown
     code:
@@ -17589,11 +17593,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9162
     - https://github.com/PolicyEngine/policyengine-us/pull/9623
   state: unreviewed
-  note: 'PE-US rounds 8% of the rounded-down one-person maximum, as the regulation does, and adds a published adjustment
-    where USDA''s figure, computed from the unrounded cost, differs: $1 in the 48 states and DC for FY2027 only
-    (snap_min_allotment.py, min_allotment/published_adjustment.yaml). Resolve the statutory base and year-specific
-    model behavior; the rounded method is reported for FY2023 and a guidance adjustment for FY2027, with no intervening-year
-    conflict established.'
+  note: PE-US rounds 8% of the published one-person maximum and applies a $1 adjustment in Hawaii for FY2026
+    and in the 48 states and DC for FY2027. The statutory rounding base remains unresolved.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:

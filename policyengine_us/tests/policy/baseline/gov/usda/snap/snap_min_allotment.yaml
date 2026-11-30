@@ -108,3 +108,38 @@
     # 8% of the $298 one-person maximum allotment is $23.84, rounded to
     # the nearest whole dollar per 7 CFR 273.10(e)(2)(ii)(C): $24.
     snap_min_allotment: 24
+
+- name: FY 2026 Hawaii minimum allotment for two people in October
+  period: 2025-10
+  input:
+    spm_unit_size: 2
+    state_code:
+      2025: HI
+  output:
+    # USDA's FY 2026 memo, p. 5, sets the one- and two-person minimum at $41.
+    # 8% of the $506 one-person maximum is $40.48, which rounds to $40.
+    # The $1 published adjustment brings the minimum to $41.
+    snap_min_allotment: 41
+
+- name: FY 2026 Hawaii SNAP payment uses the minimum for one person
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income: 28_800
+        weekly_hours_worked_before_lsr: 40
+    spm_units:
+      spm_unit:
+        members: [adult]
+        housing_cost: 0
+        meets_tanf_non_cash_net_income_test: true
+    households:
+      household:
+        members: [adult]
+        state_code: HI
+  output:
+    # $2,400 in wages less $480 (20%) and the $295 standard deduction
+    # gives $1,625 net. The 30% contribution rounds up to $488.
+    # $506 - $488 = $18, so the USDA minimum of $41 applies (memo p. 5).
+    snap: 41
