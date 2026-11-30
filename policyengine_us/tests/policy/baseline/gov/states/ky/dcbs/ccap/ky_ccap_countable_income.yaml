@@ -120,3 +120,89 @@
     # 1_200 / 12 = 100/month gross; 2_400 / 12 = 200/month deduction.
     # max(0, 100 - 200) = 0.
     ky_ccap_countable_income: 0
+
+- name: Case 7, a dependent child's wages do not count.
+  period: 2023
+  input:
+    people:
+      applicant:
+        age: 32
+        employment_income: 50_400
+        weekly_hours_worked_before_lsr: 30
+      dependent:
+        age: 17
+        employment_income: 7_200
+      child:
+        age: 4
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [applicant, dependent, child]
+    spm_units:
+      spm_unit:
+        members: [applicant, dependent, child]
+    households:
+      household:
+        members: [applicant, dependent, child]
+        state_code: KY
+  output:
+    # $50,400 / 12 = $4,200, below the $4,623 limit. Exclude $7,200 / 12 = $600.
+    ky_ccap_countable_income: {2023-07: 4_200}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 8, the same wages count when a responsible adult earns them.
+  period: 2023
+  input:
+    people:
+      applicant:
+        age: 32
+        employment_income: 50_400
+        weekly_hours_worked_before_lsr: 30
+      stepparent:
+        age: 32
+        employment_income: 7_200
+        weekly_hours_worked_before_lsr: 10
+      child:
+        age: 4
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [applicant, stepparent, child]
+    spm_units:
+      spm_unit:
+        members: [applicant, stepparent, child]
+    households:
+      household:
+        members: [applicant, stepparent, child]
+        state_code: KY
+  output:
+    # ($50,400 + $7,200) / 12 = $4,800, above the $4,623 limit.
+    ky_ccap_countable_income: {2023-07: 4_800}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 9, reported CCAP roles override tax unit roles.
+  period: 2023
+  input:
+    people:
+      teen_applicant:
+        age: 17
+        employment_income: 12_000
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: true}
+      grandparent:
+        age: 45
+        employment_income: 24_000
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
+      child:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [teen_applicant, grandparent, child]
+    households:
+      household:
+        members: [teen_applicant, grandparent, child]
+        state_code: KY
+  output:
+    # The applicant earns $12,000 / 12 = $1,000. The grandparent earns $2,000.
+    ky_ccap_countable_income: {2023-07: 1_000}

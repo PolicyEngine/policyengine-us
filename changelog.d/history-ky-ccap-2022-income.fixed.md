@@ -1,1 +1,1 @@
-Apply Kentucky's published Child Care Assistance Program income limits from July 2022 through September 2023.
+Apply Kentucky's July 2022 through September 2023 Child Care Assistance Program income limits, count only applicant and responsible adult income, and apply the funded child care worker income exclusion.

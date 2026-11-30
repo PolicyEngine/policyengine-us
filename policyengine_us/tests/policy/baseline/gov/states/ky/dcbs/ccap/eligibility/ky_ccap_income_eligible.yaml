@@ -526,3 +526,47 @@
       2023-09: 7_927
     ky_ccap_income_eligible:
       2023-09: true
+
+- name: Case 24, verified child care employment with funding excludes all income.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: {2022: 31, 2023: 32}
+        employment_income: {2022: 60_000, 2023: 60_000}
+        weekly_hours_worked_before_lsr: {2022: 30, 2023: 30}
+      preschooler:
+        age: {2022: 3, 2023: 4}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+      school_age_child:
+        age: {2022: 5, 2023: 6}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+    spm_units:
+      spm_unit:
+        members: [parent, preschooler, school_age_child]
+        ky_ccap_child_care_worker_income_exclusion:
+          2022-09: true
+          2022-10: true
+          2023-07: true
+          # August has no funding. September has no verified employment.
+          2023-09: false
+    households:
+      household:
+        members: [parent, preschooler, school_age_child]
+        state_code: {2022: KY, 2023: KY}
+  output:
+    # $60,000 / 12 = $5,000, above $4,623. The exclusion lowers it to $0
+    # for eligibility starting October 24, 2022, when both conditions hold.
+    ky_ccap_countable_income: {2023-07: 5_000}
+    ky_ccap_income_eligible:
+      2022-09: false
+      2022-10: true
+      2023-07: true
+      2023-08: false
+      2023-09: false
+    ky_ccap_eligible:
+      2022-09: false
+      2022-10: true
+      2023-07: true
+      2023-08: false
+      2023-09: false

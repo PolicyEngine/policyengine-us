@@ -1,3 +1,4 @@
+from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 
 
@@ -9,7 +10,7 @@ class ky_ccap_income_eligible(Variable):
     defined_for = StateCode.KY
     reference = (
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/12357/document.engrossed.pdf#page=8",
-        "https://apps.legislature.ky.gov/services/karmaservice/documents/10239/ToPDF?markup=false#page=10",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=7",
         "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2",
     )
 
@@ -24,17 +25,21 @@ class ky_ccap_income_eligible(Variable):
         # because Section 5(1)(a) keys on residing with an applicant who
         # receives or needs the services — every child co-residing with that
         # applicant qualifies, not only the flagged child.
-        # We don't track employment in a licensed child-care center or
-        # certified family child-care home at the moment, so the Section 4(4)
-        # child-care-worker full income exclusion (eff. 11-18-2024) is not
-        # applied. The Section 4(5) working-foster-parent income exclusion is
-        # effectively covered by the P&P bypass above. We also don't track
-        # months since an income change, so the Section 9(6) six-month
-        # transitional period after exceeding the income limit is not modeled.
+        # The Section 4(5) working-foster-parent income exclusion is covered
+        # by the P&P bypass above. The Section 9(6) six-month transition
+        # after exceeding the income limit depends on an income change.
         p = parameters(period).gov.states.ky.dcbs.ccap.income.smi_limit
         countable_income = spm_unit("ky_ccap_countable_income", period)
+        # Section 4(3), renumbered to 4(4) in 2024, excludes all household
+        # income for eligibility when the verified worker pathway is funded.
+        # Monthly determinations can use the exclusion beginning October 24.
+        worker_exclusion = spm_unit(
+            "ky_ccap_child_care_worker_income_exclusion", period
+        )
+        exclusion_applies = worker_exclusion & (period.stop >= instant("2022-10-24"))
+        eligibility_income = where(exclusion_applies, 0, countable_income)
         family_size = spm_unit("spm_unit_size", period.this_year)
-        # The DCC-113 table lists limits for family sizes 2-8; for larger families
+        # The income table lists limits for family sizes 2-8. For larger families,
         # add the per-additional-person amount for each member over eight. A
         # CCAP family always includes at least one adult and one child, so the
         # table's smallest size (2) is used as the floor for the lookup.
@@ -48,4 +53,4 @@ class ky_ccap_income_eligible(Variable):
             person("is_in_foster_care", period)
             | person("receives_or_needs_protective_services", period.this_year)
         )
-        return is_tanf | is_protection_permanency | (countable_income <= income_limit)
+        return is_tanf | is_protection_permanency | (eligibility_income <= income_limit)
