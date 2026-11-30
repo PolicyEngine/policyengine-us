@@ -17,3 +17,45 @@
     state_code: IA
   output:  # from hand calculation following IA 6251 form
     ia_alternate_tax_consolidated: 5_190
+
+- name: Separate senior filers allocate the lower combined alternate tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 32_000}
+      spouse: {age: 66, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # ($35,000 - $32,000) × 4.3% = $129, below the $556.70 combined regular tax.
+    # $32,000 / $35,000 rounds to 91.4%. $129 × 91.4% = $117.91.
+    # The second return gets the $11.09 remainder, even with zero regular tax.
+    ia_alternate_tax_consolidated: [117.91, 11.09]
+    ia_income_tax_consolidated: [117.91, 11.09]
+    ia_is_tax_exempt: [false, false]
+
+- name: Separate non-senior filers use the lower combined regular tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 20_000}
+      spouse: {age: 40, employment_income: 5_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # ($25,000 - $13,500) × 4.3% = $494.50; the shares are 80% and 20%.
+    # ($20,000 - $15,750) × 3.8% + $0 = $161.50, so use regular tax.
+    ia_alternate_tax_consolidated: [395.60, 98.90]
+    ia_income_tax_consolidated: [161.50, 0]

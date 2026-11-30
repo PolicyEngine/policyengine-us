@@ -342,3 +342,55 @@
         state_code: IA
   output:
     ia_is_tax_exempt: true
+
+- name: Separate filers meet the combined limit but only one meets the individual limit
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 12_000}
+      spouse: {age: 40, employment_income: 1_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $13,000 combined is at most $13,500, but $12,000 exceeds $9,000.
+    ia_modified_income: [12_000, 1_000]
+    ia_is_tax_exempt: [false, true]
+
+- name: Separate filers both meet the individual limit but exceed the combined limit
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 7_500}
+      spouse: {age: 40, employment_income: 6_500}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Each amount is at most $9,000, but $14,000 combined exceeds $13,500.
+    ia_is_tax_exempt: [false, false]
+
+- name: Separate filers use the senior limits when either spouse is 65
+  period: 2025
+  input:
+    people:
+      filer: {age: 64, employment_income: 24_000}
+      spouse: {age: 65, employment_income: 8_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Each amount is at most $24,000 and $32,000 combined meets the limit.
+    ia_is_tax_exempt: [true, true]

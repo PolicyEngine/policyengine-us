@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def _standard_or_itemized_deduction(tax_unit, period):
+    return where(
+        tax_unit("tax_unit_itemizes", period),
+        tax_unit("itemized_taxable_income_deductions", period),
+        tax_unit("standard_deduction", period),
+    )
+
+
 class ia_modified_income_deduction_add_back(Variable):
     value_type = float
     entity = TaxUnit
@@ -16,30 +24,16 @@ class ia_modified_income_deduction_add_back(Variable):
     defined_for = StateCode.IA
 
     def formula_2023(tax_unit, period, parameters):
-        deductions = tax_unit("taxable_income_deductions", period)
         agi = tax_unit("adjusted_gross_income", period)
-        standard_or_itemized = where(
-            tax_unit("tax_unit_itemizes", period),
-            tax_unit("itemized_taxable_income_deductions", period),
-            tax_unit("standard_deduction", period),
-        )
-        return deductions - max_(0, standard_or_itemized - max_(0, agi))
+        return min_(_standard_or_itemized_deduction(tax_unit, period), max_(0, agi))
 
     def formula_2024(tax_unit, period, parameters):
         # Iowa line 2 includes the full standard or itemized deduction.
-        return tax_unit("taxable_income_deductions", period)
+        # The worksheet lists QBI separately.
+        return _standard_or_itemized_deduction(tax_unit, period)
 
     def formula_2025(tax_unit, period, parameters):
-        deductions = tax_unit("taxable_income_deductions", period)
-        # Iowa adds back the Schedule 1-A senior deduction as a personal exemption.
-        # The three other Schedule 1-A deductions stay in taxable income.
-        deductions_kept = add(
-            tax_unit,
-            period,
-            [
-                "tip_income_deduction",
-                "overtime_income_deduction",
-                "auto_loan_interest_deduction",
-            ],
+        # Iowa treats the enhanced senior deduction as a personal exemption.
+        return _standard_or_itemized_deduction(tax_unit, period) + tax_unit(
+            "additional_senior_deduction", period
         )
-        return deductions - deductions_kept

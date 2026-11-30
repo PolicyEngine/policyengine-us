@@ -18605,3 +18605,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-ia:separate-filer-senior-exemption
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Which low-income exemption limits apply to married separate filers when either spouse is 65?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 12
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=12
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 10
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=10
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, p. 11
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=11
+  readings:
+    statute: If either spouse is 65 by year-end, each separate return has a $24,000 limit and the couple has a $32,000 combined limit.
+    other: The separate-filer instructions list individual and combined limits of $9,000 and $13,500 without a senior exception.
+  example: In 2025, separate filers aged 64 and 65 with $24,000 and $8,000 of modified income both qualify under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_is_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: The 2025 separate-filer instructions excerpt is in source_conflicts/sources/us-ia/ia1040-2025-separate-filer-exemption.txt.

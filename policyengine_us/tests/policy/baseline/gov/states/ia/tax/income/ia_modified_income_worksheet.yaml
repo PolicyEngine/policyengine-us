@@ -101,3 +101,62 @@
     ia_modified_income: 23_900
     ia_is_tax_exempt: true
     ia_income_tax: 0
+
+- name: A 2024 single senior adds back QBI once
+  period: 2024
+  input:
+    state_code: IA
+    age: 65
+    employment_income: 21_400
+    partnership_s_corp_income: 2_500
+    qualified_business_income: 2_500
+  output:
+    qualified_business_income_deduction: 500
+    # AGI $23,900 - $16,550 standard deduction - $500 QBI = $6,850.
+    # Modified income is $6,850 + $16,550 + $500 = $23,900, below $24,000.
+    ia_modified_income: 23_900
+    ia_is_tax_exempt: true
+    ia_reduced_tax: 0
+    ia_income_tax: 0
+
+- name: A 2026 single senior keeps the nonitemizer charitable deduction
+  period: 2026
+  input:
+    state_code: IA
+    age: 65
+    employment_income: 24_500
+    charitable_cash_donations: 500
+  output:
+    charitable_deduction_for_non_itemizers: 500
+    # The standard and senior deductions cancel on the worksheet.
+    # $24,500 - $500 = $24,000, the inclusive senior limit.
+    ia_modified_income: 24_000
+    ia_is_tax_exempt: true
+
+- name: A 2023 itemizer adds back only AGI at the single exemption limit
+  period: 2023
+  input:
+    state_code: IA
+    age: 40
+    employment_income: 9_000
+    itemized_taxable_income_deductions: 15_000
+  output:
+    tax_unit_itemizes: true
+    # $0 federal taxable income + min($15,000, $9,000 AGI) = $9,000.
+    ia_modified_income: 9_000
+    ia_is_tax_exempt: true
+
+- name: A 2025 single senior keeps the qualified car loan interest deduction
+  period: 2025
+  input:
+    state_code: IA
+    age: 65
+    employment_income: 25_000
+    qualified_passenger_vehicle_loan_interest: 1_000
+  output:
+    auto_loan_interest_deduction: 1_000
+    # $25,000 - $17,750 - $6,000 - $1,000 = $250 on the worksheet.
+    # $250 + $17,750 + $6,000 = $24,000, the inclusive senior limit.
+    ia_modified_income_worksheet_taxable_income: 250
+    ia_modified_income: 24_000
+    ia_is_tax_exempt: true
