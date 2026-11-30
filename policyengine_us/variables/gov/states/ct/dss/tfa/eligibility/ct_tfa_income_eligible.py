@@ -10,7 +10,7 @@ class ct_tfa_income_eligible(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ct.dss.tfa.income.recipient
+        p = parameters(period).gov.states.ct.dss.tfa
         is_tanf_enrolled = spm_unit("is_tanf_enrolled", period)
         # New applicant income check
         countable_income_at_application = spm_unit(
@@ -24,9 +24,11 @@ class ct_tfa_income_eligible(Variable):
         # Pre 2024, gross earning <= 100% fpg
         # Starting 2024, gross earning <= 230% FPL
         gross_earnings = add(spm_unit, period, ["tanf_gross_earned_income"])
-        fpg = spm_unit("tanf_fpg", period)
+        fpg = spm_unit("ct_tfa_fpg", period)
 
-        fpg_limit = p.income_limit_rate * fpg
+        fpg_limit = p.income.recipient.income_limit_rate * fpg
+        if p.payment.round_standards:
+            fpg_limit = np.ceil(fpg_limit)
         income_eligible_at_grant_calculation = gross_earnings <= fpg_limit
         return where(
             is_tanf_enrolled,

@@ -340,3 +340,31 @@
     # Size 2, 2024 FPG: 0.73 * 0.55 * (20,440 / 12) = 683.79
     # Negative earned income should not inflate benefit above payment standard
     ct_tfa: 683.79
+
+- name: February housing grant rounds down
+  period: 2026-02
+  input:
+    state_code:
+      2026: CT
+    ct_tfa_eligible: true
+    ct_tfa_payment_standard: 709
+    receives_housing_assistance:
+      2026: true
+  output:
+    # Floor 92% of the published $709 payment standard ($652.28).
+    ct_tfa: 652
+
+- name: October earnings below the published reduction threshold
+  period: 2026-10
+  input:
+    state_code:
+      2026: CT
+    spm_unit_size:
+      2026: 2
+    ct_tfa_eligible: true
+    ct_tfa_payment_standard: 725
+    tanf_gross_earned_income: 3_084
+  output:
+    # Round 171% of the $1,804 monthly guideline ($3,084.84) up.
+    # $3,084 is below $3,085, so the full $725 payment applies.
+    ct_tfa: 725

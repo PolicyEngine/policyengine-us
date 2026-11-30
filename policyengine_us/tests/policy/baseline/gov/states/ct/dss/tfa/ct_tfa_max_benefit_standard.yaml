@@ -1,39 +1,45 @@
-- name: Case 1, family of 3 returns Region A standard.
-  period: 2024-01
+- name: Case 1, family of 3 returns Region A standard before July 2022.
+  period: 2022-06
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 30
+        age:
+          2022: 30
       person2:
-        age: 5
+        age:
+          2022: 5
       person3:
-        age: 3
+        age:
+          2022: 3
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
     households:
       household:
         members: [person1, person2, person3]
-        state_code: CT
+        state_code:
+          2022: CT
   output:
     # Region A family-of-3: $698 (effective 2014-07-01)
     ct_tfa_max_benefit_standard: 698
 
-- name: Case 2, family of 1.
-  period: 2024-01
+- name: Case 2, family of 1 returns Region A standard before July 2022.
+  period: 2022-06
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 30
+        age:
+          2022: 30
     spm_units:
       spm_unit:
         members: [person1]
     households:
       household:
         members: [person1]
-        state_code: CT
+        state_code:
+          2022: CT
   output:
     ct_tfa_max_benefit_standard: 443
 
@@ -57,3 +63,16 @@
         state_code: NY
   output:
     ct_tfa_max_benefit_standard: 0
+
+- name: March 2026 benchmarks use the statewide standard
+  period: 2026-03
+  input:
+    state_code:
+      2026: CT
+    spm_unit_size:
+      2026: 8
+  output:
+    # Round $55,720 / 12 up to $4,644, then 55% up to $2,555.
+    # Round 73% of $2,555 ($1,865.15) up to $1,866.
+    ct_tfa_max_benefit_standard: 1_866
+    tanf_max_benefit_standard: 1_866

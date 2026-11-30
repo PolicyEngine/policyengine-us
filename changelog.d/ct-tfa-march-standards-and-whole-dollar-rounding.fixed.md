@@ -1,0 +1,1 @@
+Apply Connecticut's March 1 Temporary Family Assistance schedule and match the published whole-dollar amounts. Use the statewide payment standard for Connecticut's maximum TANF benefit benchmark from July 2022.
