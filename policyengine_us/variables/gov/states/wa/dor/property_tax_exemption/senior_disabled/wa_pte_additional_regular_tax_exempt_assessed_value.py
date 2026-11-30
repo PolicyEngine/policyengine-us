@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_d
     regular_exempt_assessed_value,
 )
 
+# Double precision holds four decimals of an amount below $10 billion.
+FOUR_DECIMAL_LIMIT = 10_000_000_000
+
 
 class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
     value_type = float
@@ -33,4 +36,9 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         assessed_value = where(has_approved_value, assessed_value, 0)
         tier = tax_unit("wa_pte_reported_tier", period)
-        return regular_exempt_assessed_value(assessed_value, tier, p.benefit)
+        exempt_value = regular_exempt_assessed_value(assessed_value, tier, p.benefit)
+        # A whole-percent rate times an assessment in cents has at most four
+        # decimals. Rounding there removes the error in the binary product.
+        return where(
+            exempt_value < FOUR_DECIMAL_LIMIT, np.round(exempt_value, 4), exempt_value
+        )
