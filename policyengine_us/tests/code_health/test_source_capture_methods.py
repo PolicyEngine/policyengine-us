@@ -150,6 +150,8 @@ def contains_bounded(text, excerpt):
     matcher accepts and accepts none that it refuses. It also leaves out the
     numeric rules, so it raises on an excerpt that starts or ends with a number.
     """
+    if not excerpt:
+        return False
     if excerpt != " ".join(excerpt.split()):
         raise ValueError("write the excerpt with single spaces")
     lead = excerpt
@@ -194,6 +196,10 @@ BOUNDED_SAMPLE = "Massachusetts allows the deduction without regard to the amoun
 )
 def test_bounded_match_follows_pinned_matcher(text, expected):
     assert contains_bounded(text, BOUNDED_SAMPLE) is expected
+
+
+def test_bounded_match_rejects_empty_excerpt():
+    assert contains_bounded(f"{BOUNDED_SAMPLE}.", "") is False
 
 
 @pytest.mark.parametrize(
