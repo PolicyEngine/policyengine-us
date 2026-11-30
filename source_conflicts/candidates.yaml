@@ -3649,8 +3649,8 @@ candidates:
       for periods after 2022, and the U.S. Department of Labor's 2023 tax measures report lists Georgia's
       new-employer rate as 2.70%.
   example: At $100,000 paid evenly through 2023, the employer pays the whole $9,500 base by February, so it owes
-    $256.50 at 2.7% or $250.80 if 2.64% applies from January 1. A worker hired in May with $9,500 of 2023 wages costs
-    $256.50 at 2.7% or $250.80 if the extension applies from May 1.
+    $256.50 at 2.7% or $250.80 if 2.64% applies from January 1. An employer first covered in May that pays one worker
+    $9,500 in 2023 owes $256.50 at 2.7% or $250.80 if the extension applies from May 1.
   pe_us:
     follows: gap-fill
     code:

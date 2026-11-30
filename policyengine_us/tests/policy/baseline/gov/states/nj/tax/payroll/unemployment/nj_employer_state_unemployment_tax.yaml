@@ -131,14 +131,43 @@
 - name: New Jersey stops taxing wages before the July 2022 rate increase.
   period: 2022
   input:
-    state_code: [NJ, NJ, NJ, NJ]
-    employment_income: [100_000, 0, 100_000, 39_800]
-    employer_total_payroll_tax_gross_wages: [0, 100_000, 100_000, 0]
-    employer_total_taxable_earnings_for_state_unemployment_tax: [39_800, 39_800, 39_800, 39_800]
-    employer_state_unemployment_tax_rate_override: [-1, -1, 0.04, -1]
+    state_code: [NJ, NJ, NJ, NJ, NJ]
+    employment_income: [100_000, 0, 100_000, 39_800, 60_000]
+    employer_total_taxable_earnings_for_state_unemployment_tax: [39_800, 39_800, 39_800, 39_800, 39_800]
+    employer_state_unemployment_tax_rate_override: [-1, -1, 0.04, -1, -1]
   output:
     # $25,000 in Q1 and $14,800 in Q2 at 2.6825% give $1,067.635.
+    # Without worker wages, the total uses the quarters' average rate, 2.8325%.
     # The override charges $39,800 × 4% = $1,592.
     # At $39,800 gross each half taxes $19,900, at 2.6825% and 2.9825%.
-    employer_state_unemployment_tax: [1_067.635, 0, 1_592, 1_127.335]
-    employer_total_state_unemployment_tax: [1_067.635, 1_067.635, 1_592, 1_127.335]
+    # At $60,000 gross the first half taxes $30,000 at 2.6825% and Q3 taxes
+    # $9,800 at 2.9825%.
+    employer_state_unemployment_tax: [1_067.635, 0, 1_592, 1_127.335, 1_097.035]
+    employer_total_state_unemployment_tax: [1_067.635, 1_127.335, 1_592, 1_127.335, 1_097.035]
+
+- name: New Jersey employer totals use a supplied effective rate.
+  period: 2022
+  input:
+    state_code: [NJ, NJ]
+    employment_income: [100_000, 100_000]
+    employer_total_payroll_tax_gross_wages: [100_000, 100_000]
+    employer_total_taxable_earnings_for_state_unemployment_tax: [39_800, 39_800]
+    employer_state_unemployment_tax_rate: [0.04, 0]
+  output:
+    # $39,800 × 4% = $1,592, and a zero rate owes nothing.
+    employer_total_state_unemployment_tax: [1_592, 0]
+
+- name: New Jersey employer totals estimate the tax on workers with different wages.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NJ, NJ]
+    employment_income: [1_000_000, 20_000]
+    employer_total_payroll_tax_gross_wages: [1_200_000, 1_200_000]
+    employer_total_taxable_earnings_for_state_unemployment_tax: [239_800, 239_800]
+  output:
+    # One worker at $1 million and ten at $20,000 owe $1,067.635 + 10 × $566.50 =
+    # $6,732.635. The total applies one worker's effective rate, 2.6825% or
+    # 2.8325%, to $239,800 of taxable wages.
+    employer_state_unemployment_tax: [1_067.635, 566.5]
+    employer_total_state_unemployment_tax: [6_432.635, 6_792.335]
