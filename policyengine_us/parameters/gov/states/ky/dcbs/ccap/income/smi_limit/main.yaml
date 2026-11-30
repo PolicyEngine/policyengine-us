@@ -46,10 +46,12 @@ metadata:
   breakdown_label:
     - Family size
   reference:
-    - title: DCC-113 Facts About the CCAP — 85% SMI income table (R.10/22, effective July 1, 2022)
-      href: https://web.archive.org/web/20230829141446id_/https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
+    - title: Kentucky DCBS 2022 HB 7 CCAP Data Report, Table 2 (effective July 1, 2022)
+      href: https://apps.legislature.ky.gov/CommitteeDocuments/7/20742/09%2028%202022%20-%20DCBS%202022%20HB%207%20CCAP%20Data%20Report.pdf#page=2
     - title: DCC-113 Facts About the CCAP — 85% SMI income table (R.11/23, effective Oct 1, 2023)
       href: https://web.archive.org/web/20240229000654id_/https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
+    - title: HHS CCDF Policies Database 2023 Book of Tables, Table 14 (sizes 2 through 5, Oct 1, 2023)
+      href: https://acf.gov/sites/default/files/documents/opre/opre-CCDF-policies-database-2023-may25.pdf#page=145
     - title: DCC-113 Facts About the CCAP — 85% SMI income table (R.12/24, effective Oct 1, 2025)
       href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
     - title: 922 KAR 2:160 Section 9(5) — 85% of Kentucky SMI (42 U.S.C. 9858c(c)(2)(N))

@@ -8,14 +8,15 @@ class ky_ccap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.KY
     reference = (
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/12357/document.engrossed.pdf#page=8",
         "https://apps.legislature.ky.gov/services/karmaservice/documents/10239/ToPDF?markup=false#page=10",
         "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2",
     )
 
     def formula(spm_unit, period, parameters):
-        # 922 KAR 2:160 Section 9(5) (citing 42 U.S.C. 9858c(c)(2)(N)) and the
-        # DCC-113 fact sheet (effective Oct 1, 2023): gross monthly income must be
-        # at or below 85% of the Kentucky state median income by family size.
+        # 922 KAR 2:160E Section 8(1), effective July 1, 2022, applies the 85% SMI
+        # limit by family size at initial application, recertification, and
+        # recalculation. The November 2022 ordinary amendment kept that limit.
         # Section 8(3): a child eligible under the Protection and Permanency
         # pathway (Section 5) is eligible without regard to the family's income.
         # P&P status covers a child in foster care or one receiving or needing
