@@ -1,13 +1,14 @@
-description: The State and local taxes and real estate tax deduction is limited to the following sources.
+description: Sources of the federal state and local tax deduction.
 values:
   2013-01-01:
     - state_and_local_sales_or_income_tax
     - real_estate_taxes
+    - personal_property_taxes
 
 metadata:
   unit: list
   period: year
   label: SALT and real estate tax deduction sources
   reference:
-    - title: 26 U.S. Code § 164 - Taxes (a)
-      href: https://www.law.cornell.edu/uscode/text/26/164
+    - title: IRS Schedule A (Form 1040), lines 5a–5d
+      href: https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1

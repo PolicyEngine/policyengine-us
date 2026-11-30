@@ -1,1 +1,1 @@
-Apply South Carolina’s pre-OBBBA SALT limit on 2025 resident returns and account for the state tax already added back.
+Include deductible personal property taxes in federal SALT. Apply South Carolina’s pre-OBBBA SALT limit on 2025 resident returns, account for tax already added back, and prevent negative property taxes from increasing the conformity addition.

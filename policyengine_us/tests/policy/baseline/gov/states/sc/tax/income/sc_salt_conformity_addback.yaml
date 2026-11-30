@@ -91,13 +91,102 @@
     sc_salt_conformity_addback: 0
     sc_obbba_addback: 750
 
-- name: This adjustment ends with South Carolina's 2025 tax base
+- name: The 2026 SC taxable income uses AGI with the SCIAD and no SALT addback
   period: 2026
   input:
     state_code: SC
+    age: 40
+    employment_income: 35_000
+    filing_status: SINGLE
+    real_estate_taxes: 20_000
     tax_unit_itemizes: true
-    salt_deduction: 36_000
-    real_estate_taxes: 24_000
-    itemized_taxable_income_deductions: 42_000
+    taxable_income: 15_000
+    salt_deduction: 20_000
+    sc_state_tax_addback: 8_000
+    sc_obbba_addback: 9_000
   output:
+    sc_salt_conformity_addback: 0
+    # $35,000 in federal AGI less the $15,000 state deduction.
+    sc_sciad: 15_000
+    sc_taxable_income: 20_000
+
+- name: Separate return above the federal MAGI threshold uses the phased-out cap
+  period: 2025
+  input:
+    state_code: SC
+    filing_status: SEPARATE
+    employment_income: 260_000
+    tax_unit_itemizes: true
+    real_estate_taxes: 17_000
+    state_and_local_sales_or_income_tax: 3_000
+    itemized_taxable_income_deductions: 30_000
+  output:
+    # ($40,000 - 30% x ($260,000 - $250,000)) / 2 = $18,500.
+    salt_cap: 18_500
+    salt_deduction: 18_500
+    # $18,500 - $17,000 = $1,500 of income or sales tax on line a.
+    sc_state_tax_addback: 1_500
+    # $18,500 - $5,000 of allowable property tax - $1,500 on line a.
+    sc_salt_conformity_addback: 12_000
+
+- name: Personal property flows through the federal deduction into SC taxable income
+  period: 2025
+  input:
+    state_code: SC
+    age: 40
+    employment_income: 100_000
+    filing_status: SINGLE
+    real_estate_taxes: 5_000
+    sc_federal_itemized_personal_property_taxes: 4_000
+    state_and_local_sales_or_income_tax: 0
+    deductible_mortgage_interest: 20_000
+  output:
+    # $5,000 + $4,000 = $9,000 of SALT, all allowable in South Carolina.
+    salt_deduction: 9_000
+    # $9,000 + $20,000 = $29,000 itemized. $100,000 - $29,000 = $71,000.
+    itemized_taxable_income_deductions: 29_000
+    sc_taxable_income: 71_000
+
+- name: Zero SALT with a signed real-estate tax correction
+  period: 2025
+  input: &signed_property_tax_input
+    state_code: SC
+    filing_status: SINGLE
+    employment_income: 80_000
+    tax_unit_itemizes: true
+    real_estate_taxes: -100
+    salt_deduction: 0
+    state_and_local_sales_or_income_tax: 0
+    itemized_taxable_income_deductions: 25_000
+  output: &signed_property_tax_output
+    # $0 of deducted SALT yields a $0 addback. $80,000 - $25,000 = $55,000.
+    sc_salt_conformity_addback: 0
+    sc_state_tax_addback: 0
+    sc_taxable_income: 55_000
+
+- name: Zero SALT with a signed personal property tax correction
+  period: 2025
+  input:
+    <<: *signed_property_tax_input
+    real_estate_taxes: 0
+    personal_property_taxes: -100
+  output: *signed_property_tax_output
+
+- name: Filed Schedule A amounts preserve the filed sales tax election
+  period: 2025
+  input:
+    state_code: SC
+    filing_status: SINGLE
+    employment_income: 100_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 31_000
+    state_and_local_sales_or_income_tax: 1_000
+    real_estate_taxes: 3_000
+    personal_property_taxes: 2_000
+    salt_deduction: 6_000
+    state_withheld_income_tax: 10_000
+    state_sales_tax: 1_000
+  output:
+    # Line a uses the $1,000 filed on line 5a. Line e is $6,000 - $5,000 - $1,000.
+    sc_state_tax_addback: 1_000
     sc_salt_conformity_addback: 0

@@ -8,7 +8,7 @@ def create_limit_salt_deduction_to_property_taxes() -> Reform:
         parameters.gov.irs.deductions.itemized.salt_and_real_estate.sources.update(
             start=instant("2025-01-01"),
             stop=instant("2036-12-31"),
-            value=["real_estate_taxes"],
+            value=["real_estate_taxes", "personal_property_taxes"],
         )
         return parameters
 

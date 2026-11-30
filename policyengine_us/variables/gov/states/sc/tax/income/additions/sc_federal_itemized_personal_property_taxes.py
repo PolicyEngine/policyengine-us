@@ -9,8 +9,7 @@ class sc_federal_itemized_personal_property_taxes(Variable):
     definition_period = YEAR
     defined_for = StateCode.SC
     documentation = (
-        "Federal Schedule A line 5c, separate from real estate taxes. "
-        "When providing the filed federal deduction, include the deductible "
-        "personal property tax in the federal Schedule A inputs as well."
+        "South Carolina input for federal Schedule A line 5c. "
+        "Use personal_property_taxes to supply line 5c directly."
     )
     reference = "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=4"

@@ -24,10 +24,11 @@ class sc_salt_conformity_addback(Variable):
         property_taxes = add(
             tax_unit,
             period,
-            ["real_estate_taxes", "sc_federal_itemized_personal_property_taxes"],
+            ["real_estate_taxes", "personal_property_taxes"],
         )
         federal_salt = tax_unit("salt_deduction", period)
-        disallowed_taxes = max_(0, federal_salt - min_(property_taxes, prior_cap))
+        allowed_property_taxes = min_(max_(0, property_taxes), prior_cap)
+        disallowed_taxes = max_(0, federal_salt - allowed_property_taxes)
 
         # Line 2 of the worksheet is zero for separate filers. Other filers
         # retain the age/blind amounts and any dependent limitation.
