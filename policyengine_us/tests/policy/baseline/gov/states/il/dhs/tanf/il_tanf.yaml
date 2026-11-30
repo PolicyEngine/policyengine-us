@@ -104,9 +104,10 @@
     il_tanf_eligible: true
     il_tanf_assistance_unit_fpg: 1_919.17
     il_tanf_payment_level_for_grant_calculation: 575.75
-    il_tanf_countable_income_for_grant_calculation: 106.25
-    # Benefit = 575.75 - 106.25 = 469.50, rounded down to the nearest dollar.
-    il_tanf: 469
+    # Countable earnings = max($800 - 0.75 * $800 - $375, 0) = $0.
+    il_tanf_countable_income_for_grant_calculation: 0
+    # Benefit = $575.75 - $0, rounded down to $575.
+    il_tanf: 575
 
 - name: Integration test 2, only children eligible for payment.
   period: 2023-01
@@ -151,9 +152,8 @@
     il_tanf_eligible: true
     il_tanf_assistance_unit_fpg: 1_525.83
     il_tanf_payment_level_for_grant_calculation: 343.31
-    il_tanf_countable_income_for_grant_calculation: 106.25
-    # Benefit = 343.31 - 106.25 = 237.06, rounded down to the nearest dollar.
-    il_tanf: 237
+    # Before income diversion, countable earnings = $800 - $0 - $375 = $425.
+    il_tanf_countable_earned_income_for_grant_calculation: 425
 
 - name: Integration test 3, only parent eligible for payment.
   period: 2023-01
@@ -200,7 +200,8 @@
     il_tanf_countable_income_for_initial_eligibility: 540.5
     il_tanf_eligible: false
     il_tanf_payment_level_for_grant_calculation: 84.94
-    il_tanf_countable_income_for_grant_calculation: 191.75
+    # $800 - 0.75 * $800 - $400 / 12 = $166.67.
+    il_tanf_countable_income_for_grant_calculation: 166.67
     il_tanf: 0
 
 - name: taxsim_record_277465_2021.yaml

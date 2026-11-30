@@ -731,14 +731,12 @@
     il_tanf_countable_income_for_initial_eligibility: 15.33
     il_tanf_eligible: true
 
-    # Grant calculation:
-    # EID = 0.75 * ($800 - $375) = $318.75
-    # Countable earned = $425 - $318.75 = $106.25
-    il_tanf_countable_earned_income_for_grant_calculation: 106.25
-    il_tanf_countable_income_for_grant_calculation: 106.25
+    # Countable earnings = max($800 - 0.75 * $800 - $375, 0) = $0.
+    il_tanf_countable_earned_income_for_grant_calculation: 0
+    il_tanf_countable_income_for_grant_calculation: 0
 
-    # Benefit = max($432 - $106.25, 0) = $325.75, rounded down to $325.
-    il_tanf: 325
+    # Benefit = $432 - $0 = $432.
+    il_tanf: 432
 
 # ===================================================================
 # 16. FULL PIPELINE WITH EARNINGS (pre-2018, Group III child-only)
@@ -800,14 +798,8 @@
     il_tanf_countable_earned_income_for_initial_eligibility: 0
     il_tanf_eligible: true
 
-    # Grant calculation:
-    # EID = 0.75 * ($400 - $175) = $168.75
-    # Countable earned = $225 - $168.75 = $56.25
-    il_tanf_countable_earned_income_for_grant_calculation: 56.25
-    il_tanf_countable_income_for_grant_calculation: 56.25
-
-    # Benefit = max($108 - $56.25, 0) = $51.75, rounded down to $51.
-    il_tanf: 51
+    # Before income diversion, countable earnings = $400 - $0 - $175 = $225.
+    il_tanf_countable_earned_income_for_grant_calculation: 225
 
 # ===================================================================
 # 17. HIGH INCOME INELIGIBLE (pre-2018)

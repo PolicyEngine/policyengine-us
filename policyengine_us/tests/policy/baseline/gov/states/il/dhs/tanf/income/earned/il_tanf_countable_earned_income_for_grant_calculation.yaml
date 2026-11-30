@@ -5,10 +5,8 @@
     il_tanf_childcare_deduction: 100 
     state_code: IL
   output:
-    il_tanf_countable_earned_income_for_grant_calculation: 2_500
-    # 10_100 - 100 = 10_000
-    # earned_income_deduction = 0.75* 10_000 = 7_500
-    # 10_000 - 7_500 = 2_500
+    # $10,100 - 0.75 * $10,100 - $100 = $2,425.
+    il_tanf_countable_earned_income_for_grant_calculation: 2_425
 
 - name: Case 2, household size of 2 with $5000 earned income. 
   period: 2023
@@ -17,10 +15,8 @@
     il_tanf_childcare_deduction: 100  
     state_code: IL
   output:
-    il_tanf_countable_earned_income_for_grant_calculation: 1_250
-    # 5_100 - 100 = 5_000
-    # earned_income_deduction = 0.75* 5_000 = 3_750
-    # 5_000 - 3_750 = 1_250
+    # $5,100 - 0.75 * $5,100 - $100 = $1,175.
+    il_tanf_countable_earned_income_for_grant_calculation: 1_175
 
 - name: Case 3, integration test.
   period: 2023-01
@@ -52,7 +48,8 @@
         state_code: IL
   output:
     il_tanf_childcare_deduction: 375
-    il_tanf_countable_earned_income_for_grant_calculation: 106.25 # (800 - 375)*0.25
+    # max($800 - 0.75 * $800 - $375, 0) = $0.
+    il_tanf_countable_earned_income_for_grant_calculation: 0
 
 # Pre-2010 EID rate test: 2/3 disregard instead of 3/4
 # Source: WAG 25-06-03-a (Work Pays, Nov 1993)
