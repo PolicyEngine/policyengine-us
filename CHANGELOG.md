@@ -1,3 +1,10 @@
+## [2.155.6] - 2026-11-30
+
+### Fixed
+
+- Apply New Mexico’s first senior property tax rebate bracket at zero modified gross income.
+
+
 ## [2.155.5] - 2026-11-30
 
 ### Fixed
