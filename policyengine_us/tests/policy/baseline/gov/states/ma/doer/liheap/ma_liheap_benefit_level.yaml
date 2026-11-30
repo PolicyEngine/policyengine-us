@@ -89,3 +89,27 @@
     ma_liheap_income: 0
   output:
     ma_liheap_benefit_level: 1
+
+- name: Case 11, FY2026 households at the inclusive 125% cutoff and one dollar on either side.
+  period: 2026
+  input:
+    state_code: [MA, MA, MA, MA, MA, MA, MA]
+    spm_unit_size: [1, 1, 2, 3, 4, 5, 1]
+    ma_liheap_income: [19_562, 19_563, 26_438, 33_313, 40_188, 47_063, 19_564]
+  output:
+    # FY2026 Cold Relief Brochure, page 1. For sizes 1–5, 125% of
+    # (15_650 + (size - 1) * 5_500) is 19_562.50 through 47_062.50.
+    # The inclusive tops are 19_563, 26_438, 33_313, 40_188 and 47_063.
+    # For one person, 19_563 - 1 stays in level 2 and 19_563 + 1 enters level 3.
+    ma_liheap_benefit_level: [2, 2, 2, 2, 2, 2, 3]
+
+- name: Case 12, FY2026 single-person households at the inclusive 175% cutoff and one dollar on either side.
+  period: 2026
+  input:
+    state_code: [MA, MA, MA]
+    spm_unit_size: [1, 1, 1]
+    ma_liheap_income: [27_387, 27_388, 27_389]
+  output:
+    # FY2026 Cold Relief Brochure, page 1. 15_650 * 1.75 = 27_387.50,
+    # so level 4 ends at 27_388 and level 5 starts at 27_388 + 1.
+    ma_liheap_benefit_level: [4, 4, 5]
