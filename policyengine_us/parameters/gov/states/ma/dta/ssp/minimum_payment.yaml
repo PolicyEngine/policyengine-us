@@ -1,0 +1,13 @@
+description: Massachusetts raises a positive State Supplement Program payment to at least this amount.
+values:
+  0000-01-01: 0
+  2012-04-01: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: Massachusetts SSP minimum monthly payment
+  reference:
+    - title: 106 CMR 327.360, Minimum Monthly Payment
+      href: https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=9
+    - title: "Massachusetts Register No. 1205 #page 68,73"
+      href: https://archives.lib.state.ma.us/server/api/core/bitstreams/f16aa15c-8d35-4881-900f-216db108f463/content#page=68
