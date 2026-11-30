@@ -1547,9 +1547,15 @@ def extend_parameter_values(
             "growth_years must name consecutive years ending no later than "
             f"{last_projected_year}; got {growth_years}."
         )
-    second_to_last_value = parameter(f"{earlier_year}{date_format}")
-    last_value = parameter(f"{later_year}{date_format}")
-    growth_rate = last_value / second_to_last_value
+    earlier_date = f"{earlier_year}{date_format}"
+    earlier_value = parameter(earlier_date)
+    if earlier_value == 0:
+        raise ValueError(
+            f"{parameter.name} value on {earlier_date} is zero and cannot be used "
+            "to measure growth."
+        )
+    later_value = parameter(f"{later_year}{date_format}")
+    growth_rate = later_value / earlier_value
 
     # Apply growth rate for years beyond projections
     for year in range(last_projected_year + 1, end_year + 1):

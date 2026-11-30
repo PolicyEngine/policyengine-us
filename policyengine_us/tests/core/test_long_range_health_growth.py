@@ -35,11 +35,11 @@ Invariants:
    beneficiary growth. The Part B premium's glide matches II.D1's Part B
    growth per beneficiary in 2051-2100, where the per capita health
    spending knots would overshoot it.
-10. Guards: long_range_growth_rate rejects any rate that would make a growth
-   factor zero, negative or not finite; extend_parameter_values rejects
-   growth_years other than consecutive years ending by the last projected
-   year, before it changes any value; and the module's knots reject
-   assignment.
+10. long_range_growth_rate rejects any rate that would make a growth
+    factor zero, negative or not finite. Before changing any value,
+    extend_parameter_values rejects nonconsecutive growth years, a growth
+    pair ending after the last projected year, and a zero starting value.
+    The module's knots reject assignment.
 """
 
 import ast
@@ -212,6 +212,15 @@ def test_growth_years_name_consecutive_projected_years(growth_years):
         extend_parameter_values(series, 2034, END_YEAR, growth_years=growth_years)
     # Nothing extended: later years still read the 2034 value.
     assert _value(series, 2040) == _value(series, 2034)
+
+
+def test_zero_growth_measurement_anchor_is_rejected_before_extension():
+    # The short-range factor would be 100 / 0, even with a valid 2050 knot.
+    series = _series({2033: 0, 2034: 100})
+    with pytest.raises(ValueError, match=r"node\.series.*2033-01-01.*zero"):
+        extend_parameter_values(series, 2034, 2050, long_range_growth={2050: 0.03})
+    assert _value(series, 2033) == 0
+    assert _value(series, 2034) == _value(series, 2050) == 100
 
 
 # 3. Closed form.

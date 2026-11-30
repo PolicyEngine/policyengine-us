@@ -1,1 +1,1 @@
-Glide the Medicare Part B premium and Medicare spending per enrollee upraters from their last projected growth rates to the 2026 Medicare Trustees' long-range growth in Part B and total Medicare spending per enrollee, instead of compounding the last projected rate to 2100.
+The Medicare Part B premium uprater glides from its 2034–2035 growth rate after 2035. The Medicare spending per enrollee uprater glides from its 2031–2032 growth rate after 2034. Each reaches the 2026 Medicare Trustees' long-range rates and holds its 2100 value in later years.
