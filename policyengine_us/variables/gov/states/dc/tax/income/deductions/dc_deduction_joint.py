@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_investment_interest_deduction import (
+    dc_investment_interest_adjustment,
+)
 
 
 class dc_deduction_joint(Variable):
@@ -9,17 +12,37 @@ class dc_deduction_joint(Variable):
     definition_period = YEAR
     defined_for = StateCode.DC
 
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(b)",
+        "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20",
+    )
+
     def formula(tax_unit, period, parameters):
-        # DC individual income tax FAQs include this:
-        # Q: If I claimed itemized deductions on my federal return, must I
-        #    also itemize on my DC return?
-        # A: Yes. If you claim itemized deductions on your federal tax return,
-        #    you must itemize on your DC tax return. You must take the same
-        #    type of deduction (itemized or standard) on your DC return as
-        #    taken on your federal return.
-        # https://web.archive.org/web/20220726171620/https://otr.cfo.dc.gov/page/individual-income-tax-special-circumstances-faqs
+        # DC follows the federal deduction election on D-40 line 17.
+        simulation = tax_unit.simulation
+        if has_input_for_period(simulation, "tax_unit_itemizes", period):
+            itemizes = tax_unit("tax_unit_itemizes", period)
+        else:
+            investment_interest = tax_unit("dc_investment_interest_deduction", period)
+            interest_adjustment = dc_investment_interest_adjustment(
+                tax_unit, period, investment_interest
+            )
+            in_dc = tax_unit.household("state_code", period) == StateCode.DC
+            interest_adjustment = where(in_dc, interest_adjustment, 0)
+            if np.any(interest_adjustment != 0):
+                # Infer the federal election with allowable Schedule A interest.
+                interest = tax_unit("interest_deduction", period)
+                federal_return = get_override_branch(
+                    simulation,
+                    "dc_federal_itemization",
+                    period,
+                    {"interest_deduction": interest + interest_adjustment},
+                )
+                itemizes = federal_return.calculate("tax_unit_itemizes", period)
+            else:
+                itemizes = tax_unit("tax_unit_itemizes", period)
         return where(
-            tax_unit("tax_unit_itemizes", period),
+            itemizes,
             tax_unit("dc_itemized_deductions", period),
             tax_unit("dc_standard_deduction", period),
         )

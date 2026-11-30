@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions_reduction import (
     obbb_itemized_deductions_reduction,
 )
+from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_investment_interest_deduction import (
+    dc_investment_interest_adjustment,
+)
 
 
 class dc_itemized_deductions(Variable):
@@ -25,9 +28,9 @@ class dc_itemized_deductions(Variable):
         itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
         uncapped_property_taxes = add(tax_unit, period, ["real_estate_taxes"])
         investment_interest = tax_unit("dc_investment_interest_deduction", period)
-        # Replace the raw non-mortgage interest included in the federal model.
-        raw_interest = add(tax_unit, period, ["non_mortgage_interest"])
-        interest_adjustment = investment_interest - raw_interest
+        interest_adjustment = dc_investment_interest_adjustment(
+            tax_unit, period, investment_interest
+        )
         dc_itm_deds = itm_deds_less_salt + uncapped_property_taxes + interest_adjustment
         limitation = parameters(period).gov.irs.deductions.itemized.limitation
         if limitation.applies and limitation.obbb.applies:

@@ -380,3 +380,155 @@
     # The supplied total gain is $20,000. Net capital gain is
     # $10,000 - $2,000 = $8,000. Investment income is $12,000.
     dc_itemized_deductions: 12_000
+
+- name: Short-term gain on personal-use property
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 150_000
+    taxable_interest_income: 5_000
+    short_term_capital_gains: 20_000
+    short_term_noninvestment_capital_gains: 20_000
+    investment_interest_expense: 15_000
+    charitable_deduction: 20_000
+    salt_deduction: 10_000
+  output:
+    # Only $5,000 of interest income supports a deduction. Add $20,000 of gifts.
+    # The $20,000 personal-use gain remains in DC AGI: $175,000.
+    dc_agi: 175_000
+    dc_investment_interest_deduction: 5_000
+    dc_itemized_deductions: 25_000
+
+- name: Separate filer one dollar below the threshold
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    filing_status: SEPARATE
+    employment_income: 89_999
+    taxable_interest_income: 10_000
+    investment_interest_expense: 10_000
+    charitable_deduction: 20_000
+  output:
+    # $89,999 + $10,000 = $99,999. No reduction of the $30,000 deduction.
+    dc_agi: 99_999
+    dc_itemized_deductions: 30_000
+
+- name: Separate filer at the threshold
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    filing_status: SEPARATE
+    employment_income: 90_000
+    taxable_interest_income: 10_000
+    investment_interest_expense: 10_000
+    charitable_deduction: 20_000
+  output:
+    # $90,000 + $10,000 = $100,000. No reduction of the $30,000 deduction.
+    dc_agi: 100_000
+    dc_itemized_deductions: 30_000
+
+- name: Separate filer twenty dollars above the threshold
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    filing_status: SEPARATE
+    employment_income: 90_020
+    taxable_interest_income: 10_000
+    investment_interest_expense: 10_000
+    charitable_deduction: 20_000
+  output:
+    # $30,000 - 5% x ($100,020 - $100,000) = $29,999.
+    dc_agi: 100_020
+    dc_itemized_deductions: 29_999
+
+- name: Federal section 68 at the top bracket threshold
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    dc_agi: 200_000
+    taxable_income_before_itemized_deductions: 640_600
+    taxable_interest_income: 5_000
+    investment_interest_expense: 5_000
+  output:
+    # The federal cut is zero at $640,600. DC retains the $5,000 of allowed interest.
+    itemized_taxable_income_deductions_reduction: 0
+    dc_itemized_deductions: 5_000
+
+- name: Federal section 68 thirty-seven dollars above the top bracket threshold
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    dc_agi: 200_000
+    taxable_income_before_itemized_deductions: 640_637
+    taxable_interest_income: 5_000
+    investment_interest_expense: 5_000
+  output:
+    # The federal cut is 2/37 x ($640,637 - $640,600) = $2. DC retains $4,998.
+    itemized_taxable_income_deductions_reduction: 2
+    dc_itemized_deductions: 4_998
+
+- name: 2024 DC wagering losses are exempt
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 190_000
+    gambling_winnings: 20_000
+    gambling_losses: 20_000
+  output:
+    # Winnings bring AGI to $210,000. All $20,000 of deductible losses are exempt.
+    # The literal Calculation F would subtract 5% x $10,000 and leave $19,500.
+    dc_agi: 210_000
+    dc_itemized_deductions: 20_000
+
+- name: Form 4952 long-term election excludes personal-use gain
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 150_000
+    short_term_capital_gains: 4_000
+    long_term_capital_gains: 12_000
+    long_term_noninvestment_capital_gains: 10_000
+    investment_income_elected_form_4952: 6_000
+    investment_interest_expense: 15_000
+  output:
+    # $4,000 of short-term investment gain plus an election capped at the
+    # $2,000 of long-term investment gain gives $6,000 of investment income.
+    dc_agi: 166_000
+    dc_investment_interest_deduction: 6_000
+    dc_itemized_deductions: 6_000
+
+- name: Section 68 uses supplied capped interest with mortgage interest
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    dc_agi: 200_000
+    employment_income: 950_000
+    taxable_interest_income: 50_000
+    investment_interest_expense: 70_000
+    deductible_mortgage_interest: 7_000
+    interest_deduction: 57_000
+    salt_deduction: 10_000
+  output:
+    # Schedule A already includes $50,000 of allowed investment interest
+    # and $7,000 of mortgage interest. The federal cut is $67,000 x 2/37.
+    # DC retains $57,000 - $3,621.62 = $53,378.38 at the DC threshold.
+    itemized_taxable_income_deductions_reduction: 3_621.62
+    dc_itemized_deductions: 53_378.38

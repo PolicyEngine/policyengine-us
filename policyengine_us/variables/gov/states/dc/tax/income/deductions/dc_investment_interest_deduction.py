@@ -13,14 +13,16 @@ class dc_investment_interest_deduction(Variable):
     defined_for = StateCode.DC
     documentation = (
         "The federal Schedule A line 9 deduction. The formula uses current "
-        "expenses and modeled portfolio income. Enter the allowable line 9 "
+        "expenses and modeled portfolio income. Use the noninvestment capital "
+        "gain inputs to identify gains and losses on property such as personal-use "
+        "assets. Enter the allowable line 9 "
         "amount directly when it includes a Form 4952 carryforward or other "
         "amounts outside the modeled inputs."
     )
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(c)(2)(B)(ii)(II)",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec163.htm",
-        # Form 4952, lines 1–8 and instructions, PDF pages 1–2.
+        # Form 4952, lines 1–8 and instructions, PDF pages 1 and 3–4.
         "https://www.irs.gov/pub/irs-prior/f4952--2025.pdf#page=1",
     )
 
@@ -39,8 +41,19 @@ class dc_investment_interest_deduction(Variable):
             tax_unit, period, ["qualified_dividend_income"]
         )
         gains = filer_schedule_d_lines(tax_unit, period)
-        net_gain = max_(0, gains.line_16)
-        net_long_term_gain = max_(0, gains.line_15 - max_(0, -gains.line_7))
+        # Form 4952 lines 4d and 4e use only dispositions of investment property.
+        noninvestment_short_term = tax_unit_non_dep_add(
+            tax_unit, period, ["short_term_noninvestment_capital_gains"]
+        )
+        noninvestment_long_term = tax_unit_non_dep_add(
+            tax_unit, period, ["long_term_noninvestment_capital_gains"]
+        )
+        net_gain = max_(
+            0, gains.line_16 - noninvestment_short_term - noninvestment_long_term
+        )
+        short_term_gain = gains.line_7 - noninvestment_short_term
+        long_term_gain = gains.line_15 - noninvestment_long_term
+        net_long_term_gain = max_(0, long_term_gain - max_(0, -short_term_gain))
         net_capital_gain = min_(net_gain, net_long_term_gain)
         elected_income = tax_unit_non_dep_add(
             tax_unit, period, ["investment_income_elected_form_4952"]
@@ -57,3 +70,22 @@ class dc_investment_interest_deduction(Variable):
             - other_expenses,
         )
         return min_(expense, net_investment_income)
+
+
+def dc_investment_interest_adjustment(tax_unit, period, allowable_interest):
+    """Replace the investment portion of Schedule A interest with line 9."""
+    federal_interest = tax_unit("interest_deduction", period)
+    raw_interest = add(tax_unit, period, ["non_mortgage_interest"])
+    mortgage_interest = add(
+        tax_unit,
+        period,
+        ["deductible_mortgage_interest", "deductible_mortgage_insurance_premiums"],
+    )
+    # The balance after mortgage interest can already reflect the cap or a
+    # carryforward. Limit it to the investment interest supported by the inputs.
+    included_interest = np.clip(
+        federal_interest - mortgage_interest,
+        min_(0, raw_interest),
+        max_(raw_interest, allowable_interest),
+    )
+    return allowable_interest - included_interest
