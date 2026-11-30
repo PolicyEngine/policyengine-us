@@ -942,3 +942,113 @@
     snap_allotment_before_eligibility: [1, 0, 0, 0, 0]
     is_snap_eligible: [true, false, false, false, false]
     snap: [1, 0, 0, 0, 0]
+
+# $616 - ceil(0.30 x $3,000) = -$284, floored at $0 in both months.
+# June emergency SNAP fills the $616 - $0 gap. Starting in July, the
+# zero allotment makes the unit ineligible for regular and emergency SNAP.
+- name: Texas zero regular allotment across the July 2021 start
+  period: 2021
+  input:
+    people: &tx_snap_three_people
+      adult: {age: 35}
+      child1: {age: 7}
+      child2: {age: 9}
+    households: &tx_snap_three_household
+      household: {members: [adult, child1, child2], state_code: TX}
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        meets_snap_categorical_eligibility: {2021-06: true, 2021-07: true}
+        snap_net_income: {2021-06: 3_000, 2021-07: 3_000}
+  output:
+    snap_allotment_before_eligibility: {2021-06: 0, 2021-07: 0}
+    is_snap_eligible: {2021-06: true, 2021-07: false}
+    snap_emergency_allotment: {2021-06: 616, 2021-07: 0}
+
+# $298 - ceil(0.30 x $1,000) = -$2, so the federal minimum is
+# 8% x $298 = $23.84, rounded to $24.
+- name: Texas one-person unit gets the federal minimum
+  period: 2026-01
+  input:
+    age: 35
+    state_code: TX
+    snap_net_income: 1_000
+    meets_snap_categorical_eligibility: true
+    is_snap_excluded_member: false
+  output:
+    snap_unit_size: 1
+    snap_allotment_before_eligibility: 24
+    is_snap_eligible: true
+    snap: 24
+
+# Three people minus one excluded member leaves two SNAP members.
+# $546 - ceil(0.30 x $1,900) = -$24, so the $24 federal minimum applies.
+- name: One excluded member leaves a Texas two-person SNAP unit
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35}
+      child: {age: 7}
+      excluded: {age: 33, is_snap_excluded_member: true}
+    households:
+      household: {members: [adult, child, excluded], state_code: TX}
+    spm_units:
+      unit:
+        members: [adult, child, excluded]
+        snap_net_income: 1_900
+        meets_snap_categorical_eligibility: true
+  output:
+    snap_unit_size: 2
+    snap_allotment_before_eligibility: 24
+    is_snap_eligible: true
+    snap: 24
+
+# Rounding 30% of $2,613 through $2,617 up gives $784, $785, $785,
+# $785, and $786. Subtract each from $785 and floor at $0.
+- name: Texas three-person unit crosses from one dollar to zero
+  period: 2026-01
+  input:
+    people: *tx_snap_three_people
+    households: *tx_snap_three_household
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        meets_snap_categorical_eligibility: true
+    axes:
+      - - {name: snap_net_income, min: 2613, max: 2617, count: 5, period: 2026-01}
+  output:
+    snap_unit_size: [3, 3, 3, 3, 3]
+    snap_expected_contribution: [784, 785, 785, 785, 786]
+    snap_allotment_before_eligibility: [1, 0, 0, 0, 0]
+    is_snap_eligible: [true, false, false, false, false]
+
+# $785 - ceil(0.30 x $0) = $785.
+- name: Texas three-person unit with zero net income gets the maximum
+  period: 2026-01
+  input:
+    people: *tx_snap_three_people
+    households: *tx_snap_three_household
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        snap_net_income: 0
+        meets_snap_categorical_eligibility: true
+  output:
+    snap_allotment_before_eligibility: 785
+    is_snap_eligible: true
+
+# $785 - ceil(0.30 x $2,614) = $0. The Texas screen does not apply in Florida.
+- name: Florida zero-allotment unit still passes model eligibility
+  period: 2026-01
+  input:
+    people: *tx_snap_three_people
+    households:
+      household: {members: [adult, child1, child2], state_code: FL}
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        snap_net_income: 2_614
+        meets_snap_categorical_eligibility: true
+  output:
+    snap_allotment_before_eligibility: 0
+    is_snap_eligible: true

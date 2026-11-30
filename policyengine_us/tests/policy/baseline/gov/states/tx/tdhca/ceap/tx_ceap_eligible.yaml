@@ -167,3 +167,56 @@
     is_medicaid_eligible: false
     receives_ssi:
       2025-12: false
+
+# $50,000 exceeds 150% of the 2025 three-person guideline ($26,650),
+# or $39,975. December SNAP pays max($785 - ceil(0.30 x $2,900), $0)
+# = $0. Reported December SNAP receipt still qualifies the household.
+- name: Texas household with reported December SNAP receipt qualifies for CEAP
+  period: 2025
+  input:
+    people: &ceap_receipt_people
+      adult: {age: 35}
+      child1: {age: 7}
+      child2: {age: 9}
+    households: &ceap_receipt_households
+      household: {members: [adult, child1, child2], state_code: TX}
+    spm_units:
+      unit:
+        <<: &ceap_receipt_unit
+          members: [adult, child1, child2]
+          tx_ceap_countable_income: 50_000
+          meets_snap_categorical_eligibility: {2025-12: true}
+          snap_net_income: {2025-12: 2_900}
+        receives_snap: {2025-12: true}
+  output:
+    snap_allotment_before_eligibility: {2025-12: 0}
+    is_snap_eligible: {2025-12: false}
+    tx_ceap_eligible: true
+
+# The same $50,000 exceeds $39,975 and the same December allotment is $0.
+# Without reported receipt, neither the income nor the SNAP route qualifies.
+- name: Texas household without SNAP receipt fails CEAP at the same income
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit: *ceap_receipt_unit
+  output:
+    snap_allotment_before_eligibility: {2025-12: 0}
+    is_snap_eligible: {2025-12: false}
+    tx_ceap_eligible: false
+
+# June receipt ended by December. The December allotment is $0 and
+# $50,000 still exceeds the $39,975 income limit.
+- name: Texas household whose SNAP receipt ended before December fails CEAP
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        receives_snap: {2025-06: true, 2025-12: false}
+  output:
+    tx_ceap_eligible: false
