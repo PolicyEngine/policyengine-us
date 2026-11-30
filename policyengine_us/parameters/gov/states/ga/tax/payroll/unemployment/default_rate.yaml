@@ -1,7 +1,7 @@
 description: Georgia assigns this unemployment insurance contribution rate to each new employer.
 values:
-  # Georgia also charges new employers a separate 0.06% administrative
-  # assessment in every year but 2023, which these rates leave out.
+  # These contribution rates exclude Georgia's separate 0.06% administrative
+  # assessment. SB 160 applies that assessment from 2024 through 2026.
   2018-01-01: 0.0264
   # Georgia assigned 2.7% in January 2023 under the law in force at that time.
   2023-01-01: 0.027
