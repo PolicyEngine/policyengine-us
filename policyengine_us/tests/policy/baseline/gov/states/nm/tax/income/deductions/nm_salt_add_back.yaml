@@ -140,3 +140,257 @@
     # $20,001 / $60,001 rounds to 0.3333 on worksheet line 3.
     # PIT-1 line 10: min($40,000 * 0.3333, $40,000 - $15,750) = $13,332.
     nm_salt_add_back: 13_332
+
+- name: 2022 separate return must round the allocation ratio
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &historical
+    state_code: NM
+    filing_status: SEPARATE
+    age: 40
+    employment_income: 200_000
+    state_and_local_sales_or_income_tax: 9_999
+    real_estate_taxes: 20_002
+    interest_deduction: 20_000
+    tax_unit_itemizes: true
+  output:
+    # $9,999 / $30,001 rounds to 0.3333. $5,000 * 0.3333 = $1,666.50.
+    nm_salt_add_back: 1_666.50
+
+- name: 2024 separate return must round the allocation ratio
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *historical
+  output:
+    # The same $5,000 cap and 0.3333 ratio give $1,666.50.
+    nm_salt_add_back: 1_666.50
+
+- name: 2019 separate return uses the first documented line 5e allocation
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *historical
+  output:
+    # $5,000 * 0.3333 = $1,666.50 under the 2019 PIT-1 worksheet.
+    nm_salt_add_back: 1_666.50
+
+- name: Schedule A SALT can exceed federal AGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 30_000
+    state_and_local_sales_or_income_tax: 10_500
+    real_estate_taxes: 24_500
+  output:
+    # Schedule A allows $35,000. Its $10,500 / $35,000 share is 0.3000.
+    # The $10,500 add-back is below the $19,250 itemized excess.
+    # NM taxable income = $30,000 + $10,500 - $35,000 - $1,000.
+    nm_salt_add_back: 10_500
+    nm_taxable_income: 4_500
+    nm_itemized_deductions: 35_000
+    salt_deduction: 30_000
+
+- name: Exact four-place half with federal amounts in cents
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &halfway
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 10_101.01
+    real_estate_taxes: 10_098.99
+    interest_deduction: 10_000
+  output:
+    # $10,101.01 / $20,200 = 0.50005. $20,200 * 0.5001 = $10,102.02.
+    nm_salt_add_back: 10_102.02
+
+- name: Exact four-place half with whole dollars
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *halfway
+    state_and_local_sales_or_income_tax: 10_001
+    real_estate_taxes: 9_999
+  output:
+    # $10,001 / $20,000 = 0.50005. $20,000 * 0.5001 = $10,002.
+    nm_salt_add_back: 10_002
+
+- name: Zero SALT with non-SALT itemization
+  period: 2025
+  input: &other_deductions
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 0
+    real_estate_taxes: 0
+    interest_deduction: 30_000
+  output:
+    # $30,000 exceeds the $15,750 standard deduction. Line 5e is $0.
+    tax_unit_itemizes: true
+    nm_salt_add_back: 0
+
+- name: Negative raw property-tax input cannot produce a negative add-back
+  period: 2025
+  input:
+    <<: *other_deductions
+    state_and_local_sales_or_income_tax: 5_000
+    real_estate_taxes: -6_000
+    tax_unit_itemizes: true
+  output:
+    # Raw SALT is -$1,000. The allowed amount floors at $0.
+    nm_salt_add_back: 0
+
+- name: Itemized deductions equal the standard deduction
+  period: 2025
+  input: &no_excess
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 15_750
+    real_estate_taxes: 0
+    tax_unit_itemizes: true
+  output:
+    # $15,750 - $15,750 = $0 of itemized excess.
+    nm_salt_add_back: 0
+
+- name: Itemized deductions below the standard deduction
+  period: 2025
+  input:
+    <<: *no_excess
+    state_and_local_sales_or_income_tax: 15_000
+  output:
+    # $15,000 - $15,750 is negative. The excess floors at $0.
+    nm_salt_add_back: 0
+
+- name: Sales-tax election is included under New Mexico statute
+  period: 2025
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_withheld_income_tax: 3_000
+    state_sales_tax: 8_000
+    local_sales_tax: 0
+    real_estate_taxes: 12_000
+  output:
+    # Elect $8,000 in sales tax. $20,000 * 0.4000 = $8,000.
+    # The $20,000 - $15,750 excess limits the add-back to $4,250.
+    state_and_local_sales_or_income_tax: 8_000
+    nm_salt_add_back: 4_250
+
+- name: Single exactly at the SALT phase-down threshold
+  period: 2025
+  input: &threshold
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 500_000
+    state_and_local_sales_or_income_tax: 15_000
+    real_estate_taxes: 25_000
+  output:
+    # The cap is $40,000 at the threshold. $40,000 * 0.3750 = $15,000.
+    salt_deduction: 40_000
+    nm_salt_add_back: 15_000
+
+- name: Head of household exactly at the SALT phase-down threshold
+  period: 2025
+  input:
+    <<: *threshold
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # min($40,000 * 0.3750, $40,000 - $23,625) = $15,000.
+    salt_deduction: 40_000
+    nm_salt_add_back: 15_000
+
+- name: Surviving spouse exactly at the SALT phase-down threshold
+  period: 2025
+  input:
+    <<: *threshold
+    filing_status: SURVIVING_SPOUSE
+  output:
+    # min($40,000 * 0.3750, $40,000 - $31,500) = $8,500.
+    salt_deduction: 40_000
+    nm_salt_add_back: 8_500
+
+- name: Joint threshold with two people contributing expenses
+  period: 2025
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 300_000
+        real_estate_taxes: 12_000
+      second:
+        age: 40
+        employment_income: 200_000
+        real_estate_taxes: 13_000
+    tax_units:
+      couple:
+        members: [first, second]
+        filing_status: JOINT
+        state_withheld_income_tax: 15_000
+        state_sales_tax: 0
+        local_sales_tax: 0
+    households:
+      home:
+        members: [first, second]
+        state_code: NM
+  output:
+    # $15,000 + $12,000 + $13,000 = $40,000 at $500,000 joint AGI.
+    # The $40,000 - $31,500 excess limits the $15,000 allocation to $8,500.
+    salt_deduction: 40_000
+    nm_salt_add_back: 8_500
+
+- name: Separate filer exactly at the SALT phase-down threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &separate
+    state_code: NM
+    filing_status: SEPARATE
+    separate_filer_itemizes: true
+    age: 40
+    employment_income: 250_000
+    state_and_local_sales_or_income_tax: 8_000
+    real_estate_taxes: 16_000
+  output:
+    # The spouse itemizes, so the standard deduction is $0.
+    # $8,000 / $24,000 rounds to 0.3333. $20,000 * 0.3333 = $6,666.
+    standard_deduction: 0
+    salt_deduction: 20_000
+    nm_salt_add_back: 6_666
+
+- name: Separate filer above the threshold gets half the phased cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    employment_income: 270_000
+  output:
+    # $20,000 - (0.30 / 2) * ($270,000 - $250,000) = $17,000.
+    # $17,000 * 0.3333 = $5,666.10.
+    salt_deduction: 17_000
+    nm_salt_add_back: 5_666.10
+
+- name: 2026 section 68 reduces the excess over the standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 700_000
+    state_and_local_sales_or_income_tax: 10_000
+    interest_deduction: 8_000
+  output:
+    # Section 68 reduces $18,000 by $18,000 * 2/37.
+    # The $17,027.027 - $16,100 excess limits the $10,000 allocation.
+    standard_deduction: 16_100
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 17_027.027
+    nm_salt_add_back: 927.027

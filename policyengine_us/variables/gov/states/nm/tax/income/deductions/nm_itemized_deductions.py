@@ -15,9 +15,29 @@ class nm_itemized_deductions(Variable):
     )
     defined_for = StateCode.NM
 
-    def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.irs.deductions.itemized.limitation
-        if p.obbb.applies:
-            # From 2026 the allowed federal total is net of section 68.
-            return tax_unit("itemized_taxable_income_deductions", period)
+    def formula(tax_unit, period):
         return tax_unit("total_itemized_taxable_income_deductions", period)
+
+    def formula_2019(tax_unit, period, parameters):
+        p = parameters(period).gov.irs.deductions.itemized.limitation
+        # From 2026 the allowed federal total is net of section 68.
+        total_before_limit = "total_itemized_taxable_income_deductions"
+        federal_total_name = (
+            "itemized_taxable_income_deductions"
+            if p.obbb.applies
+            else total_before_limit
+        )
+        federal_total = tax_unit(federal_total_name, period)
+
+        # A supplied Schedule A total already includes the claimed SALT.
+        simulation = tax_unit.simulation
+        if has_input_for_period(simulation, federal_total_name, period) or (
+            p.obbb.applies
+            and has_input_for_period(simulation, total_before_limit, period)
+        ):
+            return federal_total
+
+        # Restore SALT excluded by the federal simulation's available-income cap.
+        schedule_a_salt = tax_unit("nm_schedule_a_salt", period)
+        modeled_salt = tax_unit("salt_deduction", period)
+        return federal_total + max_(0, schedule_a_salt - modeled_salt)

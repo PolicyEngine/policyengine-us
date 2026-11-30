@@ -1,1 +1,1 @@
-From 2025, New Mexico uses the allowed federal Schedule A SALT deduction and rounds the worksheet ratio to four decimal places when calculating its SALT add-back.
+Corrected New Mexico's SALT add-back to use the allowed Schedule A amount and round the allocation ratio to four places from 2019.
