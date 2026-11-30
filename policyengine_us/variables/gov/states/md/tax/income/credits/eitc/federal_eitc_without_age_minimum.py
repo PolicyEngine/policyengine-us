@@ -11,7 +11,8 @@ class federal_eitc_without_age_minimum(Variable):
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
+        # PDF pages 6, 17–18.
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=6",
         "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22",
     )
     defined_for = StateCode.MD
@@ -28,7 +29,8 @@ class federal_eitc_without_age_minimum(Variable):
         # modify EITC age limits.
         max_age = parameters.gov.irs.credits.eitc.eligibility.age.max(period)
         is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
-        below_max_age = person("age", period) <= max_age
+        # The federal parameter is the oldest eligible age in completed years.
+        below_max_age = np.floor(person("age", period)) <= max_age
         # § 10-704(c)(3)(i) computes the credit of an individual without a
         # qualifying child without "1. the minimum age requirement" or "2.
         # the limitation under § 32(m)". This formula drops only the minimum

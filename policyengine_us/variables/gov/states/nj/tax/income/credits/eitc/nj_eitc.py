@@ -8,11 +8,10 @@ class nj_eitc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://law.justia.com/codes/new-jersey/2022/title-54a/section-54a-4-7/",
         # P.L. 2021, c.130, section 1a(1) and (4).
         "https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM",
         # 2025 NJ-1040 instructions, line 58.
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=44",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44",
     )
     defined_for = StateCode.NJ
 

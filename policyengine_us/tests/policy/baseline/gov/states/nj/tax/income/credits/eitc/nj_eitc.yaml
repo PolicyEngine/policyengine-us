@@ -1123,3 +1123,79 @@
     # $1,020. New Jersey matches 40% of it.
     eitc: 1_020
     nj_eitc: 408
+
+- name: New Jersey matches the regular federal credit for a childless filer aged 64.5
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 64.5
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        takes_up_eitc: true
+    households:
+      household:
+        members: [filer]
+        state_code: NJ
+  output:
+    # The filer is under 65. Federal EITC is $5,000 x 7.65% = $382.50.
+    # The regular state match is $382.50 x 40% = $153.
+    eitc: 382.50
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: New Jersey matches the regular federal credit when the only qualifying child has no SSN
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 5_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 5
+        ssn_card_type: NONE
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        takes_up_eitc: true
+    households:
+      household:
+        members: [filer, child]
+        state_code: NJ
+  output:
+    # The child establishes federal eligibility. The zero-child schedule
+    # gives $5,000 x 7.65% = $382.50. New Jersey pays 40% x $382.50 = $153.
+    eitc_child_count: 0
+    eitc_eligible: true
+    eitc: 382.50
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: New Jersey age-path filer with only unemployment has no earned income to credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 0
+        unemployment_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NJ
+  output:
+    # $5,000 of AGI is below the phase-out threshold. Earned income is $0,
+    # so the recomputed federal credit is $0 x 7.65% = $0.
+    nj_eitc_income_eligible: true
+    nj_childless_eitc_age_eligible: true
+    eitc_phased_in: 0
+    nj_eitc: 0

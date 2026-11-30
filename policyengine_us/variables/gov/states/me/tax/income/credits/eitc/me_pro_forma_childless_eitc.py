@@ -19,7 +19,7 @@ class me_pro_forma_childless_eitc(Variable):
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_C",
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=6",
         # Maine Revenue Services, Worksheet for Earned Income Tax Credit (2024,
         # revised December 2024): complete Steps 1 through 6 of the federal
         # Form 1040 line 27 instructions, changing only the TIN and age answers.

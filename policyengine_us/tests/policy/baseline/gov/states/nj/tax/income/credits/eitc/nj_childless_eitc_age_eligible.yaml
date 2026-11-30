@@ -25,7 +25,7 @@
   input:
     people:
       person1:
-        age: 30
+        age: 20
     households:
       household:
         members: [person1]
@@ -35,6 +35,8 @@
         members: [person1]
         nj_eitc_income_eligible: false
   output:
+    # 18 <= 20 < 25 clears the state and federal age gates. The income
+    # gate is false, so there is no age-path eligibility.
     nj_childless_eitc_age_eligible: false
 
 - name: Individual with child should not be eligible, regardless of income.
@@ -43,7 +45,7 @@
   input:
     people:
       person1:
-        age: 30
+        age: 20
       person2:
         age: 15
     households:
@@ -55,6 +57,7 @@
         members: [person1, person2]
         nj_eitc_income_eligible: true
   output:
+    # 18 <= 20 < 25, but the qualifying child bars the age path.
     nj_childless_eitc_age_eligible: false
 
 - name: Individual with child that does not qualify for EITC should still be eligible.

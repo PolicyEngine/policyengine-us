@@ -409,3 +409,24 @@
     # benefits of section 911.
     federal_eitc_without_age_minimum: 0
     md_eitc: 0
+
+- name: Childless filer aged 64.5 is still under Maryland's federal age ceiling
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 64.5
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MD
+  output:
+    # The filer has completed 64 years. The pro forma is 7.65% x $5,000
+    # = $382.50, and Maryland credits 100% of it.
+    federal_eitc_without_age_minimum: 382.50
+    md_eitc: 382.50

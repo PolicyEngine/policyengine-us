@@ -181,3 +181,33 @@
     # qualifying child.
     me_pro_forma_childless_eitc: 382.5
     me_eitc: 191.25
+
+- name: Joint Maine filers claiming only the foreign housing exclusion get no EITC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 21
+        employment_income: 5_000
+      spouse:
+        age: 23
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        foreign_earned_income_exclusion_amount: 0
+        foreign_housing_exclusion: 5_000
+        foreign_earned_income_exclusion_allocable_deductions: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ME
+  output:
+    foreign_earned_income_exclusion: 0
+    section_911_excluded_income: 0
+    me_childless_eitc_age_eligible: true
+    # $5,000 exclusion - $5,000 deductions = $0 net. Filing Form 2555 still
+    # bars the $5,000 x 7.65% = $382.50 pro forma and $191.25 Maine credit.
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
