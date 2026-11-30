@@ -49,7 +49,8 @@
       parent:
         age: 30
         employment_income: 2_000
-        weekly_hours_worked_before_lsr: 40
+        # $2,000 / (20 hours x 52 weeks) = $1.92 per hour.
+        weekly_hours_worked_before_lsr: 20
         weeks_worked: 52
       child:
         age: 3
@@ -229,7 +230,7 @@
   output:
     nc_scca_need_eligible: false
 
-- name: Case 11, one parent working and the other disabled have a need under Chapter 5 III.A.
+- name: Case 11, one parent working and the other unable to provide care have a need under Chapter 5 III.A.
   period: 2026-01
   input:
     people:
@@ -238,7 +239,7 @@
         employment_income: 20_000
       parent2:
         age: 30
-        is_disabled: true
+        nc_scca_adult_incapacity: true
       child:
         age: 3
     spm_units:
@@ -260,7 +261,7 @@
     people:
       parent:
         age: 30
-        is_disabled: true
+        nc_scca_adult_incapacity: true
       child:
         age: 3
     spm_units:
@@ -353,18 +354,18 @@
   output:
     nc_scca_need_eligible: false
 
-- name: Case 16, Work First enrollment meets Chapter 5 III.B.5.
+- name: Case 16, an approved Work First referral meets Chapter 5 III.B.5.
   period: 2026-01
   input:
     people:
       parent:
         age: 30
+        nc_scca_has_work_first_referral: true
       child:
         age: 3
     spm_units:
       spm_unit:
         members: [parent, child]
-        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -375,7 +376,7 @@
   output:
     nc_scca_need_eligible: true
 
-- name: Case 17, a disabled eligible child has a developmental need under Chapter 5 III.D.
+- name: Case 17, an eligible child has a documented developmental need under Chapter 5 III.D.
   period: 2026-01
   input:
     people:
@@ -383,7 +384,7 @@
         age: 30
       child:
         age: 3
-        is_disabled: true
+        nc_scca_has_documented_developmental_need: true
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -405,7 +406,7 @@
         age: 30
       child:
         age: 3
-        receives_or_needs_protective_services: true
+        nc_scca_has_cps_referral: true
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -493,3 +494,505 @@
     nc_scca_need_eligible: false
     nc_scca_entry_eligible: false
     nc_scca: 0
+
+- name: Part-time college qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_part_time_college_student: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One of one caretakers has qualifying education despite $0 wages.
+    nc_scca_need_eligible: true
+
+- name: GED study after age 17 qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, is_in_secondary_school: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One of one caretakers has qualifying education despite $0 wages.
+    nc_scca_need_eligible: true
+
+- name: Technical training qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, technical_institution_student: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One of one caretakers has qualifying education despite $0 wages.
+    nc_scca_need_eligible: true
+
+- name: An idle linked parent filing separately prevents entry
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 30_000}
+      child: {age: 3, parent_1_id: 1, parent_2_id: 2}
+      father: {age: 30, person_id: 2}
+    tax_units:
+      tax_0: {members: [parent, child]}
+      tax_1: {members: [father]}
+    spm_units:
+      family:
+        members: [parent, child, father]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child, father], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One of two parents has a need. $30,000 / 12 = $2,500 is below the income limit.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: A dependent parent can qualify without the claiming grandparent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, person_id: 1, employment_income: 20_000, is_tax_unit_dependent: true}
+      child: {age: 3, parent_1_id: 1}
+      grandparent: {age: 60, is_tax_unit_head: true}
+    households:
+      home: {members: [parent, child, grandparent], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # The linked parent earns $20,000 > $0. The grandparent is a filer, with no parental link.
+    nc_scca_need_eligible: true
+
+- name: An idle grandparent with a child-only tax unit gets no award
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67}
+      child: {age: 3}
+    tax_units:
+      tax_0: {members: [parent]}
+      tax_1: {members: [child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # There is no identified active caretaker. The eligible child alone cannot unlock the $1,000 bill.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: An identified working custodial grandparent can qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, nc_scca_is_responsible_adult: true, employment_income: 20_000}
+      child: {age: 3}
+    tax_units:
+      tax_0: {members: [parent]}
+      tax_1: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One identified caretaker earns $20,000 > $0.
+    nc_scca_need_eligible: true
+
+- name: A disabled 18-year-old alone cannot qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, is_disabled: true}
+    households:
+      home: {members: [parent], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # There are zero eligible children, zero caretakers, and a $0 award.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: A child-only Work First cash case has no approved plan
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        receives_tanf: true
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # TANF receipt supplies zero approved adult plans and zero eligible caretakers.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: A CPS referral covers only the referred sibling
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3, nc_scca_has_cps_referral: true}
+      sibling: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+    households:
+      home: {members: [parent, child, sibling], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One Wake preschool rate is $1,256, versus two at $2,512. The $3,000 bill exceeds the cap.
+    nc_scca_child_need_eligible: [false, true, false]
+    nc_scca_maximum_payment: 1_256
+    nc_scca: 1_256
+
+- name: Documented developmental need covers only that sibling
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3, nc_scca_has_documented_developmental_need: true}
+      sibling: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+    households:
+      home: {members: [parent, child, sibling], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One Wake preschool rate is $1,256, versus two at $2,512. The $3,000 bill exceeds the cap.
+    nc_scca_child_need_eligible: [false, true, false]
+    nc_scca_maximum_payment: 1_256
+    nc_scca: 1_256
+
+- name: A generic protective services flag supplies no in-home referral
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3, receives_or_needs_protective_services: true}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Zero documented child needs and zero adults with qualifying activity.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: A foster placement cannot use the in-home CPS pathway
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3, nc_scca_has_cps_referral: true, is_in_foster_care: true}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Zero children remain eligible under the in-home CPS route.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: In-home CPS waives the income test and the 500 dollar fee
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, pension_income: 60000}
+      child: {age: 3, nc_scca_has_cps_referral: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $60,000 / 12 x 10% = $500; waived. min($1,000 bill, $1,256 rate) = $1,000.
+    nc_scca_entry_eligible: true
+    nc_scca_parent_fee: 0
+    nc_scca: 1_000
+
+- name: In-home CPS waives the income test and the 250 dollar fee
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, pension_income: 30000}
+      child: {age: 3, nc_scca_has_cps_referral: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $30,000 / 12 x 10% = $250; waived. min($1,000 bill, $1,256 rate) = $1,000.
+    nc_scca_entry_eligible: true
+    nc_scca_parent_fee: 0
+    nc_scca: 1_000
+
+- name: A verified CPS referral can cover a 17-year-old
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 17, nc_scca_has_cps_referral: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Age 17 < 18. The $455 school-age rate is below the $1,000 bill.
+    nc_scca_entry_eligible: true
+    nc_scca: 455
+
+- name: An in-home CPS referral cannot qualify an 18-year-old
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 18, nc_scca_has_cps_referral: true}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Age 18 is outside the under-18 limit.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: A family with an ordinary work need can also have a CPS waiver for one child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3, nc_scca_has_cps_referral: true}
+      sibling: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+    households:
+      home: {members: [parent, child, sibling], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Two $1,256 rates less one ordinary $30,000 / 12 x 10% fee = $2,262.
+    nc_scca_parent_fee: 250
+    nc_scca_maximum_payment: 2_262
+    nc_scca: 2_262
+
+- name: Documented self-employment startup can qualify with zero receipts
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, nc_scca_in_self_employment_startup: true, nc_scca_self_employment_gross_receipts: 0, weekly_hours_worked_before_lsr: 10}
+      child: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # The startup allowance covers 10 hours of documented work with $0 gross receipts.
+    nc_scca_need_eligible: true
+    nc_scca: 1_000
+
+- name: Gross receipts can qualify established self-employment with a tax loss
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: -5_000, nc_scca_self_employment_gross_receipts: 500}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $500 gross receipts > $0 even with a $5,000 tax loss.
+    nc_scca_need_eligible: true
+
+- name: Zero current gross receipts do not qualify an established business
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: 15_000, nc_scca_self_employment_gross_receipts: 0}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $0 current gross receipts supersede the $15,000 annual net-income proxy.
+    nc_scca_need_eligible: false
+
+- name: A September job does not qualify in January
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        employment_income: {"2026": 30_000}
+        nc_scca_is_working: {"2026-01": false, "2026-09": true}
+      child:
+        age: {"2026": 3}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": NC}
+        county_str: {"2026": WAKE_COUNTY_NC}
+  output:
+    # The $30,000 in annual wages gives no January need. In September,
+    # $1,000 - 10% x ($30,000 / 12) = $750.
+    nc_scca_need_eligible: {"2026-01": false, "2026-09": true}
+    nc_scca: {"2026-01": 0, "2026-09": 750}
+
+- name: Graduate study does not qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_full_time_college_student: true, nc_scca_is_graduate_student: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Zero months of graduate study count as qualifying training.
+    nc_scca_need_eligible: false
+
+- name: The twentieth month of undergraduate study can qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_full_time_college_student: true, nc_scca_postsecondary_months_at_determination: 19}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # 19 completed months leave 20 - 19 = 1 month at determination.
+    nc_scca_need_eligible: true
+
+- name: New undergraduate applicant with 20 completed months does not qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_full_time_college_student: true, nc_scca_postsecondary_months_at_determination: 20}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # 20 - 20 = 0 months remain at determination.
+    nc_scca_need_eligible: false
+
+- name: An existing recipient keeps the need on day 90
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, nc_scca_activity_continuation_days_elapsed: 89}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # 89 days elapsed is day 90, the final ordinary day.
+    nc_scca_need_eligible: true
+
+- name: Ordinary continuation ends after day 90
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, nc_scca_activity_continuation_days_elapsed: 90}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # 90 days elapsed is day 91; there is no active continuation.
+    nc_scca_need_eligible: false
+
+- name: Adult disability alone does not establish incapacity
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_disabled: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Zero verified incapacity findings and zero other qualifying needs.
+    nc_scca_need_eligible: false
+
+- name: Child disability alone does not establish developmental need
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3, is_disabled: true}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Zero documented developmental needs and zero adults with qualifying activity.
+    nc_scca_need_eligible: false
+
+- name: Specified-service earnings alone count
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 1}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $1 > $0 with all other earnings zero.
+    nc_scca_need_eligible: true
+
+- name: Active farm earnings alone count
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: 1}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $1 > $0 with all other earnings zero.
+    nc_scca_need_eligible: true
+
+- name: Inability to care for oneself counts without a disability flag
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_incapable_of_self_care: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One responsible adult meets one incapacity proxy.
+    nc_scca_need_eligible: true
+
+- name: An idle adult beside a disabled adult with no child need does not qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3}
+      other_parent: {age: 30, is_disabled: true, nc_scca_adult_incapacity: true}
+    households:
+      home: {members: [parent, child, other_parent], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One of two adults qualifies. Neither is a child with an approved need.
+    nc_scca_need_eligible: false
+
+- name: A documented developmental need on an ineligible adult does not count
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, nc_scca_has_documented_developmental_need: true}
+      child: {age: 3}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # The eligible child has zero documented needs, and the adult is over the age limit.
+    nc_scca_need_eligible: false

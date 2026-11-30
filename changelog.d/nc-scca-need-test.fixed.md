@@ -1,1 +1,1 @@
-Require a need for care in North Carolina's Subsidized Child Care Assistance program under 10A NCAC 10 .0905.
+Require a qualifying caretaker or child-specific need for North Carolina child care assistance. Waive income limits and fees for qualifying in-home Child Protective Services care.

@@ -18,5 +18,17 @@ class nc_scca_parent_fee(Variable):
 
         parent_fee = family_monthly_income * parent_fee_rate
 
-        # Round the number and only keep the integer part
-        return np.round(parent_fee).astype(int)
+        person = spm_unit.members
+        cps = person("nc_scca_cps_eligible", period)
+        ordinary_child = person("nc_scca_child_eligible", period) & ~cps
+        ordinary_child_need = ordinary_child & person(
+            "nc_scca_child_need_eligible", period
+        )
+        family_need = spm_unit("nc_scca_caretaker_need_eligible", period) | spm_unit(
+            "meets_ccdf_activity_test", period.this_year
+        )
+        ordinary_care = spm_unit.any(ordinary_child_need) | (
+            spm_unit.any(ordinary_child) & family_need
+        )
+        waive_fee = spm_unit.any(cps) & ~ordinary_care
+        return where(waive_fee, 0, np.round(parent_fee)).astype(int)

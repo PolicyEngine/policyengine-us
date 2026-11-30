@@ -9,7 +9,7 @@ Policy Manual say which families have a need.
 2. No family without a need receives a subsidy: nc_scca_entry_eligible implies
    nc_scca_need_eligible, and nc_scca is zero without it.
 3. Giving an adult earnings never removes the need.
-4. An adult who files separately and claims no eligible child doesn't change the
+4. An unrelated non-caretaker who files separately doesn't change the
    answer, whatever that adult earns.
 5. The other paths each give a need to a family with no activity (Chapter 5 III.B.5,
    III.D and III.E, and the activity input).
@@ -48,13 +48,14 @@ def person_input(adult):
         "employment_income": {YEAR: adult["wages"]},
         "self_employment_income": {YEAR: adult["business"]},
         "is_full_time_college_student": {YEAR: adult["student"]},
-        "is_disabled": {YEAR: adult["disabled"]},
+        "nc_scca_adult_incapacity": {MONTH: adult["disabled"]},
     }
 
 
-def simulate(adults, spm_unit=None, other_adult=None, child=ELIGIBLE_CHILD):
+def simulate(adults, spm_unit=None, other_adult=None, child=ELIGIBLE_CHILD, adult=None):
     names = [f"adult{index}" for index in range(len(adults))]
     people = {name: person_input(item) for name, item in zip(names, adults)}
+    people[names[0]].update(adult or {})
     people["child"] = {"age": {YEAR: 3}, **child}
     family = names + ["child"]
     tax_units = {"claiming": {"members": family}}
@@ -153,13 +154,18 @@ def test_a_family_with_no_activity_has_no_need_without_another_path():
 @pytest.mark.parametrize(
     "path",
     [
-        {"spm_unit": {"is_tanf_enrolled": {MONTH: True}}},
+        {"adult": {"nc_scca_has_work_first_referral": {MONTH: True}}},
         {"spm_unit": {"meets_ccdf_activity_test": {YEAR: True}}},
-        {"child": {**ELIGIBLE_CHILD, "is_disabled": {YEAR: True}}},
         {
             "child": {
                 **ELIGIBLE_CHILD,
-                "receives_or_needs_protective_services": {YEAR: True},
+                "nc_scca_has_documented_developmental_need": {MONTH: True},
+            }
+        },
+        {
+            "child": {
+                **ELIGIBLE_CHILD,
+                "nc_scca_has_cps_referral": {MONTH: True},
             }
         },
     ],

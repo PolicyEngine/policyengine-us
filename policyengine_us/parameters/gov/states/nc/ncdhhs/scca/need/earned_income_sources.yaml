@@ -11,5 +11,7 @@ metadata:
   period: year
   label: North Carolina SCCA need for care earned income sources
   reference:
-    - title: Subsidized Child Care Assistance Program Policy Manual, Chapter 5, section III.B, child care to support employment
+    - title: 10A NCAC 10 .0905(a) and History Note
+      href: http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2010%20-%20subsidized%20child%20care/10a%20ncac%2010%20.0905.pdf
+    - title: "Subsidized Child Care Assistance Program Policy Manual, Chapter 5, section III.B, child care to support employment #page 5,7-8"
       href: https://policies.ncdhhs.gov/wp-content/uploads/Chapter-5-CN-25-3-Establishing-Need-and-Plan-of-Care.pdf#page=5
