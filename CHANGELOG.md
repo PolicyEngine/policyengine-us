@@ -1,3 +1,228 @@
+## [2.155.8] - 2026-11-30
+
+### Fixed
+
+- Corrected Rhode Island’s 2025 property tax credit income ceiling to $40,730.
+- Start Vermont’s medical expense deduction in tax year 2019 and require federal itemization.
+
+
+## [2.155.7] - 2026-11-30
+
+### Changed
+
+- Expanded Montana deduction coverage for the 2021 joint and 2023 single standard deduction caps, 2021 joint medical expenses, 2022 separate columns and dependent expenses, the dependent Treasury-interest regression, and the 2026 federal medical floor.
+
+
+## [2.155.6] - 2026-11-30
+
+### Fixed
+
+- Apply New Mexico’s first senior property tax rebate bracket at zero modified gross income.
+
+
+## [2.155.5] - 2026-11-30
+
+### Fixed
+
+- Correct New Mexico's minimum childless Working Families Tax Credit age for 2015-2020.
+
+
+## [2.155.4] - 2026-11-29
+
+### Fixed
+
+- Limit Massachusetts TAFDC's computed full earned income disregard to 2018 and later, preserving the existing annual approximation.
+
+
+## [2.155.3] - 2026-11-29
+
+### Fixed
+
+- The additional tax bracket contrib reform now ends the separate-filer 33% band at half the joint upper threshold for 2026–2035 and ends the 2022 single-filer 35% band at $539,900. Tests require mapped thresholds to increase, with repeated positive infinity allowed. They reject Python float NaNs in scalar values, nested values and lone thresholds. Both shipped ordinary-income schedules must have consecutive active rate keys and a positive-infinite threshold for the final active rate.
+
+
+## [2.155.2] - 2026-11-29
+
+### Fixed
+
+- Apply the New Mexico child income tax credit formula from tax year 2023 onward.
+
+
+## [2.155.1] - 2026-11-29
+
+### Fixed
+
+- Index Maine's 2026 sales tax fairness credit base amounts and income thresholds with Maine Revenue Services' 2026 cost-of-living adjustments under 36 M.R.S. § 5403(5): $220 base for joint, head of household and surviving spouse filers, and income thresholds of $26,050 (single), $39,050 (head of household) and $52,100 (joint and surviving spouse).
+
+
+## [2.155.0] - 2026-11-29
+
+### Fixed
+
+- Utah's military retirement credit no longer goes unclaimed when the filer has neither a retirement credit nor a Social Security benefits credit; the retirement-credit choice now weighs the military credit alongside the Social Security credit; the credit uses the income tax rate, as 59-10-1043 requires (4.45% in 2026), starting in 2021; and the credit now reduces Utah tax for 2021 through 2023, which 2021 S.B. 11 covers but the nonrefundable credit list left out.
+- Set Idaho's retirement benefits deduction cap for 2026 ($49,824 for single filers, heads of household and surviving spouses, and $74,736 for joint filers) and 2027 ($50,256 and $75,384), from the Social Security Administration's maximum benefit for a worker retiring at full retirement age, as Idaho Code § 63-3022A(2) defines the cap.
+- Set Montana's 2026 age-65 subtraction to $5,810, the amount MCA 15-30-2120(7) gives from June 2025 CPI-U, instead of carrying 2025's $5,660 forward.
+
+### Removed
+
+- Remove the `gov.states.ut.tax.income.credits.military_retirement.rate` parameter; Utah's military retirement credit now reads `gov.states.ut.tax.income.rate`, the 59-10-104(2) percentage that 59-10-1043 names. The two parameters held the same values for 2021 through 2025.
+
+
+## [2.154.5] - 2026-11-29
+
+### Fixed
+
+- Calculate the Massachusetts charitable deduction, Wisconsin itemized deduction credit and Arkansas itemized deductions without the federal 0.5% charitable floor.
+
+
+## [2.154.4] - 2026-11-28
+
+### Fixed
+
+- Kentucky filing status now follows the filer's own federal filing status, so a separated dependent no longer makes an unmarried filer file separately, and a separated filer who files federal head of household uses Kentucky Filing Status 1 (Single).
+
+
+## [2.154.3] - 2026-11-28
+
+### Fixed
+
+- Correct pre-FRA SNAP age exemptions and apply the Fiscal Responsibility Act's age phases and additional exemptions from September 2023.
+
+
+## [2.154.2] - 2026-11-27
+
+### Fixed
+
+- A traced simulation now records two parameter reads that bypass a formula's `parameters` argument, on the trace node of the formula that makes them, in the calculating simulation's tracer and under its branch name: the per-capita AGI index reads of `foreign_earned_income_exclusion`'s carry-over of an earlier year's amount, which no tracer recorded before, and `ny_ctc_pre_2024`'s read of the federal CTC phase-out threshold from its pinned pre-TCJA tree, which was recorded only through the tracer a pin copies from its source and, in 2020 cases with recomputed federal AGI, under another branch's name.
+
+
+## [2.154.1] - 2026-11-26
+
+### Changed
+
+- Added the current Kansas statute citation for the child care credit rate
+
+
+## [2.154.0] - 2026-11-25
+
+### Added
+
+- Wages now hold each worker's federal employer cost fixed when a reform changes federal employer payroll taxes or which pay counts as payroll wages, so income and employee payroll taxes fall with the wages an employer tax increase lowers. The new gov.simulation.employer_payroll_tax_incidence.employee_share parameter, 1 by default, sets the share passed to wages.
+
+
+## [2.153.10] - 2026-11-25
+
+### Fixed
+
+- The traced-simulation isolation test no longer depends on core recording its own abolition check, which PolicyEngine/policyengine-core#664 stops, and now checks that when traced simulations share the imported parameter tree, a dated read through a simulation's own parameter root is recorded in that simulation's tracer.
+
+
+## [2.153.9] - 2026-11-25
+
+### Changed
+
+- Build a reform's tax-benefit system from the already-built default system instead of reloading every parameter and variable file.
+
+
+## [2.153.8] - 2026-11-23
+
+### Changed
+
+- Update Massachusetts HEAP to the FY2027 benefit levels and High Energy Cost Supplement thresholds.
+- Apply New Hampshire's PY26 Fuel Assistance Program benefit chart and heating cost tiers to period 2026, and pay renters with heat included in rent 62.5% of the scheduled award.
+
+### Fixed
+
+- Keep a Massachusetts HEAP household whose income equals a benefit-level cutoff in the lower-numbered level.
+
+
+## [2.153.7] - 2026-11-23
+
+### Fixed
+
+- Vermont renter credit income now adds back business, rental, farm and capital losses and the listed above-the-line deductions under 32 V.S.A. 6061(18)(A) and (D), and counts only the claimant's and spouse's nontaxable Social Security, not a dependent's.
+
+
+## [2.153.6] - 2026-11-23
+
+### Fixed
+
+- Maine sales and property tax fairness credit income now counts the head's and spouse's SSI and adds back only the net loss from combining the Schedule E items on Schedule 1 line 5, as 36 M.R.S. 5213-A and 5219-KK provide. A capital loss absorbed by the same filer's other-term gains is now added back too, so every capital loss in federal adjusted gross income comes back once.
+
+
+## [2.153.5] - 2026-11-23
+
+### Fixed
+
+- Utah homeowner's and renter's relief household income now counts alimony once, and adds SSI, nontaxable disability insurance benefits and capital loss carryovers claimed in the year. The Utah child tax credit now phases out on modified adjusted gross income (total income plus tax-exempt interest) without subtracting Utah subtractions or the state tax refund.
+
+
+## [2.153.4] - 2026-11-23
+
+### Fixed
+
+- Montana's SALT withholding estimate uses the filing-status brackets, federal standard deduction and capital gains rates Montana applies from 2024.
+
+
+## [2.153.3] - 2026-11-23
+
+### Fixed
+
+- Idaho LIHEAP applies the FY2027 income limit to households of eight, which stay on 60% of state median income.
+
+
+## [2.153.2] - 2026-11-23
+
+### Changed
+
+- Update the Virginia EAP value per point to the published FFY2026 amount of $3.950584.
+
+
+## [2.153.1] - 2026-11-23
+
+### Fixed
+
+- Remove the SNAP net income test from Colorado's Expanded Categorical Eligibility from June 2018 rather than from July 2024.
+- Apply the SNAP net income limit to Idaho broad-based categorically eligible households with an elderly or disabled member before July 2024, so they no longer qualify at any income.
+- Missouri property tax credit household income now counts military retirement benefits, U.S. obligation interest, tax-exempt retirement account distributions, general assistance, Missouri state supplementary payments, and rental, farm rental and estate losses. It adds back a nonbusiness loss only to the extent it lowered federal adjusted gross income to zero, leaves out a dependent's pensions, retirement distributions and exempt interest, and leaves out all veterans benefits when the claimant or spouse is a 100 percent service-connected disabled veteran.
+- Count alimony outside federal AGI, IRC 135 savings bond interest, IRC 911 excluded foreign income and tax-exempt 401(k), 403(b) and SEP distributions in Montana's elderly homeowner/renter credit gross household income.
+
+
+## [2.153.0] - 2026-11-23
+
+### Added
+
+- Hawaii LIHEAP private-dwelling Energy Credit at an estimated $140 per point and a flat credit for photovoltaic households with net electricity use, in a new `hi_liheap` total that replaces `hi_liheap_subsidized_amount`.
+
+
+## [2.152.17] - 2026-11-23
+
+### Fixed
+
+- Alaska, Missouri and Montana heating assistance now read `rent` for households with heat included in rent, so a request that sends `rent` is no longer treated as paying no rent.
+
+
+## [2.152.16] - 2026-11-22
+
+### Fixed
+
+- Let Deferred Action for Childhood Arrivals recipients pass New York's state-funded Medicaid immigration test at every age in model years 2015 to 2024. The model applies the August 2024 transition from 2025, when only recipients under 19 or aged 65 or older keep the route. The model leaves out the July 2026 return of some adults to Medicaid.
+
+
+## [2.152.15] - 2026-11-21
+
+### Fixed
+
+- Undocumented residents of New York now pass the Medicaid immigration test only during pregnancy and the postpartum period and, from 2024, at age 65 or older. Undocumented New York children under 19 pass the Children's Health Insurance Program's immigration test, and those who enroll through that route in the program's child category carry a zero federal share. Undocumented residents of Massachusetts now pass the Medicaid immigration test only during pregnancy and the postpartum period. Before this change, the model passed undocumented residents of every age in both states through the Medicaid immigration test from 2015.
+
+
+## [2.152.14] - 2026-11-21
+
+### Fixed
+
+- Cover Deferred Action for Childhood Arrivals recipients under California's state-funded Medi-Cal at every age from 2015, the first modeled year. The old age schedule excluded ages 26 to 49 before 2024 and ages 50 and over before 2022. Pregnancy already provided a separate route. No recipient had reached 50 before 2022: USCIS requires birth on or after June 16, 1981.
+
+
 ## [2.152.13] - 2026-11-21
 
 ### Fixed
