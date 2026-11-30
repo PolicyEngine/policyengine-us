@@ -1,6 +1,10 @@
+import numpy as np
 import pytest
 
 from policyengine_us import Simulation
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_additional_regular_tax_exempt_assessed_value import (
+    four_decimal_product,
+)
 
 
 @pytest.mark.parametrize(
@@ -13,6 +17,8 @@ from policyengine_us import Simulation
         (60_001, 180_002.50, 63_000.875),
         # Above the rounding limit the product is kept: 60% of the amount.
         (60_000, 100_000_000_000_001.25, 60_000_000_000_000.75),
+        # The residence bound returns the approved value unrounded.
+        (60_000, 10_000.04499, 10_000.04499),
     ],
 )
 def test_exempt_assessed_value_is_exact_in_calculated_array(
@@ -42,6 +48,13 @@ def test_exempt_assessed_value_is_exact_in_calculated_array(
     )
 
     assert exempt_value.item() == expected
+
+
+def test_product_above_the_limit_is_not_scaled():
+    with np.errstate(over="raise"):
+        product = four_decimal_product(np.array([1e305]), 0.6)
+
+    assert product.tolist() == [1e305 * 0.6]
 
 
 def test_bill_estimate_keeps_the_unrounded_exempt_value():

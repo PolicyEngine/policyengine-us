@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def regular_exempt_assessed_value(assessed_value, tier, benefit):
+def regular_exempt_assessed_value(assessed_value, tier, benefit, product=np.multiply):
     # RCW 84.36.381(5)(b) sets a floor and percentage for tiers 1 and 2,
     # and an additional valuation cap for tier 2.
     # Use double precision for the percentage calculations.
@@ -9,7 +9,7 @@ def regular_exempt_assessed_value(assessed_value, tier, benefit):
     tier_1_exempt_value = min_(
         max_(
             benefit.tier_1.dollar_floor,
-            assessed_value * benefit.tier_1.valuation_pct,
+            product(assessed_value, benefit.tier_1.valuation_pct),
         ),
         assessed_value,
     )
@@ -17,7 +17,7 @@ def regular_exempt_assessed_value(assessed_value, tier, benefit):
         min_(
             max_(
                 benefit.tier_2.dollar_floor,
-                assessed_value * benefit.tier_2.valuation_pct,
+                product(assessed_value, benefit.tier_2.valuation_pct),
             ),
             benefit.tier_2.valuation_cap,
         ),

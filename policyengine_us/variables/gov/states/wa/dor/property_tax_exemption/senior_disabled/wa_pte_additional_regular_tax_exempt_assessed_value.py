@@ -7,6 +7,15 @@ from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_d
 FOUR_DECIMAL_LIMIT = 10_000_000_000
 
 
+def four_decimal_product(value, rate):
+    # A whole-percent rate times an assessment in cents has at most four
+    # decimals. Rounding there removes the error in the binary product. The
+    # floor, cap and residence bound then apply to the rounded percentage.
+    product = value * rate
+    rounded = np.round(min_(product, FOUR_DECIMAL_LIMIT), 4)
+    return where(product < FOUR_DECIMAL_LIMIT, rounded, product)
+
+
 class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
     value_type = float
     entity = TaxUnit
@@ -36,9 +45,6 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         assessed_value = where(has_approved_value, assessed_value, 0)
         tier = tax_unit("wa_pte_reported_tier", period)
-        exempt_value = regular_exempt_assessed_value(assessed_value, tier, p.benefit)
-        # A whole-percent rate times an assessment in cents has at most four
-        # decimals. Rounding there removes the error in the binary product.
-        return where(
-            exempt_value < FOUR_DECIMAL_LIMIT, np.round(exempt_value, 4), exempt_value
+        return regular_exempt_assessed_value(
+            assessed_value, tier, p.benefit, product=four_decimal_product
         )
