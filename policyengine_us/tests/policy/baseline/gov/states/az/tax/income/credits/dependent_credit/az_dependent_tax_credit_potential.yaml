@@ -245,3 +245,64 @@
     # Publication 501, Dependent Taxpayer Test: the exception restores the
     # filer's own dependents.
     az_dependent_tax_credit_potential: 100
+
+- name: Joint filers receive the exemption and no credit for the same parent
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+      spouse:
+        age: 40
+      parent:
+        age: 70
+        is_parent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, parent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse, parent]
+        state_code: AZ
+  output:
+    # $6,000 / $10,000 = 60%, so the $10,000 exemption displaces the $25 credit.
+    az_dependent_tax_credit_potential: 0
+    az_dependent_tax_credit: 0
+    az_parents_grandparents_exemption: [0, 0, 10_000]
+
+- name: Joint filers receive the exemption for a grandparent and the credit for a child
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+      spouse:
+        age: 40
+      grandparent:
+        age: 75
+        is_grandparent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, grandparent, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse, grandparent, child]
+        state_code: AZ
+  output:
+    # $6,000 / $10,000 = 60%. The exempt grandparent adds $0 and the child adds $125.
+    az_dependent_tax_credit_potential: 125
+    az_dependent_tax_credit: 125
+    az_parents_grandparents_exemption: [0, 0, 10_000, 0]

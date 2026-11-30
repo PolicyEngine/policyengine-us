@@ -40,7 +40,7 @@
   output:
     az_parents_grandparents_exemption: [10_000, 10_000]
 
-- name: 3 eligible parents and grandparents
+- name: Parents and grandparents below, at, and above half of support
   period: 2023
   input:
     people:
@@ -69,7 +69,8 @@
         members: [person1, person2, person3, person4]
         state_code: AZ
   output:
-    az_parents_grandparents_exemption: [0, 10_000, 10_000, 10_000]
+    # Only the two relatives with 60% support qualify for $10,000 each.
+    az_parents_grandparents_exemption: [0, 10_000, 0, 10_000]
 
 - name:  parents and grandparents not eligible for age 
   period: 2023
@@ -112,3 +113,36 @@
         state_code: AZ
   output:
     az_parents_grandparents_exemption: [0, 0]
+
+- name: Joint filers who pay exactly half of a parent's support
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      parent:
+        age: 70
+        is_parent_of_filer_or_spouse: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 5_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, parent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse, parent]
+        state_code: AZ
+  output:
+    # $5,000 / $10,000 = 50%. The exemption requires more than 50%.
+    az_parents_grandparents_exemption: [0, 0, 0]

@@ -7,6 +7,7 @@ class az_dependent_tax_credit_potential(Variable):
     label = "Arizona dependent tax credit"
     unit = USD
     reference = (
+        "https://www.azleg.gov/ars/43/01023.htm",
         "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01073-01.htm",
         "https://www.azleg.gov/ars/43/01001.htm",
         "https://www.law.cornell.edu/uscode/text/26/152#b_1",
@@ -25,8 +26,13 @@ class az_dependent_tax_credit_potential(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        dependent = person("is_tax_unit_dependent", period) & ~tax_unit.project(
-            filer_is_dependent
+        claims_parent_or_grandparent_exemption = (
+            person("az_parents_grandparents_exemption", period) > 0
+        )
+        dependent = (
+            person("is_tax_unit_dependent", period)
+            & ~tax_unit.project(filer_is_dependent)
+            & ~claims_parent_or_grandparent_exemption
         )
         age = person("age", period)
         dependent_amount = p.amount.calc(age) * dependent

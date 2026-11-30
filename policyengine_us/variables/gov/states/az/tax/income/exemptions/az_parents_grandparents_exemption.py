@@ -6,6 +6,7 @@ class az_parents_grandparents_exemption(Variable):
     entity = Person
     label = "Arizona parents and grandparents exemption"
     unit = USD
+    reference = "https://www.azleg.gov/ars/43/01023.htm"
     definition_period = YEAR
     defined_for = StateCode.AZ
 
@@ -19,7 +20,7 @@ class az_parents_grandparents_exemption(Variable):
         age_eligible = age >= p.min_age
 
         ratio = person("share_of_care_and_support_costs_paid_by_tax_filer", period)
-        ratio_eligible = ratio >= p.cost_rate
+        ratio_eligible = ratio > p.cost_rate
 
         eligible_parent_or_grandparent = (
             (parent | grandparent) & age_eligible & ratio_eligible
