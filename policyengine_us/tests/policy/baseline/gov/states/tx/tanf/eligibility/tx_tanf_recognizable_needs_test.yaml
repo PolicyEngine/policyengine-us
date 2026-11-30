@@ -52,3 +52,97 @@
     tx_tanf_recognizable_needs_test: true
     # Recognizable needs = 824 * 0.25 = 206
     # Income (200) < recognizable needs (206) → Pass
+
+- name: Two-parent recipient unit of four fails at the chart standard.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        employment_income: {2026: 21_012}
+      second_parent:
+        age: {2026: 28}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child1:
+        age: {2026: 10}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      unit:
+        members: [parent, second_parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, second_parent, child1, child2]
+        state_code: {2026: TX}
+        county_str: {2026: HARRIS_COUNTY_TX}
+  output:
+    # Part B income is 21,012 / 12 - 120 - 1,400 = 231.
+    # The $231 chart standard leaves no unmet need, so the grant is $0.
+    tx_tanf_recognizable_needs_test: false
+    tx_regular_tanf: 0
+
+- name: Two-parent recipient unit of five fails at the chart standard.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        employment_income: {2026: 21_456}
+      second_parent:
+        age: {2026: 28}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child1:
+        age: {2026: 10}
+      child2:
+        age: {2026: 8}
+      child3:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, second_parent, child1, child2, child3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, second_parent, child1, child2, child3]
+        state_code: {2026: TX}
+        county_str: {2026: HARRIS_COUNTY_TX}
+  output:
+    # Part B income is 21,456 / 12 - 120 - 1,400 = 268.
+    # The $268 chart standard leaves no unmet need, so the grant is $0.
+    tx_tanf_recognizable_needs_test: false
+    tx_regular_tanf: 0
+
+- name: Recipients need at least one cent of unmet recognizable needs.
+  period: 2026-10
+  input:
+    people:
+      exact_cent: {}
+      under_cent: {}
+    spm_units:
+      exact_cent:
+        members: [exact_cent]
+        is_tanf_enrolled: true
+        tx_tanf_assistance_unit_size: 4
+        tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+        tx_tanf_budgetary_needs: 925
+        tx_tanf_countable_income: 230.99
+      under_cent:
+        members: [under_cent]
+        is_tanf_enrolled: true
+        tx_tanf_assistance_unit_size: 4
+        tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+        tx_tanf_budgetary_needs: 925
+        tx_tanf_countable_income: 230.995
+    households:
+      exact_cent:
+        members: [exact_cent]
+        state_code: {2026: TX}
+      under_cent:
+        members: [under_cent]
+        state_code: {2026: TX}
+  output:
+    # The $231 chart standard leaves $0.01 and $0.005 of unmet need.
+    tx_tanf_recognizable_needs_test: [true, false]
