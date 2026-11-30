@@ -319,3 +319,74 @@
     # ($54,810 - $52,566) / $5,610 x round($1,431 x 1.75 x 12 x 10%) = 40% of
     # $3,005 = $1,202.
     vt_renter_credit: [2_500, 2_500, 0, 1_200, 1_202]
+
+- name: An income equal to a limit that binary arithmetic stores just below it gets the full credit
+  period: 2021
+  input:
+    people:
+      person1: {age: 40, rent: 12_000}
+      person2: {age: 40, rent: 12_000}
+      person3: {age: 40, rent: 12_000}
+      person4: {age: 40, rent: 12_000}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        tax_unit_size: 25
+        exemptions_count: 25
+        vt_renter_credit_income: 104_921
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit2:
+        members: [person2]
+        tax_unit_size: 25
+        exemptions_count: 25
+        vt_renter_credit_income: 104_922
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit3:
+        members: [person3]
+        tax_unit_size: 25
+        exemptions_count: 25
+        vt_renter_credit_income: 104_923
+        rent_is_shared_with_another_tax_unit: false
+      tax_unit4:
+        members: [person4]
+        tax_unit_size: 25
+        exemptions_count: 25
+        vt_renter_credit_income: 104_922
+        rent_is_shared_with_another_tax_unit: false
+    spm_units:
+      spm_unit1: {members: [person1], housing_assistance: 0}
+      spm_unit2: {members: [person2], housing_assistance: 0}
+      spm_unit3: {members: [person3], housing_assistance: 0}
+      spm_unit4: {members: [person4], housing_assistance: 1}
+    households:
+      household1: {members: [person1], state_code: VT, county: CALEDONIA_COUNTY_VT}
+      household2: {members: [person2], state_code: VT, county: CALEDONIA_COUNTY_VT}
+      household3: {members: [person3], state_code: VT, county: CALEDONIA_COUNTY_VT}
+      household4: {members: [person4], state_code: VT, county: CALEDONIA_COUNTY_VT}
+  output:
+    # Both limits are $39,150 x 2.68 = $104,922, below the poverty guideline of
+    # $12,880 + 24 x $4,540 = $121,840. The credit at or under the limit is the
+    # $2,500 maximum, or 10% of $12,000 of rent with housing assistance.
+    vt_renter_credit: [2_500, 2_500, 0, 1_200]
+
+- name: A shared residence halves the full base credit at the full-credit limit
+  period: 2024
+  input:
+    people:
+      person1: {age: 40, rent: 24_000}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        tax_unit_size: 13
+        exemptions_count: 0
+        vt_renter_credit_income: 79_620
+        rent_is_shared_with_another_tax_unit: true
+    spm_units:
+      spm_unit1: {members: [person1], housing_assistance: 0}
+    households:
+      household1: {members: [person1], state_code: VT, county: CHITTENDEN_COUNTY_VT}
+  output:
+    # The full-credit limit is the poverty guideline, $15,060 + 12 x $5,380 =
+    # $79,620, above 60% of $59,450 x 1.72. Half of $1,609 is $804.50, rounded
+    # half up.
+    vt_renter_credit: 805

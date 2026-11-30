@@ -98,6 +98,9 @@ class vt_renter_credit(Variable):
         large_extremely_low = min_(large_very_low, max_(0.60 * large_very_low, poverty))
         for limit in (large_very_low, large_extremely_low):
             limit[:, statewide] = limit[:, ~statewide].mean(axis=1, keepdims=True)
+            # Drop binary rounding error (39,150 x 2.68 is stored just below
+            # 104,922) so that an income equal to the limit is not above it.
+            np.round(limit, 6, out=limit)
         large_tax_unit = tax_unit_size > table_size
         full_credit_income_limit = where(
             large_tax_unit,
@@ -113,8 +116,11 @@ class vt_renter_credit(Variable):
         # HUD adds 15% of the four-bedroom rent for each additional bedroom.
         fmr = where(
             exemptions > table_size,
-            four_bedroom[county_index]
-            * (1 + EXTRA_BEDROOM_FMR_INCREMENT * (exemptions - 4)),
+            np.round(
+                four_bedroom[county_index]
+                * (1 + EXTRA_BEDROOM_FMR_INCREMENT * (exemptions - 4)),
+                6,
+            ),
             fmr,
         )
         # The department rounds the credit amount to whole dollars, half up,
