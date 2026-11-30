@@ -28,49 +28,28 @@ baseline policy, even where the caller named one of its calculation branches
 "baseline". A subsample that raises before core rebuilds the arm leaves what
 the branch held under that name as it was. A simulation that is itself named
 "baseline" and has an arm raises when asked to subsample, before it changes
-anything. A snapshot of a dataset simulation, from ``export_source_inputs`` or
+anything.
+
+A snapshot of a dataset simulation, from ``export_source_inputs`` or
 ``extract_person``, reloads with the dataset's rule for the SPM child care
-expense, in the reform and in its arm, and a dump of one restores with it. A
-snapshot or dump without the dataset mark reloads as a household, and a mark
-other than true or false raises. A marked reload reads ``county`` as the
-dataset simulation does: for a year with no county of its own, the county
-stored for the latest period it can read, input or calculated. The builders
-set the mark a situation carries, true or false, on the simulation they
-build, including one they overwrite.
+expense, and a dump of one restores with it. A snapshot or dump without the
+dataset mark reloads as a household, and a mark other than true or false
+raises. A marked reload reads ``county`` as a household. The builders set the
+mark a situation carries, true or false, on the simulation they build,
+including one they overwrite.
 
-Core's arm is a copy of what the reform side holds at the end of
-construction, so a marked snapshot reloaded under a reform rebuilds its arm
-the same way. A marked snapshot of a simulation with no arm, reloaded under a
-reform, equals a dataset simulation built under that reform, on both sides,
-and raises where that construction raises. A marked snapshot of a reform
-simulation reloads equal to its source, on both sides, including a value set
-on the arm alone and an enum the reform redefines. Where the reform changes a
-variable's definition and a caller changed its value on the reform after
-construction, export raises instead. Both claims hold within the limits below.
+A simulation built from a marked situation, a marked reload among them,
+raises under ``reform=``, as does a builder that overwrites a simulation holding
+an arm, over no dataset, with a marked situation. ``export_source_inputs``
+raises for a reform simulation over a dataset and for its branches, and its
+arm exports. An unmarked situation built under a reform exports and reloads
+with its overrides on the reform side alone.
 
-Two limits are pinned here too. Where core builds the arm, in ``subsample``,
-it has already dropped such a holder and its recorded inputs, so an input set
-after construction and then subsampled raises nothing: the new arm calculates
-the variable, as on main. And a pure input set on the reform after
-construction reaches both sides of a reload, though the source's arm kept the
-dataset's value.
-
-No test here pins the rest. Three rules read a marked reload as a household,
-``medicaid_slcsp_state_denominator``, ``in_ala`` and the local sales tax's
-county carryover, so their values can differ from the source's and from a
-dataset simulation's. A Social Security component set on the reform after
-construction reaches both sides of a reload too. A value a caller deletes from
-the reform side after construction drops out of both sides, though the
-source's arm keeps its copy. A pure input a caller deletes from the arm alone
-after construction comes back on the reload's arm, since ``sources`` reach
-both sides. Under a reform that defines a variable in another entity, export
-skips an arm value equal to the reform side's. So a caller who sets the same
-value on both sides after construction, where the two entities have the same
-count, gets a reload that raises where the source works. Under a reform that
-changes a pure input's definition period, a snapshot with no arm may not
-reload equal to a dataset simulation. And the provenance envelope's restore
-skips core's neutralized check, so under a reform that neutralizes a public
-Social Security component, a reload keeps the dataset's value.
+A test here pins one limit too. Where core builds the arm, in ``subsample``,
+it has already dropped a holder the reform built for its own definition of a
+variable, with that holder's recorded inputs. So an input set after
+construction and then subsampled raises nothing: the new arm calculates the
+variable.
 """
 
 import json
