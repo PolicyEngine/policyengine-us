@@ -1,0 +1,16 @@
+description: Pennsylvania issues a regular monthly Temporary Assistance for Needy Families grant only if it meets this minimum.
+
+values:
+  2009-04-01: 0
+  # Cash Assistance Handbook section 168.31, reissued February 7, 2013.
+  2013-02-07: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Pennsylvania TANF minimum payment
+  reference:
+    - title: Pennsylvania DHS Cash Assistance Handbook, Section 168.31, Minimum Payment Amount
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/cash/168_Determining_Eligibility_and_Payment_Amount/168.3_Computing_the_Monthly_Assistance_Payment_Amount.htm
+    - title: Pennsylvania DHS Cash Assistance Handbook, Section 168.31, February 7, 2013 reissue
+      href: http://services.dpw.state.pa.us/OIMPolicyManuals/OIMArchive/2025-1/CASH/168_Determining_Eligibility_and_Payment_Amount/168.3_Computing_the_Monthly_Assistance_Payment_Amount.htm

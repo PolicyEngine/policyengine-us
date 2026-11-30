@@ -34,14 +34,15 @@
   output:
     pa_tanf: 0
 
-- name: Case 5, very small benefit amount.
+- name: Case 5, grant below the minimum payment.
   period: 2024-01
   input:
     pa_tanf_maximum_benefit: 316
     pa_tanf_countable_income: 315
     pa_tanf_eligible: true
   output:
-    pa_tanf: 1
+    # $316 - $315 = $1, below the $10 minimum.
+    pa_tanf: 0
 
 - name: Case 6, large family, high maximum benefit.
   period: 2024-01
@@ -123,3 +124,62 @@
     # No WER bonus in WED era (2024)
     # Total: $216
     pa_tanf: 216
+
+- name: Case 10, Philadelphia grant at and below the minimum payment.
+  period: 2026-11
+  input:
+    people:
+      parent_at_floor:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12_144}
+      child_at_floor:
+        age: {2026: 6}
+      parent_below_floor:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12_156}
+      child_below_floor:
+        age: {2026: 6}
+    spm_units:
+      at_floor:
+        members: [parent_at_floor, child_at_floor]
+        is_tanf_enrolled: true
+      below_floor:
+        members: [parent_below_floor, child_below_floor]
+        is_tanf_enrolled: true
+    households:
+      at_floor:
+        members: [parent_at_floor, child_at_floor]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+      below_floor:
+        members: [parent_below_floor, child_below_floor]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+  output:
+    # $1,012 and $1,013 in monthly wages, after the 50% disregard
+    # and $200 deduction, leave $306 and $306.50 in countable income.
+    # The $316 allowance leaves $10 and $9.50. Only $10 is payable.
+    pa_tanf_countable_income: [306, 306.50]
+    pa_tanf_eligible: [true, true]
+    pa_tanf: [10, 0]
+
+- name: Case 11, work expense reimbursement with a grant below the minimum.
+  period: 2019-01
+  input:
+    people:
+      person1:
+        age: 30
+        tanf_gross_earned_income: 500
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pa_tanf_maximum_benefit: 316
+        pa_tanf_countable_income: 307
+        pa_tanf_eligible: true
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # $316 - $307 = $9. The grant is $0 and the reimbursement is $50.
+    pa_tanf: 50
