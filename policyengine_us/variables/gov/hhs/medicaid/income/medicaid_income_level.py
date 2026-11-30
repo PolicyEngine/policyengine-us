@@ -20,7 +20,9 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
-def medicaid_income_eligible(person, period, parameters, income_limit):
+def medicaid_income_eligible(
+    person, period, parameters, income_limit, *, florida_category=None
+):
     """Apply one monthly whole-dollar ceiling convention in every state.
 
     The MAGI standards are inclusive: household income "at or below" the
@@ -60,15 +62,35 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
     """
     income = person("medicaid_income_level", period)
 
+    household_size = person("medicaid_household_size", period)
     annual_fpg = fpg(
-        person("medicaid_household_size", period),
+        household_size,
         person.household("state_group_str", period),
         period,
         parameters,
     )
+    monthly_limit = annual_fpg * income_limit / MONTHS_IN_YEAR
+    if florida_category is not None:
+        # Use the year-end schedule for this annual income test.
+        florida = parameters(period.stop).gov.states.fl.dcf.medicaid.income_limits
+        if florida.schedule_available:
+            state = person.household("state_code_str", period)
+            has_published_limit = (
+                (state == "FL")
+                & (household_size >= florida.min_household_size)
+                & (household_size <= florida.max_household_size)
+            )
+            table_size = where(
+                has_published_limit, household_size, florida.min_household_size
+            )
+            monthly_limit = where(
+                has_published_limit,
+                getattr(florida, florida_category)[table_size],
+                monthly_limit,
+            )
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(annual_fpg * income_limit / MONTHS_IN_YEAR, 2))
+    monthly_limit = np.ceil(np.round(monthly_limit, 2))
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance

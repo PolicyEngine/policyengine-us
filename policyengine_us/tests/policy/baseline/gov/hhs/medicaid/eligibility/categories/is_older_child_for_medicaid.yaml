@@ -290,3 +290,38 @@
       2026:
       - true
       - false
+
+# Florida Appendix A-7, p. 1: $4,288 + $162 = $4,450 per month.
+# $53,400 / 12 = $4,450, which meets the size-five cutoff for both children.
+- name: Florida children ages ten and seventeen at the published size-five Medicaid cutoff
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 53_400
+      infant:
+        age: 0
+      preschooler:
+        age: 3
+      older_child:
+        age: 10
+      teenager:
+        age: 17
+    tax_units:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+    households:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+        state_code: FL
+  output:
+    people:
+      older_child:
+        is_older_child_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false
+      teenager:
+        is_older_child_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false

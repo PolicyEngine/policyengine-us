@@ -264,3 +264,34 @@
       2026:
       - true
       - false
+
+# Florida Appendix A-7, p. 1: $6,447 + $194 + $162 = $6,803 per month.
+# $81,636 / 12 = $6,803, which meets the size-five cutoff.
+- name: Florida infant at the published size-five Medicaid cutoff
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 81_636
+      infant:
+        age: 0
+      preschooler:
+        age: 3
+      older_child:
+        age: 10
+      teenager:
+        age: 17
+    tax_units:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+    households:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+        state_code: FL
+  output:
+    people:
+      infant:
+        is_infant_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false

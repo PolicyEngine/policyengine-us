@@ -23,4 +23,6 @@ class is_infant_for_medicaid_fc(Variable):
 
         state_code = person.household("state_code_str", period)  # e.g. "CA", "NY"
         income_limit = p.income_limit[state_code]
-        return medicaid_income_eligible(person, period, parameters, income_limit)
+        return medicaid_income_eligible(
+            person, period, parameters, income_limit, florida_category="infant"
+        )

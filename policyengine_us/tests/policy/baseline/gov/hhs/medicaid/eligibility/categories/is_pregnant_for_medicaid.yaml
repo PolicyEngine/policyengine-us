@@ -1077,3 +1077,17 @@
       2026:
       - true
       - false
+
+# Florida Appendix A-7, p. 1: $3,337 + $109 + $91 = $3,537 per month.
+# $42,432 / 12 = $3,536 for one adult and one expected child.
+- name: Florida pregnant adult within the published size-two Medicaid cutoff
+  period: 2026
+  input:
+    state_code: FL
+    age: 28
+    is_pregnant: true
+    employment_income: 42_432
+  output:
+    medicaid_household_size: 2
+    is_pregnant_for_medicaid_fc: true
+    is_medicaid_eligible: true

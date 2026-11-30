@@ -1,0 +1,206 @@
+description: Florida limits monthly MAGI to these amounts for full Medicaid coverage.
+metadata:
+  propagate_metadata_to_children: true
+  reference:
+    - title: Florida DCF ESS Policy Manual, Appendix A-7, Family Related Medicaid Income Limits, April 2026, p. 1
+      href: https://ffic.myflfamilies.com/manual/essfiles/30446.pdf#page=1
+    - title: Florida DCF ESS Policy Manual, Section 2630.0108, Budget Computation, PDF p. 37
+      href: https://ffic.myflfamilies.com/manual/2600.pdf#page=37
+schedule_available:
+  description: PolicyEngine uses the Florida Medicaid dollar table for the calendar year verified by the April 2026 schedule.
+  values:
+    0000-01-01: false
+    2026-04-01: true
+    2027-01-01: false
+  metadata:
+    unit: bool
+    period: year
+    label: Florida Medicaid dollar schedule available for the annual model
+min_household_size:
+  description: Florida publishes a monthly Medicaid income limit starting at this household size.
+  values:
+    2026-04-01: 1
+  metadata:
+    unit: person
+    label: Florida Medicaid minimum listed household size
+max_household_size:
+  description: Florida publishes a monthly Medicaid income limit through this household size.
+  values:
+    2026-04-01: 24
+  metadata:
+    unit: person
+    label: Florida Medicaid maximum listed household size
+infant:
+  description: Florida limits infant MAGI to the monthly standard plus the standard and five-point MAGI disregards.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Florida Medicaid infant monthly income limit
+    breakdown:
+      - range(1, 25)
+    breakdown_label:
+      - Household size
+  1:
+    2026-04-01: 2_807
+  2:
+    2026-04-01: 3_807
+  3:
+    2026-04-01: 4_805
+  4:
+    2026-04-01: 5_803
+  5:
+    2026-04-01: 6_803
+  6:
+    2026-04-01: 7_801
+  7:
+    2026-04-01: 8_800
+  8:
+    2026-04-01: 9_799
+  9:
+    2026-04-01: 10_798
+  10:
+    2026-04-01: 11_796
+  11:
+    2026-04-01: 12_795
+  12:
+    2026-04-01: 13_794
+  13:
+    2026-04-01: 14_792
+  14:
+    2026-04-01: 15_792
+  15:
+    2026-04-01: 16_790
+  16:
+    2026-04-01: 17_788
+  17:
+    2026-04-01: 18_788
+  18:
+    2026-04-01: 19_786
+  19:
+    2026-04-01: 20_784
+  20:
+    2026-04-01: 21_784
+  21:
+    2026-04-01: 22_782
+  22:
+    2026-04-01: 23_781
+  23:
+    2026-04-01: 24_780
+  24:
+    2026-04-01: 25_779
+older_child:
+  description: Florida limits MAGI for ages 6 through 18 to the monthly standard plus the five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Florida Medicaid older child monthly income limit
+    breakdown:
+      - range(1, 25)
+    breakdown_label:
+      - Household size
+  1:
+    2026-04-01: 1_836
+  2:
+    2026-04-01: 2_490
+  3:
+    2026-04-01: 3_142
+  4:
+    2026-04-01: 3_796
+  5:
+    2026-04-01: 4_450
+  6:
+    2026-04-01: 5_102
+  7:
+    2026-04-01: 5_756
+  8:
+    2026-04-01: 6_409
+  9:
+    2026-04-01: 7_062
+  10:
+    2026-04-01: 7_715
+  11:
+    2026-04-01: 8_369
+  12:
+    2026-04-01: 9_021
+  13:
+    2026-04-01: 9_675
+  14:
+    2026-04-01: 10_328
+  15:
+    2026-04-01: 10_981
+  16:
+    2026-04-01: 11_634
+  17:
+    2026-04-01: 12_288
+  18:
+    2026-04-01: 12_940
+  19:
+    2026-04-01: 13_594
+  20:
+    2026-04-01: 14_247
+  21:
+    2026-04-01: 14_900
+  22:
+    2026-04-01: 15_553
+  23:
+    2026-04-01: 16_207
+  24:
+    2026-04-01: 16_859
+pregnant:
+  description: Florida limits pregnancy MAGI to the monthly standard plus the standard and five-point MAGI disregards.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Florida Medicaid pregnancy monthly income limit
+    breakdown:
+      - range(1, 25)
+    breakdown_label:
+      - Household size
+  1:
+    2026-04-01: 2_608
+  2:
+    2026-04-01: 3_537
+  3:
+    2026-04-01: 4_463
+  4:
+    2026-04-01: 5_391
+  5:
+    2026-04-01: 6_320
+  6:
+    2026-04-01: 7_246
+  7:
+    2026-04-01: 8_175
+  8:
+    2026-04-01: 9_103
+  9:
+    2026-04-01: 10_030
+  10:
+    2026-04-01: 10_958
+  11:
+    2026-04-01: 11_886
+  12:
+    2026-04-01: 12_813
+  13:
+    2026-04-01: 13_741
+  14:
+    2026-04-01: 14_670
+  15:
+    2026-04-01: 15_596
+  16:
+    2026-04-01: 16_524
+  17:
+    2026-04-01: 17_453
+  18:
+    2026-04-01: 18_379
+  19:
+    2026-04-01: 19_307
+  20:
+    2026-04-01: 20_236
+  21:
+    2026-04-01: 21_162
+  22:
+    2026-04-01: 22_091
+  23:
+    2026-04-01: 23_019
+  24:
+    2026-04-01: 23_946

@@ -53,6 +53,8 @@ class is_pregnant_for_medicaid_fc(Variable):
             "ri_medicaid_postpartum_eligible", period.first_month
         ) & (coverage == coverage.possible_values.MEDICAID)
         return (
-            medicaid_income_eligible(person, period, parameters, income_limit)
+            medicaid_income_eligible(
+                person, period, parameters, income_limit, florida_category="pregnant"
+            )
             | ri_postpartum_eligible
         )
