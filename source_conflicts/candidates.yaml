@@ -18571,3 +18571,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us:ssi-nese-tax-paid
+  program: ssi
+  years:
+    from: 1990
+    type: calendar
+  question: Does the employer-equivalent deduction from net self-employment earnings depend on whether a person paid self-employment Social Security tax?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. §§ 411(a)(11) and 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Apply the deduction to positive net business profit regardless of whether self-employment tax was paid. The separate tax floor does not define net earnings under Title XVI.
+    other: Apply the deduction only if Social Security tax is paid.
+  example: Annual farm profit of $300 is $277.05 of net self-employment earnings under the statute and $300 under the POMS condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The SI 00820.210 A.3 excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
+    The statutory formula uses the rates in force for each year, including the 2011–2012 payroll tax holiday.

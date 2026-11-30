@@ -329,10 +329,10 @@ def test_profit_repartition_preserves_ssi_earned_income(policy, batch):
                     ],
                 }
             )
-            expected.append(wages + sstb + total)
+            expected.append(wages + 0.9235 * (sstb + total))
     simulation = _simulation(policy, households)
     earned = simulation.calculate("ssi_earned_income", YEAR)
-    np.testing.assert_array_equal(earned, expected)
+    np.testing.assert_allclose(earned, expected, rtol=0, atol=0.01)
     np.testing.assert_array_equal(
         earned.reshape(-1, 4), np.repeat(earned.reshape(-1, 4)[:, :1], 4, axis=1)
     )
@@ -555,23 +555,21 @@ def test_spouse_loss_never_reduces_ct_or_md_applicant_earnings(policy, batch):
     couple = simulation.calculate("ssi_couple_computation_applies", MONTH)
     assert not np.any(couple)
     in_ct = np.array([pair[0]["state"] == "CT" for pair in batch])
-    # Every Connecticut spouse here has a loss: own earnings floor at zero, so
-    # an own residual loss is not deducted again from deemed spouse earnings.
-    assert np.all(simulation.calculate("ct_ssp_own_earned_income", YEAR) >= 0)
     own = applicant("ct_ssp_own_earned_income")
+    assert np.all(simulation.calculate("ct_ssp_own_earned_income", YEAR) >= 0)
+    raw = [
+        sum(person[name] for name in ("employment_income", *BUSINESS_SOURCES))
+        for person in (pair[0]["adults"][0] for pair in batch)
+    ]
     np.testing.assert_array_equal(own[:, 0], own[:, 1])
-    np.testing.assert_array_equal(own[:, 0], np.where(in_ct, earned[:, 0], 0))
-    # Holding SSI's spouse-deemed income at zero isolates the applicant's own
-    # earnings, which Maryland counts under COMAR 07.03.07.08.
-    deemed = applicant("ssi_income_deemed_from_ineligible_spouse")
-    unchanged = (deemed == 0).all(axis=1) & ~in_ct
+    np.testing.assert_allclose(own[:, 0], np.where(in_ct, raw, 0), rtol=0, atol=0.01)
+    # PAA budgets each person's own earnings under COMAR 07.03.07.08.
     paa = applicant("md_paa_countable_income")
-    np.testing.assert_array_equal(paa[unchanged, 0], paa[unchanged, 1])
-    # Where SSI deems no spouse earnings or unearned income, each Connecticut
-    # reader's earned budget is the applicant's own earnings in both versions.
+    np.testing.assert_array_equal(paa[~in_ct, 0], paa[~in_ct, 1])
+    # Without deemed amounts Connecticut budgets the applicant's own earnings.
     # SSI itself, which Connecticut counts as unearned income, may change.
     no_deemed = in_ct & (
-        (applicant("ssi_earned_income_deemed_from_ineligible_spouse") == 0)
+        (applicant("ct_ssp_spouse_earned_income") == 0)
         & (applicant("ssi_unearned_income_deemed_from_ineligible_spouse") == 0)
     ).all(axis=1)
 
@@ -957,12 +955,36 @@ def _state_budget_comparison(policy, state, households):
     np.testing.assert_array_equal(
         aged_blind_disabled[:people], aged_blind_disabled[people : 2 * people]
     )
+    options = {}
+    if monthly_budget:
+        # Restoring a loss can create positive net profit. Match the SSI
+        # reference's deduction on that newly positive profit so this
+        # comparison isolates restoration before deeming.
+        def positive_profit(group):
+            return np.array(
+                [
+                    max(0, sum(person[source] for source in BUSINESS_SOURCES))
+                    for household in group
+                    for person in household["adults"] + household["children"]
+                ],
+                dtype=float,
+            )
+
+        additional_deduction = 0.0765 * (
+            positive_profit(restored) - positive_profit(households)
+        )
+        options = {
+            "state": StateCode[state],
+            "earnings_adjustment": np.concatenate(
+                (-additional_deduction, np.zeros(people + 1))
+            ),
+        }
     state_budget = ssi_countable_income_without_loss_offset(
         simulation.populations["person"],
         period(MONTH),
         policy.get_parameters_at_instant,
         sources,
-        **({"state": StateCode[state]} if monthly_budget else {}),
+        **options,
     )
     if monthly_budget:
         reference = simulation.calculate("ssi_countable_income_monthly", MONTH)

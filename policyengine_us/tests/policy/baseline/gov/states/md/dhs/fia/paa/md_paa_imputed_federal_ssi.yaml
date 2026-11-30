@@ -1,6 +1,6 @@
 # Tests for md_paa_imputed_federal_ssi.
-# Formula: max(ssi_amount_if_eligible - md_paa_countable_income, 0), gated by
-# Maryland PAA eligibility.
+# PAA uses the prospective federal payment. An SSDI award supplies
+# disability status for the fallback budget when the SSI flag is absent.
 
 - name: Case 1, SSI-eligible CARE Home applicant with no income imputes full individual SSI.
   period: 2026-01

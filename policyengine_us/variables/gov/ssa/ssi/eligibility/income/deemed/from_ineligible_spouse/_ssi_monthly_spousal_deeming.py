@@ -71,6 +71,7 @@ def ssi_spouse_deemed_income(
     spouse_earned=None,
     spouse_unearned=None,
     deeming_applies=None,
+    general_exclusion=None,
 ):
     """Apply the same exclusions to the combined budget and claimant's own budget."""
     if deeming_applies is None:
@@ -92,13 +93,14 @@ def ssi_spouse_deemed_income(
         "ssi_in_kind_support_and_maintenance_monthly", period
     )
     alone = _apply_ssi_exclusions_monthly(
-        individual_earned, individual_unearned, parameters, period
+        individual_earned, individual_unearned, parameters, period, general_exclusion
     )
     couple = _apply_ssi_exclusions_monthly(
         individual_earned + spouse_earned,
         individual_unearned + spouse_unearned,
         parameters,
         period,
+        general_exclusion,
     )
     return where(
         person("is_ssi_aged_blind_disabled", period),

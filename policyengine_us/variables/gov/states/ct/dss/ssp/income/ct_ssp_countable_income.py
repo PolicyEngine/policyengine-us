@@ -34,7 +34,7 @@ class ct_ssp_countable_income(Variable):
             period,
             [
                 "ct_ssp_own_earned_income",
-                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                "ct_ssp_spouse_earned_income",
             ],
         )
         earned_disregard = person("ct_ssp_earned_income_disregard", period)

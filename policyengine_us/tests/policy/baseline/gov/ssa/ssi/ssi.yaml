@@ -36,8 +36,9 @@
     state_code: TX
     self_employment_income: 60_000
   output:
-    ssi_earned_income: 60_000
-    ssi_countable_income: 29_490
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
     ssi: 0
     msp_eligible: false
     msp_part_b_premium_coverage: 0
@@ -51,8 +52,9 @@
     state_code: TX
     farm_operations_income: 60_000
   output:
-    ssi_earned_income: 60_000
-    ssi_countable_income: 29_490
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
     ssi: 0
     msp_eligible: false
     msp_part_b_premium_coverage: 0
@@ -66,8 +68,9 @@
     state_code: TX
     partnership_self_employment_net_earnings: 60_000
   output:
-    ssi_earned_income: 60_000
-    ssi_countable_income: 29_490
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
     ssi: 0
     msp_eligible: false
     msp_part_b_premium_coverage: 0
@@ -97,9 +100,11 @@
       spm_unit:
         members: [applicant, spouse]
   output:
-    ssi_earned_income: [0, 60_000]
-    ssi_earned_income_deemed_from_ineligible_spouse: [60_000, 0]
-    ssi_income_deemed_from_ineligible_spouse: [29_490, 0]
+    # The spouse has $60,000 × 0.9235 = $55,410 to deem before exclusions.
+    # ($55,410 − 12 × $85)/2 = $27,195 after exclusions.
+    ssi_earned_income: [0, 55_410]
+    ssi_earned_income_deemed_from_ineligible_spouse: [55_410, 0]
+    ssi_income_deemed_from_ineligible_spouse: [27_195, 0]
     ssi: [0, 0]
 
 - name: A railroad retirement annuity reduces an aged divorced spouse's SSI.
@@ -160,12 +165,13 @@
   output:
     # Wages alone are $1,500 a month, under $1,690; with farm earnings the
     # spouse's work earnings are $2,000, so the spouse is engaged in SGA and is
-    # an ineligible spouse. The head's deemed benefit is again
-    # $1,491 - ($2,000 - $85) / 2 = $533.50 a month, or $6,402 a year.
+    # an ineligible spouse. The SSI budget counts
+    # ($18,000 + $6,000 × 0.9235)/12 = $1,961.75 of monthly earnings.
+    # The head receives $1,491 − ($1,961.75 − $85)/2 = $552.625 monthly.
     # Counting wages only, the spouses were an eligible couple with
     # ($1,500 - $85) / 2 = $707.50 of combined countable income, each
     # receiving ($1,491 - $707.50) / 2 = $391.75 a month, or $4,701 a year.
-    # 416.1163(e)(2) cannot bind: $533.50 is below $994.
+    # The individual payment cap of $994 exceeds $552.625.
     is_ssi_disabled: [false, false]
     is_ssi_ineligible_spouse: [false, true]
-    ssi: [6_402, 0]
+    ssi: [6_631.50, 0]

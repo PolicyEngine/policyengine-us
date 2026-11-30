@@ -117,3 +117,19 @@
     # First spouse's 1,000 remaining loss offsets second spouse's gross
     # earnings after their own 2,000 loss: 5,000 - 2,000 - 1,000 = 2,000.
     mn_msa_gross_income: [0, 166.6667]
+
+- name: Minnesota MSA gross income includes farm profit before the SSI deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: MN
+    ssi: 0
+    farm_operations_income: 12_000
+    ssi_unearned_income: 1_200
+  output:
+    # Gross is $12,000 / 12 + $1,200 / 12 = $1,100 under §256D.35, subd. 10.
+    # SSI separately counts $12,000 × 0.9235 = $11,082 of annual earnings.
+    mn_msa_gross_income: 1_100
+    ssi_earned_income:
+      2026: 11_082

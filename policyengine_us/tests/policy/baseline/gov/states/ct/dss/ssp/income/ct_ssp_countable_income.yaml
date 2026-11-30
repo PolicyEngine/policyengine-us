@@ -191,7 +191,7 @@
     # Countable earned = 300 - (65 + 0.5 * (300 - 65)) = $117.50.
     ct_ssp_countable_income: 155.50
 
-- name: A Connecticut applicant's partnership loss offsets spouse earnings exactly once.
+- name: A Connecticut applicant's partnership loss stays in the applicant's own budget.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -218,17 +218,12 @@
         members: [applicant, spouse]
         state_code: CT
   output:
-    # Applicant: own earnings floor at 0, and SSI deems the spouse's
-    # 20,000 - 5,000 = 15,000 after-loss earnings, so the loss counts once:
-    # 15,000 / 12 = $1,250 monthly. $65 + half of ($1,250 - $65) = $657.50 is
-    # disregarded, leaving $592.50.
-    # Spouse: Connecticut counts this person's own 20,000 of wages in full
-    # (UPM 5020.05 A, 5020.70 C.3); the applicant's loss does not cross to
-    # them. 20,000 / 12 = $1,666.67; $65 + half of ($1,666.67 - $65) =
-    # $865.83 is disregarded, leaving $800.83.
-    ct_ssp_gross_income: [1_250, 1_666.6667]
-    ct_ssp_earned_income_disregard: [657.5, 865.8333]
-    ct_ssp_countable_income: [592.5, 800.8333]
+    # The applicant's earnings floor at zero. The deemor has $20,000 / 12
+    # of wages under UPM 5020.70 C.3. Each budget counts $1,666.67.
+    # Each disregard is $65 + ($1,666.67 − $65)/2 = $865.83, leaving $800.83.
+    ct_ssp_gross_income: [1_666.6667, 1_666.6667]
+    ct_ssp_earned_income_disregard: [865.8333, 865.8333]
+    ct_ssp_countable_income: [800.8333, 800.8333]
 
 - name: An ineligible spouse's farm loss does not reduce Connecticut applicant earnings.
   period: 2026-01
@@ -306,3 +301,30 @@
     # Earned: $1,000 - $532.50 = $467.50. Unearned: $744.83 - $562 community
     # disregard = $182.83. Countable: $650.33.
     ct_ssp_countable_income: [650.3333, 0]
+
+- name: A Connecticut claimant's farm loss leaves the deemor's applied farm profit intact.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        farm_operations_income: -2_400
+        ssi: 0
+      spouse:
+        age: 40
+        farm_operations_income: 12_000
+        ssi: 0
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: CT
+  output:
+    # The claimant's own earned balance is $0. The deemor has $12,000 / 12 =
+    # $1,000. Disregard $65 + ($1,000 − $65) / 2 = $532.50, leaving $467.50.
+    ct_ssp_gross_income: [1_000, 1_000]
+    ct_ssp_earned_income_disregard: [532.50, 532.50]
+    ct_ssp_countable_income: [467.50, 467.50]

@@ -1,6 +1,9 @@
 """Monthly parental deeming, shared by SSI and state supplements."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    ssi_monthly_student_exclusion,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
@@ -47,15 +50,24 @@ def ssi_parental_deemed_income(
     earned = person("ssi_earned_income_after_spousal_loss", period)
     unearned = person("ssi_unearned_income", period)
 
-    prereduction_parental_earned_income = eligible_child * tax_unit.sum(
-        earned * ineligible_parent + where(spouse_files_elsewhere, earned[spouse], 0)
+    # A deemor under 22 who attends school can exclude their own earnings.
+    student_rules = parameters(
+        period
+    ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
+    student_parent = (
+        ineligible_parent
+        & person("is_full_time_student", period)
+        & (person("age", period.this_year) < student_rules.age_limit)
     )
-    blind_disabled_working_student_income = person(
-        "ssi_blind_or_disabled_working_student_exclusion", period
-    )
-    parental_earned_income = max_(
-        prereduction_parental_earned_income - blind_disabled_working_student_income,
+    earned = max_(
+        earned
+        - where(
+            student_parent, ssi_monthly_student_exclusion(earned, period, parameters), 0
+        ),
         0,
+    )
+    parental_earned_income = eligible_child * tax_unit.sum(
+        earned * ineligible_parent + where(spouse_files_elsewhere, earned[spouse], 0)
     )
 
     parental_unearned_income = eligible_child * tax_unit.sum(

@@ -146,3 +146,33 @@
     ssi_earned_income_deemed_from_ineligible_spouse: [15_000, 0]
     ssi_income_deemed_from_ineligible_spouse: [6_990, 0]
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [6_990, 0]
+
+- name: An eligible spouse keeps their own earnings in a month of separate facility budgets.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      community:
+        age: 70
+        employment_income: 6_000
+      resident:
+        age: 70
+        farm_operations_income: -2_400
+        ssi_lives_in_medical_treatment_facility:
+          2026-01: true
+          2026-02: false
+        ssi_medicaid_pays_majority_of_care:
+          2026-01: true
+          2026-02: false
+    marital_units:
+      couple:
+        members: [community, resident]
+  output:
+    # January: $6,000 / 12 = $500 for the community spouse, $0 for the resident.
+    # February: ($6,000 − $2,400) / 12 = $300 for the couple.
+    ssi_couple_computation_applies:
+      2026-01: [false, false]
+      2026-02: [true, true]
+    ssi_marital_earned_income:
+      2026-01: [500, 0]
+      2026-02: [300, 300]

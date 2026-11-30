@@ -35,11 +35,12 @@ class ssi_couple_computation_applies(Variable):
         # the couple's combined countable income from the couple rate, and
         # only then is each spouse paid on their own income
         # (POMS SI 02005.050 B.3; PolicyEngine/policyengine-us#10851).
-        arrangement = person("ssi_federal_living_arrangement", period)
-        in_facility = (
-            arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
-        )
-        spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
-        one_in_facility = in_facility != in_facility[spouse]
+        return joint_claim & ~ssi_facility_separates_spouses(person, period)
 
-        return joint_claim & ~one_in_facility
+
+def ssi_facility_separates_spouses(person, period):
+    """Whether one of the co-resident spouses has a facility budget this month."""
+    arrangement = person("ssi_federal_living_arrangement", period)
+    in_facility = arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+    spouse = _ssi_spouse_index(person, period.this_year)
+    return (spouse >= 0) & (in_facility != in_facility[np.maximum(spouse, 0)])

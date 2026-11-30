@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+)
 
 
 class ct_ssp_own_earned_income(Variable):
@@ -24,11 +27,10 @@ class ct_ssp_own_earned_income(Variable):
         "reductions. No UPM text adopts SSI's income computation or lets a "
         "spouse's residual business loss reduce this person's earnings, so "
         "the SSI offset under POMS SI 00820.210 B.2.c does not apply here. "
-        "Own business losses still reduce own wages. The result is floored at "
-        "zero: an own residual loss already reduces any earnings deemed from "
-        "an ineligible spouse, which use that spouse's after-loss SSI "
-        "earnings, so it must not be deducted again."
+        "Own business losses reduce own wages, with a floor of zero."
     )
 
     def formula(person, period, parameters):
-        return max_(person("ssi_earned_income", period), 0)
+        return max_(
+            ssi_earned_income_before_nese_deduction(person, period, parameters), 0
+        )

@@ -97,12 +97,13 @@
     pre_tax_health_insurance_premiums: 2_400
   output:
     # POMS SI 00820.102C.2: SSI wages = 18,000 - 2,400 = 15,600.
-    # 20 CFR 416.1112(c)(3)-(7): student exclusion is capped at 9,460,
-    # then (15,600 - 9,460 - 20 * 12 - 65 * 12) / 2 = 2,560.
+    # $1,300/month. January–July use $9,100 of the $9,460 yearly cap.
+    # August excludes $360: ($1,300 − $360 − $85) / 2 = $427.50.
+    # September–December count 4 × ($1,300 − $85) / 2 = $2,430.
     ssi_earned_income: 15_600
     is_ssi_blind_or_disabled_working_student_exclusion_eligible: true
     ssi_blind_or_disabled_working_student_exclusion: 9_460
-    ssi_countable_income: 2_560
+    ssi_countable_income: 2_857.50
 
 - name: A student's business loss cannot create a negative earned income exclusion.
   period: 2026
@@ -114,3 +115,22 @@
   output:
     ssi_earned_income: -3_000
     ssi_blind_or_disabled_working_student_exclusion: 0
+
+- name: The working student uses the annual cap in consecutive months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+    employment_income: 19_200
+    farm_operations_income: -6_000
+  output:
+    # Earnings are ($19,200 − $6,000) / 12 = $1,100; eight months use $8,800.
+    # September excludes the remaining $930. October excludes $0.
+    # Countable amounts are $0, ($170 − $85)/2, and ($1,100 − $85)/2.
+    ssi_blind_or_disabled_working_student_exclusion: 9_730
+    ssi_countable_income_monthly:
+      2026-01: 0
+      2026-09: 42.50
+      2026-10: 507.50

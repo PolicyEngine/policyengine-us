@@ -46,7 +46,7 @@
     ssi_countable_income: 0
     md_paa_countable_income: 2_480
 
-- name: Case 4, a spouse's facility stay from July separates the couple's income from July.
+- name: Case 4, PAA budgets each spouse separately even when SSI combines income.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -79,23 +79,13 @@
     ssi_couple_computation_applies:
       2025-06: [true, true]
       2025-07: [false, false]
-    # January to June each spouse counts half of the couple's combined income
-    # (20 CFR 416.1802(b)(1)): earned 1,000 and unearned 1,000 + 500 = 1,500 a
-    # month, so (1,500 - 20) + (1,000 - 65) / 2 = 1,480 + 467.50 = 1,947.50,
-    # and 1,947.50 / 2 = 973.75 each.
-    # July to December each spouse counts their own income (20 CFR
-    # 416.414(b)(3)): person1 (1,000 - 20) + (1,000 - 65) / 2 = 1,447.50;
-    # person2 500 - 20 = 480.
-    # Both spouses are aged, so neither is an ineligible spouse and no
-    # income is deemed.
-    # Year: person1 6 x 973.75 + 6 x 1,447.50 = 5,842.50 + 8,685 = 14,527.50;
-    # person2 6 x 973.75 + 6 x 480 = 5,842.50 + 2,880 = 8,722.50. The two sum
-    # to 23,250 = 6 x 1,947.50 + 6 x (1,447.50 + 480), the couple's income
-    # net of exclusions.
+    # PAA always budgets each person separately: ($1,000 − $20) +
+    # ($1,000 − $65)/2 = $1,447.50 for person1; $500 − $20 = $480 for person2.
+    # The year totals 12 × $1,447.50 = $17,370 and 12 × $480 = $5,760.
     md_paa_countable_income:
-      2025-06: [973.75, 973.75]
+      2025-06: [1_447.50, 480]
       2025-07: [1_447.50, 480]
-      2025: [14_527.50, 8_722.50]
+      2025: [17_370, 5_760]
 
 - name: Maryland counts January's SSI in-kind support in January PAA income.
   period: 2024-01
@@ -186,7 +176,7 @@
     # 11 * (943 / 3) + 0 = 3,457.666667 countable income.
     md_paa_countable_income: 3_457.666667
 
-- name: Maryland adds the month's income deemed from an ineligible spouse to that month's PAA income.
+- name: Maryland counts the claimant's own monthly support and excludes their spouse's wages.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -226,17 +216,13 @@
     ssi_income_deemed_from_ineligible_spouse_monthly:
       2026-01: [957.50, 0]
       2026-07: [967.50, 0]
-    # The claimant counts own income plus that month's deemed income:
-    # 0 + 957.50 = 957.50 in January and 238.50 + 967.50 = 1,206 in July.
-    # One-twelfth of the year's deemed income, (11 x 957.50 + 967.50) / 12 =
-    # 958.33, would give 958.33 in January and 1,196.83 in July.
-    # The spouse counts own wages: (2,000 - 20 - 65) / 2 = 957.50 a month.
-    # Year: claimant 11 x 957.50 + 1,206 = 11,738.50; spouse 12 x 957.50 =
-    # 11,490.
+    # PAA counts $0 for the claimant in January and $258.50 − $20 = $238.50
+    # in July, the only month with support. The spouse's own budget counts
+    # ($2,000 − $85)/2 = $957.50 every month, or $11,490 for the year.
     md_paa_countable_income:
-      2026-01: [957.50, 957.50]
-      2026-07: [1_206, 957.50]
-      2026: [11_738.50, 11_490]
+      2026-01: [0, 957.50]
+      2026-07: [238.50, 957.50]
+      2026: [238.50, 11_490]
 
 - name: Case 10, An ineligible spouse's business loss does not reduce the applicant's PAA earnings.
   period: 2026
@@ -306,7 +292,7 @@
     ssi_income_deemed_from_ineligible_spouse: [0, 0]
     md_paa_countable_income: [0, 4_490]
 
-- name: Case 12, An applicant's own loss reduces deemed spouse earnings once.
+- name: Case 12, SSI and PAA budget a spouse's wages separately.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -333,8 +319,30 @@
   output:
     # SSI deems the spouse's 15,000 - 5,000 = 10,000 after-loss earnings,
     # above the 5,964 threshold. Countable alone is 0; combined is
-    # (10,000 - 240 - 780) / 2 = 4,490, all deemed, and the applicant's own
-    # earnings floor at 0. The spouse's own figure is
-    # (15,000 - 240 - 780) / 2 = 6,990.
+    # (10,000 - 240 - 780) / 2 = $4,490, all deemed by SSI. PAA floors the
+    # applicant's own earnings at $0. The spouse's own PAA budget is
+    # (15,000 - 240 - 780) / 2 = $6,990.
     ssi_income_deemed_from_ineligible_spouse: [4_490, 0]
-    md_paa_countable_income: [4_490, 6_990]
+    md_paa_countable_income: [0, 6_990]
+
+- name: Maryland PAA disregards farm profits belonging to the applicant's spouse.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+      spouse:
+        age: 40
+        farm_operations_income: 12_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: MD
+  output:
+    # The claimant receives $0. The spouse's own $1,000/month would leave
+    # ($1,000 − $85)/2 = $457.50 in a separate one-person PAA budget.
+    md_paa_countable_income: [0, 457.50]

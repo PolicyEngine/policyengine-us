@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -20,11 +26,24 @@ class mn_msa_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        income = add(
+        year = period.this_year
+        earned = ssi_earned_income_before_nese_deduction(person, year, parameters)
+        spouse = _ssi_spouse_index(person, year)
+        safe_spouse = np.maximum(spouse, 0)
+        spouse_earned = where(spouse >= 0, earned[safe_spouse], 0)
+        supplied_earned = annual_input(
+            person, year, "ssi_earned_income_after_spousal_loss"
+        )
+        # Section 256D.35, subd. 10 measures own earnings before deductions.
+        gross_earned = (
+            max_(earned + min_(spouse_earned, 0), 0)
+            if supplied_earned is None
+            else supplied_earned
+        )
+        income = gross_earned / MONTHS_IN_YEAR + add(
             person,
             period,
             [
-                "ssi_earned_income_after_spousal_loss",
                 "ssi_unearned_income",
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
@@ -43,11 +62,7 @@ class mn_msa_gross_income(Variable):
                 person("pre_tax_health_insurance_premiums", period.this_year), 0
             )
             restoration = min_(wages, premiums)
-            earned = person("ssi_earned_income", period.this_year)
             if np.any(earned < 0):
-                spouse = _ssi_spouse_index(person, period.this_year)
-                safe_spouse = np.maximum(spouse, 0)
-                spouse_earned = where(spouse >= 0, earned[safe_spouse], 0)
                 spouse_restoration = where(spouse >= 0, restoration[safe_spouse], 0)
                 # Restore premiums before flooring the gross earned pool.
                 # Losses already absorbed by a spouse's positive SSI earnings

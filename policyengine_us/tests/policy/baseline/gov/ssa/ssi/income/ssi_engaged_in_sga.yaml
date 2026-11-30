@@ -64,7 +64,8 @@
     # starts from net earnings from self-employment, which include a farm
     # business (20 CFR 416.1110(b)): 24,000 / 12 = 2,000 monthly, above the
     # 1,690 non-blind SGA amount for 2026.
-    ssi_earned_income: 24_000
+    # SSI: $24,000 net business profit × 0.9235.
+    ssi_earned_income: 22_164
     ssi_engaged_in_sga: true
 
 - name: Partnership self-employment earnings alone above the SGA amount are substantial gainful activity.
@@ -75,7 +76,8 @@
   output:
     # A partner's distributive share is net earnings from self-employment
     # (20 CFR 416.1110(b)): 24,000 / 12 = 2,000 monthly, above 1,690.
-    ssi_earned_income: 24_000
+    # SSI: $24,000 net business profit × 0.9235.
+    ssi_earned_income: 22_164
     ssi_engaged_in_sga: true
 
 # POMS DI 10505.015 D.3: with wages, a self-employment loss does not reduce
@@ -123,7 +125,8 @@
     is_blind: false
   output:
     # Businesses net: (30,000 - 6,000) / 12 = 2,000 > 1,690.
-    ssi_earned_income: 24_000
+    # SSI: $24,000 net business profit × 0.9235.
+    ssi_earned_income: 22_164
     ssi_engaged_in_sga: true
 
 - name: Farm profit and a partnership loss net below the SGA amount.
@@ -135,7 +138,8 @@
   output:
     # (24,000 - 6,000) / 12 = 1,500, not above 1,690. Flooring each business
     # separately would give 24,000 / 12 = 2,000 and wrongly find SGA.
-    ssi_earned_income: 18_000
+    # SSI: $18,000 net business profit × 0.9235.
+    ssi_earned_income: 16_623
     ssi_engaged_in_sga: false
 
 - name: A business loss with no wages is not substantial gainful activity.
@@ -162,3 +166,13 @@
     # > 1,690. Dropping the premiums (19,200 / 12 = 1,600) or netting the
     # loss (18,600 / 12 = 1,550) would each fall below the SGA amount.
     ssi_engaged_in_sga: true
+
+- name: Supplied SSI earnings do not get a business loss added back.
+  period: 2026
+  input:
+    age: 40
+    ssi_earned_income: 18_000
+    self_employment_income: -6_000
+  output:
+    # $18,000 / 12 = $1,500, below the $1,690 nonblind threshold.
+    ssi_engaged_in_sga: false

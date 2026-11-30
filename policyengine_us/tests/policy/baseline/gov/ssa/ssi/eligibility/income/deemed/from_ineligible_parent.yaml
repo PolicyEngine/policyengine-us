@@ -736,3 +736,24 @@
     ssi_ineligible_child_allocation: [0, 0]
     ssi_unearned_income_deemed_from_ineligible_parent: [2_562, 0]
     ssi: [9_606, 0]
+
+- name: A working student's own exclusion leaves their parent's earnings intact.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        employment_income: 36_000
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        farm_operations_income: 1_200
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    # The child excludes their own $1,200 × 0.9235 / 12 = $92.35.
+    # The parent budget deems ($3,000 − $85) / 2 − $994 = $463.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 463.50]

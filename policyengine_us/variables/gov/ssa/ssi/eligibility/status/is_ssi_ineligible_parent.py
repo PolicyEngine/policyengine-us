@@ -44,6 +44,9 @@ class is_ssi_ineligible_parent(Variable):
         # no income test and, like ssi_countable_income and the marital income
         # variables, depends on this variable, so the parent's tests are read
         # from their own inputs.
+        first, second = co_resident_parent_indices(person, period)
+        spouse = _ssi_established_spouse_indices(person, period, first, second)
+        safe_spouse = np.maximum(spouse, 0)
         joint_claim = person("ssi_claim_is_joint", period)
         earned = person("ssi_earned_income_after_spousal_loss", period)
         unearned = person("ssi_unearned_income", period)
@@ -52,8 +55,8 @@ class is_ssi_ineligible_parent(Variable):
         # for ineligible children in 416.1163(b). Like the parent's own income,
         # the deemed amount leaves out in-kind support and maintenance.
         countable_income = _apply_ssi_exclusions(
-            where(joint_claim, person.marital_unit.sum(earned), earned),
-            where(joint_claim, person.marital_unit.sum(unearned), unearned),
+            earned + where(joint_claim & (spouse >= 0), earned[safe_spouse], 0),
+            unearned + where(joint_claim & (spouse >= 0), unearned[safe_spouse], 0),
             parameters,
             period,
         ) + ssi_income_deemed_from_ineligible_spouse_without_ism(
@@ -78,13 +81,11 @@ class is_ssi_ineligible_parent(Variable):
         )
         resources = person("ssi_countable_resources", period)
         limit = p.eligibility.resources.limit
-        first, second = co_resident_parent_indices(person, period)
-        spouse = _ssi_established_spouse_indices(person, period, first, second)
         # 20 CFR 416.1205(a) tests a married person against the couple limit,
         # including the resources of an ineligible spouse.
         meets_resource_test = where(
             spouse >= 0,
-            person.marital_unit.sum(resources) <= limit.couple,
+            resources + resources[safe_spouse] <= limit.couple,
             resources <= limit.individual,
         )
         status = person("immigration_status", period)

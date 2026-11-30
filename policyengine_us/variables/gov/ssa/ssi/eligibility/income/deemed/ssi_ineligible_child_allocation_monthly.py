@@ -2,6 +2,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    ssi_monthly_student_exclusion,
+)
 
 
 class ssi_ineligible_child_allocation_monthly(Variable):
@@ -48,12 +51,8 @@ class ssi_ineligible_child_allocation_monthly(Variable):
         # caps; annual reads sum the completed monthly budgets.
         earned = max_(0, person("ssi_earned_income", period))
         unearned = max_(0, person("ssi_unearned_income", period))
-        # The student exclusion is used consecutively from January until
-        # its annual cap is exhausted (POMS SI 00820.510). Annual income
-        # inputs imply the same monthly earnings in the preceding months.
-        monthly_exclusion = min_(student.amount, earned)
-        used = monthly_exclusion * (period.start.month - 1)
-        exclusion_left = max_(0, student.cap - used)
-        exclusion = where(is_student, min_(monthly_exclusion, exclusion_left), 0)
+        exclusion = where(
+            is_student, ssi_monthly_student_exclusion(earned, period, parameters), 0
+        )
         income = earned - exclusion + unearned
         return allocated * max_(0, monthly_allocation - income)

@@ -1,0 +1,16 @@
+description: SSI uses this deduction rate on positive net business profit before the federal self-employment tax rate series begins.
+values:
+  0000-01-01: 0
+  1990-01-01: 0.0765
+  2011-01-01: 0.0665
+  2013-01-01: null
+metadata:
+  unit: /1
+  label: Historical SSI net self-employment earnings deduction rate
+  reference:
+    - title: 42 U.S.C. § 411(a)(11)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+    - title: SSA POMS SI 00820.210 A.3
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+    - title: Pub. L. 111–312 §601, as amended, note to 26 U.S.C. § 1401
+      href: https://www.govinfo.gov/content/pkg/USCODE-2012-title26/html/USCODE-2012-title26-subtitleA-chap2-sec1401.htm

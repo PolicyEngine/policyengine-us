@@ -117,4 +117,5 @@ def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individ
         spouse_earned=spouse_earned,
         spouse_unearned=spouse_unearned,
         deeming_applies=deeming_applies & is_eligible_individual,
+        general_exclusion=0,
     )

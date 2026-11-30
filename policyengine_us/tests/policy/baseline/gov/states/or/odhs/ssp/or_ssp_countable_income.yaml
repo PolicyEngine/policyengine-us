@@ -1,0 +1,23 @@
+- name: Oregon offsets documented farm losses against another financial group member's earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 70
+        employment_income: 6_000
+        ssi: 0
+      farmer:
+        age: 70
+        farm_operations_income: -2_400
+        ssi: 0
+    marital_units:
+      couple:
+        members: [earner, farmer]
+    households:
+      home:
+        members: [earner, farmer]
+        state_code: OR
+  output:
+    # ($6,000 − $2,400) / 12 = $300 of earnings; no loss goes against SSI.
+    or_ssp_countable_income: [300, 0]

@@ -108,14 +108,12 @@
     # (416.1160(d)), and the head is an eligible individual.
     is_ssi_disabled: [false, false]
     is_ssi_ineligible_spouse: [false, true]
-    # 416.1163(d): $2,000 exceeds the $497 threshold, so the head's benefit is
-    # figured as for a couple: ($2,000 - $20 - $65) / 2 = $957.50 countable,
-    # and $1,491 - $957.50 = $533.50 a month, or $6,402 a year. The spouse
-    # receives nothing. Without farm earnings both spouses were an eligible
-    # couple with no income, each receiving $1,491 / 2 = $745.50 a month.
-    # 416.1163(e)(2) cannot bind: $533.50 is below the $994 the head would
-    # receive with no deeming.
-    ssi: [6_402, 0]
+    # SSI budgets $24,000 × 0.9235 / 12 = $1,847, above the $497 threshold.
+    # ($1,847 − $85)/2 = $881 countable; $1,491 − $881 = $610/month.
+    # The claimant gets $7,320 for the year. Without farm earnings each
+    # spouse would receive $745.50/month as a member of an eligible couple.
+    # The $994 individual payment cap exceeds $610.
+    ssi: [7_320, 0]
 
 - name: A spouse's farm loss does not take wages above the SGA amount below it.
   period: 2026

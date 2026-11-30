@@ -1276,3 +1276,39 @@
       2026-06: [true, false, false, false]
     ssi_income_deemed_from_ineligible_spouse: [3_640, 0, 0, 0]
     is_ssi_ineligible_parent: [false, true, false, false]
+
+- name: The parents' joint SSI test excludes an unrelated adult in the default marital unit.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        is_parent: true
+        is_tax_unit_head: true
+      second:
+        age: 70
+        is_parent: true
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      unrelated:
+        age: 40
+        is_tax_unit_head: true
+        farm_operations_income: 40_000
+        ssi_unearned_income: 24_000
+        bank_account_assets: 5_000
+    tax_units:
+      family:
+        members: [first, second, child]
+      unrelated:
+        members: [unrelated]
+    marital_units:
+      default:
+        members: [first, second, child, unrelated]
+  output:
+    # The spouses have $0 income and resources, below $1,491/month and $3,000.
+    # None of the unrelated adult's income or resources belongs to the parents.
+    ssi_claim_is_joint: [true, true, false, false]
+    is_ssi_ineligible_parent: [false, false, false, false]

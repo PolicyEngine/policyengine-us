@@ -123,8 +123,8 @@
         state_code: ID
   output:
     # Unearned $500 - $20 = $480; earned ($150 - $65) / 2 = $42.50.
-    # Countable $522.50; $545 allowance - $522.50 = $22.50.
-    id_aabd: 22.5
+    # $545 − $522.50 = $22.50, rounded up to $23 under §514.
+    id_aabd: 23
 
 - name: Case 8, a farm loss does not reduce wages (IDAPA 16.03.05.403.06).
   period: 2026-01
@@ -143,8 +143,8 @@
         state_code: ID
   output:
     # SSI nets the $100 monthly farm loss against $150 wages, but Idaho
-    # counts the farm loss as zero: countable stays $522.50, so $22.50.
-    id_aabd: 22.5
+    # counts the farm loss as zero. $545 − $522.50 = $22.50, rounded up to $23.
+    id_aabd: 23
 
 - name: Case 9, a partnership loss still nets against wages.
   period: 2026-01
@@ -321,6 +321,7 @@
         age: 40
         is_parent: true
         employment_income: 37_644
+        farm_operations_income: -7_200
       child:
         age: 10
         meets_ssi_disability_criteria: true
@@ -343,7 +344,7 @@
     id_aabd: [0, 33]
 
 - name: Case 17, Idaho caps the working student exclusion after restoring a farm loss.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -360,6 +361,39 @@
         members: [student]
         state_code: ID
   output:
-    # Idaho counts $180 - $20 of Social Security plus
-    # ($1,600 - $9,730 / 12 - $65) / 2 of wages. $545 - $522.08 = $22.92.
-    id_aabd: 22.92
+    # January: Idaho excludes all $1,600 of wages. $545 − ($180 − $20)
+    # exceeds the $53 maximum. The first six months use $9,600 of the cap.
+    # July: $160 + ($1,600 − $130 − $65)/2 = $862.50, which exceeds $545.
+    id_aabd:
+      2026-01: 53
+      2026-07: 0
+
+- name: Idaho deducts 7.65 percent from net farm income subject to self-employment tax.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # Countable: ($300 − $20) + ($600 × 0.9235 − $65)/2 = $524.55.
+    # $545 − $524.55 = $20.45, which rounds up to $21.
+    id_aabd: 21
+
+- name: Idaho keeps the full net business profit when the applicant owes no SE tax.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    self_employment_tax: 0
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # Federal SSI counts $524.55 after its deduction. Idaho counts
+    # ($300 − $20) + ($600 − $65)/2 = $547.50. This exceeds $545.
+    ssi_countable_income_monthly: 524.55
+    id_aabd: 0

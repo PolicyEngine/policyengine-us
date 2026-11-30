@@ -316,14 +316,14 @@
     ssi: [0, 0]
     in_ssp_sapn: [10.75, 10.75]
 
-- name: Case 14, Indiana restores an ineligible spouse's farm loss before deeming.
+- name: Case 14, Indiana excludes the community spouse's earnings from SAPN.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       applicant:
         age: 70
-        in_ssp_sapn_eligible: true
+        medicaid_enrolled_for_ssi_state_supplement: true
         ssi_lives_in_medical_treatment_facility: true
         ssi_medicaid_pays_majority_of_care: true
       spouse:
@@ -338,9 +338,11 @@
         members: [applicant, spouse]
         state_code: IN
   output:
-    # The spouse has $550 after restoration. That clears $497, and
-    # ($550 - $85) / 2 = $232.50 exceeds Indiana's $52 allowance.
-    in_ssp_sapn: [0, 0]
+    # The community spouse's $550 of monthly earnings do not belong to the
+    # resident. The resident's only income is $30 SSI. $52 − $30 = $22.
+    in_ssp_sapn_eligible: [true, false]
+    ssi: [30, 0]
+    in_ssp_sapn: [22, 0]
 
 - name: Case 15, Indiana keeps each spouse's SSI from the federal budget.
   period: 2026-01

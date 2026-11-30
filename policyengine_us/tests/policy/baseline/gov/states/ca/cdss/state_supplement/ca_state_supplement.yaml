@@ -968,8 +968,8 @@
   output:
     # The federally administered supplement uses SSI countable income
     # (20 CFR 416.2025(b)), which counts farm net earnings as earned income.
-    # Countable unearned is 1,100 - 20 = 1,080 and countable earned is
-    # (2,500 - 65) / 2 = 1,217.50, for 2,297.50 a month. That exceeds both the
+    # Countable unearned is $1,100 − $20 = $1,080. Countable earnings are
+    # ($2,500 × 0.9235 − $65)/2 = $1,121.875. The total exceeds both the
     # 994 federal benefit rate and the 1,362.81 no-cooking payment standard,
     # so SSI and the supplement are 0. Counting only the Social Security,
     # the supplement would be (1,362.81 - 1,080) * 12 = 3,393.72.

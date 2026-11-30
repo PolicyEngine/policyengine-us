@@ -279,8 +279,8 @@
     # Before this fix SSI-based deemed earnings were $14,000; now $20,000.
     ky_ssp_earned_income_deemed_from_ineligible_spouse:
       2026: [20_000, 0]
-    # Before: $540.83. Retained deeming: ($20,000 / 12 - $85) / 2.
-    ky_ssp_countable_income: [790.83, 0]
+    # ($20,000 / 12 − $65) / 2 = $800.83.
+    ky_ssp_countable_income: [800.83, 0]
 
 - name: Case 14, ineligible spouse business loss cannot reduce that spouse wages.
   period: 2026-01
@@ -312,7 +312,7 @@
     # Before: $14,000 deemed earnings and $540.83 monthly countable income.
     ky_ssp_earned_income_deemed_from_ineligible_spouse:
       2026: [20_000, 0]
-    ky_ssp_countable_income: [790.83, 0]
+    ky_ssp_countable_income: [800.83, 0]
 
 - name: Case 15, combine applicant and spouse earnings before the earned disregard.
   period: 2026-01
@@ -341,7 +341,7 @@
     ky_ssp_earned_income_deemed_from_ineligible_spouse:
       2026: [20_000, 0]
     # Section 8(6): retained deeming combines $600 + $20,000 before exclusions.
-    ky_ssp_countable_income: [815.83, 0]
+    ky_ssp_countable_income: [825.83, 0]
 
 - name: Case 16, an eligible couple leaves out a dependent child's wages.
   period: 2026-01
@@ -432,7 +432,8 @@
   output:
     ky_ssp_earned_income_deemed_from_ineligible_spouse:
       2026: [20_000, 0, 30_000, 0]
-    ky_ssp_countable_income: [790.83, 0, 1_207.50, 0]
+    # ($20,000 / 12 − $65)/2 = $800.83; ($30,000 / 12 − $65)/2 = $1,217.50.
+    ky_ssp_countable_income: [800.83, 0, 1_217.50, 0]
 
 - name: Case 19, spouse earnings at the deeming threshold do not count.
   period: 2026-01
@@ -526,8 +527,7 @@
         state_code: KY
   output:
     # In January, $500 - $10 falls below $497, so Kentucky counts just $100.
-    # In February, the in-kind support uses SSI's general exclusion in
-    # both deemed budgets. Kentucky adds ($500 - $65) / 2 to the $100.
+    # In February, Kentucky adds ($500 − $65) / 2 to the $100.
     ky_ssp_countable_income:
       2026-01: [100, 0, 0]
       2026-02: [317.50, 0, 0]
@@ -562,9 +562,31 @@
         members: [applicant, spouse]
         state_code: KY
   output:
-    # The February flag overrides the annual flag and ($600 - $85) / 2
-    # leaves $257.50. The March amount supplies the whole deemed budget.
+    # The February flag overrides the annual flag and ($600 − $65) / 2
+    # leaves $267.50. The March amount supplies the whole deemed budget.
     ky_ssp_countable_income:
       2026-01: [0, 0]
-      2026-02: [257.50, 0]
+      2026-02: [267.50, 0]
       2026-03: [400, 0]
+
+- name: Kentucky applies the earned disregard once to combined earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 600
+      spouse:
+        age: 40
+        employment_income: 20_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # With deeming in force, ($20,600 / 12 − $65) / 2 = $825.83.
+    ky_ssp_countable_income: [825.8333, 0]

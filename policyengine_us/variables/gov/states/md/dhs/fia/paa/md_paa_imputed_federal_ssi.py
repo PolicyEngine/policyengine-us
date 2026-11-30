@@ -20,9 +20,19 @@ class md_paa_imputed_federal_ssi(Variable):
     )
 
     def formula(person, period, parameters):
-        amount = person("ssi_amount_if_eligible", period)
+        # The prospective federal benefit uses the federal countable income,
+        # deeming and payment cap. PAA applies its own income budget separately.
+        imputed_ssi = person("ssi_if_takes_up", period)
         countable_income = person("md_paa_countable_income", period)
-        imputed_ssi = max_(amount - countable_income, 0)
+        # An SSDI award supplies disability status when the SSI flag is absent.
+        ssdi_only = (person("social_security_disability", period) > 0) & ~person(
+            "is_ssi_aged_blind_disabled", period.this_year
+        )
+        imputed_ssi = where(
+            ssdi_only,
+            max_(person("ssi_amount_if_eligible", period) - countable_income, 0),
+            imputed_ssi,
+        )
         # SSA cannot pay SSI to people who fail its citizen or
         # qualified-noncitizen test, so there is no federal SSI to impute.
         # PAA then pays allowable needs less net countable income
