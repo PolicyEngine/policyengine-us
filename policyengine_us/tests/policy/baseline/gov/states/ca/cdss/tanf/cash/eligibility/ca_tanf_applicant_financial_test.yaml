@@ -184,3 +184,45 @@
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
     ca_tanf_eligible: true
+
+
+- name: Two earners on the exact January 2023 MBSAC in cents
+  period: 2023
+  # ($700.23 - $450) + ($1,840.77 - $450) = $1,641, the Region 1 MBSAC for three.
+  input:
+    people:
+      parent1: {age: 30, employment_income: 8_402.76, immigration_status: CITIZEN}
+      parent2: {age: 30, employment_income: 22_089.24, immigration_status: CITIZEN}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      au:
+        members: &three [parent1, parent2, child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      home: {members: *three, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf: 0
+
+- name: Countable income one monthly cent below MBSAC passes
+  period: 2023
+  # $19,691.88 / 12 = $1,640.99 and $19,692 / 12 = $1,641.
+  input:
+    state_code: CA
+    ca_tanf_countable_income_applicant: 19_691.88
+    ca_tanf_income_limit: 19_692
+  output:
+    ca_tanf_applicant_financial_test: true
+
+- name: Negative countable-income override passes a positive MBSAC
+  period: 2023
+  # -$1 < $15,888 on the annual budget.
+  input:
+    state_code: CA
+    ca_tanf_countable_income_applicant: -1
+    ca_tanf_income_limit: 15_888
+  output:
+    ca_tanf_applicant_financial_test: true

@@ -77,3 +77,68 @@
     ca_tanf_recipient_financial_test: false
   output:
     ca_tanf_financial_eligible: false
+
+
+- name: Enrolled family bypasses the applicant test at equality
+  period: 2023
+  # $15,888 = $15,888 for applicants. The recipient test passes: $7,044 < $10,740.
+  input:
+    state_code: CA
+    is_tanf_enrolled: {2023-01: true}
+    ca_tanf_countable_income_applicant: 15_888
+    ca_tanf_income_limit: 15_888
+    ca_tanf_countable_income_recipient: 7_044
+    ca_tanf_maximum_payment: 10_740
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+
+- name: January returner after qualifying subsidized employment ended in December
+  period: 2023
+  # $21,288 / 12 = $1,774. Applicant income is $1,774 - $450 = $1,324,
+  # exactly MBSAC. Recipient income is ($1,774 - $600) / 2 = $587.
+  # Cash on the frozen January budget is 12 x ($895 - $587) = $3,696.
+  input:
+    people:
+      parent: {age: 30, employment_income: 21_288, immigration_status: CITIZEN}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      au:
+        members: &family [parent, child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      home: {members: *family, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 3_696
+
+- name: A qualifying returner in the third calendar month uses the recipient test
+  period: 2023
+  # January is the third month after October. $7,044 < $10,740.
+  input:
+    state_code: CA
+    is_tanf_enrolled: {2023-01: false}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 3}
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+  output:
+    ca_tanf_financial_eligible: true
+
+- name: A qualifying returner in the fourth calendar month uses both tests
+  period: 2023
+  # January is the fourth month after September. $15,888 = $15,888 fails.
+  input:
+    state_code: CA
+    is_tanf_enrolled: {2023-01: false}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 4}
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+  output:
+    ca_tanf_financial_eligible: false

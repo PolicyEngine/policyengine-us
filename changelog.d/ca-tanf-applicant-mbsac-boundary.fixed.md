@@ -1,1 +1,1 @@
-Require countable income below MBSAC in the ordinary CalWORKs applicant financial test.
+Apply the strict CalWORKs applicant income limit at monthly cent precision and use the recipient financial test for qualifying subsidized-employment returners within three calendar months.

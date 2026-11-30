@@ -22,4 +22,7 @@ class ca_tanf_applicant_financial_test(Variable):
         )
         income_limit = spm_unit("ca_tanf_income_limit", period)
 
-        return countable_income_applicant < income_limit
+        # Compare monthly budgets at cent precision to absorb float32 summation noise.
+        monthly_income = np.round(countable_income_applicant / MONTHS_IN_YEAR, 2)
+        monthly_limit = np.round(income_limit / MONTHS_IN_YEAR, 2)
+        return monthly_income < monthly_limit
