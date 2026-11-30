@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    coverage_month_credit_before_filing,
+)
 
 
 def create_aca_ptc_minimum_premium() -> Reform:
@@ -81,6 +84,11 @@ def create_aca_ptc_minimum_premium() -> Reform:
             )
             minimum = tax_unit("aca_ptc_minimum_premium", period)
             return min_(credit, max_(0, enrolled_premium - minimum))
+
+        def formula_2027(tax_unit, period, parameters):
+            return coverage_month_credit_before_filing(
+                tax_unit, period, parameters, aca_ptc_before_filing_gate.formula_2018
+            )
 
     class used_aca_ptc(Variable):
         value_type = float

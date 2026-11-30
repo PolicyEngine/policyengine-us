@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    applied_aca_ptc_by_month,
+)
 
 
 class ca_premium_subsidy(Variable):
@@ -50,60 +53,16 @@ class ca_premium_subsidy(Variable):
         ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
         months = period.get_subperiods(MONTH)
         monthly_contribution = ca_pct * income / len(months)
-        federal_contribution = (
-            tax_unit("aca_required_contribution_percentage", period)
-            * income
-            / len(months)
-        )
 
-        simulation = tax_unit.simulation
-        premium_name = "selected_marketplace_plan_premium_proxy"
-        monthly_premium_name = "monthly_selected_marketplace_plan_premium_proxy"
-        annual_premium = tax_unit(premium_name, period)
-        annual_credit = tax_unit("aca_ptc", period)
-        use_annual_premium = has_input_for_period(simulation, premium_name, period)
         benchmark = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
-        enrollment_premiums = []
-        for month, monthly_benchmark in zip(months, benchmark):
-            selected_premium = tax_unit(monthly_premium_name, month)
-            if has_input_for_period(simulation, monthly_premium_name, month):
-                premium = selected_premium
-            elif use_annual_premium:
-                premium = annual_premium / len(months)
-            else:
-                # Use the benchmark estimate when the plan proxy has no price.
-                premium = where(
-                    selected_premium > 0, selected_premium, monthly_benchmark
-                )
-            enrollment_premiums.append(max_(0, premium))
-        enrollment_premiums = np.stack(enrollment_premiums)
-
-        # 26 CFR 1.36B-3(d) and (g) determine the federal credit per month.
-        federal_credit = min_(
-            enrollment_premiums, max_(0, benchmark - federal_contribution)
+        enrolled = np.stack(
+            [
+                tax_unit("aca_ptc_coverage_family_premium_by_month", month)
+                for month in months
+            ]
         )
-        if (
-            has_input_for_period(simulation, "aca_ptc", period)
-            or parameters(period).gov.abolitions.aca_ptc
-            or simulation.get_holder("aca_ptc").variable.is_neutralized
-        ):
-            # Allocate a supplied annual credit using the estimated monthly
-            # credits, or coverage-month premiums when the estimate is zero.
-            weights = where(
-                federal_credit.sum(axis=0) > 0,
-                federal_credit,
-                where(benchmark > 0, enrollment_premiums, 0),
-            )
-            total_weight = weights.sum(axis=0)
-            federal_credit = np.divide(
-                weights * max_(0, annual_credit),
-                total_weight,
-                out=np.zeros_like(weights),
-                where=total_weight > 0,
-            )
+        federal_credit = applied_aca_ptc_by_month(tax_unit, period)
 
         # The Final 2027 Program Design (a) and (b) cap and floor each month.
-        state_assistance = min_(
-            enrollment_premiums, max_(0, benchmark - monthly_contribution)
-        )
+        state_assistance = min_(enrolled, max_(0, benchmark - monthly_contribution))
         return max_(0, state_assistance - federal_credit).sum(axis=0)

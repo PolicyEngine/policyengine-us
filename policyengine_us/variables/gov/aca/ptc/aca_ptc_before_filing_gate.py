@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    coverage_month_credit_before_filing,
+)
 
 
 class aca_ptc_before_filing_gate(Variable):
@@ -41,3 +44,8 @@ class aca_ptc_before_filing_gate(Variable):
         income = tax_unit("aca_magi", period)
         applicable_figure = tax_unit("aca_required_contribution_percentage", period)
         return max_(0, plan_cost - income * applicable_figure)
+
+    def formula_2027(tax_unit, period, parameters):
+        return coverage_month_credit_before_filing(
+            tax_unit, period, parameters, aca_ptc_before_filing_gate.formula_2018
+        )
