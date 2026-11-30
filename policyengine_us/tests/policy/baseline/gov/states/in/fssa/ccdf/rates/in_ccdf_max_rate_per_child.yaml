@@ -1,9 +1,8 @@
 # Tests for in_ccdf_max_rate_per_child (Person, MONTH, USD).
 # Monthly rate = weekly rate * (52 / 12), with a 10% add-on for children
 # with documented special needs.
-# Weekly rates verified against the rate addendum (Marion FY2023, eff
-# 2023-07-30). The 2026 cases use the post-Oct-5-2025 rates (FY2023 values
-# x 0.90/0.85/0.65 percentage cuts); Case 17 exercises the pre-cut era.
+# Cases 1–16 use the mixed rates from the October 2025 schedule (p. 1).
+# The household county defaults to Adams County, which is mixed (p. 2).
 # defined_for = in_ccdf_eligible_child, so each child is a citizen tax-unit
 # dependent within the age limit.
 
@@ -22,8 +21,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 416 * 0.90 = 374.4/week * 52/12 = 1,622.40/month
-    in_ccdf_max_rate_per_child: 1_622.40
+    # 387/week * 52/12 = 1,677.00/month
+    in_ccdf_max_rate_per_child: 1_677.00
 
 - name: Case 2, Licensed Center PTQ 4 infant.
   period: 2026-01
@@ -40,8 +39,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 468 * 0.90 = 421.2/week * 52/12 = 1,825.20/month
-    in_ccdf_max_rate_per_child: 1_825.20
+    # 455/week * 52/12 = 1,971.67/month
+    in_ccdf_max_rate_per_child: 1_971.67
 
 - name: Case 3, Licensed Home PTQ 3 toddler.
   period: 2026-01
@@ -58,8 +57,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 196 * 0.90 = 176.4/week * 52/12 = 764.40/month
-    in_ccdf_max_rate_per_child: 764.40
+    # 152/week * 52/12 = 658.67/month
+    in_ccdf_max_rate_per_child: 658.67
 
 - name: Case 4, Exempt Center base three to five years.
   period: 2026-01
@@ -76,8 +75,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 274 * 0.85 = 232.9/week * 52/12 = 1,009.23/month
-    in_ccdf_max_rate_per_child: 1_009.23
+    # 170/week * 52/12 = 736.67/month
+    in_ccdf_max_rate_per_child: 736.67
 
 - name: Case 5, Registered Ministry base school age before and after.
   period: 2026-01
@@ -94,8 +93,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 73 * 0.65 = 47.45/week * 52/12 = 205.62/month (base School Age Before/After)
-    in_ccdf_max_rate_per_child: 205.62
+    # 40/week * 52/12 = 173.33/month
+    in_ccdf_max_rate_per_child: 173.33
 
 - name: Case 6, Registered Ministry PTQ 1 school age before and after.
   period: 2026-01
@@ -112,8 +111,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 92 * 0.65 = 59.8/week * 52/12 = 259.13/month (PTQ 1 differs from base only here)
-    in_ccdf_max_rate_per_child: 259.13
+    # 40/week * 52/12 = 173.33/month
+    in_ccdf_max_rate_per_child: 173.33
 
 - name: Case 7, special-needs infant gets 10% add-on.
   period: 2026-01
@@ -131,8 +130,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 374.4/week * 52/12 * 1.10 = 1,784.64/month
-    in_ccdf_max_rate_per_child: 1_784.64
+    # 387/week * 52/12 * 1.10 = 1,844.70/month
+    in_ccdf_max_rate_per_child: 1_844.70
 
 - name: Case 8, special-needs child age 16 still rated (age-19 extension).
   period: 2026-01
@@ -150,8 +149,8 @@
         members: [person1]
         state_code: IN
   output:
-    # School Age Before/After 71.5/week * 52/12 * 1.10 = 340.82/month
-    in_ccdf_max_rate_per_child: 340.82
+    # 51/week * 52/12 * 1.10 = 243.10/month
+    in_ccdf_max_rate_per_child: 243.10
 
 - name: Case 9, Accredited Exempt Center base school age before and after.
   period: 2026-01
@@ -168,8 +167,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 115 * 0.65 = 74.75/week * 52/12 = 323.92/month (differs from Exempt Center's 61.75 here)
-    in_ccdf_max_rate_per_child: 323.92
+    # 45/week * 52/12 = 195.00/month
+    in_ccdf_max_rate_per_child: 195.00
 
 - name: Case 10, Exempt Home base infant.
   period: 2026-01
@@ -186,8 +185,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 143 * 0.90 = 128.7/week * 52/12 = 557.70/month
-    in_ccdf_max_rate_per_child: 557.70
+    # 132/week * 52/12 = 572.00/month
+    in_ccdf_max_rate_per_child: 572.00
 
 - name: Case 11, Licensed Center PTQ 2 infant.
   period: 2026-01
@@ -204,8 +203,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 429 * 0.90 = 386.1/week * 52/12 = 1,673.10/month
-    in_ccdf_max_rate_per_child: 1_673.10
+    # 402/week * 52/12 = 1,742.00/month
+    in_ccdf_max_rate_per_child: 1_742.00
 
 # --- Age-group month-boundary rate switches (Licensed Center base) ---
 # Verifies the per-child rate changes exactly at the age cutoff, where the
@@ -226,8 +225,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Infant 374.4/week * 52/12 = 1,622.40/month
-    in_ccdf_max_rate_per_child: 1_622.40
+    # 387/week * 52/12 = 1,677.00/month
+    in_ccdf_max_rate_per_child: 1_677.00
 
 - name: Case 13, exactly 12 months switches to toddler rate.
   period: 2026-01
@@ -244,8 +243,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Toddler 294.3/week * 52/12 = 1,275.30/month
-    in_ccdf_max_rate_per_child: 1_275.30
+    # 313/week * 52/12 = 1,356.33/month
+    in_ccdf_max_rate_per_child: 1_356.33
 
 - name: Case 14, exactly 71 months still three to five rate.
   period: 2026-01
@@ -262,8 +261,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Three to five 196.35/week * 52/12 = 850.85/month
-    in_ccdf_max_rate_per_child: 850.85
+    # 191/week * 52/12 = 827.67/month
+    in_ccdf_max_rate_per_child: 827.67
 
 - name: Case 15, exactly 72 months switches to kindergarten rate.
   period: 2026-01
@@ -280,8 +279,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Kindergarten 143/week * 52/12 = 619.67/month
-    in_ccdf_max_rate_per_child: 619.67
+    # 163/week * 52/12 = 706.33/month
+    in_ccdf_max_rate_per_child: 706.33
 
 - name: Case 16, exactly 84 months switches to school age rate.
   period: 2026-01
@@ -298,25 +297,53 @@
         members: [person1]
         state_code: IN
   output:
-    # School Age Before/After 71.5/week * 52/12 = 309.83/month
-    in_ccdf_max_rate_per_child: 309.83
+    # 51/week * 52/12 = 221.00/month
+    in_ccdf_max_rate_per_child: 221.00
 
 # --- Pre-cut rate era (before October 5, 2025) ---
 
-- name: Case 17, pre-cut era uses the FY2023 rate.
-  period: 2025-01
+- name: Case 17, October 2025 starts under the FY2023 rate.
+  period: 2025-10
   absolute_error_margin: 0.1
   input:
     people:
       person1:
-        age: 0.5
-        is_tax_unit_dependent: true
+        age: {2025: 0.5}
+        is_tax_unit_dependent: {2025: true}
         in_ccdf_provider_type: LICENSED_CENTER
         in_ccdf_ptq_level: BASE
     households:
       household:
         members: [person1]
-        state_code: IN
+        state_code: {2025: IN}
+        county: {2025: BENTON_COUNTY_IN}
   output:
-    # Pre-cut infant 416/week * 52/12 = 1,802.67/month
+    # On October 1, the FY2023 infant rate was 416/week * 52/12 = 1,802.67/month
     in_ccdf_max_rate_per_child: 1_802.67
+
+- name: Case 18, licensed center base infant rate by county.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, UNKNOWN]
+    age: [0.5, 0.5, 0.5, 0.5]
+    is_tax_unit_dependent: [true, true, true, true]
+  output:
+    # Urban 411, mixed 387, rural 369, and unknown defaults to mixed.
+    # Each weekly rate times 52/12 gives the monthly ceiling.
+    in_ccdf_max_rate_per_child: [1_781, 1_677, 1_599, 1_677]
+
+- name: Case 19, November 2025 exempt provider rates at Paths to Quality level 4.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [IN, IN, IN]}
+    county_fips: {2025: ["18097", "18097", "18097"]}
+    age: {2025: [8, 8, 8]}
+    is_tax_unit_dependent: {2025: [true, true, true]}
+    in_ccdf_provider_type: [EXEMPT_CENTER, ACCREDITED_EXEMPT_CENTER, EXEMPT_HOME]
+    in_ccdf_ptq_level: [PTQ_4, PTQ_4, PTQ_4]
+  output:
+    # Marion is urban. Weekly rates of 47 (base), 51, and 56 times 52/12.
+    in_ccdf_max_rate_per_child: [203.67, 221, 242.67]

@@ -1,0 +1,74 @@
+description: Indiana uses these county groups to set Child Care and Development Fund reimbursement ceilings.
+
+metadata:
+  propagate_metadata_to_children: true
+  period: year
+  unit: list
+  reference:
+    - title: Indiana OECOSL, Indiana three-region classification
+      href: https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=2
+
+# The other Indiana counties belong to the mixed region.
+urban:
+  values:
+    2025-10-05:
+      - ALLEN_COUNTY_IN
+      - CLARK_COUNTY_IN
+      - DELAWARE_COUNTY_IN
+      - ELKHART_COUNTY_IN
+      - HAMILTON_COUNTY_IN
+      - HENDRICKS_COUNTY_IN
+      - JOHNSON_COUNTY_IN
+      - LAKE_COUNTY_IN
+      - LAPORTE_COUNTY_IN
+      - MADISON_COUNTY_IN
+      - MARION_COUNTY_IN
+      - MONROE_COUNTY_IN
+      - PORTER_COUNTY_IN
+      - ST_JOSEPH_COUNTY_IN
+      - TIPPECANOE_COUNTY_IN
+      - VANDERBURGH_COUNTY_IN
+      - VIGO_COUNTY_IN
+
+rural:
+  values:
+    2025-10-05:
+      - BENTON_COUNTY_IN
+      - BLACKFORD_COUNTY_IN
+      - BROWN_COUNTY_IN
+      - CARROLL_COUNTY_IN
+      - CLAY_COUNTY_IN
+      - CRAWFORD_COUNTY_IN
+      - FOUNTAIN_COUNTY_IN
+      - FRANKLIN_COUNTY_IN
+      - FULTON_COUNTY_IN
+      - GIBSON_COUNTY_IN
+      - GREENE_COUNTY_IN
+      - HARRISON_COUNTY_IN
+      - JASPER_COUNTY_IN
+      - JAY_COUNTY_IN
+      - JENNINGS_COUNTY_IN
+      - MARTIN_COUNTY_IN
+      - NEWTON_COUNTY_IN
+      - OHIO_COUNTY_IN
+      - ORANGE_COUNTY_IN
+      - OWEN_COUNTY_IN
+      - PARKE_COUNTY_IN
+      - PERRY_COUNTY_IN
+      - PIKE_COUNTY_IN
+      - POSEY_COUNTY_IN
+      - PULASKI_COUNTY_IN
+      - PUTNAM_COUNTY_IN
+      - RANDOLPH_COUNTY_IN
+      - RIPLEY_COUNTY_IN
+      - RUSH_COUNTY_IN
+      - SPENCER_COUNTY_IN
+      - STARKE_COUNTY_IN
+      - SULLIVAN_COUNTY_IN
+      - SWITZERLAND_COUNTY_IN
+      - TIPTON_COUNTY_IN
+      - UNION_COUNTY_IN
+      - VERMILLION_COUNTY_IN
+      - WARREN_COUNTY_IN
+      - WASHINGTON_COUNTY_IN
+      - WHITE_COUNTY_IN
