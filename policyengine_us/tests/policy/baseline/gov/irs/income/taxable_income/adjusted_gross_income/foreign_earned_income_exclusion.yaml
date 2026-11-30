@@ -36,3 +36,22 @@
     # First: -$10,000 * (18,810.4 / 352.304) / (16,685.9 / 346.588).
     # Second: $2,000 * the same ratio.
     foreign_earned_income_exclusion: [-11_090.33, 2_218.07]
+
+- name: A later-ending annual input wins when annual inputs start together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40}
+    tax_units:
+      filing_unit:
+        members: [filer]
+        foreign_earned_income_exclusion:
+          2024: 10_000
+          "year:2024:2": 900
+  output:
+    foreign_earned_income_exclusion:
+      2024: 10_000
+      # Both inputs start in 2024. The two-year input ends later.
+      # $900 * (18,810.4 / 352.304) / (16,685.9 / 346.588) = $998.13.
+      2026: 998.13
