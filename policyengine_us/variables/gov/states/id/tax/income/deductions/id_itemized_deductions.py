@@ -43,8 +43,8 @@ class id_itemized_deductions(Variable):
         )
         medical_adjustment = federal_medical - claimant_medical
 
-        # Correct the medical component of derived itemized totals as well as
-        # premium overlap, so dependent-paid costs do not remain deducted here.
+        # In a derived total, an explicit Idaho medical deduction can replace
+        # the Schedule A amount used by default.
         limitation_adjustment = 0
         p = parameters(period).gov.irs.deductions.itemized.limitation
         if p.applies and p.obbb.applies:
