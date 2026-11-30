@@ -263,3 +263,74 @@
     # 0 + 18,090 = 18,090 <= 18,090. Counting the overdraft as a positive
     # amount would give 19,090.
     part_d_lis_resource_eligible: true
+
+- name: A single applicant who declares no burial use receives no exclusion.
+  period: 2026
+  input:
+    bank_account_assets: 17_000
+    part_d_lis_expects_burial_use: false
+  output:
+    # $17,000 > $16,590, with no $1,500 addition.
+    part_d_lis_resource_eligible: false
+
+- name: A withdrawable IRA counts as a liquid resource.
+  period: 2026
+  input:
+    part_d_lis_withdrawable_retirement_assets: 20_000
+  output:
+    # $20,000 > $16,590 + $1,500.
+    part_d_lis_resource_eligible: false
+
+- name: Specified non-home property belongs to the owner.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 75
+        is_household_head: true
+      owner:
+        age: 72
+        part_d_lis_owned_real_estate_equity: 20_000
+    marital_units:
+      head_unit:
+        members: [head]
+      owner_unit:
+        members: [owner]
+    households:
+      household:
+        members: [head, owner]
+        household_other_real_estate_equity: 20_000
+  output:
+    # The owner has $20,000, above $18,090. The head has $0.
+    part_d_lis_resource_eligible: [true, false]
+
+- name: Rental equity that fails its own return test still counts.
+  period: 2026
+  input:
+    bank_account_assets: 15_000
+    rental_income: 966
+    household_rental_property_equity: 7_500
+    part_d_lis_owned_real_estate_equity: 7_500
+    part_d_lis_rental_equity_meeting_return_test: 3_000
+  output:
+    # $750 >= .06 x $3,000, while $216 < .06 x $4,500. Count $4,500.
+    # $15,000 + $4,500 = $19,500 > $18,090.
+    part_d_lis_resource_eligible: false
+
+- name: Countable life insurance cash value was a resource before 2010.
+  period: 2009
+  input:
+    bank_account_assets: 12_000
+    part_d_lis_countable_life_insurance_value: 3_000
+  output:
+    # $12,000 + $3,000 = $15,000 > $11,010 + $1,500 = $12,510.
+    part_d_lis_resource_eligible: false
+
+- name: The 2010 change excludes life insurance cash value.
+  period: 2010
+  input:
+    bank_account_assets: 12_000
+    part_d_lis_countable_life_insurance_value: 3_000
+  output:
+    # $12,000 <= $11,010 + $1,500. The $3,000 is excluded.
+    part_d_lis_resource_eligible: true

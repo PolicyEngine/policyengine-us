@@ -38,7 +38,7 @@
   output:
     part_d_lis: 2_052
 
-- name: Enrollee in 2024, before the Inflation Reduction Act redesign.
+- name: Enrollee in 2024, before the full effects of the Part D redesign.
   period: 2024
   input:
     people:

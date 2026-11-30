@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 
 
 class part_d_lis_family_size(Variable):
@@ -19,10 +22,10 @@ class part_d_lis_family_size(Variable):
     )
 
     def formula(person, period, parameters):
-        couple_size = person.marital_unit.nb_persons()
         # Each tax unit's dependents count once, through the unit's head: on a
         # joint return the couple has one head, and spouses who file
         # separately each head their own return.
         head = person("is_tax_unit_head", period)
         dependents = person.tax_unit("tax_unit_dependents", period)
-        return couple_size + person.marital_unit.sum(where(head, dependents, 0))
+        size = _ssi_couple_total(person, period, 1 + where(head, dependents, 0))
+        return size.astype(int)

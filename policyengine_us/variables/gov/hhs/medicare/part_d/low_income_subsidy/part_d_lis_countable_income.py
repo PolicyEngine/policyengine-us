@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
-    _apply_ssi_exclusions,
+    _apply_ssi_exclusions_monthly,
+)
+
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
 )
 
 
@@ -9,17 +13,12 @@ class part_d_lis_countable_income(Variable):
     entity = Person
     label = "Medicare Part D low-income subsidy countable income"
     documentation = (
-        "Annual countable income for the Part D low-income subsidy: the "
-        "Supplemental Security Income definition of income, for the person "
-        "and a spouse living with them, without in-kind support and "
-        "maintenance or interest and dividends. Each unearned source counts "
-        "for each person at no less than zero, so a rental loss does not "
-        "offset other income. The $20 general, $65 earned and one-half "
-        "earned income exclusions apply once to the combined income. Not "
-        "modeled: the Social Security cost-of-living increase, which SSA "
-        "leaves out through the month after the new poverty guidelines are "
-        "published (20 CFR 418.3340(f)); the model counts the year's "
-        "benefits in full."
+        "Countable income in the determination period for the person and a "
+        "spouse living with them. Annual inputs are used for full-year "
+        "determinations. For a first application, amounts received before "
+        "the application month can be supplied separately. Interest and "
+        "dividends are excluded, and in-kind support counts only before "
+        "2010. The standard exclusions apply once to the combined income."
     )
     unit = USD
     definition_period = YEAR
@@ -35,7 +34,7 @@ class part_d_lis_countable_income(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0500830505",
     )
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
         p = parameters(period)
         excluded = p.gov.hhs.medicare.part_d.low_income_subsidy.income.excluded_sources
         # SSI's unearned income sources without the ones the subsidy excludes,
@@ -50,11 +49,47 @@ class part_d_lis_countable_income(Variable):
         # offset other income (POMS SI 00830.505), so no source counts below
         # zero, for either spouse.
         unearned = person.filled_array(0.0)
+        exclusions = {
+            "retirement_distributions": "part_d_lis_retirement_resource_conversion",
+            "social_security": "part_d_lis_social_security_cola_exclusion",
+        }
         for source in sources:
-            unearned = unearned + max_(person(source, period), 0)
+            amount = person(source, period)
+            if source in exclusions:
+                amount = amount - max_(person(exclusions[source], period), 0)
+            unearned = unearned + max_(amount, 0)
+        if period.start.year < 2010:
+            unearned = unearned + max_(person("part_d_lis_in_kind_support", period), 0)
+
         earned = person("ssi_earned_income", period)
-        # A spouse's income counts whether or not the spouse applies or is
-        # eligible, and the exclusions apply once to the couple's income.
-        couple_earned = person.marital_unit.sum(earned)
-        couple_unearned = person.marital_unit.sum(unearned)
-        return _apply_ssi_exclusions(couple_earned, couple_unearned, parameters, period)
+        impairment = max_(
+            person("part_d_lis_impairment_work_expense_exclusion", period), 0
+        )
+        blind = max_(person("part_d_lis_blind_work_expense_exclusion", period), 0)
+        spouse = _ssi_spouse_index(person, period)
+        spouse_row = max_(spouse, 0)
+
+        def couple_total(amount):
+            return amount + where(spouse >= 0, amount[spouse_row], 0)
+
+        months = 13 - np.clip(person("part_d_lis_application_month", period), 1, 12)
+        before_earned = max_(
+            person("part_d_lis_pre_application_earned_income", period), 0
+        )
+        before_unearned = max_(
+            person("part_d_lis_pre_application_unearned_income", period), 0
+        )
+        included_earned = max_(
+            couple_total(earned) - where(months < 12, before_earned, 0), 0
+        )
+        included_unearned = max_(
+            couple_total(unearned) - where(months < 12, before_unearned, 0), 0
+        )
+        return months * _apply_ssi_exclusions_monthly(
+            included_earned / months,
+            included_unearned / months,
+            parameters,
+            period,
+            impairment_work_expense=couple_total(impairment) / months,
+            blind_work_expense=couple_total(blind) / months,
+        )

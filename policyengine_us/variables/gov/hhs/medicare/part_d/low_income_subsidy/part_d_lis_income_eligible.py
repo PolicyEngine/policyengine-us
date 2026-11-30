@@ -13,11 +13,19 @@ class part_d_lis_income_eligible(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0603020055",
     )
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
         p = parameters(period).gov.hhs.medicare.part_d.low_income_subsidy.eligibility
         family_size = person("part_d_lis_family_size", period)
         state_group = person.household("state_group_str", period)
-        income_limit = p.income_limit * fpg(
-            family_size, state_group, period, parameters
-        )
+        if period.start.year < 2017:
+            guidelines = person.filled_array(0.0)
+            for region in ("CONTIGUOUS_US", "AK", "HI"):
+                amounts = np.asarray(getattr(p.historical_poverty_guidelines, region))
+                size = np.clip(family_size, 1, 8)
+                regional = amounts[size - 1] + max_(family_size - 8, 0) * amounts[8]
+                guidelines = where(state_group == region, regional, guidelines)
+        else:
+            guidelines = fpg(family_size, state_group, period, parameters)
+        months = 13 - np.clip(person("part_d_lis_application_month", period), 1, 12)
+        income_limit = p.income_limit * guidelines * months / MONTHS_IN_YEAR
         return person("part_d_lis_countable_income", period) < income_limit

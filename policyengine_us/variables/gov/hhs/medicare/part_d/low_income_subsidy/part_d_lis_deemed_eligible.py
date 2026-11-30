@@ -7,9 +7,10 @@ class part_d_lis_deemed_eligible(Variable):
     label = "Deemed eligible for the Medicare Part D low-income subsidy"
     documentation = (
         "Treated as eligible for the full subsidy without an income or "
-        "resource test: full-benefit dual eligibles (Medicaid enrollees), "
+        "resource test: full-benefit dual eligibles (Title XIX Medicaid enrollees), "
         "Supplemental Security Income recipients, and people eligible for a "
-        "Medicare Savings Program (QMB, SLMB or QI)."
+        "Medicare Savings Program (QMB, SLMB or QI). Deeming from July through "
+        "December also applies in the following year."
     )
     definition_period = YEAR
     reference = (
@@ -18,7 +19,7 @@ class part_d_lis_deemed_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        medicaid = person("medicaid_enrolled", period)
-        ssi = add(person, period, ["ssi"]) > 0
+        automatic = person("part_d_lis_automatic_enrollment", period)
         msp = add(person, period, ["msp_eligible"]) > 0
-        return medicaid | ssi | msp
+        carryover = person("part_d_lis_deemed_in_second_half", period.last_year)
+        return automatic | msp | carryover

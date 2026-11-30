@@ -117,3 +117,100 @@
   output:
     # (14,400 / 12 - 20) x 12 = 14,160.
     part_d_lis_countable_income: 14_160
+
+- name: Liquidation of an accessible IRA converts a resource to cash.
+  period: 2026
+  input:
+    retirement_distributions: 5_000
+    part_d_lis_retirement_resource_conversion: 5_000
+    bank_account_assets: 5_000
+  output:
+    # The entire $5,000 is a resource conversion, so countable income is $0.
+    part_d_lis_countable_income: 0
+
+- name: Periodic benefits remain income when some funds come from a liquidation.
+  period: 2026
+  input:
+    retirement_distributions: 8_000
+    part_d_lis_retirement_resource_conversion: 5_000
+  output:
+    # $8,000 - $5,000 - 12 x $20 = $2,760.
+    part_d_lis_countable_income: 2_760
+
+- name: First-time July applicant has no income from July through December.
+  period: 2026
+  input:
+    employment_income: 60_000
+    part_d_lis_application_month: 7
+    part_d_lis_pre_application_earned_income: 60_000
+  output:
+    # $60,000 - $60,000 = $0. Six months give a limit of $23,940 / 2.
+    part_d_lis_countable_income: 0
+    part_d_lis_income_eligible: true
+
+- name: A July applicant with income exactly at half the annual limit fails.
+  period: 2026
+  input:
+    social_security: 12_090
+    part_d_lis_application_month: 7
+  output:
+    # $12,090 - 6 x $20 = $11,970. The limit is $23,940 x 6 / 12.
+    part_d_lis_countable_income: 11_970
+    part_d_lis_income_eligible: false
+
+- name: Temporary Social Security COLA amount reduces unearned income.
+  period: 2026
+  input:
+    social_security: 12_000
+    part_d_lis_social_security_cola_exclusion: 100
+  output:
+    # $12,000 - $100 - 12 x $20 = $11,660.
+    part_d_lis_countable_income: 11_660
+
+- name: Impairment-related and blind work exclusions use different steps.
+  period: 2026
+  input:
+    people:
+      impairment:
+        employment_income: 10_000
+        part_d_lis_impairment_work_expense_exclusion: 1_630
+      blind:
+        employment_income: 10_000
+        part_d_lis_blind_work_expense_exclusion: 2_500
+    marital_units:
+      impairment_unit:
+        members: [impairment]
+      blind_unit:
+        members: [blind]
+  output:
+    # ($10,000 - $1,020 - $1,630) / 2 = $3,675.
+    # ($10,000 - $1,020) / 2 - $2,500 = $1,990.
+    part_d_lis_countable_income: [3_675, 1_990]
+
+- name: Countable in-kind support was included before 2010.
+  period: 2009
+  input:
+    part_d_lis_in_kind_support: 600
+    interest_income: 1_000
+  output:
+    # $600 - 12 x $20 = $360. Interest was already excluded.
+    part_d_lis_countable_income: 360
+
+- name: The 2010 change excludes in-kind support.
+  period: 2010
+  input:
+    part_d_lis_in_kind_support: 600
+  output:
+    # All $600 is excluded.
+    part_d_lis_countable_income: 0
+
+- name: A July applicant excludes unearned income received before July.
+  period: 2026
+  input:
+    social_security: 20_000
+    part_d_lis_application_month: 7
+    part_d_lis_pre_application_unearned_income: 9_000
+  output:
+    # $20,000 - $9,000 - 6 x $20 = $10,880 < $11,970.
+    part_d_lis_countable_income: 10_880
+    part_d_lis_income_eligible: true

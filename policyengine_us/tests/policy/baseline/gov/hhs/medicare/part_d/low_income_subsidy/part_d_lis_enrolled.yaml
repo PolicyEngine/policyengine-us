@@ -96,3 +96,24 @@
     medicare_part_d_enrolled: false
     part_d_lis_enrolled: false
     part_d_lis: 0
+
+- name: Illinois state-only coverage does not bypass the take-up flag.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        il_hbi_eligible: true
+        medicaid_category: NONE
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: true
+        ssi: 0
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # No Title XIX or SSI route and no take-up, so there is no enrollment.
+    medicaid_enrolled: true
+    part_d_lis_enrolled: false

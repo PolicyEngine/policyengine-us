@@ -60,3 +60,33 @@
   output:
     # 2023: 1.35 x 14,580 = 19,683 < 21,000 < 1.5 x 14,580 = 21,870.
     part_d_lis_income_eligible: true
+
+- name: Texas applicant qualifies under the 2014 guideline.
+  period: 2014
+  input:
+    part_d_lis_family_size: 1
+    part_d_lis_countable_income: 17_000
+    state_code: TX
+  output:
+    # $17,000 < 1.5 x $11,670 = $17,505.
+    part_d_lis_income_eligible: true
+
+- name: Texas family of two exceeds the 2016 guideline.
+  period: 2016
+  input:
+    part_d_lis_family_size: 2
+    part_d_lis_countable_income: 24_045
+    state_code: TX
+  output:
+    # $24,045 >= 1.5 x $16,020 = $24,030.
+    part_d_lis_income_eligible: false
+
+- name: Alaska family of nine uses the published 2016 eight-person base.
+  period: 2016
+  input:
+    part_d_lis_family_size: 9
+    part_d_lis_countable_income: 84_550
+    state_code: AK
+  output:
+    # $84,550 >= 1.5 x ($51,120 + $5,200) = $84,480.
+    part_d_lis_income_eligible: false

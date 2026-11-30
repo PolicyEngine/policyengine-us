@@ -7,7 +7,7 @@ class part_d_lis_enrolled(Variable):
     label = "Enrolled in the Medicare Part D low-income subsidy"
     documentation = (
         "Medicare pays the subsidy only for people enrolled in a Part D plan "
-        "(medicare_part_d_enrolled). Medicaid enrollees and Supplemental "
+        "(medicare_part_d_enrolled). Full-benefit dual enrollees and Supplemental "
         "Security Income recipients get the subsidy without applying; other "
         "eligible people in a plan get it if they take it up. CMS enrolls "
         "subsidy-eligible people who don't choose a plan, and any of them "
@@ -20,10 +20,8 @@ class part_d_lis_enrolled(Variable):
         "takes_up_medicare_part_d_if_eligible should set it true for "
         "Medicaid enrollees and SSI recipients other than those who decline "
         "and covered retirees who don't choose a plan; a person whose Part D "
-        "input is false gets no subsidy. "
-        "Not modeled: people deemed eligible from July to December stay "
-        "deemed eligible through the following year (423.773(c)(2)(ii)); the "
-        "model tests each year on its own."
+        "input is false gets no subsidy. A beneficiary with a prior second-half "
+        "deeming determination keeps the subsidy for the following year."
     )
     definition_period = YEAR
     reference = (
@@ -36,7 +34,7 @@ class part_d_lis_enrolled(Variable):
 
     def formula(person, period, parameters):
         in_part_d = person("medicare_part_d_enrolled", period)
-        medicaid = person("medicaid_enrolled", period)
-        ssi = add(person, period, ["ssi"]) > 0
+        automatic = person("part_d_lis_automatic_enrollment", period)
+        carryover = person("part_d_lis_deemed_in_second_half", period.last_year)
         takes_up = person("takes_up_part_d_lis_if_eligible", period)
-        return in_part_d & (medicaid | ssi | takes_up)
+        return in_part_d & (automatic | carryover | takes_up)

@@ -4,6 +4,7 @@ values:
     - bank_account_assets
     - stock_assets
     - bond_assets
+    - part_d_lis_withdrawable_retirement_assets
 
 metadata:
   unit: list
@@ -12,9 +13,8 @@ metadata:
   reference:
     # SSA counts liquid resources (cash, financial accounts, stocks, bonds,
     # mutual funds, retirement accounts and similar) and equity in real
-    # property other than the home. The model has no retirement account
-    # balances. Real estate is a household amount in the model, so it is in
-    # household_sources.yaml.
+    # property other than the home. Household real estate without owner data
+    # is listed in household_sources.yaml.
     - title: 20 CFR § 418.3405 - What types of resources do we count?
       href: https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3405
     - title: 42 CFR § 423.772 - Definitions (resources)

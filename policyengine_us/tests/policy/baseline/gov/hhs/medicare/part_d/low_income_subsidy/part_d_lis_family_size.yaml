@@ -109,3 +109,27 @@
         members: [spouse2, child2]
   output:
     part_d_lis_family_size: [4, 1, 4, 1]
+
+- name: A grandchild in an implicit marital unit is a dependent.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 70
+        social_security: 12_000
+      grandchild:
+        age: 12
+        is_tax_unit_dependent: true
+        social_security: 5_000
+        bank_account_assets: 20_000
+    tax_units:
+      return:
+        members: [grandparent, grandchild]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # Family sizes: 1 + 1 for the grandparent and 1 for the grandchild.
+    part_d_lis_family_size: [2, 1]
+    # Separate incomes after the $240 exclusion: $11,760 and $4,760.
+    part_d_lis_countable_income: [11_760, 4_760]
+    # Compare $0 and $20,000 separately with $16,590 + $1,500 = $18,090.
+    part_d_lis_resource_eligible: [true, false]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class part_d_lis_resource_eligible(Variable):
@@ -6,13 +9,12 @@ class part_d_lis_resource_eligible(Variable):
     entity = Person
     label = "Resource eligible for the Medicare Part D low-income subsidy"
     documentation = (
-        "Countable resources of the person and a spouse living with them do "
-        "not exceed the individual or couple limit plus the burial funds "
-        "exclusion for each of them. Resources are the couple's financial "
-        "assets and, for the household head's couple, the household's "
-        "equity in real estate other than the home, with rental property "
-        "equity reduced by the exclusion for income-producing property. "
-        "Each amount counts at zero when negative."
+        "Resources of the applicant and a spouse living with them are "
+        "compared with the individual or couple limit, plus a burial "
+        "allowance for each person who expects to use resources for burial. "
+        "Use reported person-level equity when available. Otherwise assign "
+        "the household's non-home real estate to the head, or to the oldest "
+        "member when there is no head."
     )
     definition_period = YEAR
     reference = (
@@ -34,9 +36,18 @@ class part_d_lis_resource_eligible(Variable):
         own = person.filled_array(0.0)
         for source in p.sources:
             own = own + max_(person(source, period), 0)
-        # A household amount does not say whose it is. It counts in full for
-        # the marital unit of the household head (the oldest member when no
-        # head is designated), so it counts for one couple.
+        if period.start.year < 2010:
+            own = own + max_(
+                person("part_d_lis_countable_life_insurance_value", period), 0
+            )
+
+        equity = person("part_d_lis_owned_real_estate_equity", period)
+        reported_ownership = person.household.any(equity >= 0)
+        qualifying_rental_equity = max_(
+            person("part_d_lis_rental_equity_meeting_return_test", period), 0
+        )
+        qualifying_rental_equity = min_(qualifying_rental_equity, max_(equity, 0))
+        # For household-only inputs, assign the amounts to one owner.
         is_household_head = person("is_household_head", period)
         has_household_head = person.household.any(is_household_head)
         age = person("age", period)
@@ -50,9 +61,21 @@ class part_d_lis_resource_eligible(Variable):
             household_amount = household_amount + max_(
                 person.household(source, period), 0
             )
-        resources = person.marital_unit.sum(
-            own + holds_household_amount * household_amount
+        own = own + where(
+            reported_ownership,
+            max_(equity, 0),
+            holds_household_amount * household_amount,
         )
-        couple_size = person.marital_unit.nb_persons()
-        limit = where(couple_size == 2, p.limit.couple, p.limit.individual)
-        return resources <= limit + p.burial_exclusion * couple_size
+        spouse = _ssi_spouse_index(person, period)
+        spouse_row = max_(spouse, 0)
+        resources = own + where(spouse >= 0, own[spouse_row], 0)
+        couple_qualifying_equity = qualifying_rental_equity + where(
+            spouse >= 0, qualifying_rental_equity[spouse_row], 0
+        )
+        resources = resources - min_(
+            couple_qualifying_equity, p.rental_property.equity_exclusion
+        )
+        burial = person("part_d_lis_expects_burial_use", period).astype(int)
+        allowance_count = burial + where(spouse >= 0, burial[spouse_row], 0)
+        limit = where(spouse >= 0, p.limit.couple, p.limit.individual)
+        return resources <= limit + p.burial_exclusion * allowance_count
