@@ -1,4 +1,4 @@
-description: A scenario applies the IRS Notice 2025-69 enforcement transition to tips from a listed occupation, without imposing the specified service trade or business exclusion. The statutory baseline keeps the exclusion.
+description: A scenario applies the IRS Notice 2025-69 enforcement transition to tips from a listed occupation, without imposing the specified service trade or business exclusion. The statutory baseline keeps the exclusion. Enable this for modeled deduction years when the assumed return filing dates fall in the IRS transition. The transition ends January 1 of the first calendar year after final regulations on SSTB determinations and related reporting.
 
 values:
   0000-01-01: false
@@ -9,6 +9,6 @@ metadata:
   label: Qualified tips administrative transition relief
   reference:
     - title: 26 U.S.C. 224(d)(2)(B)
-      href: https://www.law.cornell.edu/uscode/text/26/224#d_2_B
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=101
     - title: "IRS Notice 2025-69, Part III.A.1 through A.2 #page 15-16,18"
       href: https://www.irs.gov/pub/irs-drop/n-25-69.pdf#page=15

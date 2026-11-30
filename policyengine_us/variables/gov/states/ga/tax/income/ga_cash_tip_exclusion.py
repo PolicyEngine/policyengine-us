@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.tip_income.tip_income_deduction_occupation_requirement_met import (
+    is_sstb_for_tip_income_deduction,
+)
 
 
 class ga_cash_tip_exclusion(Variable):
@@ -26,14 +29,9 @@ class ga_cash_tip_exclusion(Variable):
         # charged, and mandatory categories. Reasonable approximation in
         # practice, since `tip_income` typically reflects voluntary tips.
         #
-        # The bill defines "occupation that customarily and regularly
-        # receives tips" by explicit reference to the federal Treasury
-        # Tipped Occupation Code list and additionally excludes "occupations
-        # excluded under Section 63 of the Internal Revenue Code." We use
-        # `tip_income_deduction_occupation_requirement_met`, which checks
-        # the Treasury list and excludes Specified Service Trades or
-        # Businesses (via `~is_sstb`) — the IRC § 199A SSTB list is the
-        # standard federal proxy for the occupation-exclusion clause.
+        # Use the federal occupation result for the Treasury list. Apply
+        # Georgia's SSTB proxy under § 48-7-27(a)(17)(D)(ii) in either
+        # federal relief setting.
         #
         # § 48-7-27(a) subtracts the exclusion from the taxpayer's federal
         # adjusted gross income. A dependent's tips are the dependent's own
@@ -43,7 +41,7 @@ class ga_cash_tip_exclusion(Variable):
         tip_income = person("tip_income", period)
         occupation_eligible = person(
             "tip_income_deduction_occupation_requirement_met", period
-        )
+        ) & ~is_sstb_for_tip_income_deduction(person, period)
         not_dependent = ~person("is_tax_unit_dependent", period)
         qualified_tips = tip_income * occupation_eligible * not_dependent
         cap = parameters(period).gov.states.ga.tax.income.agi.exclusions.tips.cap

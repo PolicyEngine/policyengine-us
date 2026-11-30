@@ -11,7 +11,7 @@ class treasury_tipped_occupation_code(Variable):
         "https://www.irs.gov/irb/2026-18_IRB#TD-10044",
     ]
     documentation = (
-        "Treasury Tipped Occupation Code (TTOC) from 26 CFR 1.224-1(i). "
+        "Treasury Tipped Occupation Code (TTOC) from 26 CFR 1.224-1(h). "
         "Use 0 if the person did not receive tips in "
         "a Treasury-listed tipped occupation."
     )
