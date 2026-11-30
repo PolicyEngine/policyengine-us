@@ -8,15 +8,18 @@ class aca_magi_fraction(Variable):
     documentation = (
         "Household income as a fraction of the prior-year federal poverty "
         "line for the premium tax credit tax family and the state of "
-        "residence in the coverage year (Form 8962 line 5), truncated to "
-        "whole percentage points as Worksheet 2 instructs."
+        "residence in the coverage year (Form 8962 line 5). From 2015, "
+        "Worksheet 2 truncates the ratio to whole percentage points."
     )
     reference = (
+        # PDF page 8: Worksheet 2 truncation starts in 2015.
+        "https://www.irs.gov/pub/irs-prior/i8962--2015.pdf#page=8",
         # PDF pages 8-9: line 4 (prior-year poverty line for the line 1
         # family size and the state of residence) and line 5 Worksheet 2
         # (truncation).
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
-        "https://www.law.cornell.edu/cfr/text/26/1.36B-1#h",
+        # 26 CFR 1.36B-1(h), Federal Register page 30387.
+        "https://www.govinfo.gov/content/pkg/FR-2012-05-23/pdf/2012-12421.pdf#page=11",
     )
     definition_period = YEAR
 
@@ -36,3 +39,16 @@ class aca_magi_fraction(Variable):
         # quotient that isn't exactly representable.
         percent = 100 * magi / where(has_guideline, guideline, 1)
         return where(has_guideline, np.floor(percent) / 100, np.inf)
+
+    def formula_2015(tax_unit, period, parameters):
+        magi = max_(0, tax_unit("aca_magi", period))
+        guideline = tax_unit("aca_fpg", period).astype(np.float64)
+        has_guideline = guideline > 0
+        safe_guideline = where(has_guideline, guideline, 1)
+        next_percent = np.ceil(100 * magi.astype(np.float64) / safe_guideline)
+        # Compare income with the whole-percent boundary at the precision of
+        # the stored MAGI, so a boundary amount represented slightly below
+        # its decimal value counts at that boundary.
+        boundary = (next_percent * safe_guideline / 100).astype(magi.dtype)
+        percent = next_percent - (magi < boundary)
+        return where(has_guideline, percent / 100, np.inf)
