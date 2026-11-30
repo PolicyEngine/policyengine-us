@@ -15,7 +15,8 @@ class sc_state_tax_addback(Variable):
         "Set tax_unit_itemizes to the federal election if it differs from the model."
     )
     reference = (
-        "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=4",
+        # PDF pages 5–6
+        "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=5",
         "https://dor.sc.gov/forms-site/Forms/SC1040_2022.pdf#page=2",
         "https://dor.sc.gov/forms-site/Forms/SC1040inst_2022.pdf#page=2",
         "https://www.scstatehouse.gov/code/t12c006.php",  # SECTION 12-6-1130 (2)

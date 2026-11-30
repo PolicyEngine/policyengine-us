@@ -12,7 +12,8 @@ class sc_salt_conformity_addback(Variable):
     reference = (
         "https://www.scstatehouse.gov/Archives/CodeofLaws2025/t12c006.php#12-6-1130",
         "https://dor.sc.gov/income-tax-south-carolina-internal-revenue-code-conformity-update",
-        "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=4",
+        # PDF pages 5–7
+        "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=5",
     )
 
     def formula_2025(tax_unit, period, parameters):

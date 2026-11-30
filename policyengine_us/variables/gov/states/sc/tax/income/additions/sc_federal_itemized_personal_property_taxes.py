@@ -12,4 +12,4 @@ class sc_federal_itemized_personal_property_taxes(Variable):
         "South Carolina input for federal Schedule A line 5c. "
         "Use personal_property_taxes to supply line 5c directly."
     )
-    reference = "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=4"
+    reference = "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=6"
