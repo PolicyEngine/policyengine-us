@@ -44,3 +44,53 @@
     is_full_time_student: true
   output:
     in_is_qualifying_dependent_child: false
+
+- name: Indiana nonstudent dependent age 18.5 qualifies for the additional exemption
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 25_000
+        is_tax_unit_head: true
+      child:
+        age: 18.5
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: IN
+  output:
+    # One dependent under age 19 x 1,500 = 1,500.
+    in_is_qualifying_dependent_child: [false, true]
+    in_additional_exemptions: 1_500
+
+- name: Indiana student age 23.5 qualifies under the claimant filing exception
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 25_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 23.5
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: IN
+  output:
+    # One full-time student under age 24 x 1,500 = 1,500.
+    in_is_qualifying_dependent_child: [false, true]
+    in_additional_exemptions: 1_500

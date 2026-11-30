@@ -18,12 +18,12 @@ class in_nonpublic_school_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states["in"].tax.income.deductions.nonpublic_school
-        # Law specifies dependent children who attended a nonpublic school in
-        # Indiana for 180 days or more and for whom non-reimbursed education
-        # expenditures were made; using a national var here to save mem. A
-        # return on which the filer (or, if joint, either spouse) can be
-        # claimed as a dependent has no dependents (IRC 152(b)(1)).
-        children = add(tax_unit, period, ["is_in_k12_nonpublic_school"])
+        # IC 6-3-2-22 limits the deduction to the taxpayer's dependent
+        # children. School attendance proxies qualifying education expenses.
+        person = tax_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        attends_nonpublic_school = person("is_in_k12_nonpublic_school", period)
+        children = tax_unit.sum(dependent & attends_nonpublic_school)
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )

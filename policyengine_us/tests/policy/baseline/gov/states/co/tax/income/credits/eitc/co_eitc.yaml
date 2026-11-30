@@ -572,7 +572,7 @@
     # Without the claim this filer gets 324.5 (649 x 50%).
     co_eitc: 0
 
-- name: 2025 single filer who can be claimed as a dependent keeps the Colorado EITC for a qualifying child
+- name: 2025 Colorado filer who is another taxpayer's qualifying child gets no EITC
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -581,13 +581,15 @@
         age: 20
         employment_income: 10_000
         is_tax_unit_head: true
+        is_full_time_student: true
+        is_eitc_qualifying_child_elsewhere: true
         claimed_as_dependent_on_another_return: true
       child:
         age: 5
-        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
         members: [filer, child]
+        filing_status: SINGLE
     spm_units:
       spm_unit:
         members: [filer, child]
@@ -596,9 +598,8 @@
         members: [filer, child]
         state_code: CO
   output:
-    # The dependency bar applies only without a qualifying child:
-    # 0.34 x 10,000 = 3,400 federal EITC x 50% = 1,700.
-    co_eitc: 1_700
+    # The Rule 10 bar overrides 10,000 x 34% x 50% = 1,700.
+    co_eitc: 0
 
 - name: Colorado under-25 EITC nets a spouse's self-employment loss (50% x 7.65% x 6,000)
   period: 2023
@@ -629,3 +630,129 @@
     # wages, so federal earned income is $6,000 (Form 1040 EIC Worksheet B,
     # line 4b, combines both spouses' amounts on a joint return).
     co_eitc: 229.5
+
+- name: 2025 Colorado qualifying relative with a qualifying child keeps the EITC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 4_000
+        is_tax_unit_head: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    # 4,000 x 34% x 50% = 680. The filer is a qualifying relative.
+    co_eitc: 680
+
+- name: 2025 Colorado qualifying child of a refund-only claimant keeps the EITC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_full_time_student: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+        is_eitc_qualifying_child_elsewhere: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        has_tin: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    # The filing exception restores 10,000 x 34% x 50% = 1,700.
+    co_eitc: 1_700
+
+- name: 2025 Colorado 64.5-year-old ITIN filer meets the childless age test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 64.5
+        employment_income: 1_000
+        is_tax_unit_head: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        has_tin: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: CO
+  output:
+    # Age 64 is under 65. With the filing exception, 1,000 x 7.65% x 50% = 38.25.
+    co_eitc: 38.25
+
+- name: 2025 Colorado 24.5-year-old filer meets the younger-filer age test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 24.5
+        employment_income: 1_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: CO
+  output:
+    # Age 24 is under 25. With the filing exception, 1,000 x 7.65% x 50% = 38.25.
+    co_eitc: 38.25
+
+- name: Colorado ITIN filer can be barred by Rule 10 even without a dependent claim
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_full_time_student: true
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_eitc_qualifying_child_elsewhere: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    # No actual dependent claim is needed to bar 10,000 x 34% x 50% = 1,700.
+    co_eitc: 0

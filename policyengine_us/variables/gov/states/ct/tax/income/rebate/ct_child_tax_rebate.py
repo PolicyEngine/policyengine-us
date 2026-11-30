@@ -35,9 +35,8 @@ class ct_child_tax_rebate(Variable):
         reduction_start = p.reduction.start[filing_status]
 
         person = tax_unit.members
-        # Age is measured at the period, not "as of December 31, 2021"
-        # (Sec. 411(a)(1)); PE's age has no within-year date (PE-wide limitation).
-        age = person("age", period)
+        # Use completed years for the statutory age on December 31, 2021.
+        age = np.floor(person("age", period))
         # is_tax_unit_dependent (structurally ~head & ~spouse) proxies
         # Sec. 411(b)(1)'s requirement that the child be validly claimed as a
         # dependent on the 2021 federal return.

@@ -16,11 +16,10 @@ class ct_property_tax_credit_eligible(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ct.tax.income.credits.property_tax
         age_eligible = tax_unit("greater_age_head_spouse", period) >= p.age_threshold
-        # Through 2021, a filer under the age threshold qualifies only by
-        # "validly claiming one or more dependents". A return on which the
-        # filer (or, if joint, either spouse) can be claimed as a dependent
-        # has no dependents (IRC 152(b)(1)). From 2022 the age threshold is 0,
-        # so every filer is age eligible.
+        # From 2017 through 2021, a filer under 65 qualifies by validly
+        # claiming a dependent. IRC 152(b)(1) bars dependents if either
+        # filer can be claimed and the claimant filing exception is absent.
+        # The age threshold is zero in all other modeled years.
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )

@@ -224,3 +224,108 @@
         state_code: CT
   output:
     ct_property_tax_credit_eligible: true
+
+- name: 2015 Connecticut claimable filer under 65 qualifies for the property tax credit
+  period: 2015
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 25_000
+        is_tax_unit_head: true
+        real_estate_taxes: 300
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # The age and dependent restriction has not started. min(300, 300) = 300.
+    ct_property_tax_credit_eligible: true
+    ct_property_tax_credit_potential: 300
+
+- name: 2016 Connecticut claimable filer under 65 qualifies for the property tax credit
+  period: 2016
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 25_000
+        is_tax_unit_head: true
+        real_estate_taxes: 300
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # The age and dependent restriction has not started. min(300, 200) = 200.
+    ct_property_tax_credit_eligible: true
+    ct_property_tax_credit_potential: 200
+
+- name: 2017 Connecticut claimable filer under 65 is barred from the property tax credit
+  period: 2017
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 25_000
+        is_tax_unit_head: true
+        real_estate_taxes: 300
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # The filer is under 65 and cannot claim a dependent, so the credit is 0.
+    ct_property_tax_credit_eligible: false
+    ct_property_tax_credit_potential: 0
+
+- name: 2021 Connecticut filing exception restores the dependent route
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 25_000
+        is_tax_unit_head: true
+        real_estate_taxes: 300
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # One allowable dependent establishes eligibility. min(300, 200) = 200.
+    ct_property_tax_credit_eligible: true
+    ct_property_tax_credit_potential: 200

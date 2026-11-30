@@ -951,3 +951,71 @@
         state_code: CT
   output:
     ct_child_tax_rebate: 250
+
+- name: Connecticut child age 18.5 qualifies for the 2022 rebate
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 25_000
+        is_tax_unit_head: true
+      child:
+        age: 18.5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # One child under 19 x 250 with no income reduction.
+    ct_child_tax_rebate: 250
+
+- name: Connecticut child age 19 is too old for the 2022 rebate
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 25_000
+        is_tax_unit_head: true
+      child:
+        age: 19
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # Zero children under 19 x 250 = 0.
+    ct_child_tax_rebate: 0
+
+- name: Connecticut claimant filing exception restores the 2022 child rebate
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 22
+        employment_income: 25_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: CT
+  output:
+    # The filing exception restores one dependent x 250.
+    ct_child_tax_rebate: 250

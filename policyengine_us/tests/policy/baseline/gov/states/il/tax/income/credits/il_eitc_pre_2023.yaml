@@ -226,3 +226,26 @@
     # From 2023 35 ILCS 5/212(b-15) accepts an ITIN. Childless phase-in 7.65%
     # of 5,000 = 382.50 (below the 2023 maximum of 600); IL EIC 20% = 76.50.
     il_eitc: 76.5
+
+- name: Before the Illinois EITC expansion Rule 10 also bars the matched credit
+  period: 2022
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_full_time_student: true
+        is_eitc_qualifying_child_elsewhere: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    # The allowed EITC base after Rule 10 is 0, so the Illinois match is 0.
+    il_eitc: 0

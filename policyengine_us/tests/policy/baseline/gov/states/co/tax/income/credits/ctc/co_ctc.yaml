@@ -713,6 +713,8 @@
     # The 2023 credit is a share of the federal credit:
     # 2,000 for a child under 6.
     co_federal_ctc_maximum: 2_000
+    # 60% x min(1,600, 15% x (10,000 - 2,500)) = 675.
+    co_ctc: 675
 
 
 - name: 2025 single filer who can be claimed keeps the Colorado child tax credit when the would-be claimant meets the filing exception
@@ -761,3 +763,29 @@
     co_ctc: 1_200
     co_ctc_eligible_children_count: 1
     co_family_affordability_credit: [0, 3_200]
+
+- name: 2023 Colorado claimant filing exception restores the federal child credit basis
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 25
+        employment_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    # One child x 2,000 federal maximum. 60% x min(1,600, 15% x (10,000 - 2,500)) = 675.
+    co_federal_ctc_maximum: 2_000
+    co_ctc: 675

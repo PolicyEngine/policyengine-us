@@ -4,6 +4,16 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.section_911 import elects_section_911_exclusion
 
 
+def eitc_filer_is_qualifying_child_elsewhere(tax_unit, period):
+    """Apply IRC 32(c)(1)(B) and the claimant filing exception."""
+    person = tax_unit.members
+    return tax_unit.any(
+        person("is_tax_unit_head_or_spouse", period)
+        & person("is_eitc_qualifying_child_elsewhere", period)
+        & ~person("dependent_claimant_filing_exception", period)
+    )
+
+
 def eitc_filing_requirement_met(tax_unit, period):
     """Mirror the federal EITC filing condition used in the baseline formula."""
 

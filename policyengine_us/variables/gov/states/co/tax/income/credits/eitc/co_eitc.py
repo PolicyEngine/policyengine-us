@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
+    eitc_filer_is_qualifying_child_elsewhere,
 )
 
 
@@ -19,13 +20,16 @@ class co_eitc(Variable):
         "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
         # Publication 596: on a joint return, neither spouse may be claimable.
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+        # Part 2(d): qualifying child of another taxpayer.
+        "https://tax.colorado.gov/sites/tax/files/documents/DR0104TN_2025.pdf",
     )
     defined_for = StateCode.CO
 
     def formula(tax_unit, period, parameters):
         federal_eitc = tax_unit("eitc", period)
         person = tax_unit.members
-        age = person("age", period)
+        # Both routes use completed ages at the end of the tax year.
+        age = np.floor(person("age", period))
         has_tin = person("has_tin", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
@@ -101,4 +105,7 @@ class co_eitc(Variable):
         )
         p = parameters(period).gov.states.co.tax.income.credits
         state_eitc = max_(federal_eitc, max_(itin_eitc, under_25_eitc))
-        return state_eitc * p.eitc.match
+        filer_is_qualifying_child = eitc_filer_is_qualifying_child_elsewhere(
+            tax_unit, period
+        )
+        return state_eitc * p.eitc.match * ~filer_is_qualifying_child

@@ -15,7 +15,7 @@ class in_is_qualifying_dependent_child(Variable):
 
     def formula(person, period, parameters):
         dependent = person("is_tax_unit_dependent", period)
-        age = person("age", period)
+        age = np.floor(person("age", period))
         student = person("is_full_time_student", period)
         max_ages = (
             parameters(period)

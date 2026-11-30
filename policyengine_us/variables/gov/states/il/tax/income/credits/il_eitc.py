@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
+    eitc_filer_is_qualifying_child_elsewhere,
 )
 
 
@@ -19,16 +20,21 @@ class il_eitc(Variable):
         "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
         # Publication 596: on a joint return, neither spouse may be claimable.
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+        # Step 3, question 5: qualifying child of another person.
+        "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic-instr.pdf#page=5",
     )
     defined_for = StateCode.IL
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.il.tax.income.credits.eitc
+        filer_is_qualifying_child = eitc_filer_is_qualifying_child_elsewhere(
+            tax_unit, period
+        )
         if not p.expansion_in_effect:
             # Before 2023 the IL EIC is a percentage of the federal credit
             # allowed, with no age or ITIN route (35 ILCS 5/212(a); Schedule
             # IL-E/EIC Step 4, lines 5 and 6).
-            return tax_unit("eitc", period) * p.match
+            return tax_unit("eitc", period) * p.match * ~filer_is_qualifying_child
         person = tax_unit.members
         age = person("age", period)
         has_tin = person("has_tin", period)
@@ -57,4 +63,4 @@ class il_eitc(Variable):
             demographic_eligible,
             filer_has_tin,
         )
-        return state_eitc * p.match
+        return state_eitc * p.match * ~filer_is_qualifying_child

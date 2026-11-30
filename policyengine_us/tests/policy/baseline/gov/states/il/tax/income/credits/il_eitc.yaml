@@ -559,3 +559,108 @@
     # 5,155.07; IL EIC 20%: 1,031.01. Without netting, earned income would be
     # 40,000 and the IL EIC 20% x (6,604 - 0.2106 x 11,880) = 820.41.
     il_eitc: 1_031.01
+
+- name: 2025 Illinois filer who is another taxpayer's qualifying child gets no EITC or CTC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_full_time_student: true
+        is_eitc_qualifying_child_elsewhere: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    # Rule 10 bars 10,000 x 34% x 20% = 680. The CTC is 0 x 40% = 0.
+    il_eitc: 0
+    il_ctc: 0
+
+- name: 2025 Illinois qualifying child of a refund-only claimant keeps the EITC and CTC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_full_time_student: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+        is_eitc_qualifying_child_elsewhere: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    # The exception restores 10,000 x 34% x 20% = 680. The CTC is 680 x 40% = 272.
+    il_eitc: 680
+    il_ctc: 272
+
+- name: 2025 Illinois claimable childless filer gets EITC under the claimant filing exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 1_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: IL
+  output:
+    # 1,000 x 7.65% x 20% = 15.30 with the filing exception.
+    il_eitc: 15.3
+
+- name: 2025 Illinois claimable filer whose child has no TIN receives no EITC-based CTC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 1_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    # No child with a TIN counts for EITC on this return. The EITC is 0 and 0 x 40% = 0.
+    il_eitc: 0
+    il_ctc: 0

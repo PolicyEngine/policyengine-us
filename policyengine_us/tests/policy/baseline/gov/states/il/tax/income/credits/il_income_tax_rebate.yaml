@@ -298,3 +298,28 @@
   output:
     il_income_tax_rebate: [0, 0]
     il_property_tax_rebate: [0, 0]
+
+- name: Illinois filing exception restores the per-dependent 2022 rebate
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    # An unclaimed filer gets 50 plus 100 for one allowable dependent.
+    il_income_tax_rebate: 150

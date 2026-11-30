@@ -2,34 +2,51 @@
   period: 2021
   input:
     people:
-      child1: 
+      filer:
+        age: 30
+        employment_income: 1_000
+        is_tax_unit_head: true
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
         is_in_k12_nonpublic_school: true
-      child2: 
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
         is_in_k12_nonpublic_school: true
-    tax_unit: 
-      members: [child1, child2]
+    tax_units:
+      tax_unit:
+        members: [filer, child1, child2]
     households:
       household:
-        members: [child1, child2]
+        members: [filer, child1, child2]
         state_code: IN
   output:
+    # 2 dependent children x 1,000 = 2,000.
     in_nonpublic_school_deduction: 2_000
 
 - name: 1 qualifying kid
   period: 2021
   input:
     people:
-      child1: 
+      filer:
+        age: 30
+        employment_income: 1_000
+        is_tax_unit_head: true
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
         is_in_k12_nonpublic_school: true
-    tax_unit: 
-      members: [child1]
+    tax_units:
+      tax_unit:
+        members: [filer, child1]
     households:
       household:
-        members: [child1]
+        members: [filer, child1]
         state_code: IN
   output:
+    # 1 dependent child x 1,000 = 1,000.
     in_nonpublic_school_deduction: 1_000
-
 
 - name: 2025 single filer who can be claimed as a dependent, no nonpublic school deduction
   period: 2025
@@ -170,4 +187,49 @@
         members: [person_a, person_b, child]
         state_code: IN
   output:
+    in_nonpublic_school_deduction: 1_000
+
+- name: Indiana filer attending nonpublic school gets no deduction for their own schooling
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 1_000
+        is_tax_unit_head: true
+        is_in_k12_nonpublic_school: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: IN
+  output:
+    # Zero enrolled dependent children x 1,000 = 0.
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana claimant filing exception restores the nonpublic school deduction
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        is_in_k12_nonpublic_school: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: IN
+  output:
+    # One enrolled dependent child x 1,000 = 1,000.
     in_nonpublic_school_deduction: 1_000
