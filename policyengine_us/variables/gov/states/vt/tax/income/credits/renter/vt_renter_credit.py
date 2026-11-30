@@ -1,5 +1,45 @@
+from functools import lru_cache
+
 from policyengine_us.model_api import *
-from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
+from policyengine_us.parameters.gov.hud.fmr import fair_market_rents, nearest_fmr_year
+from policyengine_us.parameters.gov.hud.income_limits import (
+    available_income_limit_years,
+    lookup_income_limit,
+)
+from policyengine_us.tools.geography.county_helpers import (
+    county_is_in_state,
+    load_county_fips_dataset,
+    map_county_string_to_enum,
+)
+from policyengine_us.variables.gov.hud.hud_fair_market_rent import (
+    EXTRA_BEDROOM_FMR_INCREMENT,
+)
+from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+    County,
+)
+
+
+@lru_cache
+def _hud_renter_credit_bases(year):
+    counties = load_county_fips_dataset().query("state == 'VT'")
+    county_fips = counties["county_fips"]
+    county_indices = map_county_string_to_enum(
+        counties["county_name"], counties["state"]
+    )
+    county_keys = pd.Index(np.asarray(County._member_names_)[county_indices])
+    very_low = lookup_income_limit(county_fips.to_numpy(), year, "very_low_income_4")
+    four_bedroom = (
+        fair_market_rents.loc[
+            (fair_market_rents["year"] == nearest_fmr_year(year))
+            & (fair_market_rents["bedrooms"] == 4)
+        ]
+        .set_index("county_fips")["value"]
+        .reindex(county_fips)
+        .to_numpy(copy=True)
+    )
+    statewide = county_keys.isin(["FRANKLIN_COUNTY_VT", "GRAND_ISLE_COUNTY_VT"])
+    four_bedroom[statewide] = four_bedroom.mean()
+    return county_keys, very_low, four_bedroom, statewide
 
 
 class vt_renter_credit(Variable):
@@ -9,44 +49,73 @@ class vt_renter_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://legislature.vermont.gov/statutes/fullchapter/32/154",  # 6066(b)(2), (c)(2)
-        "https://law.justia.com/codes/vermont/2022/title-32/chapter-154/section-6066/",  # b
-        "https://tax.vermont.gov/sites/tax/files/documents/Income%20Booklet-2022.pdf#page=35",
-        # the formula used in this file is based on the excel sheet provided on the official Vermont government website
-        "https://tax.vermont.gov/individuals/renter-credit/calculator-and-credit-amounts",  # link for the excel sheet
+        "https://legislature.vermont.gov/statutes/section/32/154/06061",
+        "https://legislature.vermont.gov/statutes/section/32/154/06066",
+        "https://www.huduser.gov/portal/datasets/il/il24/IncomeLimitsMethodology-FY24.pdf#page=7",
+        "https://www.huduser.gov/portal/datasets/fmr.html",
     )
     defined_for = "vt_renter_credit_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.vt.tax.income.credits.renter
-        # The tables run through family size 8; larger households use the
-        # 8-person values, as in the Department of Taxes' renter credit
-        # calculator.
+        table_size = p.max_household_size
         tax_unit_size = tax_unit("tax_unit_size", period)
-        size = min_(tax_unit_size, p.max_household_size).astype(int)
-        # defined_for masks the output but does not stop the formula from
-        # running over every household, so non-Vermont households and Vermont
-        # households with unknown or another state's counties use Addison
-        # before indexing the county-keyed tables, which would otherwise raise
-        # ParameterNotFoundError.
-        county = tax_unit.household("county_str", period)
-        in_vt = tax_unit.household("state_code_str", period) == "VT"
+        size = clip(tax_unit_size, 1, table_size).astype(int)
+        household = tax_unit.household
+        in_vt = household("state_code_str", period) == "VT"
+        county = household("county_str", period)
+        enum_county = household("county", period).decode_to_str()
+        county = where(county_is_in_state(county, "VT"), county, enum_county)
         safe_county = where(
-            in_vt & county_has_state_suffix(county, "VT"),
-            county,
-            "ADDISON_COUNTY_VT",
+            in_vt & county_is_in_state(county, "VT"), county, "ADDISON_COUNTY_VT"
         )
-        # 32 V.S.A. 6066(b)(2): the fair market rent is for "a number of
-        # bedrooms equal to the number of personal exemptions" under
-        # 5811(21)(C), which allows none for a filer who can be claimed as a
-        # dependent and no dependents on a return where either filer can be.
-        exemptions = clip(tax_unit("exemptions_count", period), 0, 8)
-        # locate the values by family size and county
+
+        # Section 6066(b)(2) sizes bedrooms by personal exemptions, including
+        # zero for a filer with no exemption.
+        exemptions = tax_unit("exemptions_count", period)
         full_credit_income_limit = p.income_limit_ami.thirty_percent[size][safe_county]
         partial_credit_income_limit = p.income_limit_ami.fifty_percent[size][
             safe_county
         ]
-        fmr = p.fair_market_rent[exemptions][safe_county]
+        fmr = p.fair_market_rent[clip(exemptions, 0, table_size)][safe_county]
+
+        year = period.start.year
+        county_keys, very_low, four_bedroom, statewide = _hud_renter_credit_bases(year)
+        county_index = county_keys.get_indexer(safe_county.astype(str))
+        sizes, size_index = np.unique(tax_unit_size, return_inverse=True)
+        # HUD uses 132% of the four-person limit at size eight and adds
+        # eight percentage points per additional person. HUD permits using
+        # unrounded limits for sizes above eight.
+        large_very_low = (1 + 0.08 * (sizes[:, None] - 4)) * very_low
+        income_year = min_(year, available_income_limit_years[-1])
+        fpg = parameters(str(income_year)).gov.hhs.fpg
+        poverty = (
+            fpg.first_person.CONTIGUOUS_US
+            + (sizes[:, None] - 1) * fpg.additional_person.CONTIGUOUS_US
+        )
+        large_extremely_low = min_(large_very_low, max_(0.60 * large_very_low, poverty))
+        large_very_low[:, statewide] = large_very_low.mean(axis=1, keepdims=True)
+        large_extremely_low[:, statewide] = large_extremely_low.mean(
+            axis=1, keepdims=True
+        )
+        large_tax_unit = tax_unit_size > table_size
+        full_credit_income_limit = where(
+            large_tax_unit,
+            large_extremely_low[size_index, county_index],
+            full_credit_income_limit,
+        )
+        partial_credit_income_limit = where(
+            large_tax_unit,
+            1.3 * large_very_low[size_index, county_index],
+            partial_credit_income_limit,
+        )
+        # HUD adds 15% of the four-bedroom rent for each additional bedroom.
+        fmr = where(
+            exemptions > table_size,
+            four_bedroom[county_index]
+            * (1 + EXTRA_BEDROOM_FMR_INCREMENT * (exemptions - 4)),
+            fmr,
+        )
         # The department rounds the credit amount to whole dollars, half up,
         # before applying the income phase-out: its 2021 calculator computes
         # ROUND(FMR * 12 * 10%, 0), and its published tables are whole dollars.

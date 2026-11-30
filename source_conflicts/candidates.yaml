@@ -14960,18 +14960,24 @@ candidates:
   - kind: calculator
     citation: Renter Credit Website Calculators TY2021-2025, Calculator sheet cells G10-G13
     url: https://tax.vermont.gov/sites/tax/files/documents/2021%20Renter%20Credit%20Website%20Calculator_8.xlsx
+  - kind: guidance
+    citation: FY 2024 HUD Income Limits Methodology, PDF pages 6-7
+    url: https://www.huduser.gov/portal/datasets/il/il24/IncomeLimitsMethodology-FY24.pdf#page=7
+  - kind: guidance
+    citation: HUD FY 2025 Burlington fair market rent, bedroom schedule and note
+    url: https://www.huduser.gov/portal/datasets/fmr/fmrs/FY2025_code/2025summary.odn?year=2025&fmrtype=Final&cbsasub=METRO15540M15540
   readings:
-    statute: No maximum size is specified; a literal HUD import could include larger-household and bedroom extensions.
+    statute: Sections 6061 and 6066 incorporate HUD limits and bedroom rents, including HUD's extensions beyond the printed table.
     other: The calculator caps household lookup at eight and bedrooms at four.
-  example: Chittenden 2025 household sizes 8, 9 and 10 all give $1,250 in the calculator.
+  example: 'Chittenden, nine people and nine exemptions in 2024, $105,000 income and no subsidy: $0 with the eight-person limits and $337 using the HUD extensions.'
   pe_us:
-    follows: gap-fill
-    code: []
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10116
   state: unreviewed
-  note: 'Verify whether HUD extensions or the calculator''s caps properly fill the statutory silence. Code not yet
-    on main: vt_renter_credit, gov.states.vt.tax.income.credits.renter.max_household_size.'
+  note: 'The existing Vermont tables remain in use through eight people and eight exemptions. The model uses HUD estimates for larger families and more bedrooms.'
 - id: us-vt:renter-credit-income-limit-household-size
   program: renter-credit
   years:
@@ -15001,8 +15007,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10044
   state: open
-  note: 'PE-US looks up the income limits by tax_unit_size, capped at the tables'' eight people, and the fair market
-    rent by exemptions_count (vt_renter_credit.py). Axiom issue 1678 in rulespec-us pursues exemption-sized limits.'
+  note: 'PE-US sizes income limits by tax_unit_size and fair market rent by exemptions_count (vt_renter_credit.py).
+    Axiom issue 1678 in rulespec-us pursues exemption-sized limits.'
 - id: us-vt:renter-credit-loss-add-back-netting
   program: renter-credit
   years:

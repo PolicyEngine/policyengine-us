@@ -218,12 +218,7 @@
     # 1,162 (Chittenden) and 846 (Addison) for these inputs.
     vt_renter_credit: [1_162, 0, 846]
 
-- name: test 12, tax units of nine or more use the eight-person income limits and fair market rent.
-  # The income limit and fair market rent tables run through family size 8.
-  # The Department of Taxes renter credit calculator looks up
-  # IF(Household_Size>8,8,Household_Size), so larger households use the
-  # 8-person values. Before the size cap, sizes 9 and 12 raised
-  # ParameterNotFoundError even with only Vermont households.
+- name: Vermont uses HUD extensions for tax units of nine or more
   period: 2025
   input:
     people:
@@ -276,15 +271,15 @@
         state_code: VT
         county: CHITTENDEN_COUNTY_VT
   output:
-    # Chittenden 2025, size 8: full credit limit 54,150, partial credit limit
-    # 111,410, fair market rent 2,083.
-    # (111,410 - 82,780) / (111,410 - 54,150) = 0.5;
-    # Base: ROUND(2,083 * 12 * 0.1, 0) = 2,500;
-    # 0.5 * 2,500 = 1,250 for all three tax units.
-    # (The 7-person limits, 48,650 and 104,650, would give 976.)
-    # The Department of Taxes 2025 Renter Credit Website Calculator gives
-    # 1,250 for family sizes 8, 9 and 10 (its maximum input) and 976 for 7.
-    vt_renter_credit: [1_250, 1_250, 1_250]
+    # Size 8 keeps the published midpoint: ($111,410 - $82,780) /
+    # ($111,410 - $54,150) x $2,500 = $1,250.
+    # Sizes 9 and 12: $64,900 x 1.40 and x 1.64 give HUD very-low limits
+    # of $90,860 and $106,436; x 1.3 gives $118,118 and $138,366.80.
+    # The HHS poverty floors are $59,650 and $76,150. The respective
+    # bases are round($2,567 x 1.75 x 12 x 10%) = $5,391 and
+    # round($2,567 x 2.20 x 12 x 10%) = $6,777. At $82,780 the phase-out
+    # leaves $3,258 and $6,055 before the $2,500 credit cap.
+    vt_renter_credit: [1_250, 2_500, 2_500]
 
 - name: "2025 single filer who can be claimed as a dependent: Vermont renter credit needs a claimant who is not claimed as a dependent and sizes rent by personal exemptions"
   period: 2025
@@ -1339,3 +1334,82 @@
     # AGI alone would give 500 / 28,450 x 1,324 = 23.27, rounded to 23.
     vt_renter_credit_income: 52_850
     vt_renter_credit: 0
+
+- name: Vermont keeps the known county when the county string is UNKNOWN
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    county_str: UNKNOWN
+    tax_unit_size: 2
+    vt_renter_credit_income: 0
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    rent: 12_000
+  output:
+    # Chittenden: round($1,936 x 12 x 10%) = $2,323.
+    vt_renter_credit: 2_323
+
+- name: Vermont uses Addison for a nonexistent Vermont county key
+  period: 2025
+  input:
+    state_code: VT
+    county_str: NOT_A_COUNTY_VT
+    tax_unit_size: 2
+    vt_renter_credit_income: 0
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    rent: 12_000
+  output:
+    # Addison: round($1,410 x 12 x 10%) = $1,692.
+    vt_renter_credit: 1_692
+
+- name: A nine-person Vermont tax unit above the eight-person limit earns a credit
+  period: 2024
+  input:
+    people:
+      adult: {age: 40, rent: 12_000}
+      c1: {age: 1}
+      c2: {age: 2}
+      c3: {age: 3}
+      c4: {age: 4}
+      c5: {age: 5}
+      c6: {age: 6}
+      c7: {age: 7}
+      c8: {age: 8}
+    households:
+      h:
+        members: &nine [adult, c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: VT
+        county: CHITTENDEN_COUNTY_VT
+    tax_units:
+      t:
+        members: *nine
+        exemptions_count: 9
+        vt_renter_credit_income: 105_000
+        rent_is_shared_with_another_tax_unit: false
+    spm_units:
+      s: {members: *nine, housing_assistance: 0}
+  output:
+    # HUD very low: $59,450 x 1.40 = $83,230; VT ceiling: x 1.3 = $108,199.
+    # HUD extremely low: $52,720 + $5,380 = $58,100.
+    # Nine bedrooms: $2,513 x 1.75 = $4,397.75; round(x 12 x 10%) = $5,277.
+    # round(($108,199 - $105,000) x $5,277 / ($108,199 - $58,100)) = $337.
+    vt_renter_credit: 337
+
+- name: Vermont sizes fair market rent for nine exemptions
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 9
+    exemptions_count: 9
+    vt_renter_credit_income: 100_000
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    rent: 12_000
+  output:
+    # Nine bedrooms: $2,567 x (1 + 5 x 15%) = $4,492.25 per month.
+    # Base: round($4,492.25 x 12 x 10%) = $5,391. The two income limits
+    # are $59,650 and $118,118. Round($5,391 x $18,118 / $58,468) = $1,671.
+    vt_renter_credit: 1_671

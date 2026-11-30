@@ -241,3 +241,17 @@
   output:
     # Milwaukee licensed group hourly maximum for ages 2-3: $9.72.
     wi_shares_hourly_max_rate: [9.72, 0]
+
+- name: Wisconsin uses Adams for a nonexistent Wisconsin county key
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    county_str: NOT_A_COUNTY_WI
+    age: 3
+    wi_shares_eligible_child: true
+    wi_shares_provider_type: LICENSED_GROUP
+    childcare_hours_per_week: 15
+  output:
+    # Adams' licensed-group hourly rate for ages 2 to 3 is $8.75.
+    wi_shares_hourly_max_rate: 8.75

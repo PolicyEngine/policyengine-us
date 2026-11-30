@@ -70,9 +70,7 @@
     # 1,162 (Chittenden) and 846 (Addison) for these inputs.
     vt_renter_credit: [1_162, 0, 846]
 
-- name: Tax units of nine or more use the eight-person income limits and fair market rent.
-  # The Department of Taxes renter credit calculator looks up
-  # IF(Household_Size>8,8,Household_Size).
+- name: Vermont uses HUD extensions for tax units of nine or more
   period: 2025
   input:
     people:
@@ -125,15 +123,15 @@
         state_code: VT
         county: CHITTENDEN_COUNTY_VT
   output:
-    # Chittenden 2025, size 8: full credit limit 54,150, partial credit limit
-    # 111,410, fair market rent 2,083.
-    # (111,410 - 82,780) / (111,410 - 54,150) = 0.5;
-    # Base: ROUND(2,083 * 12 * 0.1, 0) = 2,500;
-    # 0.5 * 2,500 = 1,250 for all three tax units.
-    # (The 7-person limits, 48,650 and 104,650, would give 976.)
-    # The Department of Taxes 2025 Renter Credit Website Calculator gives
-    # 1,250 for family sizes 8, 9 and 10 (its maximum input) and 976 for 7.
-    vt_renter_credit: [1_250, 1_250, 1_250]
+    # Size 8 keeps the published midpoint: ($111,410 - $82,780) /
+    # ($111,410 - $54,150) x $2,500 = $1,250.
+    # Sizes 9 and 12: $64,900 x 1.40 and x 1.64 give HUD very-low limits
+    # of $90,860 and $106,436; x 1.3 gives $118,118 and $138,366.80.
+    # The HHS poverty floors are $59,650 and $76,150. The respective
+    # bases are round($2,567 x 1.75 x 12 x 10%) = $5,391 and
+    # round($2,567 x 2.20 x 12 x 10%) = $6,777. At $82,780 the phase-out
+    # leaves $3,258 and $6,055 before the $2,500 credit cap.
+    vt_renter_credit: [1_250, 2_500, 2_500]
 
 - name: A Vermont household with a New Hampshire county uses Addison in a mixed simulation.
   period: 2025

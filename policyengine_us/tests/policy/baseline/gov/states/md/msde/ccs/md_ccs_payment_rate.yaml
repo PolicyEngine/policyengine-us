@@ -423,3 +423,17 @@
   output:
     # Montgomery informal regular UNIT_1: $177 / 3 = $59 per week.
     md_ccs_payment_rate: [0, 59, 0, 0]
+
+- name: Maryland uses Allegany for a nonexistent Maryland county key
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: NOT_A_COUNTY_MD
+    age: 3
+    md_ccs_eligible_child: true
+    md_ccs_provider_type: INFORMAL
+    childcare_hours_per_day: 2
+  output:
+    # One unit is one-third of the model's $83 Allegany base: $27.67.
+    md_ccs_payment_rate: 27.67

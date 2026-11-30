@@ -15,23 +15,18 @@ COUNTY_FIPS_DATASET_FILENAME = "county_fips_2020.csv.gz"
 COUNTY_FIPS_PACKAGE = "policyengine_us.data"
 
 
-def county_has_state_suffix(county: np.ndarray, state_code: str) -> np.ndarray:
-    """Match county suffixes without ASCII-decoding UTF-8 byte inputs.
-
-    Core can store bytes inside object arrays, so match each value with a
-    suffix of the same type and leave the county lookup keys unchanged.
-    """
+@lru_cache
+def _county_keys_in_state(state_code: str) -> frozenset:
     suffix = f"_{state_code}"
-    byte_suffix = suffix.encode("utf-8")
+    names = [county.name for county in County if county.name.endswith(suffix)]
+    return frozenset(names + [name.encode("utf-8") for name in names])
+
+
+def county_is_in_state(county: np.ndarray, state_code: str) -> np.ndarray:
+    """Recognize county enum keys supplied as text or UTF-8 bytes."""
+    keys = _county_keys_in_state(state_code)
     return np.fromiter(
-        (
-            value.endswith(byte_suffix)
-            if isinstance(value, bytes)
-            else str(value).endswith(suffix)
-            for value in county
-        ),
-        dtype=bool,
-        count=len(county),
+        (value in keys for value in county), dtype=bool, count=len(county)
     )
 
 
