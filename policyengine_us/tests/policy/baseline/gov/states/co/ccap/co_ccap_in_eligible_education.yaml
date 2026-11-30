@@ -22,6 +22,7 @@
   period: 2026
   input:
     age: 17
+    is_in_secondary_school: true
     state_code: CO
   output:
     co_ccap_in_eligible_education: true
@@ -42,3 +43,27 @@
     state_code: NM
   output:
     co_ccap_in_eligible_education: false
+
+- name: A 19-year-old enrolled in high school is in basic education
+  period: 2026
+  input: {age: 19, is_in_secondary_school: true, state_code: CO}
+  # One qualifying basic education program.
+  output: {co_ccap_in_eligible_education: true}
+
+- name: An adult in high-school equivalency is in basic education
+  period: 2026
+  input: {age: 30, is_in_secondary_school: true, state_code: CO}
+  # One qualifying basic education program.
+  output: {co_ccap_in_eligible_education: true}
+
+- name: Technical training for a certificate qualifies
+  period: 2026
+  input: {age: 30, technical_institution_student: true, state_code: CO}
+  # One qualifying technical program.
+  output: {co_ccap_in_eligible_education: true}
+
+- name: Age 17 alone supplies no evidence of enrollment
+  period: 2026
+  input: {age: 17, is_in_secondary_school: false, state_code: CO}
+  # Zero reported education activities.
+  output: {co_ccap_in_eligible_education: false}

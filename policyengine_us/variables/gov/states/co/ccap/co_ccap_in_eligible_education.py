@@ -6,21 +6,26 @@ class co_ccap_in_eligible_education(Variable):
     entity = Person
     label = "Enrolled in education or training that counts as a Colorado Child Care Assistance Program activity"
     documentation = (
-        "Enrollment in training, in a post-secondary program for a first "
-        "bachelor's degree or less, or in basic education. Defaults to "
-        "full-time school or college enrollment or part-time college "
-        "enrollment. The model has no record of degree level, so set this to "
-        "false for a graduate student or a second bachelor's degree."
+        "Defaults to reported secondary school or equivalent, technical "
+        "training, or full- or part-time college enrollment. Set to true "
+        "for other qualifying basic education or training and to false "
+        "for graduate school or a second bachelor's degree. Use "
+        "co_ccap_education_weeks_remaining to report when the county "
+        "allotment for the activity runs out."
     )
     definition_period = YEAR
     defined_for = StateCode.CO
-    # PDF pages 39-40
-    reference = "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=39"
+    reference = (
+        # PDF pages 3, 20-21
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=3",
+        # PDF pages 4, 39-40
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=4",
+    )
 
     def formula(person, period, parameters):
-        # 3.111(G)(4)(a)(1) counts enrollment in training or a post-secondary
-        # program for a first bachelor's degree or less, with no full-time
-        # requirement, and 3.111(G)(4)(b) counts basic education.
-        return person("is_full_time_student", period) | person(
-            "is_part_time_college_student", period
+        return (
+            person("is_full_time_college_student", period)
+            | person("is_part_time_college_student", period)
+            | person("is_in_secondary_school", period)
+            | person("technical_institution_student", period)
         )

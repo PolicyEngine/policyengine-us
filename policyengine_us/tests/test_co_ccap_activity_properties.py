@@ -3,9 +3,10 @@
 8 CCR 1403-1 section 3.111(B)(1) requires caretakers to take part in an eligible
 activity, and (D) and (E) say which households qualify.
 
-1. A caretaker works when earnings are positive and at least the federal minimum
-   wage for the hours worked (3.111(G)(1)(b) and (G)(2)(d)), and studies when
-   enrolled in college full or part time (3.111(G)(4)). Without the exempt paths,
+1. Work with annual inputs requires recorded hours for ongoing work and earnings
+   at or above the federal minimum wage (3.111(G)(1)(b) and (G)(2)(d)).
+   Reported college, secondary school and technical enrollment can qualify
+   (3.111(G)(4)). Without the exempt paths,
    a household qualifies when a caretaker is in an activity and every other
    caretaker is in an activity or incapacitated (3.111(D)(1)(c), 3.111(E)).
 2. No family without the requirement receives a subsidy: co_ccap_eligible implies
@@ -16,8 +17,8 @@ activity, and (D) and (E) say which households qualify.
    child's parent ids doesn't change the answer, whatever that adult earns.
 5. When the child's parent ids name both parents, tax filing doesn't change the
    answer (3.111(D)(2)).
-6. The exempt paths each qualify a family with no activity (3.119(D),
-   3.121(B)(3)(a), and the activity input), and TANF receipt alone doesn't
+6. Child welfare and stabilization waivers and other approved monthly activities
+   qualify a family (3.119(D), 3.121(B)(3)(a)). TANF receipt alone doesn't
    (3.111(D)(6), 3.115(C)).
 
 The YAML cases pin single families. These generate earnings, hours, weeks and
@@ -43,7 +44,9 @@ caretakers = st.fixed_dictionaries(
         "weeks": st.integers(min_value=0, max_value=52),
         "student": st.booleans(),
         "part_time": st.booleans(),
-        "disabled": st.booleans(),
+        "secondary": st.booleans(),
+        "technical": st.booleans(),
+        "incapacitated": st.booleans(),
     }
 )
 
@@ -57,14 +60,16 @@ def person_input(caretaker):
         "weeks_worked": {YEAR: caretaker["weeks"]},
         "is_full_time_college_student": {YEAR: caretaker["student"]},
         "is_part_time_college_student": {YEAR: caretaker.get("part_time", False)},
-        "is_disabled": {YEAR: caretaker["disabled"]},
+        "is_in_secondary_school": {YEAR: caretaker.get("secondary", False)},
+        "technical_institution_student": {YEAR: caretaker.get("technical", False)},
+        "co_ccap_incapacitated": {MONTH: caretaker["incapacitated"]},
+        "co_ccap_other_activity": {MONTH: caretaker.get("other_activity", "NONE")},
     }
 
 
 def simulate(
     caretakers,
     spm_unit=None,
-    household=None,
     other_adult=None,
     child=None,
     link_parents=False,
@@ -108,7 +113,6 @@ def simulate(
             "household": {
                 "members": members,
                 "state_name": {YEAR: "CO"},
-                **(household or {}),
             }
         },
     }
@@ -125,14 +129,19 @@ def in_activity(caretaker):
     earnings = max(caretaker["wages"], 0) + max(caretaker["business"], 0)
     weeks = caretaker["weeks"] or WEEKS_IN_YEAR
     floor = MINIMUM_WAGE * caretaker["hours"] * weeks
-    studies = caretaker["student"] or caretaker.get("part_time", False)
-    return studies or (earnings > 0 and earnings >= floor)
+    studies = any(
+        caretaker.get(flag, False)
+        for flag in ("student", "part_time", "secondary", "technical")
+    )
+    works = weeks == WEEKS_IN_YEAR and caretaker["hours"] > 0 and earnings >= floor
+    return studies or works
 
 
 def rule_says_eligible(caretakers):
     active = [in_activity(item) for item in caretakers]
     covered = [
-        is_active or item["disabled"] for is_active, item in zip(active, caretakers)
+        is_active or item["incapacitated"]
+        for is_active, item in zip(active, caretakers)
     ]
     return any(active) and all(covered)
 
@@ -148,7 +157,7 @@ def rule_says_eligible(caretakers):
             "hours": 40,
             "weeks": 52,
             "student": False,
-            "disabled": False,
+            "incapacitated": False,
         }
     ]
 )
@@ -160,7 +169,7 @@ def rule_says_eligible(caretakers):
             "hours": 40,
             "weeks": 52,
             "student": False,
-            "disabled": False,
+            "incapacitated": False,
         }
     ]
 )
@@ -173,7 +182,7 @@ def rule_says_eligible(caretakers):
             "hours": 0,
             "weeks": 0,
             "student": False,
-            "disabled": True,
+            "incapacitated": True,
         }
     ]
 )
@@ -182,10 +191,10 @@ def rule_says_eligible(caretakers):
         {
             "wages": 20_000,
             "business": 0,
-            "hours": 0,
-            "weeks": 0,
+            "hours": 40,
+            "weeks": 52,
             "student": False,
-            "disabled": False,
+            "incapacitated": False,
         },
         {
             "wages": 0,
@@ -193,7 +202,7 @@ def rule_says_eligible(caretakers):
             "hours": 0,
             "weeks": 0,
             "student": False,
-            "disabled": True,
+            "incapacitated": True,
         },
     ]
 )
@@ -246,7 +255,7 @@ NO_ACTIVITY = {
     "weeks": 0,
     "student": False,
     "part_time": False,
-    "disabled": False,
+    "incapacitated": False,
 }
 WORKING = {**NO_ACTIVITY, "wages": 30_000, "hours": 40, "weeks": 52}
 
@@ -256,7 +265,7 @@ WORKING = {**NO_ACTIVITY, "wages": 30_000, "hours": 40, "weeks": 52}
 # A working mother and a father at home who files separately.
 @example(family=[WORKING, NO_ACTIVITY])
 # An incapacitated mother and a working father who files separately.
-@example(family=[{**NO_ACTIVITY, "disabled": True}, WORKING])
+@example(family=[{**NO_ACTIVITY, "incapacitated": True}, WORKING])
 def test_parent_ids_make_tax_filing_irrelevant(family):
     together = activity_eligible(simulate(family, link_parents=True))
     apart = activity_eligible(
@@ -272,14 +281,14 @@ def test_a_family_with_no_activity_fails_without_an_exempt_path():
 @pytest.mark.parametrize(
     "path",
     [
-        {"spm_unit": {"meets_ccdf_activity_test": {YEAR: True}}},
-        {"household": {"is_homeless": {YEAR: True}}},
-        {"child": {"receives_or_needs_protective_services": {YEAR: True}}},
-        {"child": {"is_in_foster_care": {MONTH: True}}},
+        {"caretakers": [{**NO_ACTIVITY, "other_activity": "JOB_SEARCH"}]},
+        {"caretakers": [{**NO_ACTIVITY, "other_activity": "COLORADO_WORKS"}]},
+        {"spm_unit": {"co_ccap_homelessness_stabilization": {MONTH: True}}},
+        {"child": {"co_ccap_child_welfare_activity_waiver": {MONTH: True}}},
     ],
 )
-def test_each_exempt_path_qualifies_a_family_with_no_activity(path):
-    assert activity_eligible(simulate([NO_ACTIVITY], **path))
+def test_each_approved_path_qualifies_a_family(path):
+    assert activity_eligible(simulate(**({"caretakers": [NO_ACTIVITY]} | path)))
 
 
 def test_tanf_receipt_alone_is_not_an_exempt_path():

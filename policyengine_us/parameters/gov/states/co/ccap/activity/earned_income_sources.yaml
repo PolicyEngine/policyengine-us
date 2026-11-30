@@ -11,5 +11,9 @@ metadata:
   period: year
   label: Colorado CCAP activity requirement earned income sources
   reference:
-    - title: 8 CCR 1403-1 Section 3.111(G)(1) and (2), employment and self-employed criteria
+    - title: "8 CCR 1403-1 Section 3.111(G)(1) and (2), employment and self-employed criteria #page 36-37"
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=36
+    - title: 8 CCR 1403-1 Section 3.111(G)(1) and (2), December 2025 edition
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=19
+    - title: 9 CCR 2503-9 Section 3.905.1(G)(1) and (2), December 2019 edition
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=8430&fileName=9%20CCR%202503-9#page=16

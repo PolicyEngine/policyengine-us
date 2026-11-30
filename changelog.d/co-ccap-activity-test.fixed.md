@@ -1,1 +1,1 @@
-Require an eligible activity for Colorado's Child Care Assistance Program under 8 CCR 1403-1 section 3.111.
+Require an eligible activity for Colorado child care assistance. Count reported basic education and technical training, assess co-resident caretakers, and use monthly verified work, approved activities, and waivers when available.

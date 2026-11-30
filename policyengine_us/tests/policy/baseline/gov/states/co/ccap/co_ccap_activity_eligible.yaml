@@ -1,6 +1,6 @@
 # 8 CCR 1403-1 section 3.111(B)(1), (D), (E) and (G); 3.115(C); 3.116(A); 3.119(D); 3.121(B)(3).
 # Federal minimum wage $7.25: 40 hours for 52 weeks is 2,080 hours, so the floor is $15,080.
-- name: Case 1, single parent with wages and no recorded hours meets the requirement.
+- name: Case 1, single parent with wages and no recorded hours does not meet the requirement.
   period: 2026-01
   input:
     people:
@@ -20,7 +20,8 @@
         members: [parent, child]
         state_code: CO
   output:
-    co_ccap_activity_eligible: true
+    # Positive wages divided by zero recorded hours give no verified rate.
+    co_ccap_activity_eligible: false
 
 - name: Case 2, single parent with no activity does not meet the requirement.
   period: 2026-01
@@ -91,7 +92,7 @@
   output:
     co_ccap_activity_eligible: false
 
-- name: Case 5, the floor counts only the weeks worked, so $10,000 for 26 weeks at 40 hours passes.
+- name: Case 5, 26 weeks of earnings alone do not establish work in January.
   period: 2026-01
   input:
     people:
@@ -114,7 +115,8 @@
         state_code: CO
   output:
     # 40 x 26 = 1,040 hours x $7.25 = $7,540 <= $10,000
-    co_ccap_activity_eligible: true
+    # $10,000 / (26 × 40) is $9.62 per hour, with no evidence of January work.
+    co_ccap_activity_eligible: false
 
 - name: Case 6, with no weeks reported, usual hours run the full year, so the same $10,000 fails.
   period: 2026-01
@@ -239,9 +241,11 @@
       parent1:
         age: 30
         employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
       parent2:
         age: 30
         employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
       child:
         age: 3
     spm_units:
@@ -264,6 +268,7 @@
       parent1:
         age: 30
         employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
       parent2:
         age: 30
       child:
@@ -288,9 +293,11 @@
       parent1:
         age: 30
         employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
       parent2:
         age: 30
         is_disabled: true
+        co_ccap_incapacitated: true
       child:
         age: 3
     spm_units:
@@ -313,6 +320,7 @@
       parent:
         age: 30
         is_disabled: true
+        co_ccap_incapacitated: true
       child:
         age: 3
     spm_units:
@@ -335,9 +343,11 @@
       parent1:
         age: 30
         is_disabled: true
+        co_ccap_incapacitated: true
       parent2:
         age: 30
         is_disabled: true
+        co_ccap_incapacitated: true
       child:
         age: 3
     spm_units:
@@ -360,6 +370,7 @@
       parent1:
         age: 30
         employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
       parent2:
         age: 30
         is_incarcerated: true
@@ -387,6 +398,7 @@
       parent:
         age: 30
         employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
       child:
         age: 3
     spm_units:
@@ -411,6 +423,7 @@
       grandparent:
         age: 60
         employment_income: 50_000
+        weekly_hours_worked_before_lsr: 40
       parent:
         age: 30
       child:
@@ -436,12 +449,12 @@
     people:
       parent:
         age: 30
+        co_ccap_other_activity: JOB_SEARCH
       child:
         age: 3
     spm_units:
       spm_unit:
         members: [parent, child]
-        meets_ccdf_activity_test: true
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -474,7 +487,7 @@
   output:
     co_ccap_activity_eligible: false
 
-- name: Case 21, an eligible child under protective services exempts the household under 3.119(D).
+- name: Case 21, an at-home referral alone gives no activity waiver.
   period: 2026-01
   input:
     people:
@@ -494,7 +507,8 @@
         members: [caretaker, child]
         state_code: CO
   output:
-    co_ccap_activity_eligible: true
+    # Zero active caretakers and zero qualifying placements or authorizations.
+    co_ccap_activity_eligible: false
 
 - name: Case 22, an eligible child in foster care exempts the household under 3.118(A) and 3.119(D).
   period: 2026-01
@@ -505,6 +519,7 @@
       child:
         age: 3
         is_in_foster_care: true
+        co_ccap_child_welfare_activity_waiver: true
     spm_units:
       spm_unit:
         members: [caretaker, child]
@@ -518,7 +533,7 @@
   output:
     co_ccap_activity_eligible: true
 
-- name: Case 23, a family experiencing homelessness is exempt under 3.121(B)(3)(a).
+- name: Case 23, homelessness outside an authorized stabilization period gives no activity waiver.
   period: 2026-01
   input:
     people:
@@ -538,7 +553,8 @@
         state_code: CO
         is_homeless: true
   output:
-    co_ccap_activity_eligible: true
+    # Zero active caretakers and zero authorized stabilization months.
+    co_ccap_activity_eligible: false
 
 - name: Case 24, a working parent with an eligible child receives the subsidy through the full pipeline.
   period: 2026-01
@@ -548,6 +564,7 @@
       parent:
         age: 30
         employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
       child:
         age: 3
         childcare_hours_per_day: 8
@@ -647,13 +664,13 @@
     people:
       parent:
         age: 30
+        co_ccap_other_activity: COLORADO_WORKS
       child:
         age: 3
     spm_units:
       spm_unit:
         members: [parent, child]
         is_tanf_enrolled: true
-        meets_ccdf_activity_test: true
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -672,6 +689,7 @@
         person_id: 1
         age: 30
         employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
       father:
         person_id: 2
         age: 30
@@ -703,10 +721,12 @@
         person_id: 1
         age: 30
         is_disabled: true
+        co_ccap_incapacitated: true
       father:
         person_id: 2
         age: 30
         employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
       child:
         person_id: 3
         age: 3
@@ -735,6 +755,7 @@
         person_id: 1
         age: 60
         employment_income: 50_000
+        weekly_hours_worked_before_lsr: 40
       mother:
         person_id: 2
         age: 30
@@ -757,3 +778,321 @@
         state_code: CO
   output:
     co_ccap_activity_eligible: false
+
+- name: Separate service-business earnings meet the wage floor
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: &activity_child {age: 3, childcare_hours_per_day: 8}
+    spm_units: &activity_single {family: {members: [parent, child]}}
+    tax_units: *activity_single
+    households: &activity_home {home: {members: [parent, child], state_code: CO}}
+  # $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_activity_eligible: true}
+
+- name: Net active farm earnings meet the wage floor
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_activity_eligible: true}
+
+- name: Fifty-two-week cap on an out-of-range weeks input
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 16000, weekly_hours_worked_before_lsr: 40, weeks_worked: 60}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $7.25 × 40 × 52 = $15,080, below $16,000.
+  output: {co_ccap_activity_eligible: true}
+
+- name: A caretaker unable to care for themself alongside a working caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: &activity_worker {age: 35, employment_income: 30000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      other: {age: 34, is_incapable_of_self_care: true}
+      child: *activity_child
+    spm_units: &activity_three {family: {members: [parent, other, child]}}
+    tax_units: *activity_three
+    households: &activity_three_home {home: {members: [parent, other, child], state_code: CO}}
+  # $30,000 > $15,080. One active and one presumed incapacitated.
+  output: {co_ccap_activity_eligible: true}
+
+- name: Child welfare waiver for an age-ineligible sibling does not waive the activity test
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      other: {age: 15, co_ccap_child_welfare_activity_waiver: true}
+      child: *activity_child
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # Age 15 exceeds the ordinary limit. Zero eligible children have a waiver.
+  output: {co_ccap_activity_eligible: false}
+
+- name: Two working parents qualify only in the child's SPM unit
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, person_id: 1}
+      other: {<<: *activity_worker, person_id: 2}
+      child: &activity_linked_child {<<: *activity_child, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units: &activity_split {family: {members: [parent, child]}, apart: {members: [other]}}
+    tax_units: *activity_split
+    households: *activity_three_home
+  # Both earn $30,000 > $15,080. Only family contains the eligible child.
+  output: {co_ccap_activity_eligible: [true, false]}
+
+- name: Inactive co-resident father blocks eligibility across SPM units
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, person_id: 1}
+      other: {age: 34, person_id: 2}
+      child: *activity_linked_child
+    spm_units: *activity_split
+    tax_units: *activity_split
+    households: *activity_three_home
+  # One of the two linked caretakers has neither an activity nor incapacity.
+  output: {co_ccap_activity_eligible: [false, false]}
+
+- name: Noncaretaking grandmother claims a linked teen parent and the teen's baby
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: true}
+      other: {age: 60, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # One linked caretaker, one basic education activity.
+  output: {co_ccap_activity_eligible: true}
+
+- name: Sole enrolled teen in the baby's tax unit qualifies without parent links
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # No adult filers. The only older member is the caretaker and is enrolled.
+  output: {co_ccap_activity_eligible: true}
+
+- name: Linked 17-year-old explicitly reported as unenrolled fails
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: false}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The linked caretaker has no reported school or other activity.
+  output: {co_ccap_activity_eligible: false}
+
+- name: Denver high school parent receives the full subsidy
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 19, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: &activity_denver_expenses
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    tax_units: *activity_single
+    households: &activity_denver {home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}}
+  # One qualifying student. $12,000 / 12 − $0 fee = $1,000.
+  output: {co_ccap_activity_eligible: true, co_ccap_eligible: true, co_ccap_subsidy: 1000}
+
+- name: A job that begins in July does not qualify in January
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+        co_ccap_work_hours: {"2026-01": 0, "2026-07": 160}
+        co_ccap_work_wages: {"2026-07": 1600}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # No January hours. July wages of $1,600 / 160 hours meet the $7.25 floor.
+  output:
+    co_ccap_activity_eligible: {"2026-01": false, "2026-07": true}
+
+- name: Approved job search preserves January care and stops after the authorized months
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: {2025: 20000, 2026: 0}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 0}
+        co_ccap_other_activity: {"2026-01": JOB_SEARCH, "2026-02": JOB_SEARCH, "2026-03": JOB_SEARCH, "2026-04": JOB_SEARCH}
+      child: *activity_child
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        co_ccap_is_in_entry_process: {"2026-01": false}
+        co_ccap_is_in_re_determination_process: {"2026-01": true}
+    tax_units: *activity_single
+    households: *activity_denver
+  # The December job met $20,000 / 2,080 > $7.25. January job search is
+  # authorized after job loss. $12,000 / 12 − $0 fee = $1,000.
+  output:
+    co_ccap_activity_eligible: {"2026-01": true, "2026-05": false}
+    co_ccap_eligible: {"2026-01": true, "2026-05": false}
+    co_ccap_subsidy: {"2026-01": 1000, "2026-05": 0}
+
+- name: A qualifying wage job is evaluated apart from a loss-making business
+  period: 2026-01
+  input:
+    people:
+      parent:
+        <<: *activity_worker
+        employment_income: 7800
+        self_employment_income: -1000
+        co_ccap_work_hours: 40
+        co_ccap_work_wages: 600
+        co_ccap_business_hours: 120
+        co_ccap_business_profit: -80
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # Annual wages: $7,800 / 520 hours = $15. January: $600 / 40 = $15.
+  # The 120 January hours in the separate loss-making business do not count.
+  output: {co_ccap_activity_eligible: true}
+
+- name: Self-employment uses CCCAP profit after verified allowable expenses
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        self_employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        co_ccap_business_hours: 160
+        co_ccap_business_profit: 1500
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # Annual: $12,000 tax profit + $6,000 equipment depreciation = $18,000.
+  # January CCCAP profit: $1,500 / 160 hours = $9.375, above $7.25.
+  output: {co_ccap_activity_eligible: true}
+
+- name: One dollar of earnings with no recorded hours fails the wage test
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 1}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $1 ÷ zero recorded hours does not establish an hourly rate.
+  output: {co_ccap_activity_eligible: false}
+
+- name: Foster placement without an open case gives no activity waiver
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {<<: *activity_child, is_in_foster_care: true}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # Zero qualifying protective-services placements with open cases.
+  output: {co_ccap_activity_eligible: false}
+
+- name: Homelessness waives activity only during authorized stabilization
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: *activity_child
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_homelessness_stabilization: {"2026-01": true}
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: CO, is_homeless: {2026: true}}
+  # One authorized month passes. September has zero authorized time.
+  output:
+    co_ccap_activity_eligible: {"2026-01": true, "2026-09": false}
+
+- name: Disability alone does not excuse an inactive caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: *activity_worker
+      other: {age: 34, is_disabled: true}
+      child: *activity_child
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # One of two caretakers works. The other can provide care.
+  output: {co_ccap_activity_eligible: false}
+
+- name: College ceases to qualify when all county-approved weeks are used
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+        co_ccap_education_weeks_remaining: {"2026-01": 1, "2026-02": 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The remaining approved weeks fall from 1 to 0.
+  output:
+    co_ccap_activity_eligible: {"2026-01": true, "2026-02": false}
+
+- name: Colorado Works approval in one month does not continue all year
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-01": COLORADO_WORKS}}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, child], meets_ccdf_activity_test: {2026: true}}
+    tax_units: *activity_single
+    households: *activity_home
+  # There is one approved activity in January and zero in September.
+  output:
+    co_ccap_activity_eligible: {"2026-01": true, "2026-09": false}
+
+- name: Qualifying substance use treatment starts counting in July 2026
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-06": SUBSTANCE_USE_TREATMENT, "2026-07": SUBSTANCE_USE_TREATMENT}}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # June precedes July 1. In July one qualifying treatment activity counts.
+  output:
+    co_ccap_activity_eligible: {"2026-06": false, "2026-07": true}
