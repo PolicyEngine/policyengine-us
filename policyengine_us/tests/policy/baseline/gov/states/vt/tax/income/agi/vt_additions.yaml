@@ -14,3 +14,13 @@
       state_code: VT
   output:
     vt_additions: 300
+
+- name: Vermont adds amounts supplied in other additions in 2026
+  period: 2026
+  input:
+    state_code: VT
+    tax_exempt_interest_income: 300
+    vt_other_additions: 5_000
+  output:
+    # $300 of filer interest plus $5,000 of other additions.
+    vt_additions: 5_300

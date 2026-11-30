@@ -234,7 +234,7 @@
         age: 20
         is_tax_unit_dependent: true
         is_full_time_student: true
-        student_loan_interest: 500
+        student_loan_interest_ald: 500
     tax_units:
       tax_unit:
         members: [head, child]
@@ -242,7 +242,8 @@
     household:
       state_code: MN
   output:
-    # $4,260 less 20% of ($60,000 + $10,000 - $1,000 - $64,670).
+    # The child's $500 deduction leaves the filer's $1,000 adjustment intact.
+    # $4,260 - 20% * ($60,000 + $10,000 - $1,000 - $64,670) = $3,394.
     mn_social_security_subtraction: 3_394
 
 - name: Undeducted student loan interest leaves Minnesota worksheet adjustments intact

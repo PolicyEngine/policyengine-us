@@ -30,14 +30,11 @@ class vt_percentage_capital_gains_exclusion(Variable):
         # and 16 less lines 18 and 19. Line 4 comes before the Form 4952
         # election, which IN-153 allocates separately (lines 5-7 and 16).
         lines = filer_schedule_d_lines(tax_unit, period)
-        # From 2026, 32 V.S.A. 5811(21)(B)(ii)(II) includes the section 1202
-        # addition in the gain available for the exclusion.
         federal_net_gain = min_(lines.line_15, lines.line_16) - (
             tax_unit("capital_gains_28_percent_rate_gain", period)
             + tax_unit("schedule_d_unrecaptured_section_1250_gain", period)
         )
-        net_gain = federal_net_gain + tax_unit("vt_section_1202_addition", period)
-        eligible_gains = max_(0, min_(eligible_gains, net_gain))
+        eligible_gains = max_(0, min_(eligible_gains, federal_net_gain))
         # Lines 5-7 and 16: the share of the filers' Form 4952 election that
         # falls on net capital gain, line 4g x line 4e / (line 4b + line 4e),
         # taking line 4e as the filers' net capital gain and line 4b as their

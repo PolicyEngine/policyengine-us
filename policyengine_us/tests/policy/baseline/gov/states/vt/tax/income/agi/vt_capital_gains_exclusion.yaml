@@ -116,3 +116,14 @@
     adjusted_net_capital_gain: 4_000
     # min(4,000, 5,000); 40% of taxable income (54,000 - 23,625) is 12,150.
     vt_capital_gains_exclusion: 4_000
+
+- name: Other Vermont additions leave the capital gains exclusion cap unchanged
+  period: 2026
+  input:
+    state_code: VT
+    adjusted_net_capital_gain: 5_000
+    taxable_income: 4_000
+    vt_other_additions: 5_000
+  output:
+    # The $5,000 flat exclusion is limited to 40% of $4,000, or $1,600.
+    vt_capital_gains_exclusion: 1_600

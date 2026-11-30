@@ -14,10 +14,5 @@ class va_national_guard_subtraction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.va.tax.income.subtractions.national_guard_pay
-        # Va. Code 58.1-322.02(8) subtracts "the wages or salaries received by
-        # any person" for Guard service, up to the cap for each person. A tax
-        # unit dependent's pay is on the dependent's own return.
-        person = tax_unit.members
-        head_or_spouse = ~person("is_tax_unit_dependent", period)
-        pay = max_(0, person("va_qualified_national_guard_pay", period))
-        return tax_unit.sum(min_(pay, p.cap) * head_or_spouse)
+        pay = tax_unit_non_dep_add(tax_unit, period, ["military_service_income"])
+        return min_(pay, p.cap)

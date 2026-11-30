@@ -22,9 +22,5 @@ class vt_additions(Variable):
         return tax_unit_non_dep_add(
             tax_unit,
             period,
-            [
-                "tax_exempt_interest_income",
-                "vt_other_additions",
-                "vt_section_1202_addition",
-            ],
+            ["tax_exempt_interest_income", "vt_other_additions"],
         )

@@ -10,9 +10,7 @@ class long_term_capital_gains_on_assets_eligible_for_vt_exclusion(Variable):
         "years that Vermont's percentage exclusion covers (Schedule IN-153 "
         "Part II), which excludes primary or nonprimary homes, depreciable "
         "personal property other than farm property and standing timber, and "
-        "publicly traded stocks, bonds and other financial instruments. "
-        "From 2026, include eligible qualified small business stock gains "
-        "added to Vermont income under 32 V.S.A. 5811(21)(A)(v)."
+        "publicly traded stocks, bonds and other financial instruments."
     )
     unit = USD
     definition_period = YEAR
