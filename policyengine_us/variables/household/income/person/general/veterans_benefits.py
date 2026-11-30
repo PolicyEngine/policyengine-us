@@ -18,10 +18,11 @@ class veterans_benefits(Variable):
         "as veterans' payments, and household and SPM benefits include this "
         "variable. For VA education payments, enter the portion SNAP counts "
         "as unearned income here and the portion SNAP excludes under "
-        "educational_assistance. Enter taxable military retirement pay in "
-        "military_retirement_pay. The model marks anyone with "
-        "veterans_benefits as a veteran (is_veteran), so set is_veteran to "
-        "false for a survivor or dependent whose VA payments go here."
+        "educational_assistance. Identify any VA cash in educational_assistance "
+        "using va_educational_assistance_cash for the Schedule A sales tax tables. "
+        "Enter taxable military retirement pay in military_retirement_pay. "
+        "The model infers is_veteran from this income, so set is_veteran "
+        "to false for a survivor or dependent without qualifying service."
     )
     definition_period = YEAR
     uprating = "gov.ssa.uprating"

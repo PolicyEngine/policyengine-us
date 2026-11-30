@@ -17,6 +17,27 @@
   output:
     vt_veteran_tax_credit: 250
 
+- name: A Vermont veteran with only VA book aid receives the full credit.
+  period: 2026
+  input:
+    age: 40
+    state_code: VT
+    employment_income: 20_000
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+    is_veteran: true
+    takes_up_snap_if_eligible: false
+  output:
+    # A qualifying service record and $20,000 AGI below $25,000 give $250.
+    # SNAP excludes the $1,000 in book aid, so January unearned income is $0.
+    vt_veteran_tax_credit: 250
+    adjusted_gross_income: 20_000
+    snap_unearned_income:
+      2026-01: 0
+    # With no SNAP payment, both totals count the $1,000 in cash once.
+    household_benefits: 1_000
+    spm_unit_benefits: 1_000
+
 - name: S.51 - Veteran tax credit at $25.1k AGI (first $100 increment)
   period: 2025
   input:

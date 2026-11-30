@@ -10,9 +10,11 @@ class educational_assistance(Variable):
         "portion of VA education payments that qualifies for the SNAP income "
         "exclusion under 7 CFR 273.9(c)(3), such as assistance for qualifying "
         "tuition or books, here. Enter the portion SNAP counts, such as aid "
-        "for ordinary room and board, under veterans_benefits. Both inputs "
-        "count toward household and SPM benefits."
+        "for ordinary room and board, under veterans_benefits. Identify any "
+        "VA cash included here in va_educational_assistance_cash for the "
+        "Schedule A sales tax tables. If your VA payments are recorded only "
+        "here, set is_veteran to true if you have a qualifying service record."
     )
-    reference = "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/section-273.9#p-273.9(c)(3)"
+    reference = "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.9#p-273.9(c)(3)"
     unit = USD
     definition_period = YEAR

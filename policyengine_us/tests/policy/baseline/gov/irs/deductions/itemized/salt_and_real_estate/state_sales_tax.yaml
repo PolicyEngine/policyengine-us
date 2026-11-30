@@ -1561,3 +1561,76 @@
     adjusted_gross_income: 100_000
     state_sales_tax_income_bracket: 11
     state_sales_tax: 992
+
+- name: Texas VA book allowance leaves sales tax table income just below $120,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 118_999
+    deductible_interest_expense: 17_000
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+  output:
+    # $118,999 AGI + $1,000 VA cash = $119,999. Schedule A p. 16 gives
+    # $931 for one person in Texas in this row.
+    adjusted_gross_income: 118_999
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 931
+    tax_unit_itemizes: true
+    # $118,999 - $17,000 - $931 = $101,068 of taxable income.
+    # $5,578.50 + 22% x ($101,068 - $48,475) = $17,148.96.
+    income_tax: 17_148.96
+    # ($1,000 - $1,000) / 12 for SNAP. Both benefit totals add $1,000 once.
+    snap_unearned_income:
+      2025-01: 0
+    household_benefits: 1_000
+    spm_unit_benefits: 1_000
+
+- name: Texas VA book allowance reaches the $120,000 sales tax table row.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 119_000
+    deductible_interest_expense: 17_000
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+  output:
+    # $119,000 AGI + $1,000 VA cash = $120,000. Schedule A p. 16 gives
+    # $992 for one person in Texas starting at this amount.
+    adjusted_gross_income: 119_000
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 992
+    tax_unit_itemizes: true
+    # $119,000 - $17,000 - $992 = $101,008 of taxable income.
+    # $5,578.50 + 22% x ($101,008 - $48,475) = $17,135.76.
+    income_tax: 17_135.76
+    # ($1,000 - $1,000) / 12 for SNAP. Both benefit totals add $1,000 once.
+    snap_unearned_income:
+      2025-01: 0
+    household_benefits: 1_000
+    spm_unit_benefits: 1_000
+
+- name: The reported VA cash share is limited to educational assistance.
+  period: 2025
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 119_000
+    educational_assistance: 999
+    va_educational_assistance_cash: 1_000
+  output:
+    # $119,000 + min($999, $1,000) = $119,999, so the table gives $931.
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 931
+
+- name: The sales tax table does not infer VA cash from other educational assistance.
+  period: 2025
+  input:
+    educational_assistance: 1_000
+  output:
+    # Of the $1,000 in educational assistance, $0 was identified as VA cash.
+    state_sales_tax_table_va_educational_assistance: 0
