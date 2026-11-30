@@ -1,6 +1,35 @@
 from policyengine_us.model_api import *
 
 
+def has_annual_school_meal_input(spm_unit, variable, period):
+    simulation = spm_unit.simulation
+    holder = simulation.get_holder(variable)
+    return period in holder.get_input_periods(simulation.branch_name)
+
+
+def school_meal_household_categorical_months(spm_unit, period, parameters):
+    """Count months from the household's first qualifying participation."""
+    programs = parameters(period).gov.usda.school_meals.categorical_eligibility
+    annual_programs = []
+    monthly_programs = []
+    for program in programs:
+        variable = spm_unit.entity.get_variable(program, check_existence=True)
+        if variable.definition_period == MONTH:
+            monthly_programs.append(program)
+        else:
+            annual_programs.append(program)
+
+    qualifying = add(spm_unit, period, annual_programs) > 0
+    months = qualifying.astype(int) * MONTHS_IN_YEAR
+    for index, month in enumerate(period.get_subperiods(MONTH)):
+        if qualifying.all():
+            break
+        participating = add(spm_unit, month, monthly_programs) > 0
+        months = where(participating & ~qualifying, MONTHS_IN_YEAR - index, months)
+        qualifying |= participating
+    return months
+
+
 class school_meal_categorical_eligibility_months(Variable):
     value_type = int
     entity = SPMUnit
@@ -8,54 +37,18 @@ class school_meal_categorical_eligibility_months(Variable):
     unit = "month"
     definition_period = YEAR
     documentation = (
-        "Months of the year that categorical eligibility for free school "
-        "meals covers, or zero without it. Twelve, unless every program that "
-        "gives the unit categorical eligibility starts after January in the "
-        "model's monthly values: SNAP and reported SNAP or TANF receipt by "
-        "month, and Head Start eligibility by head_start_qualifying_months. "
-        "Then it counts the months from the first month of participation "
-        "through December. Eligibility from direct certification or an "
-        "application lasts the rest of the school year and up to 30 operating "
-        "days into the next, and the model carries it through December, so "
-        "later months count even if participation stops. The model holds no "
-        "earlier "
-        "years, so it treats the first month of participation in the year "
-        "as the household's first. Programs the model computes by year, such "
-        "as TANF and FDPIR, cover the whole year."
+        "Months of household-wide categorical eligibility for free school "
+        "meals. The model counts from the first month of SNAP or reported "
+        "SNAP or TANF receipt through December. Annual TANF, FDPIR and "
+        "household homelessness cover the whole year. An annual eligibility "
+        "input covers twelve months when true and zero when false. Each "
+        "child's own categories apply through the child meal tiers. Callers "
+        "can supply this variable directly to specify household timing."
     )
-    reference = (
-        "https://www.law.cornell.edu/cfr/text/7/245.6#c_1",
-        "https://www.law.cornell.edu/cfr/text/7/245.2",
-    )
+    reference = "https://www.ecfr.gov/current/title-7/section-245.6#p-245.6(c)(1)"
 
     def formula(spm_unit, period, parameters):
-        programs = parameters(period).gov.usda.school_meals.categorical_eligibility
-        # Head Start eligibility is a yearly flag, so its months come from
-        # head_start_qualifying_months below.
-        other_programs = [
-            program for program in programs if program != "is_head_start_eligible"
-        ]
-        # A program the model computes by year reads as one twelfth of its
-        # yearly value in each month, so it counts from January.
-        participating_yet = False
-        months = 0
-        for month in period.get_subperiods(MONTH):
-            participating = add(spm_unit, month, other_programs) > 0
-            participating_yet = participating_yet | participating
-            months = months + participating_yet
-        if "is_head_start_eligible" in programs:
-            person = spm_unit.members
-            head_start_months = where(
-                person("is_head_start_eligible", period),
-                person("head_start_qualifying_months", period),
-                0,
-            )
-            months = max_(months, spm_unit.max(head_start_months))
-        categorical = spm_unit("meets_school_meal_categorical_eligibility", period)
-        # Categorical eligibility that no program places in a month, such as
-        # eligibility given as an input, covers the whole year.
-        return where(
-            categorical,
-            where(months > 0, months, MONTHS_IN_YEAR),
-            0,
-        )
+        category = "meets_school_meal_categorical_eligibility"
+        if has_annual_school_meal_input(spm_unit, category, period):
+            return spm_unit(category, period) * MONTHS_IN_YEAR
+        return school_meal_household_categorical_months(spm_unit, period, parameters)

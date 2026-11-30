@@ -13,11 +13,12 @@ class head_start_qualifying_months(Variable):
         "assistance that the model measures by month (SNAP, SSI, or reported "
         "SNAP, TANF or SSI receipt) and that assistance starts after January. "
         "Then it counts the months from the first month of assistance through "
-        "December. Once a program determines a child eligible, the child "
-        "keeps that eligibility through the end of the succeeding program "
-        "year, or while participating in Early Head Start, so later months "
-        "count even if the assistance stops. The model holds no earlier "
-        "years, so it treats the first "
+        "December. The model uses the first month of assistance as a proxy "
+        "for the eligibility determination date. A child who is determined "
+        "eligible and participates in Head Start ordinarily stays eligible "
+        "through the next program year, subject to compelling reasons. An "
+        "Early Head Start child remains eligible while participating. The "
+        "model holds no earlier years, so it treats the first "
         "month of assistance in the year as the family's first. Income, "
         "homelessness, foster care and TANF, which the model computes by "
         "year, cover the whole year."
@@ -39,8 +40,8 @@ class head_start_qualifying_months(Variable):
         )
         # Count the months from the first month of public assistance that
         # the model measures by month. Eligibility continues after that
-        # month (45 CFR 1302.12(j)), so a month counts once any earlier
-        # month in the year had assistance.
+        # month in the annual imputation, so a month counts once any
+        # earlier month in the year had assistance.
         assisted_yet = False
         months_from_first_assistance = 0
         for month in period.get_subperiods(MONTH):

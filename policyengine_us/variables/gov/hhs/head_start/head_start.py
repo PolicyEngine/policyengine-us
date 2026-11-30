@@ -9,7 +9,7 @@ class head_start(Variable):
     definition_period = YEAR
     defined_for = "is_head_start_eligible"
     documentation = (
-        "State Head Start spending per enrolled child, for the months of "
+        "Federal Head Start funding per funded slot in the state, for the months of "
         "the year the child's eligibility covers "
         "(head_start_qualifying_months)."
     )

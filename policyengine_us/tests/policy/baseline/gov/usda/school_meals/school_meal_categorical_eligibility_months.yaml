@@ -139,7 +139,8 @@
   output:
     school_meal_categorical_eligibility_months: 12
 
-- name: Foster care covers the whole year even with SNAP from October.
+# Individual foster placement leaves 12 - 9 = 3 household SNAP months.
+- name: Foster care does not extend the household's October SNAP coverage.
   period: 2025
   input:
     snap:
@@ -157,12 +158,14 @@
       2025-12: 100
     tanf: 0
     was_in_foster_care: true
+    is_in_foster_care:
+      2025-07: true
   output:
-    school_meal_categorical_eligibility_months: 12
+    school_meal_categorical_eligibility_months: 3
 
-# Head Start eligibility counts its own months, here from SSI that starts
-# in July.
-- name: Head Start eligibility from July covers July to December.
+# A Head Start enrollee qualifies individually. With no qualifying
+# household assistance, the household has zero categorical months.
+- name: Head Start enrollment does not create household categorical months.
   period: 2025
   input:
     snap:
@@ -181,12 +184,14 @@
     tanf: 0
     is_head_start_eligible: true
     head_start_qualifying_months: 6
+    is_enrolled_in_head_start: true
   output:
-    school_meal_categorical_eligibility_months: 6
+    school_meal_categorical_eligibility_months: 0
+    is_school_meal_categorically_eligible: true
 
-# The earliest program sets the start: SNAP from March before Head Start
-# eligibility from October.
-- name: SNAP from March and Head Start eligibility from October cover March to December.
+# SNAP gives the household 12 - 2 = 10 months. The child's Head Start
+# enrollment has no bearing on household timing.
+- name: SNAP from March sets household months with a Head Start enrollee.
   period: 2025
   input:
     snap:
@@ -205,11 +210,12 @@
     tanf: 0
     is_head_start_eligible: true
     head_start_qualifying_months: 3
+    is_enrolled_in_head_start: true
   output:
     school_meal_categorical_eligibility_months: 10
 
-# Head Start months count only for a child eligible for Head Start.
-- name: Head Start months without Head Start eligibility leave SNAP's months.
+# Head Start qualifying months do not alter the 12 - 9 = 3 SNAP months.
+- name: Head Start qualifying months without enrollment leave the SNAP months.
   period: 2025
   input:
     snap:
@@ -231,8 +237,8 @@
   output:
     school_meal_categorical_eligibility_months: 3
 
-# Categorical eligibility that no program places in a month, such as an
-# input, covers the whole year.
+# An explicit annual category covers 12 months even with October SNAP
+# receipt, which on its own would cover three months.
 - name: Categorical eligibility as an input covers the whole year.
   period: 2025
   input:
@@ -246,7 +252,7 @@
       2025-07: 0
       2025-08: 0
       2025-09: 0
-      2025-10: 0
+      2025-10: 100
       2025-11: 0
       2025-12: 0
     tanf: 0

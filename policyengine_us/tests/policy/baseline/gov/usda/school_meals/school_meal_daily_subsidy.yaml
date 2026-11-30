@@ -277,3 +277,38 @@
     school_meal_fpg_ratio: [3, 1.6, 3]
   output:
     school_meal_daily_subsidy: [2.3075, 6.275, 6.80]
+
+# Supplied annual category with a supplied contiguous rate schedule:
+# 2.37 + 4.43 = 6.80 per day. Above paid, (6.80 - 0.39 - 0.42) * 180.
+- name: Puerto Rico honors the supplied annual category.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: PR
+    state_group_str: CONTIGUOUS_US
+    school_meal_fpg_ratio: 3.0
+    meets_school_meal_categorical_eligibility: true
+    is_in_k12_school: true
+  output:
+    school_meal_categorical_eligibility_months: 12
+    school_meal_daily_subsidy: 6.80
+    free_school_meals: 1078.20
+    reduced_price_school_meals: 0
+
+# Breakfast is paid throughout. Lunch is reduced-price for 135 days and
+# free for 45 days. Daily: 0.39 + (9 * 4.03 + 3 * 4.43) / 12 = 4.52.
+# Reduced: (4.03 - 0.42) * 135. Free: (4.43 - 0.42) * 45.
+- name: Supplied paid breakfast tier applies before and after certification.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    school_meal_fpg_ratio: 1.6
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 3
+    school_meal_breakfast_tier: PAID
+    is_in_k12_school: true
+  output:
+    school_meal_daily_subsidy: 4.52
+    free_school_meals: 180.45
+    reduced_price_school_meals: 487.35
