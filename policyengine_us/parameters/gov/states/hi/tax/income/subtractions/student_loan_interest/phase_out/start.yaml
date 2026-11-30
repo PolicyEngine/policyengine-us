@@ -7,10 +7,9 @@ JOINT:
 HEAD_OF_HOUSEHOLD:
   2021-01-01: 50_000
 SURVIVING_SPOUSE:
-  # Worksheet line 3 for 2021-2024: $50,000 for a qualifying widow(er) /
+  # Worksheet line 3 for 2021-2025: $50,000 for a qualifying widow(er) /
   # qualifying surviving spouse.
   2021-01-01: 50_000
-  2025-01-01: 100_000
 SEPARATE:
   2021-01-01: 0
 
