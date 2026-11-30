@@ -1,1 +1,1 @@
-Preserve supplied claimant and joint-spouse primary-home market values as a lower bound for New York's real property tax credit property-value test.
+Count a shared New York primary residence once when joint filers report its full market value. Use the largest reported home value as a floor for the total property value.

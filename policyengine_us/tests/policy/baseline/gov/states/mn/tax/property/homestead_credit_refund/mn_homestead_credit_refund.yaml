@@ -422,3 +422,26 @@
     # Draft line 18 is 108 + 1,035 with no prior-year bonus.
     state_property_tax_refunds: 1_143
     taxsim_state_property_tax_credit: 1_143
+
+- name: Minnesota 2025 worksheet rounds the base refund and contribution half dollars up
+  period: 2025
+  input:
+    state_code: [MN, MN]
+    mn_homestead_credit_refund_household_income: [120_820, 21_250]
+    mn_homestead_credit_refund_qualified_property_taxes: [3_625, 3_500]
+  output:
+    # $120,820 x 2.4% rounds to $2,900. $725 x 58% rounds to $421.
+    # $21,250 x 1.8% rounds to $383. $3,117 x 83% rounds to $2,587.
+    # The 14.88% increases round to $63 and $385, respectively.
+    mn_homestead_credit_refund: [484, 2_972]
+
+- name: Minnesota 2026 worksheet rounds a half-dollar contribution up
+  period: 2026
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 22_250
+    mn_homestead_credit_refund_qualified_property_taxes: 3_500
+  output:
+    # $22,250 x 1.8% = $400.50, rounded to $401.
+    # ($3,500 - $401) x 83% = $2,572.17, rounded to $2,572.
+    mn_homestead_credit_refund: 2_572

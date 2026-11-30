@@ -21,13 +21,14 @@ class mn_special_refund_current_adjusted_property_taxes(Variable):
         line_1 = np.floor(current * min_(current_use, prior_use) + 0.5)
         improvements = tax_unit("mn_special_refund_improvement_value", period)
         market_value = tax_unit("mn_special_refund_taxable_market_value", period)
-        improvement_share = np.divide(
-            improvements,
+        # Scale before dividing so an exact half percent stays on the boundary.
+        improvement_percent = np.divide(
+            improvements.astype(np.float64) * 100,
             market_value,
-            out=np.zeros_like(improvements),
+            out=np.zeros_like(improvements, dtype=np.float64),
             where=(improvements > 0) & (market_value > 0),
         )
         # Worksheet 3 rounds to a whole percentage before calculating excluded tax.
-        improvement_share = np.floor(improvement_share * 100 + 0.5) / 100
-        excluded_tax = np.floor(line_1 * improvement_share + 0.5)
+        improvement_percent = np.floor(improvement_percent + 0.5)
+        excluded_tax = np.floor((line_1 * improvement_percent + 50) / 100)
         return line_1 - excluded_tax

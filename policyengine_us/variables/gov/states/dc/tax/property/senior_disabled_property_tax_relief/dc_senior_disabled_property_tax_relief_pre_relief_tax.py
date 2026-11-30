@@ -8,9 +8,10 @@ class dc_senior_disabled_property_tax_relief_pre_relief_tax(Variable):
     reduction, on the eligible residence or attributable cooperative dwelling.
     Include only the approved installment coverage; do not infer a full year from
     end-of-year age or eligibility. Assign the complete base once, to one TaxUnit
-    containing a qualifying owner; all other TaxUnits in the home enter zero.
-    The model cannot detect duplicated parcel bills across TaxUnits. Do not copy
-    an already-reduced bill here or infer this amount from real_estate_taxes.
+    containing a qualifying owner. Enter zero for the other TaxUnits in the home.
+    If multiple eligible TaxUnits in the home report bills, the model uses the
+    largest bill once. Enter the applicable pre-relief bill as a separate input
+    from real_estate_taxes.
     Schedule H continues to use its separate actual net tax-bill input. Unknown
     base or installment facts leave this input zero and suppress the estimate.
     """

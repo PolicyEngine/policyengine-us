@@ -65,12 +65,15 @@ class mn_homestead_credit_refund(Variable):
             + 0.5
         )
 
+        # Apply rates in whole basis points so half dollars round up exactly.
+        income_rate_bps = np.rint(p.percent_of_income.calc(household_income) * 10_000)
         required_contribution = np.floor(
-            household_income * p.percent_of_income.calc(household_income) + 0.5
+            (household_income * income_rate_bps + 5_000) / 10_000
         )
         worksheet_excess = max_(property_tax - required_contribution, 0)
+        refund_rate_bps = np.rint(p.refund_rate.calc(household_income) * 10_000)
         worksheet_refund = min_(
-            np.floor(worksheet_excess * p.refund_rate.calc(household_income) + 0.5),
+            np.floor((worksheet_excess * refund_rate_bps + 5_000) / 10_000),
             p.max_refund.calc(household_income),
         )
         base_refund = where(

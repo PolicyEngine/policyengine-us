@@ -18,3 +18,23 @@
     # Last exclusion: 4,005 x10% =400.50 ->401, leaving3,604.
     mn_special_refund_current_adjusted_property_taxes: [3_600, 3_560, 3_604]
     mn_special_refund: [144, 120, 146]
+
+- name: Minnesota special refund rounds a 26.5 percent improvement share up
+  period: 2025
+  input:
+    state_code: MN
+    age: 40
+    mn_special_refund_current_property_taxes: 4_000
+    mn_special_refund_prior_property_taxes: 2_000
+    mn_special_refund_prior_refund: 0
+    mn_special_refund_improvement_value: 26_500
+    mn_special_refund_taxable_market_value: 100_000
+    mn_special_refund_current_home_use_fraction: 1
+    mn_special_refund_prior_home_use_fraction: 1
+    mn_special_refund_same_homestead: true
+    mn_special_refund_qualifying_claimant: true
+  output:
+    # $26,500 / $100,000 = 26.5%, rounded to 27%. $4,000 x 73% = $2,920.
+    # ($2,920 - $2,000 - $240) x 60% = $408.
+    mn_special_refund_current_adjusted_property_taxes: 2_920
+    mn_special_refund: 408

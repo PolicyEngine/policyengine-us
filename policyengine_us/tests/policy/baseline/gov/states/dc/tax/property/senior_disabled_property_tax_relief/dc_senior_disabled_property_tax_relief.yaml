@@ -160,3 +160,36 @@
     # leaving1400, below the1425cap, in both information scenarios.
     dc_ptc: [1_400, 1_400]
     real_estate_taxes: [2_000, 2_000]
+
+- name: One District of Columbia home receives one reduction when co-owners report the same bill
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 65
+        dc_senior_disabled_property_tax_relief_ownership_share: 0.5
+        is_household_head: true
+        is_tax_unit_head: true
+      co_owner:
+        age: 65
+        dc_senior_disabled_property_tax_relief_ownership_share: 0.5
+        is_household_head: false
+        is_tax_unit_head: true
+    tax_units:
+      owner_return:
+        members: [owner]
+        dc_senior_disabled_property_tax_relief_pre_relief_tax: 4_000
+      co_owner_return:
+        members: [co_owner]
+        dc_senior_disabled_property_tax_relief_pre_relief_tax: 4_000
+    households:
+      home:
+        members: [owner, co_owner]
+        state_code: DC
+        dc_senior_disabled_property_tax_relief_household_prior_agi: 100_000
+        dc_senior_disabled_property_tax_relief_household_prior_agi_available: true
+        dc_senior_disabled_property_tax_relief_residence_eligible: true
+  output:
+    # The two returns share one $4,000 bill. The reduction is $4,000 x 50%.
+    dc_senior_disabled_property_tax_relief: [2_000, 0]
+    taxsim_state_property_tax_credit: [2_000, 0]

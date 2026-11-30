@@ -151,3 +151,8 @@ def test_aca_historical_estimates_do_not_extend_verified_coverage():
     # Historical premium estimates and supplied 2014 inputs do not verify
     # ordinary household calculations for those years.
     assert ENTRIES_BY_LABEL["aca_subsidies"]["verified_start_year"] == 2024
+
+
+@pytest.mark.parametrize("variable", ["co_dac", "mn_special_refund"])
+def test_property_relief_program_is_listed(variable):
+    assert ENTRIES_BY_LABEL[variable]["variable"] == variable

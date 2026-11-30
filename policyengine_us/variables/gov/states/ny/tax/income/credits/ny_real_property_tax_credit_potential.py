@@ -113,15 +113,10 @@ class ny_real_property_tax_credit_potential(Variable):
         reported_market_value = tax_unit(
             "ny_real_property_tax_credit_property_market_value", period
         )
-        # The legacy inputs describe individual ownership shares. A reported
-        # parcel total can overlap the members' home values. Check whether any
-        # individual value is already over the limit without summing duplicates.
-        has_reported_value = reported_market_value >= 0
-        property_market_value = where(
-            has_reported_value,
-            max_(reported_market_value, tax_unit.max(primary_residence_values)),
-            tax_unit.sum(primary_residence_values),
-        )
+        # Joint filers can each report the full value of the same home.
+        # Use the largest reported home value as a floor for the property total.
+        primary_home_value = max_(tax_unit.max(primary_residence_values), 0)
+        property_market_value = max_(reported_market_value, primary_home_value)
         meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
             rent_paid <= rptc.max_rent
         )

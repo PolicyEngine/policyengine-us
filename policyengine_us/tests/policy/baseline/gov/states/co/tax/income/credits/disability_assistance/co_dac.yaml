@@ -219,9 +219,11 @@
     co_refundable_credits: 1200
     co_income_tax: -1200
 
-# These expected outcomes follow the annual
-# adjustment in C.R.S. §39-31-104.5(4)(c) and the 2025 Denver index required by
-# C.R.S. §24-118-101(1)(v)(IX). The calculation receipt lists the exact BLS values.
+# C.R.S. §24-118-101(1)(v)(IX) uses BLS Denver CPI-U CUUSS48BSA0 2025 S01
+# (332.865) and S02 (337.715). Their mean is 335.290. Divide by the 2024
+# annual average (327.572, CUURS48BSA0 2024 M13) for a factor of 1.02356123234.
+# C.R.S. §39-31-104.5(4)(c) rounds adjusted thresholds to the nearest $100
+# and awards to the nearest $10. Each rounded change meets its minimum.
 - name: Case 6, the 2026 single DAC schedule includes each indexed band ceiling.
   period: 2026
   input:
@@ -245,3 +247,18 @@
   output:
     # BLS M13 would instead use 28,600 and 32,700 for the final two ceilings.
     co_dac: [1_230, 1_020, 1_020, 820, 820, 610, 610, 410, 410, 0]
+
+- name: Colorado 2026 DAC at the third non-joint income ceiling
+  period: 2026
+  input:
+    state_code: CO
+    age: 45
+    filing_status: SINGLE
+    adjusted_gross_income: 15_400
+    co_dac_disability_qualified: true
+    co_dac_resident_qualified: true
+  output:
+    # $15,000 x 1.02356123234 rounds to $15,400 (nearest $100).
+    # $800 x 1.02356123234 rounds to $820 (nearest $10).
+    co_dac: 820
+    co_refundable_credits: 820

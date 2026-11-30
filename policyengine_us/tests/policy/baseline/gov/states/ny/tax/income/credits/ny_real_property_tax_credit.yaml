@@ -1257,7 +1257,7 @@
   output:
     ny_real_property_tax_credit: 0
 
-- name: Case 48, joint claimants aggregate distinct ownership shares at the limit.
+- name: Case 48, joint filers report a shared home at the limit.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1266,12 +1266,12 @@
         age: 71
         employment_income: 2_000
         real_estate_taxes: 500
-        primary_residence_value: 42_500
+        primary_residence_value: 85_000
         is_tax_unit_head: true
         is_tax_unit_spouse: false
       person2:
         age: 70
-        primary_residence_value: 42_500
+        primary_residence_value: 85_000
         is_tax_unit_head: false
         is_tax_unit_spouse: true
     tax_units:
@@ -1283,10 +1283,10 @@
         members: [person1, person2]
         state_code: NY
   output:
-    # Two shares of the same $85,000 home sum to its full value, not twice it.
+    # The shared home is worth exactly $85,000 and passes the value test.
     ny_real_property_tax_credit: 375
 
-- name: Case 49, joint ownership shares together above the limit block the credit.
+- name: Case 49, the reported total for distinct properties exceeds the limit.
   period: 2025
   input:
     people:
@@ -1306,12 +1306,13 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 85_001
     households:
       household:
         members: [person1, person2]
         state_code: NY
   output:
-    # Neither share exceeds $85,000 alone; their $85,001 sum proves failure.
+    # The distinct properties total $40,000 + $45,001 = $85,001.
     ny_real_property_tax_credit: 0
 
 - name: Case 50, a nonclaimant dependent's property does not disqualify the claimant.
@@ -1372,12 +1373,12 @@
         age: 71
         employment_income: 2_000
         real_estate_taxes: 500
-        primary_residence_value: 42_500
+        primary_residence_value: 85_000
         is_tax_unit_head: true
         is_tax_unit_spouse: false
       person2:
         age: 70
-        primary_residence_value: 42_500
+        primary_residence_value: 85_000
         is_tax_unit_head: false
         is_tax_unit_spouse: true
     tax_units:
@@ -1575,3 +1576,28 @@
     ny_real_property_tax_credit_potential: [0, 70]
     ny_real_property_tax_credit_claimant: [true, true]
     ny_real_property_tax_credit: [0, 70]
+
+- name: New York joint filers report the full value of the same $50,000 home
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 70
+        primary_residence_value: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      family: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    # One $50,000 home is below $85,000. $500 exceeds $2,000 x 3.5%.
+    # IT-214 Table A gives the age-65-plus return a $375 credit.
+    ny_real_property_tax_credit: 375

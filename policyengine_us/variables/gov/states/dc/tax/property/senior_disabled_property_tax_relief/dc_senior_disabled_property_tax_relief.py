@@ -29,4 +29,13 @@ class dc_senior_disabled_property_tax_relief(Variable):
             period
         ).gov.states.dc.tax.property.senior_disabled_property_tax_relief
         tax = tax_unit("dc_senior_disabled_property_tax_relief_pre_relief_tax", period)
-        return max_(tax, 0) * p.rate
+        person = tax_unit.members
+        reported_tax = tax_unit.project(tax)
+        eligible = person.tax_unit(
+            "dc_senior_disabled_property_tax_relief_eligible", period
+        )
+        candidate = person("is_tax_unit_head", period) & eligible
+        # Use the largest eligible bill once for the household's residence.
+        # Equal bills go to the first qualifying return in household member order.
+        rank = person.get_rank(person.household, -reported_tax, condition=candidate)
+        return where(tax_unit.any(rank == 0), tax * p.rate, 0)
