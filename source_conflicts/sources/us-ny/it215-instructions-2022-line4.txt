@@ -1,5 +1,6 @@
 Source: https://www.tax.ny.gov/pdf/2022/printable-pdfs/inc/it215i-2022.pdf
-Retrieved: 2026-11-05
+Retrieved: 2026-11-30
+SHA-256: 89bf99356d0a1b58d25ac9d9d5844fa3a989a1420515f8965bc1863af9c418bb
 PDF page 3, NYC EIC rate worksheet line 4; pdftotext (Poppler), reading order.
 
 Multiply line 3 by .00002 (round the result to four decimal places)

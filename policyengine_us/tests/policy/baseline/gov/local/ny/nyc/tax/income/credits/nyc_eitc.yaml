@@ -177,3 +177,17 @@
     # At the last two dollars, filers round .04998 and .05000 to .0500.
     # In the next band, filers use its flat rate; at $43,000, they use .10.
     nyc_eitc: [3000, 3000, 3000, 2999, 2500, 2500, 2500, 2500, 2500, 2500, 2499, 2000, 2000, 2000, 2000, 2000, 2000, 1999, 1500, 1500, 1500, 1500, 1500, 1500, 1499, 1000, 1000, 1000, 1000]
+
+- name: NYC EIC rounds a fractional line 4 tie up
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY, NY]
+    in_nyc: [true, true, true]
+    eitc: [10_000, 10_000, 10_000]
+    ny_agi: [20_021.49, 20_021.50, 20_021.51]
+  output:
+    # At the tie, (20,021.50 - 19,999) * .00002 = .00045.
+    # Line 4 rounds to .0004 below the tie and .0005 at or above it.
+    # Worksheet C multiplies .20 minus that reduction by $10,000.
+    nyc_eitc: [1996, 1995, 1995]

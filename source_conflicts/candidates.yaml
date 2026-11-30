@@ -10503,15 +10503,15 @@ candidates:
   years:
     from: 2022
     type: tax
-  question: Should New York City EIC filers round the reduction to four decimal places before subtracting it from
-    the base percentage when the Legislature specifies no rounding?
+  question: Which per-dollar coefficient applies to the New York City EIC reduction, and should filers round the
+    reduction to four decimal places before subtracting it from the base rate?
   sources:
   - kind: statute
     citation: N.Y. Tax Law 1310(f)(1)(B), (D), (F), (H)
     url: https://www.nysenate.gov/legislation/laws/TAX/1310
   - kind: statute
-    citation: NYC Administrative Code 11-1706(d)(1)(B), (D), (F), (H)
-    url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-13608
+    citation: NYC Administrative Code 11-1706(d)(1)(B), (D), (F), (H), as enacted by 2022 A9009-C
+    url: https://nyassembly.gov/2022budget/2022files/enacted/A9009c.pdf#page=71
   - kind: instructions
     citation: 2022 IT-215-I, NYC EIC rate worksheet line 4
     url: https://www.tax.ny.gov/pdf/2022/printable-pdfs/inc/it215i-2022.pdf#page=3
@@ -10525,25 +10525,25 @@ candidates:
     citation: 2025 IT-215-I, NYC EIC rate worksheet line 4
     url: https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf#page=2
   readings:
-    statute: The Legislature authorizes base percentages less per-dollar reductions and specifies no rounding.
-      Keeping the worksheet coefficient, an unrounded reduction preserves the full product.
-    other: The Department directs filers to round line 4's reduction to four decimal places before subtracting it
-      from the base percentage on line 6.
-  example: For 2025 NYAGI of $21,000, filers compute line 4 as (21,000 - 19,999) * .00002 = .02002 and round to .0200.
-    They subtract .20 - .0200 = .1800 and multiply a federal EITC of $4,328 by .1800 for a NYC EIC of $779.04.
+    statute: Two-tenths of a percentage point equals 0.002 in fractional rate units per dollar of excess NYAGI.
+      The statute specifies no rounding.
+    other: The worksheet uses 0.00002 in fractional rate units per dollar of excess NYAGI, or 0.002 percentage
+      points. Filers round the reduction on line 4 to four decimal places before subtracting it on line 6.
+  example: At $5,000 NYAGI, the excess above $4,999 is $1. The statute gives 0.30 - 0.002 = 0.298 (29.8%).
+    The worksheet rounds 0.00002 to 0.0000 and gives 30.0%. At $7,499 NYAGI, the literal rate is -470% and
+    the worksheet gives 25.0%.
   pe_us:
-    follows: gap-fill
+    follows: conflicting-source
     code:
+    - policyengine_us/parameters/gov/local/ny/nyc/tax/income/credits/eitc/percent_reduction.yaml
     - policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/nyc_eitc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10664
-  state: ruled
-  note: The Department tells filers to round the reduction in each worksheet from 2022 through 2025, filling
-    the precision gap. The model rounds from 2022 and preserves earlier calculations despite parameter backdating.
-    The 2026 worksheet was unavailable at the checked official URLs. The model retains the existing .00002 coefficient;
-    this change leaves unresolved the statutory words two-tenths against the parenthetical numeric notation 0.002.
-    The pinned Axiom corpus includes NYC 11-1706 and the 2025 worksheet. The accompanying captures include the
-    state statute excerpt and the 2022-2024 worksheet instructions.
+  state: unreviewed
+  note: The model uses the existing worksheet coefficient and applies the line 4 rounding from 2022. The
+    2022 through 2025 worksheets specify four decimal places. The model carries that precision forward
+    into 2026 because the checked 2026 IT-215-I PDF returned HTTP 404. The coefficient awaits a ruling
+    under the statute-first rule.
 - id: us-ny:nyc-school-tax-credit-fixed-amount-rounding
   program: income-tax
   years:

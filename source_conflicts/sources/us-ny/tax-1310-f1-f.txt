@@ -1,5 +1,6 @@
 Source: https://www.nysenate.gov/legislation/laws/TAX/1310
-Retrieved: 2026-11-05
+Retrieved: 2026-11-30
+SHA-256: 44eb54a4357b8eccd5daf1ede1b46164fc687f55b4a6fa868c8400525e75a69a
 Official Senate HTML, section 1310(f)(1)(F); text excerpt in reading order.
 
 twenty percent reduced by the product of two-tenths of a
