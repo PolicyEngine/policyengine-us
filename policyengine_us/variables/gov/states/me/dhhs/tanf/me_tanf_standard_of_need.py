@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
+    maine_tanf_standard,
+)
 
 
 class me_tanf_standard_of_need(Variable):
@@ -8,26 +11,10 @@ class me_tanf_standard_of_need(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.mainelegislature.org/legis/statutes/22/title22sec3762.html",
-        "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-331-app-Charts",
+        "https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=4",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500830404BOS",
     )
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
-        # Per 10-144 C.M.R. Chapter 331, Appendix Charts (Table 2)
-        p = parameters(period).gov.states.me.dhhs.tanf
-
-        unit_size = spm_unit("spm_unit_size", period.this_year)
-
-        # Cap at max unit size, then add incremental for larger households
-        max_size = p.max_unit_size
-        capped_size = min_(unit_size, max_size)
-        additional_members = max_(unit_size - max_size, 0)
-
-        # Look up base amount
-        base_amount = p.standard_of_need.amount[capped_size]
-
-        # Add incremental amount for households larger than max size
-        incremental = additional_members * p.standard_of_need.additional_person
-
-        return base_amount + incremental
+        return maine_tanf_standard(spm_unit, period, parameters, "standard_of_need")

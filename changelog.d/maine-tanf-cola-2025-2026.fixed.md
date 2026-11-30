@@ -1,1 +1,1 @@
-Update Maine's adult-included TANF maximum grants and standards of need for October 2025 and October 2026, including per-member increases for units above eight.
+Update Maine TANF grants and standards of need for October 2025 and October 2026, including increments above eight members. Exclude SSI recipients when sizing the grant and apply child-only rates when an SSI caretaker is removed and no adult remains.

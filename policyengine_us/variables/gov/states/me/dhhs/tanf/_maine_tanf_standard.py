@@ -1,0 +1,34 @@
+from policyengine_us.model_api import max_, min_, where
+
+
+def maine_tanf_standard(spm_unit, period, parameters, schedule_name):
+    p = parameters(period).gov
+    tanf = p.states.me.dhhs.tanf
+    schedule = tanf[schedule_name]
+    unit_size = spm_unit("spm_unit_size", period.this_year)
+    child_only_amounts = schedule.child_only_amount
+    child_only = False
+
+    # Rule 125A supplies child-only rates from October 2021.
+    if any(child_only_amounts):
+        receives_ssi = spm_unit.members("receives_ssi", period) | (
+            spm_unit.members("ssi", period) > 0
+        )
+        unit_size = unit_size - spm_unit.sum(receives_ssi).astype(int)
+
+        age = spm_unit.members("age", period.this_year)
+        student = spm_unit.members("is_in_secondary_school", period)
+        age_limit = p.hhs.tanf.cash.eligibility.age_limit
+        adult = age >= where(student, age_limit.student, age_limit.non_student)
+        removed_adult = spm_unit.any(adult & receives_ssi)
+        included_adult = spm_unit.any(adult & ~receives_ssi)
+        child_only = removed_adult & ~included_adult
+    else:
+        child_only_amounts = schedule.amount
+
+    row = min_(max_(unit_size, 1), tanf.max_unit_size)
+    base_amount = where(child_only, child_only_amounts[row], schedule.amount[row])
+    extra_members = max_(unit_size - tanf.max_unit_size, 0)
+    return where(
+        unit_size > 0, base_amount + extra_members * schedule.additional_person, 0
+    )

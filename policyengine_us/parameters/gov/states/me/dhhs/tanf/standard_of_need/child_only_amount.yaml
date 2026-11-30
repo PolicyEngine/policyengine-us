@@ -1,0 +1,80 @@
+description: Maine uses this standard of need for child-only TANF assistance units.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  breakdown:
+    - range(1, 9)
+  breakdown_label:
+    - Assistance unit size
+  label: Maine TANF child-only standard of need
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 127A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
+
+1:
+  2021-10-01: 214
+  2022-10-01: 224
+  2023-10-01: 241
+  2024-10-01: 290
+  2025-10-01: 296
+  2026-10-01: 303
+
+2:
+  2021-10-01: 409
+  2022-10-01: 429
+  2023-10-01: 460
+  2024-10-01: 553
+  2025-10-01: 565
+  2026-10-01: 579
+
+3:
+  2021-10-01: 605
+  2022-10-01: 634
+  2023-10-01: 680
+  2024-10-01: 817
+  2025-10-01: 835
+  2026-10-01: 855
+
+4:
+  2021-10-01: 798
+  2022-10-01: 837
+  2023-10-01: 897
+  2024-10-01: 1_077
+  2025-10-01: 1_100
+  2026-10-01: 1_127
+
+5:
+  2021-10-01: 995
+  2022-10-01: 1_043
+  2023-10-01: 1_119
+  2024-10-01: 1_344
+  2025-10-01: 1_373
+  2026-10-01: 1_407
+
+6:
+  2021-10-01: 1_190
+  2022-10-01: 1_247
+  2023-10-01: 1_338
+  2024-10-01: 1_607
+  2025-10-01: 1_642
+  2026-10-01: 1_682
+
+7:
+  2021-10-01: 1_385
+  2022-10-01: 1_452
+  2023-10-01: 1_557
+  2024-10-01: 1_870
+  2025-10-01: 1_911
+  2026-10-01: 1_958
+
+8:
+  2021-10-01: 1_579
+  2022-10-01: 1_656
+  2023-10-01: 1_775
+  2024-10-01: 2_131
+  2025-10-01: 2_177
+  2026-10-01: 2_230
