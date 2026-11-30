@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_separate_return_heads,
+    ia_separate_return_total,
+)
 
 
 class ia_alternate_tax_consolidated(Variable):
@@ -7,20 +11,40 @@ class ia_alternate_tax_consolidated(Variable):
     label = "Iowa alternate tax for years on or after 2023"
     unit = USD
     definition_period = YEAR
-    reference = "https://revenue.iowa.gov/media/2754/download?inline"
+    reference = (
+        "https://revenue.iowa.gov/media/2754/download?inline",
+        "https://revenue.iowa.gov/media/4098/download?inline",
+        "https://revenue.iowa.gov/media/4386/download?inline",
+        "https://www.legis.iowa.gov/docs/code/2026/422.5.pdf#page=2",
+    )
     defined_for = StateCode.IA
 
     def formula(tax_unit, period, parameters):
+        paired_heads = ia_separate_return_heads(tax_unit, period)
         modified_income = tax_unit("ia_modified_income", period)
-        # compute alternate tax following worksheet in the instructions
+        combined_modified_income = ia_separate_return_total(
+            tax_unit, paired_heads, modified_income
+        )
         p = parameters(period).gov.states.ia.tax.income.alternate_tax
-        # ... determine alternate tax deduction
-        elderly_head_or_spouse = (
-            tax_unit("greater_age_head_spouse", period) >= p.elderly_age
+        elderly = tax_unit("greater_age_head_spouse", period) >= p.elderly_age
+        either_elderly = ia_separate_return_total(tax_unit, paired_heads, elderly) > 0
+        deduction = where(either_elderly, p.deduction.elderly, p.deduction.nonelderly)
+        alternate_tax = max_(0, combined_modified_income - deduction) * p.rate
+
+        taxable_income = tax_unit("ia_taxable_income_consolidated", period)
+        combined_taxable_income = ia_separate_return_total(
+            tax_unit, paired_heads, taxable_income
         )
-        alt_ded = where(
-            elderly_head_or_spouse, p.deduction.elderly, p.deduction.nonelderly
+        smaller_income = min_(taxable_income, combined_taxable_income - taxable_income)
+        smaller_share = np.divide(
+            smaller_income,
+            combined_taxable_income,
+            out=np.zeros_like(combined_taxable_income),
+            where=combined_taxable_income > 0,
         )
-        # ... determine alternate tax amount
-        alt_taxinc = max_(0, modified_income - alt_ded)
-        return alt_taxinc * p.rate
+        # Round to a tenth of a percent and give the other return the remainder.
+        rounded_share = np.floor(smaller_share * 1_000 + 0.5 + 1e-9) / 1_000
+        share = where(
+            taxable_income == smaller_income, rounded_share, 1 - rounded_share
+        )
+        return where(tax_unit.any(paired_heads), alternate_tax * share, alternate_tax)

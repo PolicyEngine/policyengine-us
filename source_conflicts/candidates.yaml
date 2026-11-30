@@ -4240,6 +4240,31 @@ candidates:
   state: ruled
   note: 'Code not yet on main: ia_ssa, ia_ssa_rcf_daily_rate. Iowa Code 249.12(3) names privately operated
     facilities.'
+- id: us-ia:separate-returns-elderly-exemption
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Which low-income exemption limits apply to separate returns when either spouse is 65 or older?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c) (2024), p. 2-3
+    url: https://www.legis.iowa.gov/docs/code/2024/422.5.pdf#page=2
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 10-11
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=10
+  readings:
+    statute: Each spouse tests their own modified income against $24,000 and the couple's total against $32,000
+      if at least one spouse is 65 or older.
+    other: The filing status 3 paragraph lists only the $9,000 individual and $13,500 combined limits.
+  example: Separate filers aged 70 and 40 with $16,000 in modified income each are both exempt under the statutory limits.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_is_tax_exempt.py
+    prs: []
+  state: unreviewed
 - id: us-ia:smme-blind-under-65
   program: ssi-state-supplement
   years:

@@ -1,0 +1,1 @@
+Use both spouses' modified income to test Iowa's low-income exemption and calculate alternate tax for spouses filing separate returns. Allocate the alternate tax by each spouse's share of Iowa taxable income.

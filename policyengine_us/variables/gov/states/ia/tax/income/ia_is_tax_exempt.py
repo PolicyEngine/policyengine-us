@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_separate_return_heads,
+    ia_separate_return_total,
+)
 
 
 class ia_is_tax_exempt(Variable):
@@ -24,17 +28,34 @@ class ia_is_tax_exempt(Variable):
     def formula(tax_unit, period, parameters):
         filing_status = tax_unit("filing_status", period)
         is_single = filing_status == filing_status.possible_values.SINGLE
-        p = parameters(period).gov.states.ia.tax.income.tax_exempt
-        elderly_head = tax_unit("age_head", period) >= p.elderly_age
-        elderly_spouse = tax_unit("age_spouse", period) >= p.elderly_age
-        is_elderly = elderly_head | elderly_spouse
-        pil = p.income_limit
-        modified_income_limit = where(
-            is_single,
-            where(is_elderly, pil.single_elderly, pil.single_nonelderly),
-            where(is_elderly, pil.other_elderly, pil.other_nonelderly),
+        income = parameters(period).gov.states.ia.tax.income
+        p = income.tax_exempt
+        paired_heads = ia_separate_return_heads(tax_unit, period) & (
+            not income.married_filing_separately_on_same_return.availability
         )
-        exempt = tax_unit("ia_modified_income", period) <= modified_income_limit
+        paired = tax_unit.any(paired_heads)
+        is_elderly = (tax_unit("age_head", period) >= p.elderly_age) | (
+            tax_unit("age_spouse", period) >= p.elderly_age
+        )
+        either_elderly = (
+            ia_separate_return_total(tax_unit, paired_heads, is_elderly) > 0
+        )
+        pil = p.income_limit
+        individual_limit = where(
+            either_elderly, pil.single_elderly, pil.single_nonelderly
+        )
+        combined_limit = where(either_elderly, pil.other_elderly, pil.other_nonelderly)
+        modified_income = tax_unit("ia_modified_income", period)
+        combined_income = ia_separate_return_total(
+            tax_unit, paired_heads, modified_income
+        )
+        # Separate returns must meet both limits under Iowa Code 422.5(2)-(3).
+        modified_income_limit = where(
+            is_single | paired, individual_limit, combined_limit
+        )
+        exempt = (modified_income <= modified_income_limit) & (
+            ~paired | (combined_income <= combined_limit)
+        )
         # Iowa Code 422.5 denies the exemption to a claimed dependent only
         # when the person claiming them has net income over the limit. The
         # instructions instead test the dependent's own income against

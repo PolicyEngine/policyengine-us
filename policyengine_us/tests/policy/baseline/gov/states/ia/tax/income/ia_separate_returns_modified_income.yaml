@@ -1,0 +1,357 @@
+- name: Separate returns with equal taxable incomes share the alternate tax equally
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 8_000
+      second:
+        age: 40
+        employment_income: 8_000
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 7,000 + 1,000 = 8,000 each.
+    ia_modified_income: [8_000, 8_000]
+    # 8,000 + 8,000 = 16,000, over the 13,500 combined limit.
+    ia_is_tax_exempt: [false, false]
+    # (16,000 - 13,500) x 5.7% = 142.50. Each gets 7,000 / 14,000.
+    ia_alternate_tax_consolidated: [71.25, 71.25]
+    # The alternate tax is lower than regular tax. 71.25 - 40 = 31.25 each.
+    ia_income_tax: [31.25, 31.25]
+
+- name: Unequal taxable incomes set each spouse's share of the alternate tax
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 11_000
+      second:
+        age: 40
+        employment_income: 7_000
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 2_000
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 3_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 9,000 + 2,000 = 11,000 and 4,000 + 3,000 = 7,000.
+    ia_modified_income: [11_000, 7_000]
+    # 11,000 + 7,000 = 18,000, over the 13,500 combined limit.
+    ia_is_tax_exempt: [false, false]
+    # (18,000 - 13,500) x 6% = 270. Taxable incomes 9,000 and 4,000
+    # give shares of 69.2% and 30.8% after rounding. 186.84 + 83.16 = 270.
+    ia_alternate_tax_consolidated: [186.84, 83.16]
+    # The alternate tax is lower than regular tax. Subtract 40 from each share.
+    ia_income_tax: [146.84, 43.16]
+
+- name: Separate returns at the combined income limit remain exempt
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 7_500
+      second:
+        age: 40
+        employment_income: 6_000
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 6,500 + 1,000 = 7,500 and 5,000 + 1,000 = 6,000.
+    ia_modified_income: [7_500, 6_000]
+    # Each is at or below 9,000, and 7,500 + 6,000 = 13,500.
+    ia_is_tax_exempt: [true, true]
+    # (13,500 - 13,500) x 4.3% = 0.
+    ia_alternate_tax_consolidated: [0, 0]
+    # The exemption makes each return's income tax zero.
+    ia_income_tax: [0, 0]
+
+- name: One spouse age 65 or older raises the exemption limit for both returns
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        employment_income: 16_000
+      second:
+        age: 40
+        employment_income: 16_000
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 15,000 + 1,000 = 16,000 each.
+    ia_modified_income: [16_000, 16_000]
+    # Each is below 24,000, and 16,000 + 16,000 = 32,000.
+    ia_is_tax_exempt: [true, true]
+    # (32,000 - 32,000) x 5.7% = 0.
+    ia_alternate_tax_consolidated: [0, 0]
+    # The exemption makes each return's income tax zero.
+    ia_income_tax: [0, 0]
+
+- name: One spouse age 65 or older sets the alternate tax deduction for both returns
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        employment_income: 18_000
+      second:
+        age: 40
+        employment_income: 18_000
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 17,000 + 1,000 = 18,000 each.
+    ia_modified_income: [18_000, 18_000]
+    # 18,000 + 18,000 = 36,000, over the 32,000 combined limit.
+    ia_is_tax_exempt: [false, false]
+    # (36,000 - 32,000) x 5.7% = 228. Each gets 17,000 / 34,000.
+    ia_alternate_tax_consolidated: [114, 114]
+    # The alternate tax is lower than regular tax. 114 - 60 = 54 for
+    # the older spouse and 114 - 40 = 74 for the younger spouse.
+    ia_income_tax: [54, 74]
+
+- name: A separate filer with no simulated spouse uses their own amounts
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 16_000
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first]
+        state_code: IA
+  output:
+    # 15,000 + 1,000 = 16,000.
+    ia_modified_income: 16_000
+    # 16,000 is over the 13,500 limit.
+    ia_is_tax_exempt: false
+    # (16,000 - 13,500) x 5.7% = 142.50.
+    ia_alternate_tax_consolidated: 142.5
+    # The alternate tax is lower than regular tax. 142.50 - 40 = 102.50.
+    ia_income_tax: 102.5
+
+- name: A joint return with the same total income computes one alternate tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 8_000
+      second:
+        age: 40
+        employment_income: 8_000
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 2_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 14,000 + 2,000 = 16,000.
+    ia_modified_income: 16_000
+    # 16,000 is over the 13,500 combined limit.
+    ia_is_tax_exempt: false
+    # (16,000 - 13,500) x 5.7% = 142.50.
+    ia_alternate_tax_consolidated: 142.5
+    # The alternate tax is lower than regular tax. 142.50 - 80 = 62.50.
+    # Iowa refunds 15% of the 632 federal EITC. 62.50 - 94.80 = -32.30.
+    ia_income_tax: -32.30
+
+- name: A separate filer must satisfy the individual exemption limit too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 10_000
+      second:
+        age: 40
+        employment_income: 3_500
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 9,000 + 1,000 = 10,000 and 2,500 + 1,000 = 3,500.
+    ia_modified_income: [10_000, 3_500]
+    # The total is 13,500. Only 3,500 is at or below the 9,000 individual limit.
+    ia_is_tax_exempt: [false, true]
+    # (13,500 - 13,500) x 5.7% = 0.
+    ia_alternate_tax_consolidated: [0, 0]
+    # The nonexempt return uses regular tax because combined income does not
+    # exceed 13,500. 6,210 x 4.4% + 2,790 x 4.82% - 40 = 367.72.
+    ia_income_tax: [367.72, 0]
+
+- name: Separate filers compare their combined regular tax with their combined alternate tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 26_800
+      second:
+        age: 40
+        employment_income: 6_500
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      first:
+        members: [first]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 6_800
+        qualified_business_income_deduction: 0
+      second:
+        members: [second]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_500
+        qualified_business_income_deduction: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: IA
+  output:
+    # 20,000 + 6,800 = 26,800 and 5,000 + 1,500 = 6,500.
+    ia_modified_income: [26_800, 6_500]
+    # 26,800 + 6,500 = 33,300, over the 13,500 combined limit.
+    ia_is_tax_exempt: [false, false]
+    # (33,300 - 13,500) x 5.7% = 1,128.60. Taxable incomes 20,000 and
+    # 5,000 give shares of 80% and 20%. 902.88 + 225.72 = 1,128.60.
+    ia_alternate_tax_consolidated: [902.88, 225.72]
+    # Combined regular tax is 6,210 x 4.4% + 13,790 x 4.82% +
+    # 5,000 x 4.4% = 1,157.92. Both use alternate tax, even though
+    # 225.72 exceeds the second spouse's 220 regular tax. Subtract 40 each.
+    ia_income_tax: [862.88, 185.72]
