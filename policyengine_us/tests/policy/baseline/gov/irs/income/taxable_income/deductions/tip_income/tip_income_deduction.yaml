@@ -941,3 +941,112 @@
         state_code: TX
   output:
     tip_income_deduction: 10000
+
+- name: Unrelated wages do not raise the tips limit of a single business
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    employment_income: 60_000
+    self_employment_income: 100
+    tip_income: 3_000
+    treasury_tipped_occupation_code: 102
+  output:
+    # Section 224(c): min(3,000, 100) = 100, leaving 2,900 above the limit.
+    tip_income_deduction: 100
+
+- name: Tips from a business that breaks even contribute zero
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    is_self_employed: true
+    self_employment_income: 0
+    tip_income: 1_000
+    treasury_tipped_occupation_code: 102
+  output:
+    # Section 224(c): min(1,000, 0) = 0, leaving all 1,000 above the limit.
+    tip_income_deduction: 0
+
+- name: A business loss leaves a spouse's employee tips deductible
+  period: 2026
+  input:
+    people:
+      employee:
+        age: 40
+        ssn_card_type: CITIZEN
+        employment_income: 60_000
+        tip_income: 4_000
+        treasury_tipped_occupation_code: 102
+      proprietor:
+        age: 39
+        ssn_card_type: CITIZEN
+        self_employment_income: -100
+        tip_income: 3_000
+        treasury_tipped_occupation_code: 102
+    marital_units:
+      marital_unit:
+        members: [employee, proprietor]
+    tax_units:
+      tax_unit:
+        members: [employee, proprietor]
+    households:
+      household:
+        members: [employee, proprietor]
+        state_code: TX
+  output:
+    # Schedule 1-A lines 4c–6: 4,000 + min(3,000, max(0, -100)) = 4,000.
+    tip_income_deduction: 4_000
+
+- name: Allocable Schedule 1 deductions reduce the business tips limit
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    self_employment_income: 1_000
+    self_employment_tax_ald_person: 70
+    self_employed_health_insurance_ald_person: 80
+    self_employed_pension_contribution_ald_person: 100
+    tip_income: 1_800
+    treasury_tipped_occupation_code: 102
+  output:
+    # Form 1040 instructions p. 104: min(1,800, 1,000 - 70 - 80 - 100) = 750.
+    tip_income_deduction: 750
+
+- name: Employee tips and capped tips from two businesses add separately
+  period: 2025
+  input:
+    people:
+      worker:
+        age: 40
+        ssn_card_type: CITIZEN
+        employment_income: 60_000
+        self_employment_income: 5_500
+        tip_income: 3_500
+        treasury_tipped_occupation_code: 102
+        # Form 1040 instructions p. 105: (500 - min(500, 4,500)) +
+        # (1,800 - min(1,800, 1,000)) = 800 over the two business limits.
+        tip_income_deduction_excess_business_tips: 800
+      spouse:
+        age: 39
+        ssn_card_type: CITIZEN
+        self_employment_income: -100
+        tip_income: 1_000
+        treasury_tipped_occupation_code: 102
+    marital_units:
+      marital_unit:
+        members: [worker, spouse]
+    tax_units:
+      tax_unit:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: TX
+  output:
+    # Schedule 1-A lines 4c–6: 1,200 + 500 + 1,000 + min(1,000, 0) = 2,700.
+    tip_income_deduction: 2_700

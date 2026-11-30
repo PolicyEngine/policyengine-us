@@ -1,6 +1,28 @@
 from policyengine_us.model_api import *
 
 
+def limit_self_employment_tips(person, period, tip_income):
+    business_profit = person("self_employment_income", period)
+    is_self_employed = person("is_self_employed", period) | (business_profit != 0)
+    allocable_deductions = add(
+        person,
+        period,
+        [
+            "self_employment_tax_ald_person",
+            "self_employed_pension_contribution_ald_person",
+            "self_employed_health_insurance_ald_person",
+        ],
+    )
+    # Section 224(c): each business's tips can count up to its net income.
+    net_income = max_(0, business_profit - allocable_deductions)
+    single_business_excess = where(
+        is_self_employed, max_(0, tip_income - net_income), 0
+    )
+    reported_excess = person("tip_income_deduction_excess_business_tips", period)
+    excess_tips = where(reported_excess >= 0, reported_excess, single_business_excess)
+    return tip_income - min_(max_(0, tip_income), excess_tips)
+
+
 def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     """Compute the qualified tips deduction using the supplied modified AGI."""
     # Section 224 applies to taxable years beginning after December 31,
@@ -21,7 +43,8 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     # 1-A, line 11, drops any fraction of a $1,000 increment.
     increments = np.floor(magi_excess / p.phase_out.increment)
     phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
-    qualified_tip_income = tip_income * occupation_requirement_met
+    limited_tip_income = limit_self_employment_tips(person, period, tip_income)
+    qualified_tip_income = limited_tip_income * occupation_requirement_met
     # 26 U.S.C. 224(e)(1): only tips received by a filer with a valid SSN
     # count. Dependents' tips belong on their own returns.
     eligible_person = person("tip_income_deduction_eligible_person", period)
@@ -44,7 +67,7 @@ class tip_income_deduction(Variable):
     definition_period = YEAR
     defined_for = "tip_income_deduction_ssn_requirement_met"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/224",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=100",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
     )
 
