@@ -64,3 +64,138 @@
     # After flat: max(1500-130, 0) = $1,370
     # After 50%: $685
     mn_mfip_countable_earned_income: 685
+
+- name: Full-time minor student earnings are exempt.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 38
+      student:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 7_200
+    spm_units:
+      unit:
+        members: [adult, student]
+    households:
+      home:
+        members: [adult, student]
+        state_code: MN
+  output:
+    # Exempt all $7,200 / 12 = $600 of monthly wages.
+    # With no countable income, cash is $1,114 - $453 = $661.
+    mn_mfip_countable_earned_income: 0
+    mn_mfip_countable_income_for_eligibility: 0
+    mn_mfip: 661
+
+- name: The full-time minor student exemption applies from August 2016.
+  period: 2016
+  input:
+    people:
+      adult:
+        age: 38
+      student:
+        age: 17
+        is_full_time_student: true
+        employment_income_before_lsr: 7_200
+    spm_units:
+      unit:
+        members: [adult, student]
+    households:
+      home:
+        members: [adult, student]
+        state_code: MN
+  output:
+    mn_mfip_countable_earned_income:
+      # July: ($600 - $65) / 2 = $267.50. August: exempt all $600.
+      2016-07: 267.5
+      2016-08: 0
+
+- name: A second adult with no wages has no disregard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_adult:
+        age: 35
+        employment_income_before_lsr: 12_000
+      second_adult:
+        age: 33
+        employment_income_before_lsr: 0
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [first_adult, second_adult, child]
+        spm_unit_cash_assets: 5_000
+    households:
+      home:
+        members: [first_adult, second_adult, child]
+        state_code: MN
+  output:
+    # Countable earnings: ($1,000 - $65 + $0) / 2 = $467.50.
+    # Cash: min($1,573 - $467.50, $1,430) - $652 = $453.50.
+    mn_mfip_countable_earned_income: 467.5
+    mn_mfip_eligible: true
+    mn_mfip: 453.5
+
+- name: A second earner can disregard only their own dollar of wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_adult:
+        age: 35
+        employment_income_before_lsr: 12_000
+      second_adult:
+        age: 33
+        employment_income_before_lsr: 12
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [first_adult, second_adult, child]
+        spm_unit_cash_assets: 5_000
+    households:
+      home:
+        members: [first_adult, second_adult, child]
+        state_code: MN
+  output:
+    # Countable earnings: ($1,000 - $65 + $1 - $1) / 2 = $467.50.
+    # Cash: min($1,573 - $467.50, $1,430) - $652 = $453.50.
+    mn_mfip_countable_earned_income: 467.5
+    mn_mfip_eligible: true
+    mn_mfip: 453.5
+
+- name: Initial countable income includes child support and deducts dependent care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income_before_lsr: 3_180
+      child:
+        age: 8
+        child_support_received: 3_000
+    spm_units:
+      unit:
+        members: [adult, child]
+        childcare_expenses: 2_400
+    households:
+      home:
+        members: [adult, child]
+        state_code: MN
+  output:
+    # Benefit earnings: ($265 - $65) / 2 = $100.
+    # Initial earnings: ($265 - min($200, $175) - $65) / 2 = $12.50.
+    # Countable support: $250 - $100 = $150. Initial total: $12.50 + $150.
+    # Cash: min($1,225 - $100, $1,114) - $150 - $453 = $511.
+    mn_mfip_countable_earned_income: 100
+    mn_mfip_countable_earned_income_for_eligibility: 12.5
+    mn_mfip_countable_unearned_income: 150
+    mn_mfip_countable_income_for_eligibility: 162.5
+    mn_mfip: 511

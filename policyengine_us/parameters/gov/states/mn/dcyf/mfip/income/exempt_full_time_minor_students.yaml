@@ -1,0 +1,14 @@
+description: Minnesota exempts earned income of minors enrolled in school full time under the Minnesota Family Investment Program.
+values:
+  1900-01-01: false
+  2016-08-01: true
+metadata:
+  unit: bool
+  label: Minnesota MFIP full-time minor student earned income exemption
+  reference:
+    - title: Minnesota Statutes § 256P.06, subd. 2(a)(3)
+      href: https://www.revisor.mn.gov/statutes/cite/256P.06#stat.256P.06.2
+    - title: Minnesota Statutes § 645.45(14), definition of minor
+      href: https://www.revisor.mn.gov/statutes/cite/645.45/pdf#page=1
+    - title: Minnesota Laws 2015, chapter 71, article 5, sections 31 and 35
+      href: https://www.revisor.mn.gov/laws/2015/0/71/laws.5.31.0
