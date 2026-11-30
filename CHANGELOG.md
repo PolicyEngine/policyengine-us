@@ -1,3 +1,10 @@
+## [2.156.2] - 2026-11-30
+
+### Changed
+
+- Test Vermont's child care family balance against the department's sample invoices.
+
+
 ## [2.156.1] - 2026-11-30
 
 ### Fixed
