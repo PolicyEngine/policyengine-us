@@ -1,0 +1,12 @@
+description: Oregon excludes up to this amount of total vehicle equity from countable resources under the Temporary Assistance for Needy Families program.
+
+values:
+  2026-01-01: 10_000
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Oregon TANF vehicle equity exclusion
+  reference:
+    - title: OAR 461-145-0360(2) - Motor Vehicle
+      href: https://ch461rules.odhs.oregon.gov/rules/461-145-0360.pdf#page=1
