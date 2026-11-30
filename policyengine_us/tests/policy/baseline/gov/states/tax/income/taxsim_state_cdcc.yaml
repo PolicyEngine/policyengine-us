@@ -71,32 +71,33 @@
     nj_cdcc: 240
     taxsim_state_cdcc: 240
 
-# Worksheet J stops the $525 match at $500 for one qualifying individual.
+# At 50 percent, $1,000 and $1,050 give $500 and $525, and $2,000 and $2,100
+# give $1,000 and $1,050. Worksheet J limits the credit to $500 for one
+# qualifying individual and $1,000 for two or more.
 - name: TAXSIM reports the limited New Jersey dependent care credit in 2018
   period: 2018
-  input: &nj_limited_filer
-    state_code: NJ
-    filing_status: SINGLE
-    nj_taxable_income: 18_600
-    count_cdcc_eligible: 1
-    cdcc: 1_050
+  input: &nj_limited_filers
+    state_code: [NJ, NJ, NJ, NJ, NJ]
+    nj_taxable_income: [18_600, 18_600, 18_600, 18_600, 18_600]
+    count_cdcc_eligible: [1, 1, 2, 2, 3]
+    cdcc: [1_000, 1_050, 2_000, 2_100, 2_100]
   output: &nj_limited_cdcc
-    nj_cdcc: 500
-    taxsim_state_cdcc: 500
+    nj_cdcc: [500, 500, 1_000, 1_000, 1_000]
+    taxsim_state_cdcc: [500, 500, 1_000, 1_000, 1_000]
 
 - name: TAXSIM reports the limited New Jersey dependent care credit in 2019
   period: 2019
-  input: *nj_limited_filer
+  input: *nj_limited_filers
   output: *nj_limited_cdcc
 
 - name: TAXSIM reports the limited New Jersey dependent care credit in 2020
   period: 2020
-  input: *nj_limited_filer
+  input: *nj_limited_filers
   output: *nj_limited_cdcc
 
 - name: TAXSIM reports the unlimited New Jersey dependent care credit in 2021
   period: 2021
-  input: *nj_limited_filer
+  input: *nj_limited_filers
   output:
-    nj_cdcc: 525
-    taxsim_state_cdcc: 525
+    nj_cdcc: [500, 525, 1_000, 1_050, 1_050]
+    taxsim_state_cdcc: [500, 525, 1_000, 1_050, 1_050]

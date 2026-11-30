@@ -29,7 +29,7 @@ class nj_cdcc(Variable):
         # Worksheet J limits the credit by the number of qualifying individuals
         # in 2018 through 2020.
         maximum = where(
-            tax_unit("count_cdcc_eligible", period) >= 2,
+            tax_unit("nj_cdcc_qualifying_individuals", period) >= 2,
             p.maximum.two_or_more_qualifying_individuals,
             p.maximum.one_qualifying_individual,
         )

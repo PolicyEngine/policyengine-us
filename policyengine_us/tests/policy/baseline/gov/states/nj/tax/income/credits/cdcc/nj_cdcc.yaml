@@ -160,3 +160,91 @@
   input: *limit_filers
   output:
     nj_cdcc: [500, 525, 1_000, 1_050, 1_050]
+
+# The number supplied from Form 2441 sets the limit when it differs from the
+# count of annual ages.
+- name: New Jersey limits the 2020 credit by the supplied Form 2441 count
+  period: 2020
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_000, 20_000, 20_000]
+    count_cdcc_eligible: [0, 1, 1, 2]
+    nj_cdcc_qualifying_individuals: [2, 1, 2, 1]
+    cdcc: [2_100, 1_050, 1_050, 1_050]
+  output:
+    nj_cdcc: [1_000, 500, 525, 500]
+
+# A separate filer lives apart from a spouse who itemizes and pays $3,000 for
+# the care of a five-year-old and of a child who turns 13 during the year. The
+# federal credit is $3,000 x 35% = $1,050, below the $1,609.50 of federal tax on
+# $15,000. New Jersey taxable income is $15,000 - $1,000 - $3,000 = $11,000, so
+# the match is $1,050 x 50% = $525.
+- name: New Jersey's 2018 limit counts one qualifying individual from annual ages
+  period: 2018
+  input:
+    people: &birthday_people
+      parent:
+        age: 35
+        employment_income: 15_000
+        is_tax_unit_head: true
+        is_separated: true
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+      older_child:
+        age: 13
+        is_tax_unit_dependent: true
+    spm_units: &birthday_spm_units
+      spm_unit:
+        members: &birthday_members [parent, younger_child, older_child]
+        childcare_expenses: 3_000
+    households: &birthday_households
+      household:
+        members: *birthday_members
+        state_code: NJ
+    tax_units: &birthday_tax_units
+      tax_unit:
+        members: *birthday_members
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+  output:
+    count_cdcc_eligible: 1
+    nj_cdcc_qualifying_individuals: 1
+    cdcc: 1_050
+    nj_taxable_income: 11_000
+    nj_cdcc: 500
+    taxsim_state_cdcc: 500
+
+- name: New Jersey's 2018 limit uses two qualifying individuals claimed on Form 2441
+  period: 2018
+  input:
+    people: *birthday_people
+    spm_units: *birthday_spm_units
+    households: *birthday_households
+    tax_units:
+      tax_unit:
+        members: *birthday_members
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+        nj_cdcc_qualifying_individuals: 2
+  output:
+    cdcc: 1_050
+    nj_taxable_income: 11_000
+    nj_cdcc: 525
+    taxsim_state_cdcc: 525
+
+# In 2021 the federal credit is $3,000 x 50% = $1,500, and New Jersey matches
+# half of it without a limit.
+- name: New Jersey has no limit for the same return in 2021
+  period: 2021
+  input:
+    people: *birthday_people
+    spm_units: *birthday_spm_units
+    households: *birthday_households
+    tax_units: *birthday_tax_units
+  output:
+    nj_cdcc_qualifying_individuals: 1
+    cdcc: 1_500
+    nj_taxable_income: 11_000
+    nj_cdcc: 750
+    taxsim_state_cdcc: 750
