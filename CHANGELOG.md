@@ -1,3 +1,10 @@
+## [2.156.0] - 2026-11-30
+
+### Added
+
+- Capture official sources for the source-conflict register and add a Hawaii claim-of-right AGI test without changing the model. Require nonempty excerpts in source capture checks.
+
+
 ## [2.155.8] - 2026-11-30
 
 ### Fixed
