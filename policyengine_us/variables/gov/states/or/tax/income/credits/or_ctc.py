@@ -35,10 +35,10 @@ class or_ctc(Variable):
         capped_count_eligible = min_(count_eligible, p.child_limit)
         # Get maximum credit amount.
         max_credit = p.amount * capped_count_eligible
-        # Oregon Kids Credit worksheet, lines 1–2: add back the Schedule 1-A subtractions.
-        or_agi = tax_unit("or_agi", period)
-        schedule_1a = max_(0, tax_unit("or_schedule_1a_subtractions", period))
-        excess_income = max_(or_agi + schedule_1a - p.reduction.start, 0)
+        # ORS 315.273(3)-(4): reduce the credit over the phase-out range of
+        # the qualifying income limit.
+        qualifying_income = tax_unit("or_ctc_qualifying_income", period)
+        excess_income = max_(qualifying_income - p.reduction.start, 0)
         percent_reduction = min_(excess_income / p.reduction.width, 1)
         # Return reduced amount.
         return max_credit * (1 - percent_reduction)
