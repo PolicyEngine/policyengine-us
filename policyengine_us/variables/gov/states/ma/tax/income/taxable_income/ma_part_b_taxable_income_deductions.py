@@ -49,8 +49,9 @@ class ma_part_b_taxable_income_deductions(Variable):
             rent_deduction,
             tax.deductions.rent.cap[filing_status],
         )
-        # (B)(a)(13): Charitable contributions deduction.
-        charitable_deduction = tax_unit("charitable_deduction_before_floor", period)
+        # (B)(a)(13): Charitable contributions deduction, under section 170 of
+        # the January 1, 2024 Code.
+        charitable_deduction = tax_unit("pre_obbba_charitable_deduction", period)
         # (B)(a)(14): Claim of right deduction.
         claim_of_right_deduction = tax_unit("ma_claim_of_right_deduction", period)
         # (B)(a)(19): 529 plan contribution deduction.

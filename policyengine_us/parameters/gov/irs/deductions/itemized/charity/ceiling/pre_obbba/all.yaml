@@ -1,0 +1,16 @@
+description: Ceiling (as a fraction of AGI) for cash contributions to 50-percent limit organizations under 26 U.S. Code § 170 as it read before P.L. 119-21, whose 60 percent limit covers taxable years beginning before 2026.
+metadata:
+  unit: /1
+  period: year
+  label: Cash charitable deduction limit for 50% limit organizations before P.L. 119-21
+  reference:
+    - title: 26 U.S. Code (2022 edition) § 170(b)(1)(A) and (G)(i)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2022-title26/html/USCODE-2022-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+    - title: 26 U.S. Code (2023 edition) § 170(b)(1)(A) and (G)(i)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+    - title: 26 U.S. Code (2018 edition) § 170(b)(1)(A) and (G)(i)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+    - title: Wisconsin Tax Bulletin 234, item 8
+      href: https://www.revenue.wi.gov/WisconsinTaxBulletin/234-07-31-WTB.pdf#page=3
+values:
+  2026-01-01: 0.5

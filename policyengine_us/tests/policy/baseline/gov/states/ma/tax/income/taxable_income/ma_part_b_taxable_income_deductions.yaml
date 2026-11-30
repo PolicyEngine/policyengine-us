@@ -87,3 +87,91 @@
     ma_part_b_taxable_income_deductions: 3_000
     # Part B tax: (75,000 - 2,000 FICA - 1,000 gift - 4,400 exemption) x 5%.
     ma_income_tax: 3_380
+
+- name: Massachusetts limits a $100,000 2026 cash gift to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # FICA: 2,000 cap.
+    # Gift: min(100,000, 200,000 x 50%) = 100,000.
+    ma_part_b_taxable_income_deductions: 102_000
+
+- name: Massachusetts limits a $101,000 2026 cash gift to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 101_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # FICA: 2,000 cap.
+    # Gift: min(101,000, 200,000 x 50%) = 100,000.
+    ma_part_b_taxable_income_deductions: 102_000
+
+- name: Massachusetts limits a $120,000 2026 cash gift to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 120_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # FICA: 2,000 cap.
+    # Gift: min(120,000, 200,000 x 50%) = 100,000.
+    ma_part_b_taxable_income_deductions: 102_000
+
+- name: Massachusetts limits a $120,000 2025 cash gift to 60% of AGI
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 120_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # FICA: 2,000 cap.
+    # Gift: min(120,000, 200,000 x 60%) = 120,000.
+    ma_part_b_taxable_income_deductions: 122_000
