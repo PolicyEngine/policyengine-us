@@ -95,3 +95,86 @@
     ma_eaedc_standard_assistance: 3_105.90
     # With no countable income, the grant equals the standard.
     ma_eaedc: 3_105.90
+
+- name: Per diem applies across April 2025 and defaults to zero in May
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: MA
+    ma_eaedc_living_arrangement: E
+    ma_eaedc_rest_home_daily_rate: {"2025-03": 100, "2025-04": 80}
+  output:
+    ma_eaedc_standard_assistance:
+      "2025-03": 3_105.90 # $72.80 + $100 x 7 x 4.333.
+      "2025-04": 2_499.28 # $72.80 + $80 x 7 x 4.333.
+      "2025-05": 72.80 # $72.80 + $0 x 7 x 4.333.
+
+- name: Per diem applies in the first supported EAEDC month
+  period: 2022-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: MA
+    ma_eaedc_living_arrangement: E
+    ma_eaedc_rest_home_daily_rate: 100
+  output:
+    ma_eaedc_standard_assistance: 3_105.90 # $72.80 + $100 x 7 x 4.333.
+
+- name: Arrangement A ignores the rest-home equity test and per diem
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: &rest_home_resident
+      age: 67
+      is_ssi_eligible: false
+      state_code: MA
+      ma_eaedc_living_arrangement: E
+    ma_eaedc_living_arrangement: A
+    household_other_real_estate_equity: 3_000
+    ma_eaedc_rest_home_daily_rate: 100
+  output:
+    # $0 countable assets. $441.10 arrangement A standard + $0 per diem.
+    ma_eaedc_countable_assets: 0
+    ma_eaedc_assets_limit_eligible: true
+    ma_eaedc_standard_assistance: 441.10
+    ma_eaedc: 441.10
+
+- name: February uses the fixed conversion and subtracts countable income
+  period: 2026-02
+  absolute_error_margin: 0.005
+  input:
+    <<: *rest_home_resident
+    age: {"2026": 67}
+    state_code: {"2026": MA}
+    ma_eaedc_rest_home_daily_rate: 100
+    ma_eaedc_net_income: 1_000
+  output:
+    # $72.80 + $100 x 7 x 4.333 = $3,105.90. Less $1,000 = $2,105.90.
+    ma_eaedc_standard_assistance: 3_105.90
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 2_105.90
+
+- name: Income equal to the assistance standard yields exactly zero
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 100
+    ma_eaedc_net_income: 3_105.90
+  output:
+    # $72.80 + $100 x 7 x 4.333 - $3,105.90 = $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0
+
+- name: TAFDC eligibility precludes the rest-home per diem
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 100
+    ma_tafdc_eligible: true
+    ma_tafdc_potential_main_benefit: 400
+  output:
+    # $72.80 + $0 per diem is less than the $400 TAFDC grant.
+    ma_eaedc_standard_assistance: 72.80
+    ma_eaedc: 0
+    ma_tafdc: 400
