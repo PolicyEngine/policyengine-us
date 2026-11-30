@@ -24,7 +24,7 @@ class ri_ssp(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.2020#c",
     )
 
-    def formula(person, period, parameters):
+    def formula(person, period, parameters, federal_only=False):
         p = parameters(period).gov.states.ri.dhs.ssp.amount
         arrangement = person("ri_ssp_living_arrangement", period)
         arrangements = arrangement.possible_values
@@ -49,8 +49,13 @@ class ri_ssp(Variable):
         # $1,326 also fit SSA paying supplement-only cases, but 20 CFR
         # 416.2010(a)(1) leaves that coverage to the State, so this follows the
         # state regulation.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        return ssi_state_supplement(
+        if federal_only:
+            # The federal minimum calculation calls this for positive SSI
+            # entitlements, including amounts below a mill.
+            receives_ssi = category_d
+        else:
+            receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        supplement = ssi_state_supplement(
             person,
             period,
             parameters,
@@ -58,3 +63,4 @@ class ri_ssp(Variable):
             couple,
             federal_payment_rules=category_d & receives_ssi,
         )
+        return where(category_d, supplement, 0) if federal_only else supplement

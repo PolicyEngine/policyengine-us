@@ -285,13 +285,13 @@
   output:
     # $994 - ($12,162 / 12 - $20) = $0.50, which pays $1.
     # $994 - ($12,168 / 12 - $20) = $0, which pays $0.
-    # In 2025, $967 - ($11,838 / 12 - $20) = $0.50 and
-    # $967 - ($11,844 / 12 - $20) = $0 before the dated state schedule.
+    # In 2025, $967 - ($11,838 / 12 - $20) = $0.50, which pays $1.
+    # $967 - ($11,844 / 12 - $20) = $0, which pays $0.
     ssi_if_takes_up:
-      2025-01: [0.5, 0]
+      2025-01: [1, 0]
       2026-01: [1, 0]
     ssi:
-      2025-01: [0.5, 0]
+      2025-01: [1, 0]
       2026-01: [1, 0]
 
 - name: Texas rounds each member's share of an eligible couple's payment.
@@ -344,3 +344,94 @@
     ssi_if_takes_up:
       1999-01: 446.4909
       1999-02: 446.49
+
+- name: Texas pays zero at exact break-even with wages and Social Security.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    age: 70
+    state_code: TX
+    employment_income: 17_913.12
+    social_security_retirement: 3_601.44
+  output:
+    # $994 - (($300.12 - $20) + ($1,492.76 - $65) / 2) = $0.
+    ssi_if_takes_up: 0
+    ssi: 0
+
+- name: Nevada applies the federal minimum to a disabled recipient with no supplement.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: NV
+    age: 50
+    meets_ssi_disability_criteria: true
+    social_security_retirement: 12_162
+  output:
+    # $994 - ($12,162 / 12 - $20) = $0.50. Nevada pays $0 for this
+    # category (POMS SI 01415.058 I.2.a), so SSA pays $1 in federal SSI.
+    nv_oss: 0
+    ssi_if_takes_up: 1
+    ssi: 1
+
+- name: Texas pays the 2025 minimum to each eligible spouse.
+  period: 2025-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {age: 70, social_security_retirement: 17_628}
+      second: {age: 70}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: TX}
+  output:
+    # ($1,450 - ($17,628 / 12 - $20)) / 2 = $0.50 per spouse.
+    ssi: [1, 1]
+
+- name: Texas pays the $1 minimum before the cent rounding instructions.
+  period: 1999-01
+  absolute_error_margin: 0.0001
+  input:
+    age: 70
+    state_code: TX
+    social_security_retirement: 6_234
+  output:
+    # $500 - ($6,234 / 12 - $20) = $0.50 with no state supplement.
+    ssi_if_takes_up: 1
+
+- name: SSI preserves an exact mill and distinguishes it from a smaller fraction.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      exact_mill: {uncapped_ssi: 2.011}
+      below_mill: {uncapped_ssi: 2.0109}
+      exact_cent: {uncapped_ssi: 2.01}
+      exact_minimum: {uncapped_ssi: 1}
+      tiny_positive: {uncapped_ssi: 0.0005}
+      supplied_tiny: {age: 70, uncapped_ssi: 0.00001}
+      zero: {uncapped_ssi: 0}
+      negative: {uncapped_ssi: -0.5}
+    households:
+      home:
+        members: [exact_mill, below_mill, exact_cent, exact_minimum, tiny_positive, supplied_tiny, zero, negative]
+        state_code: TX
+  output:
+    # 2,011 mills rounds up to 202 cents. 2,010.9 mills truncates to
+    # 2,010 mills, which is exactly 201 cents. Positive amounts below $1
+    # get the minimum, and zero and negative amounts pay $0.
+    ssi_if_takes_up: [2.02, 2.01, 2.01, 1, 1, 1, 0, 0]
+
+- name: Iowa's blind allowance covers the combined minimum.
+  period: 2026-04
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2026: IA}
+    age: {2026: 70}
+    is_blind: {2026: true}
+    social_security_retirement: {2026: 12_162}
+  output:
+    # $994 - ($12,162 / 12 - $20) = $0.50. POMS SI 01415.058 F.2.a
+    # adds a $22 federally paid blind allowance, so combined SSI is $22.50.
+    ssi: 0.5
+    ia_ssa_federal: 22

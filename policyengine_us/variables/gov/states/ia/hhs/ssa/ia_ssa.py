@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._federal_ssi_payment import (
+    positive_federal_ssi,
+)
 from policyengine_us.variables.gov.states.ia.hhs.ssa._ia_ssa_spouses import (
     ia_ssa_spouse_value,
 )
@@ -176,7 +179,7 @@ class ia_ssa(Variable):
                 >= p.smme_minimum_fpg_rate * poverty
             )
             & (federally_paid == 0)
-            & (person("ssi_if_takes_up", period) == 0)
+            & (federal.abolish_ssi | (positive_federal_ssi(person, period) == 0))
         )
         state = select(
             [

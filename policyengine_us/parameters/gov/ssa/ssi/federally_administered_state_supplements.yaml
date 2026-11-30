@@ -1,7 +1,7 @@
 description: The Social Security Administration administers optional state SSI supplements in these jurisdictions.
 values:
   1985-12-01: null
-  2026-01-01:
+  2025-01-01:
     - CA
     - DC
     - DE
@@ -21,3 +21,7 @@ metadata:
   reference:
     - title: SSA POMS SI 01415.058 A - Federally Administered Optional Supplementary Payment Programs for January 2026
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#a
+    - title: SSA POMS SI 01415.057 A - Federally Administered Optional Supplementary Payment Programs for January 2025
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501415057#a
+    - title: SSA State Assistance Programs for SSI Recipients - Texas program administration and effective date
+      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/tx.html

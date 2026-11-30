@@ -35,7 +35,7 @@ class ca_state_supplement_person(Variable):
         "https://www.cdss.ca.gov/Portals/9/CAPI/CAPI_Regulations-Accessible.pdf#page=25",
     )
 
-    def formula(person, period, parameters):
+    def formula(person, period, parameters, federal_payment=None):
         # A couple with one spouse in a Title XIX facility is computed
         # separately, including when only the California input marks it (20 CFR
         # 416.414(b)(3)).
@@ -107,9 +107,9 @@ class ca_state_supplement_person(Variable):
         countable_income = where(
             spouse_capi_eligible, mixed_countable_income, ssi_countable_income
         )
-        split_amount = max_(
-            individual_standard - person("ssi", period) - countable_income, 0
-        )
+        if federal_payment is None:
+            federal_payment = person("ssi", period)
+        split_amount = max_(individual_standard - federal_payment - countable_income, 0)
         split_payment = federal_supplement_payment(
             split_amount, parameters, period
         ) * person("takes_up_ssi_if_eligible", period.this_year)

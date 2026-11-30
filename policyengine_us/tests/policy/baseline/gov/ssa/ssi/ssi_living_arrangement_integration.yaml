@@ -516,8 +516,9 @@
     ssi_in_kind_support_and_maintenance: 3_677.67
     # 11 x ($943 / 3) = $3,457.6667 annual countable income.
     ssi_countable_income: 3_457.67
-    # 11 x ($943 - $943 / 3) + $943 = $7,858.3333 annual SSI.
-    ssi: 7_858.33
+    # Each of the first 11 payments rounds to $628.67.
+    # 11 x $628.67 + $943 = $7,858.37.
+    ssi: 7_858.37
 
 - name: Case 9g, food received from October 2024 leaves October and November payments unreduced.
   period: 2024
@@ -625,7 +626,7 @@
     ssi_countable_income: [241.67, 241.67]
     # uncapped = 725 - 241.67 = 483.33
     uncapped_ssi: [483.33, 483.33]
-    ssi: [483.33, 483.33]
+    ssi: [483.34, 483.34]  # Each $483.333... payment rounds up.
 
 - name: Case 12, deeming with PMV shelter support.
   period: 2025-01
@@ -763,4 +764,4 @@
     ssi_in_kind_support_and_maintenance: [0, 0]
     ssi_countable_income: [0, 0]
     uncapped_ssi: [483.33, 483.33]
-    ssi: [483.33, 483.33]
+    ssi: [483.34, 483.34]  # Each $483.333... payment rounds up.

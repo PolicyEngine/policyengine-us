@@ -104,7 +104,10 @@ def _oracle_ssi(claimant_unearned, spouse_unearned, spouse_earned, claimant_earn
         0,
     )
     deems = spouse_unearned + spouse_earned > COUPLE_FBR - INDIVIDUAL_FBR
-    return np.where(deems, np.minimum(couple, alone), alone)
+    entitlement = np.where(deems, np.minimum(couple, alone), alone)
+    # The grid uses whole-dollar inputs and therefore yields whole or half
+    # dollars. A positive standalone award below $1 pays $1 (20 CFR 416.503).
+    return np.where(entitlement > 0, np.maximum(entitlement, 1), 0)
 
 
 def _income_situation(rows, claimant_earnings=None):

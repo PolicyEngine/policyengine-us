@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._federal_ssi_payment import (
+    has_federally_administered_supplement,
+    positive_federal_ssi,
+)
 
 
 class ssi_if_takes_up(Variable):
@@ -7,7 +11,10 @@ class ssi_if_takes_up(Variable):
     label = "SSI if takes up"
     documentation = (
         "Supplemental Security Income the person would receive if they "
-        "take up the program, regardless of reported take-up."
+        "take up the program, regardless of reported take-up. The $1 minimum "
+        "uses the recipient's federally administered state award where modeled. "
+        "For earlier periods the model applies the minimum where it has "
+        "verified standalone payment coverage."
     )
     unit = USD
     definition_period = MONTH
@@ -23,31 +30,29 @@ class ssi_if_takes_up(Variable):
         if p.abolish_ssi:
             return 0
 
-        # Apply floor: SSI cannot be negative. Under spousal deeming,
-        # uncapped_ssi already applies 20 CFR 416.1163(e)(2), which also keeps
-        # the benefit at or below the individual Federal benefit rate.
-        payment = max_(0, person("uncapped_ssi", period))
-
+        payment = positive_federal_ssi(person, period)
         rounding = p.ssi_payment_rounding
         mills_per_dollar = getattr(rounding, "calculation_units_per_dollar", None)
-        if mills_per_dollar is None:
-            return payment
+        rounded = payment
+        if mills_per_dollar is not None:
+            cents_per_dollar = rounding.payment_units_per_dollar
+            mills_per_cent = mills_per_dollar / cents_per_dollar
+            # A decimal on a mill boundary may be stored just below it.
+            # Allow half the spacing of the stored amount before truncating.
+            mills = np.floor(
+                (payment.astype(np.float64) + np.spacing(payment) / 2)
+                * mills_per_dollar
+            )
+            rounded = np.ceil(mills / mills_per_cent) / cents_per_dollar
 
-        cents_per_dollar = rounding.payment_units_per_dollar
-        mills_per_cent = mills_per_dollar / cents_per_dollar
-        mills = np.floor(payment * mills_per_dollar)
-        rounded = np.ceil(mills / mills_per_cent) / cents_per_dollar
-
-        # A federally administered supplement counts toward the same minimum.
-        # Apply the standalone minimum where the schedule rules out a supplement.
-        supplement_states = getattr(p, "federally_administered_state_supplements", None)
-        if supplement_states is None:
+        minimum = getattr(p, "ssi_minimum_payment", None)
+        if minimum is None:
+            return rounded
+        needs_minimum = (payment > 0) & (rounded < minimum)
+        if not np.any(needs_minimum):
             return rounded
 
-        state = person.household("state_code_str", period.this_year)
-        is_standalone = ~np.isin(state, supplement_states)
-        return where(
-            (payment > 0) & is_standalone,
-            max_(rounded, p.ssi_minimum_payment),
-            rounded,
+        has_supplement = has_federally_administered_supplement(
+            person, period, parameters, needs_minimum, rounded
         )
+        return where(needs_minimum & ~has_supplement, minimum, rounded)
