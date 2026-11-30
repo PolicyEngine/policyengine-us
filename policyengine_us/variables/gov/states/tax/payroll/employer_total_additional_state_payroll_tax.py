@@ -75,7 +75,7 @@ class employer_total_additional_state_payroll_tax(Variable):
 
         # The wage bases already reflect the covered part of each start year.
         # Convert the year-average rates back to rates on covered wages.
-        ma_wages = person("employer_total_ma_paid_leave_taxable_wages", period)
+        ma_wages = person("employer_ma_paid_leave_covered_wages", period)
         ma_rate = person("ma_employer_paid_leave_contribution_rate", period) + (
             1 - deducted
         ) * person("ma_employee_paid_leave_contribution_rate", period)
@@ -110,9 +110,7 @@ class employer_total_additional_state_payroll_tax(Variable):
         vt_rate = person("vt_employer_child_care_contribution_rate", period) + (
             1 - deducted
         ) * person("vt_employee_child_care_contribution_rate", period)
-        vt_wages = max_(
-            0, person("employer_total_vt_child_care_contribution_wages", period)
-        )
+        vt_wages = person("employer_vt_child_care_covered_wages", period)
         vt = vt_rate / vt_child_care_covered_year_fraction(period) * vt_wages
 
         wa_p = parameters(period).gov.states.wa.tax.payroll.paid_leave

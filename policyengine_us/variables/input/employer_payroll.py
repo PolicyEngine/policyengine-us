@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 
+# A finite sentinel keeps omitted wages distinct from zero or negative wages.
+MISSING_PAYROLL_WAGES = -1e30
+
 
 class employer_state_unemployment_tax_rate_override(Variable):
     value_type = float

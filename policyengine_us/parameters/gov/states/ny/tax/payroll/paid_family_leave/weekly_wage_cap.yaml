@@ -1,5 +1,6 @@
 description: New York caps each week's wages at this amount for Paid Family Leave contributions in 2018.
 values:
+  0000-01-01: null
   2018-01-01: 1305.92
   2019-01-01: null
 metadata:

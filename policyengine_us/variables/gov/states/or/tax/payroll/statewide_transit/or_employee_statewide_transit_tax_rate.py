@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
 
-MONTHS_IN_QUARTER = 3
-
 
 class or_employee_statewide_transit_tax_rate(Variable):
     value_type = float
@@ -9,10 +7,9 @@ class or_employee_statewide_transit_tax_rate(Variable):
     label = "Oregon employee statewide transit tax rate"
     documentation = (
         "Annual effective rate of the Oregon statewide transit tax. Employers "
-        "began withholding the tax on July 1, 2018, so the annual rate averages "
-        "the rates in effect at the start of each calendar quarter, assuming "
-        "wages accrue evenly over the year. Every rate change so far began a "
-        "quarter, so this equals the average over all twelve months."
+        "began withholding the tax on July 1, 2018. The annual rate averages "
+        "the rates in effect at the start of each month, assuming wages "
+        "accrue evenly over the year."
     )
     definition_period = YEAR
     unit = "/1"
@@ -23,10 +20,10 @@ class or_employee_statewide_transit_tax_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+        months = period.get_subperiods(MONTH)
         return sum(
-            parameters(quarter_start)
+            parameters(month)
             .gov.states["or"]
             .tax.payroll.statewide_transit.employee_rate
-            for quarter_start in quarter_starts
-        ) / len(quarter_starts)
+            for month in months
+        ) / len(months)

@@ -196,3 +196,27 @@
     # Medical only: 100% * 0.18% * 10,000 = 18.00. Employer pays 0%.
     ma_employee_paid_leave_contribution: 18
     ma_employer_paid_leave_contribution: 0
+
+- name: Massachusetts estimates Q4 wages for each worker with missing wages.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        employment_income: 20_000
+        employer_headcount: 25
+        ma_paid_leave_2019_q4_wages: 20_000
+        employer_total_ma_paid_leave_taxable_wages: 20_000
+      b:
+        employment_income: 20_000
+        employer_headcount: 25
+        employer_total_taxable_earnings_for_social_security: 20_000
+    households:
+      ma: {members: [a, b], state_code: MA}
+  output:
+    # A supplies 20,000. B has 20,000 / 4 = 5,000 in estimated Q4 pay.
+    # Employee pays 0.13% + 40% * 0.62% = 0.378%.
+    ma_employee_paid_leave_contribution: [75.60, 18.90]
+    # Employer pays 60% * 0.62% = 0.372%.
+    ma_employer_paid_leave_contribution: [74.40, 18.60]
+    employer_total_additional_state_payroll_tax: [74.40, 18.60]

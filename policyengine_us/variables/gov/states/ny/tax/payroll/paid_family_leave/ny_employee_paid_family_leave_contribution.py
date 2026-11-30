@@ -9,7 +9,8 @@ class ny_employee_paid_family_leave_contribution(Variable):
         "Employee-side New York Paid Family Leave contribution. The employer "
         "may collect it by payroll deduction. The Department of Financial "
         "Services caps the wages in each paid week in 2018 and caps the "
-        "annual contribution from 2019. The employer's deduction share "
+        "annual contribution from 2019. Specified state payroll groups "
+        "switch to an annual cap in May 2018. The employer's deduction share "
         "applies to the permitted amount."
     )
     definition_period = YEAR
@@ -22,9 +23,15 @@ class ny_employee_paid_family_leave_contribution(Variable):
 
     def formula_2018(person, period, parameters):
         p = parameters(period).gov.states.ny.tax.payroll.paid_family_leave
-        wages = person("ny_paid_family_leave_weekly_capped_wages", period)
-        deducted = person("state_payroll_premium_deduction_share", period)
-        return p.employee_rate * max_(wages, 0) * deducted
+        wages = person("ny_paid_family_leave_2018_covered_wages", period)
+        osc_annual_cap = person(
+            "ny_paid_family_leave_2018_osc_annual_cap_applies", period
+        )
+        uncapped = p.employee_rate * max_(wages, 0)
+        permitted = where(
+            osc_annual_cap, min_(uncapped, p.annual_max_contribution), uncapped
+        )
+        return permitted * person("state_payroll_premium_deduction_share", period)
 
     def formula_2019(person, period, parameters):
         p = parameters(period).gov.states.ny.tax.payroll.paid_family_leave

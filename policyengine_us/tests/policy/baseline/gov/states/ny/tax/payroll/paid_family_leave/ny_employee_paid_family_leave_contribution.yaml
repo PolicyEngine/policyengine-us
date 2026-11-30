@@ -185,3 +185,31 @@
   output:
     # Week 1 pays 3,000 and week 2 pays 1,000: (1,305.92 + 1,000) * 0.126% = 2.91.
     ny_employee_paid_family_leave_contribution: 2.91
+
+- name: New York estimates 2018 capped wages for each worker with missing wages.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 52_000, weeks_worked: 26, ny_paid_family_leave_weekly_capped_wages: 33_953.92}
+      b: {employment_income: 52_000, weeks_worked: 26}
+    households:
+      ny: {members: [a, b], state_code: NY}
+  output:
+    # A supplies 33,953.92. B has 26 * min(2,000, 1,305.92) = 33,953.92.
+    # Both pay 33,953.92 * 0.126% = 42.78 to the nearest cent.
+    ny_employee_paid_family_leave_contribution: [42.78, 42.78]
+
+- name: New York applies the 2018 OSC annual cap to covered pay after the May switch.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 52_000, weeks_worked: 26, ny_paid_family_leave_2018_osc_annual_cap_applies: true}
+      b: {employment_income: 100_000, weeks_worked: 26, ny_paid_family_leave_2018_osc_annual_cap_applies: true}
+    households:
+      ny: {members: [a, b], state_code: NY}
+  output:
+    # OSC Bulletin 1619. min(52,000 * 0.126%, 85.56) = 65.52.
+    # min(100,000 * 0.126%, 85.56) = 85.56.
+    ny_employee_paid_family_leave_contribution: [65.52, 85.56]

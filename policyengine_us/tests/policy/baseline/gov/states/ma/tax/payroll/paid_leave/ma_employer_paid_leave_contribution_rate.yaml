@@ -115,3 +115,41 @@
     # 0.372% * 1,000,000 = 3,720, plus half of the 0.378% employee amount:
     # 0.5 * 0.378% * 1,000,000 = 1,890.
     employer_total_additional_state_payroll_tax: 5_610
+
+- name: Massachusetts estimates Q4 employer pay before capping a single earnings record.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 160_000
+    employer_total_taxable_earnings_for_social_security: 132_900
+  output:
+    # The worker accounts for the reported Social Security payroll.
+    # min(160,000 / 4, 132,900) * 0.372% = 148.80 on either path.
+    ma_employer_paid_leave_contribution: 148.80
+    employer_total_additional_state_payroll_tax: 148.80
+
+- name: Massachusetts uses gross employer payroll to estimate Q4 wages.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employer_total_payroll_tax_gross_wages: 4_000_000
+    employer_total_taxable_earnings_for_social_security: 3_322_500
+  output:
+    # For 25 workers at 160,000 each, quarterly pay per worker is 40,000,
+    # below 132,900. 25 * 40,000 * 0.372% = 3,720.
+    employer_total_additional_state_payroll_tax: 3_720
+
+- name: Massachusetts floors negative supplied employer PFML wages.
+  period: 2019
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employer_total_taxable_earnings_for_social_security: 20_000
+    employer_total_ma_paid_leave_taxable_wages: -10_000
+  output:
+    # max(0, -10,000) * 0.372% = 0.
+    employer_total_additional_state_payroll_tax: 0

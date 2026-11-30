@@ -8,15 +8,16 @@ Two tests read the stored parameters without a simulation:
 
 1. Schedule: in every month from 2015 through each table's last year, every
    parameter this history covers equals the published value for that month.
-   Programs that began after 2015 read zero before their first contribution
+   Rates for programs that began after 2015 read zero before their first contribution
    date: Connecticut Paid Leave (January 2021), Massachusetts PFML (October
    2019), New York Paid Family Leave (January 2018), the Oregon statewide
    transit tax (July 2018) and the Vermont Child Care Contribution (July 2024).
    New Jersey's TDI and FLI and Rhode Island's TDI predate 2018. The model does
    not encode their earlier years, so 2015-2017 read the 2018 value, an
-   intended approximation that this test pins.
+   intended approximation that this test pins. The New York weekly wage cap
+   applies only during 2018.
 2. Dates: every stored value of a parameter that an annual rate averages
-   begins a calendar quarter. The annual rates read only the four quarter
+   by quarter begins a calendar quarter. Those rates read only the four quarter
    starts, so this keeps them equal to the average of all twelve months.
 
 Hypothesis draws batches of workers, each with wages, a raise, a state, an
@@ -39,7 +40,8 @@ and year:
    share.
 4. Bounds: each contribution lies between zero and its highest monthly rate
    (for an employer contribution, plus the highest employee rate it may
-   cover) times positive wages, and wages at or below zero owe nothing.
+   cover) times positive simulated employment wages. Nonpositive employment
+   wages in the simulated batches yield zero contributions.
 5. Monotonicity: no contribution falls when wages rise.
 6. Agreement: the employer-total path equals the worker path for
    Massachusetts and Vermont when its covered taxable wages equal the worker's.
@@ -49,6 +51,9 @@ and year:
 import numpy as np
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+
+import pytest
+from policyengine_core.reforms import set_parameter
 
 from policyengine_us import Simulation
 from policyengine_us.system import system
@@ -320,6 +325,8 @@ def test_stored_histories_match_published_tables_in_every_month():
         assert ny.annual_max_contribution(instant) == ny_cap
         if year == 2018:
             assert ny.weekly_wage_cap(instant) == NY_2018_WEEKLY_WAGE_CAP
+        else:
+            assert ny.weekly_wage_cap(instant) is None
 
 
 def test_quarter_averaged_parameters_change_only_at_quarter_starts():
@@ -332,7 +339,6 @@ def test_quarter_averaged_parameters_change_only_at_quarter_starts():
         ma.family_employee_share,
         ma.medical_employee_share,
         ma.employer_headcount_threshold,
-        getattr(P, "or").tax.payroll.statewide_transit.employee_rate,
         P.vt.tax.payroll.child_care.employee_rate,
         P.vt.tax.payroll.child_care.employer_rate,
     ]
@@ -499,3 +505,27 @@ def test_state_payroll_tax_history_invariants(batch):
 
 def test_state_payroll_tax_history_invariants_seeded_population():
     _check(_seeded_workers())
+
+
+@pytest.mark.parametrize(
+    ("repeal_month", "months_taxed", "expected"),
+    [("2018-10", 3, 2.50), ("2018-09", 2, 5 / 3)],
+)
+def test_oregon_2018_transit_tax_honors_monthly_rate_repeal(
+    repeal_month, months_taxed, expected
+):
+    reform = set_parameter(
+        "gov.states.or.tax.payroll.statewide_transit.employee_rate",
+        0,
+        start=repeal_month,
+    )
+    situation = {
+        "people": {"worker": {"employment_income": {2018: 10_000}}},
+        "households": {"or": {"members": ["worker"], "state_code": {2018: "OR"}}},
+    }
+    simulation = Simulation(situation=situation, reform=reform)
+    # 0.1% applies for the months from July through the month before repeal.
+    rate = simulation.calculate("or_employee_statewide_transit_tax_rate", 2018)
+    assert rate[0] == pytest.approx(0.001 * months_taxed / 12)
+    tax = simulation.calculate("or_employee_statewide_transit_tax", 2018)
+    assert tax[0] == pytest.approx(expected)

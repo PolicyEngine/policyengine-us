@@ -102,3 +102,26 @@
   output:
     # 0.1% * 10,000 covered wages = 10.
     or_employee_statewide_transit_tax: 10
+
+- name: Oregon estimates July through December wages only for the worker who omits them.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 10_000, or_statewide_transit_taxable_wages: 0}
+      b: {employment_income: 10_000}
+    households:
+      or: {members: [a, b], state_code: OR}
+  output:
+    # A pays 0 * 0.1% = 0. B pays (10,000 / 2) * 0.1% = 5.
+    or_employee_statewide_transit_tax: [0, 5]
+
+- name: Oregon honors a zero statewide transit tax rate override in 2018.
+  period: 2018
+  input:
+    state_code: OR
+    employment_income: 10_000
+    or_employee_statewide_transit_tax_rate: 0
+  output:
+    # 10,000 of even annual pay * 0 annual effective rate = 0.
+    or_employee_statewide_transit_tax: 0
