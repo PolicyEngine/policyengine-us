@@ -13,11 +13,15 @@ class qualified_business_income(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#c"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=101",
+        "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf#page=3",
+    )
     defined_for = "business_is_qualified"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.irs.deductions.qbi
+        deductions = parameters(period).gov.irs.deductions
+        p = deductions.qbi
         non_sstb_gross = 0
         for var in p.income_definition:
             non_sstb_gross += person(var, period) * person(
@@ -39,4 +43,28 @@ class qualified_business_income(Variable):
             where=positive_gross_total > 0,
         )
         # Preserve losses for tax-unit netting in qbid_amount (Form 8995-A Schedule C).
-        return non_sstb_gross - qbi_deductions * non_sstb_share
+        non_sstb_qbi = non_sstb_gross - qbi_deductions * non_sstb_share
+        if not deductions.tip_income.in_effect:
+            return non_sstb_qbi
+
+        tax_unit = person.tax_unit
+        eligible_tips = (
+            max_(0, person("tip_income", period))
+            * person("tip_income_deduction_occupation_requirement_met", period)
+            * person("tip_income_deduction_eligible_person", period)
+        )
+        total_eligible_tips = tax_unit.sum(eligible_tips)
+        tip_share = np.divide(
+            eligible_tips,
+            total_eligible_tips,
+            out=np.zeros_like(eligible_tips),
+            where=total_eligible_tips > 0,
+        )
+        # Attribute a filer's tips to Schedule C when they have positive Schedule C income.
+        tips_are_in_qbi = (person("self_employment_income", period) > 0) & person(
+            "self_employment_income_would_be_qualified", period
+        )
+        deductible_business_tips = (
+            tax_unit("tip_income_deduction", period) * tip_share * tips_are_in_qbi
+        )
+        return non_sstb_qbi - deductible_business_tips
