@@ -7,8 +7,8 @@ class medicare_cost(Variable):
     label = "Medicare cost"
     documentation = (
         "Annual value of Medicare benefits received. Calculated as total "
-        "Medicare spending on behalf of the beneficiary minus premiums paid. "
-        "This represents the net benefit value of Medicare coverage."
+        "Medicare spending on behalf of the beneficiary minus modeled Part A "
+        "and Part B premiums and the federal Part D income-related surcharge."
     )
     unit = USD
     definition_period = YEAR
@@ -26,7 +26,8 @@ class medicare_cost(Variable):
         # inflate Medicare's value.
         part_a_premium = person("base_part_a_premium", period)
         part_b_premium = person("gross_medicare_part_b_premium_if_enrolled", period)
-        total_premiums = part_a_premium + part_b_premium
+        part_d_surcharge = person("income_adjusted_part_d_premium_surcharge", period)
+        total_premiums = part_a_premium + part_b_premium + part_d_surcharge
 
         # Net benefit = spending - premiums
         return max_(per_capita_spending - total_premiums, 0)

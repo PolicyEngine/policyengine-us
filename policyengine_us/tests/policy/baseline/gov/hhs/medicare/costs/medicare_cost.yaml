@@ -36,7 +36,8 @@
       2023: 0
     filing_status: SINGLE
   output:
-    medicare_cost: 10_204.2  # $17,751 - $7,546.80 Part B with IRMAA (2025)
+    # $17,751 - $7,546.80 Part B - $1,029.60 Part D ($85.80 × 12).
+    medicare_cost: 9_174.60
 
 - name: unit test 4 - eligible but not enrolled
   period: 2025

@@ -19,10 +19,11 @@ class census_money_income(Variable):
         "gains, discharged debt, tax refunds and credits, lump-sum insurance "
         "payments, and noncash benefits such as SNAP, school meals, housing "
         "assistance, child care subsidies and health coverage. A benefit the "
-        "model computes for a group (an SPM unit, tax unit or household) is "
-        "split equally among the group's members, as household totals split "
-        "group amounts; the Current Population Survey records each payment "
-        "for the person who reports it. The variable covers people of every "
+        "model computes for a group goes to its reported recipient when supplied. "
+        "Without a reported recipient, the oldest member receives a payment "
+        "from a group that spans families. Within one family, an unassigned "
+        "payment is split equally among the paying group's members. "
+        "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
         "and records SSI paid for a younger child in a parent's or guardian's "
         "SSI income. The model has no separate variable for three sources "
@@ -31,9 +32,7 @@ class census_money_income(Variable):
         "Black lung disability payments in disability_benefits. It has "
         "foster child payments only for Los Angeles County, "
         "and no variable for interest credited inside retirement accounts, "
-        "which the survey counts as interest: Appendix A lists IRAs among "
-        "interest sources, and the survey's files give interest excluding "
-        "retirement accounts as a separate amount (TRDINT_VAL)."
+        "which the survey has counted as interest since the 1988 CPS ASEC."
     )
     reference = (
         # PDF pages 1-3
@@ -42,25 +41,37 @@ class census_money_income(Variable):
         # SSI received on behalf of a disabled or blind child (RESNSSI1 and
         # RESNSSI2, codes 3 and 4).
         "https://www2.census.gov/programs-surveys/cps/datasets/2026/march/asec2026_ddl_pub_full.pdf#page=51",
-        # Interest excluding retirement account interest (TRDINT_VAL).
-        "https://www2.census.gov/programs-surveys/cps/datasets/2026/march/asec2026_ddl_pub_full.pdf#page=57",
+        # Retirement account interest in total income.
+        "https://www.census.gov/content/dam/Census/library/working-papers/2019/demo/sehsd-wp2019-18.pdf#page=6",
     )
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.household.census_money_income_sources
         person_level = []
-        group_level = []
+        group_level = {}
         for item in sources:
             for name in sources[item]:
                 entity = person.entity.get_variable(name).entity
                 if entity.is_person:
                     person_level.append(name)
                 else:
-                    group_level.append((name, entity.key))
+                    group_level.setdefault(entity.key, []).append(name)
         total = add(person, period, person_level)
-        for name, entity_key in group_level:
+        family_id = person.family.members_entity_id
+        reported_recipient = person("census_group_income_recipient", period)
+        age = person("age", period)
+        for entity_key, names in group_level.items():
             group = person.simulation.populations[entity_key]
-            total = total + group.project(group(name, period)) / group.project(
-                group.nb_persons()
+            group_income = sum(group(name, period) for name in names)
+            first_family = group.project(group.value_from_first_person(family_id))
+            crosses_families = group.any(family_id != first_family)
+            has_reported_recipient = group.any(reported_recipient)
+            eligible = reported_recipient | ~group.project(has_reported_recipient)
+            recipient = person.get_rank(group, -age, eligible) == 0
+            share = where(
+                group.project(crosses_families | has_reported_recipient),
+                recipient,
+                1 / group.project(group.nb_persons()),
             )
+            total = total + group.project(group_income) * share
         return total

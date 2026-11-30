@@ -165,9 +165,9 @@
         ca_la_infant_supplement: 1_000
   output:
     # TANF: 1,000 over two and 900 over three. Basic income: 100, 200, and 300
-    # over three. Household payment: 1,000 over five.
-    census_money_income: [800, 900, 600, 600, 600]
-    census_family_money_income: [1_700, 1_800]
+    # over three. The oldest member receives the $1,000 household payment.
+    census_money_income: [1_600, 700, 400, 400, 400]
+    census_family_money_income: [2_300, 1_200]
     census_household_money_income: 3_500
 
 - name: Two unrelated roommates form two families in one household
@@ -271,3 +271,84 @@
     census_retirement_distributions: 5_000
     census_money_income: 25_000
     census_household_money_income: 25_000
+
+- name: Retirement withdrawal counts when the person turns 58 by the survey
+  period: 2018
+  input:
+    age: {2018: 57, 2019: 58}
+    retirement_distributions: 1_000
+  output:
+    # Survey age 58 qualifies, so 1,000 × 1 = 1,000.
+    census_retirement_distributions: 1_000
+
+- name: Missing survey ages in a household use each person's income-year age
+  period: 2026
+  input:
+    people:
+      first:
+        age: {2026: 57, 2027: 58}
+        retirement_distributions: 1_000
+      second:
+        age: {2026: 58}
+        retirement_distributions: 2_000
+  output:
+    # First qualifies at survey age 58. Second qualifies at income-year age 58.
+    census_retirement_distributions: [1_000, 2_000]
+
+- name: Alaska's regular dividend excludes separately appropriated energy relief
+  period: 2024
+  input:
+    state_code: AK
+    age: 40
+    ak_permanent_fund_dividend: 1_403.83
+    ak_energy_relief: 298.17
+  output:
+    # $1,403.83 regular dividend + $0 of the one-time $298.17.
+    census_household_money_income: 1_403.83
+
+- name: The proposed one-time federal dividend is outside regular money income
+  period: 2026
+  input: {state_code: TX, age: 40, trump_dividend: 5_000}
+  output:
+    # $5,000 one-time payment × 0 = $0 included.
+    census_household_money_income: 0
+
+- name: TANF stays with the parent when an SPM unit spans two Census families
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, ssi: 0}
+      child: {age: 5, ssi: 0}
+      partner: {age: 38, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: TX}
+  output:
+    # The modeled payee is the oldest member. $1,200 + $0 + $0 = $1,200.
+    census_money_income: [1_200, 0, 0]
+    census_family_money_income: [1_200, 0]
+    census_household_money_income: 1_200
+
+- name: A known TANF recipient takes priority over the oldest member
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, ssi: 0, census_group_income_recipient: true}
+      child: {age: 5, ssi: 0}
+      partner: {age: 45, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: TX}
+  output:
+    # The parent receives $1,200, so their family gets $1,200 + $0.
+    census_money_income: [1_200, 0, 0]
+    census_family_money_income: [1_200, 0]
+    census_household_money_income: 1_200

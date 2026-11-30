@@ -15,8 +15,10 @@ dollar of wages can change a benefit.
 1. Every source that any of these lists counts appears in each concept, or in
    that concept's documented exclusions below, with the reason.
 2. No source counts twice: no list repeats a variable, no variable sits under
-   two Census sources, the CBO categories are disjoint, CBO adds nothing
-   household market income already holds, and neither concept counts a variable
+   two Census sources, and CBO's categories overlap only for the employer
+   payroll taxes and corporate income tax included in market income and
+   federal taxes. CBO adds nothing household market income already holds,
+   and neither concept counts a variable
    beside another that reaches it through `adds` or through a formula that
    FORMULA_SUMS or FORMULA_PARTS follows. Every other formula inside a listed
    source that sums variables (add under any of its names, .sum or a
@@ -44,9 +46,10 @@ dollar of wages can change a benefit.
    what it wraps; and a new helper that combines values across people by
    indexing.
 3. A dollar of a listed source adds a dollar to its concept. A person's Census
-   money income gains the dollar, or an equal share of a dollar paid to a
-   group, and the family and household totals gain the dollar. The CBO
-   category that lists a source gains the dollar and the others do not.
+   money income gains the dollar or its share of a group payment, and the
+   family and household totals gain the dollar. A CBO income category
+   that lists a source gains the dollar and the other income categories
+   do not. Federal taxes are checked separately from income.
    Retirement account distributions count only from the age Census counts
    them.
 4. A dollar of a source a concept leaves out moves that concept not at all.
@@ -123,6 +126,7 @@ CENSUS_SOURCES = (
 NONCASH = "a noncash benefit"
 HEALTH = "health coverage, a noncash benefit"
 EMPLOYER = "an employer payment, not money the worker receives"
+FEDERAL_TAX = "a federal tax, outside Census pretax money income"
 DISCOUNT = "lowers a bill, not money received"
 REBATE = "lowers the price of a purchase, not money received"
 PROPERTY_TAX_RELIEF = (
@@ -155,6 +159,12 @@ CENSUS_EXCLUDED = {
     "chip": HEALTH,
     "msp_cost": HEALTH,
     "medicare_cost": HEALTH,
+    "income_tax": FEDERAL_TAX,
+    "employee_social_security_tax": FEDERAL_TAX,
+    "employee_medicare_tax": FEDERAL_TAX,
+    "additional_medicare_tax": FEDERAL_TAX,
+    "self_employment_tax": FEDERAL_TAX,
+    "cbo_excise_tax": FEDERAL_TAX,
     "assigned_aca_ptc": "a tax credit paid to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
@@ -179,6 +189,9 @@ CENSUS_EXCLUDED = {
     "household_child_care_subsidies": NONCASH,
     "head_start": NONCASH,
     "early_head_start": NONCASH,
+    # Irregular cash receipts are outside Appendix A source 18.
+    "ak_energy_relief": "a separately appropriated one-time energy payment",
+    "trump_dividend": "a proposed one-time federal payment",
     # Discounts and rebates.
     "acp": DISCOUNT,
     "ebb": DISCOUNT,
@@ -264,6 +277,15 @@ CBO_INCOMES = (
     "cbo_household_social_insurance_benefits",
     "cbo_household_means_tested_transfers",
 )
+
+# CBO Appendix D, PDF pp. 41–42, includes these in labor or capital
+# income and in federal taxes.
+CBO_TAX_MARKET_OVERLAP = {
+    "employer_social_security_tax",
+    "employer_medicare_tax",
+    "employer_federal_unemployment_tax",
+    "cbo_corporate_income_tax",
+}
 
 # Sources Census counts through the variables they add, because Appendix A
 # puts the parts under different sources: military retirement pay under
@@ -485,6 +507,7 @@ CBO_LIST_NAMES = (
     "market_income_subtractions",
     "social_insurance_benefits",
     "means_tested_transfers",
+    "federal_taxes",
     "federal_tax_subtractions",
 )
 BENEFIT_LIST_NAMES = (
@@ -533,7 +556,7 @@ def cbo_lists(year):
 
 
 def cbo_categories(year):
-    """Each CBO total and the sources it counts; federal taxes subtract theirs."""
+    """Each CBO total and the sources it adds or subtracts."""
     lists = cbo_lists(year)
     market = block(MARKET_INCOME_SOURCES, year)
     return {
@@ -541,7 +564,8 @@ def cbo_categories(year):
         | lists["market_income_additions"],
         "cbo_household_social_insurance_benefits": lists["social_insurance_benefits"],
         "cbo_household_means_tested_transfers": lists["means_tested_transfers"],
-        "cbo_household_federal_taxes": lists["federal_tax_subtractions"],
+        "cbo_household_federal_taxes": lists["federal_taxes"]
+        | lists["federal_tax_subtractions"],
     }
 
 
@@ -883,10 +907,14 @@ def summing_formulas(sources, year):
 
 
 def concept_sources(year):
-    """The sources each concept counts during a year."""
+    """The sources the income and refundable-credit formula scan follows."""
+    categories = cbo_categories(year)
     return {
         "Census": census_members(year),
-        "CBO": set().union(*cbo_categories(year).values()),
+        "CBO": set().union(
+            *(categories[name] for name in CBO_INCOMES),
+            cbo_lists(year)["federal_tax_subtractions"],
+        ),
     }
 
 
@@ -958,12 +986,22 @@ def test_no_source_counts_twice(year):
     assert lists["market_income_additions"] & market == set()
     assert lists["market_income_subtractions"] <= market
     categories = cbo_categories(year)
-    totals = list(categories)
-    for index, first in enumerate(totals):
-        for second in totals[index + 1 :]:
-            both = categories[first] & categories[second]
-            assert both == set(), f"{sorted(both)} count in {first} and {second}"
-    assert_none_sums_another(set().union(*categories.values()), year)
+    taxes = "cbo_household_federal_taxes"
+    market_income = "cbo_household_market_income"
+    assert lists["federal_taxes"] & lists["federal_tax_subtractions"] == set()
+    for first, second in itertools.combinations(categories, 2):
+        both = categories[first] & categories[second]
+        allowed = (
+            CBO_TAX_MARKET_OVERLAP
+            if (first, second) == (market_income, taxes)
+            else set()
+        )
+        assert both == allowed, (
+            f"{first} and {second}: unexpected {sorted(both - allowed)}, "
+            f"missing {sorted(allowed - both)}"
+        )
+    assert_none_sums_another(concept_sources(year)["CBO"], year)
+    assert_none_sums_another(categories[taxes], year)
 
     # household_market_income + household_benefits must not count a source
     # twice either, or the reconciliation below would not hold.
@@ -1265,7 +1303,7 @@ def test_cbo_categories_move_dollar_for_dollar(year, size, amounts):
 @given(amount=st.integers(min_value=1, max_value=20_000))
 @example(amount=4_321)
 def test_cbo_federal_taxes_subtract_each_refundable_credit(year, amount):
-    credits = sorted(cbo_categories(year)["cbo_household_federal_taxes"])
+    credits = sorted(cbo_lists(year)["federal_tax_subtractions"])
     cases = [(name, entity_of(name), "TX", amount) for name in credits]
     # Earnings this high rule out every means-tested response.
     simulation = paired_households(cases, 2, year, earnings=500_000)
@@ -1299,8 +1337,11 @@ def test_cbo_counts_a_source_through_the_variable_that_sums_it(year, name, alias
 def reference_census_money_income(simulation, year):
     """census_money_income rebuilt from its sources with numpy.
 
-    A person keeps their own sources and an equal share of each group's.
+    A person keeps their own sources. This fixture supplies no reported
+    payee, so a group crossing families pays its oldest member.
     """
+    families = simulation.populations["family"].members_entity_id
+    ages = simulation.calculate("age", year)
     total = np.zeros(simulation.persons.count)
     for name in census_members(year):
         entity = simulation.tax_benefit_system.variables[name].entity
@@ -1309,9 +1350,12 @@ def reference_census_money_income(simulation, year):
             total += values
         else:
             population = simulation.populations[entity.key]
-            group = population.members_entity_id
-            size = np.bincount(group, minlength=population.count)
-            total += values[group] / size[group]
+            for group, value in enumerate(values):
+                members = np.flatnonzero(population.members_entity_id == group)
+                if len(np.unique(families[members])) > 1:
+                    total[members[np.argmax(ages[members])]] += value
+                elif len(members):
+                    total[members] += value / len(members)
     return total
 
 

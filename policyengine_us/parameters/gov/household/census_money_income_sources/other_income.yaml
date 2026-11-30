@@ -8,12 +8,10 @@ values:
   0000-01-01:
     # Guaranteed income pilot payments.
     - gi_cash_assistance
-    # Alaska's annual dividend and the energy relief paid with it.
+    # Alaska's regular annual dividend.
     - ak_permanent_fund_dividend
-    - ak_energy_relief
-    # Contributed cash payments that are zero unless a reform turns them on.
+    # Recurring cash payments under contributed reforms.
     - basic_income
-    - trump_dividend
     # Los Angeles County payments to parenting and expectant foster youth.
     - ca_la_infant_supplement
     - ca_la_expectant_parent_payment

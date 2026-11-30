@@ -141,3 +141,33 @@
     cbo_household_social_insurance_benefits: 0
     cbo_household_means_tested_transfers: 0
     cbo_household_income_before_transfers_and_taxes: 110_742
+
+- name: A federal Part D premium receipt reduces CBO Medicare value
+  period: 2025
+  input:
+    age: 65
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicare_quarters_of_coverage: 40
+    adjusted_gross_income: {2023: 50_000}
+    tax_exempt_interest_income: {2023: 0}
+    income_adjusted_part_d_premium_surcharge: 120
+    social_security: 0
+    total_unemployment_compensation: 0
+    workers_compensation: 0
+  output:
+    # $17,751 gross less $0 Part A, $2,220 Part B and $120 Part D.
+    medicare_cost: 15_411
+    cbo_household_social_insurance_benefits: 15_411
+
+- name: Alimony adds to CBO market income without a direct federal tax entry
+  period: 2024
+  input:
+    age: 40
+    alimony_income: 100
+    income_tax: 0
+    assigned_aca_ptc: 0
+  output:
+    # $100 of alimony in market income. Federal taxes and credits are $0.
+    cbo_household_market_income: 100
+    cbo_household_federal_taxes: 0
