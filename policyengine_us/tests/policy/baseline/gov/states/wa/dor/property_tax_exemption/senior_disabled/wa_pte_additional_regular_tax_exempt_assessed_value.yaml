@@ -134,6 +134,34 @@
   output:
     wa_pte_additional_regular_tax_exempt_assessed_value: 480_000  # $800,000 × 60%
 
+- name: Tier 1 uses the full reported whole-dollar assessment.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: WA
+    county_fips: "53033"
+    wa_pte_assessment_year_age: 61
+    wa_pte_owner_occupant: true
+    wa_pte_reported_combined_disposable_income: 60_000
+    wa_pte_assessor_approved_value: 16_777_225
+  output:
+    wa_pte_reported_tier: 1
+    wa_pte_additional_regular_tax_exempt_assessed_value: 10_066_335  # $16,777,225 × 60%
+
+- name: Tier 1 preserves cents in the exempt assessed value.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: WA
+    county_fips: "53033"
+    wa_pte_assessment_year_age: 61
+    wa_pte_owner_occupant: true
+    wa_pte_reported_combined_disposable_income: 60_000
+    wa_pte_assessor_approved_value: 30_000_004
+  output:
+    wa_pte_reported_tier: 1
+    wa_pte_additional_regular_tax_exempt_assessed_value: 18_000_002.40  # $30,000,004 × 60%
+
 - name: An explicit Washington county enum supplies the county when FIPS is blank.
   period: 2025
   absolute_error_margin: 0.01
