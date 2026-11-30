@@ -2720,6 +2720,49 @@ candidates:
   note: The statutory dependent definition controls the actual-claim wording in the confirmed 2021, 2022 and 2025
     instructions. The same statutory definition applies in 2026. The federal exception for claiming one's own
     dependents does not remove the claimant's dependent status. Either eligible spouse may claim for the couple.
+- id: us-dc:tanf-higher-resource-limit-fy2027
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: When does the higher DC TANF and GAC resource limit increase from $4,500 to $4,750?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4–217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: regulation
+    citation: 29 DCMR § 5815.1, page 1
+    url: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-5815
+  - kind: regulation
+    citation: 7 CFR § 273.8(b)
+    url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(b)
+  - kind: guidance
+    citation: USDA SNAP FY 2026 Cost-of-Living Adjustments, PDF page 7
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf#page=7
+  - kind: guidance
+    citation: USDA SNAP FY 2027 Cost-of-Living Adjustments, PDF page 7
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=7
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 40
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40
+  - kind: manual
+    citation: DC ESA SNAP Policy Manual, Table 25.3.g, printed page 359 (PDF page 376)
+    url: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
+  readings:
+    statute: The District statute and regulation adopt the federal SNAP limit.
+      USDA sets the higher limit at $4,500 through September 2026 and $4,750 starting in October 2026.
+    other: The October 2026 TANF State Plan lists $4,500. The District SNAP manual gives a
+      $4,750 limit with an October 1, 2025 effective date in Table 25.3.g.
+  example: A disabled GAC child with $4,750 in own savings and zero income
+    meets the October 2026 resource limit and receives $504 under the federal limit.
+    Applying the amount in the TANF State Plan would deny the grant.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/dhs/tanf/resource_limit/higher/amount.yaml
+    prs: []
+  state: ruled
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
