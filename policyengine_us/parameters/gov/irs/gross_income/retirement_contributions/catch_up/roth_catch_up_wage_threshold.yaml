@@ -1,6 +1,7 @@
 description: The US requires Roth catch-up contributions when prior-year wages from the employer sponsoring the plan exceed this threshold in the contribution year.
 values:
   2026-01-01: 150_000
+  2027-01-01: 155_000
 metadata:
   unit: currency-USD
   period: year
@@ -8,3 +9,5 @@ metadata:
   reference:
   - title: IRS Notice 2025-67, 2026 Amounts Relating to Retirement Plans and IRAs, as Adjusted for Changes in Cost-of-Living
     href: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=2
+  - title: IRS Notice 2026-66
+    href: https://www.irs.gov/pub/irs-drop/n-26-66.pdf#page=2

@@ -17,6 +17,6 @@ class traditional_403b_contributions(Variable):
     reference = "https://www.law.cornell.edu/uscode/text/26/402#g"
 
     def formula(person, period, parameters):
-        desired = person("traditional_403b_contributions_desired", period)
+        desired = max_(person("traditional_403b_contributions_desired", period), 0)
         scale = person("traditional_elective_deferral_contribution_scale", period)
         return desired * scale

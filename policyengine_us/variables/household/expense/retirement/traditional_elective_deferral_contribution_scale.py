@@ -10,8 +10,8 @@ class traditional_elective_deferral_contribution_scale(Variable):
     documentation = (
         "Applies the shared elective deferral scale, then caps combined "
         "pretax deferrals at the regular limit when catch-up contributions "
-        "must be Roth. PolicyEngine treats prior-year payroll wages as wages "
-        "from the employer sponsoring the plan."
+        "must be Roth. The 403(b) long-service allowance can increase "
+        "the pretax limit for 403(b) contributions."
     )
     reference = (
         # SECURE 2.0 Act section 603(a), adding IRC section 414(v)(7).
@@ -25,19 +25,22 @@ class traditional_elective_deferral_contribution_scale(Variable):
     def formula_2026(person, period, parameters):
         scale = person("elective_deferral_contribution_scale", period)
         p = parameters(period).gov.irs.gross_income.retirement_contributions
-        prior_wages = person("payroll_tax_gross_wages", period.last_year)
+        prior_wages = person("retirement_plan_sponsor_prior_year_fica_wages", period)
         catch_up_eligible = person("k401_catch_up_limit", period) > 0
-        roth_catch_up_required = catch_up_eligible & (
-            prior_wages > p.catch_up.roth_catch_up_wage_threshold
+        relief_applies = person("roth_catch_up_multiemployer_relief_applies", period)
+        roth_catch_up_required = (
+            catch_up_eligible
+            & (prior_wages > p.catch_up.roth_catch_up_wage_threshold)
+            & ~relief_applies
         )
-        traditional_desired = add(
-            person,
-            period,
-            [
-                "traditional_401k_contributions_desired",
-                "traditional_403b_contributions_desired",
-            ],
-        )
+
+        desired_401k = max_(person("traditional_401k_contributions_desired", period), 0)
+        desired_403b = max_(person("traditional_403b_contributions_desired", period), 0)
         regular_limit = getattr(p.limit, "401k")
-        pretax_scale = min_(scale, regular_limit / max_(traditional_desired, 1))
+        allowance = max_(person("k403b_long_service_catch_up_allowance", period), 0)
+        combined_scale = (regular_limit + allowance) / max_(
+            desired_401k + desired_403b, 1
+        )
+        scale_401k = regular_limit / max_(desired_401k, 1)
+        pretax_scale = min_(scale, min_(combined_scale, scale_401k))
         return where(roth_catch_up_required, pretax_scale, scale)
