@@ -178,3 +178,43 @@
   output:
     is_ssi_ineligible_parent: [false, true, true]
     medicaid_parental_medical_expense_share: [1_000, 0, 0]
+
+- name: Virginia ABD deducts the deemed parent's expenses for a married child.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        ssi_earned_income: 48_000
+        medicaid_medically_needy_medical_expenses: 1_200
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband:
+        person_id: 3
+        age: 18
+    tax_units:
+      family:
+        members: [mother, daughter, husband]
+    marital_units:
+      mother_unit:
+        members: [mother]
+      couple:
+        members: [daughter, husband]
+    households:
+      family_home:
+        members: [mother, daughter, husband]
+        state_code: VA
+  output:
+    # The mother's deemed income is ($4,000 - $20 - $65) / 2 - $967 = $990.50.
+    # The sole applicant receives the full $1,200 / 1 expense deduction.
+    medicaid_parental_medical_expense_share: [0, 1_200, 0]
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 990.50, 0]
+    is_ssi_ineligible_parent: [false, false, false]

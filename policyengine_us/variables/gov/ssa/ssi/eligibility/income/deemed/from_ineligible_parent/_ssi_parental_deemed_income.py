@@ -1,6 +1,9 @@
 """Monthly parental deeming, shared by SSI and state supplements."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
@@ -11,13 +14,25 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
     ssi_parental_child_allocation_total,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_parent_allocation import (
+    _ssi_ineligible_parent_allocation,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_parent import (
+    _ssi_ineligible_parent,
 )
 
 
 def ssi_parental_deemed_income(
-    person, period, parameters, allocations=None, recipients=None
+    person,
+    period,
+    parameters,
+    allocations=None,
+    recipients=None,
+    *,
+    deeming_children=None,
 ):
     """Income deemed to each eligible child from ineligible parents in a month.
 
@@ -26,6 +41,8 @@ def ssi_parental_deemed_income(
     define an ineligible child more narrowly passes its own allocations, so
     its parental budget follows its rules while SSI's stays unchanged.
     `recipients` can replace the SSI recipient set for a state program.
+    `deeming_children` can replace the federal child definition for both
+    the recipients and the parents who deem to them.
     """
     if recipients is None:
         immigration_status = person("immigration_status", period)
@@ -38,9 +55,27 @@ def ssi_parental_deemed_income(
             & person("is_child", period)
             & (is_citizen | person("is_ssi_qualified_noncitizen", period))
         )
-    eligible_child = recipients & _ssi_parental_deeming_child(person, period)
-    ineligible_parent = person("is_ssi_ineligible_parent", period)
     tax_unit = person.tax_unit
+    year = period.this_year
+    ineligible_parent = person("is_ssi_ineligible_parent", year)
+    if deeming_children is None:
+        deeming_children = _ssi_parental_deeming_child(person, year)
+        parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
+    else:
+        if annual_input(person, period, "is_ssi_ineligible_parent") is None:
+            ineligible_parent = _ssi_ineligible_parent(
+                person, year, parameters, deeming_children
+            )
+        if annual_input(person, period, "ssi_ineligible_parent_allocation") is None:
+            allowance = _ssi_ineligible_parent_allocation(
+                person, year, parameters, ineligible_parent
+            )
+            parental_allowance = tax_unit.sum(allowance) / MONTHS_IN_YEAR
+        else:
+            parental_allowance = add(
+                tax_unit, period, ["ssi_ineligible_parent_allocation"]
+            )
+    eligible_child = recipients & deeming_children
     # 416.1160(d): a parent's spouse who lives with the child is an ineligible
     # parent too, so a deeming spouse who files in another tax unit joins the
     # pool.
@@ -64,9 +99,7 @@ def ssi_parental_deemed_income(
     child_allocations = eligible_child * ssi_parental_child_allocation_total(
         person, period, eligible_child, allocations
     )
-    parental_allocations = eligible_child * add(
-        tax_unit, period, ["ssi_ineligible_parent_allocation"]
-    )
+    parental_allocations = eligible_child * parental_allowance
 
     # To understand this ordering of operations, see Example 4 of
     # https://www.law.cornell.edu/cfr/text/20/416.1165#h.

@@ -35,7 +35,7 @@
     ssi_blind_or_disabled_working_student_exclusion: [0, 1_000]
     ssi: [0, 9_606]
 
-- name: A2 - A working student with the capped exclusion has excess countable income.
+- name: A2 - The annual student exclusion cap does not reduce parental wages.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -68,9 +68,12 @@
         members: [mother, son]
         state_code: TX
   output:
+    # In both months, ($4,000 - $20 - $65) / 2 - $994 = $963.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 963.50]
+      2026-10: [0, 963.50]
     ssi_unearned_income_deemed_from_ineligible_parent: [0, 11_562]
     ssi_blind_or_disabled_working_student_exclusion: [0, 9_730]
-    ssi: [0, 0]
 
 - name: B1 - A married minor lives with their spouse and parents.
   period: 2025
@@ -117,24 +120,24 @@
   absolute_error_margin: 0.01
   input: &separate_spouse_input
     people:
-      mother:
+      mother: &separate_spouse_mother
         person_id: 1
         age: 42
         is_tax_unit_head: true
         ssi_earned_income: 48_000
-      daughter:
+      daughter: &separate_spouse_daughter
         person_id: 2
         parent_1_id: 1
         age: 17
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-      son:
+      son: &separate_spouse_son
         person_id: 3
         parent_1_id: 1
         age: 9
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-      husband:
+      husband: &separate_spouse_husband
         person_id: 4
         age: 19
         is_tax_unit_head: true
@@ -215,3 +218,47 @@
         state_code: CA
   output:
     ca_capi_countable_income: [0, 0, 970.50, 0]
+
+- name: New Hampshire ANB splits parental income between two blind applicants when one is married.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_spouse_input
+    people: &blind_siblings
+      mother: *separate_spouse_mother
+      daughter:
+        <<: *separate_spouse_daughter
+        is_blind: true
+      son:
+        <<: *separate_spouse_son
+        is_blind: true
+      husband: *separate_spouse_husband
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: NH
+      husband_home:
+        members: [husband]
+        state_code: NH
+  output:
+    # (($4,000 - $20 - $65) / 2 - $967) / 2 = $495.25 each.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent:
+      2025-01: [0, 495.25, 495.25, 0]
+
+- name: Oklahoma SSP splits parental income between two blind applicants when one is married.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_spouse_input
+    people: *blind_siblings
+    households:
+      family_home:
+        members: [mother, daughter, son]
+        state_code: OK
+      husband_home:
+        members: [husband]
+        state_code: OK
+  output:
+    # (($4,000 - $20 - $65) / 2 - $967) / 2 = $495.25 each.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2025-01: [0, 495.25, 495.25, 0]

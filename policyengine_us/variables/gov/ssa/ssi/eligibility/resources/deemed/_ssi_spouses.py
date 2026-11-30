@@ -153,8 +153,8 @@ def _ssi_couple_budget_total(person, period, values):
     )
 
 
-def _ssi_is_married(person, period):
-    """Marriage classification without a co-residence requirement.
+def _ssi_is_married(person, period, *, co_resident=False):
+    """Marriage classification, optionally limited to co-resident spouses.
 
     Legal spouses can live apart (416.1806(a)(1)). A two-person marital
     unit establishes marriage, as does a tax unit's head/spouse pair, even
@@ -167,6 +167,7 @@ def _ssi_is_married(person, period):
     dependent = person("is_tax_unit_dependent", period)
     joint = head_or_spouse & person.tax_unit("tax_unit_married", period)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
+    household = person.household.reference_entity.members_entity_id
     couple = person.marital_unit.nb_persons() == 2
     possible_default = person.marital_unit.count == 1
     own_index = np.arange(person.count)
@@ -201,6 +202,8 @@ def _ssi_is_married(person, period):
                 & ~names_applicant
                 & ~named_by_applicant
             )
+            if co_resident:
+                shown &= household[safe] == household
             candidates += shown
         married |= candidates == 1
     return married

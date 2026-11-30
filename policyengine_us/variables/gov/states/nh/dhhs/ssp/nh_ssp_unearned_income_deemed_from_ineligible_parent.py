@@ -16,8 +16,8 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     defined_for = StateCode.NH
     reference = "https://gc.nh.gov/rules/state_agencies/he-w600.html"
     documentation = (
-        "SSI's monthly parental deeming, with the ineligible-child "
-        "allocation limited to the siblings He-W 652.03(h)(1) allows."
+        "Monthly ANB parental deeming for applicants under 18, with the "
+        "ineligible-child allocation limited to the siblings He-W 652.03(h) allows."
     )
 
     def formula(person, period, parameters):
@@ -26,9 +26,15 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
         )
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
-        # Keep SSI's allocation amount and its reduction by the child's
-        # income; only the children who receive one follow New Hampshire.
+        # He-W 652.03(g) deems to applicants under 18. Paragraph (h)
+        # separately defines which siblings receive an allocation.
         allocations = person(
             "ssi_ineligible_child_allocation_monthly", period
         ) * person("nh_ssp_ineligible_child", period)
-        return ssi_parental_deemed_income(person, period, parameters, allocations)
+        return ssi_parental_deemed_income(
+            person,
+            period,
+            parameters,
+            allocations,
+            deeming_children=person("is_child", period.this_year),
+        )

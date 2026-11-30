@@ -36,29 +36,29 @@
   output:
     medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [11_562, 0, 0]
 
-- name: B4 - Missouri Medicaid deems parental income to the unmarried sibling.
+- name: B4 - Missouri Medicaid deems to both siblings when the daughter's spouse lives elsewhere.
   period: 2025
   absolute_error_margin: 0.01
-  input:
+  input: &missouri_spouse_away
     people:
-      mother:
+      mother: &missouri_mother
         person_id: 1
         age: 42
         is_tax_unit_head: true
         ssi_earned_income: 48_000
-      daughter:
+      daughter: &missouri_daughter
         person_id: 2
         parent_1_id: 1
         age: 17
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-      son:
+      son: &missouri_son
         person_id: 3
         parent_1_id: 1
         age: 9
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-      husband:
+      husband: &missouri_husband
         person_id: 4
         age: 19
         is_tax_unit_head: true
@@ -82,25 +82,60 @@
         members: [husband]
         state_code: MO
   output:
-    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [0, 0, 11_886, 0]
+    # (($4,000 - $20 - $65) / 2 - $967) / 2 = $495.25 each, or $5,943 per year.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [0, 5_943, 5_943, 0]
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 495.25, 495.25, 0]
+
+- name: B4 spouse at home - Missouri Medicaid deems only to the unmarried sibling.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *missouri_spouse_away
+    households:
+      family_home:
+        members: [mother, daughter, son, husband]
+        state_code: MO
+  output:
+    # The son receives the full ($4,000 - $20 - $65) / 2 - $967 = $990.50.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 0, 990.50, 0]
+
+- name: Missouri Medicaid deems from the parent of an only applicant whose spouse lives elsewhere.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *missouri_spouse_away
+    people:
+      mother: *missouri_mother
+      daughter: *missouri_daughter
+      son:
+        <<: *missouri_son
+        is_ssi_disabled: false
+      husband: *missouri_husband
+  output:
+    # Allocate $1,450 - $967 = $483 for the son before the income exclusions.
+    # ($4,000 - $483 - $20 - $65) / 2 - $967 = $749 for the daughter.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 749, 0, 0]
 
 - name: B6 - Virginia Medicaid deems to a married minor living with their parent and spouse.
   period: 2025
   absolute_error_margin: 0.01
-  input:
+  input: &virginia_married_child
     people:
-      mother:
+      mother: &virginia_mother
         person_id: 1
         age: 42
         is_tax_unit_head: true
         ssi_earned_income: 48_000
-      daughter:
+      daughter: &virginia_daughter
         person_id: 2
         parent_1_id: 1
         age: 17
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-      husband:
+      husband: &virginia_husband
         person_id: 3
         age: 18
     tax_units:
@@ -118,3 +153,49 @@
   output:
     medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [0, 11_886, 0]
     is_ssi_ineligible_parent: [false, false, false]
+
+- name: Virginia ABD deems parental income to a married 19-year-old.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *virginia_married_child
+    people:
+      mother: *virginia_mother
+      daughter:
+        <<: *virginia_daughter
+        age: 19
+      husband: *virginia_husband
+  output:
+    # ($4,000 - $20 - $65) / 2 - $967 = $990.50.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 990.50, 0]
+
+- name: Virginia ABD excludes a stepparent's wages and uses the one-parent allowance.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *virginia_mother
+      daughter: *virginia_daughter
+      husband: *virginia_husband
+      stepfather:
+        person_id: 4
+        age: 45
+        is_tax_unit_spouse: true
+        ssi_earned_income: 96_000
+    tax_units:
+      family:
+        members: [mother, daughter, husband, stepfather]
+    marital_units:
+      parents:
+        members: [mother, stepfather]
+      couple:
+        members: [daughter, husband]
+    households:
+      family_home:
+        members: [mother, daughter, husband, stepfather]
+        state_code: VA
+  output:
+    # Only the mother's $4,000 counts. ($4,000 - $20 - $65) / 2 - $967 = $990.50.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 990.50, 0, 0]
