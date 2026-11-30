@@ -153,8 +153,8 @@
     # (1,000,000 - 99,324.32 - 6,000 - 10,000) x 4% = 35,387.03.
     ms_income_tax: 35_387.03
 
-# Form 80-108 subtracts state income tax on line 3b before the limit on the
-# total taxes paid deduction, so $30,000 of real estate tax is left to limit.
+# The model reads Form 80-108 line 3a as taxes paid before the cap.
+# It subtracts state income tax on line 3b, leaving $30,000 to cap.
 - name: Mississippi limits the taxes left after state income tax
   period: 2025
   absolute_error_margin: 0.03

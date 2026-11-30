@@ -17,15 +17,15 @@ class or_itemized_deductions(Variable):
 
     def formula(tax_unit, period):
         # A filer who deducts sales tax on the federal return enters zero on
-        # Schedule OR-A line 5. The federal amount shows that election when it
-        # equals the sales tax and differs from the income tax. A tie keeps
-        # the income tax.
+        # Schedule OR-A line 5. The federal amount identifies that election
+        # only when it exactly matches sales tax alone. A tie or a supplied
+        # amount matching neither tax keeps local income tax.
         local_income_tax = tax_unit("local_income_tax", period)
         income_tax = tax_unit("state_withheld_income_tax", period) + local_income_tax
         sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
         federal_amount = tax_unit("state_and_local_sales_or_income_tax", period)
-        sales_tax_elected = np.isclose(federal_amount, sales_tax) & ~np.isclose(
-            federal_amount, income_tax
+        sales_tax_elected = (federal_amount == sales_tax) & (
+            federal_amount != income_tax
         )
         # Schedule OR-A excludes Oregon income tax and caps eligible local
         # income and property taxes together.
