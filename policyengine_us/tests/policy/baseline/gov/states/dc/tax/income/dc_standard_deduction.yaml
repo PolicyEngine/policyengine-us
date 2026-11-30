@@ -320,3 +320,40 @@
   output:
     # $15,000 DC basic + $1,600 additional (married, 65+) = $16,600
     dc_standard_deduction: 16_600
+
+- name: 2027 DC basic standard deduction uses the local July CPI window
+  period: 2027
+  input:
+    people: {single: {}, joint: {}, head_of_household: {}}
+    tax_units:
+      single:
+        members: [single]
+        filing_status: SINGLE
+        additional_standard_deduction: 0
+      joint:
+        members: [joint]
+        filing_status: JOINT
+        additional_standard_deduction: 0
+      head_of_household:
+        members: [head_of_household]
+        filing_status: HEAD_OF_HOUSEHOLD
+        additional_standard_deduction: 0
+    households:
+      single: {members: [single], state_code: DC}
+      joint: {members: [joint], state_code: DC}
+      head_of_household: {members: [head_of_household], state_code: DC}
+  output:
+    # Multiply the 2025 amounts by 329.5313 / 319.5327 and round down to $50.
+    dc_standard_deduction: [15_450, 30_900, 23_200]
+
+- name: 2030 separate filer with an itemizing spouse has zero standard deduction
+  period: 2030
+  input:
+    state_code: DC
+    filing_status: SEPARATE
+    separate_filer_itemizes: true
+    basic_standard_deduction: 17_000
+    additional_standard_deduction: 1_800
+  output:
+    # The spouse's election bars the otherwise available 17,000 + 1,800.
+    dc_standard_deduction: 0

@@ -11,8 +11,7 @@ class dc_itemized_deductions(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=18",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=17",
-        # D.C. Code 47-1803.03(b-4)(2)(B): deductions outside the phase-out
-        "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.03",
+        "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20",
     )
     defined_for = StateCode.DC
 
@@ -26,6 +25,7 @@ class dc_itemized_deductions(Variable):
         # apply partial phase-out of DC itemized deductions
         EXEMPT_ITEMS = [
             "medical_expense_deduction",
+            "investment_interest_expense",
             "casualty_loss_deduction",
             # Losses described in section 165(d) of the Internal Revenue Code.
             "wagering_losses_deduction",

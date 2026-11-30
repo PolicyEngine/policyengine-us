@@ -388,3 +388,31 @@
     # 184,250 <= 184,300, so the unit qualifies.
     # Credit = min(2,000 expenses, 1 child x 1,225) = 1,225
     dc_kccatc: 1_225
+
+- name: 2026 investment interest exemption preserves DC child care credit eligibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        age: 32
+        employment_income: 184_300
+        taxable_interest_income: 25_700
+        investment_interest_expense: 25_700
+        tip_income: 6_100
+        treasury_tipped_occupation_code: 102
+      child: {is_tax_unit_dependent: true, age: 2}
+    tax_units:
+      resident:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 500
+    households:
+      resident: {members: [parent, child], state_code: DC}
+  output:
+    # The $500 reduction absorbs the $100 tips deduction. After $25,700
+    # exempt interest, $210,000 - $25,700 equals the $184,300 income limit.
+    dc_taxable_income_joint: 184_300
+    # $500 of expenses is below the $1,225 per-child credit cap.
+    dc_kccatc: 500

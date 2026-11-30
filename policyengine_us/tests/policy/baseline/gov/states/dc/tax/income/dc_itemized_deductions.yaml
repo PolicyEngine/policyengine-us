@@ -86,3 +86,38 @@
     wagering_losses_deduction: 20_000
     # 20,000 + (10,000 - 500)
     dc_itemized_deductions: 29_500
+
+- name: 2026 joint and married separate itemized phaseout thresholds
+  period: 2026
+  input:
+    people:
+      joint_head: {dc_agi: 200_000}
+      joint_spouse: {dc_agi: 0}
+      separate_at: {dc_agi: 100_000}
+      separate_above: {dc_agi: 100_020}
+    tax_units:
+      joint:
+        members: [joint_head, joint_spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 0
+        dc_additional_deductions: 1_000
+      separate_at:
+        members: [separate_at]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 0
+        dc_additional_deductions: 1_000
+      separate_above:
+        members: [separate_above]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 0
+        dc_additional_deductions: 1_000
+    households:
+      joint: {members: [joint_head, joint_spouse], state_code: DC}
+      separate_at: {members: [separate_at], state_code: DC}
+      separate_above: {members: [separate_above], state_code: DC}
+  output:
+    # The reduction is $0 at either threshold and 5% * $20 = $1 above it.
+    dc_itemized_deductions: [1_000, 1_000, 999]

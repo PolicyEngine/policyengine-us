@@ -1,4 +1,4 @@
-Source: https://app.cfo.dc.gov/services/fiscal_impact/pdf/spring09/FIS%20Fiscal%20Year%202027%20Budget%20Support%20Act%20of%202026.pdf#page=105
+Source: https://app.cfo.dc.gov/services/fiscal_impact/pdf/spring09/FIS%20Fiscal%20Year%202027%20Budget%20Support%20Act%20of%202026.pdf#page=105 | Retrieved: 2026-11-30 | Source SHA-256: 2a85fc928cbad93ace74044735edcad434b9968f01fd82a62a6c46ab6f7c37d1
 Selected paragraphs, footnotes, and revenue table from PDF pages 105–106 extracted with pdftotext (Poppler) and checked against the rendered PDF, with line wraps joined and table columns delimited by pipes.
 
 Beginning in tax year 2026, the subtitle couples with certain deductions that were allowed at the federal level under OBBBA by allowing District taxpayers to take deductions for qualified tips,²⁴³ overtime earnings,²⁴⁴ personal car loan interest,²⁴⁵ and an enhanced senior deduction of $6,000.²⁴⁶ These were not authorized deductions in tax year 2025. OBBBA schedules these deductions to expire at the end of tax year 2028.

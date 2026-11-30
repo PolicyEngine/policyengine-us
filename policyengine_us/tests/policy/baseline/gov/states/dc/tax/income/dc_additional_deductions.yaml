@@ -298,3 +298,69 @@
         state_code: DC
   output:
     dc_additional_deductions: [0, 2_000]
+
+- name: 2026 separate federal filer receives the car loan deduction only
+  period: 2026
+  input:
+    state_code: DC
+    filing_status: SEPARATE
+    age: 65
+    employment_income: 90_000
+    tip_income: 1_000
+    treasury_tipped_occupation_code: 102
+    fsla_overtime_premium: 2_000
+    qualified_passenger_vehicle_loan_interest_person: 750
+  output:
+    # Married filing separately bars tips, overtime and senior deductions.
+    # MAGI below $100,000 leaves the $750 car loan interest intact.
+    dc_additional_deductions: 750
+
+- name: 2026 joint filers aggregate both spouses and exclude the dependent
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 65
+        employment_income: 40_000
+        fsla_overtime_premium: 2_000
+        qualified_passenger_vehicle_loan_interest_person: 1_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 64
+        employment_income: 30_000
+        tip_income: 1_000
+        treasury_tipped_occupation_code: 102
+        qualified_passenger_vehicle_loan_interest_person: 500
+      dependent:
+        is_tax_unit_dependent: true
+        age: 70
+        employment_income: 3_000
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 102
+        fsla_overtime_premium: 500
+        qualified_passenger_vehicle_loan_interest_person: 300
+    tax_units:
+      joint: {members: [head, spouse, dependent], filing_status: JOINT}
+    households:
+      joint: {members: [head, spouse, dependent], state_code: DC}
+  output:
+    # Tips 1,000 + overtime 2,000 + car loan interest (1,000 + 500)
+    # + one eligible senior filer * 6,000 = 10,500.
+    dc_additional_deductions: 10_500
+
+- name: 2026 vehicle loan phaseout starts at the first dollar over its federal threshold
+  period: 2026
+  input:
+    people:
+      at: {employment_income: 100_000, qualified_passenger_vehicle_loan_interest_person: 700}
+      above: {employment_income: 100_001, qualified_passenger_vehicle_loan_interest_person: 700}
+    tax_units:
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      at: {members: [at], state_code: DC}
+      above: {members: [above], state_code: DC}
+  output:
+    # $1 over the threshold rounds up to one $200 step, leaving $500.
+    dc_additional_deductions: [700, 500]

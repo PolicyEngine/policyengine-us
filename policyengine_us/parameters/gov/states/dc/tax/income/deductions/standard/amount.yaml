@@ -6,34 +6,41 @@ description: The District of Columbia sets the basic standard deduction to this 
 # year. (3A)(B) sets the base year to the later of 2025 and the year before the
 # new amount takes effect, so for 2026 the base year and the preceding
 # calendar year are both 2025, the adjustment is zero, and the 2025 amounts
-# apply. Later years apply gov.irs.uprating to the 2026 amounts as a stand-in
-# for the Washington-Baltimore CPI-U.
+# apply. For 2027, the July 2025 and July 2026 windows of BLS series
+# CUURS35ASA0 average 319.5327 and 329.5313, a 3.1292% increase. Use the
+# Washington-Arlington-Alexandria CPI-U as the successor index, consistent
+# with 47-1806.15(a)(2). Later years project from 2027 using gov.irs.uprating.
 # Candidate: us-dc:basic-standard-deduction-2026-amount until registered.
 
 SINGLE:
   values:
     2025-01-01: 15_000
     2026-01-01: 15_000
+    2027-01-01: 15_450
 
 JOINT:
   values:
     2025-01-01: 30_000
     2026-01-01: 30_000
+    2027-01-01: 30_900
 
 SEPARATE:
   values:
     2025-01-01: 15_000
     2026-01-01: 15_000
+    2027-01-01: 15_450
 
 HEAD_OF_HOUSEHOLD:
   values:
     2025-01-01: 22_500
     2026-01-01: 22_500
+    2027-01-01: 23_200
 
 SURVIVING_SPOUSE:
   values:
     2025-01-01: 30_000
     2026-01-01: 30_000
+    2027-01-01: 30_900
 
 metadata:
   unit: currency-USD
@@ -51,6 +58,8 @@ metadata:
       href: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(b)
     - title: 2025 DC D-40 Booklet, Standard Deduction
       href: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=13
+    - title: BLS Washington-Arlington-Alexandria CPI-U, all items (CUURS35ASA0)
+      href: https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_washingtondc_table.htm
   uprating:
     parameter: gov.irs.uprating
     rounding:

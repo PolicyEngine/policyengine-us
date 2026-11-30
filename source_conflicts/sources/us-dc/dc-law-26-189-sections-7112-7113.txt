@@ -1,4 +1,4 @@
-Source: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112
+Source: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112 | Retrieved: 2026-11-30 | Source SHA-256: 6a60e5d4cc9963f295489040c9e9265893fa10848e90b804af93af7d3de003cb
 Selected paragraphs of sections 7112(b), 7112(e), and 7113 extracted from D.C. Law Library HTML, with whitespace normalized.
 
 (b) Section 47-1801.04 is amended as follows:

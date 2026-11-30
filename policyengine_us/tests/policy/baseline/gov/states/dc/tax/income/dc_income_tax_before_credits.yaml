@@ -394,3 +394,45 @@
     dc_taxable_income_joint: 15_800
     # 400 + 6% * 5,800
     dc_income_tax_before_credits: 748
+
+- name: 2020 DC standard filer keeps the federal deduction and the same tax
+  period: 2020
+  input: {state_code: DC, age: 35, employment_income: 40_000}
+  output:
+    # Taxable income = 40,000 - 12,400 = 27,600; tax = 400 + 6% * 17,600.
+    dc_additional_deductions: 0
+    dc_deduction_joint: 12_400
+    dc_income_tax_before_credits: 1_456
+
+- name: 2026 itemizer keeps exempt investment interest while the reduction absorbs the tips
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    employment_income: 230_000
+    taxable_interest_income: 20_000
+    investment_interest_expense: 20_000
+    tip_income: 11_000
+    treasury_tipped_occupation_code: 102
+  output:
+    tax_unit_itemizes: true
+    dc_agi: 250_000
+    # Tips: 11,000 - 100 * (100,000 / 1,000) = 1,000.
+    dc_additional_deductions: 1_000
+    # 5% * (250,000 - 200,000) = 2,500 absorbs the tips.
+    dc_itemized_deductions: 20_000
+    # Taxable income = 250,000 - 20,000; tax = 3,500 + 8.5% * 170,000.
+    dc_income_tax_before_credits: 17_950
+
+- name: 2026 negative DC AGI creates zero itemized phaseout
+  period: 2026
+  input:
+    state_code: DC
+    dc_agi: -1_000
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 0
+  output:
+    # 5% * max(0, -1,000 - 200,000) = 0; no deductions or taxable income.
+    dc_additional_deductions: 0
+    dc_itemized_deductions: 0
+    dc_income_tax_before_credits: 0

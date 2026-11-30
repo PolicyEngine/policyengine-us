@@ -1,4 +1,4 @@
-Source: https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04#(11)
+Source: https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04#(11) | Retrieved: 2026-11-30 | Source SHA-256: b79c29148469374fd5a3e1b94cf3dd3af6ba1770255918bfd56acbfb612fb709
 Paragraph (11) extracted from D.C. Law Library HTML, with whitespace normalized.
 
 (11)(A) “Cost-of-living adjustment” means an amount, for any calendar year, equal to the dollar amount set forth in paragraph (44)(A), (B), and (C) of this section multiplied by the difference between the Consumer Price Index for the preceding calendar year and the Consumer Price Index for the base year, divided by the Consumer Price Index for the base year.
