@@ -732,3 +732,106 @@
     child_care_subsidies: 7_228
     household_child_care_subsidies: 7_228
     childcare_expenses: 10_972
+
+- name: Historical cap includes an eligible 18-year-old when only they attend.
+  absolute_error_margin: 0.01
+  period: 2023-11
+  input:
+    people:
+      parent:
+        age: {2023: 42}
+      teen:
+        age: {2023: 18}
+        is_tax_unit_dependent: {2023: true}
+        is_under_court_supervision: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2023: 20}
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 5_200}
+    households:
+      household:
+        members: [parent, teen]
+        state_code: {2023: VT}
+  output:
+    vt_ccfap_eligible_child: [false, true]
+    # The $100 weekly bill caps the $151 rate: min(151, 100) x 52 / 12.
+    vt_ccfap: 433.33
+
+- name: Historical cap splits the bill between an eligible 18-year-old and a preschooler.
+  absolute_error_margin: 0.01
+  period: 2023-11
+  input:
+    people:
+      parent:
+        age: {2023: 42}
+      teen:
+        age: {2023: 18}
+        is_tax_unit_dependent: {2023: true}
+        is_under_court_supervision: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2023: 20}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2023: 35}
+    spm_units:
+      spm_unit:
+        members: [parent, teen, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 5_200}
+    households:
+      household:
+        members: [parent, teen, preschooler]
+        state_code: {2023: VT}
+  output:
+    vt_ccfap_eligible_child: [false, true, true]
+    # The $100 weekly bill splits evenly: (min(151, 50) + min(325, 50)) x 52 / 12.
+    vt_ccfap: 433.33
+
+- name: Two attending children split a nonattending sibling's share before the rate change.
+  absolute_error_margin: 0.01
+  period: 2023-11
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2023: 35}
+      school_ager:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2023: 10}
+      sibling:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      spm_unit:
+        members: [parent, preschooler, school_ager, sibling]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 18_200}
+    households:
+      household:
+        members: [parent, preschooler, school_ager, sibling]
+        state_code: {2023: VT}
+  output:
+    # The $350 weekly bill splits into two $175 shares:
+    # (min(325, 175) + min(151, 175)) x 52 / 12 = 1,412.67.
+    vt_ccfap: 1_412.67

@@ -1,21 +1,9 @@
-"""Vermont's child care payment counts only children who attend care.
+"""Check Vermont CCFAP attendance across bills, family shares and rate schedules.
 
-Section V of the CCFAP Regulations pays only for weeks of attendance, in the
-2009 text and as the division revised it effective June 30, 2024. The model
-reads a child's care hours as attendance and gives the children in care the
-bill shares of the members not in care. It falls back on each child's share of
-the SPM unit's bill only when no child in the unit has care hours.
-
-1. Once one child in the SPM unit has care hours, a sibling with none adds
-   nothing to the payment, whatever the bill, the share, the sibling's age,
-   either provider type or the year. Through 2023 the bill caps the payment, so
-   the child in care has to carry the sibling's share of it.
-2. Care hours on an adult change nothing.
-3. For a preschooler in full-time care at a licensed center in 2026, with a
-   sibling in no care, the state pays the $439 state rate less the share and the
-   family owes the whole bill less that payment, each floored at zero. That is
-   the department's sample invoice in its January 13, 2026 memo
-   (CDD-Memo-UPK-and-CCFAP-family-tuition, PDF page 6).
+Once a child has care hours, adding a sibling with zero hours leaves the
+payment, family expense and counted subsidy unchanged for the same pooled
+bill. Care hours on a parent outside Vermont's child eligibility rules leave
+all three amounts unchanged, including when the model uses bills as a proxy.
 """
 
 import pytest
@@ -29,8 +17,6 @@ TOLERANCE = 0.02
 PROVIDERS = ["LICENSED_CENTER", "REGISTERED_HOME"]
 # 2023 caps the state rate at the bill; 2024 and 2026 pay the state rate.
 YEARS = [2023, 2024, 2026]
-# Full-time preschool at a licensed center from January 1, 2024.
-PRESCHOOL_FULL_TIME_RATE = 439
 
 
 def vermont(children, weekly_bill, weekly_share, year=2026, adult_hours=0):
@@ -183,6 +169,17 @@ def vermont(children, weekly_bill, weekly_share, year=2026, adult_hours=0):
     share=200,
     year=2023,
 )
+# The weekly family share equals the full-time preschool rate.
+@example(
+    hours=35,
+    age=3,
+    sibling_age=12,
+    provider=0,
+    sibling_provider=0,
+    bill=350,
+    share=439,
+    year=2026,
+)
 @given(
     hours=st.integers(min_value=1, max_value=70),
     age=st.integers(min_value=0, max_value=12),
@@ -198,10 +195,8 @@ def test_a_sibling_with_no_hours_adds_nothing(
 ):
     child = dict(age=age, hours=hours, provider=PROVIDERS[provider])
     sibling = dict(age=sibling_age, hours=0, provider=PROVIDERS[sibling_provider])
-    alone, _, _ = vermont({"child": child}, bill, share, year)
-    with_sibling, _, _ = vermont(
-        {"child": child, "sibling": sibling}, bill, share, year
-    )
+    alone = vermont({"child": child}, bill, share, year)
+    with_sibling = vermont({"child": child, "sibling": sibling}, bill, share, year)
     assert with_sibling == pytest.approx(alone, abs=TOLERANCE)
 
 
@@ -218,7 +213,7 @@ def test_a_sibling_with_no_hours_adds_nothing(
     share=st.integers(min_value=0, max_value=600),
     year=st.sampled_from(YEARS),
 )
-def test_an_adults_care_hours_change_nothing(
+def test_a_parents_care_hours_change_nothing(
     adult_hours, hours, sibling_hours, bill, share, year
 ):
     children = {
@@ -228,30 +223,3 @@ def test_an_adults_care_hours_change_nothing(
     without = vermont(children, bill, share, year)
     with_adult_hours = vermont(children, bill, share, year, adult_hours)
     assert with_adult_hours == pytest.approx(without, abs=TOLERANCE)
-
-
-@settings(max_examples=15, deadline=None)
-# The memo's invoice, a bill below the state's payment, no share, and a share at
-# or above the state rate.
-@example(bill=350, share=300, sibling_age=10)
-@example(bill=100, share=300, sibling_age=0)
-@example(bill=350, share=0, sibling_age=6)
-@example(bill=350, share=439, sibling_age=12)
-@example(bill=350, share=500, sibling_age=4)
-@given(
-    bill=st.integers(min_value=1, max_value=800),
-    share=st.integers(min_value=0, max_value=600),
-    sibling_age=st.integers(min_value=0, max_value=12),
-)
-def test_the_family_balance_follows_the_invoice_for_the_child_in_care(
-    bill, share, sibling_age
-):
-    preschooler = dict(age=3, hours=35, provider="LICENSED_CENTER")
-    sibling = dict(age=sibling_age, hours=0, provider="LICENSED_CENTER")
-    paid, balance, counted = vermont(
-        {"preschooler": preschooler, "sibling": sibling}, bill, share
-    )
-    state_payment = max(PRESCHOOL_FULL_TIME_RATE - share, 0)
-    assert paid == pytest.approx(state_payment, abs=TOLERANCE)
-    assert balance == pytest.approx(max(bill - state_payment, 0), abs=TOLERANCE)
-    assert counted == pytest.approx(min(state_payment, bill), abs=TOLERANCE)

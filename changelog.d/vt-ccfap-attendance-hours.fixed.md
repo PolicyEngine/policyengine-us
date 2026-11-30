@@ -1,1 +1,1 @@
-Count only children's care hours in Vermont's child care payment. Once any child in the family has them, children without hours draw no rate, and the children in care carry the family's whole bill.
+Stopped counting children without care hours toward Vermont child care payments when another child has hours and split pooled charges among attending children for the historical payment cap.
