@@ -1,0 +1,1 @@
+Allow older Massachusetts EAEDC applicants who are awaiting an SSI decision to qualify. Count the care recipient’s earned income after disregards and countable unearned income against the inclusive monthly limit for the caregiver eligibility screen.

@@ -23,16 +23,21 @@
     ma_eaedc_eligible_disabled_dependent_present: true
 
 - name: Case 2, has disabled dependent with income above limit, not eligible
-  period: 2022-01
+  period: 2022-06
   input:
     people:
       person1:
-        is_disabled: false
-        is_tax_unit_head_or_spouse: true
+        is_disabled:
+          2022: false
+        is_tax_unit_head_or_spouse:
+          2022: true
       person2:
-        is_disabled: true
-        is_tax_unit_dependent: true
-        ma_tcap_gross_earned_income: 1_600
+        is_disabled:
+          2022: true
+        is_tax_unit_dependent:
+          2022: true
+        # $1,731 - $200 - $30 = $1,501, above the $1,500 limit.
+        ma_tcap_gross_earned_income: 1_731
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -42,7 +47,8 @@
     households:
       household:
         members: [person1, person2]
-        state_code: MA
+        state_code:
+          2022: MA
   output:
     ma_eaedc_eligible_disabled_dependent_present: false
 
@@ -69,3 +75,110 @@
         state_code: MA
   output:
     ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: Care recipient with wages and no unearned income is below the cap
+  period: 2026-06
+  input:
+    people:
+      applicant:
+        age:
+          2026: 45
+        is_tax_unit_head_or_spouse:
+          2026: true
+      care_recipient:
+        age:
+          2026: 25
+        is_tax_unit_dependent:
+          2026: true
+        is_disabled:
+          2026: true
+        employment_income_before_lsr:
+          2026: 18_000
+    spm_units:
+      spm_unit:
+        members: [applicant, care_recipient]
+    tax_units:
+      tax_unit:
+        members: [applicant, care_recipient]
+    households:
+      household:
+        members: [applicant, care_recipient]
+        state_code:
+          2026: MA
+  output:
+    # $18,000 / 12 - $200 - $30 = $1,270, below the $1,500 limit.
+    ma_eaedc_eligible_disabled_dependent_present: true
+    # Countable income also exceeds the two-person Arrangement A standard.
+    ma_eaedc: 0
+
+- name: Care recipient with interest alone is over the cap
+  period: 2026-06
+  input:
+    people:
+      applicant:
+        age:
+          2026: 45
+        is_tax_unit_head_or_spouse:
+          2026: true
+      care_recipient:
+        age:
+          2026: 25
+        is_tax_unit_dependent:
+          2026: true
+        is_disabled:
+          2026: true
+        interest_income:
+          2026: 18_012
+    spm_units:
+      spm_unit:
+        members: [applicant, care_recipient]
+    tax_units:
+      tax_unit:
+        members: [applicant, care_recipient]
+    households:
+      household:
+        members: [applicant, care_recipient]
+        state_code:
+          2026: MA
+  output:
+    # $18,012 / 12 = $1,501, above the $1,500 limit.
+    ma_eaedc_eligible_disabled_dependent_present: false
+    # Countable income also exceeds the two-person Arrangement A standard.
+    ma_eaedc: 0
+
+- name: Care recipient with earnings and interest exactly at the cap qualifies
+  period: 2026-06
+  input:
+    people:
+      applicant:
+        age:
+          2026: 45
+        is_tax_unit_head_or_spouse:
+          2026: true
+      care_recipient:
+        age:
+          2026: 25
+        is_tax_unit_dependent:
+          2026: true
+        is_disabled:
+          2026: true
+        employment_income_before_lsr:
+          2026: 20_400
+        interest_income:
+          2026: 360
+    spm_units:
+      spm_unit:
+        members: [applicant, care_recipient]
+    tax_units:
+      tax_unit:
+        members: [applicant, care_recipient]
+    households:
+      household:
+        members: [applicant, care_recipient]
+        state_code:
+          2026: MA
+  output:
+    # $20,400 / 12 - $200 - $30 + $360 / 12 = $1,500, at the limit.
+    ma_eaedc_eligible_disabled_dependent_present: true
+    # Countable income also exceeds the two-person Arrangement A standard.
+    ma_eaedc: 0

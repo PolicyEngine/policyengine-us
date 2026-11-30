@@ -5,16 +5,21 @@ class ma_eaedc_eligible_elderly_present(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Eligible elderly present for the Massachusetts EAEDC"
+    documentation = (
+        "Uses SSI receipt to approximate whether an older applicant is awaiting "
+        "an SSI decision or has been found ineligible."
+    )
     definition_period = MONTH
     defined_for = StateCode.MA
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-600"
+    reference = (
+        "https://www.mass.gov/doc/106-cmr-703-transitional-cash-assistance-program-nonfinancial-eligibility/download#page=58",
+        "https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/EAEDC/EAEDC.htm",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
         person = spm_unit.members
-        age = person("monthly_age", period)
-        is_ssi_eligible = person("is_ssi_eligible", period)
+        elderly = person("monthly_age", period) >= p.elderly
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        elderly = age >= p.elderly
-
-        return spm_unit.any(elderly & is_head_or_spouse & ~is_ssi_eligible)
+        receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        return spm_unit.any(elderly & is_head_or_spouse & ~receives_ssi)

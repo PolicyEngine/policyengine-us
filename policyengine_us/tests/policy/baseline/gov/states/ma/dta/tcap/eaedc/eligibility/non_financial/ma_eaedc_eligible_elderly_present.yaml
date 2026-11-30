@@ -16,11 +16,45 @@
   output:
     ma_eaedc_eligible_elderly_present: false
 
-- name: Case 3, above age threshold, but ssi eligible, then not eligible.
+- name: Case 3, above age threshold and receiving SSI, ineligible.
   period: 2022
   input:
     age: 66
     is_ssi_eligible: true
+    ssi: 12
     state_code: MA
   output:
+    ma_eaedc_eligible_elderly_present: false
+
+- name: Older applicant awaiting an SSI decision qualifies for EAEDC
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    age:
+      2026: 70
+    is_ssi_eligible: true
+    receives_ssi: false
+    ssi: 0
+    state_code:
+      2026: MA
+    ma_eaedc_living_arrangement: A
+  output:
+    # Age 70 >= 65. The single-person Arrangement A grant is $441.10 - $0.
+    ma_eaedc_eligible_elderly_present: true
+    ma_eaedc_non_financial_eligible: true
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 441.10
+
+- name: Reported SSI receipt excludes an older applicant
+  period: 2026-06
+  input:
+    age:
+      2026: 70
+    is_ssi_eligible: false
+    receives_ssi: true
+    ssi: 0
+    state_code:
+      2026: MA
+  output:
+    # Age 70 >= 65. Reported SSI receipt excludes the applicant.
     ma_eaedc_eligible_elderly_present: false
