@@ -6,16 +6,20 @@ class ma_tafdc_eligible_dependent(Variable):
     entity = Person
     label = "Eligible dependent for the Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC)"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-200"
+    # PDF pages 81, 85
+    reference = "https://www.mass.gov/doc/chapter-703-nonfinancial-eligibility-0/download#page=81"
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
         age = person("age", period)
         dependent = person("is_tax_unit_dependent", period)
 
-        # Basic age eligibility: under standard dependent age threshold
         age_limit = person("ma_tafdc_age_limit", period)
-        age_eligible = age < age_limit
+        return dependent & (age < age_limit)
 
-        # Person must be a dependent and meet either age condition
-        return dependent & age_eligible
+    def formula_2018_03(person, period, parameters):
+        eligible_by_age_and_dependency = ma_tafdc_eligible_dependent.formula(
+            person, period, parameters
+        )
+        related = person("is_tafdc_related_to_head_or_spouse", period)
+        return eligible_by_age_and_dependency & related

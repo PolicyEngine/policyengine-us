@@ -45,3 +45,26 @@
     state_code: MA
   output:
     ma_tafdc_eligible_dependent: false
+
+- name: Only the related child meets the TAFDC dependent test
+  period: 2025
+  input:
+    people:
+      caretaker:
+        age: 40
+      related_child:
+        age: 17
+        is_tafdc_related_to_head_or_spouse: true
+      unrelated_child:
+        age: 17
+        is_tafdc_related_to_head_or_spouse: false
+    tax_units:
+      family:
+        members: [caretaker, related_child, unrelated_child]
+    households:
+      family:
+        members: [caretaker, related_child, unrelated_child]
+        state_code: MA
+  output:
+    # Both children are 17 < 18. Only one meets the relationship test.
+    ma_tafdc_eligible_dependent: [false, true, false]

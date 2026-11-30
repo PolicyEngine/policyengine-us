@@ -90,8 +90,13 @@
         members: [person1, person2]
         state_code: MA
   output:
-    ma_eaedc: 0
-    ma_eaedc_eligible: false
+    # January income is below the standard after the one-third disregard.
+    # May income is $770 - $175 + $100 / 12 = $603.33, above $522.
+    ma_eaedc:
+      2022-05: 0
+    ma_eaedc_eligible:
+      2022-01: true
+      2022-05: false
     ma_eaedc_standard_assistance: 6_264
     ma_eaedc_dependent_care_deduction: 2_100
     ma_eaedc_countable_earned_income: 6_123.6  # 8223.6 - 2100
@@ -180,7 +185,7 @@
     ma_eaedc_net_income: 6_087.6
     ma_eaedc: 0
 
-- name: Integration test 2, pregnant single parent with rent
+- name: Integration test 2, pregnant disabled parent with rent
   period: 2025-01
   absolute_error_margin: 0.5
   input:
@@ -188,12 +193,13 @@
       person1:
         age: 19
         is_pregnant: true
+        is_disabled: true
+        is_ssi_eligible: false
         employment_income_before_lsr: 9_600
         rent: 1_200
         weekly_hours_worked: 13.3
       person2:
         age: 4
-        is_tafdc_related_to_head_or_spouse: false
         is_disabled: false
     spm_units:
       spm_unit:
@@ -225,3 +231,35 @@
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
     ma_eaedc: 0  # because tafdc is higher than eaedc    
+
+- name: Unrelated legal guardian with one child receives EAEDC
+  period: 2025-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian:
+        age:
+          2025: 40
+      child:
+        age:
+          2025: 6
+        is_tafdc_related_to_head_or_spouse:
+          2025: false
+    spm_units:
+      family:
+        members: [guardian, child]
+        ma_eaedc_living_arrangement: A
+        # DTA's arrangement A standard for an assistance unit of two.
+        ma_eaedc_standard_assistance: 573.90
+    tax_units:
+      family:
+        members: [guardian, child]
+    households:
+      family:
+        members: [guardian, child]
+        state_code:
+          2025: MA
+  output:
+    # No related dependent qualifies for TAFDC. EAEDC is $573.90 - $0.
+    ma_eaedc: 573.90
+    ma_tafdc_if_claimed: 0
