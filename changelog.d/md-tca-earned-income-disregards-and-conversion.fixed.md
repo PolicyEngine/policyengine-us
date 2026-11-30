@@ -1,0 +1,1 @@
+Maryland Temporary Cash Assistance now applies the 40% wage disregard when calculating an approved applicant's grant. It uses four weeks of whole-dollar weekly earnings to budget annual earnings and excludes children's earnings.

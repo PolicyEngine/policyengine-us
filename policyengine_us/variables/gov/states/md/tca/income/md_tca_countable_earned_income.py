@@ -15,7 +15,7 @@ class md_tca_countable_earned_income(Variable):
         # vs regular employment. We apply the employment rate to all earned
         # income as a simplification.
         p = parameters(period).gov.states.md.tca.income.deductions.earned
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = spm_unit("md_tca_gross_earned_income", period)
         is_enrolled = spm_unit("is_tanf_enrolled", period)
         # 20% disregard for applicants, 40% disregard for enrolled recipients
         rate = where(is_enrolled, p.recipient, p.applicant)
