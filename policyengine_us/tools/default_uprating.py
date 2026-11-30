@@ -111,6 +111,10 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # Reported tax form amounts apply only to the year entered.
+    "business_gross_income_reported",
+    "farm_gross_income_reported",
+    "foreign_earned_income_exclusion_gross_person_reported",
 }
 
 

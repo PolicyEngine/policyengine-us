@@ -21,7 +21,8 @@ class id_retirement_benefits_deduction_military_eligible_person(Variable):
     defined_for = StateCode.ID
     reference = (
         "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/",
-        "https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0040.pdf#page=5",
+        # PDF pages 4-5
+        "https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0040.pdf#page=4",
         "https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0479.pdf#page=2",
         "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45",
     )

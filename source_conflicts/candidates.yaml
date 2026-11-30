@@ -4703,7 +4703,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10715
   state: ruled
-  note: Ruled 2026-11-08. The model counts gross income from a business or farm (business_gross_income and
+  note: The model follows the November 9 review recommendation and counts gross income from a business or farm (business_gross_income and
     farm_gross_income, Schedule C line 7 and Schedule F line 9, the measure Chart A of the Form 1040 instructions
     names for gross income from a business), as it counts wages. For a person without business_gross_income_reported
     or farm_gross_income_reported (a negative amount, by default -1), that person's net profits
@@ -4751,10 +4751,45 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10715
   state: ruled
-  note: Ruled 2026-11-08. A threshold for each spouse has no footing in section 6012, and admitting any income from
+  note: The model follows the November 9 review recommendation. A threshold for each spouse has no footing in section 6012, and admitting any income from
     employment once the couple must file would read "sufficient ... from such employment" out of the statute. The 2026
     joint cases in id_retirement_benefits_deduction_military_employment_eligible.yaml pin the reading, including the
     recipient with $20,000 of wages whose spouse earns $40,000.
+- id: us-id:military-retirement-employment-joint-filing-exception
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does the Idaho employment test use the joint income threshold when the other spouse can be claimed
+    or does it also apply the loss of the joint-return exception under 26 U.S.C. 6012(a)(1)(A)(iv)?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b)(iii)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: statute
+    citation: 26 U.S.C. 6012(a)(1)(A)(iv)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleF-chap61-subchapA-partII-subpartB-sec6012.htm
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  readings:
+    statute: Idaho asks whether the recipient's employment income is sufficient on its own. Under the income-only
+      reading, compare those dollars with the joint threshold and leave out the other spouse's claimability.
+    other: Idaho expressly names section 6012(a)(1), so also apply the caveat after clause (iv) when another taxpayer
+      is entitled to claim the spouse. Form 39R does not address that circumstance.
+  example: In 2026 a joint filer aged 45 with $20,000 of wages and a spouse who can be claimed is below the
+    $32,200 Idaho employment threshold. The modeled federal filing requirement is true because the taxpayer
+    loses the joint-return exception and their wages exceed the federal exemption amount of zero.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_employment_eligible.py
+    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The Idaho model uses the income-only reading. The Idaho employment test asks whether the recipient's earnings
+    alone meet the threshold for that filing status. The federal model separately tests whether the exception applies.
 - id: us-id:military-retirement-employment-self-employment-tax-return
   program: income-tax
   years:
@@ -4852,6 +4887,69 @@ candidates:
     62, who each deduct $25,000, and the widow aged 50 with no job or disability, who deducts nothing. Section
     63-3022A is in the Axiom corpus; the rule and the instructions pages are captured in
     source_conflicts/sources/us-id/idapa-35-01-01-130-2023-p22-23.txt and form-39r-instructions-2025-p45-46.txt.
+- id: us-id:retirement-benefits-deduction-earnings-adjustment
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does Idaho Code 63-3022A(2)(d) adjust the published maximum for each claimant's earnings or refer to
+    the computation of the maximum that the State Tax Commission publishes?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(2)(a)-(d)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, lines 8a-8d, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: guidance
+    citation: Social Security Administration, Retirement Earnings Test Exempt Amounts, 2025 row and withholding rule
+    url: https://www.ssa.gov/oact/cola/rtea.html
+  readings:
+    statute: Reading (2)(d) as a claimant-specific adjustment, apply the Social Security earnings test to a
+      claimant's earnings as if the maximum were their own Social Security benefit.
+    other: Reading (2)(d) as part of the definition of the published maximum, use the amount the State Tax Commission
+      publishes. Form 39R uses one maximum per filing status and includes no separate earnings adjustment.
+  example: A 2025 single filer aged 63 with $50,000 of wages and $50,000 of military retired pay deducts $48,216
+    using the published maximum. Applying the lower earnings limit to the claimant would subtract
+    ($50,000 - $23,400) / 2 = $13,300 from the maximum and leave a $34,916 deduction.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/id/tax/income/deductions/retirement_benefits/cap.yaml
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The model uses the published maximum pending a ruling on whether claimant earnings adjust it.
+- id: us-id:retirement-benefits-deduction-ssdi-offset
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does Idaho reduce the retirement deduction cap by SSDI reported on SSA-1099?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(3)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8c, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: guidance
+    citation: IRS Publication 915 (2025), PDF pages 2 and 5
+    url: https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=2
+  readings:
+    statute: Section 63-3022A(3) says federal Social Security Act retirement benefits, which excludes SSDI.
+    other: Form 39R line 8c directs taxpayers to SSA-1099 Box 5. Box 5 can include SSDI.
+  example: A 2025 single filer aged 50 with $30,000 of SSDI and $40,000 of military retired pay deducts $40,000
+    under the statute or $48,216 - $30,000 = $18,216 under the Box 5 reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The model follows the statute. SSDI can establish disability for eligibility without reducing the cap.
 - id: us-il:2022-rebate-claimed-vs-claimable
   program: income-tax
   years:
@@ -16977,6 +17075,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/tools/filing_requirement.py
     - policyengine_us/parameters/gov/irs/income/filing_requirement/standard_deduction_rule/applies.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
@@ -17006,6 +17105,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/tools/filing_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10135
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
@@ -17036,6 +17136,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/tools/filing_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10135
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
@@ -17066,6 +17167,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/tools/filing_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
   state: ruled

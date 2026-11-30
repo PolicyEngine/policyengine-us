@@ -741,3 +741,26 @@
     employment_income: 100_000
   output:
     id_retirement_benefits_deduction_military_employment_eligible: false
+
+- name: 2026 loss of the federal joint exception does not change the Idaho employment threshold.
+  period: 2026
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 20_000
+      spouse:
+        age: 43
+    tax_units:
+      unit:
+        members: [retiree, spouse]
+        filing_status: JOINT
+        spouse_is_dependent_elsewhere: true
+    households:
+      household:
+        members: [retiree, spouse]
+        state_code: ID
+  output:
+    # The federal exception is unavailable, but $20,000 is below $32,200.
+    tax_unit_is_required_to_file: true
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]

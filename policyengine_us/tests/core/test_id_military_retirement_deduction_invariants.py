@@ -16,8 +16,8 @@ and classified as disabled. In every year they share the deduction's cap,
 63-3022A(2) ($48,216 single and $72,324 joint for 2025, Form 39R line 8a, and
 nothing on a separate return). 63-3022A(3) reduces the cap by the Social
 Security and Railroad Retirement benefits of the taxpayer and spouse. The
-model subtracts the head's and spouse's Social Security retirement benefits
-only; the units here have no Railroad Retirement benefits.
+model subtracts both offsets for the head and spouse; the units here
+have no Railroad Retirement benefits.
 
 The reference rules below restate the law from published amounts, not from
 the model's parameters. `test_grid` runs one simulation over 2024 to 2026 for
@@ -388,3 +388,48 @@ def test_drawn_units(drawn):
         for i, (base, _, extra) in enumerate(drawn):
             low, high = deductions[2 * i], deductions[2 * i + 1]
             assert low - 1e-6 <= high <= low + extra + 1e-6, (year, base)
+
+
+def test_reported_annual_inputs_survive_default_exports():
+    year = "2025"
+    classification = "id_retirement_benefits_disability_classification"
+    reported = {
+        "business_gross_income_reported": 20_000,
+        "farm_gross_income_reported": 0,
+        "foreign_earned_income_exclusion_gross_person_reported": 0,
+        classification: "NOT_DISABLED",
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                "retiree": {
+                    name: {year: value}
+                    for name, value in {
+                        "age": 45,
+                        "military_retirement_pay": 30_000,
+                        **reported,
+                    }.items()
+                },
+            },
+            "households": {
+                "household": {"members": ["retiree"], "state_code": {year: "ID"}},
+            },
+        },
+    )
+    assert simulation.calculate("id_retirement_benefits_deduction", year).tolist() == [
+        30_000
+    ]
+
+    exported_dict = simulation.to_input_dict()
+    exported_frame = simulation.to_input_dataframe()
+    values = simulation.tax_benefit_system.get_variable(classification).possible_values
+    expected = reported | {classification: values.NOT_DISABLED.index}
+    assert {name: exported_dict.get(name) for name in expected} == {
+        name: {year: [value]} for name, value in expected.items()
+    }
+    for name, value in expected.items():
+        assert exported_frame[f"{name}__{year}"].tolist() == [value]
+        assert f"{name}__2026" not in exported_frame
+        assert simulation.calculate(name, "2026").tolist() == [
+            values.UNSPECIFIED.index if name == classification else -1
+        ]

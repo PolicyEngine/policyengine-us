@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.annual_reported_input import (
+    calculate_annual_reported_input,
+)
 
 
 class farm_gross_income_reported(Variable):
@@ -7,6 +10,7 @@ class farm_gross_income_reported(Variable):
     label = "Reported gross farm income"
     unit = USD
     definition_period = YEAR
+    calculate_output = calculate_annual_reported_input
     default_value = -1
     documentation = (
         "The person's gross income from farming before farm expenses, as "
@@ -19,11 +23,7 @@ class farm_gross_income_reported(Variable):
         "person's farm_operations_income, whatever other people report. An "
         "entry for a calendar year applies only to that year, and one keyed "
         "by a period of several years or by a year that starts after January, "
-        "such as year:2024:3 or year:2025-07, applies to no year. Because of "
-        "its formula, Core does not count this as an input variable, so "
-        "Simulation.to_input_dict() and to_input_dataframe() leave a supplied "
-        "amount out unless include_computed_variables=True; supply it in the "
-        "situation or with set_input."
+        "such as year:2024:3 or year:2025-07, applies to no year."
     )
     reference = (
         # Chart A: "Gross income from a business means, for example, the
@@ -31,7 +31,3 @@ class farm_gross_income_reported(Variable):
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=9",
         "https://www.irs.gov/pub/irs-prior/f1040sf--2025.pdf#page=1",
     )
-
-    def formula(person, period, parameters):
-        # The formula stops Core carrying and uprating an entry into later years.
-        return person.filled_array(-1)

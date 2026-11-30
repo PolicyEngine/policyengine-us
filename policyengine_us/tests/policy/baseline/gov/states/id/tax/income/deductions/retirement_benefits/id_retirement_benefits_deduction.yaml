@@ -560,3 +560,89 @@
         state_code: ID
   output:
     id_retirement_benefits_deduction: 0
+
+- name: 2025 Railroad Retirement benefits reduce the military retirement deduction cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 70
+    military_retirement_pay: 40_000
+    railroad_benefits: 20_000
+  output:
+    # Form 39R lines 8a and 8b: min($40,000, $48,216 - $20,000).
+    id_retirement_benefits_deduction: 28_216
+
+- name: 2025 only the head and spouse's Railroad Retirement benefits reduce the cap.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        military_retirement_pay: 60_000
+        railroad_benefits: 5_000
+        social_security_retirement: 5_000
+      spouse:
+        age: 68
+        railroad_benefits: 10_000
+      dependent:
+        age: 12
+        railroad_benefits: 5_000
+    tax_units:
+      unit:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: ID
+  output:
+    # $72,324 - $5,000 - $10,000 Railroad Retirement - $5,000 Social Security.
+    id_retirement_benefits_deduction: 52_324
+
+- name: 2025 SSDI qualifies the recipient but does not reduce the retirement cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 40_000
+    social_security_disability: 30_000
+  output:
+    # Idaho Code 63-3022A(3) offsets retirement benefits: min($48,216, $40,000).
+    id_retirement_benefits_deduction: 40_000
+
+- name: 2025 a working retiree uses the published retirement cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 63
+    military_retirement_pay: 50_000
+    employment_income: 50_000
+  output:
+    # Form 39R line 8a: min($48,216, $50,000), with no claimant earnings adjustment.
+    id_retirement_benefits_deduction: 48_216
+
+- name: 2025 jobless military retiree under 62 pays Idaho income tax without a retirement deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 45
+    military_retirement_pay: 30_000
+  output:
+    # ($30,000 - $15,750 - $4,811) * 5.3% + $10 - $155 = $355.267.
+    id_retirement_benefits_deduction: 0
+    id_income_tax: 355.27
+
+- name: 2025 annual reported inputs support the deduction for an employed military retiree.
+  period: 2025
+  input:
+    state_code: ID
+    age: 45
+    business_gross_income_reported: 20_000
+    farm_gross_income_reported: 0
+    foreign_earned_income_exclusion_gross_person_reported: 0
+    id_retirement_benefits_disability_classification: NOT_DISABLED
+    military_retirement_pay: 30_000
+  output:
+    # $20,000 exceeds the $15,750 threshold, and the $30,000 pay is below the cap.
+    id_retirement_benefits_deduction: 30_000

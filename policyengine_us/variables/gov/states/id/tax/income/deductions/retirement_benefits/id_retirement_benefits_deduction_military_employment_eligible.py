@@ -50,7 +50,11 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
        income from employment, as wages do.
     3. Joint returns. The person's own income from employment is compared
        with the joint return's threshold, whatever the spouse earns. Section
-       6012 itself combines the spouses' gross income.
+       6012 itself combines the spouses' gross income and can withdraw
+       the joint-return exception if another taxpayer can claim a spouse.
+       Idaho compares employment dollars with the joint threshold in that
+       case as well, reading the state law as a test of the recipient's
+       employment income alone.
     4. Self-employment tax returns. Section 6017 requires a return from an
        individual with $400 of net earnings from self-employment. The statute
        names section 6012(a)(1), so that requirement doesn't count here:
