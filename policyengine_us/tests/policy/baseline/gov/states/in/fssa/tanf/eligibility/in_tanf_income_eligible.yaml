@@ -72,3 +72,28 @@
         state_code: IN
   output:
     in_tanf_income_eligible: false
+
+- name: Ongoing family with only unearned income can qualify for a zero grant
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_unearned_income: 450
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: IN}
+  output:
+    # $450/month is below the $1,804 continuing limit and above the $409 grant.
+    in_tanf_countable_income_eligible: true
+    in_tanf_payment_eligible: false
+    in_tanf_income_eligible: true
+    in_tanf_eligible: true
+    in_tanf: 0

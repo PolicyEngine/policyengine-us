@@ -126,3 +126,109 @@
   output:
     in_tanf: 255
     # The $409 maximum benefit is not effective until 2025-07-01.
+
+- name: Ongoing family with wages above the payment cutoff receives the minimum grant
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: 1_700
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf:
+          2026-10: true
+          2026-11: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: IN}
+  output:
+    # $1,700 - $90 - $30 = $1,580 < $1,804. Payment income is $1,700 × 25%
+    # = $425, above $409. Prior receipt and earnings qualify the family for $10.
+    in_tanf: 10
+    in_tanf_eligible: true
+
+- name: Ongoing family with wages at the payment cutoff receives the minimum grant
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: 1_636
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf:
+          2026-10: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: IN}
+  output:
+    # $1,636 - $90 - $30 = $1,516 < $1,804. Payment income is $1,636 × 25%
+    # = $409, equal to $409. Prior receipt and earnings qualify the family for $10.
+    in_tanf: 10
+    in_tanf_eligible: true
+
+- name: Ongoing family subject to a penalty does not receive the minimum grant
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: 1_700
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf:
+          2026-10: true
+        in_tanf_minimum_grant_disqualified: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: IN}
+  output:
+    # $1,700 - $90 - $30 = $1,580 < $1,804. Payment income is $425 > $409.
+    # The penalty bars the $10 minimum grant, leaving a $0 payment.
+    in_tanf_eligible: true
+    in_tanf: 0
+
+- name: Ongoing families on either side of the gross income limit
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf:
+          2026-02: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: IN}
+    axes:
+      - - name: tanf_gross_earned_income
+          min: 1_803
+          max: 2_825
+          count: 2
+          period: 2026-03
+  output:
+    # Monthly wages are $1,803 and $2,825. Both amounts yield payment income
+    # above $409 at 25%. Only $1,803 in gross income is below $1,804.
+    in_tanf: [10, 0]
+    in_tanf_eligible: [true, false]

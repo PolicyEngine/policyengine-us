@@ -4962,6 +4962,31 @@ candidates:
   state: unreviewed
   note: PE-US applies the floor to the prior year's guideline, rounded to cents, with the statute's strict "less
     than" (in_eap_eligible.py).
+- id: us-in:tanf-continuing-grant-income-limit
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: What income does Indiana compare with the poverty guideline for ongoing families whose regular TANF grant falls to zero?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(b)-(c), as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF page 42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=42
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  readings:
+    statute: The published statute text conditions ongoing TANF services and the working-family minimum on gross family income below the federal income poverty level.
+    other: DFR compares countable income with the poverty guideline and keeps eligible ongoing families at a minimum or zero grant when payment income reaches the grant limit.
+  example: A family of two with gross monthly wages of $2,825 in March 2026 can pass the $1,804 limit after earnings disregards but exceeds that limit on gross wages.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_income_eligible.py
+  state: open
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
