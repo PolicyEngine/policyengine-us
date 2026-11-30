@@ -505,3 +505,33 @@
     # 25,000 + 2,500 = 27,500. Reduction 2,500 / 5,000 = 50%: 1,000 x 0.5 = 500.
     or_ctc_qualifying_income: 27_500
     or_ctc: 500
+
+- name: Oregon Kids Credit uses the Schedule 1-A addback with a partial manual overlap
+  period: 2025
+  input: &manual_tips
+    state_code: OR
+    age: 5
+    is_tax_unit_dependent: true
+    adjusted_gross_income: 30_000
+    or_federal_tax_liability_subtraction: 0
+    or_other_subtractions: 1_000
+    tip_income_deduction: 1_000
+    or_schedule_1a_subtraction_overlap: 500
+  output:
+    # 30,000 − 1,000 − 1,000 + 500 = 28,500. Add back 1,000.
+    or_agi: 28_500
+    or_ctc_qualifying_income: 29_500
+    # $1,050 × (1 − ($29,500 − $26,550) / $5,000) = $430.50.
+    or_ctc: 430.5
+
+- name: Oregon limits a manual overlap to the duplicated Schedule 1-A amount
+  period: 2025
+  input:
+    <<: *manual_tips
+    or_schedule_1a_subtraction_overlap: 2_000
+  output:
+    # 30,000 − 1,000 − 1,000 + 1,000 = 29,000. Add back 1,000.
+    or_agi: 29_000
+    or_ctc_qualifying_income: 30_000
+    # $1,050 × (1 − ($30,000 − $26,550) / $5,000) = $325.50.
+    or_ctc: 325.5

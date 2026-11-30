@@ -98,3 +98,102 @@
   output:
     # 0 × 9.863% = 0.
     or_kicker: 0
+
+- name: Supplied positive historical tax leaves the other tax unit on the proxy
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      a: {}
+      b: {}
+    households:
+      a:
+        members: [a]
+        state_code: OR
+      b:
+        members: [b]
+        state_code: OR
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2024: 2_000
+          2025: 3_000
+      b:
+        members: [b]
+        or_income_tax_before_credits: 3_000
+  output:
+    # 2,000 × 9.863% and 3,000 × 9.863%.
+    or_kicker: [197.26, 295.89]
+
+- name: Supplied zero historical tax leaves the other tax unit on the proxy
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    tax_units:
+      a:
+        members: [a]
+        or_income_tax_before_credits:
+          2024: 0
+          2025: 3_000
+      b:
+        members: [b]
+        or_income_tax_before_credits: 3_000
+  output:
+    # 0 × 9.863% and 3,000 × 9.863%.
+    or_kicker: [0, 295.89]
+
+- name: Subtract the prior-year credit for taxes paid to another state
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &other_state_credit
+    state_code: OR
+    or_income_tax_before_credits:
+      2024: 2_315
+      2025: 2_000
+    or_credit_for_taxes_paid_to_another_state:
+      2024: 315
+      2025: 500
+  output:
+    # ($2,315 − $315) × 9.863% = $197.26.
+    or_tax_before_credits_in_prior_year: 2_000
+    or_kicker: 197.26
+
+- name: A supplied net kicker base takes precedence over prior-year tax and credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *other_state_credit
+    or_tax_before_credits_in_prior_year: 1_000
+  output:
+    # $1,000 × 9.863% = $98.63.
+    or_kicker: 98.63
+
+- name: The kicker uses only the other-state credit for the tax year of the base
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *other_state_credit
+    or_credit_for_taxes_paid_to_another_state:
+      2023: 315
+      2025: 500
+  output:
+    # No 2024 credit was supplied. $2,315 × 9.863% = $228.32845.
+    or_kicker: 228.32845
+
+- name: A tax axis supplies prior-year tax only for its selected tax unit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    axes:
+      - - name: or_income_tax_before_credits
+          period: 2024
+          index: 0
+          min: 0
+          max: 2_000
+          count: 2
+  output:
+    # A's axis gives $0 and $2,000. B's proxy stays at $3,000.
+    or_kicker: [0, 295.89, 197.26, 295.89]

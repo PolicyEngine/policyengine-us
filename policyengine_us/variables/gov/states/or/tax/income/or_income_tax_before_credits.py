@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.or_kicker import (
+    REPORTED_OR_TAX_BEFORE_CREDITS,
+    read_or_tax_input,
+)
 
 
 class or_income_tax_before_credits(Variable):
@@ -11,14 +15,21 @@ class or_income_tax_before_credits(Variable):
         "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2021.pdf#page=18",
         "https://www.oregonlegislature.gov/bills_laws/ors/ors316.html",  # Subsection 316.037
     )
-    defined_for = StateCode.OR
 
     def formula(tax_unit, period, parameters):
+        reported = read_or_tax_input(tax_unit, REPORTED_OR_TAX_BEFORE_CREDITS, period)
+        if reported is not None:
+            # Other consumers see the same zero fill as a regular input array.
+            return where(reported >= 0, reported, 0)
+
+        in_oregon = tax_unit.household(StateCode.OR.value, period)
+        if not np.any(in_oregon):
+            return 0
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
         income = tax_unit("or_taxable_income", period)
         rates = parameters(period).gov.states["or"].tax.income.rates
-        return select(
+        calculated_tax = select(
             [
                 filing_status == statuses.SINGLE,
                 filing_status == statuses.JOINT,
@@ -34,3 +45,4 @@ class or_income_tax_before_credits(Variable):
                 rates.surviving_spouse.calc(income),
             ],
         )
+        return where(in_oregon, calculated_tax, 0)
