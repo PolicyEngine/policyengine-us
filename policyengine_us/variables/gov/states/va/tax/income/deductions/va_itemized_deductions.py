@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import va_sales_tax_elected
 
 
 class va_itemized_deductions(Variable):
@@ -34,7 +35,7 @@ class va_itemized_deductions(Variable):
         if p_va.worksheet_allows_sales_tax:
             medical = tax_unit("va_medical_expense_deduction", period)
             federal_medical = tax_unit("medical_expense_deduction", period)
-            elects_sales_tax = tax_unit("state_and_local_sales_tax_elected", period)
+            elects_sales_tax = va_sales_tax_elected(tax_unit, period)
             capped_line_5a = tax_unit(
                 "va_capped_state_and_local_sales_or_income_tax", period
             )

@@ -334,3 +334,25 @@
     # Itemized deductions exceed the $6,350 standard deduction by $8,650. The
     # remaining $15,000 or $13,000 is below 2.5 x $6,350 = $15,875.
     vt_2017_itemized_deduction_addback: [0, 2_000]
+
+- name: Vermont adds back no income tax when a reported income-tax amount is negative
+  period: 2017
+  input:
+    state_code: VT
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    real_estate_taxes: 3_000
+    state_sales_tax: 5_000
+    state_withheld_income_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 0
+    state_and_local_tax_election: INCOME_TAX
+    state_and_local_sales_or_income_tax: -100
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 15_000
+    itemized_taxable_income_deductions_reduction: 0
+  output:
+    salt_deduction: 2_900
+    # Line 5a holds no deducted income tax, and the remaining $15,000 is below
+    # 2.5 x $6,350 = $15,875.
+    vt_2017_itemized_deduction_addback: 0

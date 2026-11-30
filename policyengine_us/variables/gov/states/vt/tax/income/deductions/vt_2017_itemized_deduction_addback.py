@@ -43,7 +43,7 @@ class vt_2017_itemized_deduction_addback(Variable):
         elections = election.possible_values
         deducted_income_taxes = select(
             [election == elections.INCOME_TAX, election == elections.SALES_TAX],
-            [min_(line_5a, salt), 0],
+            [max_(min_(line_5a, salt), 0), 0],
             default=where(income_taxes >= sales_taxes, min_(income_taxes, salt), 0),
         )
         # Filers scale income taxes and charity by the share of limited
