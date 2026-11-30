@@ -16,13 +16,11 @@ Three tests run without a simulation:
    default rate and taxable wage base equal the published value for that
    month, and so do New Jersey's employer TDI and workforce fund rates, Rhode
    Island's Job Development Fund rate and 2019 adjustment, and Alaska's
-   employee contribution rate. Apart from Minnesota's wage base, which keeps
-   DEED's 2014-2017 values, the parameters start in 2018, so 2015-2017 read
-   the value in force on January 1, 2018, an intended approximation that this
-   test pins.
-2. Dates: every stored value of a parameter that an annual rate averages
-   begins a calendar quarter. The annual rates read only the four quarter
-   starts, so this keeps them equal to the average of all twelve months.
+   employee contribution rate. Alaska and Minnesota have published pre-2018
+   wage bases. Other wage bases use their January 2018 values in 2015–2017.
+2. Dates: rates applied by calendar quarter begin at quarter starts. The
+   Georgia rate at initial coverage is selected by month and starts on a
+   month boundary.
 3. New-employer rules: where new employers take their industry's rate, the
    published default equals the state's rule rebuilt from its published
    inputs, and no published default falls below the statutory minimum.
@@ -35,13 +33,15 @@ simulation covers, and the batches cover from one to twelve, so the checks
 below also show that a worker's taxes do not depend on which other
 jurisdictions share the simulation. For every worker and year:
 
-4. Differential: each employer unemployment tax equals the published rate,
-   averaged over the four quarter starts, times wages up to the published wage
-   base; so do New Jersey's employer TDI and workforce fund contributions,
-   Rhode Island's Job Development Fund tax and Alaska's employee contribution.
+4. Differential: each employer unemployment tax applies the published rate
+   to the wages that remain taxable in its quarter. New Jersey's employer TDI
+   and workforce contributions, Rhode Island's Job Development Fund tax and
+   Alaska's employee contribution apply their rates to annual taxable wages.
 5. Bounds: each tax lies between zero and its highest quarterly rate times
    positive wages, and wages at or below zero owe nothing.
-6. Monotonicity: no tax falls when wages rise.
+6. Monotonicity: an increase in wages increases or preserves liability
+   when the rates cannot shift taxable wages to a lower rate. Above the cap,
+   rising quarterly rates can move taxable wages to an earlier, lower rate.
 7. Agreement: the employer-total paths equal the worker paths when the
    employer-total taxable wages equal the worker's.
 8. Geography: outside its jurisdiction, each jurisdiction's tax is zero.
@@ -284,7 +284,7 @@ PUBLISHED_SUTA = {
         2018: (0.0213, 15_000),
         2019: (0.0242, 15_000),
         2020: (0.0242, 15_000),
-        2021: (0.0242, 15_000),
+        2021: (0.0312, 15_000),
         2022: (0.0242, 15_000),
         2023: (0.0145, 15_000),
         2024: (0.0187, 15_000),
@@ -332,7 +332,7 @@ PUBLISHED_SUTA = {
         2022: (0.01, 38_000),
         2023: (0.01, 40_000),
         2024: (0.01, 42_000),
-        2025: (0.01, 43_000),
+        2025: (0.0105, 43_000),
         2026: (0.0153, 44_000),
     },
     "MO": {
@@ -657,9 +657,11 @@ PUBLISHED_SUTA = {
 }
 # END PUBLISHED_SUTA
 
-# Minnesota's wage base keeps its 2015-2017 values (DEED, history of tax rate
-# factors); every other parameter reads its 2018 value in those years.
-PRE_2018_WAGE_BASE = {"MN": {2015: 30_000, 2016: 31_000, 2017: 32_000}}
+# Alaska actuarial study table 1.3 and DEED history of tax rate factors.
+PRE_2018_WAGE_BASE = {
+    "AK": {2015: 38_700, 2016: 39_700, 2017: 39_800},
+    "MN": {2015: 30_000, 2016: 31_000, 2017: 32_000},
+}
 
 # New Jersey Department of Labor and Workforce Development, rate information:
 # new-employer TDI rate and workforce development and supplemental workforce
@@ -675,7 +677,7 @@ RI_JDF_DEFAULT_RATE = 0.0021
 
 # Alaska employee unemployment insurance contribution rate (AS 23.20.290(d);
 # DOLWD actuarial report Table 1.3 and new-employer rate notices).
-AK_EMPLOYEE_RATE = {2022: 0.0056, 2023: 0.0051}
+AK_EMPLOYEE_RATE = {2015: 0.0057, 2022: 0.0056, 2023: 0.0051}
 AK_EMPLOYEE_DEFAULT_RATE = 0.005
 
 SIMULATED_YEARS = (2018, 2022, 2026)
@@ -699,11 +701,22 @@ def _quarterly_rates(code, year):
     return rate if isinstance(rate, tuple) else (rate,) * 4
 
 
-def _annual_rate(code, year):
-    return float(np.mean(_quarterly_rates(code, year)))
+def _annual_ui_tax(code, year, wages):
+    rates = _quarterly_rates(code, year)
+    wages_per_quarter = max(wages, 0) / len(rates)
+    balance = _wage_base(code, year)
+    tax = 0
+    for rate in rates:
+        taxable = min(wages_per_quarter, balance)
+        tax += taxable * rate
+        balance -= taxable
+    return tax
 
 
 def _rate_in_month(code, year, month):
+    # Georgia SB 160 applies to employers first covered from May 2023.
+    if code == "GA" and year == 2023 and month >= 5:
+        return 0.0264
     if year < FIRST_PUBLISHED_YEAR:
         # Backdating copies the first stored value to earlier years.
         return _quarterly_rates(code, FIRST_PUBLISHED_YEAR)[0]
@@ -754,18 +767,19 @@ def test_stored_histories_match_published_tables_in_every_month():
         ), instant
 
 
-def test_quarter_averaged_parameters_change_only_at_quarter_starts():
-    # A value dated inside a quarter would need the annual rate to read more
-    # than the four quarter starts.
+def test_rates_change_on_modeled_boundaries():
     nj = P.states.nj.tax.payroll
-    averaged = [_unemployment(code).default_rate for code in CODES] + [
+    quarter_rates = [
+        _unemployment(code).default_rate for code in CODES if code != "GA"
+    ] + [
         nj.temporary_disability_insurance.employer_rate,
         nj.workforce_development.employer_rate,
     ]
-    for parameter in averaged:
+    for parameter in [*quarter_rates, _unemployment("GA").default_rate]:
+        allowed_months = QUARTER_START_MONTHS if parameter in quarter_rates else MONTHS
         for entry in parameter.values_list:
             _, month, day = entry.instant_str.split("-")
-            assert int(month) in QUARTER_START_MONTHS and day == "01", (
+            assert int(month) in allowed_months and day == "01", (
                 parameter.name,
                 entry.instant_str,
             )
@@ -894,6 +908,9 @@ def _new_employer_rate(code, year):
         assert 0 <= factors <= WY_MAXIMUM_ADJUSTMENT_FACTORS, year
         return minimum + factors
     rate = max(minimum, Decimal(STATEWIDE_AVERAGE_RATE[code][i]))
+    if code == "MN" and year == 2025:
+        # DEED assesses 5% of the 2025 UI contribution.
+        rate *= Decimal("1.05")
     return min(rate, NM_MAXIMUM_NEW_EMPLOYER_RATE) if code == "NM" else rate
 
 
@@ -984,12 +1001,17 @@ def _check(batch):
     for year in SIMULATED_YEARS:
         wage_base = np.array([_wage_base(code, year) for code in state])
         taxable = np.minimum(positive, wage_base)
-        annual_rate = np.array([_annual_rate(code, year) for code in state])
-        top_rate = np.array([max(_quarterly_rates(code, year)) for code in state])
+        rates = np.array([_quarterly_rates(code, year) for code in state])
+        top_rate = rates.max(axis=1)
+        ui_monotonic = (np.diff(rates, axis=1) <= 0).all(axis=1)[base] | (
+            positive[raised] <= wage_base[raised]
+        )
 
         total = _calculate(sim, "employer_state_unemployment_tax", year)
         expected = {
-            "employer_state_unemployment_tax": annual_rate * taxable,
+            "employer_state_unemployment_tax": np.array(
+                [_annual_ui_tax(code, year, pay) for code, pay in zip(state, wages)]
+            ),
             "nj_employer_temporary_disability_insurance_contribution": np.where(
                 state == "NJ", NJ_EMPLOYER_TDI_RATE * taxable, 0
             ),
@@ -1022,11 +1044,12 @@ def _check(batch):
             # 5. Bounds.
             assert (computed >= 0).all(), (variable, year)
             np.testing.assert_array_equal(computed[wages <= 0], 0)
-            # 6. Monotonicity.
-            assert (computed[raised] >= computed[base] - TOLERANCE).all(), (
-                variable,
-                year,
-            )
+            # 6. With nonincreasing rates or wages below the cap, higher
+            # wages cannot shift taxable wages to a lower rate.
+            increase = computed[raised] - computed[base]
+            if variable == "employer_state_unemployment_tax":
+                increase = increase[ui_monotonic]
+            assert (increase >= -TOLERANCE).all(), (variable, year)
         assert (total <= top_rate * positive + TOLERANCE).all(), year
 
         # 8. Geography: no jurisdiction taxes a worker outside it, and the

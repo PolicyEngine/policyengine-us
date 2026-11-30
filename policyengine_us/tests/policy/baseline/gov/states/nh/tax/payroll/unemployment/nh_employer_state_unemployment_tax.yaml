@@ -1,14 +1,15 @@
-- name: New Hampshire 2018, the average of its quarter-start rates of 1.7%, 1.7%, 1.7%, 1.2% (1.575%) on the $14,000 wage base.
+- name: New Hampshire 2018 applies its 1.7% rate to the first taxable wages.
   period: 2018
   absolute_error_margin: 0.01
   input:
     state_code: NH
     employment_income: 100_000
   output:
+    # 14,000 × 1.7% = 238.00 to the cent.
     taxable_earnings_for_state_unemployment_tax: 14_000
-    employer_state_unemployment_tax_default_rate: 0.01575
-    nh_employer_state_unemployment_tax: 220.50
-    employer_state_unemployment_tax: 220.50
+    employer_state_unemployment_tax_default_rate: 0.017
+    nh_employer_state_unemployment_tax: 238
+    employer_state_unemployment_tax: 238
 
 - name: New Hampshire 2019, its 1.2% new-employer rate on the $14,000 wage base.
   period: 2019
@@ -22,17 +23,18 @@
     nh_employer_state_unemployment_tax: 168
     employer_state_unemployment_tax: 168
 
-- name: New Hampshire 2020, the average of its quarter-start rates of 1.2%, 1.7%, 3.2%, 3.2% (2.325%) on the $14,000 wage base.
+- name: New Hampshire 2020 applies its 1.2% rate to the first taxable wages.
   period: 2020
   absolute_error_margin: 0.01
   input:
     state_code: NH
     employment_income: 100_000
   output:
+    # 14,000 × 1.2% = 168.00 to the cent.
     taxable_earnings_for_state_unemployment_tax: 14_000
-    employer_state_unemployment_tax_default_rate: 0.02325
-    nh_employer_state_unemployment_tax: 325.50
-    employer_state_unemployment_tax: 325.50
+    employer_state_unemployment_tax_default_rate: 0.012
+    nh_employer_state_unemployment_tax: 168
+    employer_state_unemployment_tax: 168
 
 - name: New Hampshire 2021, its 2.7% new-employer rate on the $14,000 wage base.
   period: 2021
@@ -46,29 +48,31 @@
     nh_employer_state_unemployment_tax: 378
     employer_state_unemployment_tax: 378
 
-- name: New Hampshire 2022, the average of its quarter-start rates of 2.7%, 2.7%, 2.7%, 2.2% (2.575%) on the $14,000 wage base.
+- name: New Hampshire 2022 applies its 2.7% rate to the first taxable wages.
   period: 2022
   absolute_error_margin: 0.01
   input:
     state_code: NH
     employment_income: 100_000
   output:
+    # 14,000 × 2.7% = 378.00 to the cent.
     taxable_earnings_for_state_unemployment_tax: 14_000
-    employer_state_unemployment_tax_default_rate: 0.02575
-    nh_employer_state_unemployment_tax: 360.50
-    employer_state_unemployment_tax: 360.50
+    employer_state_unemployment_tax_default_rate: 0.027
+    nh_employer_state_unemployment_tax: 378
+    employer_state_unemployment_tax: 378
 
-- name: New Hampshire 2023, the average of its quarter-start rates of 2.2%, 1.7%, 1.7%, 1.7% (1.825%) on the $14,000 wage base.
+- name: New Hampshire 2023 applies its 2.2% rate to the first taxable wages.
   period: 2023
   absolute_error_margin: 0.01
   input:
     state_code: NH
     employment_income: 100_000
   output:
+    # 14,000 × 2.2% = 308.00 to the cent.
     taxable_earnings_for_state_unemployment_tax: 14_000
-    employer_state_unemployment_tax_default_rate: 0.01825
-    nh_employer_state_unemployment_tax: 255.50
-    employer_state_unemployment_tax: 255.50
+    employer_state_unemployment_tax_default_rate: 0.022
+    nh_employer_state_unemployment_tax: 308
+    employer_state_unemployment_tax: 308
 
 - name: New Hampshire 2024, its 1.7% new-employer rate on the $14,000 wage base.
   period: 2024
@@ -123,3 +127,14 @@
     employment_income: 100_000
   output:
     nh_employer_state_unemployment_tax: 0
+
+- name: New Hampshire reaches its 2020 UI cap in the first quarter.
+  period: 2020
+  input:
+    state_code: NH
+    employment_income: 56_000
+    employer_total_taxable_earnings_for_state_unemployment_tax: 14_000
+  output:
+    # $56,000 / 4 = $14,000. All $14,000 faces the first-quarter 1.2% rate.
+    employer_state_unemployment_tax: 168
+    employer_total_state_unemployment_tax: 168

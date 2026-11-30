@@ -3,14 +3,12 @@ values:
   # Georgia also charges new employers a separate 0.06% administrative
   # assessment in every year but 2023, which these rates leave out.
   2018-01-01: 0.0264
-  # Before Senate Bill 160 (2023), Section 34-8-151 set 2.7% for periods after
-  # 2022, and the Department of Labor assigned 2023 rates on that basis on
-  # January 3, 2023. Senate Bill 160 extended the 2.64% rate through 2026 from
-  # May 1, 2023, with no transition rule for the rates already assigned, so
-  # 2023 keeps 2.7%; the U.S. Department of Labor's tax measures reports list
-  # 2.70% for 2023 and 2.64% for 2024.
+  # Georgia assigned 2.7% in January 2023 under the law in force at that time.
   2023-01-01: 0.027
-  2024-01-01: 0.0264
+  # SB 160 restored 2.64% for employers first covered on or after May 1.
+  2023-05-01: 0.0264
+  # O.C.G.A. § 34-8-151(a) restores 2.7% after December 31, 2026.
+  2027-01-01: 0.027
 
 metadata:
   period: year

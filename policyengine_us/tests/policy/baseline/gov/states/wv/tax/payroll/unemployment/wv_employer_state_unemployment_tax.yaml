@@ -94,17 +94,18 @@
     wv_employer_state_unemployment_tax: 256.50
     employer_state_unemployment_tax: 256.50
 
-- name: West Virginia 2026, the average of its quarter-start rates of 2.7%, 2.7%, 2.511%, 2.511% (2.6055%) on the $9,500 wage base.
+- name: West Virginia 2026 applies its 2.7% rate to the first taxable wages.
   period: 2026
   absolute_error_margin: 0.01
   input:
     state_code: WV
     employment_income: 100_000
   output:
+    # 9,500 × 2.7% = 256.50 to the cent.
     taxable_earnings_for_state_unemployment_tax: 9_500
-    employer_state_unemployment_tax_default_rate: 0.026055
-    wv_employer_state_unemployment_tax: 247.52
-    employer_state_unemployment_tax: 247.52
+    employer_state_unemployment_tax_default_rate: 0.027
+    wv_employer_state_unemployment_tax: 256.5
+    employer_state_unemployment_tax: 256.5
 
 - name: West Virginia 2018 taxes every dollar of wages below the wage base.
   period: 2018

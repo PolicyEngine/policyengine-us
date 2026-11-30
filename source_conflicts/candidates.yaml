@@ -3655,12 +3655,13 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/ga/tax/payroll/unemployment/default_rate.yaml
+    - policyengine_us/variables/gov/states/ga/tax/payroll/unemployment/ga_unemployment_employer_first_covered_month.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10700
   state: ruled
-  note: Senate Bill 160 leaves the timing open, so PE-US follows the Department's assigned rate, 2.7% for all of 2023.
-    PE-US applies one rate to each year's taxable wages, averaged over the four quarter starts, so a change dated May
-    1 has no exact place in it. The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
+  note: Employers already covered before May 1 use the 2.7% rate assigned in January. The statute sets 2.64% for
+    employers first covered on or after May 1. When the first coverage month is unknown, PE-US uses January's rate.
+    The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -6065,14 +6066,15 @@ candidates:
   - kind: agency-practice
     citation: Department of Unemployment Assistance, Unemployment Insurance Trust Fund Outlook Report, February 2021, p. 1
     url: https://s3lmipub-prod.s3.amazonaws.com/prod/trustfund/Trust_Fund_Report_0221.pdf#page=1
+  - kind: agency-practice
+    citation: DUA, October 2020 Unemployment Insurance Trust Fund Outlook Report, page 3
+    url: https://s3lmipub-prod.s3.amazonaws.com/prod/trustfund/Trust_Fund_Report_1020.pdf#page=3
   readings:
     statute: Section 14(i)(2) puts a newly subject employer in "the column headed by the unemployment compensation fund
       reserve percentage as of the applicable computation date," on the 10.5 to 11.0 line. The session laws set columns
-      D and E only for "the experience rate of an employer qualifying under subsection (b)," so the fund reserve
-      percentage still picks the new-employer column. On the Department's estimates, which put 2021 and 2022
-      contributions on schedule G before Chapter 9 set column E, new employers would pay column G's 3.12% in those
-      years. For 2018 and 2019, the Department's October 2016 outlook projected schedule F (2.75%), and none of the
-      cited reports gives a computed column.
+      D and E for "the experience rate of an employer qualifying under subsection (b)." The September 30, 2020
+      fund balance was negative, so schedule G's 3.12% applies in 2021. The cited projections suggest schedule G
+      in 2022 and schedule F in 2018 and 2019. The actual fund reserve columns for those years remain unverified.
     other: The Department's employer guide puts a new employer at the 10.5 to 11.0 line "on the rate schedule currently
       in effect," so "this rate changes any time the rate schedule changes." Its February 2020 page gives 2.42%
       "according to UI Tax Rate Schedule E in effect for 2019 and 2020," and its January 2022 page still gives 2.42% as
@@ -6086,11 +6088,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10700
   state: open
-  note: PE-US follows the Department, which puts new employers on the schedule in force, D in 2018 and E from 2019 to
-    2022. The literal reading needs the fund reserve percentage at each computation date, and the Department's reports
-    give it for these years only as estimates and projections. A ruling for the statute would set 3.12% for 2021 and
-    2022 and needs the computed columns for 2018 and 2019. The readings agree in 2020, when the fund reserve percentage
-    itself triggered schedule E (the Department's February 2020 trust fund report).
+  note: PE-US follows Section 14(i)(2) and the reported September 2020 balance for 2021. The agency schedules
+    remain the defaults for 2018, 2019 and 2022 until the fund reserve percentages for their computation dates are
+    established. Both readings use schedule E for 2020.
 
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance

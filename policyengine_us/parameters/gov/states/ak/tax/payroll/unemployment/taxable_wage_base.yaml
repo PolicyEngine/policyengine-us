@@ -1,5 +1,8 @@
 description: Alaska taxes each employee's wages up to this amount a year for unemployment insurance, on both the employer and the employee contributions.
 values:
+  2015-01-01: 38_700
+  2016-01-01: 39_700
+  2017-01-01: 39_800
   2018-01-01: 39_500
   2019-01-01: 39_900
   2020-01-01: 41_500

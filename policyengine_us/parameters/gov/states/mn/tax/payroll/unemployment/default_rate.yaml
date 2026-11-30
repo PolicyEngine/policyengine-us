@@ -4,13 +4,17 @@ values:
   # rates on taxable wages; the Department of Employment and Economic
   # Development publishes no comparable series. PE-US leaves out the 0.1%
   # workforce development fee.
-  2018-01-01: 0.0116
+  # Legacy model default for 2014.
+  2014-01-01: 0.009
+  2015-01-01: 0.0116
   2019-01-01: 0.0111
   2020-01-01: 0.0107
   2021-01-01: 0.0109
   # The averages for 2022 to 2025, 0.90% to 0.97%, fall below the 1% minimum.
   2022-01-01: 0.01
-  # The U.S. Department of Labor estimated the 2026 average.
+  # Minnesota assesses 5% of the unemployment tax due in 2025.
+  2025-01-01: 0.0105
+  # The 2026 federal contribution estimate has no separate assessment figure.
   2026-01-01: 0.0153
 
 metadata:
@@ -18,6 +22,8 @@ metadata:
   unit: /1
   label: Minnesota default unemployment tax rate
   reference:
+    - title: Minnesota DEED, History of Assessments
+      href: https://www.uimn.org/employers/wages-taxes/tax-rates/index.jsp#toggle-5
     - title: Minnesota Statutes Section 268.051, subdivision 5, tax rate for new employers
       href: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
     - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2018 (percent of taxable wages)

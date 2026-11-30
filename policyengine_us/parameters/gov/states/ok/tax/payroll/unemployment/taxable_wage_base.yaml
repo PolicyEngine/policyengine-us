@@ -26,8 +26,8 @@ metadata:
   unit: currency-USD
   label: Oklahoma unemployment taxable wage base
   reference:
-    - title: 40 O.S. Section 1-201(48) (page 23) and Section 1-223 (page 44), taxable wages and conditional factor percentages
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=23
+    - title: "40 O.S. Sections 1-201(48) and 1-223, taxable wages and conditional factor percentages #page 25,48-49"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=25
     - title: Laws 2025, chapter 140 (Senate Bill 911), sections 1 and 5
       href: https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB911%20ENR.PDF
     - title: Oklahoma Employment Security Commission, Taxable Wage Base and Rates (January 2018)

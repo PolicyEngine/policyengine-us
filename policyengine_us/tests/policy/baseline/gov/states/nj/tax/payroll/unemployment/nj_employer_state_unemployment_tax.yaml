@@ -46,53 +46,57 @@
     nj_employer_state_unemployment_tax: 971.07
     employer_state_unemployment_tax: 971.07
 
-- name: New Jersey 2022, the average of its quarter-start rates of 2.6825%, 2.6825%, 2.9825%, 2.9825% (2.8325%) on the $39,800 wage base.
+- name: New Jersey 2022 applies its 2.6825% rate to the first taxable wages.
   period: 2022
   absolute_error_margin: 0.01
   input:
     state_code: NJ
     employment_income: 100_000
   output:
+    # 39,800 × 2.6825% = 1,067.64 to the cent.
     taxable_earnings_for_state_unemployment_tax: 39_800
-    employer_state_unemployment_tax_default_rate: 0.028325
-    nj_employer_state_unemployment_tax: 1_127.34
-    employer_state_unemployment_tax: 1_127.34
+    employer_state_unemployment_tax_default_rate: 0.026825
+    nj_employer_state_unemployment_tax: 1067.64
+    employer_state_unemployment_tax: 1067.64
 
-- name: New Jersey 2023, the average of its quarter-start rates of 2.9825%, 2.9825%, 3.2825%, 3.2825% (3.1325%) on the $41,100 wage base.
+- name: New Jersey 2023 applies its 2.9825% rate to the first taxable wages.
   period: 2023
   absolute_error_margin: 0.01
   input:
     state_code: NJ
     employment_income: 100_000
   output:
+    # 41,100 × 2.9825% = 1,225.81 to the cent.
     taxable_earnings_for_state_unemployment_tax: 41_100
-    employer_state_unemployment_tax_default_rate: 0.031325
-    nj_employer_state_unemployment_tax: 1_287.46
-    employer_state_unemployment_tax: 1_287.46
+    employer_state_unemployment_tax_default_rate: 0.029825
+    nj_employer_state_unemployment_tax: 1225.81
+    employer_state_unemployment_tax: 1225.81
 
-- name: New Jersey 2024, the average of its quarter-start rates of 3.2825%, 3.2825%, 2.9825%, 2.9825% (3.1325%) on the $42,300 wage base.
+- name: New Jersey 2024 applies its 3.2825% rate to the first taxable wages.
   period: 2024
   absolute_error_margin: 0.01
   input:
     state_code: NJ
     employment_income: 100_000
   output:
+    # 42,300 × 3.2825% = 1,388.50 to the cent.
     taxable_earnings_for_state_unemployment_tax: 42_300
-    employer_state_unemployment_tax_default_rate: 0.031325
-    nj_employer_state_unemployment_tax: 1_325.05
-    employer_state_unemployment_tax: 1_325.05
+    employer_state_unemployment_tax_default_rate: 0.032825
+    nj_employer_state_unemployment_tax: 1388.5
+    employer_state_unemployment_tax: 1388.5
 
-- name: New Jersey 2025, the average of its quarter-start rates of 2.9825%, 2.9825%, 2.6825%, 2.6825% (2.8325%) on the $43,300 wage base.
+- name: New Jersey 2025 applies its 2.9825% rate to the first taxable wages.
   period: 2025
   absolute_error_margin: 0.01
   input:
     state_code: NJ
     employment_income: 100_000
   output:
+    # 43,300 × 2.9825% = 1,291.42 to the cent.
     taxable_earnings_for_state_unemployment_tax: 43_300
-    employer_state_unemployment_tax_default_rate: 0.028325
-    nj_employer_state_unemployment_tax: 1_226.47
-    employer_state_unemployment_tax: 1_226.47
+    employer_state_unemployment_tax_default_rate: 0.029825
+    nj_employer_state_unemployment_tax: 1291.42
+    employer_state_unemployment_tax: 1291.42
 
 - name: New Jersey 2026, its 2.6825% new-employer rate on the $44,800 wage base.
   period: 2026
@@ -123,3 +127,18 @@
     employment_income: 100_000
   output:
     nj_employer_state_unemployment_tax: 0
+
+- name: New Jersey stops taxing wages before the July 2022 rate increase.
+  period: 2022
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    employment_income: [100_000, 0, 100_000, 39_800]
+    employer_total_payroll_tax_gross_wages: [0, 100_000, 100_000, 0]
+    employer_total_taxable_earnings_for_state_unemployment_tax: [39_800, 39_800, 39_800, 39_800]
+    employer_state_unemployment_tax_rate_override: [-1, -1, 0.04, -1]
+  output:
+    # $25,000 in Q1 and $14,800 in Q2 at 2.6825% give $1,067.635.
+    # The override charges $39,800 × 4% = $1,592.
+    # At $39,800 gross each half taxes $19,900, at 2.6825% and 2.9825%.
+    employer_state_unemployment_tax: [1_067.635, 0, 1_592, 1_127.335]
+    employer_total_state_unemployment_tax: [1_067.635, 1_067.635, 1_592, 1_127.335]
