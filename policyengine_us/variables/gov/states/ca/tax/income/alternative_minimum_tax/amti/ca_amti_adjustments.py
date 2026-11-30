@@ -16,7 +16,7 @@ class ca_amti_adjustments(Variable):
         itemizes = tax_unit("ca_itemizes", period)
         standard_ded = tax_unit("ca_standard_deduction", period)
         itemized_sources = add(tax_unit, period, p.amti.sources)
-        # Line 6
+        # Line 1 for the standard deduction or lines 2–5 for itemized adjustments.
         deductions = where(itemizes, itemized_sources, standard_ded)
         # Line 7
         investment_ded = tax_unit("ca_investment_interest_deduction", period)

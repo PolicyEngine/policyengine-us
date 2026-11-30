@@ -8,10 +8,13 @@ class ca_amti(Variable):
     defined_for = StateCode.CA
     unit = USD
     definition_period = YEAR
-    reference = "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf"
+    reference = (
+        "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf#page=2",
+        "https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html",
+    )
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("ca_filing_status", period)
         p = parameters(period).gov.states.ca.tax.income.amt.exemption
 
         amti_before_ded = tax_unit("ca_pre_exemption_amti", period)

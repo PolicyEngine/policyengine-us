@@ -10,6 +10,7 @@ class ca_itemized_deductions(Variable):
     reference = (
         "https://www.ftb.ca.gov/forms/2021/2021-540-ca-instructions.html",
         "https://www.ftb.ca.gov/forms/2022/2022-540-ca-instructions.html",
+        "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
     )
     defined_for = StateCode.CA
 
@@ -23,17 +24,10 @@ class ca_itemized_deductions(Variable):
             0, itm_deds_max - excluded_itm_deds
         )
         # ... determine limit amount
-        agi = tax_unit("adjusted_gross_income", period)
-        filing_status = tax_unit("filing_status", period)
-        # A separate California return uses the separate threshold. A joint
-        # federal return is modeled as a joint California return.
-        joint = filing_status == filing_status.possible_values.JOINT
-        ca_separate = tax_unit("ca_separate_filer_itemizes", period) & ~joint
-        agi_threshold = where(
-            ca_separate,
-            p.limit.agi_threshold["SEPARATE"],
-            p.limit.agi_threshold[filing_status],
-        )
+        # Schedule CA uses Form 540 line 13, before state adjustments.
+        agi = tax_unit("ca_federal_agi", period)
+        filing_status = tax_unit("ca_filing_status", period)
+        agi_threshold = p.limit.agi_threshold[filing_status]
         agi_limit = p.limit.agi_fraction * max_(0, agi - agi_threshold)
         limit_amount = min_(included_itm_deds, agi_limit)
         # return limited itemized deductions
