@@ -112,3 +112,104 @@
   output:
     # 300 + 70 + 100 + 30 + 50 + 10 + 25 - 20 = 565.
     ctc_social_security_tax: 565
+
+- name: Two employers with excess Social Security withholding in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 250_000
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+    tax_units:
+      tax_unit:
+        members: [filer]
+        would_file_taxes_voluntarily: true
+        excess_payroll_tax_withheld: 4_581.80
+  output:
+    # Two employers withhold 2 * $125,000 * 6.2% = $15,500.
+    # Line 21: $15,500 + $250,000 * 1.45% + ($250,000 - $200,000) * 0.9%.
+    # Subtract the Schedule 3 credit: $19,575 - ($15,500 - $176,100 * 6.2%).
+    ctc_social_security_tax: 14_993.20
+
+- name: Two employers with excess Social Security withholding in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 250_000
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+    tax_units:
+      tax_unit:
+        members: [filer]
+        would_file_taxes_voluntarily: true
+        excess_payroll_tax_withheld: 4_061
+  output:
+    # Withholding is $15,500 + $3,625 regular Medicare.
+    # Add $450 Additional Medicare Tax and subtract $15,500 - $184,500 * 6.2%.
+    ctc_social_security_tax: 15_514
+
+- name: Joint wages and self-employment Additional Medicare Tax in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer:
+        age: 40
+        self_employment_income: 80_000
+      spouse:
+        age: 40
+        employment_income: 260_000
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        would_file_taxes_voluntarily: true
+    marital_units:
+      marital_unit:
+        members: [filer, spouse]
+  output:
+    # Net self-employment earnings: $80,000 * 92.35% = $73,880.
+    # Line 21: $176,100 * 6.2% + $260,000 * 1.45%
+    # + ($260,000 - $250,000) * 0.9% + $73,880 * 0.9% / 2.
+    # Line 22: $73,880 * (12.4% + 2.9%) / 2 = $5,651.82.
+    ctc_social_security_tax: 20_762.48
+
+- name: Joint wages and self-employment Additional Medicare Tax in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer:
+        age: 40
+        self_employment_income: 80_000
+      spouse:
+        age: 40
+        employment_income: 260_000
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        would_file_taxes_voluntarily: true
+    marital_units:
+      marital_unit:
+        members: [filer, spouse]
+  output:
+    # Line 21: $184,500 * 6.2% + $3,770 + $90 + $664.92 / 2.
+    # Line 22: $73,880 * (12.4% + 2.9%) / 2 = $5,651.82.
+    ctc_social_security_tax: 21_283.28

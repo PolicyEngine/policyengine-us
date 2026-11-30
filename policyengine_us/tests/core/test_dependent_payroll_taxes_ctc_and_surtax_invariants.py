@@ -299,9 +299,17 @@ def assert_payroll_taxes_match_reference(simulation, filers, unit_index, year):
         payroll_taxes,
         atol=TOLERANCE,
     )
+    if year >= 2025:
+        wages = filer_sum(person["payroll_tax_gross_wages"], filers, unit_index)
+        wage_tax = p.additional.rate * np.maximum(0, wages - threshold)
+        ctc_payroll_taxes = payroll_taxes - (additional_medicare_tax - wage_tax) / 2
+    else:
+        ctc_payroll_taxes = payroll_taxes - calculate(
+            simulation, "excess_payroll_tax_withheld", year
+        )
     np.testing.assert_allclose(
         calculate(simulation, "ctc_social_security_tax", year),
-        payroll_taxes - calculate(simulation, "excess_payroll_tax_withheld", year),
+        ctc_payroll_taxes,
         atol=TOLERANCE,
     )
 

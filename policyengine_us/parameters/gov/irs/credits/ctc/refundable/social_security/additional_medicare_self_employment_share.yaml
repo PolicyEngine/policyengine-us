@@ -1,0 +1,9 @@
+description: The IRS includes this share of Additional Medicare Tax on self-employment income in the refundable Child Tax Credit payroll tax calculation.
+values:
+  2025-01-01: 0.5
+metadata:
+  unit: /1
+  label: Additional Medicare Tax share on self-employment income for the refundable Child Tax Credit
+  reference:
+    - title: 2025 Instructions for Schedule 8812 (Form 1040), Additional Medicare Tax and RRTA Tax Worksheet, line 7
+      href: https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf#page=9

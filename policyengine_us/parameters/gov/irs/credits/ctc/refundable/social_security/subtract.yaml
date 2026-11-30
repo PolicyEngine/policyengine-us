@@ -4,6 +4,8 @@ values:
     - excess_payroll_tax_withheld
   2018-01-01:
     - excess_payroll_tax_withheld
+  # The capped employee Social Security tax is already net of excess withholding.
+  2025-01-01: []
 metadata:
   unit: list
   period: year
@@ -13,3 +15,7 @@ metadata:
       href: https://www.irs.gov/pub/irs-prior/f1040s8--2017.pdf#page=2
     - title: 26 U.S. Code § 24(d)(2)(B)
       href: https://www.law.cornell.edu/uscode/text/26/24#d_2_B
+    - title: 2025 Schedule 8812 (Form 1040), Part II-B, lines 21 to 25
+      href: https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf#page=2
+    - title: 2025 Schedule 3 (Form 1040), Part II, line 11
+      href: https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf#page=1
