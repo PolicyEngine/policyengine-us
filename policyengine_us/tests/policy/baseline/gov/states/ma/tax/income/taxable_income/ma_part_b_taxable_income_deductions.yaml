@@ -20,3 +20,70 @@
     # the head of household rent deduction cap.
     # Rent deduction: min(10,000 x 0.5, 4,000) = 4,000; no other deductions.
     ma_part_b_taxable_income_deductions: 4_000
+
+- name: Massachusetts counts the full 2026 cash gift in Part B deductions
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # FICA: min(2,000, 75,000 x 7.65%) = 2,000.
+    # Part B deductions: 2,000 + 1,000 = 3,000.
+    ma_part_b_taxable_income_deductions: 3_000
+
+- name: Massachusetts income tax reflects the full 2026 cash gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # Part B tax: (75,000 - 2,000 FICA - 1,000 gift - 4,400 exemption) x 5%.
+    ma_income_tax: 3_380
+
+- name: Massachusetts counts the full 2025 cash gift in Part B deductions
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: MA
+        members: [head]
+  output:
+    # FICA: min(2,000, 75,000 x 7.65%) = 2,000.
+    # Part B deductions: 2,000 + 1,000 = 3,000.
+    ma_part_b_taxable_income_deductions: 3_000
+    # Part B tax: (75,000 - 2,000 FICA - 1,000 gift - 4,400 exemption) x 5%.
+    ma_income_tax: 3_380

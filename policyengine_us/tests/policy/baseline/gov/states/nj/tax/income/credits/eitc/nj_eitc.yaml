@@ -139,6 +139,498 @@
   output:
     nj_eitc: 0
 
+
+- name: "2025 single filer who can be claimed as a dependent: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    # P.L.2021 c.130 keeps every federal qualification except age, including
+    # IRC 32(c)(1)(A)(ii)(III): not a dependent of another taxpayer (either
+    # spouse on a joint return).
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent: New Jersey childless EITC below the federal age (the claimable spouse is the head)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent: New Jersey childless EITC below the federal age (the claimable spouse is the spouse)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_b:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+      person_a:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: "2025 joint return on which both spouses can be claimed as dependents: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: "2025 joint return on which neither spouse can be claimed: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+      person_b:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    # Federally ineligible at 20; NJ pays 40% of the $649 childless maximum.
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
+- name: "2025 single filer who cannot be claimed as a dependent: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
+- name: "2025 single filer who can be claimed as a dependent: New Jersey childless EITC at federal ages"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 3000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    # Neither the federal credit nor the NJ age fallback is available.
+    nj_eitc: 0
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent: New Jersey childless EITC at federal ages (the claimable spouse is the head)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    nj_eitc: 0
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent: New Jersey childless EITC at federal ages (the claimable spouse is the spouse)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_b:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+      person_a:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a]
+        state_code: NJ
+  output:
+    nj_eitc: 0
+
+- name: "2025 joint return on which both spouses can be claimed as dependents: New Jersey childless EITC at federal ages"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    nj_eitc: 0
+
+- name: "2025 joint return on which neither spouse can be claimed: New Jersey childless EITC at federal ages"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+      person_b:
+        age: 30
+        employment_income: 1500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    # $3,000 x 7.65% = $229.50 federal EITC; 40% = $91.80.
+    nj_eitc: 91.8
+
+- name: "2025 single filer who cannot be claimed as a dependent: New Jersey childless EITC at federal ages"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 3000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    nj_eitc: 91.8
+
+
+- name: "2025 single filer who can be claimed as a dependent but is not claimed: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    # The federal childless test (kept by P.L.2021 c.130) bars a filer who can
+    # be claimed, claimed or not.
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: "2025 single filer who can be claimed as a dependent by someone who files only for a refund: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    # Publication 596's exception lets the filer meet the federal test: 40% of
+    # $649.
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent by someone who files only for a refund: New Jersey childless EITC below the federal age (the claimable spouse is the head)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      person_b:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NJ
+  output:
+    # The federal test bars neither spouse: 40% of $649.
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent by someone who files only for a refund: New Jersey childless EITC below the federal age (the claimable spouse is the spouse)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_b:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: false
+      person_a:
+        age: 20
+        employment_income: 2500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
+- name: "2025 single filer listed as a dependent by someone who files only for a refund: New Jersey childless EITC below the federal age"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 20
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [person_a]
+    households:
+      household:
+        members: [person_a]
+        state_code: NJ
+  output:
+    # N.J.S.A. 54A:4-7(a)(4) requires the federal qualifications except age
+    # and states no listing condition. Publication 596's exception lets this
+    # filer meet the federal dependency test: 40% of $649.
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
 - name: Married separated head of household without a qualifying child gets no NJ age fallback
   # The filer is married under IRC 7703(a) (7703(b) gives only HoH status),
   # lived apart six months (is_separated default), but has no EITC
@@ -194,12 +686,14 @@
     nj_childless_eitc_age_eligible: true
     nj_eitc: 259.60
 
-- name: Separate filer who meets the federal exception through a child without an SSN gets no NJ age fallback
-  # The child counts for IRC 32(d)(2)(B) but not for the federal schedule
-  # (32(c)(3)(D)), so eitc_child_count is 0 and the filer, at 22, is below
-  # the federal minimum age. The filer meets the federal marital test, but
-  # N.J.S.A. 54A:4-7a.(3) requires a married claimant to file jointly, so
-  # the age fallback pays 0.
+- name: Separate filer who meets the federal exception through a child without an SSN gets the federal credit but no NJ EITC
+  # The child counts for IRC 32(d)(2)(B) and, from 2021, establishes federal
+  # eligibility without the childless age test (32(c)(1)(A)(i)), but not
+  # for the federal schedule (32(c)(3)(D)). So eitc_child_count is 0 and
+  # the 22-year-old gets the zero-child credit: min(649, 0.0765 x 8,000 =
+  # 612) = 612, below the 10,620 phase-out start. N.J.S.A. 54A:4-7a.(3)
+  # requires a married claimant to file jointly, so NJ pays 0 on both the
+  # federal route (otherwise 0.4 x 612 = 244.80) and the age fallback.
   period: 2025
   input:
     people:
@@ -221,6 +715,8 @@
   output:
     eitc_marital_eligible: true
     eitc_child_count: 0
+    eitc_demographic_eligible: true
+    eitc: 612
     nj_eitc_separate_filer_eligible: false
     nj_childless_eitc_age_eligible: false
     nj_eitc: 0
@@ -253,11 +749,11 @@
     nj_eitc_separate_filer_eligible: false
     nj_eitc: 0
 
-- name: Separate filer on the separation-instrument route with a child without an SSN gets no NJ age fallback
-  # The instrument route meets the federal marital test, and the child
-  # without an SSN leaves eitc_child_count at 0, so the 22-year-old reaches
-  # only the age fallback. N.J.S.A. 54A:4-7a.(3) bars a married separate
-  # filer from it.
+- name: Separate filer on the separation-instrument route with a child without an SSN gets the federal credit but no NJ EITC
+  # The instrument route meets the federal marital test. The child without
+  # an SSN makes the 22-year-old federally eligible but leaves
+  # eitc_child_count at 0, so the federal credit is the zero-child 612.
+  # N.J.S.A. 54A:4-7a.(3) bars a married separate filer from both NJ routes.
   period: 2025
   input:
     people:
@@ -278,6 +774,7 @@
         state_code: NJ
   output:
     eitc_marital_eligible: true
+    eitc: 612
     nj_childless_eitc_age_eligible: false
     nj_eitc: 0
 
@@ -365,3 +862,84 @@
     eitc: 0
     nj_childless_eitc_age_eligible: true
     nj_eitc: 259.60
+
+# N.J.S.A. 54A:4-7(a), as amended by P.L. 2021, c.130. Paragraph (1): a
+# resident eligible for the federal credit gets a percentage of "the federal
+# earned income tax credit that would be allowed". Paragraph (4): a resident
+# at least 18 who "cannot claim a qualifying child" and is ineligible for the
+# federal credit "due to age requirements" gets a credit "predicated on the
+# federal maximum amount for taxpayers with no qualifying child".
+
+- name: 2023 NJ parent aged 20 whose only child lacks an SSN gets 40% of the federal credit allowed
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        is_full_time_student: false
+        is_eitc_qualifying_child: false
+        ssn_card_type: CITIZEN
+        employment_income: 3_000
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+        is_eitc_qualifying_child: true
+        ssn_card_type: NONE
+    tax_units:
+      unit:
+        members: [filer, child]
+        filing_status: SINGLE
+        eitc_relevant_investment_income: 0
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [filer, child]
+        state_code: NJ
+  output:
+    # From 2021 the child without an SSN makes the filer federally eligible
+    # (IRC 32(c)(1)(A)(i)) but is left out of the amount (32(c)(3)(D)), so the
+    # zero-child schedule applies: 7.65% x $3,000 = $229.50, below the $600
+    # maximum.
+    eitc_child_count: 0
+    eitc_eligible: true
+    eitc: 229.50
+    # Paragraph (4) reaches only a resident ineligible for the federal credit
+    # "due to age requirements". This filer is federally eligible, so
+    # paragraph (1) governs: 40% x $229.50 = $91.80 (54A:4-7(a)(1)).
+    nj_eitc: 91.80
+
+- name: 2023 NJ childless filer aged 20 gets 40% of the federal zero-child maximum
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        is_full_time_student: false
+        is_eitc_qualifying_child: false
+        ssn_card_type: CITIZEN
+        employment_income: 3_000
+    tax_units:
+      unit:
+        members: [filer]
+        filing_status: SINGLE
+        eitc_relevant_investment_income: 0
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [filer]
+        state_code: NJ
+  output:
+    # Under the federal childless minimum age of 25, so no federal credit.
+    eitc_eligible: false
+    eitc: 0
+    # Ineligible federally only because of age and without a qualifying
+    # child: 40% x the $600 zero-child maximum = $240 (54A:4-7(a)(4)).
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 240
+
