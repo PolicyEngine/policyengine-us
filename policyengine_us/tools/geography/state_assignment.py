@@ -27,6 +27,9 @@ from policyengine_us.model_api import STATES
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county import (
+    county_input_period,
+)
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
 )
@@ -38,20 +41,26 @@ from policyengine_us.variables.household.demographic.geographic.state_name impor
 )
 
 STATE_LABELS = ("state_code", "state_name", "state_code_str")
-GEOID_LENGTHS = {"county_fips": 5, "tract_geoid": 11, "block_geoid": 15}
+GEOID_LENGTHS = {
+    "county_fips": 5,
+    "place_fips": 7,
+    "tract_geoid": 11,
+    "block_geoid": 15,
+}
 COUNTY_NAMES = ("county", "county_str")
+NY_LOCALITY_FLAGS = ("in_nyc", "in_ny_mctd_zone_2", "in_yonkers")
 # Local geography that names its state, and so can contradict state_fips.
 STATE_NAMING_GEOGRAPHY = (
     *GEOID_LENGTHS,
     *COUNTY_NAMES,
     "congressional_district_geoid",
+    *NY_LOCALITY_FLAGS,
 )
 # Values tied to a place that do not name its state. These cannot contradict
 # state_fips on their own, and go with the columns above when they do.
 OTHER_LOCAL_GEOGRAPHY = (
     "average_home_energy_use_in_state",
     "cbsa_code",
-    "place_fips",
     "puma",
     "sldl",
     "sldu",
@@ -70,6 +79,7 @@ DERIVED_FROM_LOCAL_GEOGRAPHY = (
 )
 DERIVED_FROM_STATE = (
     *STATES,
+    "first_county_in_state",
     "spm_unit_state_fips",
     "state_group",
     "state_group_str",
@@ -87,7 +97,7 @@ def _stored(simulation, name):
     """Map each period of ``name`` to the array this simulation stores for it."""
     holder = simulation.get_holder(name)
     arrays = {}
-    for period in holder.get_known_periods():
+    for period in holder.get_input_periods(simulation.branch_name):
         array = holder.get_array(period, simulation.branch_name)
         if array is not None:
             arrays[period] = array
@@ -116,20 +126,20 @@ def _in_force(arrays, period):
 
 def _read_at(name, arrays, period):
     """The stored array ``period`` reads for the variable ``name``, if any."""
-    if name == "county" and arrays and period not in arrays:
-        # Its formula takes the latest stored county, whichever year that is.
-        return arrays[max(arrays, key=lambda known: known.start)]
+    if name == "county":
+        return arrays.get(county_input_period(arrays, period))
+    if name in DERIVED_FROM_LOCAL_GEOGRAPHY:
+        return arrays.get(period)
     return _in_force(arrays, period)
 
 
-def _geoid_text(value, length):
-    """``value`` as GEOID text, with the leading zeros a number loses."""
+def _geoid_text(value):
+    """Represent a stored GEOID as text before checking its width."""
     if isinstance(value, bytes):
         value = value.decode()
     if pd.isna(value):
         return ""
-    text = str(value).removesuffix(".0")
-    return text.zfill(length) if text.isdigit() else text
+    return str(value).removesuffix(".0")
 
 
 def _is_geoid(value, length):
@@ -146,12 +156,17 @@ def _state_named_by(name, value):
             return NO_STATE
         # "LOS_ANGELES_COUNTY_CA" names California; "UNKNOWN" names nothing.
         return FIPS_BY_STATE_CODE.get(value.rsplit("_", 1)[-1], NO_STATE)
-    geoid = _geoid_text(value, GEOID_LENGTHS[name])
+    text = _geoid_text(value)
+    if name == "place_fips" and len(text) <= 5:
+        return NO_STATE
+    geoid = text.zfill(GEOID_LENGTHS[name])
     return int(geoid[:2]) if _is_geoid(geoid, GEOID_LENGTHS[name]) else NO_STATE
 
 
 def _outside_state(name, values, state):
     """Whether each household's stored value sits outside its state."""
+    if name in NY_LOCALITY_FLAGS:
+        return np.asarray(values, dtype=bool) & (state != FIPS_BY_STATE_CODE["NY"])
     if name == "congressional_district_geoid":
         values = np.asarray(values)
         return (values > 0) & (values // 100 != state)
@@ -189,16 +204,19 @@ def _drop_stored_state_results(simulation, states):
                 )
 
 
-def _forget_local_geography(simulation, period, outside, state):
-    """Reset each household's local geography to unknown where ``outside``."""
+def _align_local_geography(simulation, inputs, period, outside, state):
+    """Keep original observations wherever they agree with the state."""
     first_counties = first_county_by_state()
-    for name in (*STATE_NAMING_GEOGRAPHY, *OTHER_LOCAL_GEOGRAPHY):
-        values = _read_at(name, _stored(simulation, name), period)
-        if values is None:
+    for name, arrays in inputs.items():
+        if name in DERIVED_FROM_LOCAL_GEOGRAPHY:
             continue
-        if name in COUNTY_NAMES:
-            # A stored county overrides the formula's fallback, so it takes
-            # that fallback's value itself.
+        values = _read_at(name, arrays, period)
+        if name == "county_is_imputed":
+            replaced = outside if values is None else values | outside
+        elif values is None:
+            continue
+        elif name in COUNTY_NAMES:
+            # The stored value overrides the county formula's fallback.
             replaced = _as_text(values)
             replaced[outside] = [
                 first_counties.get(code, County.UNKNOWN).name
@@ -206,48 +224,70 @@ def _forget_local_geography(simulation, period, outside, state):
             ]
         else:
             variable = simulation.tax_benefit_system.get_variable(name)
-            if variable.value_type is str:
-                replaced = _as_text(values)
-            else:
-                replaced = np.array(values, copy=True)
+            replaced = np.array(values, copy=True)
             replaced[outside] = variable.default_value
-        simulation.set_input(name, period, replaced)
-    for name in DERIVED_FROM_LOCAL_GEOGRAPHY:
-        simulation.get_holder(name).delete_arrays(period, simulation.branch_name)
+        current = _read_at(name, _stored(simulation, name), period)
+        if name == "county":
+            current = None if current is None else _as_text(current)
+        if current is None and name == "county_is_imputed" and not replaced.any():
+            continue
+        if not np.array_equal(current, replaced):
+            simulation.set_input(name, period, replaced)
+
+    if outside.any():
+        for name in DERIVED_FROM_LOCAL_GEOGRAPHY:
+            values = inputs[name].get(period)
+            if values is None:
+                continue
+            simulation.get_holder(name).delete_arrays(period, simulation.branch_name)
+            if not outside.all():
+                calculated = simulation.calculate(name, period)
+                simulation.set_input(
+                    name, period, np.where(outside, calculated, values)
+                )
 
 
 def _reconcile(simulation, states):
     """Apply ``state_fips`` to one simulation and report what changed."""
     corrected_labels = _align_state_labels(simulation, states)
     _drop_stored_state_results(simulation, states)
+    inputs = {
+        name: _stored(simulation, name)
+        for name in dict.fromkeys(
+            (
+                *STATE_NAMING_GEOGRAPHY,
+                *OTHER_LOCAL_GEOGRAPHY,
+                *DERIVED_FROM_LOCAL_GEOGRAPHY,
+                "county_is_imputed",
+            )
+        )
+    }
+    # Reconcile each input year from the original observations. A write for
+    # one year must not erase the evidence that a later year reads.
+    periods = set(states)
+    for arrays in inputs.values():
+        periods.update(arrays)
     forgotten = {}
     conflicting = set()
-    periods = sorted(
-        {
-            *states,
-            *(
-                period
-                for name in STATE_NAMING_GEOGRAPHY
-                for period in _stored(simulation, name)
-            ),
-        },
-        key=lambda period: period.start,
-    )
-    for period in periods:
+    previously_outside = False
+    for period in sorted(periods, key=lambda period: period.start):
         state = _in_force(states, period)
         if state is None:
             continue
         outside = np.zeros(len(state), dtype=bool)
         for name in STATE_NAMING_GEOGRAPHY:
-            values = _read_at(name, _stored(simulation, name), period)
+            values = _read_at(name, inputs[name], period)
             if values is not None:
                 contradicts = _outside_state(name, values, state)
                 if contradicts.any():
                     conflicting.add(name)
                 outside |= contradicts
-        if outside.any():
-            _forget_local_geography(simulation, period, outside, state)
-            forgotten[period] = int(outside.sum())
+        count = int(outside.sum())
+        if count:
+            forgotten[period] = count
+        if count or previously_outside:
+            _align_local_geography(simulation, inputs, period, outside, state)
+        previously_outside = bool(count)
     return corrected_labels, conflicting, forgotten
 
 
@@ -280,30 +320,28 @@ def _known_county_fips():
 
 def _warn_about_county_codes(simulation):
     """Say when ``county_fips`` cannot give a household its county."""
-    for values in _stored(simulation, "county_fips").values():
-        held = {
-            value.decode() if isinstance(value, bytes) else value
-            for value in pd.unique(np.asarray(values, dtype=object))
-            if not pd.isna(value) and value != ""
-        }
-        text = {value for value in held if isinstance(value, str)}
-        if text != held:
-            logging.warning(
-                "county_fips holds numbers, not five-digit text. County-keyed "
-                "rules use the first county in the state for any code that lost "
-                "a leading zero, and county SPM thresholds refuse the column. "
-                'Read it as text, for example read_csv(..., dtype={"county_fips": '
-                "str})."
-            )
-            return
-        unknown = text - _known_county_fips() if text else text
-        if unknown:
-            logging.warning(
-                f"county_fips holds {len(unknown):,} code(s) that name no county, "
-                f"such as {min(unknown)}, so those households use the first "
-                "county in their state for county-keyed rules."
-            )
-            return
+    held = {
+        value.decode() if isinstance(value, bytes) else value
+        for values in _stored(simulation, "county_fips").values()
+        for value in pd.unique(np.asarray(values, dtype=object))
+        if not pd.isna(value) and value != ""
+    }
+    text = {value for value in held if isinstance(value, str)}
+    if text != held:
+        logging.warning(
+            "county_fips holds numbers, not five-digit text. County-keyed "
+            "rules use the first county in the state for any code that lost "
+            "a leading zero, and county SPM thresholds refuse the column. "
+            'Read it as text, for example read_csv(..., dtype={"county_fips": '
+            "str})."
+        )
+    unknown = text - _known_county_fips() if text else text
+    if unknown:
+        logging.warning(
+            f"county_fips holds {len(unknown):,} code(s) that name no county, "
+            f"such as {min(unknown)}, so those households use the first "
+            "county in their state for county-keyed rules."
+        )
 
 
 def reconcile_geography_with_state(simulation):

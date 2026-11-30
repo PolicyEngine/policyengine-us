@@ -552,9 +552,8 @@ def _backfill_state_code_from_str(simulation):
     above: when ``state_code`` has no known periods but ``state_code_str``
     does, encode the strings into ``state_code`` and drop the
     ``state_code_str`` arrays so derivation is canonical (``state_code_str``
-    re-derives from ``state_code``). An explicitly set ``state_code`` always
-    wins, and datasets are unaffected because they carry ``state_fips`` rather
-    than ``state_code_str``.
+    re-derives from ``state_code``). Dataset labels have already been aligned
+    with any supplied ``state_fips``.
     """
     state_code = simulation.get_holder("state_code")
     if state_code.get_known_periods():
@@ -565,6 +564,11 @@ def _backfill_state_code_from_str(simulation):
         array = state_code_str.get_array(known_period)
         simulation.set_input("state_code", known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
+
+
+def _prepare_geography_inputs(simulation):
+    reconcile_geography_with_state(simulation)
+    _backfill_state_code_from_str(simulation)
 
 
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
@@ -610,9 +614,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        _backfill_state_code_from_str(self)
-        reconcile_geography_with_state(self)
+        _prepare_geography_inputs(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
 
@@ -839,11 +841,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        # Datasets carry state_fips, so this only fires for situations that
-        # explicitly supply state_code_str.
-        _backfill_state_code_from_str(self)
-        reconcile_geography_with_state(self)
+        _prepare_geography_inputs(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
 

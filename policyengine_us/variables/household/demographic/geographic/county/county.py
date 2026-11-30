@@ -9,7 +9,20 @@ from policyengine_us.tools.geography.county_helpers import (
 )
 
 
-def latest_readable_county(simulation: Simulation):
+def county_input_period(periods, as_of=None):
+    """Prefer the last county in force, then the latest recorded county."""
+    if as_of is not None:
+        in_force = [period for period in periods if period.start <= as_of.start]
+        if in_force:
+            periods = in_force
+    return max(
+        periods,
+        key=lambda period: (period.start, period.stop, str(period)),
+        default=None,
+    )
+
+
+def latest_readable_county(simulation: Simulation, period=None):
     """The latest county this simulation was given and can read, if any.
 
     Only inputs count. A county this simulation calculated belongs to its year:
@@ -23,13 +36,15 @@ def latest_readable_county(simulation: Simulation):
     """
     holder = simulation.get_holder("county")
     input_periods = holder.get_input_periods(simulation.branch_name)
-    if not input_periods:
-        return None
-    latest_period = max(
-        input_periods,
-        key=lambda period: (period.start, period.stop, str(period)),
-    )
-    return holder.get_array(latest_period, simulation.branch_name)
+    if period is not None:
+        state_periods = simulation.get_holder("state_fips").get_input_periods(
+            simulation.branch_name
+        )
+        if not any(state.start <= period.start for state in state_periods):
+            period = None
+    source = county_input_period(input_periods, period)
+    if source is not None:
+        return holder.get_array(source, simulation.branch_name)
 
 
 class county(Variable):
@@ -43,10 +58,10 @@ class county(Variable):
     def formula(household, period, parameters):
         simulation: Simulation = household.simulation
 
-        # When running over a dataset, use stored county data if available
-        # (geographic variables like county are time-invariant for households)
+        # Dataset counties carry from the observation in force when there
+        # is a supplied state timeline.
         if simulation.is_over_dataset:
-            stored_county = latest_readable_county(simulation)
+            stored_county = latest_readable_county(simulation, period)
             if stored_county is not None:
                 return stored_county
             # No stored county: fall through to the county_fips mapping, so

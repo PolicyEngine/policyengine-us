@@ -94,6 +94,8 @@ def test_a_state_swap_equals_dropping_the_finer_geography_by_hand(tmp_path):
     kept[f"congressional_district_geoid__{YEAR}"] = 634
     dropped = with_state(people, MISSISSIPPI)
 
+    kept_sim = simulate(kept, spm=NATIONAL_SPM)
+    dropped_sim = simulate(dropped, spm=NATIONAL_SPM)
     for variable, period in [
         ("household_net_income", YEAR),
         ("state_income_tax", YEAR),
@@ -101,8 +103,8 @@ def test_a_state_swap_equals_dropping_the_finer_geography_by_hand(tmp_path):
         ("is_medicaid_eligible", YEAR),
     ]:
         assert np.array_equal(
-            simulate(kept, spm=NATIONAL_SPM).calculate(variable, period).values,
-            simulate(dropped, spm=NATIONAL_SPM).calculate(variable, period).values,
+            kept_sim.calculate(variable, period).values,
+            dropped_sim.calculate(variable, period).values,
         ), variable
 
 
