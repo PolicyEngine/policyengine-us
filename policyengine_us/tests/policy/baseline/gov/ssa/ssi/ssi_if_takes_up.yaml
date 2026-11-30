@@ -238,3 +238,109 @@
     # $336 - $0 = $336; the lesser is $272.
     ssi_countable_income: [2_784, 0, 0]  # $232 a month
     ssi: [3_264, 0, 0]  # $272 a month
+
+- name: Texas single payment rounds up to the next cent.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    age: 70
+    state_code: TX
+    employment_income: 1_750
+  output:
+    # Countable wages: ($1,750 / 12 - $20 - $65) / 2 = $30.41666...
+    # $994 - $30.41666... = $963.58333..., which pays $963.59.
+    ssi_if_takes_up: 963.59
+    ssi: 963.59
+
+- name: Texas pays the minimum for a positive amount and pays zero at the cutoff.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      below_cutoff:
+        age:
+          2025: 70
+          2026: 70
+        social_security_retirement:
+          2025: 11_838
+          2026: 12_162
+      at_cutoff:
+        age:
+          2025: 70
+          2026: 70
+        social_security_retirement:
+          2025: 11_844
+          2026: 12_168
+    households:
+      below_cutoff_household:
+        members: [below_cutoff]
+        state_code:
+          2025: TX
+          2026: TX
+      at_cutoff_household:
+        members: [at_cutoff]
+        state_code:
+          2025: TX
+          2026: TX
+  output:
+    # $994 - ($12,162 / 12 - $20) = $0.50, which pays $1.
+    # $994 - ($12,168 / 12 - $20) = $0, which pays $0.
+    # In 2025, $967 - ($11,838 / 12 - $20) = $0.50 and
+    # $967 - ($11,844 / 12 - $20) = $0 before the dated state schedule.
+    ssi_if_takes_up:
+      2025-01: [0.5, 0]
+      2026-01: [1, 0]
+    ssi:
+      2025-01: [0.5, 0]
+      2026-01: [1, 0]
+
+- name: Texas rounds each member's share of an eligible couple's payment.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 1_750
+      spouse:
+        age: 70
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # ($1,491 - ($1,750 / 12 - $20 - $65) / 2) / 2 = $730.29166...
+    # Each member's $730.291 rounds up to $730.30.
+    ssi_if_takes_up: [730.30, 730.30]
+    ssi: [730.30, 730.30]
+
+- name: California rounds the federal share when the supplement covers the minimum.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    age: 70
+    state_code: CA
+    social_security_retirement: 12_161.94
+  output:
+    # $994 - ($12,161.94 / 12 - $20) = $0.505, which rounds to $0.51.
+    # The federally administered $239.94 supplement covers the $1 minimum.
+    ssi_if_takes_up: 0.51
+    ssi: 0.51
+    ca_state_supplement_person: 239.94
+
+- name: SSI discards the fourth decimal before rounding a payment.
+  period: 1999-02
+  absolute_error_margin: 0.0001
+  input:
+    uncapped_ssi:
+      1999-01: 446.4909
+      1999-02: 446.4909
+  output:
+    # The January payment precedes the January 8 rounding instructions.
+    # In February, $446.4909 truncates to $446.490, which pays $446.49.
+    ssi_if_takes_up:
+      1999-01: 446.4909
+      1999-02: 446.49
