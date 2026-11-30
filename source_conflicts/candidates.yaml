@@ -18004,8 +18004,8 @@ candidates:
       back the gross-income test.
     other: The instructions and proposed regulation disregard the gross-income test, so a high-income adult child
       can still qualify the parent.
-  example: A widowed filer with a 29-year-old child earning $6,238 is SINGLE on main; the draft PR gives SURVIVING_SPOUSE
-    and a $31,500 basic standard deduction.
+  example: A widowed filer with a confirmed adult child earning $12,000 in wages is SINGLE on main.
+    The draft PR gives SURVIVING_SPOUSE and a $31,500 basic standard deduction when the child shares the household.
   pe_us:
     follows: statute
     code:
@@ -18013,9 +18013,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10273
   state: unreviewed
-  note: 'Main applies the gross-income test; the draft PR would adopt instructions and needs revision under the
-    statute-first rule after resolving the two statutory clauses. Code not yet on main: surviving_spouse_eligible,
-    is_child_dependent.'
+  note: Main applies the gross-income test. The draft PR follows the IRS preamble's reading of clause (ii),
+    which gives effect to the exceptions in clause (i). The waiver requires a confirmed child or stepchild.
 
 - id: us:school-meal-state-ssi-supplements
   program: school-meals

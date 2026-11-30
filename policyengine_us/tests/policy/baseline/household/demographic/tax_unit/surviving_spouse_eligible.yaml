@@ -35,42 +35,46 @@
   input:
     people:
       head:
-        age: 67
+        age: 58
         is_tax_unit_head: true
         is_surviving_spouse: true
       adult_child:
-        age: 29
+        age: 31
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
-        # Above the $5,200 2025 qualifying relative gross income limit.
-        employment_income: 6_238
+        surviving_spouse_dependent_relationship: CHILD
+        # $12,000 of wages exceeds $5,200, so the gross income test fails.
+        employment_income: 12_000
     tax_units:
       tax_unit:
         members: [head, adult_child]
   output:
-    dependent_gross_income: [0, 6_238]
+    dependent_gross_income: [0, 12_000]
     is_qualifying_relative_dependent: [false, false]
     surviving_spouse_eligible: true
 
-- name: Traced household, adult dependent child with $6,238 of disability benefits qualifies.
+- name: Confirmed adult child with taxable disability benefits qualifies.
   period: 2025
   input:
     people:
       head:
-        age: 67
+        age: 58
         is_tax_unit_head: true
         is_surviving_spouse: true
       adult_child:
-        age: 29
+        age: 31
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
-        disability_benefits: 6_238
+        surviving_spouse_dependent_relationship: CHILD
+        # $7,800 taxable benefits exceed $5,200. The child still qualifies.
+        disability_benefits: 7_800
     tax_units:
       tax_unit:
         members: [head, adult_child]
   output:
+    dependent_gross_income: [0, 7_800]
     surviving_spouse_eligible: true
 
 - name: Adult dependent child with gross income at the exemption amount qualifies.
@@ -86,6 +90,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
         employment_income: 5_200
     tax_units:
       tax_unit:
@@ -106,6 +111,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
         employment_income: 3_000
     tax_units:
       tax_unit:
@@ -127,6 +133,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
         is_permanently_and_totally_disabled: true
         employment_income: 20_000
     tax_units:
@@ -218,6 +225,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
         employment_income: 30_000
     tax_units:
       tax_unit:
@@ -242,6 +250,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
     tax_units:
       tax_unit:
         members: [head, spouse, child]
@@ -253,15 +262,16 @@
   input:
     people:
       head:
-        age: 67
+        age: 58
         is_tax_unit_head: true
         is_surviving_spouse: false
       adult_child:
-        age: 29
+        age: 31
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
-        employment_income: 6_238
+        surviving_spouse_dependent_relationship: CHILD
+        employment_income: 12_000
     tax_units:
       tax_unit:
         members: [head, adult_child]
@@ -433,6 +443,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
         employment_income: 30_000
     tax_units:
       tax_unit:
@@ -490,6 +501,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
     tax_units:
       tax_unit:
         members: [head, stepchild]
@@ -515,6 +527,7 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
       mother:
         person_id: 3
         age: 40
@@ -690,3 +703,118 @@
         members: [head, mother, grandmother]
   output:
     surviving_spouse_eligible: [false, false]
+
+- name: Unmarked adult sibling with $12,000 of wages does not qualify.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 58
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      sibling:
+        age: 31
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        employment_income: 12_000
+    tax_units:
+      return:
+        members: [filer, sibling]
+  output:
+    dependent_gross_income: [0, 12_000]
+    # $12,000 exceeds $5,200. With no supplied relationship, this gives zero
+    # legacy child dependents and zero qualifying children or stepchildren.
+    tax_unit_child_dependents: 0
+    surviving_spouse_eligible: false
+
+- name: Adult child in a separate home does not qualify.
+  period: 2025
+  input:
+    people:
+      filer:
+        person_id: 101
+        age: 58
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      adult_child:
+        person_id: 202
+        parent_1_id: 101
+        age: 31
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        employment_income: 12_000
+    tax_units:
+      return:
+        members: [filer, adult_child]
+    households:
+      filers_home:
+        members: [filer]
+      childs_home:
+        members: [adult_child]
+  output:
+    # One confirmed child in the tax unit, zero children in the filer's home.
+    surviving_spouse_eligible: false
+
+- name: Remarried spouses heading separate tax units are ineligible.
+  period: 2025
+  input:
+    people:
+      filer:
+        person_id: 101
+        age: 58
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_surviving_spouse: true
+      child:
+        person_id: 202
+        parent_1_id: 101
+        age: 11
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      new_spouse:
+        age: 56
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_surviving_spouse: true
+    tax_units:
+      filers_return:
+        members: [filer, child]
+      spouses_return:
+        members: [new_spouse]
+    marital_units:
+      couple:
+        members: [filer, new_spouse]
+      child:
+        members: [child]
+    households:
+      home:
+        members: [filer, child, new_spouse]
+  output:
+    # Zero spouse-role members in either tax unit, two adults in the marital unit.
+    tax_unit_married: [false, false]
+    surviving_spouse_eligible: [false, false]
+
+- name: Identified foster child does not qualify.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 58
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      foster_child:
+        age: 8
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: OTHER
+    tax_units:
+      return:
+        members: [filer, foster_child]
+  output:
+    # One legacy child dependent, zero sons, daughters or stepchildren.
+    tax_unit_child_dependents: 1
+    surviving_spouse_eligible: false

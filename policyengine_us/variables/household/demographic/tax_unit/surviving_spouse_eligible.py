@@ -12,38 +12,24 @@ class surviving_spouse_eligible(Variable):
     label = "Qualifies for surviving spouse filing status"
     documentation = (
         "IRC 2(a)(1)(B) requires a dependent son, stepson, daughter or "
-        "stepdaughter, with dependency determined without regard to IRC "
-        "152(b)(1), (b)(2) and (d)(1)(B). The qualifying relative gross "
-        "income test of 152(d)(1)(B) does not apply, so an adult child with "
-        "gross income at or above the exemption amount still qualifies the "
-        "filer. A dependent is the head's child when their parent_1_id or "
-        "parent_2_id (natural, adoptive or step parents) names the tax unit "
-        "head. Because a parent id of 0 is unknown and a person can have more "
-        "parents than the two ids hold, naming other parents does not rule a "
-        "dependent out. The ids rule a dependent out only when they show "
-        "another relationship to the head: the head's parent or grandparent, "
-        "a sibling (a shared parent id), a grandchild (the dependent's parent "
-        "names the head) or a niece or nephew (the dependent's parent shares "
-        "a parent id with the head). Otherwise a dependent counts as the "
-        "head's child unless marked as a parent or grandparent of the filer "
-        "or as unrelated to the filer. Without such ids the model cannot tell "
-        "a child from a sibling, niece, nephew or grandchild."
+        "stepdaughter. For a confirmed child, the qualifying relative gross "
+        "income test in IRC 152(d)(1)(B) is waived. A supplied relationship "
+        "takes precedence over parent links and relationship flags. A parent "
+        "link naming the filer also confirms a child relationship. When the "
+        "relationship remains unknown, the ordinary dependency test applies. "
+        "The dependent must share the filer's modeled household, and the "
+        "filer must not have remarried."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/2#a_1_B",
-        "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=15",
+        "https://www.irs.gov/irb/2017-07_IRB",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=15",
     )
 
     def formula(tax_unit, period, parameters):
-        # The surviving spouse filing status should only apply to surviving spouse heads
-        # who maintain a household for at least one dependent
         person = tax_unit.members
         is_head = person("is_tax_unit_head", period)
         is_surviving_spouse = person("is_surviving_spouse", period)
         surviving_spouse_head = tax_unit.any(is_head & is_surviving_spouse)
-        # Without the 152(d)(1)(B) gross income test, the qualifying child,
-        # disabled dependent and qualifying relative paths of
-        # is_child_dependent together cover every tax unit dependent.
         is_dependent = person("is_tax_unit_dependent", period)
 
         # IRC 2(a)(1)(B)(i) limits the dependent to a son, stepson, daughter
@@ -106,7 +92,21 @@ class surviving_spouse_eligible(Variable):
             | person("is_grandparent_of_filer_or_spouse", period)
             | ~person("is_related_to_head_or_spouse", period)
         )
-        is_child = names_head | ~not_child
-        has_qualifying_child = tax_unit.any(is_dependent & is_child)
-        married = tax_unit("tax_unit_married", period)
-        return surviving_spouse_head & has_qualifying_child & ~married
+        relationship = person("surviving_spouse_dependent_relationship", period)
+        relationships = relationship.possible_values
+        confirmed_child = (relationship == relationships.CHILD) | names_head
+        legacy_child = ~not_child & person("is_child_dependent", period)
+        is_child = (relationship != relationships.OTHER) & (
+            confirmed_child | legacy_child
+        )
+
+        household = person.household.reference_entity.members_entity_id
+        shares_home = (head >= 0) & (household == household[np.maximum(head, 0)])
+        has_qualifying_child = tax_unit.any(is_dependent & is_child & shares_home)
+
+        # A married couple can head two separate tax units.
+        in_couple = person.marital_unit.nb_persons() == 2
+        remarried = tax_unit("tax_unit_married", period) | tax_unit.any(
+            is_head & in_couple
+        )
+        return surviving_spouse_head & has_qualifying_child & ~remarried

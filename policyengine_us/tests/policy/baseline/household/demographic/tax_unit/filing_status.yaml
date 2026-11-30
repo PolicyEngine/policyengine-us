@@ -292,22 +292,23 @@
     # The 18-year-old dependent qualifies for the 500 credit for other dependents.
     income_tax: 5_132
 
-- name: Widowed parent of a 29-year-old dependent with $6,238 of income files as surviving spouse.
+- name: Widowed parent of an adult child with $12,000 of wages files as surviving spouse.
   period: 2025
   input:
     people:
       head:
-        age: 67
+        age: 58
         is_surviving_spouse: true
         is_tax_unit_head: true
       adult_child:
-        age: 29
+        age: 31
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
-        # IRC 2(a)(1)(B) disregards the IRC 152(d)(1)(B) gross income test,
-        # so income above the $5,200 limit does not matter.
-        employment_income: 6_238
+        surviving_spouse_dependent_relationship: CHILD
+        # $12,000 of wages exceeds $5,200, but IRC 2(a)(1)(B) waives
+        # that limit for this child. The 2025 basic deduction is $31,500.
+        employment_income: 12_000
     tax_units:
       tax_unit:
         members: [head, adult_child]
@@ -318,7 +319,7 @@
     filing_status: SURVIVING_SPOUSE
     basic_standard_deduction: 31_500
 
-- name: Widowed filer with a dependent parent files as head of household, not surviving spouse.
+- name: Widowed filer with a dependent mother files as head of household, not surviving spouse.
   period: 2025
   input:
     people:
@@ -326,7 +327,7 @@
         age: 67
         is_surviving_spouse: true
         is_tax_unit_head: true
-      parent:
+      mother:
         age: 88
         is_tax_unit_head: false
         is_tax_unit_spouse: false
@@ -334,11 +335,13 @@
         is_parent_of_filer_or_spouse: true
     tax_units:
       tax_unit:
-        members: [head, parent]
+        members: [head, mother]
     households:
       household:
-        members: [head, parent]
+        members: [head, mother]
   output:
+    # $0 of gross income is below $5,200. A dependent mother qualifies
+    # for head of household but is outside IRC 2(a)(1)(B).
     filing_status: HEAD_OF_HOUSEHOLD
 
 - name: Widowed grandparent of a dependent grandchild files as head of household, not surviving spouse.
