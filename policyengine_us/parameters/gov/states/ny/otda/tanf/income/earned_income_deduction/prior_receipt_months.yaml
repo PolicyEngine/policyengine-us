@@ -1,7 +1,7 @@
-description: New York applies the percentage earned income disregard in the initial TANF needs test if the family received assistance in any of this many previous months.
+description: New York applies the percentage earned income disregard in the initial TANF needs test if the family received public assistance in any of this many preceding months.
 
 values:
-  1998-01-01: 0
+  # June 2015 is the earliest month the directive below documents.
   2015-06-01: 4
 
 metadata:

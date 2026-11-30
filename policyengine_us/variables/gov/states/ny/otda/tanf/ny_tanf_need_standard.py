@@ -8,10 +8,10 @@ class ny_tanf_need_standard(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NY
-    reference = "https://www.nysenate.gov/legislation/laws/SOS/131-A"
+    reference = "https://www.law.cornell.edu/regulations/new-york/18-NYCRR-352.1"
 
     def formula(spm_unit, period, parameters):
-        # Standard of need = basic monthly allowance
+        # Per 18 NYCRR 352.1: Standard of need = basic monthly allowance
         # + home energy allowance + supplemental home energy allowance
         # + shelter allowance (capped at the local agency maximum).
         return add(
@@ -24,8 +24,3 @@ class ny_tanf_need_standard(Variable):
                 "ny_tanf_shelter_allowance",
             ],
         )
-
-    def formula_2012_10_01(spm_unit, period, parameters):
-        # Social Services Law § 131-a(2)(e) rounds monthly need down to whole dollars.
-        need = ny_tanf_need_standard.formula(spm_unit, period, parameters)
-        return np.floor(need.astype(np.float32))

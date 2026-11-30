@@ -5,8 +5,8 @@
     spm_unit_size: 1
   output:
     # Basic ($158) + home energy ($14.10) + supplemental energy ($11)
-    # + shelter ($0, no rent) = $183.10, rounded down to $183.
-    ny_tanf_need_standard: 183
+    # + shelter ($0, no rent) = $183.10
+    ny_tanf_need_standard: 183.10
 
 - name: Case 2, non-NY state returns zero.
   period: 2023-01
@@ -60,15 +60,5 @@
     # Home energy: $55.20 (size 6) + 4 * $7.50 (additional) = $85.20
     # Supplemental energy: $42 (size 6) + 4 * $5 (additional) = $62
     # Shelter: $0 (no rent)
-    # Total: $957 + $85.20 + $62 + $0 = $1,104.20, rounded down to $1,104.
-    ny_tanf_need_standard: 1104
-
-- name: Two-person NYC need standard rounds down to a whole dollar.
-  period: 2026-01
-  input:
-    state_code: NY
-    spm_unit_size: 2
-    pre_subsidy_rent: 12_000
-  output:
-    # $252 + $22.50 + $17 + $283 = $574.50, rounded down to $574.
-    ny_tanf_need_standard: 574
+    # Total: $957 + $85.20 + $62 + $0 = $1,104.20
+    ny_tanf_need_standard: 1104.20

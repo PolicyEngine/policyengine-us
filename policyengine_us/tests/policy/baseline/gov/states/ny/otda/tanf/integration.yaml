@@ -1,6 +1,7 @@
 # NY TANF Integration Tests
 # Tests full eligibility and benefit calculation chain.
-# The need standard sums the four allowances and rounds down to whole dollars.
+# The need standard sums the four allowances. The grant rounds down to whole
+# dollars, and so does need for a case without recent assistance.
 
 - name: Case 1, post-reform eligible family receives benefit.
   period: 2023-01
@@ -32,19 +33,19 @@
     ny_tanf_countable_income: 100
 
     # Need standard for 2 people, no shelter:
-    # $252 basic + $22.50 home energy + $17 supplemental = $291.50, rounded down to $291.
-    ny_tanf_need_standard: 291
+    # $252 basic + $22.50 home energy + $17 supplemental = $291.50
+    ny_tanf_need_standard: 291.50
 
     # Resource limit: $2,500 (non-elderly), assets $1,000 → eligible
     ny_tanf_resources_eligible: true
 
-    # Income test: $100 < $291 → eligible
+    # Income test: $100 < $291.50 → eligible
     ny_tanf_income_eligible: true
 
     # Overall eligible
     ny_tanf_eligible: true
 
-    # Benefit: $291 - $100 = $191
+    # Benefit: $291.50 - $100 = $191.50, rounded down to $191.
     ny_tanf: 191
 
 - name: Case 2, pre-reform family with gross income test.
@@ -85,7 +86,7 @@
     # Gross income test: $400 <= $389 × 1.85 = $719.65 → passes
     ny_tanf_gross_income_eligible: true
 
-    # Income test: $179.80 < $389 → eligible
+    # Initial needs test: $400 - $90 = $310 < $389 → eligible
     ny_tanf_income_eligible: true
 
     # Resource limit: $2,000 (pre-reform), assets $1,500 → eligible
@@ -122,13 +123,13 @@
     # Countable income = $200
     ny_tanf_countable_income: 200
 
-    # Need standard for 2 people, no shelter: $291 after rounding
-    ny_tanf_need_standard: 291
+    # Need standard for 2 people, no shelter: $291.50
+    ny_tanf_need_standard: 291.50
 
     # Higher resource limit ($3,750) for age 60+ → $3,000 eligible
     ny_tanf_resources_eligible: true
 
-    # Income test: $200 < $291 → eligible
+    # Income test: $200 < $291 (need rounded down for a new case) → eligible
     ny_tanf_income_eligible: true
 
     # Benefit: $291 - $200 = $91
@@ -161,8 +162,8 @@
     # Countable income = $350
     ny_tanf_countable_income: 350
 
-    # Need standard for 2 people, no shelter: $291 after rounding
-    ny_tanf_need_standard: 291
+    # Need standard for 2 people, no shelter: $291.50
+    ny_tanf_need_standard: 291.50
 
     # Initial needs test: $1,000 - $150 = $850, which exceeds $291.
     ny_tanf_income_eligible: false
@@ -222,9 +223,9 @@
     # Gross income: $8,400/year = $700/month
     tanf_gross_earned_income: [700, 0]
 
-    # Need standard (2 people, no shelter): $291 after rounding
-    # 185% threshold: $291 × 1.85 = $538.35
-    # Gross income $700 > $538.35 → would FAIL pre-reform!
+    # Need standard (2 people, no shelter): $291.50
+    # 185% threshold: $291.50 × 1.85 = $539.275
+    # Gross income $700 > $539.275 → would FAIL pre-reform!
     ny_tanf_gross_income_eligible: false
 
     # But post-reform EID: $700 × 0.50 = $350
@@ -232,13 +233,13 @@
     ny_tanf_countable_earned_income: [200, 0]
     ny_tanf_countable_income: 200
 
-    # $200 < $291 need standard → PASSES needs test!
+    # $200 < $291.50 need standard → PASSES needs test!
     ny_tanf_income_eligible: true
 
     # Overall eligible (reform eliminated gross income test)
     ny_tanf_eligible: true
 
-    # Benefit: $291 - $200 = $91
+    # Benefit: $291.50 - $200 = $91.50, rounded down to $91.
     ny_tanf: 91
 
 - name: Case 7, post-reform disabled non-elderly qualifies for higher resource limit.
@@ -269,8 +270,8 @@
     tanf_gross_unearned_income: [0, 0]
     ny_tanf_countable_income: 0
 
-    # Need standard for 2 people, no shelter: $291 after rounding
-    ny_tanf_need_standard: 291
+    # Need standard for 2 people, no shelter: $291.50
+    ny_tanf_need_standard: 291.50
 
     # Resources: $3,000
     # Standard limit: $2,500 → would FAIL

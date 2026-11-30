@@ -150,3 +150,117 @@
     ny_tanf_income_eligible:
       2026-11: true
       2026-12: false
+
+- name: Safety Net Assistance in the fourth preceding month keeps the percentage disregard.
+  period: 2026-11
+  input:
+    state_code:
+      2026: NY
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 12_000
+    is_demographic_tanf_eligible: true
+    ny_safety_net_assistance_received:
+      2026-07: true
+  output:
+    # $1,000 x 35% - $150 = $200, below $574.50. Grant: $374.50, rounded down.
+    ny_tanf_income_eligible: true
+    ny_tanf: 374
+
+- name: Safety Net Assistance five months earlier does not keep the percentage disregard.
+  period: 2026-11
+  input:
+    state_code:
+      2026: NY
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 12_000
+    is_demographic_tanf_eligible: true
+    ny_safety_net_assistance_received:
+      2026-06: true
+  output:
+    # $1,000 - $150 = $850, above $574.
+    ny_tanf_income_eligible: false
+    ny_tanf: 0
+
+- name: Current Safety Net Assistance keeps the percentage disregard.
+  period: 2026-11
+  input:
+    state_code:
+      2026: NY
+    spm_unit_size:
+      2026: 2
+    pre_subsidy_rent:
+      2026: 12_000
+    employment_income_before_lsr:
+      2026: 12_000
+    is_demographic_tanf_eligible: true
+    ny_safety_net_assistance_received:
+      2026-11: true
+  output:
+    ny_tanf_income_eligible: true
+    ny_tanf: 374
+
+- name: A new case compares income with rounded need and a current case with unrounded need.
+  period: 2026-01
+  input:
+    state_code:
+      2026: [NY, NY]
+    spm_unit_size:
+      2026: [2, 2]
+    is_tanf_enrolled: [false, true]
+    tanf_gross_unearned_income: [291.25, 291.25]
+  output:
+    # Need is $252 + $22.50 + $17 = $291.50, or $291 for a new case.
+    ny_tanf_need_standard: [291.50, 291.50]
+    ny_tanf_budgeted_need: [291, 291.50]
+    ny_tanf_income_eligible: [false, true]
+
+- name: Each of two earners receives the work expense disregard.
+  period: 2026-11
+  input:
+    people:
+      adult1:
+        age: 32
+        employment_income_before_lsr: 5_700
+        pre_subsidy_rent: 12_000
+      adult2:
+        age: 30
+        employment_income_before_lsr: 5_700
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [adult1, adult2, child]
+    spm_units:
+      spm_unit:
+        members: [adult1, adult2, child]
+    households:
+      household:
+        members: [adult1, adult2, child]
+        state_code: NY
+  output:
+    # Needs test: 2 x ($475 - $150) = $650, below $336 + $30 + $23 + $400 = $789.
+    ny_tanf_income_eligible: true
+    # Grant: 2 x ($475 x 35% - $150) = $32.50. $789 - $32.50 = $756.50.
+    ny_tanf: 756
+
+- name: Needs test before June 2015 keeps the percentage disregard for every family.
+  period: 2015-05
+  input:
+    state_code:
+      2015: NY
+    spm_unit_size:
+      2015: 2
+    is_tanf_enrolled: false
+    tanf_gross_earned_income: 500
+  output:
+    # ($500 - $90) x 58% = $237.80, below $291.50. $500 is below $539.275.
+    ny_tanf_countable_income: 237.80
+    ny_tanf_income_eligible: true

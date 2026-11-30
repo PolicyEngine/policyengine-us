@@ -12,35 +12,42 @@ class ny_tanf_income_eligible(Variable):
         "https://otda.ny.gov/policy/directives/2022/ADM/22-ADM-11.pdf#page=2",
         "https://dos.ny.gov/system/files/documents/2023/02/020123.pdf#page=22",
         "https://dos.ny.gov/system/files/documents/2023/05/051023.pdf#page=28",
+        "https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=4",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ny.otda.tanf
 
-        deduction = p.income.earned_income_deduction
-        lookback_months = deduction.prior_receipt_months
+        # Needs test (always applies)
+        countable_income = spm_unit("ny_tanf_countable_income", period)
+        need_standard = spm_unit("ny_tanf_need_standard", period)
+        needs_test_eligible = countable_income < need_standard
 
-        # Current recipients and applicants with recent receipt use the percentage disregard.
-        # A zero lookback uses the percentage disregard for all households.
-        use_percent_disregard = spm_unit("is_tanf_enrolled", period) | (
-            lookback_months == 0
+        # Gross income test (only applies pre-October 2022)
+        gross_income_eligible = spm_unit("ny_tanf_gross_income_eligible", period)
+
+        return where(
+            p.reform_2022.in_effect,
+            needs_test_eligible,
+            gross_income_eligible & needs_test_eligible,
         )
-        for months_ago in range(1, lookback_months + 1):
-            use_percent_disregard = use_percent_disregard | spm_unit(
-                "is_tanf_enrolled", period.offset(-months_ago, MONTH)
-            )
 
-        # The initial needs test uses the work expense disregard for each earner.
-        gross_earned = spm_unit.members("tanf_gross_earned_income", period)
-        earned_after_work_expense = spm_unit.sum(max_(gross_earned - deduction.flat, 0))
+    def formula_2015_06_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ny.otda.tanf
+
+        # A family with recent assistance takes the percentage disregard in the
+        # needs test. Any other family takes only the work expense disregard,
+        # for each earner.
+        gross_earned = spm_unit.members("ny_tanf_gross_earned_income", period)
+        work_expense = p.income.earned_income_deduction.flat
+        earned_after_work_expense = spm_unit.sum(max_(gross_earned - work_expense, 0))
         unearned_income = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        income_for_needs_test = where(
-            use_percent_disregard,
+        income = where(
+            spm_unit("ny_tanf_has_recent_assistance", period),
             spm_unit("ny_tanf_countable_income", period),
             earned_after_work_expense + unearned_income,
         )
-        need_standard = spm_unit("ny_tanf_need_standard", period)
-        needs_test_eligible = income_for_needs_test < need_standard
+        needs_test_eligible = income < spm_unit("ny_tanf_budgeted_need", period)
 
         # Gross income test (only applies pre-October 2022)
         gross_income_eligible = spm_unit("ny_tanf_gross_income_eligible", period)

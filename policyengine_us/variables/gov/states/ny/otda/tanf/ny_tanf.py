@@ -8,7 +8,14 @@ class ny_tanf(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = "ny_tanf_eligible"
-    reference = "https://www.nysenate.gov/legislation/laws/SOS/131-A"
+    reference = (
+        "https://www.nysenate.gov/legislation/laws/SOS/131-A",
+        # Lines 41 and 59 round the deficit; the note on page 35 withholds
+        # payments under $5 per half month.
+        "https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=15",
+        "https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=17",
+        "https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=35",
+    )
 
     def formula(spm_unit, period, parameters):
         need_standard = spm_unit("ny_tanf_need_standard", period)
@@ -16,10 +23,12 @@ class ny_tanf(Variable):
         benefit = max_(need_standard - income, 0)
         return min_(benefit, need_standard)
 
-    def formula_2012_10_01(spm_unit, period, parameters):
-        minimum_payment = parameters(period).gov.states.ny.otda.tanf.minimum_payment
-        benefit = ny_tanf.formula(spm_unit, period, parameters)
-        need_standard = spm_unit("ny_tanf_need_standard", period)
-        # Allow for float32 error when subtracting income from the need standard.
-        rounded_benefit = np.floor(benefit + np.spacing(need_standard))
-        return where(rounded_benefit >= minimum_payment, rounded_benefit, 0)
+    def formula_2015_06_01(spm_unit, period, parameters):
+        need = spm_unit("ny_tanf_budgeted_need", period)
+        income = spm_unit("ny_tanf_countable_income", period)
+        deficit = min_(max_(need - income, 0), need)
+        # The budget form carries cents. Rounding to cents first keeps float32
+        # noise from moving an exact-dollar deficit down a dollar.
+        grant = np.floor(np.round(deficit, 2))
+        p = parameters(period).gov.states.ny.otda.tanf
+        return where(grant >= p.minimum_payment, grant, 0)

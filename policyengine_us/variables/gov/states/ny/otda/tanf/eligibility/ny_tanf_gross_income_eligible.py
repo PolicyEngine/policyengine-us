@@ -14,7 +14,7 @@ class ny_tanf_gross_income_eligible(Variable):
         gross_income = add(
             spm_unit,
             period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
+            ["ny_tanf_gross_earned_income", "tanf_gross_unearned_income"],
         )
         need_standard = spm_unit("ny_tanf_need_standard", period)
         return gross_income <= need_standard * p.gross_income_test.rate

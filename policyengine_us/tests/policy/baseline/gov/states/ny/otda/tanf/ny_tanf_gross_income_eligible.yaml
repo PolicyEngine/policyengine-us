@@ -19,9 +19,9 @@
         members: [person1, person2]
   output:
     # Need standard for 2 people, no shelter:
-    # $252 basic + $22.50 home energy + $17 supplemental = $291.50, rounded down to $291.
-    # 185% threshold: $291 × 1.85 = $538.35
-    # Gross income: $400/month <= $538.35 → passes
+    # Basic ($252) + home energy ($22.50) + supp. energy ($17) = $291.50
+    # 185% threshold: $291.50 × 1.85 = $539.275
+    # Gross income: $400/month <= $539.275 → passes
     ny_tanf_gross_income_eligible: true
 
 - name: Case 2, pre-reform gross income above 185% threshold.
@@ -41,9 +41,9 @@
       spm_unit:
         members: [person1, person2]
   output:
-    # Need standard for 2 people, no shelter: $291 after rounding
-    # 185% threshold: $291 × 1.85 = $538.35
-    # Gross income: $600/month > $538.35 → fails
+    # Need standard for 2 people, no shelter: $291.50
+    # 185% threshold: $291.50 × 1.85 = $539.275
+    # Gross income: $600/month > $539.275 → fails
     ny_tanf_gross_income_eligible: false
 
 - name: Case 3, post-reform gross income test still calculated.
@@ -65,7 +65,44 @@
   output:
     # Even post-reform, this variable calculates the gross income test
     # (ny_tanf_income_eligible handles whether to use it).
-    # Need standard for 2 people, no shelter: $291 after rounding
-    # 185% threshold: $538.35
-    # Gross income $400/month <= $538.35 → passes
+    # Need standard for 2 people, no shelter: $291.50
+    # 185% threshold: $539.275
+    # Gross income $400/month <= $539.275 → passes
+    ny_tanf_gross_income_eligible: true
+
+- name: A June 2015 case compares gross income with 185 percent of unrounded need.
+  period: 2015-06
+  input:
+    state_code:
+      2015: NY
+    spm_unit_size:
+      2015: 2
+    is_tanf_enrolled: true
+    tanf_gross_earned_income: 539
+  output:
+    # Lines 24-25 of the budget form: $291.50 x 1.85 = $539.275.
+    ny_tanf_gross_income_eligible: true
+
+- name: A dependent student's wages do not count in the gross income test.
+  period: 2022-01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 16
+        employment_income_before_lsr: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # $1,000 would exceed $539.275.
+    ny_tanf_gross_earned_income: [0, 0]
     ny_tanf_gross_income_eligible: true

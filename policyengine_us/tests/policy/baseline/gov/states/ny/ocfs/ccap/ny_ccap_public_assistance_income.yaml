@@ -192,9 +192,9 @@
         state_code: NY
         county_str: NEW_YORK_COUNTY_NY
   output:
-    # Two people need $252 + $22.50 + $17 = $291.50, rounded down to $291/month
-    # before shelter. Zero earnings, other income, housing costs, and assets
-    # leave the full grant: 12 * $291 = $3,492/year.
+    # Two people need $252 + $22.50 + $17 = $291.50/month before shelter. Zero
+    # earnings, other income, housing costs, and assets leave the full need,
+    # and the grant rounds down to $291: 12 * $291 = $3,492/year.
     ny_tanf:
       2025-01: 291
       2025: 3_492
@@ -420,4 +420,3 @@
     # $400 SSI + $100 supplement per month, counted January to September:
     # $10,000 + 9 * $500 = $14,500.
     ny_ccap_countable_income: 14_500
-

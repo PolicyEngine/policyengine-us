@@ -1,7 +1,8 @@
 description: New York issues a monthly TANF payment only if the grant is at least this amount.
 
 values:
-  2012-10-01: 10
+  # June 2015 is the earliest month the budget form below documents.
+  2015-06-01: 10
 
 metadata:
   unit: currency-USD
@@ -10,3 +11,5 @@ metadata:
   reference:
     - title: New York Social Services Law § 131-a(3)(b)
       href: https://www.nysenate.gov/legislation/laws/SOS/131-A
+    - title: New York City HRA Policy Directive 15-15-ELI, Form W-648M line 42 note ($5 per half month)
+      href: https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=35

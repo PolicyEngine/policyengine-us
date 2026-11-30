@@ -1,0 +1,108 @@
+- name: A dependent student's wages are exempt in the needs test and the grant.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: 35
+        pre_subsidy_rent: 12_000
+      child:
+        age: 16
+        employment_income_before_lsr: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_tanf_earned_income_exempt: [false, true]
+    ny_tanf_gross_earned_income: [0, 0]
+    ny_tanf_income_eligible: true
+    # Need: $252 + $22.50 + $17 + $283 = $574.50, rounded down to $574.
+    ny_tanf: 574
+
+- name: A dependent child who is not a student has countable wages.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: 35
+        pre_subsidy_rent: 12_000
+      child:
+        age: 16
+        is_full_time_student: false
+        employment_income_before_lsr: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_tanf_earned_income_exempt: [false, false]
+    ny_tanf_gross_earned_income: [0, 1_000]
+    ny_tanf_income_eligible: false
+
+- name: The exemption ends at 18, or at 19 for a secondary school student.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: 45
+      child_17:
+        age: 17
+      student_18:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      college_18:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+      student_19:
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_17, student_18, college_18, student_19]
+    spm_units:
+      spm_unit:
+        members: [parent, child_17, student_18, college_18, student_19]
+    households:
+      household:
+        members: [parent, child_17, student_18, college_18, student_19]
+        state_code: NY
+  output:
+    ny_tanf_earned_income_exempt: [false, true, true, false, false]
+
+- name: A minor parent who heads a tax unit has countable wages.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: 17
+        is_tax_unit_head: true
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_tanf_earned_income_exempt: [false, false]

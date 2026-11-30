@@ -77,9 +77,9 @@
     employment_income_before_lsr:
       2026: 24_420
   output:
-    # $2,035 × 35% - $150 = $562.25. $574 - $562.25 = $11.75.
-    # Round the grant down to $11.
-    ny_tanf: 11
+    # $2,035 × 35% - $150 = $562.25. $574.50 - $562.25 = $12.25.
+    # Round the grant down to $12.
+    ny_tanf: 12
 
 - name: An otherwise eligible recipient gets no payment below ten dollars.
   period: 2026-01
@@ -105,7 +105,7 @@
     # $574 - $563.50 = $10.50, rounded down to $10.
     ny_tanf: 10
 
-- name: A recipient receives exactly the ten-dollar minimum.
+- name: A recipient's deficit rounds down to the ten-dollar minimum.
   period: 2026-01
   input:
     state_code:
@@ -119,5 +119,46 @@
     employment_income_before_lsr:
       2026: 23_800
   output:
-    # ($23,800 / 12) × 36% - $150 = $564. $574 - $564 = $10.
+    # ($23,800 / 12) × 36% - $150 = $564. $574.50 - $564 = $10.50,
+    # rounded down to $10.
     ny_tanf: 10
+
+- name: An exact ten-dollar deficit survives wage arithmetic.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_eligible: true
+    ny_tanf_need_standard: 390
+    employment_income_before_lsr:
+      2026: 17_125
+    tanf_gross_unearned_income: 16.25
+  output:
+    # $17,125 / 12 x 36% - $150 = $363.75. $390 - $363.75 - $16.25 = $10.
+    ny_tanf: 10
+
+- name: A current case rounds its June 2015 deficit, not its need.
+  period: 2015-06
+  input:
+    state_code:
+      2015: NY
+    spm_unit_size:
+      2015: 2
+    is_tanf_enrolled: true
+    is_demographic_tanf_eligible: true
+    tanf_gross_unearned_income: 100.25
+  output:
+    # Half-month deficit: $145.75 - $50.125 = $95.625, rounded down to $95.50.
+    # 2 x $95.50 = $191. Rounding need first would give $190.
+    ny_tanf: 191
+
+- name: Grants before June 2015 keep cents.
+  period: 2015-05
+  input:
+    state_code:
+      2015: NY
+    ny_tanf_eligible: true
+    ny_tanf_need_standard: 291.50
+    ny_tanf_countable_income: 100.25
+  output:
+    ny_tanf: 191.25
