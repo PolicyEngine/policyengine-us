@@ -131,8 +131,13 @@
   period: 2026
   input:
     age: 14
+    # Isolate the loss offset from the student exclusion, which would
+    # exclude all $250 a month of net earnings.
+    is_in_k12_school: false
     employment_income: 5_000
     farm_operations_income: -2_000
   output:
+    # 416.1163(b): ($1,491 - $994 - $3,000 / 12) * 12 = 2,964. Without the
+    # offset, $5,000 of wages would leave 964.
     ssi_earned_income: 3_000
     ssi_ineligible_child_allocation: 2_964
