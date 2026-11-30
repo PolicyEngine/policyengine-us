@@ -1,1 +1,1 @@
-Restore the California itemized deduction limitation for alternative minimum tax only when the filer itemizes on the state return.
+Restore the California itemized deduction limitation for alternative minimum tax only for state itemizers, including separate filers whose spouse or registered domestic partner itemizes on a California return.

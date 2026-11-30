@@ -12,4 +12,7 @@ class ca_itemizes(Variable):
     def formula(tax_unit, period, parameters):
         itemized = tax_unit("ca_itemized_deductions", period)
         standard = tax_unit("ca_standard_deduction", period)
-        return itemized > standard
+        filing_status = tax_unit("filing_status", period)
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        spouse_itemizes = tax_unit("ca_separate_filer_itemizes", period)
+        return (separate & spouse_itemizes) | (itemized > standard)

@@ -1,7 +1,7 @@
 # Schedule P (540) Part I, line 18: the amount of itemized deductions
 # disallowed for regular tax under the California high-AGI limitation, which
 # is restored for AMT.
-# https://www.ftb.ca.gov/forms/2024/2024-540-p.pdf#page=1
+# https://www.ftb.ca.gov/forms/2024/2024-540-p.pdf#page=2
 
 - name: No limitation when pre and post limitation deductions are equal
   period: 2026
@@ -38,8 +38,54 @@
   period: 2025
   input:
     state_code: CA
+    ca_agi: 400_000
     ca_standard_deduction: 5_706
     ca_itemized_deductions_pre_limitation: 7_000
     ca_itemized_deductions: 5_706
   output:
+    # Regular taxable income is 400,000 - 5,706 = 394,294.
+    # Adding back 5,706 with no restoration gives AMTI of 400,000.
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_amti_adjustments: 5_706
     ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 400_000
+
+- name: Separate filer follows spouse's California itemization
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_000
+  output:
+    # The limit is min(80% × 17,000, 6% × (452,203 - 252,203)) = 12,000.
+    # The regular deduction is 17,000 - 12,000 = 5,000.
+    # AMTI is 452,203 - 5,000 + 0 - 12,000 = 435,203.
+    ca_itemized_deductions: 5_000
+    ca_itemizes: true
+    ca_deductions: 5_000
+    ca_taxable_income: 447_203
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 12_000
+    ca_pre_exemption_amti: 435_203
+
+- name: Spouse's federal itemization alone leaves the California comparison in place
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_000
+  output:
+    # The regular deduction is 5,706 because it exceeds 5,000.
+    # AMTI is 452,203 - 5,706 + 5,706 - 0 = 452,203.
+    ca_itemizes: false
+    ca_deductions: 5_706
+    ca_amti_adjustments: 5_706
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 452_203
