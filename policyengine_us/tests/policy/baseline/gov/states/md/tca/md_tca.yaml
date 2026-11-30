@@ -154,3 +154,82 @@
     # Net countable income $200.75 is rounded down to $200.
     # Benefit = $727 - $200 = $527
     md_tca: 527
+
+- name: January 2026 payment for a parent and child with no income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        state_code: MD
+  output:
+    # FIA IM 26-13, p. 3: $612 - $0 = $612.
+    md_tca: 612
+
+- name: January 2026 payment for a parent and 20 children with no income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child1: {age: 5}
+      child2: {age: 5}
+      child3: {age: 5}
+      child4: {age: 5}
+      child5: {age: 5}
+      child6: {age: 5}
+      child7: {age: 5}
+      child8: {age: 5}
+      child9: {age: 5}
+      child10: {age: 5}
+      child11: {age: 5}
+      child12: {age: 5}
+      child13: {age: 5}
+      child14: {age: 5}
+      child15: {age: 5}
+      child16: {age: 5}
+      child17: {age: 5}
+      child18: {age: 5}
+      child19: {age: 5}
+      child20: {age: 5}
+    spm_units:
+      spm_unit:
+        members: [
+          parent, child1, child2, child3, child4, child5, child6, child7,
+          child8, child9, child10, child11, child12, child13, child14,
+          child15, child16, child17, child18, child19, child20,
+        ]
+    households:
+      household:
+        state_code: MD
+  output:
+    # FIA IM 26-13, p. 4: $3,269 - $0 = $3,269.
+    md_tca: 3_269
+
+- name: January 2026 payment at the minimum for a parent and child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 602
+    households:
+      household:
+        state_code: MD
+  output:
+    # $602 <= $612 (FIA IM 26-13, p. 3), so the unit meets the income test.
+    # $612 - $602 = $10, the minimum payment (COMAR 07.03.03.13E).
+    md_tca: 10
+    md_tca_income_eligible: true
