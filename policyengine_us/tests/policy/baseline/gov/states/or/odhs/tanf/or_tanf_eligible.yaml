@@ -88,3 +88,76 @@
         state_code: OR
   output:
     or_tanf_eligible: true
+
+- name: Subminimum grants affect eligibility starting in July 2022
+  # In both months, $432 - $422.50 = $9.50, below the $10 payment minimum.
+  # The $10 eligibility test applies starting in July.
+  period: 2022-06
+  input:
+    state_code:
+      2022: OR
+    is_demographic_tanf_eligible:
+      2022-06: true
+      2022-07: true
+    is_citizen_or_legal_immigrant:
+      2022: true
+    or_tanf_income_eligible:
+      2022-06: true
+      2022-07: true
+    or_tanf_resources_eligible:
+      2022-06: true
+      2022-07: true
+    or_tanf_payment_standard:
+      2022-06: 432
+      2022-07: 432
+    or_tanf_adjusted_income:
+      2022-06: 422.50
+      2022-07: 422.50
+  output:
+    or_tanf_eligible:
+      2022-06: true
+      2022-07: false
+    or_tanf:
+      2022-06: 0
+      2022-07: 0
+
+- name: Enrolled family qualifies at the $10 grant boundary
+  # Both $844 and $845 in monthly wages are below the $864 ELI limit.
+  # $432 - 50% × $844 = $10, so the family qualifies for $10.
+  # $432 - 50% × $845 = $9.50, so the family receives $0.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_citizen_or_legal_immigrant:
+          2026: true
+      child:
+        age:
+          2026: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_cash_assets:
+          2026: 0
+        is_tanf_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+    axes:
+      - - name: employment_income_before_lsr
+          count: 2
+          min: 10_128
+          max: 10_140
+          index: 0
+          period: "2026"
+  output:
+    or_tanf_income_eligible: [true, true]
+    or_tanf_eligible: [true, false]
+    or_tanf: [10, 0]

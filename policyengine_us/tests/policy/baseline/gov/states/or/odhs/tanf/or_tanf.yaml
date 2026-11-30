@@ -92,3 +92,24 @@
     or_tanf_adjusted_income: 0
   output:
     or_tanf: 339
+
+- name: Fractional grants round down before and after July 2023
+  # June: $432 - $421.50 = $10.50, rounded down to $10.
+  # July: $432 - $421.25 = $10.75, rounded down to $10.
+  period: 2023-06
+  input:
+    state_code:
+      2023: OR
+    or_tanf_eligible:
+      2023-06: true
+      2023-07: true
+    or_tanf_payment_standard:
+      2023-06: 432
+      2023-07: 432
+    or_tanf_adjusted_income:
+      2023-06: 421.50
+      2023-07: 421.25
+  output:
+    or_tanf:
+      2023-06: 10
+      2023-07: 10
