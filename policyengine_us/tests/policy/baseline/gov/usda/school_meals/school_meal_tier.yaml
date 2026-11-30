@@ -1189,11 +1189,10 @@
     spm_unit_fpg: [0, 0, 0]
     school_meal_tier: [FREE, REDUCED, PAID]
 
-# GaDOE funds both copays in SY2023-24 through federal ESSER funds.
-# Date that school year from July 1 under 7 CFR 210.2. Annual formulas
-# read January 1, so 2023 stays reduced and 2024 first receives coverage.
-# https://gagains.org/wp-content/uploads/2024/05/GAINS-2024-Final-DOAA.pdf#page=86
-# https://content.myconnectsuite.com/api/documents/5c99a830aac74fd7aaac6bfedd1b0ca0#page=27
+# The FY2024 accounting guide identifies ESSER meal reimbursement.
+# The model uses the July 1 school-year boundary in 7 CFR 210.2.
+# Annual formulas read January 1, so modeled coverage first applies in 2024.
+# https://goews.georgia.gov/document/document/2024-fesr-calculation-guide/download#page=20
 # https://www.ecfr.gov/current/title-7/section-210.2
 # For every annual case below, 16,000 / 10,000 = 1.60, between the
 # federal free limit of 1.30 and reduced-price limit of 1.85.
@@ -1209,7 +1208,7 @@
     school_meal_breakfast_tier: REDUCED
     school_meal_lunch_tier: REDUCED
 
-- name: Georgia funds both reduced-price copays with federal funds in 2024.
+- name: Georgia's covered-school estimate first applies in 2024.
   period: 2024
   input:
     state_code: GA
@@ -1220,6 +1219,20 @@
     school_meal_tier: FREE
     school_meal_breakfast_tier: FREE
     school_meal_lunch_tier: FREE
+
+# The reduced-price limit is 1.85 * 10,000 = 18,500. Under the covered-school
+# assumption, 18,500 qualifies for free meals and 18,501 pays full price.
+- name: Georgia's first modeled year preserves the upper income boundary.
+  period: 2024
+  input:
+    state_code: [GA, GA]
+    spm_unit_fpg: [10_000, 10_000]
+    school_meal_countable_income: [18_500, 18_501]
+    meets_school_meal_categorical_eligibility: [false, false]
+  output:
+    school_meal_tier: [FREE, PAID]
+    school_meal_breakfast_tier: [FREE, PAID]
+    school_meal_lunch_tier: [FREE, PAID]
 
 # Georgia funds both copays from July 1, 2024 under HB 916 (FY2025),
 # program 24.13, line 1871.
@@ -1251,10 +1264,10 @@
     school_meal_breakfast_tier: FREE
     school_meal_lunch_tier: FREE
 
-# Georgia funds both copays through June 30, 2027 under HB 974
-# (FY2027), program 24.13.
+# HB 974 (FY2027), program 24.13, funds Nutrition. The state-only estimate
+# assumes enrollment at a covered school in SY2026-27.
 # https://opb.georgia.gov/document/appropriations-bills-current-year/hb-974-fy-2027-appropriations-bill/download#page=75
-- name: Georgia funds both reduced-price copays at the start of 2027.
+- name: Georgia's covered-school estimate includes both meals in 2027.
   period: 2027
   input:
     state_code: GA
@@ -1266,7 +1279,34 @@
     school_meal_breakfast_tier: FREE
     school_meal_lunch_tier: FREE
 
-- name: Georgia retains reduced-price charges after enacted funding ends.
+# 34,624 / 21,640 = 1.60, within the federal reduced-price band.
+# For these meals the state-only estimate assumes a covered school and
+# a $0 charge, even with a Barrow County address.
+- name: Georgia's 2027 covered-school estimate uses the state for a Barrow County address.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_fpg: 21_640
+        school_meal_countable_income: 34_624
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+        county_fips: "13013"
+  output:
+    school_meal_tier: FREE
+    school_meal_breakfast_tier: FREE
+    school_meal_lunch_tier: FREE
+
+- name: Georgia retains reduced-price charges after the modeled funding end.
   period: 2028
   input:
     state_code: GA

@@ -1,10 +1,11 @@
 """Check Georgia's funded copays and the households outside their scope.
 
-GaDOE pays both copays with federal ESSER funds in SY2023-24, then state
-appropriations under HB 916 (FY2025), program 24.13, line 1871; HB 68
-(FY2026), item 155.4; and HB 974 (FY2027), program 24.13. Date the school
-year from July 1 under 7 CFR 210.2. The annual formulas read January 1,
-so coverage changes 2024 through 2027.
+The model assumes enrollment at a covered school. The FY2024 accounting
+guide identifies ESSER meal reimbursement. The model uses the July 1
+school-year boundary in 7 CFR 210.2 for the first year. HB 916 (FY2025),
+line 1871, and HB 68 (FY2026), item 155.4, fund both meals. HB 974
+(FY2027), program 24.13, continues general Nutrition funding. The annual
+formulas read January 1 and apply coverage from 2024 through 2027.
 
 Each draw puts Georgia households beside identical Alabama, Florida and
 North Carolina households in one simulation per year. Generated incomes
