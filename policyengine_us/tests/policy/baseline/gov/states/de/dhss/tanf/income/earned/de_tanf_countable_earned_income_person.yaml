@@ -1,6 +1,6 @@
 # Unit tests for Delaware TANF countable earned income per person
 # 16 Del. Admin. Code SS 4000-4008: $90 work expense + $30 flat + 1/3 disregard
-# Formula: max(0, gross - $90 - $30) * (1 - 0.33)
+# Formula: max(0, gross - $90 - $30) * (2 / 3)
 
 - name: Case 1, various earning levels.
   absolute_error_margin: 0.1
@@ -33,9 +33,9 @@
     # person1: $0 → $0
     # person2: $50 - $90 = $0 (absorbed by work expense)
     # person3: $100 - $90 = $10, $10 - $30 = $0 (absorbed by flat)
-    # person4: $500 - $90 - $30 = $380, $380 * 0.67 = $254.6
-    # person5: $1,000 - $90 - $30 = $880, $880 * 0.67 = $589.6
-    de_tanf_countable_earned_income_person: [0, 0, 0, 254.6, 589.6]
+    # person4: $500 - $90 - $30 = $380, $380 * 2/3 = $253.33
+    # person5: $1,000 - $90 - $30 = $880, $880 * 2/3 = $586.67
+    de_tanf_countable_earned_income_person: [0, 0, 0, 253.33, 586.67]
 
 - name: Case 2, boundary earnings at $90 and $120.
   absolute_error_margin: 0.1
@@ -64,6 +64,59 @@
   output:
     # person1: $90 - $90 = $0
     # person2: $120 - $90 - $30 = $0
-    # person3: $121 - $90 - $30 = $1, $1 * 0.67 = $0.67
-    # person4: $150 - $90 - $30 = $30, $30 * 0.67 = $20.1
-    de_tanf_countable_earned_income_person: [0, 0, 0.67, 20.1]
+    # person3: $121 - $90 - $30 = $1, $1 * 2/3 = $0.67
+    # person4: $150 - $90 - $30 = $30, $30 * 2/3 = $20
+    de_tanf_countable_earned_income_person: [0, 0, 0.67, 20]
+
+- name: First disregard month uses one third of the remainder
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 18_018
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-12: false
+          2026-01: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: DE
+  output:
+    # ($18,018 / 12 - $90 - $30) * 2/3 = $921 for the parent.
+    de_tanf_countable_earned_income_person: [921, 0]
+
+- name: Full-time dependent secondary student wages are excluded at age 18
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 6_000
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 6_000
+    spm_units:
+      family:
+        members: [parent, student, non_student]
+    households:
+      home:
+        members: [parent, student, non_student]
+        state_code: DE
+  output:
+    # The student's $500 is excluded. The non-student counts ($500 - $90 - $30) * 2/3.
+    de_tanf_countable_earned_income_person: [0, 0, 253.33]

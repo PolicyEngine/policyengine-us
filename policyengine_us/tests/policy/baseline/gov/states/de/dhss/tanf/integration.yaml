@@ -396,17 +396,14 @@
     # Monthly gross earned: $500
     # After $90: $410
     # After $30: $380
-    # 0.33 disregard: $125.4
-    # Countable earned: $254.6
-    # Countable total: $254.6
+    # Countable earned and total: $380 * 2/3 = $253.33 (rounded for display)
     # Standard of Need: $1,665.625
-    # Recipient test: $254.6 <= $1,665.625 -> Eligible
-    # Deficit: $1,665.625 - $254.6 = $1,411.025
-    # Remainder: $705.51
-    # Benefit: min($705.51, $338) = $338
-    de_tanf_countable_earned_income_person: [254.6, 0, 0]
-    de_tanf_countable_earned_income: 254.6
-    de_tanf_countable_income: 254.6
+    # Recipient test: $253.33 <= $1,665.625 -> Eligible
+    # Remainder: ($1,665.625 - $380 * 2/3) * 0.50 = $706.15
+    # Benefit: min($706.15, $338) = $338
+    de_tanf_countable_earned_income_person: [253.33, 0, 0]
+    de_tanf_countable_earned_income: 253.33
+    de_tanf_countable_income: 253.33
     de_tanf_net_income_eligible: true
     de_tanf_eligible: true
     de_tanf: 338
@@ -661,17 +658,78 @@
     # RECIPIENT PATH (countable income vs standard of need):
     # After $90: $600 - $90 = $510
     # After $30: $510 - $30 = $480
-    # 0.33 disregard: $480 * 0.33 = $158.4
-    # Countable earned: $480 - $158.4 = $321.6
+    # Countable earned: $480 * 2/3 = $320
     # Standard of Need (size 3): $1,665.625
-    # $321.6 < $1,665.625 -> ELIGIBLE as recipient
-    # Deficit: $1,665.625 - $321.6 = $1,344.025
-    # Remainder: $1,344.025 * 0.50 = $672.01
-    # Benefit: min($672.01, $338) = $338
+    # $320 < $1,665.625 -> ELIGIBLE as recipient
+    # Deficit: $1,665.625 - $320 = $1,345.625
+    # Remainder: $1,345.625 * 0.50 = $672.81
+    # Benefit: min($672.81, $338) = $338
     de_tanf_gross_income: 600
-    de_tanf_countable_earned_income: 321.6
-    de_tanf_countable_income: 321.6
+    de_tanf_countable_earned_income: 320
+    de_tanf_countable_income: 320
     de_tanf_standard_of_need: 1_665.625
     de_tanf_net_income_eligible: true
     de_tanf_eligible: true
     de_tanf: 338
+
+- name: Dependent child's wages are excluded from TANF income
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 6_000
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: DE
+  output:
+    # The child's $6,000 / 12 = $500 does not count in any income test.
+    # With $0 countable income the grant reaches the $270 payment standard.
+    de_tanf_gross_income: 0
+    de_tanf_earned_income_deduction: 0
+    de_tanf_net_income: 0
+    de_tanf_countable_income: 0
+    de_tanf_eligible: true
+    de_tanf: 270
+
+- name: Applicant work deduction only offsets the same earner's wages
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 5_400
+      second_parent:
+        age: 31
+        employment_income_before_lsr: 360
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, second_parent, child]
+        is_tanf_enrolled: false
+    tax_units:
+      family:
+        members: [parent, second_parent, child]
+    households:
+      home:
+        members: [parent, second_parent, child]
+        state_code: DE
+  output:
+    # $450 - $90 + $30 - $30 = $360. This exceeds the $338 applicant limit.
+    de_tanf_net_income: 360
+    de_tanf_net_income_eligible: false
+    de_tanf_eligible: false
+    de_tanf: 0

@@ -8,7 +8,7 @@ class de_tanf_countable_earned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008",
+        "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5",
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/detanfstateplan2017.pdf#page=6",
     )
     defined_for = StateCode.DE
@@ -26,7 +26,7 @@ class de_tanf_countable_earned_income_person(Variable):
         # See: https://help.workworldapp.com/wwwebhelp/de_earned_income_disregards_tanf_and_ga.htm
         p = parameters(period).gov.states.de.dhss.tanf.income
 
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("de_tanf_gross_earned_income", period)
         has_earnings = gross_earned > 0
 
         # Step 1: Subtract $90 work expense per earner
