@@ -30,3 +30,38 @@
         members: [p1, p2]
   output:
     fcc_fpg_ratio: 3
+
+- name: A dependent's wages count toward household income
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 38_000
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 4_000
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+    families:
+      family:
+        members: [parent, student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        spm_unit_fpg: 20_000
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # 47 CFR 54.400(f): ($38,000 + $4,000) / $20,000.
+    irs_gross_income: [38_000, 0]
+    fcc_fpg_ratio: 2.1

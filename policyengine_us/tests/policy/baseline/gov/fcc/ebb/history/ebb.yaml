@@ -264,3 +264,83 @@
   output:
     ebb: 180
     acp: 180
+
+# Household income of $42,000 is 210% of a $20,000 guideline, above ACP's 200% limit,
+# and no program qualifies the household. ACP would pay $0, so EBB pays 2 × $30.
+- name: A dependent's wages above the ACP income limit leave legacy EBB in place
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 38_000
+        medicaid_enrolled: false
+        pell_grant: 0
+        ssi: 0
+        wic: 0
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 4_000
+        medicaid_enrolled: false
+        pell_grant: 0
+        ssi: 0
+        wic: 0
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+    families:
+      family:
+        members: [parent, student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        spm_unit_fpg: 20_000
+        broadband_cost_after_lifeline: 360
+        enrolled_in_ebb: true
+        experienced_covid_income_loss: true
+        free_school_meals: 0
+        lifeline: 0
+        reduced_price_school_meals: 0
+        snap: 0
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    fcc_fpg_ratio: 2.1
+    is_acp_eligible: false
+    ebb: 60
+    acp: 0
+
+# $359.88 / 12 = $29.99, under both caps, so only ACP pays.
+- name: A cost one cent a month below the ACP cap has no legacy reduction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    is_ebb_eligible: true
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 359.88
+  output:
+    ebb: 0
+    acp: 359.88
+
+# $360.12 / 12 = $30.01, one cent above the ACP cap. EBB pays 2 × $30.01 and ACP 10 × $30.
+- name: A cost one cent a month above the ACP cap keeps legacy EBB
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    is_ebb_eligible: true
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 360.12
+  output:
+    ebb: 60.02
+    acp: 300

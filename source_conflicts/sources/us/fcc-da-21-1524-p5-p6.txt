@@ -1,0 +1,22 @@
+Source: https://docs.fcc.gov/public/attachments/DA-21-1524A1.pdf#page=5
+PDF pages 5-6, paragraphs 14-15, text extracted with pdftotext -layout (poppler); page headers and footnotes excluded.
+
+        14.      Households Eligible for the 60-day Transition Period. The Infrastructure Act provides
+for a 60-day transition period for households that were enrolled in the EBB Program before December 31,
+2021.34 The transition period allows all such households to continue to receive the $50 per month EBB
+Program subsidy, rather than the $30 per month ACP subsidy, for the first 60 days of the Affordable
+Connectivity Program.35 In order to continue to receive a monthly discount off an internet service bill of
+the EBB Program subsidy amount during the transition period, the household must be enrolled in the EBB
+Program (which means both qualified for the EBB Program and enrolled with a service provider in
+NLAD) prior to 6:00 p.m. EST on December 30, 2021, and must not otherwise be subject to de-
+enrollment.36
+         15.     The 60-day transition period will begin December 31, 2021 and continue through March
+1, 2022. During the transition period, legacy EBB Program households who are not otherwise subject to
+de-enrollment can transfer their benefit to another participating service provider and continue to receive
+their EBB Program subsidy amount through the end of the transition period. Service providers will be
+eligible for reimbursement at the EBB Program levels for broadband service discounts that they pass on to
+legacy EBB Program households during the 60-day transition period, subject to the usage and de-
+enrollment rules.37 Broadband service discounts issued to participating households after the end of the
+transition period will only be eligible for reimbursement up to the applicable ACP benefit level. We
+direct USAC to provide additional guidance to service providers concerning the administration of the
+transition period and submitting claims for legacy EBB Program subscribers.

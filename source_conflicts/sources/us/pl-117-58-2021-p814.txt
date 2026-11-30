@@ -1,0 +1,62 @@
+Source: https://www.govinfo.gov/content/pkg/PLAW-117publ58/pdf/PLAW-117publ58.pdf#page=814
+PDF page 814 (printed 135 Stat. 1242), legal text extracted with pdftotext -layout -x 85 -y 80 -W 445 -H 640 (poppler); production footers excluded.
+
+135 STAT. 1242             PUBLIC LAW 117–58—NOV. 15, 2021
+
+                                       (III) by redesignating subparagraphs (D) and
+                                 (E) as subparagraphs (C) and (D), respectively;
+                                       (IV) in subparagraph (C), as so redesignated,
+                                 by striking ‘‘or’’ at the end;
+                                       (V) in subparagraph (D), as so redesignated—
+                                            (aa) by striking ‘‘or COVID–19’’; and
+                                            (bb) by striking the period at the end and
+                                       inserting ‘‘; or’’; and
+                                       (VI) by adding at the end the following:
+                            ‘‘(E) at least one member of the household receives
+                       assistance through the special supplemental nutritional
+                       program for women, infants, and children established by
+                       section 17 of the Child Nutrition Act of 1996 (42 U.S.C.
+                       1786).’’;
+                                 (ii) in paragraph (7)—
+                                       (I) by striking ‘‘which shall be no more than
+                                 the standard rate for an internet service offering
+                                 and associated equipment,’’; and
+                                       (II) by striking ‘‘$50’’ and inserting ‘‘$30’’;
+                                 (iii) in paragraph (8), as so redesignated by sub-
+                            section (a) of this section, by striking ‘‘, offered in
+                            the same manner, and on the same terms, as described
+                            in any of such provider’s offerings for broadband inter-
+                            net access service to such household, as on December
+                            1, 2020’’; and
+                                 (iv) by striking paragraph (12), as so redesignated
+                            by subsection (a) of this section; and
+                            (B) in subsection (b)(6)—
+                                 (i) by striking subparagraph (A);
+                                 (ii) by redesignating subparagraphs (B), (C), and
+                            (D) as subparagraphs (A), (B), and (C), respectively;
+                            and
+                                 (iii) in subparagraph (A), as so redesignated—
+                                       (I) by striking clause (i); and
+                                       (II) by redesignating clauses (ii), (iii), and (iv)
+                                 as clauses (i), (ii), and (iii), respectively.
+Time period.           (2) APPLICABILITY OF AMENDMENT TO ELIGIBILITY.— A
+47 USC 1752       household that qualified for the Affordable Connectivity Pro-
+note.             gram under section 904 of division N of the Consolidated Appro-
+                  priations Act, 2021 (Public Law 116–260) before the effective
+                  date in paragraph (1) and, as of that effective date, would,
+                  but for this subparagraph, see a reduction in the amount of
+                  the affordable connectivity benefit under the Program, shall,
+                  during the 60-day period beginning on that effective date, be
+                  eligible for the affordable connectivity benefit in the amount
+                  in effect with respect to that household, as of the day before
+                  that effective date.
+                       (3) TRANSITION.—After the effective date under paragraph
+                  (1), an eligible household that was participating in the Emer-
+                  gency Broadband Benefit Program under section 904 of division
+                  N of the Consolidated Appropriations Act, 2021 (Public Law
+                  116–260) on the day before the date of enactment of this Act
+                  and qualifies for the Affordable Connectivity Program estab-
+                  lished under that section (as amended by this section) shall
+                  continue to have access to an affordable service offering.
+Effective date.        (4) CERTIFICATION REQUIRED.—On the date on which the
+                  amounts appropriated under section 904(i)(2) of division N of

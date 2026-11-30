@@ -367,3 +367,27 @@
     acp_may_2024_discount: 5
   output:
     acp: 125
+
+# $1,200 / 12 = $100. June 2023-April 2024 pays 11 × $30. May pays the $5 discount.
+- name: A rolling year ending in May 2024 uses the reported May discount
+  period: year:2023-06
+  input:
+    is_ebb_eligible: false
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1_200
+    acp_may_2024_discount: 5
+  output:
+    acp: 335
+
+# Eleven full discounts pay 11 × $30. May pays $0.
+- name: A rolling year ending in May 2024 accepts no May discount
+  period: year:2023-06
+  input:
+    is_ebb_eligible: false
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1_200
+    acp_may_2024_discount: 0
+  output:
+    acp: 330
