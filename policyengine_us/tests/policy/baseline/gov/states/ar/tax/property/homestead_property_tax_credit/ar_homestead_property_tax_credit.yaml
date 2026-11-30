@@ -115,3 +115,47 @@
     ar_homestead_property_tax_credit: 600
     ar_homestead_property_tax_credit_qualified_tax_after_credit: 600
     ar_homestead_property_tax_credit_bill_after_credit: 680
+
+# Assessment 2024 is outside model coverage. Both availability flags and
+# eligibility are false, so the credit, balances and diagnostic default to $0.
+- name: "Case 6, complete parcel facts do not enable the unsupported 2024 assessment year."
+  period: 2024
+  input:
+    state_code: AR
+    ar_homestead_property_tax_credit_qualified_property_taxes: 1_200
+    ar_homestead_property_tax_credit_property_in_arkansas: true
+    ar_homestead_property_tax_credit_homestead_qualified: true
+    ar_homestead_property_tax_credit_registered: true
+    ar_homestead_property_tax_credit_claims_disabled_veteran_exemption: false
+    ar_homestead_property_tax_credit_claimant: true
+    ar_homestead_property_tax_credit_facts_available: true
+    ar_homestead_property_tax_credit_bill_before_credit: 1_280
+  output:
+    ar_homestead_property_tax_credit_inputs_available: false
+    ar_homestead_property_tax_credit_eligible: false
+    ar_homestead_property_tax_credit: 0
+    ar_homestead_property_tax_credit_qualified_tax_after_credit: 0
+    ar_homestead_property_tax_credit_bill_available: false
+    ar_homestead_property_tax_credit_bill_after_credit: 0
+    taxsim_state_property_tax_credit: 0
+
+# Act 49 of 2017, section 2, includes a buyer under a recorded purchase contract.
+# Credit = min($450, $675) = $450. Qualified tax left = $450 - $450 = $0.
+# The full bill still includes other charges: $530 - $450 = $80.
+- name: "Case 7, a registered buyer under a recorded purchase contract qualifies."
+  period: 2026
+  input:
+    state_code: AR
+    ar_homestead_property_tax_credit_qualified_property_taxes: 450
+    ar_homestead_property_tax_credit_property_in_arkansas: true
+    ar_homestead_property_tax_credit_homestead_qualified: true
+    ar_homestead_property_tax_credit_registered: true
+    ar_homestead_property_tax_credit_claims_disabled_veteran_exemption: false
+    ar_homestead_property_tax_credit_claimant: true
+    ar_homestead_property_tax_credit_facts_available: true
+    ar_homestead_property_tax_credit_bill_before_credit: 530
+  output:
+    ar_homestead_property_tax_credit_eligible: true
+    ar_homestead_property_tax_credit: 450
+    ar_homestead_property_tax_credit_qualified_tax_after_credit: 0
+    ar_homestead_property_tax_credit_bill_after_credit: 80

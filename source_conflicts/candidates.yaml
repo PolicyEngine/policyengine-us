@@ -612,6 +612,35 @@ candidates:
   note: 'PE-US follows DFA''s guidance: ar_gambling_loss_deduction has no 2015 start date, and its 2014 test deducts
     losses up to winnings (ar_gambling_loss_deduction.py). The earlier ruling is undated and followed guidance;
     the October 2026 statute-first rule requires changing the pre-2015 model treatment.'
+- id: us-ar:homestead-credit-recorded-purchase-contract
+  program: homestead-property-tax-credit
+  years:
+    from: 2026
+    to: 2026
+    type: program
+    note: Arkansas property tax assessment year.
+  question: Can a buyer with a recorded purchase contract qualify for the homestead credit before becoming the owner of record?
+  sources:
+  - kind: statute
+    citation: Ark. Code 26-26-1122(a)(5)(A)(ii), Act 49 of 2017 section 2, PDF page 2
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2017R%2FPublic%2FACT49.pdf#page=2
+  - kind: form
+    citation: Sebastian County Homestead Tax Credit Registration Form, ownership declaration
+    url: https://sebastiancountyar.gov/Portals/0/Content/Assessor/Downloads/Homestead%20Tax%20Credit%20Form%202026.html
+  readings:
+    statute: A buyer under a recorded contract to purchase the property meets the ownership requirement.
+    other: A literal reading of the county declaration requires the applicant to be the owner of record.
+  example: A registered 2026 buyer with $450 in qualified tax and a $530 bill receives a $450 credit and owes $80
+    under the statute. Under the literal form reading, the credit is $0 and the bill remains $530.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ar/tax/property/homestead_property_tax_credit/ar_homestead_property_tax_credit_homestead_qualified.py
+    - policyengine_us/variables/gov/states/ar/tax/property/homestead_property_tax_credit/ar_homestead_property_tax_credit_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10913
+  state: unreviewed
+  note: Act 49 section 2 is transcribed in source_conflicts/sources/us-ar/act-49-2017-p2.txt.
 - id: us-ar:income-tax-above-table-formula
   program: income-tax
   years:
