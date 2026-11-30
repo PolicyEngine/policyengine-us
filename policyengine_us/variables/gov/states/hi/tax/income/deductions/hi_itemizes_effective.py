@@ -9,11 +9,10 @@ class hi_itemizes_effective(Variable):
     defined_for = StateCode.HI
     reference = (
         "https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf#page=10",
-        "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=15",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec63.pdf#page=2",
     )
 
     def formula(tax_unit, period, parameters):
         required = tax_unit("hi_required_to_itemize", period)
-        eligible = tax_unit("hi_itemized_deductions_eligible", period)
         election = tax_unit("hi_itemizes", period)
-        return required | (eligible & election)
+        return required | election

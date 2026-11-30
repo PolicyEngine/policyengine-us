@@ -55,7 +55,7 @@
     hi_itemized_deductions_eligible: false
     hi_itemizes: false
 
-- name: Head of household itemization starts above the updated regular standard
+- name: A head of household defaults to itemization above the applicable standard deduction
   period: 2025
   input:
     state_code: HI
@@ -105,18 +105,36 @@
     hi_itemizes_effective: true
     hi_deductions: 275
 
-- name: An itemizing election cannot bypass Hawaii itemization eligibility
+- name: A federal nonresident alien can supply the Hawaii mandatory itemization flag
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    hi_required_to_itemize: true
+    hi_itemizes: false
+    hi_itemized_deductions: 275
+  output:
+    # The supplied requirement makes the standard deduction $0 and the deduction $275.
+    hi_standard_deduction: 0
+    hi_itemizes_effective: true
+    hi_deductions: 275
+
+- name: A filer can elect Hawaii itemization below the standard deduction
   period: 2025
   input:
     state_code: HI
     filing_status: SINGLE
     hi_itemizes: true
     hi_itemized_deductions: 1_000
+    hi_agi: 30_000
+    hi_exemptions: 1_144
   output:
-    # $1,000 is below $4,400, so the filer deducts $4,400.
+    # The filer elects $1,000. $30,000 - $1,000 - $1,144 = $27,856.
+    hi_standard_deduction: 4_400
     hi_itemized_deductions_eligible: false
-    hi_itemizes_effective: false
-    hi_deductions: 4_400
+    hi_itemizes_effective: true
+    hi_deductions: 1_000
+    hi_taxable_income: 27_856
 
 - name: A required Hawaii itemizer with zero expenses cannot use nonitemizer charity
   period: 2026
@@ -172,6 +190,20 @@
     hi_standard_deduction: 4_400
     hi_itemized_deductions_eligible: false
     hi_itemizes_effective: false
+    hi_deductions: 4_400
+
+- name: A separate filer can elect Hawaii itemization on a tie
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SEPARATE
+    hi_itemizes: true
+    hi_itemized_deductions: 4_400
+  output:
+    # Both methods deduct $4,400. The election chooses itemization.
+    hi_standard_deduction: 4_400
+    hi_itemized_deductions_eligible: false
+    hi_itemizes_effective: true
     hi_deductions: 4_400
 
 - name: Eligibility remains true when standard plus charity ties itemized deductions

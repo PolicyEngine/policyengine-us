@@ -8,7 +8,7 @@ class hi_itemizes(Variable):
     documentation = (
         "The requested election defaults to the method that yields the larger "
         "permitted deduction. Use hi_itemizes_effective for the result after "
-        "mandatory itemization and eligibility rules are applied."
+        "applying mandatory itemization."
     )
     definition_period = YEAR
     defined_for = StateCode.HI

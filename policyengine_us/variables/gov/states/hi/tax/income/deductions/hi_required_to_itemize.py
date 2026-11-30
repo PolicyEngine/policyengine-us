@@ -7,8 +7,10 @@ class hi_required_to_itemize(Variable):
     label = "Required to itemize deductions on the Hawaii resident return"
     documentation = (
         "The filer files a separate Hawaii return and their spouse itemizes "
-        "on the Hawaii return, or files a return for a period of less than "
-        "12 months because of a change in annual accounting period."
+        "on the Hawaii return, files a return for a period of less than 12 "
+        "months because of a change in annual accounting period, or is a "
+        "Hawaii resident who must itemize as a federal nonresident alien "
+        "under HAR §18-235-1.10(d), Example 6."
     )
     definition_period = YEAR
     defined_for = StateCode.HI

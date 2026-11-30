@@ -3589,6 +3589,37 @@ candidates:
   state: ruled
   note: Ruled in October 2026 under the statute-first rule; N-364 first exists for 2025, so earlier claiming procedures
     need separate verification.
+- id: us-hi:resident-itemization-election
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Can a Hawaii resident elect itemization when allowable itemized deductions are at or below the applicable
+    standard deduction?
+  sources:
+  - kind: statute
+    citation: HRS §235-2.4(a), PDF p. 10
+    url: https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf#page=10
+  - kind: statute
+    citation: IRC §63(e), PDF p. 2
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec63.pdf#page=2
+  - kind: instructions
+    citation: 2025 Form N-11 instructions, You Choose to Itemize, PDF p. 15
+    url: https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=15
+  readings:
+    statute: HRS §235-2.4(a) incorporates IRC §63(e), which permits the election on the return without a dollar minimum.
+    other: The instructions condition voluntary itemization on allowable itemized deductions exceeding the applicable
+      standard deduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/tax/income/deductions/hi_itemizes_effective.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11149
+  state: ruled
+  note: Use the applicable standard deduction in the default comparison. An explicit election controls where the
+    standard deduction is available. The instruction excerpt is in source_conflicts/sources/us-hi/n11-instructions-2025-p15.txt.
 - id: us-hi:joint-return-claimable-spouse-exemption
   program: income-tax
   years:
