@@ -1,0 +1,10 @@
+description: New Mexico rounds the state and local income or sales tax share to this many decimal places for the SALT add-back.
+values:
+  2025-01-01: 4
+metadata:
+  unit: int
+  period: year
+  label: New Mexico SALT add-back ratio rounding places
+  reference:
+    - title: 2025 New Mexico PIT-1 instructions, page 24, line 10 worksheet
+      href: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=24
