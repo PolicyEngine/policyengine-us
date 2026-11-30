@@ -113,3 +113,23 @@
       state_code: DE
   output:
     de_subtractions: [200, 0]
+
+- name: A signed interest input leaves a dependent's subtraction at zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        us_govt_interest_person: 200
+        taxable_interest_income: 200
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        us_govt_interest_person: -50
+    household:
+      state_code: DE
+  output:
+    # A dependent's signed input cannot create a filer subtraction.
+    de_subtractions: [200, 0]

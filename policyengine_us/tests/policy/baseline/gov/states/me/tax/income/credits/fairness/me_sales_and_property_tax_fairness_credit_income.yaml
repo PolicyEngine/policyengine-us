@@ -239,3 +239,25 @@
       state_code: ME
   output:
     me_sales_and_property_tax_fairness_credit_income: 26_500
+
+- name: A child's survivor benefits stay off the filer's fairness credit income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 82
+        is_tax_unit_head: true
+        social_security_retirement: 18_000
+        taxable_pension_income: 8_000
+        tax_exempt_interest_income: 500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        tax_exempt_interest_income: 50_000
+        social_security_survivors: 10_000
+    household:
+      state_code: ME
+  output:
+    # $8,000 of pension, $18,000 of Social Security and $500 of interest.
+    me_sales_and_property_tax_fairness_credit_income: 26_500

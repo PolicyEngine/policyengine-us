@@ -50,3 +50,22 @@
       state_code: SC
   output:
     sc_net_capital_gain_deduction: 4_400
+
+- name: The filer keeps their deduction when a dependent has a short-term loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -8_000
+    household:
+      state_code: SC
+  output:
+    # 44% of $10,000.
+    sc_net_capital_gain_deduction: 4_400

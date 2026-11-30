@@ -139,3 +139,26 @@
       state_code: VT
   output:
     vt_percentage_capital_gains_exclusion: 20_000
+
+- name: The filer allocates their own Form 4952 election using their own qualified dividends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 100_000
+        long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 100_000
+        qualified_dividend_income: 100_000
+        investment_income_elected_form_4952: 100_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        qualified_dividend_income: 100_000
+        investment_income_elected_form_4952: 50_000
+    household:
+      state_code: VT
+  output:
+    # Half the $100,000 election falls on gains. The filer excludes 40% of $50,000.
+    vt_percentage_capital_gains_exclusion: 20_000

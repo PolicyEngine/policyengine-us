@@ -33,3 +33,26 @@
   output:
     mt_taxable_social_security_joint: 5_350
     taxable_social_security: [5_350, 0]
+
+- name: A dependent's deductions stay off the filer's Social Security worksheet
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        employment_income: 20_000
+        social_security_retirement: 30_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        mt_applicable_ald_deductions: 1_000
+        student_loan_interest_ald: 500
+        mt_subtractions: 1_500
+    household:
+      state_code: MT
+  output:
+    # 50% of $9,000 plus 85% of $1,000.
+    mt_taxable_social_security_joint: 5_350

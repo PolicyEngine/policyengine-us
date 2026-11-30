@@ -12,7 +12,8 @@ class vt_percentage_capital_gains_exclusion(Variable):
     definition_period = YEAR
     defined_for = StateCode.VT
     reference = (
-        "https://tax.vermont.gov/sites/tax/files/documents/IN-153-2024.pdf#page=2",
+        # PDF pages 1-2
+        "https://tax.vermont.gov/sites/tax/files/documents/IN-153-2024.pdf#page=1",
         "https://legislature.vermont.gov/statutes/section/32/151/05811",
     )
 

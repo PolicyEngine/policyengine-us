@@ -219,3 +219,28 @@
     # step 9: 70,000; step 11: 70,000 - 62,090 = 7,910; step 12: 1,582;
     # step 14: 4,090 - 1,582 = 2,508; step 18: min(2,508, 8,500).
     mn_social_security_subtraction: 2_508
+
+- name: A dependent's student loan interest leaves the filer's subtraction unchanged
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        employment_income: 60_000
+        social_security_retirement: 20_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        student_loan_interest: 500
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        above_the_line_deductions: 1_000
+    household:
+      state_code: MN
+  output:
+    # $4,260 less 20% of ($60,000 + $10,000 - $1,000 - $64,670).
+    mn_social_security_subtraction: 3_394

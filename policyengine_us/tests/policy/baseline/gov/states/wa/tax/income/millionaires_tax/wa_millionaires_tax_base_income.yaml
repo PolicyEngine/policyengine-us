@@ -1,0 +1,21 @@
+- name: The filer leaves a dependent's gains and interest out of the tax base
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 1_200_000
+        long_term_capital_gains: 100_000
+        tax_exempt_interest_income: 1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+        tax_exempt_interest_income: 25_000
+    household:
+      state_code: WA
+  output:
+    # $1,300,000 of AGI less $100,000 of gains plus $1,000 of interest.
+    wa_millionaires_tax_base_income: 1_201_000

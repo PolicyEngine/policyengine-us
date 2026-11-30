@@ -938,3 +938,41 @@
       state_code: CA
   output:
     ca_yctc: 1_189
+
+- name: A dependent's gain cannot restore the credit past the filer's loss limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -40_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: CA
+  output:
+    # The filer has a $40,000 loss before the federal cap.
+    ca_yctc: 0
+
+- name: A dependent's gain cannot put the filer past the credit's loss limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: CA
+  output:
+    # The filer has a $30,000 loss before the federal cap.
+    ca_yctc: 1_189
