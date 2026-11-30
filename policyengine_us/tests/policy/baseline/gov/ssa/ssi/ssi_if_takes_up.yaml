@@ -435,3 +435,18 @@
     # adds a $22 federally paid blind allowance, so combined SSI is $22.50.
     ssi: 0.5
     ia_ssa_federal: 22
+
+- name: New York applies the standalone minimum after state administration starts.
+  period: 2014-10
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2014: NY}
+    age: {2014: 70}
+    social_security_retirement: {2014: 8_886}
+  output:
+    # $721 - ($8,886 / 12 - $20) = $0.50. The $87 living-alone
+    # supplement is federally paid in September and state-paid in October
+    # (POMS SI 01415.046 A and L).
+    ssi:
+      2014-09: 0.5
+      2014-10: 1

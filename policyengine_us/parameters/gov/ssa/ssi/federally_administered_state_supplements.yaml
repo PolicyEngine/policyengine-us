@@ -1,24 +1,26 @@
 description: The Social Security Administration administers optional state SSI supplements in these jurisdictions.
 values:
   1985-12-01: null
-  2025-01-01:
-    - CA
-    - DC
-    - DE
-    - HI
-    - IA
-    - MI
-    - MT
-    - NJ
-    - NV
-    - PA
-    - RI
-    - VT
+  1999-01-01: [CA, DC, DE, HI, IA, MA, MI, MT, NJ, NV, NY, PA, RI, UT, VT, WA]
+  # January 2003 is the first published schedule that excludes Washington.
+  2003-01-01: [CA, DC, DE, HI, IA, MA, MI, MT, NJ, NV, NY, PA, RI, UT, VT]
+  2012-04-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, NY, PA, RI, UT, VT]
+  # January 2014 is the first published schedule that excludes Utah.
+  2014-01-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, NY, PA, RI, VT]
+  2014-10-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, PA, RI, VT]
 metadata:
   label: Jurisdictions with federally administered SSI supplements
   unit: list
   period: month
   reference:
+    - title: SSA POMS SI 01415.031 - Federally Administered Optional Supplementary Payment Programs for January 1999
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501415031
+    - title: SSA POMS SI 01415.035 - Federally Administered Optional Supplementary Payment Programs for January 2003
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501415035
+    - title: SSA POMS SI 01415.044 A - January 2012 administration and Massachusetts transition
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501415044#a
+    - title: SSA POMS SI 01415.046 A - January 2014 administration and New York transition
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501415046#a
     - title: SSA POMS SI 01415.058 A - Federally Administered Optional Supplementary Payment Programs for January 2026
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#a
     - title: SSA POMS SI 01415.057 A - Federally Administered Optional Supplementary Payment Programs for January 2025
