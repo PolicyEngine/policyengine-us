@@ -23,7 +23,9 @@ class tx_ccs_payment_rate(Variable):
         "https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy25-board-max-provider-payment-rates-4-age-groups-twc.pdf",
         "https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy25-board-max-provider-payment-rates-8-age-groups-twc.pdf",
         "https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy26-board-max-provider-payment-rates-twc.pdf",
-        "https://www.childcare.texas.gov/sites/default/files/providers/documents/bcy27-provider-payment-rates-wd-16-26-att1-twc.pdf",
+        # PDF pages 1-28
+        "https://www.childcare.texas.gov/sites/default/files/providers/documents/bcy27-provider-payment-rates-wd-16-26-att1-twc.pdf#page=1",
+        "https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=22",
         "https://www.sos.state.tx.us/texreg/archive/September182026/Adopted%20Rules/40.SOCIAL%20SERVICES%20AND%20ASSISTANCE.html",
     )
 
@@ -59,6 +61,14 @@ class tx_ccs_payment_rate(Variable):
             year = period.start.year
             month = period.start.month
             bcy_year = year + where(month >= 10, 1, 0)
+            if bcy_year >= 2027:
+                # Under 40 TAC §809.20(b), TSR alone does not enhance school-age rates.
+                school_age_tsr = (
+                    (age_category == age_category.possible_values.AGE_6_13_YEARS)
+                    & (provider_rating == rating_labels.TSR)
+                    & (provider_type != provider_type.possible_values.RELATIVE)
+                )
+                rating = where(school_age_tsr, "REG", rating)
             daily_rate = _lookup_expanded_rate(
                 bcy_year,
                 region,
@@ -72,7 +82,7 @@ class tx_ccs_payment_rate(Variable):
                 care_schedule
             ]
 
-        return daily_rate * attending_days_per_month
+        return daily_rate * max_(attending_days_per_month, 0)
 
 
 def _lookup_expanded_rate(

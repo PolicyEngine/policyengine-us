@@ -646,6 +646,71 @@
     # TWC BCY27 p. 1: $42.02 * 10 = $420.20.
     tx_ccs_payment_rate: 420.20
 
+- name: South Plains relative NONE at exactly 18 months
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &south_plains_relative
+    age: 1.5
+    is_tax_unit_dependent: true
+    is_citizen_or_legal_immigrant: true
+    state_code: TX
+    tx_ccs_workforce_board_region: SOUTH_PLAINS
+    tx_ccs_provider_type: RELATIVE
+    tx_ccs_provider_rating: NONE
+    tx_ccs_care_schedule: PART_TIME
+    childcare_attending_days_per_month: 10
+  output:
+    # TWC BCY26 and BCY27 p. 23: $12.04 * 10 = $120.40, then $14.04 * 10 = $140.40.
+    tx_ccs_payment_rate: {2026-09: 120.40, 2026-10: 140.40}
+
+- name: Zero relative-care days
+  period: 2026
+  input: {<<: *south_plains_relative, childcare_attending_days_per_month: 0}
+  output:
+    # TWC BCY27 p. 23: $14.04 * 0 = $0.
+    tx_ccs_payment_rate: {2026-10: 0}
+
+- name: Negative relative-care days cannot yield a negative cap
+  period: 2026
+  input: {<<: *south_plains_relative, childcare_attending_days_per_month: -1}
+  output:
+    # TWC BCY27 p. 23: $14.04 * max(-1, 0) = $0.
+    tx_ccs_payment_rate: {2026-10: 0}
+
+- name: BCY27 Alamo school-age Texas School Ready without Rising Star certification
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &alamo_school_age_tsr
+    age: 6
+    is_tax_unit_dependent: true
+    is_citizen_or_legal_immigrant: true
+    state_code: TX
+    tx_ccs_workforce_board_region: ALAMO
+    tx_ccs_provider_type: LCCC
+    tx_ccs_provider_rating: TSR
+    tx_ccs_care_schedule: FULL_TIME
+    childcare_attending_days_per_month: 10
+  output:
+    # 40 TAC 809.20(b)(2) excludes school-age TSR from the enhancement.
+    # TWC BCY27 p. 1: regular $46.80 * 10 = $468.00.
+    tx_ccs_payment_rate: {2026-10: 468.00}
+
+- name: BCY27 Alamo school-age Two-Star provider gets the enhanced rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *alamo_school_age_tsr, tx_ccs_provider_rating: TRS2}
+  output:
+    # 40 TAC 809.20(b)(1) covers all age groups. TWC BCY27 p. 1: $49.15 * 10 = $491.50.
+    tx_ccs_payment_rate: {2026-10: 491.50}
+
+- name: BCY27 Alamo preschool Texas School Ready gets the enhanced rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *alamo_school_age_tsr, age: 5}
+  output:
+    # 40 TAC 809.20(b)(2) covers preschool. TWC BCY27 p. 1: $49.99 * 10 = $499.90.
+    tx_ccs_payment_rate: {2026-10: 499.90}
+
 - name: BCY23 to BCY24 - ALAMO LCCC TRS2 Infant Full Time
   period: 2023
   input:
