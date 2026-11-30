@@ -223,3 +223,58 @@
     nc_taxable_income: 57_250
     # 57,250 * 4.5%.
     nc_income_tax: 2_576.25
+
+- name: North Carolina itemizes wagering losses while the federal return takes the standard deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        gambling_winnings: 10_000
+        gambling_losses: 12_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        charitable_deduction: 3_000
+    households:
+      household:
+        members: [head]
+        state_code: NC
+  output:
+    # $60,000 wages + $10,000 gambling winnings = $70,000 federal AGI.
+    adjusted_gross_income: 70_000
+    tax_unit_itemizes: false
+    # $3,000 charity + min($12,000 losses, $10,000 winnings) = $13,000,
+    # above the $12,750 North Carolina standard deduction.
+    nc_itemized_deductions: 13_000
+    nc_standard_or_itemized_deductions: 13_000
+    # ($70,000 - $13,000) x 4.25% = $2,422.50.
+    nc_taxable_income: 57_000
+    nc_income_tax: 2_422.50
+
+- name: North Carolina adds wagering losses above the mortgage and property tax cap.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        home_mortgage_interest: 25_000
+        gambling_winnings: 10_000
+        gambling_losses: 12_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NC
+  output:
+    # min($25,000 mortgage interest, $20,000 cap) = $20,000.
+    nc_mortgage_and_property_tax_deduction: 20_000
+    # min($12,000 losses, $10,000 winnings) = $10,000, outside the cap.
+    nc_wagering_losses_deduction: 10_000
+    # $20,000 capped mortgage interest + $10,000 wagering losses = $30,000.
+    nc_itemized_deductions: 30_000

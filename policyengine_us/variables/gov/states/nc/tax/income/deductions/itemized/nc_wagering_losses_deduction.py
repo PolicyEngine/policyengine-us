@@ -13,12 +13,10 @@ class nc_wagering_losses_deduction(Variable):
     )
     definition_period = YEAR
     reference = (
-        # N.C. Gen. Stat. 105-153.5(a)(2)e
-        "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-153.5.html",
-        # S.L. 2026-41, Section 44.2, PDF pages 607-608
+        # S.L. 2026-41, Section 44.2, PDF pages 607-608, adds G.S. 105-153.5(a)(2)e.
         "https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf#page=607",
-        # NCDOR FAQs Regarding Recent Session Law Changes, Q36-Q40, PDF pages 11-12
-        "https://www.ncdor.gov/faqs-recent-session-law-changes/open#page=11",
+        # NCDOR Important Notice, New Itemized Deduction for Gambling Losses.
+        "https://www.ncdor.gov/taxes-forms/information-tax-professionals/tax-bulletins-directives-and-other-important-notices/important-notices-and-frequently-asked-questions-personal-taxes/important-notice-impact-recently-enacted-laws-north-carolina-individual-and-corporate-income",
     )
     defined_for = StateCode.NC
 

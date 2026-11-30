@@ -3,9 +3,9 @@
 N.C. Gen. Stat. 105-153.5(a)(2)e, added by S.L. 2026-41 section 44.2 for
 taxable years beginning on or after January 1, 2025, allows the wagering
 losses allowed under 26 U.S.C. 165(d), to the extent not deducted in arriving
-at AGI. The winnings stay in AGI; NCDOR's FAQs (Q38) say they cannot be
-reduced by the losses. North Carolina's Code is the Internal Revenue Code as
-of July 5, 2025 (S.L. 2026-31 section 12.(a)), so P.L. 119-21 section 70114
+at AGI. The NCDOR notice illustrates the deduction with all winnings
+included in AGI. North Carolina's Code is the Internal Revenue Code as of
+July 5, 2025 (S.L. 2026-31 section 12.(a)), so P.L. 119-21 section 70114
 limits the deduction to 90% of losses from 2026.
 
 YAML cases check single households. These tests check properties at every
@@ -21,7 +21,8 @@ without gambling, and with the AGI PolicyEngine computes):
 - with the winnings in AGI, gambling never lowers North Carolina taxable
   income and raises it by at most the winnings, by exactly the net gain for
   a filer who itemizes either way;
-- the same holds with the AGI PolicyEngine computes.
+- with the AGI PolicyEngine computes, gambling never lowers North Carolina
+  taxable income.
 
 The 2026 section 165(d) check and the modeled-AGI check depend on the federal
 treatment fixed in PolicyEngine/policyengine-us#9637: gross income counts
