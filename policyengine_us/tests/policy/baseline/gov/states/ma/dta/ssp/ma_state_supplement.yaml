@@ -112,31 +112,110 @@
   output:
     ma_state_supplement: 0
 
-# ($39,895.68 / 12 - $20 - $65) / 2 = $1,619.82 in deemed income.
-# $1,491 + $128.82 - $1,619.82 = $0 for the claimant.
-- name: Wages from an ineligible spouse exhaust the Massachusetts SSP exactly.
+# $1,491 + 2 * $398.24 - ($55,919.51 / 12 - $85) / 2 = $0.0004167
+# for the couple. The positive half of that balance rises to $1 per spouse.
+- name: A positive blind-couple balance receives one dollar each.
   period: 2026-01
   absolute_error_margin: 0
-  input:
+  input: &blind_near
     people:
-      claimant:
-        age: 70
+      claimant: &blind_claimant
+        age: 45
+        is_blind: true
         is_tax_unit_head: true
-      spouse:
-        age: 50
-        is_tax_unit_spouse: true
-        employment_income:
-          2026: 39_895.68
-    households:
-      household:
-        members: [claimant, spouse]
-        state_code: MA
-  output:
-    ma_state_supplement: [0, 0]
+        employment_income: {2026: 55_919.51}
+      spouse: {age: 45, is_blind: true, is_tax_unit_spouse: true}
+    households: &ma_couple
+      household: {members: [claimant, spouse], state_code: MA}
+  output: {ma_state_supplement: [1, 1]}
 
+# ($55,919.52 / 12 - $85) / 2 = $2,287.48, the exact combined standard.
+- name: The blind couple receives zero at exact exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *blind_near
+    people:
+      claimant: {<<: *blind_claimant, employment_income: {2026: 55_919.52}}
+      spouse: {age: 45, is_blind: true, is_tax_unit_spouse: true}
+  output: {ma_state_supplement: [0, 0]}
+
+# Each spouse has $1 of SSP and no other SNAP unearned income.
+- name: SNAP counts the two required SSP dollars.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: *blind_near
+  output: {snap_unearned_income_person: [1, 1]}
+
+# ($39,895.68 / 12 - $85) / 2 = $1,619.82 in countable income.
+# $1,619.82 - $1,491 = $128.82. The deemed supplement is
+# 2 * $100.86 - $128.82 = $72.90, below the $128.82 individual cap.
+- name: Deemed spouse wages use the aged couple SSP standard.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_head: true}
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        employment_income: {2026: 39_895.68}
+    households: *ma_couple
+  output: {ma_state_supplement: [72.90, 0]}
+
+# The $0.35 / 12 of Social Security uses part of the $20 exclusion.
 # ($39,895.33 / 12 - $65 - ($20 - $0.35 / 12)) / 2 = $1,619.82.
-# The whole Social Security amount is excluded. $1,491 + $128.82 - $1,619.82 = $0.
-- name: Wages and Social Security from an ineligible spouse exhaust the Massachusetts SSP exactly.
+# 2 * $100.86 - ($1,619.82 - $1,491) = $72.90, below the $128.82 cap.
+- name: Deemed spouse wages and Social Security use the aged couple SSP standard.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_head: true}
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        employment_income: {2026: 39_895.33}
+        social_security: {2026: 0.35}
+    households: *ma_couple
+  output: {ma_state_supplement: [72.90, 0]}
+
+# $13,713.96 / 12 - $20 = $1,122.83, above $994 + $128.82.
+- name: Income above the combined standard leaves no SSP.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: {state_code: MA, age: 70, social_security: {2026: 13_713.96}}
+  output: {ma_state_supplement: 0}
+
+# $994 + $128.82 - ($13,701.84 / 12 - $20) = $1.
+- name: A payment of one dollar stays one dollar to the cent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: {state_code: MA, age: 70, social_security: {2026: 13_701.84}}
+  output: {ma_state_supplement: 1}
+
+# $994 + $128.82 - ($13,707.84 / 12 - $20) = $0.50 before eligibility.
+# A failed resource test makes the payment zero.
+- name: A claimant who fails the resource test receives zero.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    state_code: MA
+    age: 70
+    meets_ssi_resource_test: false
+    social_security: {2026: 13_707.84}
+  output: {ma_state_supplement: 0}
+
+# $12,168 / 12 - $20 = $994. There is no reduction to the $128.82 SSP.
+- name: Income at the federal rate leaves the full SSP.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: {state_code: MA, age: 70, social_security: {2026: 12_168.00}}
+  output: {ma_state_supplement: 128.82}
+
+# $1,491 + 2 * $100.86 - ($20,540.64 / 12 - $20) = $1 in total.
+# The SSI joint computation splits it in half and the minimum pays $1 each.
+- name: A married-filing-separately couple uses the SSI joint claim.
   period: 2026-01
   absolute_error_margin: 0
   input:
@@ -144,16 +223,89 @@
       claimant:
         age: 70
         is_tax_unit_head: true
+        social_security: {2026: 20_540.64}
+      spouse: {age: 70, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit: {members: [claimant, spouse], filing_status: {2026: SEPARATE}}
+    households: *ma_couple
+  output: {ssi_claim_is_joint: [true, true], ma_state_supplement: [1, 1]}
+
+# $698 + $128.82 - ($10,155.84 / 12 - $20) = $0.50, which rises to $1.
+- name: The state minimum applies in April 2012.
+  period: 2012-04
+  absolute_error_margin: 0
+  input: {state_code: {2012: MA}, age: {2012: 70}, social_security: {2012: 10_155.84}}
+  output: {ma_state_supplement: 1}
+
+# $674 + $149.74 - ($10,118.88 / 12 - $20) = $0.50, which rises to $1.
+- name: Federal administration also paid a one-dollar SSP minimum.
+  period: 2011-01
+  absolute_error_margin: 0
+  input:
+    state_code: {2011: MA}
+    age: {2011: 45}
+    is_blind: {2011: true}
+    social_security: {2011: 10_118.88}
+  output: {ma_state_supplement: 1}
+
+# $10,124.88 / 12 - $20 = $823.74, exactly $674 + $149.74.
+- name: Exact exhaustion also yields zero under federal administration.
+  period: 2011-01
+  absolute_error_margin: 0
+  input:
+    state_code: {2011: MA}
+    age: {2011: 45}
+    is_blind: {2011: true}
+    social_security: {2011: 10_124.88}
+  output: {ma_state_supplement: 0}
+
+# $13,113.84 / 12 - $20 = $1,072.82, so the individual SSP is $50.
+# The spouse's $500 in monthly wages exceeds the $497 deeming threshold.
+# $1,072.82 + ($500 - $65) / 2 = $1,290.32, below the couple FBR.
+# The $201.72 deemed standard is capped at the $50 individual amount.
+- name: The no-deeming payment caps the Massachusetts SSP.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        social_security: {2026: 13_113.84}
       spouse:
         age: 50
         is_tax_unit_spouse: true
-        employment_income:
-          2026: 39_895.33
-        social_security:
-          2026: 0.35
-    households:
-      household:
-        members: [claimant, spouse]
-        state_code: MA
-  output:
-    ma_state_supplement: [0, 0]
+        employment_income: {2026: 6_000}
+    households: *ma_couple
+  output: {ma_state_supplement: [50, 0]}
+
+# ($41,645.28 / 12 - $85) / 2 = $1,692.72 in countable income.
+# $1,491 + 2 * $100.86 - $1,692.72 = $0, so no minimum applies.
+- name: Deemed wages exhaust the Massachusetts SSP exactly.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_head: true}
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        employment_income: {2026: 41_645.28}
+    households: *ma_couple
+  output: {ma_state_supplement: [0, 0]}
+
+# The spouses' wages sum to $55,919.52. Combining them before converting
+# to monthly income gives the same exact exhaustion as one wage earner.
+- name: Splitting the wages between blind spouses also exhausts SSP exactly.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *blind_near
+    people:
+      claimant: {<<: *blind_claimant, employment_income: {2026: 55_907.40}}
+      spouse:
+        age: 45
+        is_blind: true
+        is_tax_unit_spouse: true
+        employment_income: {2026: 12.12}
+  output: {ma_state_supplement: [0, 0]}

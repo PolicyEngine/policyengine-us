@@ -25,6 +25,8 @@ metadata:
       href: https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2022/download
     - title: Massachusetts State Supplement Calendar Year 2025 Payment Levels
       href: https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2025/download
+    - title: Massachusetts State Supplement Calendar Year 2026 Payment Levels, page 1
+      href: https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
 
 FULL_COST:
   AGED:
@@ -57,6 +59,7 @@ FULL_COST:
       2023-01-01: 378.24
       2024-01-01: 385.24
       2025-01-01: 391.74
+      2026-01-01: 398.24
   DISABLED:
     1:
       2002-01-01: 114.39

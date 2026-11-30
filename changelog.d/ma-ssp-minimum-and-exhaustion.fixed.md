@@ -1,1 +1,1 @@
-Apply Massachusetts's $1 minimum to positive State Supplement Program payments. Return zero when countable income fully exhausts the supplement.
+Corrected Massachusetts State Supplement payments at the one-dollar minimum and at exhaustion, and applied the couple standard and individual cap when deeming a spouse’s income.

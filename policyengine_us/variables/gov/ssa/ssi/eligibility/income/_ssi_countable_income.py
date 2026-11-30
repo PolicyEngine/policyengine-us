@@ -6,10 +6,19 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 )
 
 
-def ssi_countable_income(person, period, parameters, parent_deemed=None):
+def ssi_countable_income(
+    person, period, parameters, parent_deemed=None, *, marital_income=None
+):
     """Apply SSI exclusions with an optional parental-deeming override."""
+    # SSI's marital income variables already combine eligible spouses' income.
+    if marital_income is None:
+        marital_income = (
+            person("ssi_marital_earned_income", period),
+            person("ssi_marital_unearned_income", period),
+        )
+    pre_reduction_earned_income, unearned_income = marital_income
+
     # Apply the student exclusion to the individual's earned income.
-    pre_reduction_earned_income = person("ssi_marital_earned_income", period)
     blind_disabled_working_student_income = person(
         "ssi_blind_or_disabled_working_student_exclusion", period
     )
@@ -18,8 +27,6 @@ def ssi_countable_income(person, period, parameters, parent_deemed=None):
         0,
     )
 
-    # SSI's marital income variables already combine eligible spouses' income.
-    unearned_income = person("ssi_marital_unearned_income", period)
     if parent_deemed is None:
         parent_deemed = person(
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
