@@ -32,10 +32,11 @@ class vt_ccfap_assigned_family_share(Variable):
         # family share but not what the family owes above the state rate
         # (Understanding Payments, question 7). Since December 17, 2023 that
         # rate is the state rate (questions 1 and 3). Children of the same age
-        # take the share in the order the SPM unit lists them.
+        # take the share in Core person order.
         rate = person("vt_ccfap_child_rate", period)
         age = person("age", period.this_year)
-        order = person.get_rank(person.spm_unit, age, rate > 0)
+        eligible = person.spm_unit("vt_ccfap_eligible", period)
+        order = person.get_rank(person.spm_unit, age, eligible & (rate > 0))
         remaining = person.spm_unit("vt_ccfap_family_share", period)
         assigned = np.zeros_like(rate)
         for position in range(int(np.max(order, initial=-1)) + 1):

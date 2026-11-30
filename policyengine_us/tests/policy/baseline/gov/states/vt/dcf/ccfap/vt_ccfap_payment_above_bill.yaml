@@ -175,12 +175,10 @@
     household_child_care_subsidies: 9_880
     childcare_expenses: 5_720 # 110 x 52
 
-- name: The August 2026 memo's infant at 495 and preschooler at 439 with a 300 share leave the family 300 at the infant's tuition.
-  # Department memo of August 14, 2026, blended example 5 (PDF page 9): "Family
-  # share is assigned to the youngest child in care first," so the state pays
-  # 495 - 300 = 195 for the infant and 439 for the preschooler. The memo's
-  # preschooler also has 114 of prekindergarten tuition, which the model leaves
-  # out; without it each child's tuition less its payment is 300 and 0.
+- name: At separate providers, the August 2026 memo's two CCFAP payments leave 300 due without UPK.
+  # Blended example 5 (PDF page 9) uses one program and includes 114 in UPK,
+  # so its combined balance is 495 + 439 - 195 - 439 - 114 = 186. With
+  # separate providers and CCFAP alone, (495 - 195) + (439 - 439) = 300.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -305,3 +303,155 @@
     child_care_subsidies_above_provider_bills: 0
     household_child_care_subsidies: 1_000
     childcare_expenses: 34_620
+
+- name: An 18-year-old's zero bill leaves reported charges with the providers that billed them.
+  # The five-year-old's center charges 600 a week and receives 439. The
+  # 18-year-old's center charges zero and keeps its full 371 payment. The
+  # 15-year-old's 50 bill is unsubsidized, so (600 - 439 + 50) x 52 is due.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      young_adult:
+        age: 18
+        is_disabled: true
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 0
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 31_200 # 600 x 52
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_600 # 50 x 52
+    spm_units:
+      spm_unit:
+        members: [parent, young_adult, child, teenager]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, young_adult, child, teenager]
+        state_code: VT
+  output:
+    vt_ccfap_child_bill: [0, 0, 31_200, 2_600]
+    vt_ccfap_child_payment: [0, 19_292, 22_828, 0] # 371 x 52 and 439 x 52
+    vt_ccfap_payment_above_bill: [0, 19_292, 0, 0]
+    child_care_subsidies: 42_120 # (371 + 439) x 52
+    household_child_care_subsidies: 22_828 # 439 x 52
+    childcare_expenses: 10_972 # (600 - 439 + 50) x 52
+
+- name: Without a recorded bill the whole subsidy counts in household benefits.
+  # A full-time preschool center draws 439 x 52. With no recorded child care
+  # or after-school bill, the model counts all of that payment in benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+    spm_units:
+      spm_unit:
+        members: [parent, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, preschooler]
+        state_code: VT
+  output:
+    child_care_subsidies: 22_828 # 439 x 52
+    vt_ccfap_payment_above_bill: [0, 0]
+    child_care_subsidies_above_provider_bills: 0
+    household_child_care_subsidies: 22_828
+    childcare_expenses: 0
+
+- name: A center's higher infant payments cover the same provider's earlier balance in 2025.
+  # The infant's center charges 480 x 52 = 24,960. The July 13 rate change
+  # first applies in August because the model reads rates at month start.
+  # Payment is (7 x 471 + 5 x 495) x 52 / 12 = 25,012. Netting the year
+  # leaves 25,012 - 24,960 = 52 above the bill and zero due.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 24_960 # 480 x 52
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    vt_ccfap_child_payment: [0, 25_012]
+    child_care_subsidies: 25_012
+    vt_ccfap_payment_above_bill: [0, 52]
+    child_care_subsidies_above_provider_bills: 52
+    household_child_care_subsidies: 24_960
+    childcare_expenses: 0
+
+- name: A 35,000 subsidy override leaves only the amount above payments toward bills as excess.
+  # The model sends 32,240 toward the bills and 5,928 above them. From
+  # an entered subsidy of 35,000, 35,000 - 32,240 = 2,760 is excess.
+  # The family owes 35,620 - (35,000 - 2,760) = 3,380.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 18_720 # 360 x 52
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 16_900 # 325 x 52
+    spm_units:
+      spm_unit:
+        members: [parent, infant, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10_400 # 200 x 52
+        vt_child_care_subsidies: 35_000
+    households:
+      household:
+        members: [parent, infant, preschooler]
+        state_code: VT
+  output:
+    child_care_subsidies: 35_000
+    child_care_subsidies_above_provider_bills: 2_760
+    household_child_care_subsidies: 32_240
+    childcare_expenses: 3_380

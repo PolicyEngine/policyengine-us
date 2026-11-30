@@ -9,10 +9,9 @@ class vt_ccfap_child_bill(Variable):
     defined_for = StateCode.VT
     label = "Vermont CCFAP monthly bill for the child's care"
     documentation = (
-        "What the person's child care provider charges for the person, by the "
-        "month: the person's share of the SPM unit's pre-subsidy bill, plus an "
-        "even part of the shares of the members not in care. Zero for a member "
-        "not in care."
+        "The person's child care charges by month. When the model imputes "
+        "charges from the SPM unit's bill, it assigns those charges to the "
+        "children in care."
     )
     reference = (
         # PDF page 1
@@ -21,11 +20,17 @@ class vt_ccfap_child_bill(Variable):
     )
 
     def formula(person, period, parameters):
-        # The children in care carry the bill shares of the members not in
-        # care, so the bill follows the care.
+        year = period.this_year
+        bill_share = person("pre_subsidy_childcare_expenses", year)
+        # A reported charge belongs to the provider that billed it.
+        if has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        ):
+            return bill_share / MONTHS_IN_YEAR
+
+        # Children in care carry the imputed shares of members without care.
         in_care = person("vt_ccfap_in_care", period)
-        bill_share = person("pre_subsidy_childcare_expenses", period.this_year)
-        is_child = person("is_child", period.this_year)
+        is_child = person("is_child", year)
         count_in_care = max_(person.spm_unit.sum(in_care), 1)
         share_not_in_care = person.spm_unit.sum(where(in_care, 0, bill_share))
         kept = bill_share + share_not_in_care / count_in_care

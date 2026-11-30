@@ -9,8 +9,8 @@ class vt_ccfap(Variable):
     defined_for = "vt_ccfap_eligible"
     label = "Vermont Child Care Financial Assistance Program benefit"
     reference = (
+        # PDF pages 13 and 17
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=13",
-        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=17",
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=11",
         "https://legislature.vermont.gov/statutes/section/33/035/03512",
     )

@@ -9,12 +9,12 @@ tuition (the August 2026 memo, PDF pages 1 and 10). A payment above one child's
 tuition stays with that program (the same memo, PDF pages 2 and 7), so it pays
 none of another child's bill.
 
-For families of up to three children with any ages, care hours, provider types,
-bills and share:
+For the generated eligible families with up to three children, nonnegative
+bills and family shares, and zero after-school expenses:
 
-1. Each child's assigned share, state payment and payment above its bill match
-   a separate month-by-month reimplementation of the booklet's order and the
-   memo's invoices, which reads only the model's state rates.
+1. Each child's bill, assigned share, state payment and payment above its bill
+   match a separate month-by-month calculation from the state rates and the
+   flag for payments above provider charges.
 2. With a bill, the family owes each child's program between nothing and that
    child's whole bill.
 3. With a bill, the family's child care expense equals the sum of what it owes
@@ -25,14 +25,13 @@ bills and share:
 5. Each month the state pays the children's rates less the share, floored at
    zero, the same total as one payment against the whole bill.
 6. An older child's provider takes share only once each younger child's rate
-   is full. Children of the same age take it in the order the unit lists them.
-7. A family with one child gets the one-payment result: the family owes the
-   bill less the subsidy, floored at zero, and household benefits count the
-   subsidy up to the bill.
-8. Through 2023 the state paid no more than each provider charged, so no
-   payment counts as above its child's bill and netting the whole bill gives
-   the same expense. (With no bill recorded, no payment ever counts as above
-   one.)
+   is full. Children of the same age take it in Core person order.
+7. With one child carrying the full bill, the family owes the bill less the
+   subsidy, floored at zero, and household benefits count the subsidy up to
+   the recorded bill, or in full if charges are unknown.
+8. The model caps payments at recorded charges through December 2023, so
+   netting the whole bill gives the same expense. With no bill recorded,
+   excess is zero.
 9. With Vermont's subsidy set to zero, the family owes its whole bill and
    household benefits count nothing.
 10. A family that reports no care hours gets the same result as when each
@@ -155,7 +154,7 @@ def reference(children, weekly_share, weekly_state_rates, pays_above):
 
     Once a child has care hours, the children with hours are in care (the
     attendance rule); with no hours anywhere, each child young enough for CCFAP
-    with a bill is. The children in care carry the bills of the others.
+    with a bill is. Each reported bill stays with its provider.
     """
     kids = list(children.values())
     bills = np.array([kid["bill"] * WEEKS for kid in kids], dtype=float)
@@ -166,14 +165,12 @@ def reference(children, weekly_share, weekly_state_rates, pays_above):
         in_care = hours > 0
     else:
         in_care = (bills > 0) & eligible
-    moved = bills[~in_care].sum() / max(in_care.sum(), 1)
-    annual_bill = np.where(in_care, bills + moved, 0)
     payment = np.zeros(len(kids))
     assigned_total = np.zeros(len(kids))
     for state_rate, state_pays_above in zip(weekly_state_rates, pays_above):
         weekly_rate = state_rate
         if not state_pays_above and bills.sum() > 0:
-            weekly_rate = np.minimum(state_rate, annual_bill / WEEKS)
+            weekly_rate = np.minimum(state_rate, bills / WEEKS)
         rate = np.where(in_care & eligible, weekly_rate * WEEKS / MONTHS, 0)
         remaining = weekly_share * WEEKS / MONTHS
         assigned = np.zeros(len(kids))
@@ -186,15 +183,15 @@ def reference(children, weekly_share, weekly_state_rates, pays_above):
         payment += rate - assigned
         assigned_total += assigned
     if bills.sum() > 0:
-        above = np.maximum(payment - annual_bill, 0)
+        above = np.maximum(payment - bills, 0)
     else:
         above = np.zeros(len(kids))
     return dict(
-        bill=annual_bill,
+        bill=bills,
         assigned=assigned_total,
         payment=payment,
         above=above,
-        owed=np.maximum(annual_bill - payment, 0),
+        owed=np.maximum(bills - payment, 0),
     )
 
 
@@ -223,15 +220,15 @@ def kid(age, hours, provider, bill):
     weekly_share=300,
     year=2026,
 )
-# No hours anywhere: the teenager is past CCFAP's age limit, so the
-# preschooler carries the teenager's share of the bill too.
+# No hours anywhere: the preschooler's bill stands in for attendance and
+# the teenager's provider keeps its own charge.
 @example(
     children={"preschooler": kid(3, 0, 0, 150), "teenager": kid(15, 0, 0, 150)},
     weekly_share=50,
     year=2026,
 )
-# Same-age children, a share above every rate, a child without hours whose bill
-# moves to the children in care, and no bill at all.
+# Same-age children, a share above every rate, a reported bill for a child
+# without care hours, and no bill at all.
 @example(
     children={"first": kid(2, 30, 0, 100), "second": kid(2, 30, 1, 500)},
     weekly_share=300,

@@ -1,1 +1,1 @@
-Compute a Vermont child care family's balance program by program. The family share goes to the youngest child's certificate first, a payment above one program's bill no longer pays another program's bill, and a family that reports no care hours counts only children young enough for the program as in care.
+Calculated Vermont child care balances provider by provider, kept itemized charges with each provider, and assigned eligible families' shares starting with the youngest child's certificate.

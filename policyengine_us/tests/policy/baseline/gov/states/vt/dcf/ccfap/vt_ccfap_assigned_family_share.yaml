@@ -255,3 +255,65 @@
     vt_ccfap_child_rate: [0, 0, 1_300] # 300 x 52 / 12
     vt_ccfap_child_payment: [0, 0, 1_300]
     vt_ccfap: 1_300
+
+- name: An ineligible family has no certificate share to assign.
+  # The child's center rate is 439 x 52 / 12, but an ineligible family has
+  # no certificate, so none of the entered 130 monthly share is assigned.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        vt_ccfap_eligible: false
+        vt_ccfap_family_share: 130
+    households:
+      household:
+        members: [parent, child]
+        state_code: VT
+  output:
+    vt_ccfap_eligible_child: [false, true]
+    vt_ccfap_child_rate: [0, 1_902.33] # 439 x 52 / 12
+    vt_ccfap_assigned_family_share: [0, 0]
+    vt_ccfap_child_payment: [0, 0]
+
+- name: Same-age children take the share in Core person order.
+  # Both preschoolers draw 439 x 52 / 12 = 1,902.33. The first person
+  # takes all 130 even though listed second in the SPM unit, so payments
+  # are 1,902.33 - 130 and 1,902.33.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      first:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+      second:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, second, first]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 130
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: VT
+  output:
+    vt_ccfap_assigned_family_share: [0, 130, 0]
+    vt_ccfap_child_payment: [0, 1_772.33, 1_902.33]
