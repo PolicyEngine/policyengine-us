@@ -1,1 +1,1 @@
-Pay Nebraska's child care subsidy only for children within the program's age limit who use an eligible provider; it had paid the bill share of every member the rate matrix didn't price, a teenager's among them.
+Limit Nebraska's child care subsidy to covered charges, including verified nontraditional in-home care. End the age-13 extension at redetermination, include eligible older children when splitting an aggregate bill, and pay zero for reported zero attendance in daily care. Exclude children with no provider and floor payments at zero in historical months.

@@ -8,9 +8,9 @@ maximum rate.
 
 Properties 1 and 2 cover the provider-rate model, which starts October 1, 2025.
 Each fixes the family fee, treats the family as otherwise eligible and gives
-every member under 18 the same monthly share of the bill, since the model splits
-the bill evenly among members under 18. Before October 1, 2025, the model
-approximates the payment from the bill and checks no provider.
+every member under 18 the same monthly share of the bill. The model includes
+eligible older children when it splits an aggregate bill. Before October 1,
+2025, the expense approximation excludes children with no provider.
 
 1. A member the program doesn't cover, such as a teenager without a special
    need, a child with no provider or an adult, adds nothing to the payment,
@@ -21,8 +21,7 @@ approximates the payment from the bill and checks no provider.
    prices nothing, and the payment equals those bills.
 3. Before and after October 1, 2025, a lone child with a special need gets the
    same payment at 18 as at 17, with school attendance and the other rate inputs
-   held fixed. The model gives an 18-year-old no share of the bill, so the child
-   takes the part that no member received.
+   held fixed. The lone child receives the full aggregate bill share at both ages.
 """
 
 import pytest
@@ -32,8 +31,9 @@ from hypothesis import strategies as st
 from policyengine_us import Simulation
 
 TOLERANCE = 0.01
-# Providers that take a daily rate. A license-exempt in-home provider takes an
-# hourly rate and needs a minimum number of children, so it is left out here.
+# These providers use daily rates. In-home providers use an hourly rate and
+# qualify through special needs, verified nontraditional hours, or three
+# or more children in care.
 PROVIDERS = ["CENTER", "HOME_I_II", "LICENSE_EXEMPT_FAMILY_HOME"]
 BASE_AGE_LIMIT = 12
 SPECIAL_NEEDS_AGE_LIMIT = 18
@@ -49,9 +49,10 @@ def nebraska(children, monthly_bill, monthly_fee, year=2026):
             "age": {year: child["age"]},
             "is_tax_unit_dependent": {year: True},
             "ne_dhhs_has_special_needs": {year: child["special_needs"]},
-            "childcare_attending_days_per_month": {year: child["days"]},
             "ne_child_care_subsidy_provider_type": {month: child["provider"]},
         }
+        if child["days"] is not None:
+            person["childcare_attending_days_per_month"] = {year: child["days"]}
         if "in_school" in child:
             person["is_in_k12_school"] = {year: child["in_school"]}
         people[name] = person
@@ -143,8 +144,8 @@ any_children = st.fixed_dictionaries(
 
 @settings(max_examples=15, deadline=None)
 # A 3-year-old in 21 days of center care with a 15-year-old sibling and $1,000
-# monthly shares; the same with no schedule; a sibling with no provider; an
-# 18-year-old without a special need and a 19-year-old with one.
+# monthly shares; a child with zero attendance; a sibling with no provider;
+# an 18-year-old without a special need and a 19-year-old with one.
 @example(
     child=dict(age=3, special_needs=False, days=21, provider="CENTER"),
     other=dict(age=15, special_needs=False, days=0, provider="CENTER"),
@@ -194,9 +195,9 @@ def test_a_member_the_program_does_not_cover_adds_nothing(child, other, share, f
 # nothing for the rest.
 @example(
     children=[
-        dict(age=3, special_needs=False, days=0, provider="CENTER"),
-        dict(age=15, special_needs=True, days=0, provider="CENTER"),
-        dict(age=15, special_needs=False, days=0, provider="CENTER"),
+        dict(age=3, special_needs=False, days=None, provider="CENTER"),
+        dict(age=15, special_needs=True, days=None, provider="CENTER"),
+        dict(age=15, special_needs=False, days=None, provider="CENTER"),
     ],
     share=1_000,
     fee=0,
@@ -207,7 +208,14 @@ def test_a_member_the_program_does_not_cover_adds_nothing(child, other, share, f
     fee=0,
 )
 @given(
-    children=st.lists(any_children, min_size=1, max_size=3),
+    children=st.one_of(
+        st.lists(any_children, min_size=1, max_size=3),
+        st.lists(
+            any_children.map(lambda child: {**child, "days": None}),
+            min_size=1,
+            max_size=3,
+        ),
+    ),
     share=st.integers(min_value=0, max_value=2_000),
     fee=st.integers(min_value=0, max_value=500),
 )
@@ -217,15 +225,17 @@ def test_the_payment_stays_within_the_covered_childrens_bills(children, share, f
     covered_bills = share * sum(covered(child) for child in children)
     assert paid >= -TOLERANCE
     assert paid <= covered_bills + TOLERANCE
-    if fee == 0 and all(child["days"] == 0 for child in children):
+    if fee == 0 and all(child["days"] is None for child in children):
         assert paid == pytest.approx(covered_bills, abs=TOLERANCE)
+    if all(child["days"] == 0 for child in children):
+        assert paid == pytest.approx(0, abs=TOLERANCE)
 
 
 @settings(max_examples=15, deadline=None)
 # A $1,000 monthly bill with no schedule in each period, and a priced schedule
 # with a fee.
-@example(year=2025, days=0, provider="CENTER", bill=1_000, fee=0)
-@example(year=2026, days=0, provider="CENTER", bill=1_000, fee=0)
+@example(year=2025, days=None, provider="CENTER", bill=1_000, fee=0)
+@example(year=2026, days=None, provider="CENTER", bill=1_000, fee=0)
 @example(year=2026, days=21, provider="HOME_I_II", bill=1_000, fee=100)
 @given(
     year=st.sampled_from([2025, 2026]),
