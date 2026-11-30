@@ -1,0 +1,13 @@
+description: Oklahoma applies a net-income test to applicants for Temporary Assistance for Needy Families when this is true.
+
+values:
+  0000-01-01: false
+  2025-09-15: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Oklahoma TANF applicant net-income test in effect
+  reference:
+    - title: "Oklahoma Register Vol. 42, No. 20, OAC 340:10-3-26(8) #page 555,561"
+      href: https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=555

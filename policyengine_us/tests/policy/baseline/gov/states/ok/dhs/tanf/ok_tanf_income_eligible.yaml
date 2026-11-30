@@ -95,3 +95,118 @@
     # Gross income limit: $398 * 1.85 = $736
     # Monthly gross income: $0 < $736
     ok_tanf_income_eligible: true
+
+- name: Applicant at the payment standard is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 60}
+        taxable_pension_income: {2026: 2_700}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $2,700 / 12 = $225, equal to the standard for two people.
+    # The applicant fails the test and the grant is $225 - $225 = $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Enrolled family at the payment standard remains eligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 60}
+        taxable_pension_income: {2026: 2_700}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $2,700 / 12 = $225. The enrolled family passes the gross test.
+    # The grant is $225 - $225 = $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: true
+    ok_tanf_eligible: true
+    ok_tanf: 0
+
+- name: Applicant at the payment standard in the month of the amendment
+  period: 2025-09
+  input:
+    people:
+      parent:
+        age: {2025: 60}
+        taxable_pension_income: {2025: 2_700}
+      child:
+        age: {2025: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: OK}
+  output:
+    # $2,700 / 12 = $225 and the grant is $225 - $225 = $0.
+    # September 1 precedes the September 15 parameter change.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: true
+    ok_tanf_eligible: true
+    ok_tanf: 0
+
+- name: Applicant at the payment standard in the first month the test applies
+  period: 2025-10
+  input:
+    people:
+      parent:
+        age: {2025: 60}
+        taxable_pension_income: {2025: 2_700}
+      child:
+        age: {2025: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: OK}
+  output:
+    # $2,700 / 12 = $225, equal to the standard for two people.
+    # October 1 follows September 15. The grant is $225 - $225 = $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Gross test before the earned income disregard cap begins
+  period: 2015-01
+  input:
+    state_code: {2015: OK}
+    spm_unit_size: {2015: 2}
+    tanf_gross_earned_income: 0
+    tanf_gross_unearned_income: 0
+  output:
+    # $0 gross income is below $499 x 1.85 for a family of two.
+    ok_tanf_income_eligible: true
