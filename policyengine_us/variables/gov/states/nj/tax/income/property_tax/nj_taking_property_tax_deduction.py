@@ -83,8 +83,8 @@ class nj_taking_property_tax_deduction(Variable):
             "nj_ctc_eligible", period
         )
         ctc_gain = ctc_children * (
-            p_credits.ctc.amount.calc(taxable_income_after_deduction)
-            - p_credits.ctc.amount.calc(taxable_income_before_deduction)
+            p_credits.ctc.amount.calc(taxable_income_after_deduction, right=True)
+            - p_credits.ctc.amount.calc(taxable_income_before_deduction, right=True)
         )
         federal_cdcc = tax_unit("cdcc", period)
         cdcc_gain = federal_cdcc * (

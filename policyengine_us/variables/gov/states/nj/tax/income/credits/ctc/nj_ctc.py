@@ -21,7 +21,7 @@ class nj_ctc(Variable):
 
         # Get amount per qualifying child based on taxable income.
         taxable_income = tax_unit("nj_taxable_income", period)
-        amount_per_qualifying_child = p.amount.calc(taxable_income)
+        amount_per_qualifying_child = p.amount.calc(taxable_income, right=True)
 
         count_eligible = tax_unit("nj_ctc_qualifying_children", period)
 

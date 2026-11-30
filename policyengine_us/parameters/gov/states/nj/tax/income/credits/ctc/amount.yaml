@@ -24,7 +24,8 @@ metadata:
 
 brackets:
   - threshold:
-      2022-01-01: 0
+      # The first bracket includes zero taxable income.
+      2022-01-01: -.inf
     amount:
       # No New Jersey child tax credit before tax year 2022.
       2021-01-01: 0

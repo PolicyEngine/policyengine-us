@@ -204,3 +204,53 @@
     state_code: NJ
   output:
     nj_taking_property_tax_deduction: true
+
+- name: Filer takes the deduction to reach the higher child credit at $30,000
+  # The filer saves $8.75 in tax and gains $200 in child credit.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SINGLE
+        nj_property_tax_deduction_eligible: true
+        nj_potential_property_tax_deduction: 500
+        nj_taxable_income_before_property_tax_deduction: 30_500
+        cdcc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_taking_property_tax_deduction: true
+
+- name: Filer already gets the higher child credit at $30,000
+  # The filer saves $8.75 in tax and gets $1,000 in child credit either way.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SINGLE
+        nj_property_tax_deduction_eligible: true
+        nj_potential_property_tax_deduction: 500
+        nj_taxable_income_before_property_tax_deduction: 30_000
+        cdcc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_taking_property_tax_deduction: false
