@@ -89,8 +89,9 @@ def create_hi_dependent_exemption() -> Reform:
             # exactly as the baseline computes it).
             person = tax_unit.members
             head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+            claimed = person("claimable_as_dependent_on_another_return", period)
             aged = person("age", period) >= p.aged_threshold
-            aged_head_spouse_count = tax_unit.sum(aged & head_or_spouse)
+            aged_head_spouse_count = tax_unit.sum(aged & head_or_spouse & ~claimed)
 
             personal_amount = (personal_count + aged_head_spouse_count) * p.base
 
@@ -118,7 +119,7 @@ def create_hi_dependent_exemption_reform_fn(parameters, period, bypass: bool = F
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

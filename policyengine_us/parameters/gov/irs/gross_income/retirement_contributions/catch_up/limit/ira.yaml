@@ -1,8 +1,10 @@
 description: The US allows for catch-up IRA contributions of this amount.
 values:
+  2017-01-01: 1_000
   2018-01-01: 1_000
   2024-01-01: 1_000
   2025-01-01: 1_000
+  2026-01-01: 1_100
 metadata:
   unit: currency-USD
   period: year
@@ -13,7 +15,11 @@ metadata:
       type: downwards
       interval: 100
   reference:
+  - title: 2017 Publication 590-A
+    href: https://www.irs.gov/pub/irs-prior/p590a--2017.pdf#page=5
   - title: 26 U.S. Code § 219 - Retirement savings (b)(5)(B)
     href: https://www.law.cornell.edu/uscode/text/26/219
   - title: Cost-of-Living Adjustments for Retirement Items
     href: https://www.irs.gov/pub/irs-tege/cola-table.pdf#page=2
+  - title: IRS Notice 2025-67 - 2026 IRA limits
+    href: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4

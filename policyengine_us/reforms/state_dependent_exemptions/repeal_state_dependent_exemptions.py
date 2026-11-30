@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.states.ca.tax.income.exemptions.ca_exemptions import (
+    ca_personal_aged_blind_exemption_count,
+)
 
 
 def create_repeal_state_dependent_exemptions() -> Reform:
@@ -8,24 +11,30 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         entity = TaxUnit
         label = "Hawaii regular exemptions"
         unit = USD
-        reference = "https://files.hawaii.gov/tax/forms/2022/n11ins.pdf#page=20"
+        reference = (
+            "https://files.hawaii.gov/tax/forms/2022/n11ins.pdf#page=20",
+            # HRS 235-54(a): the exemption of an individual whom another
+            # taxpayer can claim "shall be zero", including the additional
+            # exemption for age 65 or over.
+            "https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf#page=45",
+        )
         definition_period = YEAR
         defined_for = StateCode.HI
 
         def formula(tax_unit, period, parameters):
-            # The filers' own exemptions: none for a filer who can be claimed
-            # as a dependent, as in the baseline (HRS 235-54(a)).
+            # Repeal removes dependents, preserving the baseline filer count:
+            # a filer who can be claimed as a dependent has no exemption.
             exemptions_count = tax_unit(
                 "head_spouse_count_not_dependent_elsewhere", period
             )
             p = parameters(period).gov.states.hi.tax.income.exemptions
             # Aged heads and spouses who cannot be claimed get an extra base
-            # exemption.
+            # exemption, as in the baseline.
             person = tax_unit.members
             head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-            claimable = person("claimable_as_dependent_on_another_return", period)
+            claimed = person("claimable_as_dependent_on_another_return", period)
             aged = person("age", period) >= p.aged_threshold
-            aged_head_spouse_count = tax_unit.sum(aged & head_or_spouse & ~claimable)
+            aged_head_spouse_count = tax_unit.sum(aged & head_or_spouse & ~claimed)
             total_exemption_count_including_aged = (
                 exemptions_count + aged_head_spouse_count
             )
@@ -189,17 +198,30 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             fagi = tax_unit("adjusted_gross_income", period) - roth_conversions
             filing_status = tax_unit("filing_status", period)
             agi_eligible = fagi <= p.special_agi_limit[filing_status]
+            # Regular exemptions as in the baseline: none for a filer who can
+            # be claimed as a dependent on another return (68 O.S.
+            # 2358(E)(1)(a) and IRC 151(d)(2)).
+            claimable = person("claimable_as_dependent_on_another_return", period)
+            head_claimable = tax_unit.any(
+                person("is_tax_unit_head", period) & claimable
+            )
+            spouse_claimable = tax_unit.any(
+                person("is_tax_unit_spouse", period) & claimable
+            )
             # head exemptions
             age_eligible = tax_unit("age_head", period) >= p.special_age_minimum
-            head_exemptions = where(tax_unit("blind_head", period), 2, 1) + where(
-                agi_eligible & age_eligible, 1, 0
+            head_exemptions = (
+                where(head_claimable, 0, 1)
+                + where(tax_unit("blind_head", period), 1, 0)
+                + where(agi_eligible & age_eligible, 1, 0)
             )
             # spouse exemptions
             age_eligible = tax_unit("age_spouse", period) >= p.special_age_minimum
             spouse_exemptions = where(
                 filing_status == filing_status.possible_values.JOINT,
                 (
-                    where(tax_unit("blind_spouse", period), 2, 1)
+                    where(spouse_claimable, 0, 1)
+                    + where(tax_unit("blind_spouse", period), 1, 0)
                     + where(agi_eligible & age_eligible, 1, 0)
                 ),
                 0,
@@ -220,8 +242,7 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ri.tax.income.exemption
 
-            # The filers' own exemptions: none for a filer who can be claimed
-            # as a dependent, as in the baseline's federal count.
+            # Repeal removes dependents, preserving the baseline filer count.
             exemptions_count = tax_unit(
                 "head_spouse_count_not_dependent_elsewhere", period
             )
@@ -269,12 +290,14 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         )
 
         def formula(person, period, parameters):
-            # The filers' own exemptions: none for a filer who can be claimed
-            # as a dependent, as in the baseline (IRC 151(d)(2)).
-            head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-            claimable = person("claimable_as_dependent_on_another_return", period)
+            # Repeal removes dependents, preserving the baseline filer gate:
+            # a filer who can be claimed as a dependent has no personal
+            # exemption allowable federally (Va. Code 58.1-322.03(2)(a);
+            # IRC 151(d)(2)).
+            filer = person("is_tax_unit_head_or_spouse", period)
+            claimed = person("claimable_as_dependent_on_another_return", period)
             amount = parameters(period).gov.states.va.tax.income.exemptions.personal
-            return amount * (head_or_spouse & ~claimable)
+            return amount * (filer & ~claimed)
 
     class wv_personal_exemption(Variable):
         value_type = float
@@ -283,21 +306,29 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         defined_for = StateCode.WV
         unit = USD
         definition_period = YEAR
-        reference = "https://code.wvlegislature.gov/11-21-16/"
+        reference = "https://code.wvlegislature.gov/11-21/"
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.wv.tax.income.exemptions
-            # The filers' own exemptions: none for a filer who can be claimed
-            # as a dependent, and $500 once per return when no filer has one
-            # (11-21-16(d)), as in the baseline.
             own_exemptions = tax_unit(
                 "head_spouse_count_not_dependent_elsewhere", period
             )
-            return where(
-                own_exemptions == 0,
-                p.base_personal,
-                p.personal * own_exemptions,
+            # Repeal preserves each claimable filer's statutory $500. The
+            # ordinary amount counts only own exemptions, so dependents add
+            # nothing here and the per-filer amount applies whenever a filer
+            # can be claimed.
+            person = tax_unit.members
+            claimable_filers = tax_unit.sum(
+                person("is_tax_unit_head_or_spouse", period)
+                & person("claimable_as_dependent_on_another_return", period)
             )
+            filer_allowances = (
+                p.personal * own_exemptions + p.base_personal * claimable_filers
+            )
+            ordinary_amount = where(
+                own_exemptions == 0, p.base_personal, p.personal * own_exemptions
+            )
+            return where(claimable_filers > 0, filer_allowances, ordinary_amount)
 
     class ca_exemptions(Variable):
         value_type = float
@@ -318,17 +349,18 @@ def create_repeal_state_dependent_exemptions() -> Reform:
                 over_agi_threshold / p.phase_out.increment[filing_status]
             )
             exemption_reduction = increments * p.phase_out.amount
-            # Personal Exemptions
-            personal_exemption_count = p.personal_scale[filing_status]
-            personal_aged_blind_exemption_count = personal_exemption_count + tax_unit(
-                "aged_blind_count", period
+            # Personal, blind and senior exemptions, as in the baseline
+            # (none for a filer who can be claimed elsewhere)
+            personal_aged_blind_exemption_count = (
+                ca_personal_aged_blind_exemption_count(
+                    tax_unit, period, p, filing_status
+                )
             )
             personal_aged_blind_exemption = max_(
                 0,
                 personal_aged_blind_exemption_count * (p.amount - exemption_reduction),
             )
-            # Dependent exemptions
-            # total exemptions
+            # Dependent exemptions repealed
             return personal_aged_blind_exemption
 
     class ga_exemptions(Variable):
@@ -425,11 +457,9 @@ def create_repeal_state_dependent_exemptions() -> Reform:
                     head_of_household * p.by_filing_status.hoh_additional_amount
                 )
                 return base_amount + veterans_exemption_amount + hoh_additional
-            filing_status = tax_unit("filing_status", period)
-            statuses = filing_status.possible_values
-            joint = filing_status == statuses.JOINT
-            hoh = filing_status == statuses.HEAD_OF_HOUSEHOLD
-            adults = where(joint | hoh, 2, 1)
+            # K.S.A. 79-32,121(a) with IRC 151(d)(2): each filer whom no one
+            # else may claim keeps an exemption, as in ks_count_exemptions.
+            adults = tax_unit("head_spouse_count_not_dependent_elsewhere", period)
             return adults * p.consolidated.amount + veterans_exemption_amount
 
     class ma_income_tax_exemption_threshold(Variable):
@@ -452,7 +482,6 @@ def create_repeal_state_dependent_exemptions() -> Reform:
             )
             return exempt_status.base[filing_status] + personal_exemptions_added
 
-    # Counting the filers' own exemptions instead of all exemptions
     class wi_base_exemption(Variable):
         value_type = float
         entity = TaxUnit
@@ -469,9 +498,9 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         defined_for = StateCode.WI
 
         def formula(tax_unit, period, parameters):
-            # compute base exemption amount: none for a filer who can be
-            # claimed as a dependent, as in the baseline's federal count
+            # compute base exemption amount
             p = parameters(period).gov.states.wi.tax.income
+            # Repeal removes dependents, preserving the baseline filer count.
             own_exemptions = tax_unit(
                 "head_spouse_count_not_dependent_elsewhere", period
             )
@@ -600,7 +629,7 @@ def create_repeal_state_dependent_exemptions_reform(
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break
