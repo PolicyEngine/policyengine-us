@@ -14,6 +14,7 @@
     # 9,293.52) to allow the full 1,000.
     self_employment_income: 10_000
     self_employed_pension_contributions_desired: 1_000
+    self_employed_pension_elective_deferrals: 1_000
     able_contributions_person: 100
     retirement_distributions: 1_000
   output:
@@ -35,15 +36,17 @@
   output:
     savers_credit_qualified_contributions: 0
 
-- name: Self-employed pension contributions count after applying the annual additions cap
+- name: Allowable elective deferrals count separately from the capped deduction
   period: 2026
   input:
     # 20% of earned income plus the 24,500 deferral limit exceeds the 72,000
     # annual additions limit at this profit.
     self_employment_income: 500_000
     self_employed_pension_contributions_desired: 100_000
+    self_employed_pension_elective_deferrals: 24_500
   output:
     self_employed_pension_contributions: 72_000
+    # The reported $24,500 deferral is the only qualified amount.
     savers_credit_qualified_contributions: 24_500
 
 # Pub. L. 119-21 keeps ABLE contributions by the designated beneficiary in
@@ -148,7 +151,7 @@
   output:
     savers_credit_qualified_contributions: 1_000
 
-- name: Self-employed plan contributions beyond the room left by employer-plan deferrals do not count.
+- name: A deduction without reported deferrals adds nothing to workplace deferrals
   period: 2025
   input:
     age: 40
@@ -160,7 +163,7 @@
     # The 401(k) deferrals use all $23,500 of room.
     savers_credit_qualified_contributions: 23_500
 
-- name: Self-employed plan contributions count up to the room left by employer-plan deferrals.
+- name: Only the elective share of mixed self-employed contributions counts
   period: 2025
   input:
     age: 40
@@ -170,12 +173,15 @@
     traditional_403b_contributions_desired: 21_000
     self_employment_income: 100_000
     self_employed_pension_contributions_desired: 4_000
-  output:
-    # 21,000 + (23,500 - 21,000) + 2,000 of IRA contributions.
     self_employed_pension_elective_deferrals: 2_500
+  output:
+    # $21,000 workplace + $2,500 elective + $2,000 IRA = $25,500.
+    # The other $1,500 of the $4,000 deduction is employer money.
+    self_employed_pension_elective_deferrals: 2_500
+    self_employed_pension_contributions: 4_000
     savers_credit_qualified_contributions: 25_500
 
-- name: Self-employed plan contributions count up to the catch-up room at age 55.
+- name: Reported self-employed catch-up deferrals count at age 55
   period: 2025
   input:
     age: 55
@@ -183,6 +189,7 @@
     traditional_401k_contributions_desired: 23_500
     self_employment_income: 100_000
     self_employed_pension_contributions_desired: 10_000
+    self_employed_pension_elective_deferrals: 7_500
   output:
     # 23,500 + 7,500 of catch-up room.
     savers_credit_qualified_contributions: 31_000
@@ -199,3 +206,64 @@
   output:
     # 23,500 + 0 - 25,000, floored at 0.
     savers_credit_qualified_contributions: 0
+
+- name: Nonelective SEP contributions do not qualify even with unused deferral room
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+  output:
+    # The entire $5,000 is deductible employer money. The $0 elective
+    # amount yields $0 qualified contributions and a $0 credit at 50%.
+    self_employed_pension_contributions: 5_000
+    self_employed_pension_elective_deferrals: 0
+    savers_credit_qualified_contributions: 0
+    savers_credit_person: 0
+
+- name: Designated Roth deferrals qualify without a Schedule 1 deduction
+  period: 2025
+  input:
+    age: 40
+    self_employment_income: 30_000
+    self_employed_pension_elective_deferrals: 1_200
+  output:
+    # The $1,200 designated Roth deferral qualifies. Line 16 deducts $0.
+    self_employed_pension_contributions: 0
+    savers_credit_qualified_contributions: 1_200
+
+- name: A reported solo 401(k) deferral and ABLE contributions both qualify in 2026
+  period: 2026
+  input:
+    self_employed_pension_elective_deferrals: 3_000
+    able_contributions_person: 500
+  output:
+    # $3,000 of elective deferrals + $500 of ABLE contributions = $3,500.
+    savers_credit_qualified_contributions: 3_500
+
+- name: Reported solo 401(k) deferrals no longer qualify in 2027
+  period: 2027
+  input:
+    self_employed_pension_elective_deferrals: 1_200
+    able_contributions_person: 800
+    retirement_distributions: 1_000
+  output:
+    # Only the $800 of ABLE contributions enters the calculation.
+    savers_credit_qualified_contributions: 800
+
+- name: Reported self-employed deferrals qualify in 2017 before ABLE contributions qualify
+  period: 2017
+  input:
+    self_employed_pension_elective_deferrals: 1_000
+    able_contributions_person: 500
+    retirement_distributions: 200
+  output:
+    # $1,000 of elective deferrals - $200 of retirement distributions = $800.
+    savers_credit_qualified_contributions: 800
