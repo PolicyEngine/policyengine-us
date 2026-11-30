@@ -492,3 +492,44 @@
     mt_tanf_eligible: true
     # TANF = 575.17
     mt_tanf: 575.17
+
+- name: Dependent secondary school student's earnings are excluded
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        weekly_hours_worked:
+          2026: 35
+        is_tax_unit_head_or_spouse:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+      child:
+        age:
+          2026: 16
+        is_tax_unit_dependent:
+          2026: true
+        is_in_secondary_school:
+          2026: true
+        employment_income_before_lsr:
+          2026: 9_600
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: MT
+  output:
+    # TANF 502-1 p. 2 excludes the child's $9,600 / 12 = $800 monthly wages.
+    # The parent has no earnings. Neither person has unearned income.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf_gross_income: 0
+    mt_tanf_countable_income: 0
+    mt_tanf_eligible: true
