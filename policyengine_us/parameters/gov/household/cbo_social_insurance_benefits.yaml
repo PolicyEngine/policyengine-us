@@ -3,8 +3,9 @@ values:
   0000-01-01:
     - social_security
     # CBO measures Medicare as the average cost to the government net of
-    # offsetting receipts. medicare_cost subtracts Part A and Part B
-    # premiums and the federal Part D income-related surcharge.
+    # offsetting receipts. medicare_cost subtracts Part A and Part B premiums,
+    # the ordinary Part D premium averaged across Medicare enrollees, and
+    # the enrollee's federal Part D income-related surcharge.
     - medicare_cost
     - total_unemployment_compensation
     - workers_compensation

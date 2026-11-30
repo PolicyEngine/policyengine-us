@@ -146,6 +146,8 @@ CENSUS_EXCLUDED = {
     "(source 18) on survey records with Form 4797 business property gains and "
     "losses (left out, page A-3) on tax records (microcosm#393), and the model "
     "cannot separate them",
+    "gambling_winnings": "includes lottery and raffle prizes without "
+    "distinguishing regular payments, which Appendix A requires for other income",
     # CBO's employer-side and imputed components.
     "employer_sponsored_insurance_premiums": EMPLOYER,
     "employer_social_security_tax": EMPLOYER,
@@ -168,7 +170,10 @@ CENSUS_EXCLUDED = {
     "assigned_aca_ptc": "a tax credit paid to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
+    "assigned_ct_temporary_premium_assistance": HEALTH,
     "assigned_nm_premium_assistance": HEALTH,
+    "assigned_nm_puente_health_premium_assistance": HEALTH,
+    "assigned_ri_rimap": HEALTH,
     "basic_health_program": HEALTH,
     "co_omnisalud": HEALTH,
     "ct_covered_connecticut": HEALTH,
@@ -259,7 +264,10 @@ CBO_EXCLUDED = {
     "household_child_care_subsidies": OUTSIDE_CBO,
     "assigned_ca_premium_subsidy": OUTSIDE_CBO,
     "assigned_co_premium_assistance": OUTSIDE_CBO,
+    "assigned_ct_temporary_premium_assistance": OUTSIDE_CBO,
     "assigned_nm_premium_assistance": OUTSIDE_CBO,
+    "assigned_nm_puente_health_premium_assistance": OUTSIDE_CBO,
+    "assigned_ri_rimap": OUTSIDE_CBO,
     "basic_health_program": OUTSIDE_CBO,
     "co_omnisalud": OUTSIDE_CBO,
     "ct_covered_connecticut": OUTSIDE_CBO,
@@ -353,6 +361,10 @@ CAPITAL_GAINS = (
     "measured on branches that copy the pre-response inputs, zero the "
     "behavioral responses and keep the Social Security inputs"
 )
+SCHOOL_MEAL_SHARE = (
+    "allocates the net school meal subsidy by the value of breakfast and "
+    "lunch at a single price tier, using separate free and reduced-price tiers"
+)
 FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
@@ -366,7 +378,13 @@ FORMULA_READS = {
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
     "de_ssp": SPLITS,
+    "employer_payroll_tax_fixed_employer_cost_change": (
+        "uses pay before the adjustment to solve for the wage change that "
+        "holds employer cost fixed, with employer tax names used to check "
+        "formulas and abolition switches"
+    ),
     "employment_income_behavioral_response": SHARE,
+    "free_school_meals": SCHOOL_MEAL_SHARE,
     "ia_ssa_federal": INCOME_TEST,
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
@@ -388,6 +406,7 @@ FORMULA_READS = {
     "or_ssp": RECEIPT,
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
+    "reduced_price_school_meals": SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
     "sc_ssi_state_supplement": OFFSET,
     "sd_ssp_care": OFFSET,
@@ -429,6 +448,13 @@ RULED_READS = {
     },
     "co_oap": {"ssi"},
     "co_state_supplement": {"ssi"},
+    "employer_payroll_tax_fixed_employer_cost_change": {
+        "employer_federal_unemployment_tax",
+        "employer_medicare_tax",
+        "employer_social_security_tax",
+        "employment_income_before_lsr",
+        "employment_income_behavioral_response",
+    },
     "employment_income_behavioral_response": {
         "employment_income_before_lsr",
         "self_employment_income_before_lsr",
@@ -465,13 +491,17 @@ RULED_READS = {
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response
 # parameter its form names and copies and neutralizes variables named in
-# constant lists, and ia_ssa and sd_ssp_independent loop
-# over SSI's earned and unearned income sources to test for other income. The
+# constant lists. ia_ssa and sd_ssp_independent loop over SSI's earned and
+# unearned income sources to test for other income. The school meal formulas
+# read school_meal_{meal}_tier and school_meal_child_{meal}_tier for breakfast
+# and lunch to allocate the subsidy by meal and tier. The
 # scan cannot see which variables these reads reach, so a formula that starts
 # to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
+    "free_school_meals",
     "ia_ssa",
+    "reduced_price_school_meals",
     "sd_ssp_independent",
 }
 # Helpers that combine a value across people without add or .sum: a

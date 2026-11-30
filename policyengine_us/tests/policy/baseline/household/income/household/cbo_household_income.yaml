@@ -35,14 +35,13 @@
     cbo_household_market_income: 49_102
     # CMS Medicare spending per enrollee, 2025.
     medicare_gross_cost: 17_751
-    # CBO counts Medicare net of premiums: $17,751 less the 2025 standard
-    # Part B premium of $185 a month ($2,220); Part A is premium-free with
-    # 40 quarters of coverage.
-    medicare_cost: 15_531
-    # $12,000 + $15,531 + $2,000 + $1,000.
-    cbo_household_social_insurance_benefits: 30_531
-    cbo_household_income_before_transfers_and_taxes: 79_633
-    cbo_household_income: 79_633
+    # Deduct $2,220 for Part B and 0.8191 x $220.25 for ordinary Part D.
+    # Part A is premium-free with 40 quarters of coverage.
+    medicare_cost: 15_350.593225
+    # $12,000 + $15,350.593225 + $2,000 + $1,000.
+    cbo_household_social_insurance_benefits: 30_350.593225
+    cbo_household_income_before_transfers_and_taxes: 79_452.593225
+    cbo_household_income: 79_452.593225
 
 - name: CBO means-tested transfers include only the listed programs
   period: 2026
@@ -156,9 +155,10 @@
     total_unemployment_compensation: 0
     workers_compensation: 0
   output:
-    # $17,751 gross less $0 Part A, $2,220 Part B and $120 Part D.
-    medicare_cost: 15_411
-    cbo_household_social_insurance_benefits: 15_411
+    # $17,751 gross less $2,220 Part B, 0.8191 x $220.25 in ordinary Part D
+    # premiums, and the $120 individual Part D surcharge.
+    medicare_cost: 15_230.593225
+    cbo_household_social_insurance_benefits: 15_230.593225
 
 - name: Alimony adds to CBO market income without a direct federal tax entry
   period: 2024
