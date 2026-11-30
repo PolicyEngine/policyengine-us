@@ -25,9 +25,15 @@ class ca_itemized_deductions(Variable):
         # ... determine limit amount
         agi = tax_unit("adjusted_gross_income", period)
         filing_status = tax_unit("filing_status", period)
-        agi_limit = p.limit.agi_fraction * max_(
-            0, agi - p.limit.agi_threshold[filing_status]
+        # A separate California return uses the separate threshold, whatever
+        # the federal filing status.
+        ca_separate = tax_unit("ca_separate_filer_itemizes", period)
+        agi_threshold = where(
+            ca_separate,
+            p.limit.agi_threshold["SEPARATE"],
+            p.limit.agi_threshold[filing_status],
         )
+        agi_limit = p.limit.agi_fraction * max_(0, agi - agi_threshold)
         limit_amount = min_(included_itm_deds, agi_limit)
         # return limited itemized deductions
         return max_(0, itm_deds_max - limit_amount)

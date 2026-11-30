@@ -92,12 +92,11 @@
     ca_itemized_deductions_limitation: 12_000
     ca_pre_exemption_amti: 435_203
 
-- name: Joint return ignores the separate filer input
+- name: Joint California return compares its deductions at the joint threshold
   period: 2025
   input:
     state_code: CA
     filing_status: JOINT
-    ca_separate_filer_itemizes: true
     adjusted_gross_income: 554_411
     ca_agi: 554_411
     ca_itemized_deductions_pre_limitation: 8_000
@@ -128,3 +127,86 @@
     ca_amti_adjustments: 5_706
     ca_itemized_deductions_limitation: 0
     ca_pre_exemption_amti: 452_203
+
+- name: Federal head of household on a separate California return uses the separate threshold
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 450_310
+    ca_agi: 450_310
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The limit is min(80% × 8,000, 6% × (450,310 - 252,203)) = 6,400.
+    # AMTI is 450,310 - 1,600 + 0 - 6,400 = 442,310.
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_itemized_deductions: 1_600
+    ca_itemizes: true
+    ca_deductions: 1_600
+    ca_taxable_income: 448_710
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 6_400
+    ca_pre_exemption_amti: 442_310
+
+- name: Federal surviving spouse on a separate California return uses the separate threshold
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SURVIVING_SPOUSE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 450_310
+    ca_agi: 450_310
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The limit is min(80% × 8,000, 6% × (450,310 - 252,203)) = 6,400.
+    # AMTI is 450,310 - 1,600 + 0 - 6,400 = 442,310.
+    filing_status: SURVIVING_SPOUSE
+    ca_itemized_deductions: 1_600
+    ca_itemizes: true
+    ca_deductions: 1_600
+    ca_taxable_income: 448_710
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 6_400
+    ca_pre_exemption_amti: 442_310
+
+- name: Federal joint filer on a separate California return follows their spouse
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: JOINT
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 554_411
+    ca_agi: 554_411
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # Form 540 allows separate California returns after a joint federal
+    # return when a spouse was on active military duty. The limit is
+    # min(80% × 8,000, 6% × (554,411 - 252,203)) = 6,400.
+    filing_status: JOINT
+    ca_itemized_deductions: 1_600
+    ca_itemizes: true
+    ca_deductions: 1_600
+    ca_taxable_income: 552_811
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 6_400
+    ca_pre_exemption_amti: 546_411
+
+- name: Required itemization applies when the two deductions are equal
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SEPARATE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_706
+  output:
+    # The limit is min(80% × 17,706, 6% × 200,000) = 12,000, which leaves the
+    # 5,706 standard amount. AMTI is 452,203 - 5,706 + 0 - 12,000 = 434,497.
+    ca_itemized_deductions: 5_706
+    ca_itemizes: true
+    ca_taxable_income: 446_497
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 12_000
+    ca_pre_exemption_amti: 434_497
