@@ -52,7 +52,15 @@ class taxable_ss_magi(Variable):
     unit = USD
     documentation = "Income used to determine taxability of Social Security."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/86"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/86#b_2",
+        "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=32",
+    )
 
     def formula(tax_unit, period, parameters):
-        return max_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters))
+        # 26 U.S.C. 86(b)(2) defines this as adjusted gross income with
+        # certain items added back, with no floor at zero, and the Social
+        # Security Benefits Worksheet in the Form 1040 instructions combines
+        # the income lines (capital loss on line 7a included) without one.
+        # Income below zero therefore lowers combined income.
+        return taxable_ss_magi_before_floor(tax_unit, period, parameters)

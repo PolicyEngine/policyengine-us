@@ -1,0 +1,1 @@
+Let modified adjusted gross income for taxing Social Security go below zero, as 26 U.S.C. 86(b)(2) and the Form 1040 Social Security Benefits Worksheet have it, so a net capital loss larger than other income lowers taxable benefits instead of being dropped.

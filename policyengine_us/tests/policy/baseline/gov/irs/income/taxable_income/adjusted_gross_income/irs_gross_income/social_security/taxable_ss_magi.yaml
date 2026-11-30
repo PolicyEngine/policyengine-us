@@ -70,3 +70,56 @@
     # As in the first case: 20,000 of wages plus Form 2555 lines 45 and 50.
     taxable_ss_magi: 30_000
     tax_unit_taxable_social_security: 9_600
+
+- name: Income other than benefits below zero lowers combined income (single)
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 68
+        social_security_retirement: 60_000
+        long_term_capital_gains: -3_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 26 U.S.C. 86(b)(2): adjusted gross income without benefits is the
+    # 3,000 allowed capital loss, with no floor at zero. Form 1040 Social
+    # Security Benefits Worksheet line 3 combines line 7a (-3,000), so line
+    # 7 is 30,000 - 3,000 = 27,000, over the 25,000 base by 2,000, and
+    # taxable benefits are half of that.
+    taxable_ss_magi: -3_000
+    tax_unit_taxable_social_security: 1_000
+    adjusted_gross_income: -2_000
+
+- name: Income other than benefits below zero lowers combined income (joint)
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 50_000
+        taxable_interest_income: 800
+        long_term_capital_gains: -3_000
+      person2:
+        age: 70
+        social_security_retirement: 35_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Line 3 is 800 - 3,000 = -2,200. Line 7 is 42,500 - 2,200 = 40,300,
+    # over the 32,000 base by 8,300 and under the 44,000 adjusted base, so
+    # taxable benefits are half of 8,300.
+    taxable_ss_magi: -2_200
+    tax_unit_taxable_social_security: 4_150

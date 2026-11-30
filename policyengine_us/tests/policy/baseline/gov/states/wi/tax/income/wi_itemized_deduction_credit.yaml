@@ -675,7 +675,7 @@
     # min(30,000, 51,475 x 50%) = 25,737.50.
     wi_itemized_deduction_credit_charitable_deduction: 25_737.5
 
-- name: Wisconsin's dependent care difference is added before the floor on Social Security income
+- name: Wisconsin's dependent care difference is added to modified AGI below zero
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -701,9 +701,9 @@
         state_code: WI
         members: [head, child]
   output:
-    # 16,000 - 7,500 - 9,000 = -500, so federal modified AGI is zero.
-    taxable_ss_magi: 0
-    # Combined income 50,000 / 2 = 25,000, the base amount.
+    # 16,000 - 7,500 - 9,000 = -500, with no floor at zero (26 U.S.C. 86(b)(2)).
+    taxable_ss_magi: -500
+    # Combined income -500 + 50,000 / 2 = 24,500, under the 25,000 base.
     tax_unit_taxable_social_security: 0
     adjusted_gross_income: -500
     wi_itemized_deduction_credit_income_adjustment: 2_500
