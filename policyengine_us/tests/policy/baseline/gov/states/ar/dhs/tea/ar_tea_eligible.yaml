@@ -1,27 +1,26 @@
 # Unit tests for ar_tea_eligible
-# Overall eligibility requires:
-# 1. Income eligibility (countable income <= $223)
-# 2. Resource eligibility (resources <= $3,000)
-# 3. Demographic eligibility (from federal baseline - SPM unit level)
+# Income, resources, demographics, and immigration determine eligibility.
 
-- name: Case 1, all requirements met.
-  period: 2024-01
+- name: Case 1, all requirements met with a 17-year-old student.
+  period: 2026-01
   input:
     people:
-      person1:
-        age: 30
+      parent:
+        age: 38
+      student:
+        age: 17
+        is_in_secondary_school: true
     households:
       household:
-        members: [person1]
+        members: [parent, student]
         state_code: AR
     spm_units:
       spm_unit:
-        members: [person1]
-        ar_tea_income_eligible: true
-        ar_tea_resources_eligible: true
-        is_demographic_tanf_eligible: true
+        members: [parent, student]
   output:
+    # 17 < 18. With no income, the two-person payment standard applies.
     ar_tea_eligible: true
+    ar_tea: 162
 
 - name: Case 2, income ineligible.
   period: 2024-01
@@ -29,16 +28,17 @@
     people:
       person1:
         age: 30
+      child:
+        age: 17
     households:
       household:
-        members: [person1]
+        members: [person1, child]
         state_code: AR
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, child]
         ar_tea_income_eligible: false
         ar_tea_resources_eligible: true
-        is_demographic_tanf_eligible: true
   output:
     ar_tea_eligible: false
 
@@ -48,16 +48,17 @@
     people:
       person1:
         age: 30
+      child:
+        age: 17
     households:
       household:
-        members: [person1]
+        members: [person1, child]
         state_code: AR
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, child]
         ar_tea_income_eligible: true
         ar_tea_resources_eligible: false
-        is_demographic_tanf_eligible: true
   output:
     ar_tea_eligible: false
 
@@ -76,7 +77,6 @@
         members: [person1]
         ar_tea_income_eligible: true
         ar_tea_resources_eligible: true
-        is_demographic_tanf_eligible: false
   output:
     ar_tea_eligible: false
 
@@ -86,15 +86,37 @@
     people:
       person1:
         age: 30
+      child:
+        age: 17
     households:
       household:
-        members: [person1]
+        members: [person1, child]
         state_code: AR
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, child]
         ar_tea_income_eligible: false
         ar_tea_resources_eligible: false
-        is_demographic_tanf_eligible: true
   output:
     ar_tea_eligible: false
+
+- name: An 18-year-old secondary student is the only potential qualifying child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+      student:
+        age: 18
+        is_in_secondary_school: true
+    households:
+      household:
+        members: [parent, student]
+        state_code: AR
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+  output:
+    # 18 is not less than 18, so zero children qualify and the grant is $0.
+    ar_tea_eligible: false
+    ar_tea: 0
