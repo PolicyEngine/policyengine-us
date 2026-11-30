@@ -187,11 +187,11 @@ def test_ssi_never_rises_with_income(income_grid, axis):
 
 
 def test_claimant_wages_preserve_the_cap_with_and_without_deeming():
-    """The two #10138 cases share the same individual countable-income cap."""
-    spouse_earnings = (6_000, 5_900)
+    """The claimant's own countable income sets the same cap in all three cases."""
+    spouse_earnings = (6_000, 5_900, 6_500)
     situation = _income_situation(
         [(0, 0, income / 12) for income in spouse_earnings],
-        claimant_earnings=(1_000, 1_000),
+        claimant_earnings=(1_000,) * len(spouse_earnings),
     )
     for index, income in enumerate(spouse_earnings):
         claimant = situation["people"][f"c{index}"]
@@ -201,13 +201,15 @@ def test_claimant_wages_preserve_the_cap_with_and_without_deeming():
         spouse.pop("employment_income")
         spouse["self_employment_income"] = {YEAR: income}
     simulation = Simulation(situation=situation)
+    # After the 7.65% deduction, monthly spouse earnings are $461.75,
+    # $454.05, and $500.23. Only the last exceeds the $497 threshold.
     np.testing.assert_array_equal(
         simulation.calculate("is_ssi_spousal_deeming_applies", YEAR)[0::2],
-        [True, False],
+        [False, False, True],
     )
     # $994 - ($1,000 - $20 - $65) / 2 = $536.50 monthly, $6,438 annually.
     np.testing.assert_allclose(
-        simulation.calculate("ssi", YEAR)[0::2], [6_438, 6_438], atol=0.01
+        simulation.calculate("ssi", YEAR)[0::2], [6_438] * 3, atol=0.01
     )
 
 

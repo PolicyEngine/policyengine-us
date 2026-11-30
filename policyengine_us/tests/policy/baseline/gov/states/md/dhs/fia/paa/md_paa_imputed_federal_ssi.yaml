@@ -109,3 +109,36 @@
     md_paa_eligible: true
     md_paa_countable_income: 980
     md_paa_imputed_federal_ssi: 14
+
+- name: Case 6, December shelter support enters Maryland's prospective SSI budget.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        immigration_status: CITIZEN
+        md_paa_eligible: true
+        md_paa_total_cost_of_care: 18_000
+        ssi_in_kind_support_and_maintenance_monthly:
+          2024-11: 20
+          2024-12: 21
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    people:
+      person1:
+        # The $20 general exclusion leaves $0 in November and $1 in December.
+        md_paa_countable_income:
+          2024-11: 0
+          2024-12: 1
+        # Federal SSI: $943 − $0 = $943 and $943 − $1 = $942.
+        md_paa_imputed_federal_ssi:
+          2024-11: 943
+          2024-12: 942
+        # PAA: $1,500 − $943 − $0 = $1,500 − $942 − $1 = $557.
+        md_paa:
+          2024-11: 557
+          2024-12: 557

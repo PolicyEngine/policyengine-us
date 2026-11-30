@@ -439,3 +439,32 @@
     ssi_countable_income_monthly: [1_206, 0]
     uncapped_ssi_without_spousal_deeming: [662.67, 0]
     ssi: [285, 0]
+
+- name: Net self-employment earnings fall below the spousal deeming threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 67
+        employment_income: 12_000
+      spouse:
+        age: 45
+        self_employment_income: 6_000
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # The spouse has $6,000 × (1 − 0.0765) / 12 = $461.75 a month.
+    # $461.75 is below $1,491 − $994 = $497, so no income is deemed.
+    is_ssi_spousal_deeming_applies: [false, false]
+    ssi_income_deemed_from_ineligible_spouse: [0, 0]
+    # ($994 − ($1,000 − $20 − $65) / 2) × 12 = $6,438.
+    ssi: [6_438, 0]
