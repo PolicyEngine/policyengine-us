@@ -1,0 +1,26 @@
+# $6,002 / 2 = $3,001 for each vehicle. See the TEA manual, pp. 57 and 71.
+# Exclude one vehicle. The other $3,001 exceeds the $3,000 resource limit.
+- name: Second vehicle puts a two-person family over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 0
+      child:
+        age: 10
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+        household_vehicles_owned: 2
+        household_vehicles_value: 6_002
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+  output:
+    spm_unit_cash_assets: 0
+    ar_tea_resources_eligible: false
+    ar_tea_eligible: false
+    ar_tea: 0
