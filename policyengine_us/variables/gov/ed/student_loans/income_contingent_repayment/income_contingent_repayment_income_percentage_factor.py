@@ -20,8 +20,10 @@ class income_contingent_repayment_income_percentage_factor(Variable):
         "hundredth of a percent, as the notice instructs. An income below "
         "the first row or above the last row takes that row's factor. This is "
         "the factor for the head and spouse of the tax unit. A borrower "
-        "claimed as a tax dependent takes the single table's factor at their "
-        "own income."
+        "claimed as a tax dependent takes the factor at their own income, "
+        "from the single table or, if they live with their spouse, the "
+        "married or head of household table; see "
+        "income_contingent_repayment_payment."
     )
     unit = "/1"
     definition_period = MONTH

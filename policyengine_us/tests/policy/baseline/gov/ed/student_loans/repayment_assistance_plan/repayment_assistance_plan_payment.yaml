@@ -650,3 +650,24 @@
     # spouses, so the dependent owes the whole amount, and their loans stay
     # out of the parent's share.
     repayment_assistance_plan_payment: [550, 41.67]
+
+- name: A dependent's deductible business loss reduces RAP AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 50, tax_unit_role_input: HEAD}
+      borrower:
+        age: 22
+        is_full_time_student: true
+        tax_unit_role_input: DEPENDENT
+        federal_student_loan_balance: 15000
+        employment_income: 45000
+        self_employment_income: -10000
+    tax_units:
+      claim: {members: [parent, borrower], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # The dependent's own AGI is 45,000 - 10,000 = 35,000 (Schedule 1, lines
+    # 3 and 10); 3% x 35,000 / 12 = 87.50. Their gross income alone would
+    # give 4% x 45,000 / 12 = 150.
+    repayment_assistance_plan_payment: {2026-10: [0, 87.50]}
