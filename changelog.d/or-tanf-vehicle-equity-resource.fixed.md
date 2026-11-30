@@ -1,1 +1,1 @@
-Count vehicle equity above the $10,000 exclusion toward Oregon TANF's resource limit starting January 2026.
+Counted excess monthly vehicle equity owned by Oregon TANF financial groups in the resource test beginning in October 2017.

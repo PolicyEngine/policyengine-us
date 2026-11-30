@@ -1,7 +1,7 @@
 description: Oregon excludes up to this amount of total vehicle equity from countable resources under the Temporary Assistance for Needy Families program.
 
 values:
-  2026-01-01: 10_000
+  2017-10-01: 10_000
 
 metadata:
   unit: currency-USD
@@ -10,3 +10,5 @@ metadata:
   reference:
     - title: OAR 461-145-0360(2) - Motor Vehicle
       href: https://ch461rules.odhs.oregon.gov/rules/461-145-0360.pdf#page=1
+    - title: OAR 461-145-0360(2) - Motor Vehicle, effective October 1, 2017
+      href: https://ch461rules.odhs.oregon.gov/historical/461-145-0360_history.pdf#page=5

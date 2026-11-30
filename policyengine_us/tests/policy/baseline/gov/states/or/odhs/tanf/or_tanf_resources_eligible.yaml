@@ -51,12 +51,12 @@
       family:
         members: [parent, child]
         spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 20_001
     households:
       home:
         members: [parent, child]
         state_code: OR
         household_vehicles_owned: 1
-        household_vehicles_equity: 20_001
   output:
     or_tanf_resources_eligible: false
     or_tanf_eligible: false
@@ -70,6 +70,108 @@
     state_code: OR
     spm_unit_cash_assets: 9_500
     household_vehicles_owned: 2
-    household_vehicles_equity: 10_501
+    or_tanf_financial_group_vehicle_equity: 10_501
   output:
     or_tanf_resources_eligible: false
+
+- name: Aggregate vehicle exclusion applies in October 2017
+  # $0 cash + ($20,001 equity - $10,000 exclusion) = $10,001.
+  # This is above both resource limits in the October 2017 rule.
+  period: 2017-10
+  input:
+    state_code: {"2017": OR}
+    spm_unit_cash_assets: {"2017": 0}
+    or_tanf_financial_group_vehicle_equity: 20_001
+  output:
+    state_code: {"2017": OR}
+    or_tanf_resources_eligible: false
+
+- name: The same excess equity counts in December 2025 and January 2026
+  # $0 cash + ($20,001 equity - $10,000 exclusion) = $10,001 in both months.
+  period: 2025-12
+  input:
+    state_code: {"2025": OR, "2026": OR}
+    spm_unit_cash_assets: {"2025": 0, "2026": 0}
+    or_tanf_financial_group_vehicle_equity: {"2025-12": 20_001, "2026-01": 20_001}
+  output:
+    state_code: {"2025": OR, "2026": OR}
+    or_tanf_resources_eligible: {"2025-12": false, "2026-01": false}
+
+- name: Two unrelated families do not share a vehicle resource
+  # Family A has $0 resources and receives $432 minus $0 income.
+  # Family B has $20,001 - $10,000 = $10,001 in resources and receives $0.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 30, is_citizen_or_legal_immigrant: true}
+      child_a: {age: 5}
+      parent_b: {age: 31, is_citizen_or_legal_immigrant: true}
+      child_b: {age: 6}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 0
+      family_b:
+        members: [parent_b, child_b]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 20_001
+    households:
+      home:
+        members: [parent_a, child_a, parent_b, child_b]
+        state_code: OR
+        household_vehicles_equity: 20_001
+  output:
+    or_tanf_resources_eligible: [true, false]
+    or_tanf: [432, 0]
+
+- name: Vehicle owned solely by an SSI cash recipient is outside the financial group
+  # The parent's $20,001 is outside the financial group. The group has $0 resources.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ssi: 1}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+        household_vehicles_equity: 20_001
+  output:
+    or_tanf_resources_eligible: true
+
+- name: An overdrawn account contributes no assets
+  # $0 available cash + ($20,001 equity - $10,000 exclusion) = $10,001.
+  period: 2026-01
+  input:
+    state_code: OR
+    bank_account_assets: -1
+    or_tanf_financial_group_vehicle_equity: 20_001
+  output:
+    or_tanf_resources_eligible: false
+
+- name: Vehicle equity changes in the month the car becomes countable
+  # Before July, resources are $0. In July, $20,001 - $10,000 = $10,001.
+  period: 2026-07
+  input:
+    state_code: {"2026": OR}
+    spm_unit_cash_assets: {"2026": 0}
+    or_tanf_financial_group_vehicle_equity: {"2026-01": 0, "2026-07": 20_001}
+  output:
+    state_code: {"2026": OR}
+    or_tanf_resources_eligible: {"2026-01": true, "2026-07": false}
+
+- name: Cash and countable vehicle equity equal the resource limit
+  # $9,500 cash + ($10,500 equity - $10,000 exclusion) = $10,000.
+  period: 2026-01
+  input:
+    state_code: OR
+    spm_unit_cash_assets: 9_500
+    or_tanf_financial_group_vehicle_equity: 10_500
+  output:
+    or_tanf_resources_eligible: true

@@ -19,11 +19,9 @@ class or_tanf_resources_eligible(Variable):
         countable_resources = spm_unit("spm_unit_cash_assets", period.this_year)
         return countable_resources <= p.amount
 
-    def formula_2026(spm_unit, period, parameters):
+    def formula_2017_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf.resources
-        cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
-        vehicle_equity = spm_unit.household(
-            "household_vehicles_equity", period.this_year
-        )
+        cash_assets = max_(spm_unit("spm_unit_cash_assets", period.this_year), 0)
+        vehicle_equity = spm_unit("or_tanf_financial_group_vehicle_equity", period)
         countable_vehicle_equity = max_(vehicle_equity - p.vehicle_equity_exclusion, 0)
         return cash_assets + countable_vehicle_equity <= p.limit.amount
