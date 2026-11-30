@@ -212,6 +212,7 @@ def create_ecpa_only() -> Reform:
             self.update_variable(spm_unit_benefits)
             self.update_variable(income_tax_refundable_credits)
             self.update_variable(income_tax_non_refundable_credits)
+            self.neutralize_variable("ctc_reserved_for_scholarship_credit")
 
     return reform
 

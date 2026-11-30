@@ -175,3 +175,25 @@
     federal_scholarship_state_credit_deduction_reduction: 200
     federal_scholarship_charitable_cash_donations: 100
     charitable_deduction_for_non_itemizers: 100
+
+- name: State credit on the nondesignated part of a receipt reduces deductible cash.
+  period: 2027
+  input:
+    charitable_cash_donations: 3_000
+    federal_scholarship_qualified_contributions: 1_700
+    # The 750 state credit goes to the 1_300 nonqualified part for 25F.
+    federal_scholarship_state_tax_credit: 0
+    federal_scholarship_state_credit_deduction_reduction: 750
+    positive_agi: 100_000
+    hi_agi: 100_000
+    state_code: HI
+    filing_status: SINGLE
+  output:
+    # Federal cash is 3_000 - 1_700 - 750 = 550. The 0.5% floor is 500.
+    federal_scholarship_tax_credit_person: 1_700
+    federal_scholarship_charitable_cash_donations: 550
+    charitable_deduction_before_floor: 550
+    charitable_deduction: 50
+    charitable_deduction_for_non_itemizers: 550
+    # Hawaii uses 3_000 of cash, less its 500 floor.
+    hi_charitable_deduction: 2_500

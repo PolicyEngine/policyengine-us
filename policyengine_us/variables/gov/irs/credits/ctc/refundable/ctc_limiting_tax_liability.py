@@ -15,12 +15,11 @@ class ctc_limiting_tax_liability(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/26#a",
-        "https://www.law.cornell.edu/uscode/text/26/24#d_1_B",
+        "https://uscode.house.gov/us/usc/t26/s26/",
+        "https://uscode.house.gov/us/usc/t26/s24/",
         "https://uscode.house.gov/us/usc/t26/s25F/",
-        # 2025 Instructions for Schedule 8812, Credit Limit Worksheets A and B.
+        # 2025 Instructions for Schedule 8812, Worksheets A and B (PDF pages 4, 6).
         "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf#page=4",
-        "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf#page=6",
     )
 
     def formula(tax_unit, period, parameters):

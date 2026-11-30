@@ -245,3 +245,28 @@
     federal_scholarship_tax_credit: 0
     federal_scholarship_charitable_cash_donations: 1_000
     charitable_deduction_for_non_itemizers: 1_000
+
+- name: A spouse on a separate return cannot contribute a second donor cap.
+  period: 2027
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        charitable_cash_donations: 2_000
+        federal_scholarship_qualified_contributions: 2_000
+      spouse:
+        age: 43
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        charitable_cash_donations: 2_000
+        federal_scholarship_qualified_contributions: 2_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+  output:
+    # Only the filer counts. min(2_000, 1_700) + 0 = 1_700.
+    federal_scholarship_tax_credit_person: [1_700, 0]
+    federal_scholarship_tax_credit_potential: 1_700

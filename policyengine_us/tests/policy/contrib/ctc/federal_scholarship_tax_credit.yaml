@@ -1,0 +1,95 @@
+- name: The American Family Act other-dependent credit precedes section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    income_tax_before_credits: 1_000
+    other_dependent_credit: 200
+    ctc: 0
+    residential_clean_energy_credit_potential: 500
+  output:
+    # 1_000 - 200 = 800 for 25F; 25D gets zero; 200 + 800 = 1_000 total.
+    federal_scholarship_tax_credit: 800
+    residential_clean_energy_credit: 0
+    income_tax_non_refundable_credits: 1_000
+
+- name: The CRFB Social Security credit precedes section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.crfb.non_refundable_ss_credit.non_refundable_ss_credit_reform_object
+  input:
+    gov.contrib.crfb.ss_credit.in_effect: true
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    income_tax_before_credits: 1_000
+    ss_credit: 200
+    ctc: 0
+    residential_clean_energy_credit_potential: 500
+  output:
+    # 1_000 - 200 = 800 for 25F; 25D gets zero; 200 + 800 = 1_000 total.
+    federal_scholarship_tax_credit: 800
+    residential_clean_energy_credit: 0
+    income_tax_non_refundable_credits: 1_000
+
+- name: The FISC Act frees liability for section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.congress.golden.fisc_act.fisc_act
+  input:
+    gov.contrib.congress.golden.fisc_act.in_effect: true
+    charitable_cash_donations: 500
+    federal_scholarship_qualified_contributions: 500
+    income_tax_before_credits: 500
+    ctc: 2_000
+  output:
+    # FISC removes nonrefundable CTC, leaving 500 - 0 = 500 for 25F.
+    federal_scholarship_tax_credit: 500
+    income_tax_non_refundable_credits: 500
+
+- name: The EDAA End Child Poverty Act frees liability for section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    gov.contrib.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act.in_effect: true
+    charitable_cash_donations: 500
+    federal_scholarship_qualified_contributions: 500
+    income_tax_before_credits: 500
+    ctc: 2_000
+  output:
+    # EDAA removes nonrefundable CTC, leaving 500 - 0 = 500 for 25F.
+    federal_scholarship_tax_credit: 500
+    income_tax_non_refundable_credits: 500
+
+- name: The minimum refundable CTC reform frees liability for section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.ctc.ctc_minimum_refundable_amount.ctc_minimum_refundable_amount
+  input:
+    gov.contrib.ctc.minimum_refundable.in_effect: true
+    charitable_cash_donations: 500
+    federal_scholarship_qualified_contributions: 500
+    income_tax_before_credits: 500
+    ctc: 2_000
+  output:
+    # The reform removes the nonrefundable CTC: 500 - 0 = 500 for 25F.
+    federal_scholarship_tax_credit: 500
+    income_tax_non_refundable_credits: 500
+
+- name: Wyden-Smith lookback earnings free liability for section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.congress.wyden_smith.ctc_expansion.ctc_expansion
+  input:
+    gov.contrib.congress.wyden_smith.actc_lookback: true
+    charitable_cash_donations: 500
+    federal_scholarship_qualified_contributions: 500
+    income_tax_before_credits: 1_000
+    ctc: 2_000
+    ctc_qualifying_children: 1
+    ctc_refundable_maximum: 1_700
+    tax_unit_earned_income: 2_500
+    tax_unit_earned_income_last_year: 12_500
+  output:
+    # (12_500 - 2_500) * 15% = 1_500 refundable; reserve 2_000 - 1_500 = 500.
+    # The remaining 1_000 - 500 = 500 of liability goes to 25F.
+    federal_scholarship_tax_credit: 500
+    refundable_ctc: 1_500
+    income_tax_non_refundable_credits: 1_000

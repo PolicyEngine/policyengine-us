@@ -8,12 +8,13 @@ class federal_scholarship_state_credit_deduction_reduction(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Actual section 1.170A-1(h)(3) reduction attributable to the qualified "
-        "slice. The default treats the donor's qualified cash as one payment or "
-        "homogeneous payments and uses the allowed state credit as the expected "
-        "maximum. Supply this value explicitly for mixed receipts/payments, "
-        "different expected versus allowed state credits, or payment-specific "
-        "15-percent exceptions. This adjustment does not award a state credit."
+        "Total section 1.170A-1(h)(3) reduction of the donor's cash gifts, "
+        "including the nondesignated part of a mixed payment. The default assumes "
+        "one fully designated payment or homogeneous fully designated payments "
+        "and uses the allowed state credit as the expected maximum. Supply the "
+        "sum of receipt-level reductions when designations, credit rates, or "
+        "allowed and expected credits differ. Apply the 15-percent exception "
+        "to each full payment."
     )
     reference = (
         "https://www.ecfr.gov/current/title-26/section-1.170A-1#p-1.170A-1(h)(3)"

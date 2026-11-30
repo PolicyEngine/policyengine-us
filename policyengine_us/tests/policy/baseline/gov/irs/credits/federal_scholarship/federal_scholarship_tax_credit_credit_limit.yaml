@@ -66,6 +66,7 @@
     federal_scholarship_tax_credit: 1_700
     residential_clean_energy_credit_credit_limit: 300
     residential_clean_energy_credit: 300
+    income_tax_non_refundable_credits: 2_000  # 1_700 + 300
 
 - name: Case 5, other taxes do not make the scholarship credit refundable.
   period: 2027
@@ -95,3 +96,53 @@
     federal_scholarship_tax_credit_credit_limit: 1_000
     federal_scholarship_tax_credit: 1_000
     federal_scholarship_tax_credit_carryforward_remaining_0: 0
+    ctc: 2_000  # Fully refunding the 2_000 leaves the cached CTC unchanged.
+
+- name: An empty preceding-credit list leaves pre-credit liability available.
+  period: 2027
+  input:
+    gov.irs.credits.federal_scholarship.preceding_credits: []
+    charitable_cash_donations: 500
+    federal_scholarship_qualified_contributions: 500
+    income_tax_before_credits: 1_000
+    ctc: 0
+  output:
+    # 1_000 - 0 - 0 = 1_000 of liability. min(1_000, 500) = 500 used.
+    federal_scholarship_tax_credit_credit_limit: 1_000
+    federal_scholarship_tax_credit: 500
+
+- name: Section 25F offsets alternative minimum tax as well as regular tax.
+  period: 2027
+  input:
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    income_tax_main_rates: 0
+    capital_gains_tax: 0
+    alternative_minimum_tax: 600
+    ctc: 0
+  output:
+    # 0 regular tax + 600 AMT gives 600 usable and 1_000 - 600 = 400 left.
+    income_tax_before_credits: 600
+    federal_scholarship_tax_credit_credit_limit: 600
+    federal_scholarship_tax_credit: 600
+    federal_scholarship_tax_credit_carryforward_remaining_0: 400
+
+- name: Computed Worksheet B lets the scholarship credit displace 100 of CTC.
+  period: 2027
+  input:
+    charitable_cash_donations: 100
+    federal_scholarship_qualified_contributions: 100
+    income_tax_before_credits: 3_000
+    ctc: 6_000
+    ctc_qualifying_children: 3
+    ctc_refundable_maximum: 5_100
+    ctc_phase_in: 3_100
+  output:
+    # Worksheet B reserves 6_000 - min(5_100, 3_100) = 2_900.
+    ctc_credit_limit_worksheet_b_applies: true
+    federal_scholarship_tax_credit_credit_limit: 100
+    federal_scholarship_tax_credit: 100
+    # 3_000 - 100 = 2_900 nonrefundable; 6_000 - 2_900 = 3_100 refundable.
+    non_refundable_ctc: 2_900
+    refundable_ctc: 3_100
+    income_tax_non_refundable_credits: 3_000

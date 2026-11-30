@@ -15,16 +15,15 @@ class federal_scholarship_charitable_cash_donations(Variable):
     )
 
     def formula(person, period, parameters):
-        cash = person("resolved_charitable_cash_donations_50_pct", period)
-        qualified = person(
-            "federal_scholarship_qualified_contributions_eligible", period
+        return max_(person("resolved_charitable_cash_donations_50_pct", period), 0)
+
+    def formula_2027_01_01(person, period, parameters):
+        cash = max_(person("resolved_charitable_cash_donations_50_pct", period), 0)
+        if not parameters(period).gov.irs.credits.federal_scholarship.in_effect:
+            return cash
+
+        federal_exclusion = person("federal_scholarship_tax_credit_person", period)
+        state_reduction = person(
+            "federal_scholarship_state_credit_deduction_reduction", period
         )
-        excluded = add(
-            person,
-            period,
-            [
-                "federal_scholarship_tax_credit_person",
-                "federal_scholarship_state_credit_deduction_reduction",
-            ],
-        )
-        return max_(cash - min_(qualified, max_(excluded, 0)), 0)
+        return max_(cash - max_(federal_exclusion, 0) - max_(state_reduction, 0), 0)

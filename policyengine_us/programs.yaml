@@ -31,7 +31,7 @@ programs:
     variable: federal_scholarship_tax_credit
     parameter_prefix: gov.irs.credits.federal_scholarship
     verified_start_year: 2027
-    notes: Donor credit with supplied SGO qualification and state-credit facts; historical balances require explicit annual vintage rollover with fixed TaxUnit membership. The default state-credit deduction adjustment assumes one or homogeneous qualified payments; mixed payments require an explicit receipt-specific adjustment. SGO administration and scholarship awards are not modeled.
+    notes: Donor credit with supplied SGO qualification and state-credit facts; historical balances require explicit annual vintage rollover with fixed TaxUnit membership. For mixed payments or designations, supply the total receipt-level state-credit deduction reduction, including the nondesignated part of each gift. SGO administration and scholarship awards are not modeled.
 
   - id: state_income_tax
     name: State income taxes
