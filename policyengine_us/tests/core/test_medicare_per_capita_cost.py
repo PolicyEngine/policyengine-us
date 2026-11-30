@@ -12,7 +12,8 @@ at the 2031-2032 rate, because the end of sequestration on August 31, 2033
 lifts 2033 and 2034 growth.
 
 ``medicare_gross_cost`` returns the series for each enrolled person,
-``medicare_cost`` subtracts Part A and gross Part B premiums and the federal Part D surcharge, and
+``medicare_cost`` subtracts Part A and gross Part B premiums, the average Part D
+premium and the federal Part D surcharge, and
 ``qmb_cost_sharing`` pays QMB enrollees a share of it each month.
 
 Invariants:
@@ -32,14 +33,15 @@ Invariants:
    Trustees' 2034-2035 per beneficiary growth.
 5. Calendar years: every date within a year reads the January 1 value.
 6. Consumers: for an enrolled person, ``medicare_gross_cost`` equals the
-   series; ``medicare_cost`` equals the series less the Part A premium and the
-   gross Part B premium and federal Part D surcharge, floored at zero, so never exceeds
-   ``medicare_gross_cost``; a QMB enrollee's monthly ``qmb_cost_sharing`` is
+   series. ``medicare_cost`` subtracts the Part A and gross Part B premiums,
+   the average Part D premium and the federal Part D surcharge. The zero
+   floor keeps the value nonnegative, and it never exceeds
+   ``medicare_gross_cost``. A QMB enrollee's monthly ``qmb_cost_sharing`` is
    the series over 12 times the QMB rate. A person not enrolled gets zero.
 """
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 
@@ -198,6 +200,7 @@ def _person_simulation(year, person):
     st.floats(0, 40_000, allow_nan=False),
     st.floats(0, 2_000, allow_nan=False),
 )
+@example(year=2025, part_a_premium=0, part_b_premium=2_220, part_d_surcharge=0)
 def test_medicare_cost_nets_premiums_from_the_series(
     year, part_a_premium, part_b_premium, part_d_surcharge
 ):
@@ -217,7 +220,16 @@ def test_medicare_cost_nets_premiums_from_the_series(
     net = simulation.calculate("medicare_cost", year)[0]
     # Variables are float32, so compare to single precision.
     assert gross == pytest.approx(_value(year), rel=1e-6)
-    expected = max(_value(year) - part_a_premium - part_b_premium - part_d_surcharge, 0)
+    part_d = system.parameters(f"{year}-01-01").calibration.gov.hhs.medicare.part_d
+    part_d_premium = part_d.enrollment_share * part_d.premiums_per_enrollee
+    expected = max(
+        _value(year)
+        - part_a_premium
+        - part_b_premium
+        - part_d_premium
+        - part_d_surcharge,
+        0,
+    )
     assert net == pytest.approx(expected, rel=1e-6, abs=0.01)
     assert net <= gross
 
