@@ -9,6 +9,12 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/5",
+        # Wis. Stat. 71.01(6)(n): the Internal Revenue Code as amended to
+        # December 31, 2022, for taxable years beginning after 2022.
+        "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/01/6/n",
+        # Wisconsin Tax Bulletin 234, item 8: Wisconsin has not adopted the
+        # 0.5% floor. PDF pages 2-3
+        "https://www.revenue.wi.gov/WisconsinTaxBulletin/234-07-31-WTB.pdf#page=3",
         # PDF pages 2, 17
         "https://www.revenue.wi.gov/TaxForms2020/2020-Form1-inst.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2021/2021-Form1-Inst.pdf#page=16",
@@ -26,3 +32,6 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
 
     def formula_2021(tax_unit, period, parameters):
         return tax_unit("charitable_deduction", period)
+
+    def formula_2026(tax_unit, period, parameters):
+        return tax_unit("charitable_deduction_before_floor", period)
