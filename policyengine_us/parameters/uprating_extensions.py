@@ -3,7 +3,7 @@
 import math
 from decimal import ROUND_HALF_UP, Decimal
 from types import MappingProxyType
-from typing import Mapping, Optional, Tuple
+from typing import Dict, Mapping, Optional, Tuple
 
 from policyengine_us.model_api import *
 from policyengine_core.periods import Instant, instant
@@ -34,10 +34,10 @@ LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS = (
 # glide runs in a straight line between those two knots. The Trustees' own
 # path bends, as their income-technology elasticity declines at a slowing
 # pace and their price elasticity follows a non-linear path between 2050 and
-# 2100 (file page 175). Each series also starts its glide from its own last
-# projected year and growth rate, which for CMS's 2034 projections comes a
-# year before the Trustees' 2035 start. MappingProxyType keeps importers from
-# changing the knots.
+# 2100 (file page 175). Each series also starts its glide at its own last
+# projected year, which for CMS's 2034 projections comes a year before the
+# Trustees' 2035 start, from the growth rate measured over a pair of its
+# projected years. MappingProxyType keeps importers from changing the knots.
 #
 # Per capita overall health spending grows at GDP plus 0.7 percent (4.3
 # percent) in 2050, declining gradually to GDP plus 0.4 percent (4.1 percent)
