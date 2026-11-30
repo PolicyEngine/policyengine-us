@@ -88,3 +88,79 @@
         state_code: OR
   output:
     or_tanf_eligible: true
+
+- name: First pregnancy qualifies starting the month before the due month
+  # With July as month 9, June is month 8 and is the first eligible month.
+  # January and May are too early. In June and July, the grant is $339 - $0.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month:
+      2024-01: 3
+      2024-05: 7
+      2024-06: 8
+      2024-07: 9
+  output:
+    or_tanf_eligible:
+      2024-01: false
+      2024-05: false
+      2024-06: true
+      2024-07: true
+    or_tanf:
+      2024-01: 0
+      2024-05: 0
+      2024-06: 339
+      2024-07: 339
+
+- name: Pregnancy timing applies from September 2023 to units without a child
+  # August starts before the August 31 effective date, so the childless unit
+  # still receives $339 - $0. With no stage supplied, its September grant is $0.
+  # The unit with a dependent child receives $432 - $0 in both months.
+  period: 2023
+  input:
+    people:
+      adult:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: true
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month:
+          2023-08: 2
+          2023-09: 3
+      child:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      without_child:
+        members: [adult]
+      with_child:
+        members: [parent, child]
+    households:
+      first_household:
+        members: [adult]
+        state_code: OR
+      second_household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    spm_units:
+      without_child:
+        or_tanf_eligible:
+          2023-08: true
+          2023-09: false
+        or_tanf:
+          2023-08: 339
+          2023-09: 0
+      with_child:
+        or_tanf_eligible:
+          2023-08: true
+          2023-09: true
+        or_tanf:
+          2023-08: 432
+          2023-09: 432
