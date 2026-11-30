@@ -763,3 +763,89 @@
     il_hbi_eligible: [false, true, false, false]
     medicaid_enrolled: [true, true, true, true]
     medicaid_federal_share: [0.9, 0, 0.9, 0.9]
+
+# Wisconsin uses the regular FMAP. On $100 of Medicaid cost, FY2015 is
+# $100 x 0.5827 = $58.27 federal and $100 - $58.27 = $41.73 state.
+- name: Wisconsin partial expansion receives the FY2015 regular match
+  period: 2015
+  absolute_error_margin: 0.0001
+  input:
+    state_code: WI
+    age: 30
+    medicaid_income_level: 0.9
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost: 100
+  output:
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    medicaid_federal_share: 0.5827
+    medicaid_federal_cost: 58.27
+    medicaid_state_cost: 41.73
+
+# FY2016 is $100 x 0.5823 = $58.23 federal and $100 - $58.23 = $41.77 state.
+- name: Wisconsin partial expansion receives the FY2016 regular match
+  period: 2016
+  absolute_error_margin: 0.0001
+  input:
+    state_code: WI
+    age: 30
+    medicaid_income_level: 0.9
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost: 100
+  output:
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    medicaid_federal_share: 0.5823
+    medicaid_federal_cost: 58.23
+    medicaid_state_cost: 41.77
+
+# FY2017 is $100 x 0.5851 = $58.51 federal and $100 - $58.51 = $41.49 state.
+- name: Wisconsin partial expansion receives the FY2017 regular match
+  period: 2017
+  absolute_error_margin: 0.0001
+  input:
+    state_code: WI
+    age: 30
+    medicaid_income_level: 0.9
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost: 100
+  output:
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    medicaid_federal_share: 0.5851
+    medicaid_federal_cost: 58.51
+    medicaid_state_cost: 41.49
+
+# The optional group takes the disregard. At 133.5% FPL, monthly MAGI
+# is $12,490 x 1.335 / 12 = $1,389.51, above the $1,385 ceiling
+# (round $12,490 x 1.33 / 12 up). Indiana's FY2019 regular FMAP is 65.96%.
+- name: Indiana optional-group reform ends the enhanced match at 133 percent
+  period: 2019
+  absolute_error_margin: 0.0001
+  input:
+    state_code: IN
+    gov.hhs.medicaid.eligibility.categories.adult.income_limit.IN: 2
+    age: 30
+    medicaid_income_level: 1.335
+    takes_up_medicaid_if_eligible: true
+  output:
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    medicaid_federal_share: 0.6596
+
+# The optional standard plus the disregard is 1.35 + 0.05 = 1.40.
+# At 1.39 the adult qualifies for coverage and exceeds the 1.33 enhanced
+# match ceiling, so the share is the FY2026 Texas regular FMAP of 0.5983.
+- name: A Texas optional adult group can extend the effective limit from 138 to 140 percent
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    gov.hhs.medicaid.eligibility.categories.adult.income_limit.TX: 1.40
+    age: 30
+    medicaid_income_level: 1.39
+    takes_up_medicaid_if_eligible: true
+  output:
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    medicaid_federal_share: 0.5983

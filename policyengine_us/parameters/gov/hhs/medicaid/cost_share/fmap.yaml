@@ -30,6 +30,12 @@ metadata:
     href: https://www.federalregister.gov/d/2017-24953
   - title: FY2018 FMAP Federal Register notice (81 FR 80077, Nov 15 2016)
     href: https://www.federalregister.gov/d/2016-27424
+  - title: FY2017 FMAP Federal Register notice, Table 1
+    href: https://www.govinfo.gov/content/pkg/FR-2015-11-25/pdf/2015-30050.pdf#page=4
+  - title: FY2016 FMAP Federal Register notice, Table 1
+    href: https://www.govinfo.gov/content/pkg/FR-2014-12-02/pdf/2014-28398.pdf#page=3
+  - title: FY2015 FMAP Federal Register notice, Table 1
+    href: https://www.govinfo.gov/content/pkg/FR-2014-01-21/pdf/2014-00931.pdf#page=3
 AL:
   2015-01-01: 0.0
   2017-10-01: 0.7144
@@ -619,7 +625,9 @@ WV:
   2025-10-01: 0.7422
   2026-10-01: 0.7425
 WI:
-  2015-01-01: 0.0
+  2014-10-01: 0.5827
+  2015-10-01: 0.5823
+  2016-10-01: 0.5851
   2017-10-01: 0.5877
   2018-10-01: 0.5937
   2019-10-01: 0.5936

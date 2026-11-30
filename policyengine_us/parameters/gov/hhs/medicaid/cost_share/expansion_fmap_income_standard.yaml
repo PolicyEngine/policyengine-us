@@ -1,0 +1,12 @@
+description: The income standard, as a share of the federal poverty guideline, for the Medicaid expansion adult group before the MAGI disregard.
+values:
+  2014-01-01: 1.33
+metadata:
+  unit: /1
+  period: year
+  label: Medicaid expansion adult income standard before the MAGI disregard
+  reference:
+  - title: 42 CFR § 435.119(b)(5)
+    href: https://www.ecfr.gov/current/title-42/section-435.119#p-435.119(b)(5)
+  - title: 42 CFR § 435.218(b)(1)(iv)
+    href: https://www.ecfr.gov/current/title-42/section-435.218#p-435.218(b)(1)(iv)

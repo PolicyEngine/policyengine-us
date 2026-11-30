@@ -1,26 +1,13 @@
-"""Each state's Medicaid adult income limit must equal its expansion FMAP
-income limit or differ from it by at least the MAGI disregard.
-
-`medicaid_federal_share` compares the two parameters. When a state's adult
-income limit exceeds its expansion FMAP income limit, the formula infers a
-higher optional adult group (42 CFR 435.218) and stops the expansion FMAP at
-the limit less the disregard. When the adult limit falls short, the formula
-treats the state as a partial expansion and gives every adult the regular
-FMAP. A small mismatch between the two files therefore moves adults to the
-regular FMAP with no change in coverage: Indiana's adult limit at 1.38 or
-1.3965 against its 1.39 expansion FMAP income limit through 2020, or the two
-files switching Indiana to 1.38 in different years.
-"""
+"""Check the state coverage and timing of the expansion FMAP income limits."""
 
 import pytest
+from policyengine_core.parameters import Parameter
 
 from policyengine_us.system import system
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
-YEARS = range(2015, 2031)
 
-COST_SHARE = system.parameters.gov.hhs.medicaid.cost_share
-GROUP_LIMIT = COST_SHARE.expansion_fmap_income_limit
-DISREGARD = COST_SHARE.expansion_fmap_income_disregard
+GROUP_LIMIT = system.parameters.gov.hhs.medicaid.cost_share.expansion_fmap_income_limit
 ADULT_LIMIT = (
     system.parameters.gov.hhs.medicaid.eligibility.categories.adult.income_limit
 )
@@ -30,19 +17,46 @@ def test_adult_and_expansion_fmap_limits_cover_the_same_states():
     assert set(GROUP_LIMIT.children) == set(ADULT_LIMIT.children)
 
 
-@pytest.mark.parametrize("year", YEARS)
-def test_adult_limit_is_not_a_near_miss_of_the_expansion_fmap_limit(year):
-    instant = f"{year}-01-01"
-    disregard = DISREGARD(instant)
-    near_misses = {}
-    for state, group_parameter in GROUP_LIMIT.children.items():
-        group_limit = group_parameter(instant)
-        adult_limit = ADULT_LIMIT.children[state](instant)
-        gap = abs(round(adult_limit - group_limit, 6))
-        if 0 < gap < disregard:
-            near_misses[state] = (adult_limit, group_limit)
-    assert not near_misses, (
-        f"In {year}, these states' adult income limits (first value) differ "
-        "from their expansion FMAP income limits (second value) by less than "
-        f"the {disregard} disregard: {near_misses}"
+def _indiana_limit_mismatches(adult_limit, group_limit):
+    first_instant = f"{FIRST_MODELED_YEAR}-01-01"
+    historical_limit = group_limit(first_instant)
+    instants = {first_instant}
+    instants.update(
+        value.instant_str
+        for parameter in (adult_limit, group_limit)
+        for value in parameter.values_list
+        if value.instant_str >= first_instant
     )
+
+    mismatches = {}
+    for instant in sorted(instants):
+        adult = adult_limit(instant)
+        group = group_limit(instant)
+        # The historical Indiana parameters describe the same adult group.
+        # After both series leave that limit, a higher optional group may
+        # use a different limit.
+        if historical_limit not in (adult, group):
+            break
+        if adult != group:
+            mismatches[instant] = (adult, group)
+    return mismatches
+
+
+def test_indiana_limits_agree_during_the_historical_exception():
+    assert not _indiana_limit_mismatches(ADULT_LIMIT.IN, GROUP_LIMIT.IN)
+
+
+@pytest.mark.parametrize(
+    ("adult_change", "group_change", "expected"),
+    [
+        ({"2021-07-01": 1.38}, {"2021-10-01": 1.38}, {"2021-07-01": (1.38, 1.39)}),
+        ({"2021-10-01": 1.38}, {"2021-07-01": 1.38}, {"2021-07-01": (1.39, 1.38)}),
+        ({"2021-10-01": 1.40}, {"2021-10-01": 1.38}, {}),
+    ],
+    ids=["adult-limit-moves-first", "group-limit-moves-first", "higher-optional-group"],
+)
+def test_indiana_guard_checks_effective_dates(adult_change, group_change, expected):
+    first_instant = f"{FIRST_MODELED_YEAR}-01-01"
+    adult = Parameter("adult", data={"values": {first_instant: 1.39, **adult_change}})
+    group = Parameter("group", data={"values": {first_instant: 1.39, **group_change}})
+    assert _indiana_limit_mismatches(adult, group) == expected

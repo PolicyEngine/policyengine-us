@@ -93,7 +93,8 @@ class medicaid_federal_share(Variable):
         # of the standard through 2020). Where the state's adult limit exceeds
         # it, the state covers a higher optional adult group, and 42 CFR
         # 435.603(d)(4) applies the disregard to that group instead, so the
-        # subclause (VIII) group stops at the limit without it.
+        # subclause (VIII) group stops at the federal income standard. A
+        # lower expansion FMAP limit can further reduce that cutoff.
         adult_limit = parameters(
             period
         ).gov.hhs.medicaid.eligibility.categories.adult.income_limit[state]
@@ -104,8 +105,13 @@ class medicaid_federal_share(Variable):
             True,
         )
         higher_adult_group = adult_limit > group_limit
-        person_limit = group_limit - where(
-            higher_adult_group, p.expansion_fmap_income_disregard, 0
+        person_limit = where(
+            higher_adult_group,
+            min_(
+                group_limit - p.expansion_fmap_income_disregard,
+                p.expansion_fmap_income_standard,
+            ),
+            group_limit,
         )
         within_adult_group_limit = medicaid_income_eligible(
             person, period, parameters, person_limit
