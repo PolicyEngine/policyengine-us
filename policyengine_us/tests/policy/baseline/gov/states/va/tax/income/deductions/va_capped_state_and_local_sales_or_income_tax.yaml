@@ -36,7 +36,7 @@
     adjusted_gross_income: 80_000
     real_estate_taxes: 13_000
     state_and_local_sales_or_income_tax: 8_000
-    state_and_local_sales_tax_elected: true
+    state_and_local_tax_election: SALES_TAX
   output:
     # Line 5a: min($8,000, $5,000). Line 19: $13,000 + $5,000.
     va_capped_state_and_local_sales_or_income_tax: 5_000

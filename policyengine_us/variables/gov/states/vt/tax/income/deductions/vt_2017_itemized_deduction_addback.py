@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.schedule_a_inputs import NO_REPORTED_ELECTION
 
 
 class vt_2017_itemized_deduction_addback(Variable):
@@ -32,22 +31,21 @@ class vt_2017_itemized_deduction_addback(Variable):
         # after the section 68 limitation on IN-155 line 1 (Schedule A line 29).
         itemized = tax_unit("itemized_taxable_income_deductions", period)
         standard = tax_unit("standard_deduction", period)
-        # Use the reported election when supplied. Otherwise infer it from
-        # the two tax amounts, with income tax winning ties.
+        # A reported election says whether line 5a holds income taxes.
+        # Otherwise it holds them unless the sales taxes are larger.
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        line_5a = tax_unit("state_and_local_sales_or_income_tax", period)
         salt = tax_unit("salt_deduction", period)
-        reported_election = tax_unit(
-            "reported_state_and_local_sales_tax_election", period
+        election = tax_unit("state_and_local_tax_election", period)
+        elections = election.possible_values
+        deducted_income_taxes = select(
+            [election == elections.INCOME_TAX, election == elections.SALES_TAX],
+            [min_(line_5a, salt), 0],
+            default=where(income_taxes >= sales_taxes, min_(income_taxes, salt), 0),
         )
-        deducts_income_taxes = where(
-            reported_election == NO_REPORTED_ELECTION,
-            income_taxes >= sales_taxes,
-            reported_election == 0,
-        )
-        deducted_income_taxes = where(deducts_income_taxes, min_(income_taxes, salt), 0)
         # Filers scale income taxes and charity by the share of limited
         # deductions that section 68 leaves, following the Department's worksheet.
         # Filers exclude medical expenses and wagering losses under section 68(c).

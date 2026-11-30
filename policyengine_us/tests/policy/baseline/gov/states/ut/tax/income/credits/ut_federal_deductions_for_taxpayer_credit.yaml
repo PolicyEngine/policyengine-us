@@ -810,7 +810,7 @@
     state_withheld_income_tax: 4000
     local_sales_tax: 0
     local_income_tax: 0
-    state_and_local_sales_tax_elected: true
+    state_and_local_tax_election: SALES_TAX
     tax_unit_itemizes: true
     itemized_taxable_income_deductions: 30000
   output:

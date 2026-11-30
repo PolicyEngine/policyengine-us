@@ -45,10 +45,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
-from .tools.schedule_a_inputs import (
-    install_schedule_a_input_aliases,
-    use_reported_schedule_a_inputs,
-)
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
@@ -86,7 +82,6 @@ from policyengine_us.spm import (
 )
 
 install_social_security_input_compatibility()
-install_schedule_a_input_aliases()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -159,7 +154,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
-    _schedule_a_input_aliases = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -169,8 +163,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        situation = infer_missing_marital_units(situation, default_period, self)
-        return use_reported_schedule_a_inputs(situation, self.variables)
+        return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(
         self,

@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.schedule_a_inputs import NO_REPORTED_ELECTION
 
 
 class ut_federal_deductions_for_taxpayer_credit(Variable):
@@ -48,22 +47,7 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
         raw_state_income_or_sales_tax = tax_unit(
             "state_and_local_sales_or_income_tax", period
         )
-        income_tax = add(
-            tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
-        )
-        sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        # When no election was reported, keep inferring it from the amount.
-        inferred_sales_election = np.isclose(
-            raw_state_income_or_sales_tax, sales_tax
-        ) & ~np.isclose(raw_state_income_or_sales_tax, income_tax)
-        reported_election = tax_unit(
-            "reported_state_and_local_sales_tax_election", period
-        )
-        sales_tax_elected = where(
-            reported_election == NO_REPORTED_ELECTION,
-            inferred_sales_election,
-            reported_election == 1,
-        )
+        sales_tax_elected = tax_unit("state_and_local_sales_tax_elected", period)
         deductions = [
             deduction
             for deduction in p.itemized_deductions

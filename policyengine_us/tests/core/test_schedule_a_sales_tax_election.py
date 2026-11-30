@@ -1,7 +1,7 @@
 from policyengine_us import Simulation
 
 
-def test_combined_tax_supplied_after_calculating_election():
+def test_inputs_supplied_after_calculating_the_election():
     year = 2024
     simulation = Simulation(
         situation={
@@ -19,27 +19,18 @@ def test_combined_tax_supplied_after_calculating_election():
             },
         }
     )
-    cached = simulation.get_branch("cached")
-    fresh = simulation.get_branch("fresh")
-    assert cached.calculate("state_and_local_sales_tax_elected", year).tolist() == [
-        True
-    ]
-    for branch in (cached, fresh):
-        branch.set_input("state_and_local_sales_or_income_tax", year, [1000])
-    results = [
-        (
-            branch.calculate("state_and_local_sales_tax_elected", year).tolist(),
-            branch.calculate("va_itemized_deductions", year).tolist(),
-        )
-        for branch in (cached, fresh)
-    ]
-    assert results == [([False], [0]), ([False], [0])]
-
-    assert simulation.calculate("state_and_local_sales_tax_elected", year).tolist() == [
-        True
-    ]
-    simulation.set_input("state_and_local_sales_or_income_tax", year, [1000])
-    assert simulation.calculate("state_and_local_sales_tax_elected", year).tolist() == [
-        False
-    ]
-    assert simulation.calculate("va_itemized_deductions", year).tolist() == [0]
+    for name, variable, value in (
+        ("amount", "state_and_local_sales_or_income_tax", [1000]),
+        ("election", "state_and_local_tax_election", ["INCOME_TAX"]),
+    ):
+        cached = simulation.get_branch(f"cached_{name}")
+        fresh = simulation.get_branch(f"fresh_{name}")
+        assert cached.calculate("state_and_local_sales_tax_elected", year).tolist() == [
+            True
+        ]
+        for branch in (cached, fresh):
+            branch.set_input(variable, year, value)
+            assert branch.calculate(
+                "state_and_local_sales_tax_elected", year
+            ).tolist() == [False]
+            assert branch.calculate("va_itemized_deductions", year).tolist() == [0]

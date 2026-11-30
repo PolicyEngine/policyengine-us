@@ -302,7 +302,7 @@
     state_withheld_income_tax: 4000
     local_sales_tax: 0
     local_income_tax: 0
-    state_and_local_sales_tax_elected: true
+    state_and_local_tax_election: SALES_TAX
     tax_unit_itemizes: true
     itemized_taxable_income_deductions: 15000
     itemized_taxable_income_deductions_reduction: 0
@@ -311,3 +311,26 @@
     # $0 income tax was deducted. Other deductions of $15,000 are below
     # 2.5 x $6,350 = $15,875, so neither addback applies.
     vt_2017_itemized_deduction_addback: 0
+
+- name: Vermont adds back only the income tax on line 5a after an income-tax election
+  period: 2017
+  input:
+    state_code: [VT, VT]
+    filing_status: [SINGLE, SINGLE]
+    adjusted_gross_income: [80_000, 80_000]
+    real_estate_taxes: [3_000, 3_000]
+    state_sales_tax: [5_000, 5_000]
+    state_withheld_income_tax: [4_000, 4_000]
+    local_sales_tax: [0, 0]
+    local_income_tax: [0, 0]
+    state_and_local_tax_election: [INCOME_TAX, INCOME_TAX]
+    state_and_local_sales_or_income_tax: [0, 2_000]
+    tax_unit_itemizes: [true, true]
+    itemized_taxable_income_deductions: [15_000, 15_000]
+    itemized_taxable_income_deductions_reduction: [0, 0]
+  output:
+    salt_deduction: [3_000, 5_000]
+    # Line 5a holds $0 or $2,000 of income tax, and the rest is property tax.
+    # Itemized deductions exceed the $6,350 standard deduction by $8,650. The
+    # remaining $15,000 or $13,000 is below 2.5 x $6,350 = $15,875.
+    vt_2017_itemized_deduction_addback: [0, 2_000]

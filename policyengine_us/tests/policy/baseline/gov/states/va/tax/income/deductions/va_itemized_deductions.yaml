@@ -26,7 +26,7 @@
     adjusted_gross_income: 344_800
     real_estate_taxes: 20_000
     state_and_local_sales_or_income_tax: 10_000
-    state_and_local_sales_tax_elected: false
+    state_and_local_tax_election: INCOME_TAX
   output:
     va_capped_state_and_local_sales_or_income_tax: 10_000
     # Reduced by $363. The .012 worksheet fraction leaves $9,880 on line 18.
@@ -44,7 +44,7 @@
     state_withheld_income_tax: 12_000
     local_sales_tax: 0
     local_income_tax: 0
-    state_and_local_sales_tax_elected: true
+    state_and_local_tax_election: SALES_TAX
   output:
     state_and_local_sales_or_income_tax: 10_000
     va_itemized_deductions: 29_637
@@ -201,7 +201,7 @@
     adjusted_gross_income: 344_800
     real_estate_taxes: 20_000
     state_and_local_sales_or_income_tax: 50_000
-    state_and_local_sales_tax_elected: false
+    state_and_local_tax_election: INCOME_TAX
   output:
     va_capped_state_and_local_sales_or_income_tax: 40_000
     # Line 9: 3% x ($344,800 - $332,700) = $363.
@@ -217,7 +217,7 @@
     charitable_deduction: 2_000
     state_sales_tax: -100
     local_sales_tax: 0
-    state_and_local_sales_tax_elected: true
+    state_and_local_tax_election: SALES_TAX
   output:
     # Line 5a: max(-$100, $0) = $0. Line 19: $2,000 + $0.
     va_capped_state_and_local_sales_or_income_tax: 0
