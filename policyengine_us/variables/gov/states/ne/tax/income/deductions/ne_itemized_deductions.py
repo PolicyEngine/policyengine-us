@@ -24,17 +24,20 @@ class ne_itemized_deductions(Variable):
         # Neb. Rev. Stat. 77-2716.01(4): federal itemized deductions "except
         # for the amount for state or local income taxes included in federal
         # itemized deductions before any federal disallowance".
-        # Form 1040N line 7: federal Schedule A line 17.
+        # Form 1040N line 7: federal Schedule A line 17 (line 18 on the 2026 draft).
         federal_itemized = tax_unit("itemized_taxable_income_deductions", period)
-        # Remove all income taxes the filer enters on Schedule A line 5a.
-        # Choose sales taxes if they give the same federal SALT deduction.
+        # Remove all income taxes the filer enters on Schedule A line 5a. The
+        # filer enters them if they exceed sales taxes, unless the SALT cap makes
+        # both choices give the same federal deduction.
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
         property_taxes = add(tax_unit, period, ["real_estate_taxes"])
         salt_if_sales = min_(tax_unit("salt_cap", period), property_taxes + sales_taxes)
-        claims_income_taxes = tax_unit("salt_deduction", period) > salt_if_sales
+        claims_income_taxes = (income_taxes > sales_taxes) & (
+            tax_unit("salt_deduction", period) > salt_if_sales
+        )
         income_taxes_removed = where(claims_income_taxes, income_taxes, 0)
         # Form 1040N line 9 (line 7 minus line 8) can be negative, but line 10
         # takes the larger of it and the standard deduction, so the floor

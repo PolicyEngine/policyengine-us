@@ -1,7 +1,7 @@
 # Neb. Rev. Stat. 77-2716.01(4) and Form 1040N lines 7-9: federal itemized
-# deductions (Schedule A line 17) minus the income taxes on Schedule A line 5a,
-# in full, before the federal SALT cap. Nothing is removed when line 5a holds
-# sales taxes.
+# deductions (Schedule A line 17, or line 18 on the 2026 draft) minus the income
+# taxes on Schedule A line 5a, in full, before the federal SALT cap. Nothing is
+# removed when line 5a holds sales taxes.
 
 - name: Unit test 1
   # Federal: 2,000 + 24,000 + 10,000 capped SALT = 36,000. Income taxes (5,000)
@@ -94,6 +94,48 @@
     itemized_taxable_income_deductions: 30_000
     ne_itemized_deductions: 30_000
     ne_taxable_income: 670_000
+
+- name: Income taxes above federal itemized deductions leave no Nebraska deduction
+  # The SALT cap is $10,000 and sales taxes give $4,000, so the filer claims
+  # income taxes. $30,000 less $35,000 is below zero, and the $8,600 standard
+  # deduction leaves $691,400 of taxable income.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    employment_income: 700_000
+    real_estate_taxes: 4_000
+    deductible_mortgage_interest: 20_000
+    state_withheld_income_tax: 35_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 30_000
+    ne_itemized_deductions: 0
+    ne_taxable_income: 691_400
+
+- name: Sales taxes above income taxes stay when the SALT deduction includes other taxes
+  # The $9,000 SALT deduction holds $5,000 of real estate taxes, $3,000 of sales
+  # taxes and $1,000 of value-based motor vehicle taxes. Line 5a holds sales
+  # taxes, so Nebraska removes nothing from $9,000 plus $15,000 of interest.
+  period: 2024
+  input:
+    filing_status: SINGLE
+    employment_income: 100_000
+    salt_deduction: 9_000
+    real_estate_taxes: 5_000
+    deductible_mortgage_interest: 15_000
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    itemized_taxable_income_deductions: 24_000
+    ne_itemized_deductions: 24_000
+    ne_taxable_income: 76_000
 
 - name: Homeowner can choose sales taxes when both elections reach the SALT cap
   # $12,000 of real estate taxes reaches the $10,000 cap under either
