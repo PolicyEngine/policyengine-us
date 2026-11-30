@@ -21,3 +21,12 @@
     ca_agi: 1_000_000
   output:
     ca_use_tax: 80
+
+- name: 2025 California estimated use tax for negative AGI
+  period: 2025
+  input:
+    state_code: CA
+    ca_agi: -1
+  output:
+    # The first band assigns $1 because -$1 is below $10,000.
+    ca_use_tax: 1
