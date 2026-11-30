@@ -324,3 +324,30 @@
     ak_atap_net_income_eligible: true
     ak_atap_eligible: true
     ak_atap: 867
+
+- name: Continuing recipient with wages and unemployment compensation
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income_before_lsr: 9_600
+        unemployment_compensation: 2_400
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [adult, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [adult, child]
+        state_code: AK
+  output:
+    # Gross income is $9,600 / 12 + $2,400 / 12 = $1,000.
+    # With no prior months supplied, ($800 - $150) * (1 - 0.33) = $435.50.
+    # Countable income is $435.50 + $200 in unemployment benefits = $635.50.
+    ak_atap_gross_income: 1_000
+    ak_atap_countable_earned_income: 435.5
+    ak_atap_countable_unearned_income: 200
+    ak_atap_countable_income: 635.5

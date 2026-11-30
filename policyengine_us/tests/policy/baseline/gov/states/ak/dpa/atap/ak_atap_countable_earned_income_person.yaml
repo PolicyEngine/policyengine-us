@@ -1,8 +1,8 @@
 # Unit tests for Alaska ATAP countable earned income per person
 # 7 AAC 45.480 - Work incentive deduction
-# https://www.law.cornell.edu/regulations/alaska/7-AAC-45.480
+# https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.480&secEnd=7.45.480
 # New applicants: $90 flat deduction
-# Continuing recipients: $150 flat + 33% of remainder
+# Continuing recipients: $150 flat plus a percentage of remaining earnings
 
 - name: New applicant with $500 earned income
   period: 2026-01
@@ -122,3 +122,43 @@
         state_code: AK
   output:
     ak_atap_countable_earned_income_person: [0]
+
+- name: Continuing recipient in the 13th month with earnings
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        rent: 18_000
+        employment_income_before_lsr:
+          2025: 9_600
+          2026: 9_600
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [adult, child]
+        is_tanf_enrolled:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026-01: true
+    households:
+      household:
+        members: [adult, child]
+        state_code: AK
+  output:
+    # Monthly wages are $9,600 / 12 = $800. The child has no earnings.
+    # Twelve prior months with assistance and earnings give a 25% disregard.
+    # Countable income is ($800 - $150) * (1 - 0.25) = $487.50.
+    ak_atap_countable_earned_income_person: [487.5, 0]
+    ak_atap_countable_income: 487.5

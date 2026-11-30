@@ -1,0 +1,40 @@
+description: Alaska excludes these shares of earnings remaining after the flat work incentive deduction based on the number of prior months with earnings and assistance.
+
+brackets:
+  - threshold:
+      2026-01-01: 12
+    amount:
+      2005-01-01: null
+      2026-01-01: 0.25
+  - threshold:
+      2026-01-01: 24
+    amount:
+      2005-01-01: null
+      2026-01-01: 0.20
+  - threshold:
+      2026-01-01: 36
+    amount:
+      2005-01-01: null
+      2026-01-01: 0.15
+  - threshold:
+      2026-01-01: 48
+    amount:
+      2005-01-01: null
+      2026-01-01: 0.10
+  - threshold:
+      2026-01-01: 60
+    amount:
+      2005-01-01: null
+      2026-01-01: 0
+
+metadata:
+  type: single_amount
+  threshold_unit: month
+  amount_unit: /1
+  period: month
+  label: Alaska ATAP work incentive percentage rates after the first tier
+  reference:
+    - title: 7 AAC 45.480(b)-(d) - Deductions from income
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.480&secEnd=7.45.480
+    - title: "Alaska TANF State Plan (2026–2028), section 12.2 #page 23-24"
+      href: https://health.alaska.gov/media/hgja52sa/alaska-tanf-state-plan-2026-2028.pdf#page=23
