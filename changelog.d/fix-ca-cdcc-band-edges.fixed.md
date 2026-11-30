@@ -1,0 +1,1 @@
+Apply California's child and dependent care credit percentage for federal AGI of exactly $40,000, $70,000 or $100,000 from the tier that ends there (50%, 43% or 34%), as R&TC § 17052.6(b) provides, instead of the next tier's lower percentage.

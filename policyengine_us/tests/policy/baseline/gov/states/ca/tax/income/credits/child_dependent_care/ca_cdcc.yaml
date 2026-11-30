@@ -70,6 +70,135 @@
   output:
     ca_cdcc: 500
 
+# R&TC 17052.6(b)(2) and the 2025 FTB 3506 line 9 chart: 50% for AGI of
+# "$40,000 or less", 43% "over $40,000 but not over $70,000", 34% "over
+# $70,000 but not over $100,000", and 0% over $100,000. Each tier includes
+# its upper limit.
+- name: 2025 filer with AGI of $0 gets the 50% match.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 0
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 500
+
+- name: 2025 filer with AGI of exactly $40,000 gets the 50% match.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 40_000
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 500
+
+- name: 2025 filer with AGI one cent over $40,000 gets the 43% match.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 40_000.01
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 430
+
+- name: 2025 filer with AGI of exactly $70,000 gets the 43% match.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 70_000
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 430
+
+- name: 2025 filer with AGI one cent over $70,000 gets the 34% match.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 70_000.01
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 340
+
+- name: 2025 filer with AGI of exactly $100,000 gets the 34% match.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 100_000
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 340
+
+- name: 2025 filer with AGI one cent over $100,000 is not eligible.
+  period: 2025
+  input:
+    state_code: CA
+    adjusted_gross_income: 100_000.01
+    ca_federal_capped_cdcc: 1_000
+  output:
+    ca_cdcc: 0
+
+- name: 2026 tax units at each limit and one cent over $100,000 in one simulation
+  period: 2026
+  input:
+    people:
+      filer1:
+        age: 40
+      filer2:
+        age: 40
+      filer3:
+        age: 40
+      filer4:
+        age: 40
+    tax_units:
+      tax_unit1:
+        members: [filer1]
+        adjusted_gross_income: 40_000
+        ca_federal_capped_cdcc: 1_000
+      tax_unit2:
+        members: [filer2]
+        adjusted_gross_income: 70_000
+        ca_federal_capped_cdcc: 1_000
+      tax_unit3:
+        members: [filer3]
+        adjusted_gross_income: 100_000
+        ca_federal_capped_cdcc: 1_000
+      tax_unit4:
+        members: [filer4]
+        adjusted_gross_income: 100_000.01
+        ca_federal_capped_cdcc: 1_000
+    households:
+      household:
+        members: [filer1, filer2, filer3, filer4]
+        state_code: CA
+  output:
+    ca_cdcc: [500, 430, 340, 0]
+
+# The example in issue #10915, computed from wages. FTB 3506 (2025): line 6
+# is the $3,000 one-child limit; federal AGI of $70,000 makes line 7 .20, so
+# line 8 is $600; line 9 is .43, so line 10 is $258.
+- name: 2025 head of household with wages of exactly $70,000 gets the 43% match.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 70_000
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    adjusted_gross_income: 70_000
+    ca_federal_capped_cdcc: 600
+    ca_cdcc: 258
+
 # Fixed by the federal base branch, pinned here: a child under 13 is a
 # qualifying person only as the filer's dependent (IRC 21(b)(1)(A)), and a
 # return on which either filer can be claimed has none (IRC 152(b)(1)); a
