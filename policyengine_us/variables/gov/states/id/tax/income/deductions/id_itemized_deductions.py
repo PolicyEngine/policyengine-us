@@ -43,10 +43,8 @@ class id_itemized_deductions(Variable):
         )
         medical_adjustment = federal_medical - claimant_medical
 
-        # Use the claimant's medical deduction in derived itemized totals, as
-        # the premium overlap does. From derived inputs it equals the federal
-        # deduction; they differ only when a caller supplies an Idaho amount
-        # or an intermediate federal one.
+        # In a derived total, an explicit Idaho medical deduction can replace
+        # the Schedule A amount used by default.
         limitation_adjustment = 0
         p = parameters(period).gov.irs.deductions.itemized.limitation
         if p.applies and p.obbb.applies:

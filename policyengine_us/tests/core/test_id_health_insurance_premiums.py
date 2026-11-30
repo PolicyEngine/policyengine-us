@@ -220,9 +220,7 @@ def test_actual_medical_deduction_is_scoped_to_period_and_branch():
     assert simulation.calculate(variable, 2026).tolist() == [3_000]
     assert actual_claim.calculate(variable, 2025).tolist() == [3_000]
     assert nested_claim.calculate(variable, 2025).tolist() == [3_000]
-    # Check before federal recalculation, while the deleted input's array is
-    # absent. Core versions before 3.32.27 retain its input key, so recalculating
-    # first triggers the provenance defect documented in the PR's limitation.
+    # Deleting the override restores the derived Schedule A deduction.
     assert deleted_claim.calculate(variable, 2025).tolist() == [750]
 
 
@@ -236,11 +234,9 @@ def test_actual_medical_deduction_is_scoped_to_period_and_branch():
     ),
 )
 def test_deleted_itemized_input_recalculated_federal_first():
-    # From derived inputs Idaho's claimant worksheet equals the federal medical
-    # deduction, so a deleted federal medical input cannot change any Idaho
-    # amount. Idaho's itemized total still tells a supplied federal total,
-    # used as given, from a derived one, whose medical component it replaces
-    # with an explicit Idaho claimant deduction.
+    # Idaho uses a supplied federal itemized total as given. After deletion,
+    # it uses the recalculated total and substitutes the explicit Idaho
+    # medical deduction for the federal medical component.
     year = 2025
     simulation = Simulation(
         tax_benefit_system=SYSTEM,
@@ -289,12 +285,10 @@ def test_deleted_itemized_input_recalculated_federal_first():
     assert simulation.calculate("id_itemized_deductions", year).tolist() == [20_250]
 
 
-# Form 39R worksheet lines 1-6 take the medical expenses claimed on federal
-# Schedule A, which counts bills the filers paid for dependents. Premium inputs
-# sit on the payer and other medical expenses on the person cared for, so the
-# claimant worksheet counts the filers' premiums and every member's other
-# costs. Each drawn return runs in one vectorized simulation per year with
-# these variants:
+# Form 39R line 6 uses the Schedule A deduction. The federal estimate uses
+# filer-paid premiums and assumes the filers paid the other medical expenses
+# recorded for each tax-unit member. Each drawn return runs in one vectorized
+# simulation per year with these variants:
 VARIANTS = (
     "drawn",
     # every member's other costs recorded on the head;

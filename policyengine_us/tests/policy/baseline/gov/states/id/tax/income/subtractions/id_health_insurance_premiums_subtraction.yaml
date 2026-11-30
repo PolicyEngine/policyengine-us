@@ -364,11 +364,47 @@
     id_health_insurance_premiums_subtraction: 750
     id_taxable_income: 9_250
 
+- name: Form 39R line 6 uses Schedule A when Idaho qualifying premiums differ
+  # Line 6: $3,500 of Schedule A premiums + $500 of bills the filer paid
+  # for the child - 7.5% of $30,000 AGI = $1,750.
+  # Idaho itemizes: $20,000 interest + $1,750 exceeds $15,750 + $1,750.
+  # Premium subtraction: $3,000 - min($3,000, $1,750) = $1,250.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        health_insurance_premiums: 3_500
+        is_tax_unit_head: true
+      child:
+        age: 10
+        other_medical_expenses: 500
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SINGLE
+        adjusted_gross_income: 30_000
+        interest_deduction: 20_000
+        salt_deduction: 0
+        id_salt_deduction: 0
+        id_qualified_health_insurance_premiums: 3_000
+    households:
+      household:
+        members: [head, child]
+        state_code: ID
+  output:
+    medical_expense_deduction: 1_750
+    id_health_insurance_premiums_medical_deduction: 1_750
+    id_itemized_deductions: 21_750
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 1_250
+
 - name: Derived claimant medical overlap uses premiums excluding pretax payroll payments
   # Pretax payroll premiums are separate; remove only the Schedule 1 amount.
   # Qualified premiums: $6,000 - $1,000 = $5,000; floor: $30,000 * 7.5% = $2,250.
   # Federal medical: $6,000 - $1,000 + $500 - $2,250 = $3,250.
-  # Claimant overlap: min($3,250, $5,000 + $500 - $2,250) = $3,250.
+  # Claimant overlap: min($5,000 in qualified premiums, $3,250 on Schedule A).
   # Itemized route: $20,000 + ($5,000 - $3,250) = $21,750, exceeding
   # standard route $15,750 + $5,000 = $20,750; subtraction remains $1,750.
   period: 2025
