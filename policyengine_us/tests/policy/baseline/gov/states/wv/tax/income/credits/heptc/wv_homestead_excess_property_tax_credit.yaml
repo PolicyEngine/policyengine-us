@@ -105,9 +105,9 @@
     wv_homestead_excess_property_tax_credit: 1_000
     wv_refundable_credits: 1_000
 
-# The 0s are compatibility placeholders with amount/coordination unavailable in their
-# variable tests. Missing SCTC measurement must not silently produce the 400 HEPTC
-# obtained by subtracting a known 0.
+# With verified homestead and income facts but missing payment data, the
+# SCTC amount is unknown. Subtracting a known $0 would give $1,000 - 4%
+# of $15,000 = $400, so the verified route reports unavailable coordination.
 - name: Case 7, unknown SCTC must not be consumed as a known zero.
   period: 2025
   absolute_error_margin: 0.01
@@ -196,3 +196,25 @@
     wv_refundable_credits:
     - 0
     - 0
+
+# The sole owner pays $2,000 in qualifying tax. With ordinary inputs,
+# HEPTC = min($2,000 - $0 - 4% of $25,000, $1,000) = $1,000.
+- name: Case 9, ordinary household inputs retain the HEPTC award.
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 45
+    adjusted_gross_income: 25_000
+    real_estate_taxes: 2_000
+    wv_gross_household_income: 25_000
+    wv_income_tax_before_refundable_credits: 600
+  output:
+    wv_heptc_coordination_available: false
+    wv_property_tax_credits_applied_available: false
+    wv_sctc: 0
+    wv_homestead_excess_property_tax_credit: 1_000
+    wv_property_tax_credits_applied: 1_000
+    wv_refundable_credits: 1_000
+    # $600 liability - $1,000 HEPTC = -$400 modeled tax.
+    wv_income_tax: -400

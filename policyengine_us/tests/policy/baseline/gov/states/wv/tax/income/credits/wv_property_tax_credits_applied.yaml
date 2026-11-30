@@ -2,9 +2,9 @@
 
 # CONDITIONAL UNIT TEST: S/H/L are upstream entitlements/liability, not public award
 # inputs. Sections 21(a)(2)-(3)/23(a)-(b) support offset/refund restrictions.
-# Maximum-utilization allocation R+min(N,L) is the approved INFERENCE, not an express
-# agency order. Rows 5/6 prevent a combined 18 credit refund or reuse of L10. Rows
-# 11/12 use mixed pools; row 10 tests entitlement 200 with a permitted 5 remainder.
+# The proposed calculation applies restricted credits to liability first.
+# Rows 5 and 6 test two $9 credits with $10 and $0 of liability. Rows 11
+# and 12 mix restricted and refundable credits. Row 10 has a $5 remainder.
 - name: Case 1, independently thresholded credits share one liability pool.
   period: 2025
   absolute_error_margin: 0.01
@@ -351,8 +351,8 @@
     wv_refundable_credits: 400
     wv_income_tax: -400
 
-# Companion availability cases distinguish these 0 placeholders from a known lawful
-# zero. Invalid or missing upstream amounts cannot become known claim determinations.
+# Unavailable coordination and invalid amounts produce a diagnostic $0.
+# The availability variable distinguishes that result from a determined $0.
 # Infinity reaches the policy guard; Core rejects NaN inputs before evaluation.
 - name: Case 6, unavailable or invalid application returns a diagnostic zero.
   period: 2025
@@ -415,3 +415,30 @@
     - 0
     - 0
     - 0
+
+# A fully paid uniform levy gives SCTC = $1,000 × $20,000 / $100,000 = $200.
+# HEPTC = $1,000 - $200 - 4% of $15,000 = $200. Both apply for $400.
+- name: Case 7, verified property tax credits use paid tax and apply once each.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 70
+    adjusted_gross_income: 15_000
+    alternative_minimum_tax: 0
+    real_estate_taxes: 1_000
+    wv_gross_household_income: 15_000
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: true
+    wv_sctc_taxable_assessed_value: 100_000
+    wv_sctc_qualified_property_taxes_paid: 1_000
+  output:
+    wv_sctc: 200
+    wv_homestead_excess_property_tax_credit: 200
+    wv_property_tax_credits_applied: 400
+    wv_refundable_credits: 400

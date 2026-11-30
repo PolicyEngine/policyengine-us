@@ -172,3 +172,43 @@
     - true
     - false
     - false
+
+# The $63,450 AGI meets the two-resident limit ($21,150 × 3).
+# With known $0 SCTC, $3,038 - 4% of $63,450 = $500. Using
+# 2024 income instead would give $3,038 - 4% of $75,000 = $38.
+- name: Case 2, HEPTC counts both residents and uses current-year income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 45
+        real_estate_taxes: 3_038
+      adult_child:
+        age: 23
+    tax_units:
+      owner_return:
+        members: [owner]
+        adjusted_gross_income: 63_450
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: false
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_gross_household_income:
+          2024: 75_000
+          2025: 63_450
+      child_return:
+        members: [adult_child]
+    households:
+      home:
+        members: [owner, adult_child]
+        state_code: WV
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    wv_heptc_coordination_available: [true, false]
+    wv_sctc: [0, 0]
+    wv_homestead_excess_property_tax_credit_eligible: [true, false]
+    wv_homestead_excess_property_tax_credit: [500, 0]
+    wv_refundable_credits: [500, 0]

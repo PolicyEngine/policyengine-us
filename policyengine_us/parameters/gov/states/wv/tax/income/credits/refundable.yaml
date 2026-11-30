@@ -9,3 +9,6 @@ metadata:
   unit: list
   period: year
   label: West Virginia refundable tax credits
+  reference:
+    - title: West Virginia Personal Income Tax Forms and Instructions 2025, lines 18–23
+      href: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=27

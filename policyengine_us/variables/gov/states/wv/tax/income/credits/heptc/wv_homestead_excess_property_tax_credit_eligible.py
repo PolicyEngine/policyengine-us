@@ -1,4 +1,23 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wv.tax.income.credits.heptc.wv_heptc_coordination_available import (
+    _uses_verified_property_tax_facts,
+)
+
+
+def _qualifies_for_heptc(tax_unit, period, parameters, poverty_guideline):
+    federal_agi = tax_unit("adjusted_gross_income", period)
+    senior_credit = tax_unit("wv_sctc", period)
+    property_tax = add(tax_unit, period, ["real_estate_taxes"])
+    gross_household_income = tax_unit("wv_gross_household_income", period)
+    p = parameters(period).gov.states.wv.tax.income.credits.heptc.rate
+    income_eligible = federal_agi <= p.fpg * poverty_guideline
+    income_offset = max_(p.household_income * gross_household_income, 0)
+    return (
+        income_eligible
+        & (property_tax > 0)
+        & (property_tax - senior_credit > income_offset)
+    )
 
 
 class wv_homestead_excess_property_tax_credit_eligible(Variable):
@@ -15,32 +34,24 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
     defined_for = StateCode.WV
 
     def formula(tax_unit, period, parameters):
-        federal_agi = tax_unit("adjusted_gross_income", period)
-        wv_sctc = tax_unit("wv_sctc", period)
-        property_tax = add(tax_unit, period, ["real_estate_taxes"])
-        wv_ghi = tax_unit("wv_gross_household_income", period)
-        wv_tax_unit_fpg = tax_unit("tax_unit_fpg", period)
-        p = parameters(period).gov.states.wv.tax.income.credits.heptc.rate
-        low_income_guidelines = p.fpg * wv_tax_unit_fpg
-        lig_eligible = federal_agi <= low_income_guidelines
-        # Must have positive property taxes to be eligible
-        has_property_tax = property_tax > 0
-        property_tax_value = property_tax - wv_sctc
-        # Don't allow negative household income to create eligibility
-        ghi_amount = max_(p.household_income * wv_ghi, 0)
-        property_tax_eligible = property_tax_value > ghi_amount
-        return lig_eligible & has_property_tax & property_tax_eligible
+        tax_unit_fpg = tax_unit("tax_unit_fpg", period)
+        return _qualifies_for_heptc(tax_unit, period, parameters, tax_unit_fpg)
 
     def formula_2025_01_01(tax_unit, period, parameters):
-        legacy_conditions = wv_homestead_excess_property_tax_credit_eligible.formula(
-            tax_unit, period, parameters
-        )
+        residents = tax_unit.household("household_size", period)
+        state_group = tax_unit.household("state_group_str", period)
+        household_fpg = fpg(residents, state_group, period, parameters)
+        qualifies = _qualifies_for_heptc(tax_unit, period, parameters, household_fpg)
+
         coordination_known = tax_unit("wv_heptc_coordination_available", period)
         amt = tax_unit("alternative_minimum_tax", period)
         dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
-        return (
-            legacy_conditions
-            & coordination_known
+        verified_eligible = (
+            coordination_known
             & (amt == 0)
             & (dv_claim == dv_claim.possible_values.NOT_CLAIMED)
         )
+        uses_verified_facts = coordination_known | _uses_verified_property_tax_facts(
+            tax_unit, period
+        )
+        return qualifies & (~uses_verified_facts | verified_eligible)

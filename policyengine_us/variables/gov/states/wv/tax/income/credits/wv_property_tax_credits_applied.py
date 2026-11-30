@@ -1,8 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wv.tax.income.credits.heptc.wv_heptc_coordination_available import (
+    _uses_verified_property_tax_facts,
+)
 
 
 class wv_property_tax_credits_applied(Variable):
-    """Apply the two property tax credits with a shared tax-liability pool."""
+    """Route ordinary HEPTC and apply verified credits against shared liability."""
 
     value_type = float
     entity = TaxUnit
@@ -29,7 +32,14 @@ class wv_property_tax_credits_applied(Variable):
         refundable = where(senior_restricted, 0, senior_credit) + where(
             homestead_restricted, 0, homestead_credit
         )
-        # Inference: maximize lawful use by allocating liability to credits that
-        # cannot be refunded. The statutes do not expressly order this allocation.
+        # Under the proposed ordering, restricted credits use liability first.
         applied = refundable + min_(restricted, liability)
-        return where(available, applied, 0)
+
+        # Ordinary household inputs retain the direct HEPTC amount.
+        coordinated = tax_unit("wv_heptc_coordination_available", period)
+        uses_verified_facts = _uses_verified_property_tax_facts(tax_unit, period)
+        ordinary = ~(coordinated | uses_verified_facts)
+        ordinary_heptc = where(
+            ordinary & np.isfinite(homestead_credit), homestead_credit, 0
+        )
+        return where(available, applied, ordinary_heptc)

@@ -504,7 +504,7 @@ def list_in_force(path, year):
         if isinstance(members, list)
     )
     started = [members for date, members in blocks if date <= f"{year}-01-01"]
-    return set(started[-1] if started else blocks[0][1])
+    return started[-1] if started else blocks[0][1]
 
 
 def property_tax_credit_items(year):
@@ -516,7 +516,7 @@ def property_tax_credit_items(year):
 
 
 def property_tax_refunds(year):
-    return list_in_force(STATE_LISTS / "state_property_tax_refunds.yaml", year)
+    return set(list_in_force(STATE_LISTS / "state_property_tax_refunds.yaml", year))
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -532,7 +532,21 @@ def test_every_property_tax_credit_has_one_documented_route(year):
         if name in PROPERTY_TAX_CREDITS_IN_INCOME_TAX:
             path = PACKAGE / PROPERTY_TAX_CREDITS_IN_INCOME_TAX[name]
             if path.suffix == ".yaml":
-                assert name in list_in_force(path, year), f"{year}: {path}"
+                entries = list_in_force(path, year)
+                route = name
+                if name == "wv_homestead_excess_property_tax_credit":
+                    helper = "wv_property_tax_credits_applied"
+                    if year >= 2025:
+                        route = helper
+                        application = (
+                            PACKAGE
+                            / f"variables/gov/states/wv/tax/income/credits/{helper}.py"
+                        )
+                        assert f'"{name}"' in application.read_text(), application
+                        assert name not in entries, f"{year}: {path}"
+                    else:
+                        assert helper not in entries, f"{year}: {path}"
+                assert entries.count(route) == 1, f"{year}: {path}"
             else:
                 assert f'"{name}"' in path.read_text(), path
     outside = refunds - property_tax_credit_items(year)
@@ -571,16 +585,14 @@ def test_property_tax_credit_routes_have_no_stale_entries():
 
 def one_household_per_credit(credits, amount, year):
     """Two high earners per credit, in its state: one gets 0, the other amount."""
-    situations = [
-        one_person(
-            name[:2].upper(),
-            500_000,
-            year,
-            **{name: (system.variables[name].entity.key, value)},
-        )
-        for name in credits
-        for value in (0, amount)
-    ]
+    situations = []
+    for name in credits:
+        entity = system.variables[name].entity.key
+        for value in (0, amount):
+            inputs = {name: (entity, value)}
+            if name == "wv_homestead_excess_property_tax_credit" and year >= 2025:
+                inputs["wv_heptc_coordination_available"] = ("tax_unit", True)
+            situations.append(one_person(name[:2].upper(), 500_000, year, **inputs))
     combined = {group: {} for group in situations[0]}
     for index, situation in enumerate(situations):
         for group, entities in situation.items():
