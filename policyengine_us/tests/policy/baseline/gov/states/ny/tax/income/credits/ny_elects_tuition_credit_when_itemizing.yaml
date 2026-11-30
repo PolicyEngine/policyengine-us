@@ -7,7 +7,11 @@
     ny_itemizes: true
     ny_elects_tuition_credit_when_itemizing: true
     qualified_tuition_expenses: 6_000
+    deductible_mortgage_interest: 10_000
+    state_and_local_sales_or_income_tax: 0
   output:
+    # $10,000 of interest exceeds the $8,000 standard deduction.
+    ny_deductions: 10_000
     ny_college_tuition_credit: 240
     ny_college_tuition_deduction: 0
 
@@ -19,7 +23,11 @@
     ny_itemizes: true
     ny_elects_tuition_credit_when_itemizing: false
     qualified_tuition_expenses: 6_000
+    deductible_mortgage_interest: 16_000
+    state_and_local_sales_or_income_tax: 0
   output:
+    # $16,000 of interest + $6,000 of tuition exceeds the $8,000 standard.
+    ny_deductions: 22_000
     ny_college_tuition_credit: 0
     ny_college_tuition_deduction: 6_000
 
@@ -279,3 +287,66 @@
     ny_elects_tuition_credit_when_itemizing: [false, true]
     ny_deductions: [19_000, 16_000]
     ny_college_tuition_credit: [0, 200]
+
+# $4,999 of interest + $3,000 of tuition = $7,999, below the $8,000
+# standard deduction. IT-272 Part 2 gives min($3,000, $200) = $200.
+- name: New York recomputes a native itemization election on a standalone return
+  period: 2025
+  input: &ny_filed_small_itemized
+    state_code: NY
+    age: 40
+    employment_income: 60_000
+    deductible_mortgage_interest: 4_999
+    qualified_tuition_expenses: 3_000
+    state_and_local_sales_or_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    ny_itemizes: true
+  output: &ny_recomputed
+    ny_deductions: 8_000
+    ny_college_tuition_credit: 200
+
+- name: The joint optimizer recomputes the same standalone New York return
+  period: 2025
+  input:
+    <<: *ny_filed_small_itemized
+    gov.simulation.joint_federal_state_itemization: true
+  output: *ny_recomputed
+
+- name: New York recomputes the same native election beside a Texas return
+  period: 2025
+  input: &ny_filed_with_texas
+    people:
+      ny:
+        age: 40
+        employment_income: 60_000
+        deductible_mortgage_interest: 4_999
+        qualified_tuition_expenses: 3_000
+      tx:
+        age: 40
+    households:
+      ny:
+        members: [ny]
+        state_code: NY
+      tx:
+        members: [tx]
+        state_code: TX
+    tax_units:
+      ny:
+        members: [ny]
+        state_and_local_sales_or_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+        ny_itemizes: true
+      tx:
+        members: [tx]
+  output: &ny_recomputed_with_texas
+    ny_deductions: [8_000, 0]
+    ny_college_tuition_credit: [200, 0]
+
+- name: The joint optimizer recomputes the same New York return beside Texas
+  period: 2025
+  input:
+    <<: *ny_filed_with_texas
+    gov.simulation.joint_federal_state_itemization: true
+  output: *ny_recomputed_with_texas

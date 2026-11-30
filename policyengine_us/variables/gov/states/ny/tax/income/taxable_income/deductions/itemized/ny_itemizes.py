@@ -5,10 +5,6 @@ from policyengine_us.tools.state_itemization import (
     state_itemization_uses_itemized,
 )
 
-from policyengine_us.variables.gov.states.tax.income.state_deduction_method import (
-    StateDeductionMethod,
-)
-
 
 class ny_itemizes(Variable):
     value_type = bool
@@ -45,19 +41,11 @@ def ny_uses_itemized_deductions(tax_unit, period, parameters):
     itemizes = tax_unit("ny_itemizes", period)
     if period.start.year < 2018:
         return itemizes
-    method = tax_unit("state_deduction_method", period)
-    if joint_itemization_is_enabled(period, parameters):
-        # A supplied native NY election can bypass the formula above.
-        return itemizes & (
-            tax_unit("ny_itemized_deductions", period)
-            >= tax_unit("ny_standard_deduction", period)
-        )
-    return where(
-        method == StateDeductionMethod.AUTOMATIC,
-        itemizes,
-        (method == StateDeductionMethod.ITEMIZED)
-        & (
-            tax_unit("ny_itemized_deductions", period)
-            >= tax_unit("ny_standard_deduction", period)
-        ),
+    if not joint_itemization_is_enabled(period, parameters):
+        method = tax_unit("state_deduction_method", period)
+        itemizes = state_itemization_uses_itemized(method, itemizes)
+    # A filed election can bypass the variable's formula.
+    return itemizes & (
+        tax_unit("ny_itemized_deductions", period)
+        >= tax_unit("ny_standard_deduction", period)
     )

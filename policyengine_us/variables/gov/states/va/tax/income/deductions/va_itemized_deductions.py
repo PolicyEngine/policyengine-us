@@ -13,7 +13,15 @@ class va_itemized_deductions(Variable):
     def formula(tax_unit, period, parameters):
         p_va = parameters(period).gov.states.va.tax.income.deductions.itemized
 
-        itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
+        federal_charity = tax_unit("charitable_deduction", period)
+        federal_casualty = tax_unit("casualty_loss_deduction", period)
+        va_charity = tax_unit("va_charitable_deduction", period)
+        va_casualty = tax_unit("va_casualty_loss_deduction", period)
+        itm_deds_less_salt = (
+            tax_unit("itemized_deductions_less_salt", period)
+            + (va_charity - federal_charity)
+            + (va_casualty - federal_casualty)
+        )
         uncapped_state_and_local_tax = tax_unit(
             "state_and_local_sales_or_income_tax", period
         )

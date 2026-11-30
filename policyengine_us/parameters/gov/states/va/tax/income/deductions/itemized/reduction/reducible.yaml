@@ -6,7 +6,7 @@ values:
     # Worksheet line 2: "any gambling losses included on Line 16a", which
     # is the deduction allowed, not the losses incurred.
     - wagering_losses_deduction
-    - casualty_loss_deduction
+    - va_casualty_loss_deduction
 metadata:
   unit: list
   period: year

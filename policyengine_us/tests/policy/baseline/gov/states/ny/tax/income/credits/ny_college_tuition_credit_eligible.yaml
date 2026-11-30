@@ -11,5 +11,6 @@
   input:
     state_code: NY
     ny_itemizes: true
+    ny_itemized_deductions: 9_000  # Above the $8,000 standard deduction.
   output:
     ny_college_tuition_credit_eligible: false
