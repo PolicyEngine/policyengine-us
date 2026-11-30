@@ -129,7 +129,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     """Apply charitable deduction ceilings to the contribution base.
 
     ceiling_all and non_50_pct_cash_add_back replace the federal values that
-    P.L. 119-21 § 70425 changed, for states that adopt an earlier section 170.
+    P.L. 119-21 § 70425 changed, for states that follow an earlier section 170.
     """
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
     # interactions, calculated sequentially per IRS Publication 526, Worksheet 2:
