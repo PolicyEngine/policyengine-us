@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 
 
+def percentage_of_value(value, rate):
+    # A whole-percent rate times an amount in cents has at most four decimals.
+    # Rounding there removes the error in the binary product.
+    return np.round(value * rate, 4)
+
+
 def regular_exempt_assessed_value(assessed_value, tier, benefit):
     # RCW 84.36.381(5)(b) sets a floor and percentage for tiers 1 and 2,
     # and an additional valuation cap for tier 2.
@@ -9,7 +15,7 @@ def regular_exempt_assessed_value(assessed_value, tier, benefit):
     tier_1_exempt_value = min_(
         max_(
             benefit.tier_1.dollar_floor,
-            assessed_value * benefit.tier_1.valuation_pct,
+            percentage_of_value(assessed_value, benefit.tier_1.valuation_pct),
         ),
         assessed_value,
     )
@@ -17,7 +23,7 @@ def regular_exempt_assessed_value(assessed_value, tier, benefit):
         min_(
             max_(
                 benefit.tier_2.dollar_floor,
-                assessed_value * benefit.tier_2.valuation_pct,
+                percentage_of_value(assessed_value, benefit.tier_2.valuation_pct),
             ),
             benefit.tier_2.valuation_cap,
         ),
