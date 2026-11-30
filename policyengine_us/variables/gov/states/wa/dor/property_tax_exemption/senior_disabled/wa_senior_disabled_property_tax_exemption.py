@@ -4,6 +4,8 @@ from policyengine_us.model_api import *
 def regular_exempt_assessed_value(assessed_value, tier, benefit):
     # RCW 84.36.381(5)(b) sets a floor and percentage for tiers 1 and 2,
     # and an additional valuation cap for tier 2.
+    # Use double precision for the percentage calculations.
+    assessed_value = np.asarray(assessed_value, dtype=np.float64)
     tier_1_exempt_value = min_(
         max_(
             benefit.tier_1.dollar_floor,

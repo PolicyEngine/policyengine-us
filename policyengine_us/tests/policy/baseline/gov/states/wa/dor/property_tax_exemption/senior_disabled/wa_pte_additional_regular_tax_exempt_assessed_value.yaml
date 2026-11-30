@@ -120,3 +120,89 @@
     # qualifying facts. The zero outputs denote the boundary of this model.
     wa_pte_reported_tier: 0
     wa_pte_additional_regular_tax_exempt_assessed_value: 0
+
+- name: Tier 1 exempts exactly 60 percent of an $800,000 assessment.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    county_fips: "53033"
+    wa_pte_assessment_year_age: 61
+    wa_pte_owner_occupant: true
+    wa_pte_reported_combined_disposable_income: 60_000
+    wa_pte_assessor_approved_value: 800_000
+  output:
+    wa_pte_additional_regular_tax_exempt_assessed_value: 480_000  # $800,000 × 60%
+
+- name: An explicit Washington county enum supplies the county when FIPS is blank.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WA, WA, WA, WA, WA, WA]
+    county_fips: ["", "53033", "", "", "53099", "06037"]
+    county: [KING_COUNTY_WA, ADAMS_COUNTY_WA, UNKNOWN, LOS_ANGELES_COUNTY_CA, KING_COUNTY_WA, KING_COUNTY_WA]
+    wa_pte_assessment_year_age: [61, 61, 61, 61, 61, 61]
+    wa_pte_owner_occupant: [true, true, true, true, true, true]
+    wa_pte_reported_combined_disposable_income: [60_000, 60_000, 60_000, 60_000, 60_000, 60_000]
+    wa_pte_assessor_approved_value: [200_000, 200_000, 200_000, 200_000, 200_000, 200_000]
+  output:
+    # The first two rows report King by enum and FIPS, respectively.
+    # $60,000 meets King's Tier 1 ceiling, and $200,000 × 60% = $120,000.
+    # The other rows lack a valid Washington county under the stated precedence.
+    wa_pte_reported_tier: [1, 1, 0, 0, 0, 0]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [120_000, 120_000, 0, 0, 0, 0]
+
+- name: A missing county report yields tier zero even with a calculated county.
+  period: 2025
+  input:
+    state_code: WA
+    first_county_in_state: KING_COUNTY_WA
+    wa_pte_assessment_year_age: 61
+    wa_pte_owner_occupant: true
+    wa_pte_reported_combined_disposable_income: 60_000
+    wa_pte_assessor_approved_value: 200_000
+  output:
+    county: KING_COUNTY_WA
+    # Without either county input, tier 0 yields a $0 exclusion.
+    wa_pte_reported_tier: 0
+    wa_pte_additional_regular_tax_exempt_assessed_value: 0
+
+- name: The sole senior occupant qualifies regardless of federal head status.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    county_fips: "53033"
+    is_tax_unit_head: false
+    wa_pte_assessment_year_age: 61
+    wa_pte_owner_occupant: true
+    wa_pte_reported_combined_disposable_income: 60_000
+    wa_pte_assessor_approved_value: 200_000
+  output:
+    wa_pte_reported_tier: 1
+    wa_pte_additional_regular_tax_exempt_assessed_value: 120_000  # $200,000 × 60%
+
+- name: A tier override requires a reported assessment to exempt any value.
+  period: 2025
+  input:
+    state_code: WA
+    wa_pte_reported_tier: 1
+  output:
+    # With no approved value, the exemption is $0.
+    wa_pte_additional_regular_tax_exempt_assessed_value: 0
+
+- name: Age at the end of 2024 determines eligibility for 2025 collections.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WA, WA]
+    county_fips: ["53033", "53033"]
+    age: [61, 62]
+    wa_pte_assessment_year_age: [60, 61]
+    wa_pte_owner_occupant: [true, true]
+    wa_pte_reported_combined_disposable_income: [60_000, 60_000]
+    wa_pte_assessor_approved_value: [200_000, 200_000]
+  output:
+    # Age 60 on December 31, 2024 yields $0. At age 61, $200,000 × 60% = $120,000.
+    wa_pte_reported_tier: [0, 1]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [0, 120_000]

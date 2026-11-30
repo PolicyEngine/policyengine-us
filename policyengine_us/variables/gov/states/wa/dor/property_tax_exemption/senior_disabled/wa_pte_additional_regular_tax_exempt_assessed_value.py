@@ -25,5 +25,7 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
             return 0
 
         assessed_value = tax_unit("wa_pte_assessor_approved_value", period)
+        has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
+        assessed_value = where(has_approved_value, assessed_value, 0)
         tier = tax_unit("wa_pte_reported_tier", period)
         return regular_exempt_assessed_value(assessed_value, tier, p.benefit)

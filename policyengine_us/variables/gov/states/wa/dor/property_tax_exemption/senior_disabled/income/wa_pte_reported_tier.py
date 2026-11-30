@@ -1,6 +1,7 @@
 from functools import lru_cache
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
@@ -36,6 +37,10 @@ class wa_pte_reported_tier(Variable):
     label = (
         "Washington senior property tax exemption tier using reported assessment facts"
     )
+    documentation = (
+        "Report the Washington county as household county_fips or as an explicit "
+        "household county enum when county_fips is blank."
+    )
     definition_period = YEAR
     defined_for = StateCode.WA
     reference = (
@@ -50,11 +55,8 @@ class wa_pte_reported_tier(Variable):
 
         person = tax_unit.members
         age = person("wa_pte_assessment_year_age", period)
-        head = person("is_tax_unit_head", period)
         # The shared age parameter is expressed at the end of the collection year.
-        senior_claimant = tax_unit.any(
-            head & np.isfinite(age) & (age >= p.age_threshold - 1)
-        )
+        senior_claimant = tax_unit.any(np.isfinite(age) & (age >= p.age_threshold - 1))
         single_occupant = tax_unit.household("household_size", period) == 1
         owner_occupant = tax_unit("wa_pte_owner_occupant", period)
         assessed_value = tax_unit("wa_pte_assessor_approved_value", period)
@@ -63,13 +65,17 @@ class wa_pte_reported_tier(Variable):
             income != UNREPORTED_COMBINED_DISPOSABLE_INCOME
         )
 
-        # Resolve the report itself. The general county variable can use a
-        # population fallback when the input is missing or unrecognized.
         fips = tax_unit.household("county_fips", period).astype(str)
-        reported_county = washington_counties_by_fips().reindex(fips)
-        county_known = reported_county.notna().to_numpy()
+        counties_by_fips = washington_counties_by_fips()
+        reported_county = counties_by_fips.reindex(fips)
+        # Require a supplied enum because county can fall back to the first
+        # county in the household's state.
+        if has_input_for_period(tax_unit.simulation, "county", period):
+            county_enum = tax_unit.household("county", period).decode_to_str()
+            reported_county = reported_county.where(fips != "", county_enum)
+        county_known = reported_county.isin(counties_by_fips).to_numpy()
         # Give the vectorized lookup a valid key for rows the result masks out.
-        county = reported_county.fillna("ADAMS_COUNTY_WA").to_numpy()
+        county = reported_county.where(county_known, "ADAMS_COUNTY_WA").to_numpy()
         tier = property_tax_exemption_tier(income, county, p.income.thresholds)
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         valid_claim = (

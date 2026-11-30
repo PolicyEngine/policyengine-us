@@ -1,1 +1,1 @@
-Calculate Washington’s additional regular-levy assessed value exemption for single senior homeowners with reported 2025 assessment facts.
+Calculate Washington’s additional regular-levy assessed value exemption for taxes collected in 2025 on homes occupied by one qualifying senior owner. Use reported age and income from the 2024 assessment year.
