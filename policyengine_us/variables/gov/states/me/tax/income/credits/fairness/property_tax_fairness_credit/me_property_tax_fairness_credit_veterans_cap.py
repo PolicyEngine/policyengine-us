@@ -18,9 +18,13 @@ class me_property_tax_fairness_credit_veterans_cap(Variable):
         p = parameters(period).gov.states.me.tax.income.credits.fairness.property_tax
         base_cap = tax_unit("me_property_tax_fairness_credit_base_cap", period)
         person = tax_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        filing_status = tax_unit("filing_status", period)
+        is_joint = filing_status == filing_status.possible_values.JOINT
+        is_filer = person("is_tax_unit_head", period) | (
+            person("is_tax_unit_spouse", period) & tax_unit.project(is_joint)
+        )
         is_qualified_veteran = person(
             "is_va_100_percent_permanent_service_connected_disabled_veteran", period
         )
-        has_qualified_veteran = tax_unit.any(is_head_or_spouse & is_qualified_veteran)
+        has_qualified_veteran = tax_unit.any(is_filer & is_qualified_veteran)
         return has_qualified_veteran * base_cap * p.veterans_matched

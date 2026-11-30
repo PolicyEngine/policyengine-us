@@ -281,3 +281,34 @@
     me_property_tax_fairness_credit_veterans_cap: 0
     me_property_tax_fairness_credit: 800
   absolute_error_margin: 0.01
+
+- name: Case 13, a spouse's qualification does not transfer to a non-joint filer.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 10_000
+        real_estate_taxes: 1_200
+        tax_unit_role_input: HEAD
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        is_va_100_percent_permanent_service_connected_disabled_veteran: true
+      child:
+        age: 8
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [filer, spouse, child]
+        state_code: ME
+  output:
+    # Under 36 MRSA §5219-KK(2-D) and (2-E), 1200 - 4% * 10000 = 800.
+    # A qualifying spouse adds 0 on a non-joint return, so min(800, 1200) = 800.
+    me_property_tax_fairness_credit: 800
+    me_property_tax_fairness_credit_veterans_cap: 0
+  absolute_error_margin: 0.01
