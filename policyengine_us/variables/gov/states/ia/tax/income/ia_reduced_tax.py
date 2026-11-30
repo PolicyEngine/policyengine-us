@@ -1,10 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_separate_return_heads,
+    ia_separate_return_nol_election,
+    ia_separate_return_total,
+)
 
 
 class ia_reduced_tax(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Iowa income tax reduced amount for single tax units"
+    label = "Iowa low-income tax reduction cap"
     unit = USD
     definition_period = YEAR
     reference = (
@@ -21,21 +26,33 @@ class ia_reduced_tax(Variable):
     defined_for = StateCode.IA
 
     def formula(tax_unit, period, parameters):
-        # logic follows Tax Reduction Worksheet
-        modified_income = tax_unit("ia_modified_income", period)  # Line 1
-        p = parameters(period).gov.states.ia.tax.income.tax_reduction
-        is_elderly = tax_unit("age_head", period) >= p.elderly_age
-        modified_income_threshold = where(  # Line 2
-            is_elderly, p.threshold.elderly, p.threshold.nonelderly
+        income = parameters(period).gov.states.ia.tax.income
+        p = income.tax_reduction
+        paired_heads = ia_separate_return_heads(tax_unit, period, parameters)
+        elderly = tax_unit("age_head", period) >= p.elderly_age
+        either_elderly = ia_separate_return_total(tax_unit, paired_heads, elderly) > 0
+        individual_limit = where(
+            either_elderly, p.threshold.elderly, p.threshold.nonelderly
         )
-        amount = max_(0, modified_income - modified_income_threshold)  # Line 3
-        # The reduction is for single tax units. Iowa Code 422.5 withholds it
-        # from a claimed dependent only when the claiming person's net income
-        # is over the limit; the worksheet's wider bar on any filer "claimed
-        # as a dependent on another person's Iowa return" gives way to it.
-        # Otherwise the cap is infinite, so it cannot erase tax.
+        modified_income = tax_unit("ia_modified_income", period)
+        amount = max_(0, modified_income - individual_limit)
+
+        # Iowa Code 422.5 protects each separate filer's individual limit
+        # when the spouses meet the combined limit and neither carries a loss.
+        limits = income.tax_exempt.income_limit
+        combined_limit = where(
+            either_elderly, limits.other_elderly, limits.other_nonelderly
+        )
+        combined_income = ia_separate_return_total(
+            tax_unit, paired_heads, modified_income
+        )
+        carries_loss = ia_separate_return_nol_election(tax_unit, period, paired_heads)
+        eligible_pair = (
+            tax_unit.any(paired_heads)
+            & (combined_income <= combined_limit)
+            & ~carries_loss
+        )
         filing_status = tax_unit("filing_status", period)
         is_single = filing_status == filing_status.possible_values.SINGLE
         disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
-        return where(is_single & ~disqualified, amount, np.inf)
-        # see ia_income_tax_before_refundable_credits formula for variable use
+        return where((is_single | eligible_pair) & ~disqualified, amount, np.inf)

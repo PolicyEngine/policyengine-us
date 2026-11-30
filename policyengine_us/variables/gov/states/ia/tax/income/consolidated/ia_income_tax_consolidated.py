@@ -22,7 +22,7 @@ class ia_income_tax_consolidated(Variable):
         reg_tax = tax_unit("ia_regular_tax_consolidated", period)
         alt_tax_eligible = tax_unit("ia_alternate_tax_eligible", period)
         alt_tax = tax_unit("ia_alternate_tax_consolidated", period)
-        paired_heads = ia_separate_return_heads(tax_unit, period)
+        paired_heads = ia_separate_return_heads(tax_unit, period, parameters)
         combined_regular_tax = ia_separate_return_total(tax_unit, paired_heads, reg_tax)
         combined_alternate_tax = ia_separate_return_total(
             tax_unit, paired_heads, alt_tax

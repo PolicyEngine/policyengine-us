@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
     ia_separate_return_heads,
+    ia_separate_return_nol_election,
     ia_separate_return_total,
 )
 
@@ -30,9 +31,7 @@ class ia_is_tax_exempt(Variable):
         is_single = filing_status == filing_status.possible_values.SINGLE
         income = parameters(period).gov.states.ia.tax.income
         p = income.tax_exempt
-        paired_heads = ia_separate_return_heads(tax_unit, period) & (
-            not income.married_filing_separately_on_same_return.availability
-        )
+        paired_heads = ia_separate_return_heads(tax_unit, period, parameters)
         paired = tax_unit.any(paired_heads)
         is_elderly = (tax_unit("age_head", period) >= p.elderly_age) | (
             tax_unit("age_spouse", period) >= p.elderly_age
@@ -53,8 +52,9 @@ class ia_is_tax_exempt(Variable):
         modified_income_limit = where(
             is_single | paired, individual_limit, combined_limit
         )
+        carries_loss = ia_separate_return_nol_election(tax_unit, period, paired_heads)
         exempt = (modified_income <= modified_income_limit) & (
-            ~paired | (combined_income <= combined_limit)
+            ~paired | ((combined_income <= combined_limit) & ~carries_loss)
         )
         # Iowa Code 422.5 denies the exemption to a claimed dependent only
         # when the person claiming them has net income over the limit. The

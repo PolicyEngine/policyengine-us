@@ -1,4 +1,4 @@
-- name: Separate returns with equal taxable incomes share the alternate tax equally
+- name: Separate returns with equal modified incomes share the alternate tax equally
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -34,12 +34,12 @@
     ia_modified_income: [8_000, 8_000]
     # 8,000 + 8,000 = 16,000, over the 13,500 combined limit.
     ia_is_tax_exempt: [false, false]
-    # (16,000 - 13,500) x 5.7% = 142.50. Each gets 7,000 / 14,000.
+    # (16,000 - 13,500) x 5.7% = 142.50. Each gets 8,000 / 16,000.
     ia_alternate_tax_consolidated: [71.25, 71.25]
     # The alternate tax is lower than regular tax. 71.25 - 40 = 31.25 each.
     ia_income_tax: [31.25, 31.25]
 
-- name: Unequal taxable incomes set each spouse's share of the alternate tax
+- name: Unequal modified incomes set each spouse's share of the alternate tax
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -75,11 +75,11 @@
     ia_modified_income: [11_000, 7_000]
     # 11,000 + 7,000 = 18,000, over the 13,500 combined limit.
     ia_is_tax_exempt: [false, false]
-    # (18,000 - 13,500) x 6% = 270. Taxable incomes 9,000 and 4,000
-    # give shares of 69.2% and 30.8% after rounding. 186.84 + 83.16 = 270.
-    ia_alternate_tax_consolidated: [186.84, 83.16]
+    # (18,000 - 13,500) x 6% = 270. Line 1g incomes 11,000 and 7,000
+    # give shares of 61.1% and 38.9% after rounding.
+    ia_alternate_tax_consolidated: [164.97, 105.03]
     # The alternate tax is lower than regular tax. Subtract 40 from each share.
-    ia_income_tax: [146.84, 43.16]
+    ia_income_tax: [124.97, 65.03]
 
 - name: Separate returns at the combined income limit remain exempt
   period: 2025
@@ -199,13 +199,13 @@
     ia_modified_income: [18_000, 18_000]
     # 18,000 + 18,000 = 36,000, over the 32,000 combined limit.
     ia_is_tax_exempt: [false, false]
-    # (36,000 - 32,000) x 5.7% = 228. Each gets 17,000 / 34,000.
+    # (36,000 - 32,000) x 5.7% = 228. Each gets 18,000 / 36,000.
     ia_alternate_tax_consolidated: [114, 114]
     # The alternate tax is lower than regular tax. 114 - 60 = 54 for
     # the older spouse and 114 - 40 = 74 for the younger spouse.
     ia_income_tax: [54, 74]
 
-- name: A separate filer with no simulated spouse uses their own amounts
+- name: A separate filer with omitted spouse income uses regular tax
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -229,10 +229,11 @@
     ia_modified_income: 16_000
     # 16,000 is over the 13,500 limit.
     ia_is_tax_exempt: false
-    # (16,000 - 13,500) x 5.7% = 142.50.
-    ia_alternate_tax_consolidated: 142.5
-    # The alternate tax is lower than regular tax. 142.50 - 40 = 102.50.
-    ia_income_tax: 102.5
+    # Form 41-145 requires the spouse's income to calculate alternate tax.
+    ia_alternate_tax_eligible: false
+    ia_alternate_tax_consolidated: 0
+    # 6,210 x 4.4% + 8,790 x 4.82% - 40 = 656.918.
+    ia_income_tax: 656.918
 
 - name: A joint return with the same total income computes one alternate tax
   period: 2024
@@ -309,7 +310,8 @@
     # (13,500 - 13,500) x 5.7% = 0.
     ia_alternate_tax_consolidated: [0, 0]
     # The nonexempt return uses regular tax because combined income does not
-    # exceed 13,500. 6,210 x 4.4% + 2,790 x 4.82% - 40 = 367.72.
+    # exceed 13,500. The 1,000 cap is above the regular tax after credits.
+    # 6,210 x 4.4% + 2,790 x 4.82% - 40 = 367.718.
     ia_income_tax: [367.72, 0]
 
 - name: Separate filers compare their combined regular tax with their combined alternate tax
@@ -348,10 +350,229 @@
     ia_modified_income: [26_800, 6_500]
     # 26,800 + 6,500 = 33,300, over the 13,500 combined limit.
     ia_is_tax_exempt: [false, false]
-    # (33,300 - 13,500) x 5.7% = 1,128.60. Taxable incomes 20,000 and
-    # 5,000 give shares of 80% and 20%. 902.88 + 225.72 = 1,128.60.
-    ia_alternate_tax_consolidated: [902.88, 225.72]
+    # (33,300 - 13,500) x 5.7% = 1,128.60. Line 1g incomes 26,800 and
+    # 6,500 give rounded shares of 80.5% and 19.5%.
+    ia_alternate_tax_consolidated: [908.523, 220.077]
     # Combined regular tax is 6,210 x 4.4% + 13,790 x 4.82% +
-    # 5,000 x 4.4% = 1,157.92. Both use alternate tax, even though
-    # 225.72 exceeds the second spouse's 220 regular tax. Subtract 40 each.
-    ia_income_tax: [862.88, 185.72]
+    # 5,000 x 4.4% = 1,157.918. Both use alternate tax, even though
+    # 220.077 exceeds the second spouse's 220 regular tax. Subtract 40 each.
+    ia_income_tax: [868.523, 180.077]
+
+- name: One dollar above the combined limit permits alternate tax
+  period: 2024
+  absolute_error_margin: 0.0001
+  input: &pair
+    people:
+      a: {age: 40, employment_income: 10_000}
+      b: {age: 40, employment_income: 3_501}
+    marital_units: {couple: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: IA}}
+    tax_units:
+      a: &a
+        members: [a]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+      b: &b
+        members: [b]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 1_000
+        qualified_business_income_deduction: 0
+  output:
+    ia_modified_income: [10_000, 3_501]
+    # 10,000 + 3,501 exceeds 13,500, so neither spouse is exempt.
+    ia_is_tax_exempt: [false, false]
+    # 1 x 5.7% = 0.057. Rounded line 1g shares are 74.1% and 25.9%.
+    ia_alternate_tax_consolidated: [0.042237, 0.014763]
+    # Each spouse's 40 personal credit exceeds their share.
+    ia_income_tax: [0, 0]
+
+- name: Tax reduction lets a spouse retain the individual limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 9_001}
+      b: {age: 40, employment_income: 4_499}
+  output:
+    # 9,001 + 4,499 = 13,500. Only the second spouse is at or below 9,000.
+    ia_is_tax_exempt: [false, true]
+    # min(319.5662 regular tax after credits, 9,001 - 9,000) = 1.
+    ia_reduced_tax: [1, 0]
+    ia_income_tax: [1, 0]
+
+- name: A spouse with zero line 4 income gets a share based on line 1g
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 24_000}
+      b: {age: 40, employment_income: 5_000}
+    tax_units:
+      a: *a
+      b: {<<: *b, itemized_taxable_income_deductions: 5_000}
+  output:
+    ia_taxable_income_consolidated: [23_000, 0]
+    # Line 1g is 23,000 + 1,000 and 0 + 5,000.
+    ia_modified_income: [24_000, 5_000]
+    # (29,000 - 13,500) x 5.7% = 883.50. Rounded shares are 82.8% and 17.2%.
+    ia_alternate_tax_consolidated: [731.538, 151.962]
+    # Subtract the 40 personal credit on each return.
+    ia_income_tax: [691.538, 111.962]
+
+- name: QBI is added back once on the spouse's return
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 10_000}
+      b: {age: 40, employment_income: 9_000}
+    tax_units:
+      a: *a
+      b: {<<: *b, qualified_business_income_deduction: 1_000}
+  output:
+    ia_taxable_income_consolidated: [9_000, 7_000]
+    # 9,000 + 1,000 = 10,000. 7,000 + 1,000 itemized + 1,000 QBI = 9,000.
+    ia_modified_income: [10_000, 9_000]
+    # (19,000 - 13,500) x 5.7% = 313.50. Rounded shares are 52.6% and 47.4%.
+    ia_alternate_tax_consolidated: [164.901, 148.599]
+    ia_income_tax: [124.901, 108.599]
+
+- name: Signed line 4 income offsets the other spouse's income
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &signed
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 14_000}
+      b: {age: 40, employment_income: 0}
+    tax_units:
+      a: *a
+      b: &loss
+        <<: *b
+        itemized_taxable_income_deductions: 0
+        ia_taxable_income_modifications_consolidated: -1_000
+  output:
+    ia_taxable_income_consolidated: [13_000, -1_000]
+    # 13,000 + 1,000 and 0 - 1,000 give 13,000 combined.
+    ia_modified_income: [14_000, -1_000]
+    ia_is_tax_exempt: [false, true]
+    ia_alternate_tax_consolidated: [0, 0]
+    # 6,210 x 4.4% + 6,790 x 4.82% - 40 = 560.518, under the 5,000 cap.
+    ia_income_tax: [560.518, 0]
+
+- name: A younger claimed filer uses the senior claimant limit
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      a:
+        age: 20
+        employment_income: 4_000
+        claimed_as_dependent_on_another_return: true
+        ia_dependent_claimant_filing_status: SINGLE
+        ia_dependent_claimant_net_income: 15_000
+      b: {age: 65, employment_income: 12_000}
+  output:
+    # The single claimant's 15,000 is below the senior individual limit of 24,000.
+    ia_claimed_filer_income_disqualified: [false, false]
+    # Each spouse is at or below 24,000. 4,000 + 12,000 is below 32,000.
+    ia_is_tax_exempt: [true, true]
+    ia_income_tax: [0, 0]
+
+- name: An age-65 spouse and a dependent preserve both senior boundaries
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 24_000}
+      b: {age: 65, employment_income: 8_000}
+      child: {age: 12}
+    households: {home: {members: [a, b, child], state_code: IA}}
+    tax_units:
+      a: {<<: *a, members: [a, child]}
+      b: *b
+  output:
+    # 24,000 is the individual limit. Count the returns once for 24,000 + 8,000.
+    ia_modified_income: [24_000, 8_000]
+    ia_is_tax_exempt: [true, true]
+    ia_alternate_tax_consolidated: [0, 0]
+    ia_income_tax: [0, 0]
+
+- name: A represented spouse can disclose zero income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 16_000}
+      b: {age: 40, employment_income: 0}
+    tax_units:
+      a: *a
+      b: {<<: *b, itemized_taxable_income_deductions: 0}
+  output:
+    # (16,000 + 0 - 13,500) x 5.7% = 142.50. Shares are 100% and 0%.
+    ia_alternate_tax_eligible: [true, true]
+    ia_alternate_tax_consolidated: [142.50, 0]
+    ia_income_tax: [102.50, 0]
+
+- name: Separate returns with zero regular tax use regular tax
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 40, employment_income: 8_000}
+    tax_units:
+      a: {<<: *a, itemized_taxable_income_deductions: 8_000}
+      b: {<<: *b, itemized_taxable_income_deductions: 8_000}
+  output:
+    # Each line 4 is 0. The 8,000 add-backs split the 142.50 alternate tax equally.
+    ia_taxable_income_consolidated: [0, 0]
+    ia_alternate_tax_consolidated: [71.25, 71.25]
+    # 0 combined regular tax is less than 142.50.
+    ia_income_tax_consolidated: [0, 0]
+
+- name: A loss carry election denies both exemptions below the combined limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *signed
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 40, employment_income: 0}
+    tax_units:
+      a: *a
+      b: &elected_loss {<<: *loss, ia_elects_to_carry_net_operating_loss: true}
+  output:
+    # 8,000 - 1,000 = 7,000. The election bars both exemptions and the tax cap.
+    ia_modified_income: [8_000, -1_000]
+    ia_is_tax_exempt: [false, false]
+    # 6,210 x 4.4% + 790 x 4.82% - 40 = 271.318.
+    ia_income_tax: [271.318, 0]
+
+- name: A loss carry election requires regular tax above the combined limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *signed
+    people:
+      a: {age: 40, employment_income: 16_000}
+      b: {age: 40, employment_income: 0}
+    tax_units:
+      a: *a
+      b: *elected_loss
+  output:
+    # 16,000 - 1,000 = 15,000. The election bars the 85.50 alternate calculation.
+    ia_modified_income: [16_000, -1_000]
+    ia_alternate_tax_eligible: [false, false]
+    # First spouse: 6,210 x 4.4% + 8,790 x 4.82% = 696.918.
+    # The second spouse has no regular tax on negative line 4 income.
+    ia_income_tax_consolidated: [696.918, 0]
+    ia_income_tax: [656.918, 0]

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_files_separate_return,
     ia_separate_return_heads,
     ia_separate_return_total,
 )
@@ -20,7 +21,7 @@ class ia_alternate_tax_consolidated(Variable):
     defined_for = StateCode.IA
 
     def formula(tax_unit, period, parameters):
-        paired_heads = ia_separate_return_heads(tax_unit, period)
+        paired_heads = ia_separate_return_heads(tax_unit, period, parameters)
         modified_income = tax_unit("ia_modified_income", period)
         combined_modified_income = ia_separate_return_total(
             tax_unit, paired_heads, modified_income
@@ -31,20 +32,24 @@ class ia_alternate_tax_consolidated(Variable):
         deduction = where(either_elderly, p.deduction.elderly, p.deduction.nonelderly)
         alternate_tax = max_(0, combined_modified_income - deduction) * p.rate
 
-        taxable_income = tax_unit("ia_taxable_income_consolidated", period)
-        combined_taxable_income = ia_separate_return_total(
-            tax_unit, paired_heads, taxable_income
+        # Form 41-145 line 7 uses each spouse's line 1g, including add-backs.
+        smaller_income = min_(
+            modified_income, combined_modified_income - modified_income
         )
-        smaller_income = min_(taxable_income, combined_taxable_income - taxable_income)
         smaller_share = np.divide(
             smaller_income,
-            combined_taxable_income,
-            out=np.zeros_like(combined_taxable_income),
-            where=combined_taxable_income > 0,
+            combined_modified_income,
+            out=np.zeros_like(combined_modified_income),
+            where=combined_modified_income > 0,
         )
         # Round to a tenth of a percent and give the other return the remainder.
         rounded_share = np.floor(smaller_share * 1_000 + 0.5 + 1e-9) / 1_000
         share = where(
-            taxable_income == smaller_income, rounded_share, 1 - rounded_share
+            modified_income == smaller_income, rounded_share, 1 - rounded_share
         )
-        return where(tax_unit.any(paired_heads), alternate_tax * share, alternate_tax)
+        separate = ia_files_separate_return(tax_unit, period, parameters)
+        return where(
+            tax_unit.any(paired_heads),
+            alternate_tax * share,
+            where(separate, 0, alternate_tax),
+        )

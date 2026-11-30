@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_separate_return_heads,
+    ia_separate_return_total,
+)
 
 
 class ia_claimed_filer_income_disqualified(Variable):
@@ -9,7 +13,7 @@ class ia_claimed_filer_income_disqualified(Variable):
     )
     documentation = (
         "Iowa Code 422.5 denies the benefit of its low-income subsection "
-        "(the exemption, the single-filer tax reduction and the alternate "
+        "(the exemption, the tax reduction and the alternate "
         "tax) to a person claimed as a dependent on another return when the "
         "person claiming them has net income over the subsection's limit. "
         "The test reads an actual claim, not claimability, and the claiming "
@@ -26,16 +30,21 @@ class ia_claimed_filer_income_disqualified(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.tax_exempt
-        # The active subsection is the elderly one when either filer of this
-        # return is 65 or older.
         elderly = (tax_unit("age_head", period) >= p.elderly_age) | (
             tax_unit("age_spouse", period) >= p.elderly_age
         )
+        # The senior subsection governs both spouses' separate returns.
+        paired_heads = ia_separate_return_heads(tax_unit, period, parameters)
+        either_elderly = ia_separate_return_total(tax_unit, paired_heads, elderly) > 0
         smaller_limit = where(
-            elderly, p.income_limit.single_elderly, p.income_limit.single_nonelderly
+            either_elderly,
+            p.income_limit.single_elderly,
+            p.income_limit.single_nonelderly,
         )
         larger_limit = where(
-            elderly, p.income_limit.other_elderly, p.income_limit.other_nonelderly
+            either_elderly,
+            p.income_limit.other_elderly,
+            p.income_limit.other_nonelderly,
         )
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)

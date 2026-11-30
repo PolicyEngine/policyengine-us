@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_separate_return_heads,
+)
 
 
 class ia_taxable_income_consolidated(Variable):
@@ -16,5 +19,9 @@ class ia_taxable_income_consolidated(Variable):
     def formula(tax_unit, period, parameters):
         fed_taxable_income = tax_unit("taxable_income", period)
         modifications = tax_unit("ia_taxable_income_modifications_consolidated", period)
-        # Modifications include additions and subtractions
-        return max_(0, fed_taxable_income + modifications)
+        taxable_income = fed_taxable_income + modifications
+        paired_heads = ia_separate_return_heads(tax_unit, period, parameters)
+        # A spouse's negative line 4 must enter the combined income test.
+        return where(
+            tax_unit.any(paired_heads), taxable_income, max_(0, taxable_income)
+        )

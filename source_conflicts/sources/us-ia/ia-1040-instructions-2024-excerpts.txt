@@ -1,0 +1,10 @@
+Source: https://revenue.iowa.gov/media/4152/download?inline
+Pages 10 and 18, excerpts extracted with pdftotext; line breaks normalized.
+Retrieved: 2026-11-30
+SHA256 (source PDF): 7257943544f063e3a3ec0832ade29127f23f48090da90b9b34cc1e327dc3b8cd
+
+Page 10
+is $9,000 or less.
+
+Page 18
+Single taxpayers, who are not claimed as a dependent on another person's Iowa tax return, may owe less tax by using the Income Tax Reduction Worksheet

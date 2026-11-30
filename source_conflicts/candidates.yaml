@@ -4246,7 +4246,7 @@ candidates:
     from: 2023
     to: 2025
     type: tax
-  question: Which low-income exemption limits apply to separate returns when either spouse is 65 or older?
+  question: Which low-income exemption and claimant-income limits apply to separate returns when either spouse is 65 or older?
   sources:
   - kind: statute
     citation: Iowa Code 422.5(3)(a) and (c) (2024), p. 2-3
@@ -4256,14 +4256,42 @@ candidates:
     url: https://revenue.iowa.gov/media/4152/download?inline#page=10
   readings:
     statute: Each spouse tests their own modified income against $24,000 and the couple's total against $32,000
-      if at least one spouse is 65 or older.
-    other: The filing status 3 paragraph lists only the $9,000 individual and $13,500 combined limits.
+      if at least one spouse is 65 or older. The same subsection sets the limits for an outside claimant's income.
+    other: The filing status 3 paragraph lists only the $9,000 individual and $13,500 combined limits
+      and denies the exemption to filers claimed as dependents on another Iowa return.
   example: Separate filers aged 70 and 40 with $16,000 in modified income each are both exempt under the statutory limits.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ia/tax/income/ia_is_tax_exempt.py
-    prs: []
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_claimed_filer_income_disqualified.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11320
+  state: unreviewed
+- id: us-ia:separate-returns-tax-reduction
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Can a separate filer use the low-income tax reduction when the spouses meet the combined income limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a) and (3)(a) (2024), pp. 1–2
+    url: https://www.legis.iowa.gov/docs/code/2024/422.5.pdf#page=1
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, pp. 12 and 18
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=18
+  readings:
+    statute: Each separate filer can retain the applicable individual limit when the spouses meet the combined limit
+      and neither elects to carry a loss.
+    other: The instructions describe use of the Tax Reduction Worksheet for single filers.
+  example: Separate filers with modified incomes of $9,001 and $4,499 owe $1 and $0 after the statutory reduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_reduced_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11320
   state: unreviewed
 - id: us-ia:smme-blind-under-65
   program: ssi-state-supplement
