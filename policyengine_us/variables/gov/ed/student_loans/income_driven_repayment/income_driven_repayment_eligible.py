@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class income_driven_repayment_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Eligible for income-driven repayment of federal student loans"
+    label = "Eligible for the Income-Based Repayment, Pay As You Earn and Income-Contingent Repayment plans"
     documentation = (
         "The person has loans that the Income-Based Repayment, Pay As You "
         "Earn and Income-Contingent Repayment plans can repay and has not "

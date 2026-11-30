@@ -20,8 +20,9 @@ discretionary income:
 4. Monotonicity: P never falls as income rises, and never rises as the
    spouse's balance rises.
 
-The model's payment also rounds to the cent, applies the small-payment rule
-of 685.209(g)(1)(iii) and caps the payment at the Direct Loan balance. That
+The model's payment also applies the small-payment rule of 685.209(g)(1)(iii)
+to the unrounded amount, rounds to the cent and caps the payment at the
+Direct Loan balance. That
 post-processing is a nondecreasing function of P, so each property is
 checked on the model's payment against references passed through the same
 post-processing: equalities stay equalities, and bounds and monotonicity
@@ -67,19 +68,20 @@ def standard_payment(balance, annual_rate):
 
 
 def post_process(amount, direct_balance):
-    """Round to the cent, apply the small-payment rule, cap at the balance."""
-    rounded = round(amount, 2)
-    if rounded < SMALL_THRESHOLD:
+    """Apply the small-payment rule to the unrounded amount, round to the
+    cent, cap at the balance."""
+    if amount < SMALL_THRESHOLD:
         adjusted = 0
     else:
-        adjusted = max(rounded, SMALL_MINIMUM)
+        adjusted = max(round(amount, 2), SMALL_MINIMUM)
     return min(adjusted, direct_balance)
 
 
 def near_threshold(amount):
-    # A reference within a cent of the 5 dollar threshold can round to the
-    # other side of it than the model's floating-point result.
-    return abs(amount - SMALL_THRESHOLD) < 0.01
+    # A reference within a tenth of a cent of the 5 dollar threshold can fall
+    # on the other side of it from the model, which counts float32 amounts
+    # within a hundredth of a cent of a threshold as equal to it.
+    return abs(amount - SMALL_THRESHOLD) < 0.001
 
 
 borrower = st.fixed_dictionaries(

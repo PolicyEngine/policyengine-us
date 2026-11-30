@@ -2,10 +2,12 @@ from policyengine_us.model_api import *
 
 # A calculated payment is compared with the regulation's dollar thresholds
 # before it is rounded to the cent. An amount within this tolerance (a
-# thousandth of a cent) of a threshold counts as equal to it, so float32 error
-# cannot move an exact amount across the threshold, such as
-# 15% x $400 / 12 = $5.
-PAYMENT_THRESHOLD_TOLERANCE = 1e-5
+# hundredth of a cent) of a threshold counts as equal to it, so float32 error
+# cannot move an exact amount across the threshold: an exact $5 such as
+# 15% x $400 / 12, or a $0 ICR payment when a computed income equals the
+# guideline. float32 holds an income below $64,000 to within $0.004, which
+# is at most 20% x $0.004 / 12 = $0.00007 of ICR payment.
+PAYMENT_THRESHOLD_TOLERANCE = 1e-4
 
 
 def small_payment_adjustment(calculated_payment, small_payment):
