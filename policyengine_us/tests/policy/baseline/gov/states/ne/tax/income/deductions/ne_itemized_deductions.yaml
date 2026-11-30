@@ -172,3 +172,48 @@
     salt_deduction: 8_000
     itemized_taxable_income_deductions: 23_000
     ne_itemized_deductions: 23_000
+
+- name: Filer includes their federal wagering loss deduction in Nebraska line 7
+  # The filer deducts $3,000 of losses against $4,000 in winnings.
+  # They also deduct $20,000 in mortgage interest and $7,000 in SALT.
+  # Nebraska subtracts $2,000 in income taxes from $30,000.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 2_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 0
+    deductible_mortgage_interest: 20_000
+    gambling_winnings: 4_000
+    gambling_losses: 3_000
+  output:
+    wagering_losses_deduction: 3_000
+    itemized_taxable_income_deductions: 30_000
+    ne_itemized_deductions: 28_000
+
+- name: Filer removes all income taxes after the federal section 68 reduction
+  # The filer starts with $10,000 of capped SALT and $45,500 of interest.
+  # They reduce $55,500 by 2/37 under section 68, leaving $52,500.
+  # Nebraska then removes the full $12,000 from Schedule A line 5a.
+  period: 2026
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 700_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 12_000
+    state_sales_tax: 500
+    local_sales_tax: 0
+    local_income_tax: 0
+    deductible_mortgage_interest: 45_500
+  output:
+    salt_deduction: 10_000
+    total_itemized_taxable_income_deductions: 55_500
+    itemized_taxable_income_deductions_reduction: 3_000
+    itemized_taxable_income_deductions: 52_500
+    ne_itemized_deductions: 40_500
+    ne_taxable_income: 659_500
