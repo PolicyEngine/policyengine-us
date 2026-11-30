@@ -503,3 +503,55 @@
   output:
     # Worksheet line 2 note: $65,000 or more for a qualifying surviving spouse.
     hi_student_loan_interest_deduction: 0
+
+- name: 2020 Hawaii adds back part of the federal deduction under the worksheet
+  period: 2020
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: SINGLE, is_tax_unit_head: true, employment_income: 60_000, student_loan_interest: 2_500}
+  output:
+    # 2020 worksheet: $2,500 cap, $50,000 line 3 amount, $15,000 line 5 divisor.
+    # Hawaii deduction = $2,500 * (1 - 10,000 / 15,000) = $833.33; the federal
+    # deduction is $2,500, so Hawaii adds back $1,666.67.
+    hi_student_loan_interest_deduction: 833.33
+    hi_student_loan_interest_addition: 1_666.67
+    hi_agi: 59_166.67
+
+- name: 2020 married filing jointly uses the $100,000 line 3 amount and $30,000 divisor
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 115_000
+        student_loan_interest: 2_500
+        is_tax_unit_head: true
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: HI
+  output:
+    # $2,500 * (1 - 15,000 / 30,000) = $1,250.
+    hi_student_loan_interest_deduction: 1_250
+
+- name: 2020 U.S. bond interest can make the Hawaii deduction exceed the federal deduction
+  period: 2020
+  absolute_error_margin: 0.01
+  input: {state_code: HI, filing_status: SINGLE, is_tax_unit_head: true, employment_income: 40_000, taxable_interest_income: 50_000, us_govt_interest: 50_000, student_loan_interest: 2_500}
+  output:
+    # Federal AGI of $90,000 is above the 2020 federal single phase-out end of
+    # $85,000, so the federal deduction is $0. Hawaii MAGI is $40,000, below the
+    # $50,000 line 3 amount, so the Hawaii deduction is the full $2,500.
+    hi_modified_agi: 40_000
+    hi_student_loan_interest_subtraction: 2_500
+    hi_agi: 37_500
