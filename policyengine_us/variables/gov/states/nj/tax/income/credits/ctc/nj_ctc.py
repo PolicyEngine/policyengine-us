@@ -12,6 +12,7 @@ class nj_ctc(Variable):
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=44",
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2022/1040i.pdf#page=44",
         "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=46",
+        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
     )
     defined_for = "nj_ctc_eligible"
 

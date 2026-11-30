@@ -15,7 +15,14 @@ class nj_ctc_qualifying_children(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.credits.ctc
+        # New Jersey follows federal rules for claiming dependents.
+        # Under IRC 152(b)(1), a filer cannot claim dependents if someone
+        # else can claim them or their spouse on a joint return.
+        # Publication 501 excepts a claimant who files only for a refund.
         person = tax_unit.members
         age_eligible = person("age", period) < p.age_limit
-        dependent = person("is_tax_unit_dependent", period)
+        filer_is_dependent = person.tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
         return tax_unit.sum(age_eligible & dependent)
