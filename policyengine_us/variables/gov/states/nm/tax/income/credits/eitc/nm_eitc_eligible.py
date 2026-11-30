@@ -20,9 +20,18 @@ class nm_eitc_eligible(Variable):
         if p.filer_ssn_required:
             # The card check assumes timely issuance and inclusion on the return.
             person = tax_unit.members
-            has_valid_ssn = person(
-                "meets_eitc_identification_requirements", period
-            ) | person("nm_eitc_has_unrestricted_ssn", period)
             is_filer = person("is_tax_unit_head_or_spouse", period)
-            return eligible & ~tax_unit.any(is_filer & ~has_valid_ssn)
+            unrestricted_filer = is_filer & person(
+                "nm_eitc_has_unrestricted_ssn", period
+            )
+            has_valid_ssn = (
+                person("meets_eitc_identification_requirements", period)
+                | unrestricted_filer
+            )
+            filer_identification_eligible = where(
+                tax_unit.any(unrestricted_filer),
+                ~tax_unit.any(is_filer & ~has_valid_ssn),
+                tax_unit("filer_meets_eitc_identification_requirements", period),
+            )
+            return eligible & filer_identification_eligible
         return eligible

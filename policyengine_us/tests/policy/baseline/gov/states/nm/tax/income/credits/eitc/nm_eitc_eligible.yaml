@@ -903,10 +903,44 @@
     immigration_status: LEGAL_PERMANENT_RESIDENT
     ssn_card_type: OTHER_NON_CITIZEN
     nm_eitc_has_unrestricted_ssn: true
+    eitc_maximum: 300
+    eitc_phased_in: 300
+    eitc_reduction: 0
   # The unrestricted card was issued on time and its SSN is on the return.
-  # Demographic, investment, marital and filer SSN checks: 1 * 1 * 1 * 1 = 1.
+  # All four eligibility checks pass. The credit is 10% * min(300, 300 - 0) = $30.
   output:
     nm_eitc_eligible: true
+    nm_eitc: 30
+
+- name: 2017 uses a supplied ineligible filer identification result
+  period: 2017
+  input:
+    state_code: NM
+    age: 30
+    filer_meets_eitc_identification_requirements: false
+    eitc_maximum: 300
+    eitc_phased_in: 300
+    eitc_reduction: 0
+  # The supplied result fails the SSN check. The credit is 0 * 10% * $300 = $0.
+  output:
+    nm_eitc_eligible: false
+    nm_eitc: 0
+
+- name: 2017 uses a supplied eligible filer identification result
+  period: 2017
+  input:
+    state_code: NM
+    age: 30
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssn_card_type: OTHER_NON_CITIZEN
+    filer_meets_eitc_identification_requirements: true
+    eitc_maximum: 300
+    eitc_phased_in: 300
+    eitc_reduction: 0
+  # The supplied result passes the SSN check. The credit is 1 * 10% * $300 = $30.
+  output:
+    nm_eitc_eligible: true
+    nm_eitc: 30
 
 - name: 2017 an unrestricted SSN satisfies the requirement for either joint filer
   period: 2017
@@ -928,6 +962,37 @@
   # Two valid SSNs pass (1 * 1 = 1). A spouse's nonwork card fails (1 * 0 = 0).
   output:
     nm_eitc_eligible: [true, false]
+
+- name: 2017 an unrestricted joint head or spouse still needs a second valid SSN
+  period: 2017
+  input:
+    people:
+      head_a: {age: 31, ssn_card_type: CITIZEN}
+      spouse_a: &unrestricted_spouse
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssn_card_type: OTHER_NON_CITIZEN
+        nm_eitc_has_unrestricted_ssn: true
+      head_b: &unrestricted_head
+        <<: *unrestricted_spouse
+        age: 31
+      spouse_b: {age: 30, ssn_card_type: CITIZEN}
+      head_c: {age: 31, ssn_card_type: NONE}
+      spouse_c: *unrestricted_spouse
+      head_d: *unrestricted_head
+      spouse_d: {age: 30, ssn_card_type: NONE}
+    tax_units:
+      unrestricted_spouse: {members: [head_a, spouse_a], filing_status: JOINT}
+      unrestricted_head: {members: [head_b, spouse_b], filing_status: JOINT}
+      missing_head_card: {members: [head_c, spouse_c], filing_status: JOINT}
+      missing_spouse_card: {members: [head_d, spouse_d], filing_status: JOINT}
+    households:
+      home:
+        members: [head_a, spouse_a, head_b, spouse_b, head_c, spouse_c, head_d, spouse_d]
+        state_code: NM
+  # Two valid cards give 1 * 1 = 1. A missing card gives 0 * 1 or 1 * 0 = 0.
+  output:
+    nm_eitc_eligible: [true, true, false, false]
 
 - name: 2017 head of household with an otherwise qualifying child and another dependent
   period: 2017
