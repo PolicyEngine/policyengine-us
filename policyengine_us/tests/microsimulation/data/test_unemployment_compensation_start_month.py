@@ -47,7 +47,6 @@ from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
 from policyengine_us import Microsimulation, Simulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
-from policyengine_us.model_api import YEAR as ANNUAL, Person, Variable
 
 YEAR = 2024
 LATER_YEAR = 2026
@@ -567,7 +566,6 @@ def test_holder_rejects_start_month_that_wraps_in_int32():
 
 
 def _recipient(**inputs):
-    # Thirteen weeks give three months, so a January start includes January.
     return {
         "people": {
             "p": {
@@ -591,40 +589,48 @@ def test_receipt_rejects_a_month_stored_without_the_input_check():
 
 
 def test_receipt_rejects_a_month_a_reform_calculates():
-    class unemployment_compensation_start_month(Variable):
-        value_type = int
-        entity = Person
-        definition_period = ANNUAL
-        label = "Calendar month unemployment compensation receipt starts"
-
-        def formula(person, period, parameters):
-            return 13
-
     class month_thirteen(Reform):
         def apply(self):
+            start_month_variable = type(self.get_variable(COLUMN))
+
+            class unemployment_compensation_start_month(start_month_variable):
+                def formula(person, period, parameters):
+                    return 13
+
             self.update_variable(unemployment_compensation_start_month)
 
     simulation = Simulation(situation=_recipient(), reform=month_thirteen)
-    with pytest.raises(ValueError, match=COLUMN):
+    replacement = simulation.tax_benefit_system.get_variable(COLUMN)
+    assert "_ValidateStartMonthSituation" in {
+        base.__name__ for base in type(replacement).__mro__
+    }
+    assert simulation.calculate(COLUMN, YEAR).tolist() == [13]
+    with pytest.raises(ValueError, match=f"{COLUMN} must be a whole calendar month"):
         simulation.calculate("is_receiving_unemployment_compensation", f"{YEAR}-01")
+
+
+class neutralize_household_start_month(Reform):
+    def apply(self):
+        self.neutralize_variable(COLUMN)
 
 
 @pytest.mark.parametrize("axis", [False, True], ids=["scalar", "axis"])
 def test_neutralized_household_start_month_is_ignored(axis):
-    class neutralize_start_month(Reform):
-        def apply(self):
-            self.neutralize_variable(COLUMN)
-
     if axis:
-        situation = _recipient()
+        situation = _recipient(weeks_unemployed=1)
         situation["axes"] = [
             [{"name": COLUMN, "period": YEAR, "min": 12.9, "max": 12.9, "count": 1}]
         ]
     else:
-        situation = _recipient(**{COLUMN: 13})
-    with pytest.warns(Warning, match=COLUMN):
-        simulation = Simulation(situation=situation, reform=neutralize_start_month)
-    # The first household position starts in January.
+        situation = _recipient(weeks_unemployed=1, **{COLUMN: 13})
+    with pytest.warns(Warning, match=f"{COLUMN}.*will be ignored"):
+        simulation = Simulation(
+            situation=situation, reform=neutralize_household_start_month
+        )
+    assert simulation.calculate(COLUMN, YEAR).tolist() == [0]
+    holder = simulation.get_holder(COLUMN)
+    assert holder.get_input_periods(simulation.branch_name) == []
+    # One week gives one month. January is covered only if it is the start month.
     receipt = simulation.calculate(
         "is_receiving_unemployment_compensation", f"{YEAR}-01"
     )

@@ -602,3 +602,43 @@
     # position 2 < 3. October puts it at position 3. $0 and -$1 give zero months.
     is_receiving_unemployment_compensation: [true, false, false, false]
     is_snap_work_registration_exempt_non_age: [true, false, false, false]
+
+- name: An explicit zero start month uses each household member's position.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        unemployment_compensation: {2026: 5000}
+        weeks_unemployed: {2026: 13}
+        unemployment_compensation_start_month: {2026: 0}
+      person2:
+        unemployment_compensation: {2026: 5000}
+        weeks_unemployed: {2026: 13}
+        unemployment_compensation_start_month: {2026: 0}
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # ceil(13 * 12 / 52) = 3 months. Positions 0 and 1 start in January and
+    # February. Their January positions are 0 < 3 and 11 >= 3, respectively.
+    is_receiving_unemployment_compensation: [true, false]
+
+- name: A neutralized start-month axis leaves the January default.
+  period: 2026-01
+  reforms: policyengine_us.tests.microsimulation.data.test_unemployment_compensation_start_month.neutralize_household_start_month
+  input:
+    people:
+      person:
+        unemployment_compensation: {2026: 5000}
+        weeks_unemployed: {2026: 1}
+    axes:
+      - - name: unemployment_compensation_start_month
+          period: 2026
+          min: 12.9
+          max: 12.9
+          count: 1
+  output:
+    # ceil(1 * 12 / 52) = 1 month. The January default puts January at 0 < 1.
+    # If the axis narrowed to a December start, January would be at 1 >= 1.
+    unemployment_compensation_start_month: {2026: 0}
+    is_receiving_unemployment_compensation: true
