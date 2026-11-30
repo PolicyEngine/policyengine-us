@@ -1,7 +1,7 @@
 # Independent 2025 expectations from M.G.L. c. 62, s. 3(B)(a)(9),
 # 2025 Form 1 instructions printed page 12, and DOR rent-deduction guidance.
 # https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3
-# https://www.mass.gov/doc/2025-form-1-instructions/download
+# https://www.mass.gov/doc/2025-form-1-instructions/download#page=12
 # Missing/invalid facts preserve a compatibility amount, not a verified claim.
 
 # Certified source base is zero; do not substitute generic rent.
@@ -85,7 +85,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 3_000
@@ -104,7 +104,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction: 2_500
 
@@ -122,7 +122,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_500
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction: 2_500
 
@@ -140,7 +140,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 0
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction: 4_000
 
@@ -158,7 +158,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 4_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction: 0
 
@@ -176,7 +176,7 @@
     ma_rent_deduction_allocation_documentation: 'MISSING_OR_INVALID'
     ma_rent_deduction_spouse_amount_taken: 0
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction: 1_500
 
@@ -194,7 +194,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 2_500
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction: 1_500
 
@@ -212,7 +212,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: false
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 2_000
@@ -231,7 +231,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: -1
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 2_000
@@ -313,7 +313,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     gov.states.ma.tax.income.deductions.rent.share: 0.25
   output:
     ma_rent_deduction: 3_000
@@ -332,7 +332,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     gov.states.ma.tax.income.deductions.rent.cap.JOINT: 6_000
   output:
     ma_rent_deduction: 5_000
@@ -399,7 +399,7 @@
         ma_rent_deduction_allocation_documentation: 'UNKNOWN'
         ma_rent_deduction_spouse_amount_taken: 0
         ma_rent_deduction_spouse_amount_taken_known: true
-        ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+        ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     households:
       household:
         members: ['person1', 'person2']
@@ -467,7 +467,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 2_000
@@ -486,7 +486,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 2_000
@@ -505,7 +505,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: -.inf
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 2_000
@@ -524,7 +524,21 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: .inf
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     rent: 6_000
   output:
     ma_rent_deduction: 2_000
+
+# St. 2023, c. 50, sections 4 and 49 apply the 4,000 cap from 2023.
+# At 8,000 qualifying rent, min(50% of 8,000, 4,000) = 4,000.
+- name: Case 28, the 2023 statutory cap allows a 4,000 deduction.
+  period: 2023
+  input:
+    state_code: MA
+    filing_status: SINGLE
+    is_tax_unit_head: true
+    ma_rent_deduction_qualifying_rent_paid: 8_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    rent: 8_000
+  output:
+    ma_rent_deduction: 4_000

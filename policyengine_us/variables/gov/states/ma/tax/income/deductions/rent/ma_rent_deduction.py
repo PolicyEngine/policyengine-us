@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class ma_rent_deduction(Variable):
     """Maximum supported rent component, with an uncertified legacy fallback.
 
-    The documented alternative holds the external spouse's actual claim fixed.
+    The documented alternative holds the external spouse's verified allowable claim fixed.
     It does not reconstruct a joint agreement or solve simultaneous returns.
     Read ma_rent_deduction_available before treating this output as verified.
     """
@@ -18,7 +18,8 @@ class ma_rent_deduction(Variable):
     reference = (
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3",
         "https://www.mass.gov/info-details/deductions-on-rent-paid-in-massachusetts",
-        "https://www.mass.gov/doc/2025-form-1-instructions/download",
+        "https://www.mass.gov/doc/2025-form-1-instructions/download#page=12",
+        "https://www.mass.gov/technical-information-release/tir-86-5-rental-deduction-married-couples-filing-jointly-and-separately",
     )
 
     def formula(tax_unit, period, parameters):
@@ -27,7 +28,8 @@ class ma_rent_deduction(Variable):
         rent = add(tax_unit, period, ["rent"])
         return min_(p.share * rent, p.cap[filing_status])
 
-    def formula_2025_01_01(tax_unit, period, parameters):
+    # The allocation predates the first modeled rent caps.
+    def formula_2011_01_01(tax_unit, period, parameters):
         p = parameters(period).gov.states.ma.tax.income.deductions.rent
         filing_status = tax_unit("ma_filing_status", period)
         statuses = filing_status.possible_values

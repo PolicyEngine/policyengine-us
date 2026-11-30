@@ -18,10 +18,12 @@ class ma_rent_deduction_available(Variable):
     reference = (
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3",
         "https://www.mass.gov/info-details/deductions-on-rent-paid-in-massachusetts",
-        "https://www.mass.gov/doc/2025-form-1-instructions/download",
+        "https://www.mass.gov/doc/2025-form-1-instructions/download#page=12",
+        "https://www.mass.gov/technical-information-release/tir-86-5-rental-deduction-married-couples-filing-jointly-and-separately",
     )
 
-    def formula_2025_01_01(tax_unit, period, parameters):
+    # The allocation predates the first modeled rent caps.
+    def formula_2011_01_01(tax_unit, period, parameters):
         p = parameters(period).gov.states.ma.tax.income.deductions.rent
         filing_status = tax_unit("ma_filing_status", period)
         statuses = filing_status.possible_values
@@ -34,10 +36,10 @@ class ma_rent_deduction_available(Variable):
         joint_member = person.tax_unit("ma_filing_status", period) == statuses.JOINT
         claimant = head | (spouse & joint_member)
         roles_available = (tax_unit.sum(head) == 1) & (
-            ~is_joint
-            | ((tax_unit.sum(spouse) == 1) & (tax_unit.sum(head & spouse) == 0))
+            ~is_joint | (tax_unit.sum(spouse) == 1)
         )
-        roles_available &= tax_unit.sum(claimant & dependent) == 0
+        conflicting_roles = (head & spouse) | (claimant & dependent)
+        roles_available &= tax_unit.sum(conflicting_roles) == 0
         rent = person("ma_rent_deduction_qualifying_rent_paid", period)
         rent_known = person("ma_rent_deduction_qualifying_rent_paid_known", period)
         rent_valid = rent_known & np.isfinite(rent) & (rent >= 0)
@@ -62,8 +64,8 @@ class ma_rent_deduction_available(Variable):
             & (spouse_amount >= 0)
             & (spouse_amount <= couple_cap)
         )
-        external_return_available = (
-            spouse_status == spouse_status.possible_values.VERIFIED_EXTERNAL_RETURN
+        external_claim_available = (
+            spouse_status == spouse_status.possible_values.VERIFIED_EXTERNAL_CLAIM
         ) & spouse_amount_valid
         safe_spouse_amount = where(spouse_amount_valid, spouse_amount, 0)
         own_maximum = min_(p.share * qualified_rent, couple_cap - safe_spouse_amount)
@@ -73,7 +75,7 @@ class ma_rent_deduction_available(Variable):
         )
         alternative_available = (
             (election == elections.ALTERNATIVE)
-            & external_return_available
+            & external_claim_available
             & documentation_available
         )
         return expenses_available & (

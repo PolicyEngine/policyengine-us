@@ -1,7 +1,7 @@
 # Independent 2025 expectations from M.G.L. c. 62, s. 3(B)(a)(9),
 # 2025 Form 1 instructions printed page 12, and DOR rent-deduction guidance.
 # https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3
-# https://www.mass.gov/doc/2025-form-1-instructions/download
+# https://www.mass.gov/doc/2025-form-1-instructions/download#page=12
 # Missing/invalid facts preserve a compatibility amount, not a verified claim.
 # The pre-existing max(0, Part B AGI minus deductions) remains unchanged.
 
@@ -19,13 +19,13 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     employee_social_security_tax: 0
     employee_medicare_tax: 0
     self_employment_social_security_tax: 0
     self_employment_medicare_tax: 0
     taxable_interest_income: 0
-    charitable_deduction: 0
+    charitable_cash_donations: 0
     ma_claim_of_right_deduction: 0
     ma_529_deduction: 0
     rent: 6_000
@@ -47,13 +47,13 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     employee_social_security_tax: 0
     employee_medicare_tax: 0
     self_employment_social_security_tax: 0
     self_employment_medicare_tax: 0
     taxable_interest_income: 0
-    charitable_deduction: 0
+    charitable_cash_donations: 0
     ma_claim_of_right_deduction: 0
     ma_529_deduction: 0
     rent: 6_000
@@ -75,13 +75,14 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     employee_social_security_tax: 4_000
     employee_medicare_tax: 0
     self_employment_social_security_tax: 0
     self_employment_medicare_tax: 0
     taxable_interest_income: 0
-    charitable_deduction: 500
+    adjusted_gross_income: 10_000
+    charitable_cash_donations: 500
     ma_claim_of_right_deduction: 250
     ma_529_deduction: 800
     rent: 6_000

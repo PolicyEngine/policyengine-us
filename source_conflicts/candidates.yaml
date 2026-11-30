@@ -5956,6 +5956,34 @@ candidates:
   note: The code follows DFML's January 1, 2027 date for the cap and rate swap and keeps 2026 on the old split, as
     main does. Whether §45's 2026 date governs stays open. At $100,000 of 2026 wages the code gives a $460
     employee contribution; applying the swap in 2026 under §45 would give $772.
+- id: us-ma:rent-deduction-cap
+  program: personal-income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Does the Massachusetts rent deduction use the amended $4,000 statutory cap or the $3,000 cap printed in the regulation?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 62 § 3(B)(a)(9)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3
+  - kind: statute
+    citation: St. 2023, c. 50 §§ 4 and 49
+    url: https://malegislature.gov/Laws/SessionLaws/Acts/2023/Chapter50
+  - kind: regulation
+    citation: 830 CMR 62.3.1(1)
+    url: https://www.mass.gov/regulations/830-CMR-6231-rent-deduction
+  readings:
+    statute: The amended statute raises the maximum to $4,000 for tax years starting on or after January 1, 2023.
+    other: The published regulation continues to state a maximum of $3,000.
+  example: At $8,000 of qualifying rent, an otherwise eligible single filer gets $4,000 under the statute or $3,000 under the printed regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ma/tax/income/deductions/rent/cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10933
+  state: open
+  note: The existing cap follows the 2023 statutory amendment. The regulation excerpt is in source_conflicts/sources/us-ma/830-cmr-62-3-1-rent-deduction.txt.
 - id: us-ma:snap-child-support-exclusion
   program: snap
   years:

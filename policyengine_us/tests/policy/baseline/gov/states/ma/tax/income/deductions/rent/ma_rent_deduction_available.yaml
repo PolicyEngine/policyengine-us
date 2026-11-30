@@ -1,7 +1,7 @@
 # Independent 2025 expectations from M.G.L. c. 62, s. 3(B)(a)(9),
 # 2025 Form 1 instructions printed page 12, and DOR rent-deduction guidance.
 # https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3
-# https://www.mass.gov/doc/2025-form-1-instructions/download
+# https://www.mass.gov/doc/2025-form-1-instructions/download#page=12
 # Missing/invalid facts preserve a compatibility amount, not a verified claim.
 # Boolean availability outputs are exact; no absolute_error_margin.
 
@@ -43,7 +43,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: true
 
@@ -60,7 +60,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -77,7 +77,7 @@
     ma_rent_deduction_allocation_documentation: 'MISSING_OR_INVALID'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -94,7 +94,7 @@
     ma_rent_deduction_allocation_documentation: 'MISSING_OR_INVALID'
     ma_rent_deduction_spouse_amount_taken: 0
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: true
 
@@ -111,7 +111,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 2_500
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: true
 
@@ -128,7 +128,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: false
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -145,7 +145,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: -1
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -162,7 +162,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 4_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: true
 
@@ -179,7 +179,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 4_000.01
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -196,7 +196,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: .inf
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -213,7 +213,7 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: -.inf
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: false
 
@@ -341,8 +341,8 @@
   output:
     ma_rent_deduction_available: true
 
-# The approved documented path starts in 2025.
-- name: 'Case 23, pre2025 documentary facts are unavailable.'
+# In 2024, min(50% of 6,000, 4,000 - 1,000) = 3,000 and the required consent is verified.
+- name: 'Case 23, complete documentary facts support the 2024 allocation.'
   period: 2024
   input:
     state_code: 'MA'
@@ -354,9 +354,9 @@
     ma_rent_deduction_allocation_documentation: 'VERIFIED'
     ma_rent_deduction_spouse_amount_taken: 1_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
-    ma_rent_deduction_available: false
+    ma_rent_deduction_available: true
 
 # Reformed threshold is 3,000; own maximum 2,500 does not require an above-default signature.
 - name: 'Case 24, the reform changes the signature threshold.'
@@ -371,7 +371,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 1_500
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     gov.states.ma.tax.income.deductions.rent.cap.SEPARATE: 3_000
   output:
     ma_rent_deduction_available: true
@@ -389,7 +389,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 5_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
     gov.states.ma.tax.income.deductions.rent.cap.JOINT: 6_000
   output:
     ma_rent_deduction_available: true
@@ -560,7 +560,7 @@
     ma_rent_deduction_allocation_documentation: 'UNKNOWN'
     ma_rent_deduction_spouse_amount_taken: 2_000
     ma_rent_deduction_spouse_amount_taken_known: true
-    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_RETURN'
+    ma_rent_deduction_spouse_facts_status: 'VERIFIED_EXTERNAL_CLAIM'
   output:
     ma_rent_deduction_available: true
 
@@ -656,3 +656,139 @@
         state_code: 'MA'
   output:
     ma_rent_deduction_available: true
+
+# An overlapping head and spouse cannot claim twice. Generic rent: 50% of 2,000 = 1,000.
+- name: Case 38, joint head and spouse roles must belong to different people.
+  period: 2025
+  input:
+    state_code: MA
+    filing_status: JOINT
+    is_tax_unit_head: true
+    is_tax_unit_spouse: true
+    ma_rent_deduction_qualifying_rent_paid: 8_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    rent: 2_000
+  output:
+    ma_rent_deduction_available: false
+    ma_rent_deduction: 1_000
+
+# A head who is also a dependent cannot supply claimant receipts. Generic rent: 50% of 2,000 = 1,000.
+- name: Case 39, a claimant head cannot also be a dependent.
+  period: 2025
+  input:
+    state_code: MA
+    filing_status: SINGLE
+    is_tax_unit_head: true
+    is_tax_unit_dependent: true
+    ma_rent_deduction_qualifying_rent_paid: 8_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    rent: 2_000
+  output:
+    ma_rent_deduction_available: false
+    ma_rent_deduction: 1_000
+
+# A conflicting claimant role leaves min(50% of 1,000 generic rent, 2,000) = 500.
+- name: Case 40, separate filers cannot certify overlapping head and spouse roles.
+  period: 2025
+  input:
+    state_code: MA
+    filing_status: SEPARATE
+    is_tax_unit_head: true
+    is_tax_unit_spouse: true
+    ma_rent_deduction_allocation_election: NO_ALTERNATIVE
+    ma_rent_deduction_qualifying_rent_paid: 6_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    rent: 1_000
+  output:
+    ma_rent_deduction_available: false
+    ma_rent_deduction: 500
+
+# A reported 1,000 requires at least 2,000 of the other spouse's qualifying rent.
+# Without that substantiation, use min(50% of 6,000 generic rent, 2,000) = 2,000.
+- name: Case 41, an observed but unsubstantiated spouse claim is unavailable.
+  period: 2025
+  input:
+    state_code: MA
+    filing_status: SEPARATE
+    is_tax_unit_head: true
+    ma_rent_deduction_allocation_election: ALTERNATIVE
+    ma_rent_deduction_allocation_documentation: VERIFIED
+    ma_rent_deduction_qualifying_rent_paid: 6_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    ma_rent_deduction_spouse_facts_status: VERIFIED_EXTERNAL_RETURN
+    ma_rent_deduction_spouse_amount_taken: 1_000
+    ma_rent_deduction_spouse_amount_taken_known: true
+    rent: 6_000
+  output:
+    ma_rent_deduction_available: false
+    ma_rent_deduction: 2_000
+
+# At the first modeled date, min(50% of 8,000, 3,000 - 0) = 3,000 with signed consent.
+- name: Case 42, a documented allocation is available in 2011.
+  period: 2011
+  input:
+    state_code: MA
+    filing_status: SEPARATE
+    is_tax_unit_head: true
+    ma_rent_deduction_allocation_election: ALTERNATIVE
+    ma_rent_deduction_allocation_documentation: VERIFIED
+    ma_rent_deduction_qualifying_rent_paid: 8_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    ma_rent_deduction_spouse_facts_status: VERIFIED_EXTERNAL_CLAIM
+    ma_rent_deduction_spouse_amount_taken: 0
+    ma_rent_deduction_spouse_amount_taken_known: true
+    rent: 8_000
+  output:
+    ma_rent_deduction_available: true
+    ma_rent_deduction: 3_000
+
+# A joint spouse who is also a dependent invalidates claimant coverage.
+# Generic rent: min(50% of 2,000, 4,000) = 1,000.
+- name: Case 43, a joint spouse cannot also be a dependent.
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        ma_rent_deduction_qualifying_rent_paid: 3_000
+        ma_rent_deduction_qualifying_rent_paid_known: true
+        rent: 2_000
+      spouse:
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: true
+        ma_rent_deduction_qualifying_rent_paid: 3_000
+        ma_rent_deduction_qualifying_rent_paid_known: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MA
+  output:
+    ma_rent_deduction_available: false
+    ma_rent_deduction: 1_000
+
+# Without consent, the 2011 maximum of 3,000 exceeds the ordinary 1,500 limit.
+# Use min(50% of 2,000 generic rent, 1,500) = 1,000.
+- name: Case 44, an above-default historical allocation still requires consent.
+  period: 2011
+  input:
+    state_code: MA
+    filing_status: SEPARATE
+    is_tax_unit_head: true
+    ma_rent_deduction_allocation_election: ALTERNATIVE
+    ma_rent_deduction_allocation_documentation: MISSING_OR_INVALID
+    ma_rent_deduction_qualifying_rent_paid: 8_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    ma_rent_deduction_spouse_facts_status: VERIFIED_EXTERNAL_CLAIM
+    ma_rent_deduction_spouse_amount_taken: 0
+    ma_rent_deduction_spouse_amount_taken_known: true
+    rent: 2_000
+  output:
+    ma_rent_deduction_available: false
+    ma_rent_deduction: 1_000

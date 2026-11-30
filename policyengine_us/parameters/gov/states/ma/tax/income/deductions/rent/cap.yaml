@@ -1,4 +1,5 @@
 description: Massachusetts applies these default rental deduction caps by filing status, with a documented alternative allocation available for married filers filing separately.
+# Candidate: us-ma:rent-deduction-cap
 SINGLE:
   2011-01-01: 3_000
   2023-01-01: 4_000
@@ -17,7 +18,7 @@ metadata:
     - title: Massachusetts General Laws (I)(IX)(62)(3)(B)(a)(9)
       href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3
     - title: Form 1 2025 Massachusetts Resident Income Tax instructions, line 14
-      href: https://www.mass.gov/doc/2025-form-1-instructions/download
+      href: https://www.mass.gov/doc/2025-form-1-instructions/download#page=12
     - title: Form 1 2024 Massachusetts Resident Income Tax - Line 14
       href: https://www.mass.gov/doc/2024-form-1-instructions/download#page=10
     # Guide specifies the $2,000 for married filing separate.

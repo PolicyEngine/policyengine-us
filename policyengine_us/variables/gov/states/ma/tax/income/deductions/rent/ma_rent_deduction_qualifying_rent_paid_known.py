@@ -17,5 +17,6 @@ class ma_rent_deduction_qualifying_rent_paid_known(Variable):
     defined_for = StateCode.MA
     reference = (
         "https://www.mass.gov/info-details/deductions-on-rent-paid-in-massachusetts",
-        "https://www.mass.gov/doc/2025-form-1-nrpy-instructions/download",
+        # Form 1-NR/PY line 18, PDF pages 16–17.
+        "https://www.mass.gov/doc/2025-form-1-nrpy-instructions/download#page=16",
     )
