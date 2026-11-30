@@ -9,9 +9,9 @@ metadata:
   period: day
   label: Indiana RCAP licensed facility per diem rate
   reference:
-    - title: 455 IAC 1-3-3 - Per diem reimbursement rates (licensed under IC 16-28)
-      href: https://www.law.cornell.edu/regulations/indiana/455-IAC-1-3-3
-    - title: Gargano v. Lee Alan Bryant Health Care Facilities, Inc. (2012) - confirms $49.35 per diem since July 2008
-      href: https://caselaw.findlaw.com/court/in-court-of-appeals/1602790.html
+    - title: Indiana Administrative Code, 455 IAC 1-3-3(b), Per diem reimbursement rates
+      href: https://iar.iga.in.gov/code/2026/455/1#455-1-3-3
+    - title: Gargano v. Lee Alan Bryant Health Care Facilities, Inc., Indiana Court of Appeals (2012), p. 4 and nn. 4–5
+      href: https://public.courts.in.gov/Decisions/api/Document/Opinion?Id=Q_16sB7IZQwPSpoyEtSQqxATplV7MovPb5PDnypxAoIEa2c_1b7dx2h8Afw-aAD-0#page=4
     - title: FSSA RCAP Provider Guide (Sept 2017) - confirms $1,501.06 income limit for licensed facilities
       href: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf
