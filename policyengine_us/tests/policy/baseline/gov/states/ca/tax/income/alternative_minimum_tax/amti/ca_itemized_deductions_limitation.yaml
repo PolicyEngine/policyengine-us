@@ -72,6 +72,45 @@
     ca_itemized_deductions_limitation: 12_000
     ca_pre_exemption_amti: 435_203
 
+- name: Registered domestic partner who files as single federally follows their partner's California itemization
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 452_203
+    ca_agi: 452_203
+    ca_itemized_deductions_pre_limitation: 17_000
+  output:
+    # The same amounts as the separate filer above.
+    filing_status: SINGLE
+    ca_itemized_deductions: 5_000
+    ca_itemizes: true
+    ca_deductions: 5_000
+    ca_taxable_income: 447_203
+    ca_amti_adjustments: 0
+    ca_itemized_deductions_limitation: 12_000
+    ca_pre_exemption_amti: 435_203
+
+- name: Joint return ignores the separate filer input
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: JOINT
+    ca_separate_filer_itemizes: true
+    adjusted_gross_income: 554_411
+    ca_agi: 554_411
+    ca_itemized_deductions_pre_limitation: 8_000
+  output:
+    # The limitation is min($8,000 x 0.8, ($554,411 - $504,411) x 0.06) = $3,000.
+    ca_itemized_deductions: 5_000
+    ca_itemizes: false
+    ca_deductions: 11_412
+    ca_taxable_income: 542_999
+    ca_amti_adjustments: 11_412
+    ca_itemized_deductions_limitation: 0
+    ca_pre_exemption_amti: 554_411
+
 - name: Spouse's federal itemization alone leaves the California comparison in place
   period: 2025
   input:
