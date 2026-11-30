@@ -88,4 +88,157 @@
     hi_itemizes: false
   output:
     hi_itemized_deductions_eligible: true
+    hi_itemizes_effective: false
+    hi_deductions: 4_400
+
+- name: A required Hawaii itemizer cannot elect the standard deduction
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SEPARATE
+    hi_required_to_itemize: true
+    hi_itemizes: false
+    hi_itemized_deductions: 275
+  output:
+    # The standard deduction is $0. The required itemizer deducts $275.
+    hi_standard_deduction: 0
+    hi_itemizes_effective: true
+    hi_deductions: 275
+
+- name: An itemizing election cannot bypass Hawaii itemization eligibility
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    hi_itemizes: true
+    hi_itemized_deductions: 1_000
+  output:
+    # $1,000 is below $4,400, so the filer deducts $4,400.
+    hi_itemized_deductions_eligible: false
+    hi_itemizes_effective: false
+    hi_deductions: 4_400
+
+- name: A required Hawaii itemizer with zero expenses cannot use nonitemizer charity
+  period: 2026
+  input:
+    state_code: HI
+    filing_status: SEPARATE
+    hi_required_to_itemize: true
+    hi_itemized_deductions: 0
+    charitable_cash_donations: 100
+  output:
+    # The filer must itemize $0 and cannot deduct the $100 as a nonitemizer.
+    hi_standard_deduction: 0
+    hi_itemized_deductions_eligible: true
+    hi_itemizes_effective: true
+    hi_deductions: 0
+
+- name: A dependent filer with a worksheet loss still has a $500 standard deduction
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: -1_000
+    hi_itemized_deductions: 499
+  output:
+    # min($4,400, max($500, -$1,000)) = $500, which exceeds $499.
+    hi_standard_deduction: 500
+    hi_itemized_deductions_eligible: false
+    hi_itemizes_effective: false
+    hi_deductions: 500
+
+- name: A surviving spouse uses the joint-equivalent 2025 standard deduction
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SURVIVING_SPOUSE
+    hi_itemized_deductions: 6_000
+  output:
+    # $6,000 is below the $8,800 surviving-spouse standard deduction.
+    hi_standard_deduction: 8_800
+    hi_itemized_deductions_eligible: false
+    hi_itemizes_effective: false
+    hi_deductions: 8_800
+
+- name: A separate filer without a Hawaii requirement retains the standard deduction on a tie
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SEPARATE
+    hi_itemized_deductions: 4_400
+  output:
+    # $4,400 equals the separate-filer standard and does not exceed it.
+    hi_standard_deduction: 4_400
+    hi_itemized_deductions_eligible: false
+    hi_itemizes_effective: false
+    hi_deductions: 4_400
+
+- name: Eligibility remains true when standard plus charity ties itemized deductions
+  period: 2026
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    hi_itemized_deductions: 9_000
+    charitable_cash_donations: 1_500
+    hi_tip_income_deduction: 500
+  output:
+    # $9,000 > $8,000, but $8,000 + min($1,500, $1,000) ties.
+    # The standard path adds $500 for tips once, for $9,500.
+    hi_standard_deduction: 8_000
+    hi_itemized_deductions_eligible: true
+    hi_itemizes_effective: false
+    hi_deductions: 9_500
+
+- name: A joint worksheet nets both filers' earnings and excludes their child's earnings
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 3_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 20
+        self_employment_income: -2_000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 12
+        employment_income: 14_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      return:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        hi_itemized_deductions: 1_001
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: HI
+  output:
+    # Only the spouses' $3,000 - $2,000 counts. $1,001 exceeds $1,000.
+    standard_deduction_worksheet_earned_income: 1_000
+    hi_standard_deduction: 1_000
+    hi_itemized_deductions_eligible: true
+    hi_itemizes_effective: true
+    hi_deductions: 1_001
+
+- name: A dependent Hawaii single filer with earnings above the regular ceiling gets $4,400
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    age: 30
+    claimed_as_dependent_on_another_return: true
+    employment_income: 11_000
+    traditional_401k_contributions: 6_000
+    hi_itemized_deductions: 0
+  output:
+    # $11,000 - $6,000 = $5,000. min($4,400, max($500, $5,000)) = $4,400.
+    standard_deduction_worksheet_earned_income: 5_000
+    hi_standard_deduction: 4_400
     hi_deductions: 4_400

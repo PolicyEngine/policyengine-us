@@ -4,7 +4,12 @@ from policyengine_us.model_api import *
 class hi_itemizes(Variable):
     value_type = bool
     entity = TaxUnit
-    label = "Itemizes deductions on the Hawaii resident return"
+    label = "Elects to itemize deductions on the Hawaii resident return"
+    documentation = (
+        "The requested election defaults to the method that yields the larger "
+        "permitted deduction. Use hi_itemizes_effective for the result after "
+        "mandatory itemization and eligibility rules are applied."
+    )
     definition_period = YEAR
     defined_for = StateCode.HI
     reference = (

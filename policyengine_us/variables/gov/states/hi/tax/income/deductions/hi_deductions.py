@@ -19,7 +19,7 @@ class hi_deductions(Variable):
     defined_for = StateCode.HI
 
     def formula(tax_unit, period, parameters):
-        itemizes = tax_unit("hi_itemizes", period)
+        itemizes = tax_unit("hi_itemizes_effective", period)
         itemized = tax_unit("hi_itemized_deductions", period)
         standard = tax_unit("hi_standard_deduction", period)
         nonitemizer_charity = tax_unit("charitable_deduction_for_non_itemizers", period)
