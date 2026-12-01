@@ -1,1 +1,1 @@
-Exclude non-business property sales from Maryland Child Care Scholarship income. Compare monthly income and limits to the nearest cent so families at the limit qualify.
+Exclude personal property sales, count reported business sale proceeds as self-employment income, apply inclusive income limits, and keep Maryland Child Care Scholarship copayments at or above zero.

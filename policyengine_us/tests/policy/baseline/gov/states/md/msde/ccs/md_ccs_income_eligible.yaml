@@ -77,6 +77,7 @@
         members: *six_above
         state_code: MD
   output:
+    # The model uses the federal FY 2026 four-person SMI of $154,117.
     # Six people: $154,117 * 1.32 * 0.85 = $172,919.274 per year.
     # Eight people: $154,117 * 1.38 * 0.85 = $180,779.241 per year.
     # For six, $172,919 is below the annual limit and $172,920 is above it.
@@ -214,3 +215,50 @@
     # Monthly 75% SMI threshold: 124,807 * 0.75 / 12 = 7,800.44
     # 8,333.33 > 7,800.44 -> not eligible
     md_ccs_income_eligible: false
+
+- name: Six enrolled people just over the continuation ceiling are ineligible.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 167_457.40}
+      child: {age: 3}
+      teen1: {age: 15}
+      teen2: {age: 15}
+      teen3: {age: 15}
+      teen4: {age: 15}
+    spm_units:
+      family: {members: &six_over_limit [parent, child, teen1, teen2, teen3, teen4], md_ccs_enrolled: true}
+    households:
+      home: {members: *six_over_limit, state_code: MD}
+  output:
+    # The annual continuation limit is $149,249 × 1.32 × 0.85 = $167,457.378.
+    md_ccs_income_eligible: false
+
+- name: Two new applicants just over the initial ceiling are ineligible.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 76_117.01}
+      child: {age: 3}
+    spm_units:
+      family: {members: &two_over_limit [parent, child], md_ccs_enrolled: false}
+    households:
+      home: {members: *two_over_limit, state_code: MD}
+  output:
+    # The annual initial limit is $149,249 × 0.68 × 0.75 = $76,116.99.
+    md_ccs_income_eligible: false
+
+- name: Three new applicants at the frozen SMI limit are eligible.
+  period: 2023-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 78_628.41}
+      child: {age: 3}
+      teen: {age: 15}
+    spm_units:
+      family: {members: &three_at_limit [parent, child, teen], md_ccs_enrolled: false}
+    households:
+      home: {members: *three_at_limit, state_code: MD}
+  output:
+    # The annual initial limit is $124,807 × 0.84 × 0.75 = $78,628.41.
+    md_ccs_income_eligible: true

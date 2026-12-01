@@ -24,8 +24,8 @@ values:
     # bonuses, estate income, and the military bonuses and allowances in
     # .02B(28)(b)(vii).
     # COMAR .02B(28)(c)(v) excludes non-business property sales, including
-    # sales of stocks and bonds. Business sales are counted through
-    # self_employment_income.
+    # sales of stocks and bonds. The formula counts business sale proceeds
+    # with self-employment income.
     # COMAR .02B(28)(c) exclusions we don't model at the moment: child support
     # paid for a child outside the household, and $2,500 of child support tax
     # intercepts and arrearages.

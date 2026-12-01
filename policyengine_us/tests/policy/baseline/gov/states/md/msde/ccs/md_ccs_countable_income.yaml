@@ -120,6 +120,40 @@
   output:
     # COMAR 13A.14.06.02B(28)(c)(v) excludes the personal stock sale.
     # Countable income is $75,000 / 12 = $6,250 per month.
-    # The initial limit is $154,117 * 0.68 * 0.75 = $78,599.67 per year.
+    # The modeled initial limit is $154,117 * 0.68 * 0.75 = $78,599.67 per year.
     md_ccs_countable_income: 6_250
+    md_ccs_income_eligible: true
+
+- name: Business property-sale proceeds reported as capital gains count toward CCS.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        short_term_capital_gains: 24_000
+        md_ccs_business_property_sale_proceeds: 24_000
+      child: {age: 3}
+    spm_units:
+      family: {members: &trading_family [parent, child], md_ccs_enrolled: false}
+    households:
+      home: {members: *trading_family, state_code: MD}
+  output:
+    # Apply the 30% self-employment deduction to the business proceeds once.
+    # ($60,000 + $24,000 × 0.70) / 12 = $6,400.
+    md_ccs_countable_income: 6_400
+
+- name: Personal property gains and losses leave zero CCS countable income.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, long_term_capital_gains: 3_600}
+      child: {age: 3, short_term_capital_gains: -1_200}
+    spm_units:
+      family: {members: &investing_family [parent, child]}
+    households:
+      home: {members: *investing_family, state_code: MD}
+  output:
+    # Exclude both the $3,600 gain and the $1,200 loss. Count $0 / 12.
+    md_ccs_countable_income: 0
     md_ccs_income_eligible: true
