@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 class sd_cca_income_eligible(Variable):
@@ -7,7 +8,11 @@ class sd_cca_income_eligible(Variable):
     label = "South Dakota CCA income eligible"
     definition_period = MONTH
     defined_for = StateCode.SD
-    reference = "https://web.archive.org/web/20251031171652/https://dss.sd.gov/docs/childcare/assistance/Subsidy_Manual.pdf#page=8"
+    reference = (
+        "https://sdlegislature.gov/Rules/Administrative/67:47:01:05",
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=16",
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=52",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sd.dss.cca.income
@@ -25,3 +30,19 @@ class sd_cca_income_eligible(Variable):
         initial_limit = min_(monthly_fpg * p.fpl_limit, smi_limit)
         income_limit = where(enrolled, smi_limit, initial_limit)
         return countable_income <= income_limit
+
+    def formula_2026_01_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.sd.dss.cca.income
+        size = spm_unit("spm_unit_size", period.this_year)
+        state = spm_unit.household("state_code_str", period.this_year)
+        annual_smi_limit = smi(size, state, period, parameters) * p.smi_limit
+        annual_fpg = spm_unit("sd_cca_fpg", period).astype(np.float64)
+        annual_initial_limit = min_(annual_fpg * p.fpl_limit, annual_smi_limit)
+        enrolled = spm_unit("is_sd_cca_enrolled", period)
+        annual_limit = where(enrolled, annual_smi_limit, annual_initial_limit)
+        monthly_limit = annual_limit / MONTHS_IN_YEAR
+        countable_income = spm_unit("sd_cca_countable_income", period).astype(
+            np.float64
+        )
+        # Income at the ceiling qualifies. Compare both amounts in cents.
+        return np.round(countable_income, 2) <= np.round(monthly_limit, 2)

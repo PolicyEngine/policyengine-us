@@ -1,0 +1,15 @@
+description: South Dakota requires the Child Care Assistance co-payment during graduated phase-out to stay below this share of countable income.
+
+values:
+  0000-01-01: 0
+  2024-10-01: 0.02
+
+metadata:
+  unit: /1
+  period: year
+  label: South Dakota CCA phase-out co-payment maximum rate
+  reference:
+    - title: South Dakota FFY 2025–2027 CCDF State Plan, Initial Plan, plan period and Section 3.1.1(a), pages 1 and 43
+      href: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=43
+    - title: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, Section 3.1.1(a), page 43
+      href: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=43

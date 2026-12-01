@@ -1,14 +1,8 @@
-# Tests for sd_cca_income_eligible (SPMUnit, MONTH, bool).
-# Initial applicants (is_sd_cca_enrolled = false) must have adjusted monthly
-# income at or below the lesser of 209% of the federal poverty guideline and
-# 85% of the state median income; continuing recipients (is_sd_cca_enrolled =
-# true) are held only to the 85% SMI ceiling (ARSD 67:47:01:05; Subsidy Manual
-# Section 3). spm_unit_fpg and hhs_smi are pinned as annual inputs so the
-# thresholds do not depend on future uprating; read with the bare monthly
-# period they auto-divide to monthly. sd_cca_countable_income is set directly
-# to isolate the two-tier comparison.
-# Pinned: spm_unit_fpg 24,000/yr -> 2,000/mo; 209% = 4,180/mo.
-#         hhs_smi 84,000/yr -> 7,000/mo; 85% = 5,950/mo.
+# In January 2027, a two-person family uses the 2026 annual FPG of $21,640
+# and the FY 2027 four-person SMI of $118,003, adjusted by 0.68.
+# The monthly ceilings are $21,640 * 2.09 / 12 = $3,768.97 and
+# $118,003 * 0.68 * 0.85 / 12 = $5,683.81, to the cent.
+# Countable income is set directly in the first ten cases.
 
 - name: Case 1, applicant below 209% FPL, income eligible.
   period: 2027-01
@@ -21,9 +15,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 4_000  # below 4,180 (209% FPL)
+        sd_cca_countable_income: 3_700  # below $3,768.97
         is_sd_cca_enrolled: false
     households:
       household:
@@ -43,9 +35,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 4_300  # above 4,180 (209% FPL)
+        sd_cca_countable_income: 4_000  # above $3,768.97
         is_sd_cca_enrolled: false
     households:
       household:
@@ -65,9 +55,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 4_300  # above 209% FPL but below 5,950 (85% SMI)
+        sd_cca_countable_income: 4_000  # above $3,768.97 and below $5,683.81
         is_sd_cca_enrolled: true
     households:
       household:
@@ -87,9 +75,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 6_000  # above 5,950 (85% SMI)
+        sd_cca_countable_income: 6_000  # above $5,683.81
         is_sd_cca_enrolled: true
     households:
       household:
@@ -109,9 +95,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 4_180  # exactly 209% FPL
+        sd_cca_countable_income: 3_768.97  # at the FPG ceiling in cents
         is_sd_cca_enrolled: false
     households:
       household:
@@ -131,9 +115,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 5_950  # exactly 85% SMI
+        sd_cca_countable_income: 5_683.81  # at the SMI ceiling in cents
         is_sd_cca_enrolled: true
     households:
       household:
@@ -150,23 +132,41 @@
         age: 30
       person2:
         age: 4
+      person3:
+        age: 4
+      person4:
+        age: 4
+      person5:
+        age: 4
+      person6:
+        age: 4
+      person7:
+        age: 4
+      person8:
+        age: 4
+      person9:
+        age: 4
+      person10:
+        age: 4
+      person11:
+        age: 4
+      person12:
+        age: 4
     spm_units:
       spm_unit:
-        members: [person1, person2]
-        spm_unit_fpg: 48_000  # 4,000/mo; 209% = 8,360/mo
-        hhs_smi: 60_000  # 5,000/mo; 85% = 4,250/mo (the lesser limit)
-        sd_cca_countable_income: 4_300  # below 209% FPL but above 85% SMI
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
+        sd_cca_countable_income: 13_000  # below the FPG ceiling and above the SMI ceiling
         is_sd_cca_enrolled: false
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
         state_code: SD
   output:
-    # The applicant ceiling is the lesser of the two, so 85% SMI (4,250) binds
-    # and 4,300 fails even though it is well below 209% FPL (8,360).
+    # For 12 people, the ceilings are ($55,720 + 4 * $5,680) * 2.09 / 12
+    # = $13,661.63 and $118,003 * 1.5 * 0.85 / 12 = $12,537.82.
     sd_cca_income_eligible: false
 
-- name: Case 8, applicant one dollar above 209% FPL, ineligible.
+- name: Case 8, applicant one cent above 209% FPL, ineligible.
   period: 2027-01
   input:
     people:
@@ -177,9 +177,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 4_181  # 1 above the 4,180 applicant ceiling
+        sd_cca_countable_income: 3_768.98  # one cent above the FPG ceiling
         is_sd_cca_enrolled: false
     households:
       household:
@@ -188,7 +186,7 @@
   output:
     sd_cca_income_eligible: false
 
-- name: Case 9, enrolled family one dollar above 85% SMI, ineligible.
+- name: Case 9, enrolled family one cent above 85% SMI, ineligible.
   period: 2027-01
   input:
     people:
@@ -199,9 +197,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
-        sd_cca_countable_income: 5_951  # 1 above the 5,950 continuing ceiling
+        sd_cca_countable_income: 5_683.82  # one cent above the SMI ceiling
         is_sd_cca_enrolled: true
     households:
       household:
@@ -221,8 +217,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 84_000
         sd_cca_countable_income: 0
         is_sd_cca_enrolled: false
     households:
@@ -231,3 +225,84 @@
         state_code: SD
   output:
     sd_cca_income_eligible: true
+
+- name: The October SMI increase makes a continuing family eligible.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 66_000
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled:
+          2026-09: true
+          2026-10: true
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # Countable income is $66,000 / 12 = $5,500. At 85% of SMI, the
+    # two-person ceilings are $111,183 * 0.68 * 0.85 / 12 = $5,355.31
+    # in September and $118,003 * 0.68 * 0.85 / 12 = $5,683.81 in October.
+    sd_cca_income_eligible:
+      2026-09: false
+      2026-10: true
+    # The October copay is capped at $109, strictly below 2% of $5,500.
+    sd_cca_copay: 109
+    # $276 * 52 / 12 - $109 = $1,087.
+    sd_cca: 1_087
+
+- name: Annual interest at exactly 209 percent of the September guideline qualifies.
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 45_227.60
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # The income and limit are both $21,640 * 2.09 = $45,227.60 a year.
+    sd_cca_income_eligible: true
+    # Floor(($45,227.60 - $21,640 * 1.70) / 12 * 0.05) = $35.
+    sd_cca_copay: 35
+    # $276 * 52 / 12 - $35 = $1,161.
+    sd_cca: 1_161

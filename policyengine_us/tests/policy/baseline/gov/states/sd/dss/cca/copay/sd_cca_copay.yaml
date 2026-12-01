@@ -1,15 +1,8 @@
-# Tests for sd_cca_copay (SPMUnit, MONTH, USD).
-# The family co-payment is (monthly countable income - 170% of the monthly
-# federal poverty guideline) x 5%, floored at zero, capped at 12% of countable
-# income, then rounded down to a whole dollar. TANF waives the family amount;
-# foster/protective-services waivers apply only to the eligible covered child
-# (Sliding Fee Scale; BEES Section 9). The 12%
-# ceiling is defensive: with a 5% rate on income above the threshold it cannot
-# bind, so it is not exercised here (this mirrors the North Dakota co-pay
-# ceiling, which also does not bind).
-# Each household is otherwise eligible. spm_unit_fpg is pinned as an annual
-# input (24,000/yr -> 2,000/mo; 170% = 3,400/mo) so the threshold is exact;
-# countable income equals 96% of earned income after the 4% disregard.
+# The January 2027 copay uses the 2026 guideline. At 170% of FPG, the
+# monthly thresholds are $21,640 * 1.70 / 12 = $3,065.67 for two people
+# and $27,320 * 1.70 / 12 = $3,870.33 for three people, to the cent.
+# The copay is 5% of excess countable income, rounded down to a whole dollar.
+# The graduated phase-out cap and child-specific waivers also apply.
 
 - name: Case 1, income below 170% FPL, no co-payment.
   period: 2027-01
@@ -24,14 +17,13 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    # countable 2,880 < 3,400 (170% FPL), so the co-payment is zero.
+    # countable 2,880 < $3,065.67 (170% FPL), so the co-payment is zero.
     sd_cca_copay: 0
 
 - name: Case 2, income above 170% FPL, positive co-payment.
@@ -41,21 +33,20 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # 3,958.33/mo gross; countable 3,800
+        employment_income: 46_250  # 3,854.17/mo gross; countable 3,700
       person2:
         age: 1
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    # (3,800 - 3,400) x 5% = 20.00. 12% cap (0.12 x 3,800 = 456) not binding.
-    sd_cca_copay: 20
+    # Floor(($3,700 - $21,640 * 1.70 / 12) * 0.05) = $31.
+    sd_cca_copay: 31
 
 - name: Case 3, TANF recipient, co-payment waived.
   period: 2027-01
@@ -64,13 +55,12 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # would otherwise owe a 20 co-payment
+        employment_income: 46_250  # would otherwise owe a $31 co-payment
       person2:
         age: 1
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
         is_tanf_enrolled: true
     households:
@@ -87,14 +77,13 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # would otherwise owe a 20 co-payment
+        employment_income: 46_250  # would otherwise owe a $31 co-payment
       person2:
         age: 1
         is_in_foster_care: true
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
@@ -110,20 +99,19 @@
     people:
       person1:
         age: 30
-        employment_income: 42_500  # 3,541.67/mo gross; countable exactly 3,400
+        interest_income: 36_788  # $21,640 * 1.70
       person2:
         age: 1
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    # countable 3,400 = 170% FPL, so income above the threshold is 0: copay 0.
+    # Both countable income and the threshold are $36,788 / 12.
     sd_cca_copay: 0
 
 - name: Case 6, self-employment loss, countable income floored, no co-payment.
@@ -139,7 +127,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
@@ -149,7 +136,7 @@
     # countable income floors at 0, which is below the threshold: copay 0.
     sd_cca_copay: 0
 
-- name: Case 7, enrolled high earner, co-payment is 5% of excess and below the 12% cap.
+- name: Case 7, enrolled high earner pays less than two percent of monthly income.
   period: 2027-01
   absolute_error_margin: 0.1
   input:
@@ -162,19 +149,17 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # 170% FPL = 3,400/mo
-        hhs_smi: 120_000  # 10,000/mo; 85% = 8,500/mo continuing ceiling
-        is_sd_cca_enrolled: true  # continuing recipient stays eligible at 8,000
+        sd_cca_income_eligible: true  # isolate the copay for a high-income enrolled unit
+        is_sd_cca_enrolled: true
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    # copay = (8,000 - 3,400) x 5% = 230. The 12% cap (0.12 x 8,000 = 960)
-    # never binds: with a 5% marginal rate the copay share of income cannot
-    # reach 12%.
-    sd_cca_copay: 230
+    # The sliding fee is floor(($8,000 - $21,640 * 1.70 / 12) * 0.05) = $246.
+    # The largest whole dollar below $8,000 * 0.02 = $160 is $159.
+    sd_cca_copay: 159
 
 - name: Case 8, protective-services child in the unit, co-payment waived.
   period: 2027-01
@@ -183,14 +168,13 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # would otherwise owe a 20 co-payment
+        employment_income: 46_250  # would otherwise owe a $31 co-payment
       person2:
         age: 1
         receives_or_needs_protective_services: true
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
@@ -207,7 +191,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500
+        employment_income: 53_750  # $4,300 countable monthly
       person2:
         age: 1
       person3:
@@ -216,7 +200,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
@@ -224,7 +207,8 @@
         state_code: SD
   output:
     # BEES Section 9.3 keeps the full family copay on the ordinary child.
-    sd_cca_copay: 20
+    # Floor(($4,300 - $27,320 * 1.70 / 12) * 0.05) = $21.
+    sd_cca_copay: 21
 
 - name: Case 10, protective waiver does not erase an ordinary child's copay.
   period: 2027-01
@@ -232,7 +216,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500
+        employment_income: 53_750  # $4,300 countable monthly
       person2:
         age: 1
       person3:
@@ -241,14 +225,14 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2, person3]
         state_code: SD
   output:
-    sd_cca_copay: 20
+    # Floor(($4,300 - $27,320 * 1.70 / 12) * 0.05) = $21.
+    sd_cca_copay: 21
 
 - name: Case 11, calculated monthly copay rounds down to a whole dollar.
   period: 2027-01
@@ -256,19 +240,47 @@
     people:
       person1:
         age: 30
-        employment_income: 47_512.50
+        employment_income: 46_262.50
       person2:
         age: 1
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    sd_cca_countable_income: 3_801
-    # (3,801 - 3,400) x 5% = 20.05, rounded down under BEES Section 9.2.
-    sd_cca_copay: 20
+    sd_cca_countable_income: 3_701
+    # ($3,701 - $21,640 * 1.70 / 12) * 0.05 = $31.77, rounded down to $31.
+    sd_cca_copay: 31
+
+- name: A phase-out copay stays strictly below two percent.
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 64_200
+      infant:
+        age:
+          2026: 0.5
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled: true
+        meets_ccdf_activity_test:
+          2026: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+  output:
+    # $64,200 / 12 = $5,350. The sliding fee is floor(($5,350 -
+    # $21,640 * 1.70 / 12) * 0.05) = $114. Exactly 2% is $107,
+    # so the highest whole-dollar copay below the cap is $106.
+    sd_cca_copay: 106

@@ -23,9 +23,7 @@ class sd_cca_copay(Variable):
         # Income is floored at zero so a self-employment loss cannot produce a
         # negative co-payment.
         countable_income = max_(spm_unit("sd_cca_countable_income", period), 0)
-        # spm_unit_fpg is an annual dollar amount; the bare monthly period
-        # auto-divides it to a monthly value.
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
+        monthly_fpg = spm_unit("sd_cca_fpg", period) / MONTHS_IN_YEAR
         # The co-payment is 5% of countable income above 170% of the federal
         # poverty level, and zero at or below that threshold.
         income_above_threshold = max_(
@@ -36,6 +34,15 @@ class sd_cca_copay(Variable):
         copay = min_(copay, p.max_rate * countable_income)
         # BEES Section 9.2 rounds the monthly co-payment down to a whole dollar.
         copay = np.floor(copay + ROUNDING_GUARD)
+        enrolled = spm_unit("is_sd_cca_enrolled", period)
+        # The phase-out co-payment must be strictly below the income cap.
+        phase_out_cap = max_(
+            np.ceil(countable_income.astype(np.float64) * p.phase_out_max_rate) - 1,
+            0,
+        )
+        copay = where(
+            enrolled & (p.phase_out_max_rate > 0), min_(copay, phase_out_cap), copay
+        )
         # TANF enrollment waives the family co-payment. Foster and protective-
         # services waivers are child-specific: the family amount remains when
         # any ordinary eligible child is covered, and is zero only when all

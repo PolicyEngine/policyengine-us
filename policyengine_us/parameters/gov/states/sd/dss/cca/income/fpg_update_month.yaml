@@ -1,0 +1,14 @@
+description: South Dakota starts using the current year's federal poverty guideline for Child Care Assistance in this calendar month.
+
+values:
+  2026-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: South Dakota CCA federal poverty guideline update month
+  reference:
+    - title: South Dakota Child Care Assistance Policy Manual, Section 3.1.2, PDF page 16
+      href: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=16
+    - title: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, Section 2.2.4(d), page 26
+      href: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=26

@@ -1,0 +1,1 @@
+Use South Dakota's October state median income update and prior-year poverty guidelines in January and February for Child Care Assistance. Include families at the income limit and cap graduated phase-out copayments below 2% of countable income.

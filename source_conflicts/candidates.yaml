@@ -18285,6 +18285,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
   state: open
   note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+- id: us-sd:cca-initial-income-limit-equality
+  program: ccdf
+  years:
+    from: 2026
+    type: calendar
+  question: Can an applicant qualify for South Dakota Child Care Assistance at the initial income ceiling?
+  sources:
+  - kind: regulation
+    citation: ARSD 67:47:01:05, Income eligibility
+    url: https://sdlegislature.gov/Rules/Administrative/67:47:01:05
+  - kind: manual
+    citation: South Dakota Child Care Assistance Policy Manual, August 2026, section 8.2, PDF page 37
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37
+  readings:
+    statute: The rule excludes income exceeding the lesser of 209% of the federal poverty guideline and 85% of state median income. Income equal to the ceiling qualifies.
+    other: The manual describes initial eligibility as income below 209% of the federal poverty guideline.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/eligibility/sd_cca_income_eligible.py
+    prs: []
+  state: ruled
 - id: us-sd:cca-hourly-private-pay-cap
   program: ccdf
   years:

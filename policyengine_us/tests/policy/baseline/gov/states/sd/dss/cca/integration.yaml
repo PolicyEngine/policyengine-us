@@ -3,10 +3,9 @@
 # service rate lookup, the weekly-to-monthly conversion (weekly x 52/12), the
 # co-payment, the special-needs +75% rate, and the flow into sd_cca and the
 # federal child_care_subsidies total. All cases run in 2027, inside the weekly
-# rate era (effective 2026-08-03). Where a positive co-payment is exercised,
-# spm_unit_fpg is pinned (24,000/yr -> 2,000/mo; 170% FPL = 3,400/mo) so the
-# threshold does not depend on future uprating; countable income equals 96% of
-# earned income after the 4% disregard.
+# rate era (effective 2026-08-03). The January 2027 cases use the 2026
+# poverty guideline. Countable income equals 96% of earned income after
+# the 4% disregard.
 
 - name: Case 1, single parent, infant in an urban licensed center, positive co-payment.
   period: 2027-01
@@ -15,7 +14,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # 3,958.33/mo gross; countable 3,800
+        employment_income: 46_250  # $3,700 monthly countable income
       person2:
         age: 0.5  # infant
         sd_cca_provider_type: LICENSED_CENTER
@@ -23,7 +22,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # pins 170% FPL to 3,400/mo
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000  # 2,000/mo, above the rate
     households:
@@ -38,13 +36,15 @@
     # urban licensed center full-time infant 276/wk; parent (not an eligible
     # child) contributes 0.
     sd_cca_weekly_rate: [0, 276]
-    # copay = (3,800 - 3,400) x 5% = 20.
-    sd_cca_copay: 20
-    # rate 276 x 52/12 = 1,196; capped at expenses (2,000); benefit = 1,196 - 20 = 1,176.
-    sd_cca: 1_176
-    sd_child_care_subsidies: 1_176
-    # sd_cca is registered as a federal child care subsidy program.
-    child_care_subsidies: 1_176
+    # Floor(($3,700 - $21,640 * 1.70 / 12) * 0.05) = $31.
+    sd_cca_copay: 31
+    # The $276 weekly rate gives $1,196 monthly. $1,196 - $31 = $1,165.
+    sd_cca: 1_165
+    # The projected 2027 guideline is $21,640 * 331.359 / 321.943.
+    # March-December copays are $27. Both annual aggregates divided by 12
+    # give (2 * $1,165 + 10 * $1,169) / 12 = $1,168.33.
+    sd_child_care_subsidies: 1_168.33
+    child_care_subsidies: 1_168.33
 
 - name: Case 2, rural family day care, low income, no co-payment.
   period: 2027-01
@@ -174,7 +174,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # countable 3,800, would otherwise owe a copay
+        employment_income: 46_250  # $3,700 monthly countable income would give a $31 copay
       person2:
         age: 0.5  # infant
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -182,7 +182,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
         is_tanf_enrolled: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000
@@ -205,7 +204,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # countable 3,800, would otherwise owe a copay
+        employment_income: 46_250  # $3,700 monthly countable income would give a $31 copay
       person2:
         age: 0.5  # infant in foster care
         is_in_foster_care: true
@@ -214,7 +213,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000
     households:
@@ -243,8 +241,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # 209% FPL = 4,180/mo; 170% FPL = 3,400/mo
-        hhs_smi: 84_000  # 7,000/mo; 85% = 5,950/mo continuing ceiling
         is_sd_cca_enrolled: true  # continuing recipient
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000  # 2,000/mo, above the rate
@@ -254,16 +250,17 @@
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD  # urban
   output:
-    # countable 4,800 exceeds the 4,180 applicant ceiling but is below the
-    # 5,950 continuing ceiling, so the enrolled family stays eligible.
+    # Countable income of $4,800 exceeds the $3,768.97 applicant ceiling
+    # and stays below the $5,683.81 continuing ceiling.
     sd_cca_income_eligible: true
     sd_cca_eligible: true
-    # copay = (4,800 - 3,400) x 5% = 70.
-    sd_cca_copay: 70
-    # urban family day care full-time infant 180/wk x 52/12 = 780 monthly cap;
-    # expenses 2,000 higher, capped at 780; benefit = 780 - 70 = 710.
-    sd_cca: 710
-    sd_child_care_subsidies: 710
+    # Floor(($4,800 - $21,640 * 1.70 / 12) * 0.05) = $86. The cap is $95.
+    sd_cca_copay: 86
+    # The $180 weekly rate gives $780 monthly. $780 - $86 = $694.
+    sd_cca: 694
+    # The projected 2027 guideline gives an $82 copay from March onward.
+    # The annual aggregate divided by 12 is (2 * $694 + 10 * $698) / 12.
+    sd_child_care_subsidies: 697.33
 
 - name: Case 9, zero-income family, full rate benefit, no co-payment.
   period: 2027-01

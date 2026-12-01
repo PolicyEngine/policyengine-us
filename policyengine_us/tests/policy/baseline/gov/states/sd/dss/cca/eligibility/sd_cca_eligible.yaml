@@ -141,8 +141,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # 209% FPL = 4,180/mo
-        hhs_smi: 84_000  # 85% SMI = 5,950/mo
         is_sd_cca_enrolled: true  # continuing recipient
         meets_ccdf_activity_test: true
     households:
@@ -150,8 +148,8 @@
         members: [person1, person2]
         state_code: SD
   output:
-    # countable 4,800 exceeds the 4,180 applicant ceiling but is below the
-    # 5,950 continuing ceiling, so the enrolled family remains eligible.
+    # Countable income of $4,800 exceeds the $3,768.97 applicant ceiling
+    # and stays below the $5,683.81 continuing ceiling.
     sd_cca_eligible: true
 
 - name: Case 8, single adult with no child, ineligible.

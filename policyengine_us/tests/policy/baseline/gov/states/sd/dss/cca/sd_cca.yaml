@@ -68,7 +68,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # countable 3,800, above 170% FPL
+        employment_income: 46_250  # $3,700 monthly countable income
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -76,7 +76,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # pins 170% FPL to 3,400/mo
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000  # 2,000/mo
     households:
@@ -85,9 +84,9 @@
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # rate 780 capped below expenses; copay (3,800 - 3,400) x 5% = 20.
-    # benefit = 780 - 20 = 760.
-    sd_cca: 760
+    # Copay = floor(($3,700 - $21,640 * 1.70 / 12) * 0.05) = $31.
+    # The $180 weekly rate gives $780 monthly. $780 - $31 = $749.
+    sd_cca: 749
 
 - name: Case 4, two eligible children, per-child rates summed.
   period: 2027-01
@@ -178,7 +177,7 @@
     people:
       person1:
         age: 30
-        employment_income: 100_000  # 8,333.33/mo gross; countable 8,000
+        employment_income: 67_500  # $5,400 monthly countable income
       person2:
         age: 8  # school age
         sd_cca_provider_type: LICENSED_CENTER
@@ -186,8 +185,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # 170% FPL = 3,400/mo
-        hhs_smi: 120_000  # 10,000/mo; 85% = 8,500/mo continuing ceiling
         is_sd_cca_enrolled: true  # continuing recipient, 85% SMI tier
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 1_200  # 100/mo billed
@@ -197,11 +194,10 @@
         state_code: SD
         county_str: AURORA_COUNTY_SD  # rural
   output:
-    sd_cca_eligible: true  # countable 8,000 <= 8,500 (85% SMI, enrolled)
-    # copay = (8,000 - 3,400) x 5% = 230.
-    sd_cca_copay: 230
-    # rural licensed center full-time school age 150/wk x 52/12 = 650 monthly
-    # cap; expenses 100 bind, capped at 100; benefit = max(100 - 230, 0) = 0.
+    sd_cca_eligible: true  # $5,400 stays below the $5,683.81 continuing ceiling
+    # Floor(($5,400 - $21,640 * 1.70 / 12) * 0.05) = $116, capped at $107.
+    sd_cca_copay: 107
+    # Billed expenses of $100 bind. The benefit is max($100 - $107, $0).
     sd_cca: 0
 
 - name: Case 8, child with no care hours, no reimbursement despite billed expenses.
@@ -455,8 +451,9 @@
         county_str: MINNEHAHA_COUNTY_SD
   output:
     # Countable income = $100,000 / 12 * 0.96 = $8,000.
-    # Co-payment = ($8,000 - $3,400) * 0.05 = $230.
-    # Benefit = max(min($653.60, $100) - $230, 0) = $0.
+    # The $230 sliding fee is capped at $159, strictly below 2% of $8,000.
+    sd_cca_copay: 159
+    # Benefit = max(min($653.60, $100) - $159, 0) = $0.
     sd_cca: 0
 
 - name: Case 17, DSS sums the hourly ceilings for both eligible children.
@@ -813,3 +810,125 @@
     # 100 * 4.3 = 430 monthly hours exactly. 430 * $3.80 = $1,634.00,
     # under the $2,000 monthly expenses.
     sd_cca: 1_634
+
+- name: A January applicant at the prior-year guideline limit pays the prior-year copay.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 44_203.50
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # Income and the limit both equal $21,150 * 2.09 = $44,203.50 annually.
+    sd_cca_income_eligible: true
+    # Floor(($44,203.50 - $21,150 * 1.70) / 12 * 0.05) = $34.
+    sd_cca_copay: 34
+    # $6 * ceil(40 * 4.3) - $34 = $998.
+    sd_cca: 998
+    sd_cca_fpg: 21_150
+
+- name: January and February applicants use the prior-year poverty guideline.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 44_400
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # $44,400 exceeds $21,150 * 2.09 = $44,203.50. In March,
+    # $44,400 is below the new $21,640 * 2.09 = $45,227.60 limit.
+    sd_cca_income_eligible:
+      2026-01: false
+      2026-02: false
+      2026-03: true
+    sd_cca:
+      2026-01: 0
+      2026-02: 0
+      # $6 * ceil(40 * 4.3) - floor(($44,400 - $21,640 * 1.70) / 12 * 0.05).
+      2026-03: 1_001
+    sd_cca_fpg:
+      2026-01: 21_150
+      2026-02: 21_150
+      2026-03: 21_640
+
+- name: The phase-out copay cap increases the September benefit.
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 64_260
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled: true
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # $64,260 / 12 = $5,355, below $111,183 * 0.68 * 0.85 / 12.
+    sd_cca_income_eligible: true
+    # 2% of $5,355 is $107.10. The copay is capped at $107.
+    sd_cca_copay: 107
+    # $276 * 52 / 12 - $107 = $1,089.
+    sd_cca: 1_089
