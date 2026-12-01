@@ -334,3 +334,28 @@
     la_fitap_income_eligible: false
     la_fitap_eligible: false
     la_fitap: 0
+
+- name: FITAP excludes savings interest from countable income
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 28
+        interest_income: 1_200
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    # Exclude $1,200 / 12 = $100 in monthly interest, leaving $0 countable.
+    # Grant: $376 - $0 = $376.
+    la_fitap_countable_income: 0
+    la_fitap: 376

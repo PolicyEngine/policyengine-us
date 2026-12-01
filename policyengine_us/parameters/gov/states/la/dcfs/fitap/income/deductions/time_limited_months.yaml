@@ -1,0 +1,16 @@
+description: Louisiana limits the number of months each person can receive the time-limited earned income deduction under the Family Independence Temporary Assistance Program.
+
+values:
+  2000-07-01: 6
+
+metadata:
+  unit: month
+  period: month
+  label: Louisiana FITAP lifetime limit on months of earned income disregard
+  reference:
+    - title: Louisiana Revised Statutes Section 46:460.5(A)
+      href: https://www.legis.la.gov/Legis/Law.aspx?d=100920
+    - title: Louisiana Administrative Code Title 67, Part III, Section 1229(C)(2), p. 19
+      href: https://www.doa.la.gov/media/oq1j3hys/67.docx
+    - title: Louisiana Register, December 1999, Section 1229(C)(2)
+      href: https://www.doa.la.gov/media/gvbfvsfx/9912.pdf#page=80
