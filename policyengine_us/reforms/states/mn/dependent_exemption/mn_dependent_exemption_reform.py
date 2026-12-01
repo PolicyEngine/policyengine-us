@@ -12,7 +12,7 @@ def create_mn_dependent_exemption() -> Reform:
         definition_period = YEAR
         reference = (
             "https://www.revisor.mn.gov/statutes/cite/290.0121",
-            "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1-inst-25_0.pdf#page=14",
+            "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1-inst-25.pdf#page=14",
         )
         defined_for = StateCode.MN
 
@@ -67,7 +67,7 @@ def create_mn_dependent_exemption_reform_fn(parameters, period, bypass: bool = F
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

@@ -1,0 +1,210 @@
+# 2025-2026 HEAP Monthly Income Eligibility Guidelines (Clearinghouse benefit
+# matrix), Tier I column: 0 to the listed maximum, which is 130% of the 2025
+# poverty guideline rounded down to the month (FY2026 State Plan, page 10:
+# "at or below 130% of the Federal Poverty Level").
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/NY_BenefitMatrix_2026.docx
+# https://liheapch.acf.gov/docs/2026/state-plans/NY_Plan_2026.pdf#page=10
+
+- name: Case 1, even household size published Tier I maximums are inclusive.
+  period: 2026
+  input:
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    ny_heap_household_size: [2, 4, 6, 8, 10, 12, 2, 4, 6, 8, 10, 12]
+    # Even sizes 2, 4, 6, 8, 10 and 12 (the odd Tier I maximums are not
+    # asserted; eligibility/ny_heap_income_limit.yaml tests the Tier II column
+    # at the odd sizes). Published monthly Tier I
+    # maximums 2,291; 3,482; 4,674; 5,866; 7,057; 8,249 (benefit matrix Tier I
+    # column; State Plan, page 10) x 12, then one more monthly dollar for each
+    # size (x 12).
+    ny_heap_countable_income: [27_492, 41_784, 56_088, 70_392, 84_684, 98_988, 27_504, 41_796, 56_100, 70_404, 84_696, 99_000]
+    ny_heap_categorically_eligible: [false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    # The matrix's Tier I column ends at the maximum, so the maximum itself is
+    # Tier I and one more dollar a month is Tier II.
+    ny_heap_tier_one: [true, true, true, true, true, true, false, false, false, false, false, false]
+
+- name: Case 2, categorical eligibility confers Tier I above the Tier I maximum.
+  period: 2026
+  input:
+    heating_type: NATURAL_GAS
+    state_code: NY
+    # $2,500 a month, above the one-person Tier I maximum of 1,695.
+    ny_heap_countable_income: 30_000
+    ny_heap_categorically_eligible: true
+  output:
+    # State Plan page 10: the Tier I add-on "is also applied to Regular heater
+    # benefits received by CE households".
+    ny_heap_tier_one: true
+
+- name: Case 3, size fourteen follows the poverty rate rather than the matrix increment.
+  period: 2026
+  input:
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    state_code: [NY, NY]
+    ny_heap_household_size: [14, 14]
+    # 130% of the 2025 guideline for 14 (87,150): floor(1.3 x 87,150 / 12) =
+    # 9,441 a month, then one more monthly dollar. The matrix's 14+ row adds
+    # 595 to the size-13 maximum instead (9,440).
+    ny_heap_countable_income: [113_292, 113_304]
+    ny_heap_categorically_eligible: [false, false]
+  output:
+    ny_heap_tier_one: [true, false]
+
+# 2024-2025 and 2023-2024 HEAP Monthly Income Eligibility Guidelines
+# (Clearinghouse benefit matrices), Tier I column.
+# https://liheapch.acf.gov/docs/2025/benefits-matricies/NY_BenefitMatrix_2025.docx
+# https://liheapch.acf.gov/docs/2024/benefits-matricies/NY_BenefitMatrix_2024.pdf#page=1
+- name: Case 4, the FY2025 and FY2024 one-person Tier I maximums are inclusive.
+  period: 2025
+  input:
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    state_code: [NY, NY]
+    ny_heap_household_size: [1, 1]
+    # 2024-2025 Tier I maximum 1,631 x 12, then one more monthly dollar.
+    ny_heap_countable_income: [19_572, 19_584]
+    ny_heap_categorically_eligible: [false, false]
+  output:
+    ny_heap_tier_one: [true, false]
+
+- name: Case 5, the FY2024 one-person Tier I maximum is inclusive.
+  period: 2024
+  input:
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    state_code: [NY, NY]
+    ny_heap_household_size: [1, 1]
+    # 2023-2024 Tier I maximum 1,579 x 12, then one more monthly dollar.
+    ny_heap_countable_income: [18_948, 18_960]
+    ny_heap_categorically_eligible: [false, false]
+  output:
+    ny_heap_tier_one: [true, false]
+
+# Supplied HEAP sizes isolate this threshold component; wages compute countable
+# income and no categorical-eligibility result is supplied. For each size the
+# original table maximum qualifies and one more monthly dollar does not. The
+# final N+1 household keeps the generic calculation beyond published rows; its
+# wages are just above the last printed Tier I row, below the larger-size line.
+# The FY2016 case protects existing behavior only, not verified historical law.
+- name: Case 6, FY2017 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2017
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    employment_income: [15444, 20832, 26208, 31596, 36972, 42360, 47748, 53160, 58560, 63972, 69384, 15456, 20844, 26220,
+      31608, 36984, 42372, 47760, 53172, 58572, 63984, 69396, 69396]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false,
+      false, false, false, false, false, false, true]
+- name: Case 7, FY2018 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2018
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    employment_income: [15684, 21108, 26544, 31980, 37416, 42852, 48288, 53712, 59148, 64584, 70020, 15696, 21120, 26556,
+      31992, 37428, 42864, 48300, 53724, 59160, 64596, 70032, 70032]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false,
+      false, false, false, false, false, false, true]
+- name: Case 8, FY2019 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2019
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    employment_income: [15780, 21396, 27012, 32628, 38244, 43860, 49476, 55092, 60708, 66324, 71940, 15792, 21408, 27024,
+      32640, 38256, 43872, 49488, 55104, 60720, 66336, 71952, 71952]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false,
+      false, false, false, false, false, false, true]
+- name: Case 9, FY2020 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2020
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    employment_income: [16236, 21984, 27732, 33480, 39216, 44964, 50712, 56460, 62208, 67956, 73692, 16248, 21996, 27744,
+      33492, 39228, 44976, 50724, 56472, 62220, 67968, 73704, 73704]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false,
+      false, false, false, false, false, false, true]
+- name: Case 10, FY2021 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2021
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    employment_income: [16584, 22416, 28236, 34056, 39888, 45708, 51528, 57360, 63180, 69000, 74832, 80652, 16596, 22428,
+      28248, 34068, 39900, 45720, 51540, 57372, 63192, 69012, 74844, 80664, 80664]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false,
+      false, false, false, false, false, false, false, false, true]
+- name: Case 11, FY2022 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2022
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    employment_income: [16740, 22644, 28548, 34452, 40356, 46260, 52152, 58056, 63960, 69864, 75768, 81672, 87564, 16752,
+      22656, 28560, 34464, 40368, 46272, 52164, 58068, 63972, 69876, 75780, 81684, 87576, 87576]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, true]
+- name: Case 12, FY2023 every published Tier I maximum is inclusive with generic fallback above the table.
+  period: 2023
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    ny_heap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    employment_income: [17664, 23796, 29928, 36072, 42204, 48336, 54480, 60612, 66744, 72888, 79020, 85152, 91296, 17676,
+      23808, 29940, 36084, 42216, 48348, 54492, 60624, 66756, 72900, 79032, 85164, 91308, 91308]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap_tier_one: [true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, true]
+- name: Case 13, pre-FY2017 generic Tier I behavior is preserved without certifying its law.
+  period: 2016
+  input:
+    state_code: [NY, NY]
+    age: [40, 40]
+    employment_income: [15300, 15312]
+    ssi: [0, 0]
+    snap: [0, 0]
+    tanf: [0, 0]
+  output:
+    ny_heap_tier_one: [true, false]
+- name: Case 14, FY2027 one-person Tier I line at 130% of the 2026 guideline.
+  period: 2027
+  # FY2027 State Plan p. 10: Tier I is gross income "at or below 130% of the Federal
+  # Poverty Level". 130% of the 2026 one-person guideline, 15_960, is 1_729 a month:
+  # 20_748 a year is Tier I and 20_760 is not.
+  input:
+    state_code: [NY, NY]
+    age: [40, 40]
+    employment_income: [20748, 20760]
+    ssi: [0, 0]
+    snap: [0, 0]
+    tanf: [0, 0]
+  output:
+    ny_heap_tier_one: [true, false]

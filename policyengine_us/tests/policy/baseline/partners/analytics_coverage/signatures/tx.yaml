@@ -1,3 +1,6 @@
+# School-meal daily subsidy is the combined breakfast/lunch valuation per
+# enrolled child. Calendar 2026 uses published SY 2025-26 rates: $4.60 + $2.46;
+# see edge_cases/federal/nutrition/school_meals/federal.yaml for sources.
 # Signature-fidelity fix (2026-07-04): state_code added on each household per
 # analytics (every MFB state-output request sends the state_code enum);
 # employment_income / self_employment_income / capital_gains converted to the
@@ -11,7 +14,7 @@
 # federal tanf remain $0). Federal programs additionally re-benchmark to TX:
 # child1 (age 8) shifts from Medicaid to CHIP ($1,456.51) as the family's 145.5%
 # FPL exceeds TX's ~133% FPL age-6-18 Medicaid limit (CA's is ~266%); child2 keeps
-# Medicaid at the TX per-capita amount $10,619.75; aca_ptc and Head Start move to
+# Medicaid at the TX per-capita amount $9,193.87; aca_ptc and Head Start move to
 # TX benchmarks. All previously pinned under the incorrect California default.
 - name: signature_30 (8 reqs)
   period: 2026
@@ -253,7 +256,7 @@
         is_disabled: false
         is_medicaid_eligible: true
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 10619.75
+        medicaid: 9193.87
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
@@ -263,14 +266,14 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
-        snap: 12033.31
+        snap: 12015.0
         tanf: 0.0
         tx_ccs: 3335.28
         tx_tanf: 0.0
@@ -506,7 +509,7 @@
         is_medicaid_eligible: true
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 10619.75
+        medicaid: 9193.87
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
@@ -516,14 +519,14 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
-        snap: 12033.31
+        snap: 12015.0
         tanf: 0.0
         tx_ccs: 3335.28
         tx_tanf: 0.0
@@ -769,12 +772,12 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
         tx_ccs: 3335.28
@@ -1011,7 +1014,7 @@
         is_medicaid_eligible: true
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 10619.75
+        medicaid: 9193.87
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
@@ -1021,12 +1024,12 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
         tx_ccs: 3335.28
@@ -1263,7 +1266,7 @@
         is_medicaid_eligible: true
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 10619.75
+        medicaid: 9193.87
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
@@ -1273,14 +1276,14 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
-        snap: 12033.31
+        snap: 12015.0
         tanf: 0.0
         tx_ccs: 3335.28
         tx_tanf: 0.0
@@ -1516,7 +1519,7 @@
         is_medicaid_eligible: true
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 10619.75
+        medicaid: 9193.87
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
@@ -1526,12 +1529,12 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
         tx_ccs: 3335.28
@@ -1782,12 +1785,12 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 723.73
+        wic: 729.21
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 153.0
-        school_meal_daily_subsidy: 7.15
+        school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
         tx_ccs: 3335.28

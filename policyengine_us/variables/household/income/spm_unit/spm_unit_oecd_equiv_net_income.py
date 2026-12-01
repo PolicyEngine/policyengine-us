@@ -11,7 +11,7 @@ class spm_unit_oecd_equiv_net_income(Variable):
     unit = USD
     documentation = "SPM-unit net income divided by the square root of the number of people in the SPM unit"
     definition_period = YEAR
-    reference = "https://www.oecd.org/economy/growth/OECD-Note-EquivalenceScales.pdf"
+    reference = "https://www.oecd.org/content/dam/oecd/en/data/datasets/income-and-wealth-distribution-databases/idd-tor-2012-onwards.pdf#page=2"
 
     def formula(spm_unit, period, parameters):
         included = spm_universe_mask(spm_unit, period)
