@@ -1,3 +1,10 @@
+## [2.161.0] - 2026-12-01
+
+### Added
+
+- Deduct Nevada LIHEAP vendor service fees from energy costs for households that report an electricity or natural gas provider listed in Appendix A of the Energy Assistance Program Manual.
+
+
 ## [2.160.1] - 2026-12-01
 
 ### Fixed
