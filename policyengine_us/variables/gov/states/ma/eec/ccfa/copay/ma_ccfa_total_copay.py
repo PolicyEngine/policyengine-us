@@ -9,6 +9,7 @@ class ma_ccfa_total_copay(Variable):
     defined_for = StateCode.MA
     unit = USD
     reference = (
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15D/Section2",
         "https://www.mass.gov/doc/eecs-financial-assistance-policy-guide-february-1-2022/download#page=76",
         "https://www.mass.gov/doc/eec-policy-advisory-field-operations-2023-4-child-care-financial-assistance/download#page=2",
         "https://www.mass.gov/doc/eec-ccfa-2026-04-income-eligible-consolidated-policies-may-6-2026/download#page=44",
@@ -21,4 +22,10 @@ class ma_ccfa_total_copay(Variable):
         exempt = spm_unit("is_tanf_enrolled", period)
         if p.homeless_exemption_in_effect:
             exempt = exempt | spm_unit.household("is_homeless", period.this_year)
-        return where(exempt, 0, add(spm_unit, period, ["ma_ccfa_copay_person"]))
+        family_fee = add(spm_unit, period, ["ma_ccfa_copay_person"])
+        income = spm_unit("ma_ccfa_countable_income", period)
+        cap_rate = p.maximum_income_share
+        capped_fee = where(
+            cap_rate > 0, min_(family_fee, income * cap_rate), family_fee
+        )
+        return where(exempt, 0, capped_fee)

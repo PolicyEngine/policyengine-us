@@ -1,0 +1,15 @@
+description: Massachusetts caps the total Child Care Financial Assistance family fee at this share of monthly countable income.
+
+values:
+  2020-01-01: 0
+  2024-07-01: 0.07
+
+metadata:
+  unit: /1
+  period: month
+  label: Massachusetts CCFA family fee maximum income share
+  reference:
+    - title: Massachusetts General Laws chapter 15D, section 2(e)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15D/Section2
+    - title: Massachusetts Acts of 2024 chapter 140, sections 26 and 264
+      href: https://malegislature.gov/Laws/SessionLaws/Acts/2024/Chapter140

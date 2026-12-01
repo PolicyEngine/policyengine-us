@@ -129,3 +129,45 @@
     ma_ccfa_total_copay:
       2023-09: 100
       2023-10: 0
+
+- name: The July 2024 fee cap applies to the sum of child fees in each family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_child:
+        ma_ccfa_copay_person:
+          2024-06: 400
+          2024-07: 400
+      second_child:
+        ma_ccfa_copay_person:
+          2024-06: 400
+          2024-07: 400
+      only_child:
+        ma_ccfa_copay_person:
+          2024-06: 200
+          2024-07: 200
+    spm_units:
+      first_family:
+        members: [first_child, second_child]
+        ma_ccfa_countable_income:
+          2024-06: 7_500
+          2024-07: 7_500
+      second_family:
+        members: [only_child]
+        ma_ccfa_countable_income:
+          2024-06: 3_000
+          2024-07: 3_000
+    households:
+      first_household:
+        members: [first_child, second_child]
+        state_code: MA
+      second_household:
+        members: [only_child]
+        state_code: MA
+  output:
+    ma_ccfa_total_copay:
+      # June fees are $400 + $400 and $200.
+      2024-06: [800, 200]
+      # July limits are $7,500 * 0.07 = $525 and $3,000 * 0.07 = $210.
+      2024-07: [525, 200]

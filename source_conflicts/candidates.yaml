@@ -5760,6 +5760,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Uses the couple standard for income. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ma:ccfa-parent-fee-cap
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2027
+    type: calendar
+  question: Does the Child Care Financial Assistance parent fee stop at 7% of family income?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 15D, section 2(e)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15D/Section2
+  - kind: instructions
+    citation: EEC FY2026 Parent Fee Table, Parent Fee Chart, rows 7, 11 and 36
+    url: https://www.mass.gov/doc/parent-fee-chart-fy2026/download
+  - kind: instructions
+    citation: EEC FY2027 Parent Fee Table, Parent Fee Chart, rows 7, 11 and 38
+    url: https://www.mass.gov/doc/fy27-parent-fee-chart/download
+  readings:
+    statute: The family fee cannot exceed 7% of total family income.
+    other: Step 4 multiplies gross monthly income above the poverty guideline by the fee level percentage to determine the actual fee. The published calculation can exceed 7% of total income.
+  example: For a family of two with $7,500 in monthly income and one child in full-time care in January 2026, the FY2026 table gives ($7,500 - $1,763) times 14.8%, or $849.08. The statutory cap is $525.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/copay/maximum_income_share.yaml
+    - policyengine_us/variables/gov/states/ma/eec/ccfa/copay/ma_ccfa_total_copay.py
+    prs: []
+  state: ruled
 - id: us-ma:circuit-breaker-snap-income
   program: income-tax
   years:

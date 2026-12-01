@@ -267,12 +267,12 @@
   output:
     ma_ccfa_eligible: true
     ma_ccfa_income_eligible: true
-    ma_ccfa_total_copay: 363.12
-    # Fee level 12 (8.5%) on income above the chart FPG of 2,152:
-    # (5000 - 2152) * 0.085 * 1.5 = 363.12
-    # monthly expense $1,600 < monthly max ~$2,074.38 -> capped = $1,600
-    # benefit = max(1600 - 363.12, 0) = $1,236.88
-    ma_ccfa: 1_236.88
+    # The chart fee is ($5,000 - $2,152) * 0.085 * 1.5 = $363.12.
+    # The family pays at most $5,000 * 0.07 = $350.
+    ma_ccfa_total_copay: 350
+    # The $1,600 expense is below the reimbursement maximum.
+    # The benefit is $1,600 - $350 = $1,250.
+    ma_ccfa: 1_250
 
 - name: Case 9, full resident parent support deduction reaches the final CCFA benefit.
   period: 2026-01
@@ -314,3 +314,39 @@
     # Both incomes less full support paid: (12000 + 36000 - 24000) / 12.
     # Income below fee floor; provider cap above $1,000 monthly expense.
     ma_ccfa: 1_000
+
+- name: The family fee cap increases the benefit for a Berkshire County preschooler.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 90_000
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_eligible: true
+    # FY2026 fee level 26: ($90,000 / 12 - $1,763) * 0.148 = $849.076.
+    ma_ccfa_base_copay: 849.08
+    # The monthly cap is ($90,000 / 12) * 0.07 = $525.
+    ma_ccfa_total_copay: 525
+    # min($14,400 / 12, 20 * $58.78) - $525 = $650.60.
+    ma_ccfa: 650.60
