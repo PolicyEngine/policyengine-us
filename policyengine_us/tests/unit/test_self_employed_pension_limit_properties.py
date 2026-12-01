@@ -113,6 +113,16 @@ def schedule_se_deduction(year, net_profit, wages):
     return tax / 2
 
 
+def close(actual, expected, message):
+    np.testing.assert_allclose(
+        actual, expected, rtol=RTOL, atol=TOLERANCE, err_msg=message
+    )
+
+
+def at_most(actual, bound):
+    return np.all(actual <= bound + TOLERANCE + RTOL * np.abs(bound))
+
+
 def catch_up_amount(year, age):
     amounts = PUBLISHED[year]
     return np.select(
@@ -235,16 +245,6 @@ def reference(sim, people_inputs, year):
     regular_room = room - catch_up_room
     limit = worksheet_maximum(step_3, regular_room, catch_up_room, amounts)
     return plan_profit, line_15, step_3, limit, catch_up
-
-
-def close(actual, expected, message):
-    np.testing.assert_allclose(
-        actual, expected, rtol=RTOL, atol=TOLERANCE, err_msg=message
-    )
-
-
-def at_most(actual, bound):
-    return np.all(actual <= bound + TOLERANCE + RTOL * np.abs(bound))
 
 
 def check(sim, people_inputs, years=YEARS):

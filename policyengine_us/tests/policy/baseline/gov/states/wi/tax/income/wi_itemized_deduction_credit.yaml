@@ -316,3 +316,619 @@
     deductible_mortgage_insurance_premiums: 1_800
     interest_deduction: 11_800
     wi_itemized_deduction_credit_potential: 0
+
+- name: Gambling losses do not count for the Wisconsin itemized deduction credit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    gambling_winnings: 20_000
+    gambling_losses: 20_000
+    charitable_deduction: 15_000
+    wi_standard_deduction: 10_000
+    state_code: WI
+  output:
+    wagering_losses_deduction: 20_000
+    # 5% x (15,000 - 10,000); the 20,000 of gambling losses is left out.
+    wi_itemized_deduction_credit_potential: 250
+
+- name: Wisconsin allows a credit on the full 2026 cash gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # Standard deduction: max(0, 13,960 - 12% x (200,000 - 20,120)) = 0.
+    wi_standard_deduction: 0
+    # Credit: (10,000 gift - 0 standard deduction) x 5% = 500.
+    wi_itemized_deduction_credit_potential: 500
+    # min(10,000, 200,000 x 50%) = 10,000.
+    wi_itemized_deduction_credit_charitable_deduction: 10_000
+
+- name: Wisconsin allows a credit on the full 2025 cash gift
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # Standard deduction: max(0, 13,560 - 12% x (200,000 - 19,550)) = 0.
+    wi_standard_deduction: 0
+    # Credit: (10,000 gift - 0 standard deduction) x 5% = 500.
+    wi_itemized_deduction_credit_potential: 500
+    # min(10,000, 200,000 x 60%) = 10,000 before the floor.
+    wi_itemized_deduction_credit_charitable_deduction: 10_000
+
+- name: Wisconsin counts a $90,000 2026 cash gift up to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 90_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # min(90,000, 200,000 x 50%) = 90,000.
+    wi_itemized_deduction_credit_charitable_deduction: 90_000
+    # Standard deduction 0, so 90,000 x 5% = 4,500.
+    wi_itemized_deduction_credit_potential: 4_500
+
+- name: Wisconsin counts a $100,000 2026 cash gift up to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # min(100,000, 200,000 x 50%) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+    # Standard deduction 0, so 100,000 x 5% = 5,000.
+    wi_itemized_deduction_credit_potential: 5_000
+
+- name: Wisconsin limits a $101,000 2026 cash gift to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 101_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # min(101,000, 200,000 x 50%) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+    # Standard deduction 0, so 100,000 x 5% = 5,000.
+    wi_itemized_deduction_credit_potential: 5_000
+
+- name: Wisconsin limits a $120,000 2026 cash gift to 50% of AGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 120_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # min(120,000, 200,000 x 50%) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+    # Standard deduction 0, so 100,000 x 5% = 5,000.
+    wi_itemized_deduction_credit_potential: 5_000
+
+- name: Wisconsin keeps the 60% limit on a 2025 cash gift
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 120_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # min(120,000, 200,000 x 60%) = 120,000.
+    wi_itemized_deduction_credit_charitable_deduction: 120_000
+
+- name: Wisconsin has no add-back in the 30% limit in 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations_50_pct_orgs: 60_000
+        charitable_cash_donations_non_50_pct_orgs: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # Cash to 50% organizations: min(60,000, 100,000) = 60,000.
+    # Other gifts: min(100,000, 30% x 200,000, 100,000 - 60,000) = 40,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+    # Federal: 10% x 200,000 = 20,000 of the cash is added back, so other
+    # gifts are min(100,000, 60,000, 100,000 - 40,000) = 60,000.
+    charitable_deduction_before_floor: 120_000
+
+- name: Wisconsin applies the shared 50% limit to mixed 2026 gifts
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations_50_pct_orgs: 30_000
+        charitable_non_cash_donations_50_pct_orgs: 15_000
+        charitable_capital_gain_donations_50_pct_orgs: 15_000
+        charitable_cash_donations_non_50_pct_orgs: 20_000
+        charitable_non_cash_donations_non_50_pct_orgs: 10_000
+        charitable_capital_gain_donations_non_50_pct_orgs: 25_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # 50% organizations: 30,000 cash + 15,000 property + 15,000 capital gain
+    # property. Other organizations: 20,000 + 10,000, under 100,000 - 60,000;
+    # then min(25,000, 100,000 - 90,000) = 10,000 of capital gain property.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+
+- name: Wisconsin adds dependent care benefits above its own exclusion to the contribution base
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 207_500
+        dependent_care_employer_benefits: 7_500
+        charitable_cash_donations: 101_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 16_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # 207,500 - 7,500 excluded federally = 200,000.
+    adjusted_gross_income: 200_000
+    # Wisconsin excludes 5,000: 200,000 + 7,500 - 5,000.
+    wi_itemized_deduction_credit_contribution_base: 202_500
+    # min(101,000, 202,500 x 50% = 101,250) = 101,000.
+    wi_itemized_deduction_credit_charitable_deduction: 101_000
+    # 101,000 x 5%.
+    wi_itemized_deduction_credit_potential: 5_050
+
+- name: Wisconsin keeps benefits within its own exclusion out of the contribution base
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 205_000
+        dependent_care_employer_benefits: 5_000
+        charitable_cash_donations: 101_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 16_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # 205,000 - 5,000 = 200,000, and Wisconsin excludes the same 5,000.
+    wi_itemized_deduction_credit_contribution_base: 200_000
+    # min(101,000, 100,000) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+
+- name: Wisconsin has no excess business loss limit in the contribution base
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 456_000
+        self_employment_income: -296_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    # 456,000 less the 256,000 loss that section 461(l) allows.
+    adjusted_gross_income: 200_000
+    # Less the other 40,000 of the loss.
+    wi_itemized_deduction_credit_contribution_base: 160_000
+    # min(100,000, 160,000 x 50%) = 80,000.
+    wi_itemized_deduction_credit_charitable_deduction: 80_000
+    # 80,000 x 5%.
+    wi_itemized_deduction_credit_potential: 4_000
+
+- name: Wisconsin's dependent care difference raises taxable Social Security in the contribution base
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 40_500
+        dependent_care_employer_benefits: 7_500
+        social_security_disability: 24_000
+        charitable_cash_donations: 30_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 16_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # Combined income 33,000 + 24,000 / 2 = 45,000.
+    # (45,000 - 34,000) x 85% + (34,000 - 25,000) x 50% = 13,850.
+    tax_unit_taxable_social_security: 13_850
+    # 33,000 + 13,850.
+    adjusted_gross_income: 46_850
+    # 7,500 - 5,000.
+    wi_itemized_deduction_credit_income_adjustment: 2_500
+    # (47,500 - 34,000) x 85% + 4,500 = 15,975, less 13,850.
+    wi_itemized_deduction_credit_social_security_adjustment: 2_125
+    # 46,850 + 2,500 + 2,125.
+    wi_itemized_deduction_credit_contribution_base: 51_475
+    # min(30,000, 51,475 x 50%) = 25,737.50.
+    wi_itemized_deduction_credit_charitable_deduction: 25_737.5
+
+- name: Wisconsin's dependent care difference is added before the floor on Social Security income
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 16_000
+        dependent_care_employer_benefits: 7_500
+        rental_income: -9_000
+        social_security_disability: 50_000
+        charitable_cash_donations: 10_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 16_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # 16,000 - 7,500 - 9,000 = -500, so federal modified AGI is zero.
+    taxable_ss_magi: 0
+    # Combined income 50,000 / 2 = 25,000, the base amount.
+    tax_unit_taxable_social_security: 0
+    adjusted_gross_income: -500
+    wi_itemized_deduction_credit_income_adjustment: 2_500
+    # Modified AGI -500 + 2,500 = 2,000: (27,000 - 25,000) x 50% = 1,000.
+    wi_itemized_deduction_credit_social_security_adjustment: 1_000
+    # -500 + 2,500 + 1,000.
+    wi_itemized_deduction_credit_contribution_base: 3_000
+    # min(10,000, 3,000 x 50%) = 1,500.
+    wi_itemized_deduction_credit_charitable_deduction: 1_500
+
+- name: Wisconsin's business loss difference lowers taxable Social Security in the contribution base
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 552_000
+        self_employment_income: -532_000
+        social_security_retirement: 40_000
+        charitable_cash_donations: 20_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 68
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        state_code: WI
+        members: [head, spouse]
+  output:
+    # 552,000 less the 512,000 loss that section 461(l) allows is 40,000.
+    # Combined income 40,000 + 40,000 / 2 = 60,000.
+    # (60,000 - 44,000) x 85% + (44,000 - 32,000) x 50% = 19,600.
+    tax_unit_taxable_social_security: 19_600
+    adjusted_gross_income: 59_600
+    # The other 20,000 of the loss.
+    wi_itemized_deduction_credit_income_adjustment: -20_000
+    # Combined income 40,000: (40,000 - 32,000) x 50% = 4,000, less 19,600.
+    wi_itemized_deduction_credit_social_security_adjustment: -15_600
+    # 59,600 - 20,000 - 15,600.
+    wi_itemized_deduction_credit_contribution_base: 24_000
+    # min(20,000, 24,000 x 50%) = 12,000.
+    wi_itemized_deduction_credit_charitable_deduction: 12_000
+
+- name: Wisconsin's dependent care difference lowers the student loan interest deduction in the contribution base
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 97_500
+        dependent_care_employer_benefits: 7_500
+        student_loan_interest: 2_500
+        charitable_cash_donations: 50_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 16_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # 90,000 - 2,500 x (1 - (90,000 - 85,000) / 15,000) = 90,000 - 1,666.67.
+    adjusted_gross_income: 88_333.33
+    # 2,500 x (1 - (92,500 - 85,000) / 15,000) = 1,250, less 1,666.67.
+    wi_itemized_deduction_credit_student_loan_interest_adjustment: -416.67
+    # 92,500 - 1,250.
+    wi_itemized_deduction_credit_contribution_base: 91_250
+    # min(50,000, 91,250 x 50%) = 45,625.
+    wi_itemized_deduction_credit_charitable_deduction: 45_625
+
+- name: Wisconsin recomputes both Social Security and student loan interest on a joint return
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 687_000
+        student_loan_interest: 2_500
+        charitable_cash_donations: 90_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        self_employment_income: -522_000
+        social_security_disability: 20_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        state_code: WI
+        members: [head, spouse]
+  output:
+    # 687,000 less the 512,000 loss that section 461(l) allows is 175,000.
+    # Taxable Social Security is 20,000 x 85% = 17,000 at either income.
+    tax_unit_taxable_social_security: 17_000
+    wi_itemized_deduction_credit_income_adjustment: -10_000
+    wi_itemized_deduction_credit_social_security_adjustment: 0
+    # 2,500 x (1 - (192,000 - 175,000) / 30,000) = 1,083.33 becomes
+    # 2,500 x (1 - (182,000 - 175,000) / 30,000) = 1,916.67.
+    wi_itemized_deduction_credit_student_loan_interest_adjustment: 833.33
+    # 175,000 - 10,000 + 17,000 - 1,916.67.
+    wi_itemized_deduction_credit_contribution_base: 180_083.33
+    # min(90,000, 90,041.67) = 90,000.
+    wi_itemized_deduction_credit_charitable_deduction: 90_000
+
+- name: Wisconsin's exclusion is $2,500 on a separate return
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 203_750
+        charitable_cash_donations: 101_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 200_000
+        dependent_care_assistance_exclusion: 3_750
+        cdcc_treated_as_unmarried: false
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    # 200,000 + 3,750 - 2,500.
+    wi_itemized_deduction_credit_contribution_base: 201_250
+    # min(101,000, 201,250 x 50%) = 100,625.
+    wi_itemized_deduction_credit_charitable_deduction: 100_625
+
+- name: A separate filer treated as unmarried has Wisconsin's $5,000 exclusion
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        is_separated: true
+        age: 40
+        employment_income: 204_000
+        charitable_cash_donations: 101_000
+      child:
+        is_tax_unit_dependent: true
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 200_000
+        dependent_care_assistance_exclusion: 4_000
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    cdcc_treated_as_unmarried: true
+    # 4,000 is under 5,000, and the difference doesn't lower the base.
+    wi_itemized_deduction_credit_contribution_base: 200_000
+    # min(101,000, 100,000) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+
+- name: No direct difference leaves taxable Social Security exactly as it is
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        social_security_retirement: 40_000
+      child:
+        is_tax_unit_dependent: true
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        taxable_ss_magi: 10_000.05
+    households:
+      household:
+        state_code: WI
+        members: [head, child]
+  output:
+    wi_itemized_deduction_credit_income_adjustment: 0
+    # 10,000.05 + 20,000 is above the 25,000 base amount. Neither side rounds
+    # differently when nothing is added to it.
+    wi_itemized_deduction_credit_social_security_adjustment: 0
+
+- name: Wisconsin's contribution base is not negative
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 10_000
+        self_employment_income: -50_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        state_code: WI
+        members: [head]
+  output:
+    adjusted_gross_income: -40_000
+    wi_itemized_deduction_credit_contribution_base: 0
+    wi_itemized_deduction_credit_charitable_deduction: 0
