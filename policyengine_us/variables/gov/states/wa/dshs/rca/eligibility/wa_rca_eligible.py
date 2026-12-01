@@ -27,12 +27,14 @@ class wa_rca_eligible(Variable):
         person = spm_unit.members
         show_all = spm_unit("wa_show_all_cash_assistance_programs", period)
         window_eligible = person("wa_rca_immigration_window_eligible", period)
-        full_time_student = person("is_full_time_college_student", period.this_year)
-        has_ssi_payment = person("ssi", period) > 0
+        full_time_student = person("wa_rca_is_full_time_college_student", period)
+        approved_education = person("wa_rca_has_approved_education", period)
+        student_excluded = full_time_student & ~approved_education
+        ssi_authorized = person("wa_rca_ssi_authorized", period)
         has_rca_eligible_member = spm_unit.any(
             (window_eligible | spm_unit.project(show_all))
-            & ~full_time_student
-            & ~has_ssi_payment
+            & ~student_excluded
+            & ~ssi_authorized
         )
 
         tanf_eligible = spm_unit("wa_tanf_eligible", period)

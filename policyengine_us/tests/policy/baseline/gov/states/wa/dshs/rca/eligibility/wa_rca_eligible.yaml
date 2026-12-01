@@ -162,12 +162,13 @@
     immigration_status: {"2026": REFUGEE}
     years_since_us_entry: {"2026": 0}
     ssi: {"2026-11": 994}
+    wa_rca_ssi_authorized: {"2026-11": true}
   output:
     # One refugee minus one SSI recipient leaves zero eligible members and $0 RCA.
     wa_rca_eligible: false
     wa_rca: 0
 
-- name: Refugee couple when the second spouse starts receiving SSI
+- name: Refugee couple when the second spouse is authorized for SSI
   period: 2026-11
   input:
     people:
@@ -176,11 +177,13 @@
         immigration_status: {"2026": REFUGEE}
         years_since_us_entry: {"2026": 0}
         ssi: {"2026-11": 994, "2026-12": 500}
+        wa_rca_ssi_authorized: {"2026-11": true, "2026-12": true}
       second_spouse:
         age: {"2026": 70}
         immigration_status: {"2026": REFUGEE}
         years_since_us_entry: {"2026": 0}
         ssi: {"2026-11": 0, "2026-12": 500}
+        wa_rca_ssi_authorized: {"2026-11": false, "2026-12": true}
     marital_units:
       couple:
         members: [first_spouse, second_spouse]
@@ -192,12 +195,13 @@
         members: [first_spouse, second_spouse]
         state_code: {"2026": WA}
   output:
-    # November: 2 - 1 = 1 eligible member, so $570 - $0 = $570 for the unit.
+    # November: 2 - 1 = 1 eligible member. The modeled two-person standard
+    # gives $570 - $0 = $570.
     # December: 2 - 2 = 0 eligible members, so the grant is $0.
     wa_rca_eligible: {"2026-11": true, "2026-12": false}
     wa_rca: {"2026-11": 570, "2026-12": 0}
 
-- name: The display flag still excludes full-time students and SSI recipients
+- name: The display flag still excludes full-time students and people with authorized SSI
   period: 2026-11
   input:
     people:
@@ -207,6 +211,7 @@
       recipient:
         age: {"2026": 70}
         ssi: {"2026-11": 994}
+        wa_rca_ssi_authorized: {"2026-11": true}
     spm_units:
       student_unit:
         members: [student]
@@ -225,3 +230,86 @@
     # Each unit has one excluded member, leaving zero eligible members and $0 RCA.
     wa_rca_eligible: [false, false]
     wa_rca: [0, 0]
+
+- name: RCA continues while SSI is pending despite a modeled SSI payment
+  period: 2026-11
+  input:
+    state_code: {"2026": WA}
+    age: {"2026": 70}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0}
+  output:
+    # Pending SSI leaves 1 eligible person. RCA is $450 - $0 = $450.
+    ssi: 994
+    wa_rca_eligible: true
+    wa_rca: 450
+
+- name: RCA ends at SSI authorization before the first payment
+  period: 2026-11
+  input:
+    state_code: {"2026": WA}
+    age: {"2026": 70}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0}
+    ssi: {"2026-11": 0}
+    wa_rca_ssi_authorized: {"2026-11": true}
+  output:
+    # Authorization excludes the only applicant. Zero eligible people get $0.
+    wa_rca_eligible: false
+    wa_rca: 0
+
+- name: RCA stops and resumes as full-time college enrollment changes
+  period: 2026-10
+  input:
+    state_code: {"2026": WA}
+    age: {"2026": 25}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0}
+    is_full_time_college_student: {"2026": true}
+    wa_rca_is_full_time_college_student: {"2026-10": false, "2026-11": true, "2026-12": false}
+  output:
+    # October and December: 1 eligible person gets $450 - $0 = $450.
+    # November: full-time enrollment leaves 0 eligible people and $0 RCA.
+    wa_rca_eligible: {"2026-10": true, "2026-11": false, "2026-12": true}
+    wa_rca: {"2026-10": 450, "2026-11": 0, "2026-12": 450}
+
+- name: Approved full-time relicensing training preserves RCA eligibility
+  period: 2026-11
+  input:
+    state_code: {"2026": WA}
+    age: {"2026": 35}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0}
+    employment_income: {"2026": 1200}
+    is_full_time_college_student: {"2026": true}
+    wa_rca_has_approved_education: {"2026-11": true}
+  output:
+    # Approved training leaves 1 eligible person. $1,200 / 12 = $100,
+    # below the $500 earnings disregard. RCA is $450 - $0 = $450.
+    wa_rca_eligible: true
+    wa_rca: 450
+
+- name: The same person must satisfy the immigration and exclusion screens
+  period: 2026-11
+  input:
+    people:
+      student:
+        age: {"2026": 25}
+        immigration_status: {"2026": REFUGEE}
+        years_since_us_entry: {"2026": 0}
+        wa_rca_is_full_time_college_student: {"2026-11": true}
+      adult:
+        age: {"2026": 30}
+        immigration_status: {"2026": CITIZEN}
+    spm_units:
+      unit:
+        members: [student, adult]
+    households:
+      household:
+        members: [student, adult]
+        state_code: {"2026": WA}
+  output:
+    # One student and one person outside the immigration window leave
+    # zero eligible people and $0 RCA.
+    wa_rca_eligible: false
+    wa_rca: 0

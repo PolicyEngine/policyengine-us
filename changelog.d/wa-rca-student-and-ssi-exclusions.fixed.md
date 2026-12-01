@@ -1,1 +1,1 @@
-Exclude full-time higher education students and people receiving SSI from Washington Refugee Cash Assistance eligibility. A household can still qualify through another eligible member.
+Corrected Washington Refugee Cash Assistance eligibility to use monthly college enrollment, allow qualifying education under approved employability plans, and end eligibility at SSI authorization.
