@@ -1,3 +1,41 @@
+## [2.157.1] - 2026-12-01
+
+### Fixed
+
+- Use historical employer unemployment insurance rates and wage bases in all 53 jurisdictions. Apply each quarterly rate to wages still taxable under the annual cap. Include Alaska’s employee unemployment contribution, New Jersey’s employer disability and workforce contributions, Rhode Island’s 2019 Job Development Fund adjustment, and Minnesota’s 2025 unemployment assessment. Apply Georgia’s May 2023 new-employer rate and the Georgia and Ohio rate sunsets.
+
+
+## [2.157.0] - 2026-12-01
+
+### Added
+
+- Add the annual `unemployment_compensation_start_month` input. Datasets can store a whole month from 1 to 12 for each person. Datasets without the column keep the legacy `person_id` hash for now. Household situations can supply a month or use the person’s household position. The first 12 positions retain the prior months for households without explicit IDs. The 13th position starts the sequence again in January. Explicit IDs no longer choose start months. A code-health check detects recognized engine-time draw, sampling and entity-hash patterns.
+
+  In a household situation, zero selects the month for the person's household position. If a dataset supplies the column, zero raises a missing-month error. Receipt checks that values it reads from restored inputs or reform formulas are whole numbers from 0 to 12.
+
+
+## [2.156.9] - 2026-12-01
+
+### Fixed
+
+- Applied the 2026 section 68 reduction to Oregon, Mississippi and Kentucky itemized deductions, used the phased federal cap for Oregon and Mississippi property taxes, and included Oregon local income taxes unless the federal amount exactly identifies a sales tax election.
+
+
+## [2.156.8] - 2026-12-01
+
+### Changed
+
+- The Medicare Part B premium uprater glides from its 2034–2035 growth rate after 2035. The Medicare spending per enrollee uprater glides from its 2031–2032 growth rate after 2034. Each reaches the 2026 Medicare Trustees' long-range rates and holds its 2100 value in later years.
+
+### Fixed
+
+- Fixed crashes in the Washington senior and disabled property tax exemption for households outside Washington and Washington households with an unknown or out-of-state county.
+- Correct California's 2015–2020 renter-credit income limits and clarify that filers at the limit meet the income requirement.
+- Keep every baseline benefit in SPM resources under the Texas rebate, the End Child Poverty Act, its Economic Dignity for All Agenda version and the BOOST Act. Each reform copied the `spm_unit_benefits` program list, and the copies had fallen behind: Texas dropped 19 state SSI supplements, and the three Tlaib reforms dropped 42 supplements, Washington's State Family Assistance and Refugee Cash Assistance and the Washington and West Virginia child care subsidies, and counted ACP and EBB twice. The list now lives in the `gov.household.spm_unit_benefits` parameter, and each reform adds its own benefit there and to `gov.household.household_benefits` with the new `add_to_list_parameter` helper. The End Child Poverty Act and BOOST Act household totals now count CSFP and household health benefits too. A new `boost_middle_class_tax_credit_paid_through_ssa` variable holds the BOOST credit when the Social Security Administration pays it. With the UBI Center flat tax's `deduct_ptc` switch on, the three Tlaib reforms now count `assigned_aca_ptc` in SPM resources, as current law does, in place of the `aca_ptc` their copies counted. `test_reform_benefit_lists.py` checks each of these reforms against current law: every list parameter must hold the baseline list plus the reform's own benefit on every day, and the reform may not neutralize or redefine any variable that sums a benefit list. A new check in `test_aggregate_list_integrity.py` fails when a reform module names one of those variables or lists and `test_reform_benefit_lists.py` does not check it.
+
+  BOOST contributes zero to benefit totals when SSA payment is off. The list helper preserves metadata on each dated value.
+
+
 ## [2.156.7] - 2026-12-01
 
 ### Fixed
