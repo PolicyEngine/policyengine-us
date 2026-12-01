@@ -88,3 +88,13 @@
     dc_tanf_income_eligible: false
     dc_tanf_eligible: false
     dc_tanf: 0
+
+- name: Strict TANF net-income comparison starts in the month of the amended rule.
+  # In January, $1 <= $1. In February and March, $1 is not less than $1.
+  period: 2008
+  input:
+    state_code: DC
+    dc_tanf_standard_payment: 12
+    dc_tanf_countable_income: 12
+  output:
+    dc_tanf_income_eligible: {2008-01: true, 2008-02: false, 2008-03: false}

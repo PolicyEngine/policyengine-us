@@ -7,6 +7,7 @@ class dc_tanf_demographic_eligible_person(Variable):
     definition_period = MONTH
     label = "Eligible person for DC Temporary Assistance for Needy Families (TANF) based on demographics"
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.18",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.63",
     )
@@ -20,6 +21,8 @@ class dc_tanf_demographic_eligible_person(Variable):
             "dc_tanf_immigration_status_eligible_person", period
         )
 
-        return (pap_eligible_child & related_to_head_or_spouse) | (
+        receives_ssi = person("dc_tanf_receives_ssi", period)
+        qualifies = (pap_eligible_child & related_to_head_or_spouse) | (
             pregnant & immigration_status_eligible
         )
+        return qualifies & ~receives_ssi

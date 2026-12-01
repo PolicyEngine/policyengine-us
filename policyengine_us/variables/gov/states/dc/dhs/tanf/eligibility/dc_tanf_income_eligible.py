@@ -18,7 +18,8 @@ class dc_tanf_income_eligible(Variable):
         standard_payment = spm_unit("dc_tanf_standard_payment", period)
         return countable_income <= standard_payment
 
-    def formula_2008_02_22(spm_unit, period, parameters):
+    # Apply the comparison in the month of the February 22, 2008 rule.
+    def formula_2008_02_01(spm_unit, period, parameters):
         countable_income = spm_unit("dc_tanf_countable_income", period)
         standard_payment = spm_unit("dc_tanf_standard_payment", period)
         return countable_income < standard_payment

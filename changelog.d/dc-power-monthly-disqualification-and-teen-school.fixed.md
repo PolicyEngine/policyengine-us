@@ -1,1 +1,1 @@
-Check DC POWER disqualifying benefits monthly and require high school or equivalent enrollment for the teen route. Require net income below the payment standard for DC POWER and TANF eligibility.
+Corrected DC POWER's monthly benefit receipt and teen eligibility rules and applied the strict DC TANF net-income test.
