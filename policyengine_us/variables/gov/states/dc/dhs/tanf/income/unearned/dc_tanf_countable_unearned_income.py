@@ -16,14 +16,15 @@ class dc_tanf_countable_unearned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.dc.dhs.tanf.income
-        total_unearned_income = add(spm_unit, period, ["dc_tanf_gross_unearned_income"])
-        # dc_tanf_countable_income removes a GAC child's gross unearned income,
-        # child support included, so only TANF members' child support is
-        # disregarded here.
         person = spm_unit.members
-        tanf_member = ~person("dc_gac_eligible_child", period)
+        excluded = person("dc_tanf_excluded_student_age_dependent", period)
+        gross_unearned_income = person("dc_tanf_gross_unearned_income", period)
+        total_unearned_income = spm_unit.sum(gross_unearned_income * ~excluded)
+        # dc_tanf_countable_income removes GAC children's gross unearned income,
+        # including child support, so their support is excluded from the disregard.
+        support_counts = ~(excluded | person("dc_gac_eligible_child", period))
         child_support = spm_unit.sum(
-            add(person, period, ["child_support_received"]) * tanf_member
+            add(person, period, ["child_support_received"]) * support_counts
         )
         child_support_deduction = min_(child_support, p.deductions.child_support)
 

@@ -1,1 +1,1 @@
-Require full-time secondary school or equivalent training for 18-year-olds to qualify as children under D.C. public assistance rules.
+Corrected the age-18 student rules for D.C. public assistance and excluded income from dependents disqualified by those rules from D.C. TANF.

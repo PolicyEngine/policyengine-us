@@ -16,10 +16,12 @@ class dc_pap_eligible_child(Variable):
         p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
         age = person("monthly_age", period)
         dependent = person("is_tax_unit_dependent", period)
-        secondary_school_student = person("is_in_secondary_school", period)
-        full_time_student = person("is_full_time_student", period)
-        qualifies_for_student_limit = secondary_school_student & where(
-            p.student_limit_requires_full_time, full_time_student, True
+        full_time_secondary_student = person(
+            "dc_pap_full_time_secondary_student", period
+        )
+        graduates_by_19 = person("dc_pap_expected_to_graduate_by_19", period)
+        qualifies_for_student_limit = full_time_secondary_student & where(
+            p.student_limit_requires_graduation_by_19, graduates_by_19, True
         )
         age_limit = where(
             qualifies_for_student_limit, p.student_dependent, p.minor_child
