@@ -1,0 +1,184 @@
+- name: Case 6, a parent's court-ordered child support reduces deemed income.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+        child_support_expense: 3_600
+      blind_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        ssi:
+          2026-01: 273.90
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [blind_child]
+    tax_units:
+      family_tax_unit:
+        members: [parent, blind_child]
+    households:
+      home:
+        members: [parent, blind_child]
+        state_code: NH
+  output:
+    people:
+      blind_child:
+        # He-W 652.03(f): (3,853.20 - 300 - 20 - 65) / 2 - 994 = 740.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 740.10
+        # 740.10 + 273.90 SSI - 13 = 1,001. 1,008 - 1,001 = 7.
+        nh_ssp_countable_income: 1_001
+        nh_ssp: 7
+
+- name: Case 7, a nonblind sibling receiving SSI does not share NH deemed income.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      blind_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+      sibling:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        pension_income: 5_964
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [blind_child]
+      sibling_unit:
+        members: [sibling]
+    tax_units:
+      family_tax_unit:
+        members: [parent, blind_child, sibling]
+    households:
+      home:
+        members: [parent, blind_child, sibling]
+        state_code: NH
+  output:
+    people:
+      blind_child:
+        # The sibling's 497 pension covers the 1,491 - 994 allocation.
+        # The federal share is ((3,853.20 - 85) / 2 - 994) / 2 = 445.05.
+        # SSI is 994 - (445.05 - 20) = 568.95.
+        ssi: 568.95
+        # He-W 652.03(g): the sole ANB child receives 890.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 890.10
+        # 890.10 + 568.95 - 13 = 1,446.05, above the 1,008 standard.
+        nh_ssp_countable_income: 1_446.05
+        nh_ssp: 0
+      sibling:
+        # SSI is 994 - (497 + 445.05 - 20) = 71.95. The sibling gets no ANB share.
+        ssi: 71.95
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 0
+
+- name: Two blind children share the deemed income when the parent pays no support.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      blind_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+      sibling:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [blind_child]
+      sibling_unit:
+        members: [sibling]
+    tax_units:
+      family_tax_unit:
+        members: [parent, blind_child, sibling]
+    households:
+      home:
+        members: [parent, blind_child, sibling]
+        state_code: NH
+  output:
+    # Both shares are ((3,853.20 - 85) / 2 - 994) / 2 = 445.05.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 445.05, 445.05]
+    # Each child receives 994 - (445.05 - 20) = 568.95 in federal SSI.
+    ssi: [0, 568.95, 568.95]
+    # 1,008 - (445.05 + 568.95 - 13) = 7 per child.
+    nh_ssp: [0, 7, 7]
+
+- name: A separately filing stepparent's court-ordered spousal support reduces pooled earnings.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      stepparent:
+        age: 38
+        person_id: 2
+        is_tax_unit_head: true
+        pension_income: 2_400
+        alimony_expense: 3_600
+      blind_child:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        ssi:
+          2026-01: 430.90
+    marital_units:
+      parents:
+        members: [parent, stepparent]
+      child_unit:
+        members: [blind_child]
+    tax_units:
+      parent_tax_unit:
+        members: [parent, blind_child]
+      stepparent_tax_unit:
+        members: [stepparent]
+    households:
+      home:
+        members: [parent, stepparent, blind_child]
+        state_code: NH
+  output:
+    people:
+      blind_child:
+        # He-W 652.03(f): (200 - 20) + (3,853.20 - 300 - 65) / 2 - 1,491 = 433.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 433.10
+        # 433.10 + 430.90 - 13 = 851. 1,008 - 851 = 157.
+        nh_ssp_countable_income: 851
+        nh_ssp: 157
