@@ -1,0 +1,1 @@
+Count parents' wages before cafeteria-plan deductions when calculating Oklahoma State Supplemental Payments. Exclude children who receive public income-maintenance payments from the ineligible spouse's child allocation.
