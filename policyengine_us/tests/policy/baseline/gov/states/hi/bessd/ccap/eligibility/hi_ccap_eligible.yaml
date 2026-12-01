@@ -1,6 +1,4 @@
-# HI CCAP overall eligibility tests (HAR 17-798.2-9).
-# Requires an eligible child, income eligibility (<= 85% SMI or CPS waiver),
-# CCDF asset eligibility, and caretaker activity eligibility.
+# Hawaii CCAP eligibility tests (HAR 17-798.2-9 and 17-798.3-9).
 
 - name: Case 1, family meeting all requirements is eligible.
   period: 2025-01
@@ -140,9 +138,9 @@
     # Zero eligible children -> the has-eligible-child gate fails gracefully
     hi_ccap_eligible: false
 
-# === Edge case: assets above the CCDF limit ===
+# === Assets above the limit ===
 
-- name: Case 6, otherwise-eligible family with assets above the CCDF limit is ineligible.
+- name: Case 6, otherwise-eligible family with assets above the asset limit is ineligible.
   period: 2025-01
   input:
     people:
@@ -173,3 +171,107 @@
     hi_ccap_activity_eligible: true
     hi_ccap_eligible: false
     hi_ccap: 0
+
+- name: Case 7, October 2026 assets must be below one million dollars.
+  period: 2026
+  input:
+    people:
+      parent: &student_parent
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+        immigration_status: CITIZEN
+      infant: &infant_in_licensed_care
+        age: 1
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      parent_below: *student_parent
+      infant_below: *infant_in_licensed_care
+      parent_at: *student_parent
+      infant_at: *infant_in_licensed_care
+      parent_above: *student_parent
+      infant_above: *infant_in_licensed_care
+    tax_units:
+      zero:
+        members: &zero_members [parent, infant]
+      below:
+        members: &below_members [parent_below, infant_below]
+      at:
+        members: &at_members [parent_at, infant_at]
+      above:
+        members: &above_members [parent_above, infant_above]
+    spm_units:
+      zero:
+        <<: &care_expenses
+          spm_unit_pre_subsidy_childcare_expenses: 18_000
+          takes_up_tanf_if_eligible: false
+        members: *zero_members
+        spm_unit_assets: 0
+      below:
+        <<: *care_expenses
+        members: *below_members
+        spm_unit_assets: 999_999
+      at:
+        <<: *care_expenses
+        members: *at_members
+        spm_unit_assets: 1_000_000
+      above:
+        <<: *care_expenses
+        members: *above_members
+        spm_unit_assets: 1_000_001
+    households:
+      zero:
+        members: *zero_members
+        state_code: HI
+      below:
+        members: *below_members
+        state_code: HI
+      at:
+        members: *at_members
+        state_code: HI
+      above:
+        members: *above_members
+        state_code: HI
+  output:
+    # HAR 17-798.3-9(b)(2): $0 and $999,999 are below $1,000,000.
+    # $1,000,000 and $1,000,001 fail the strict comparison.
+    hi_ccap_eligible:
+      2026-10: [true, true, false, false]
+    # 30 x 52 / 12 = 130 hours. With zero copay, eligible units receive
+    # min($18,000 / 12, $1,733 Exhibit I rate) = $1,500.
+    hi_ccap:
+      2026-10: [1_500, 1_500, 0, 0]
+    hi_ccap_asset_eligible:
+      2026-10: [true, true, false, false]
+
+- name: Case 8, the first month starting after August 6 uses the strict limit.
+  period: 2021
+  input:
+    people:
+      parent: *student_parent
+      infant: *infant_in_licensed_care
+    tax_units:
+      tax_unit:
+        members: *zero_members
+    spm_units:
+      spm_unit:
+        <<: *care_expenses
+        members: *zero_members
+        spm_unit_assets: 1_000_000
+    households:
+      household:
+        members: *zero_members
+        state_code: HI
+  output:
+    # July and August use $1,000,000 <= $1,000,000.
+    # September uses $1,000,000 < $1,000,000.
+    hi_ccap_eligible:
+      2021-07: true
+      2021-08: true
+      2021-09: false
+    # Eligible months receive min($18,000 / 12, $1,733) - $0 = $1,500.
+    hi_ccap:
+      2021-07: 1_500
+      2021-08: 1_500
+      2021-09: 0
