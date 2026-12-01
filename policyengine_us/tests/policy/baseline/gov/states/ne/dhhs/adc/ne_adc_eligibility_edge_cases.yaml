@@ -1,0 +1,81 @@
+- name: Nonexempt real estate puts the ADC unit over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+        household_other_real_estate_equity: 7_000
+  output:
+    # $0 cash + $7,000 countable equity > $6,000 for two people.
+    ne_adc_resources_eligible:
+      2026: false
+    ne_adc_eligible: false
+    ne_adc: 0
+
+- name: Citizen adult with only an undocumented child fails ADC eligibility
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+      child:
+        age: 10
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # No person meets both the dependent-child and immigration criteria.
+    ne_adc_eligible: false
+    ne_adc: 0
+
+- name: Pregnancy qualifies an adult-only ADC unit starting in month seven
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month:
+          2026-01: 2
+          2026-05: 6
+          2026-06: 7
+      other_adult:
+        age: 32
+    spm_units:
+      unit:
+        members: [adult, other_adult]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-05: true
+          2026-06: true
+    households:
+      household:
+        members: [adult, other_adult]
+        state_code: NE
+  output:
+    # The last three months of a nine-month pregnancy start in month 7.
+    ne_adc_eligible:
+      2026-01: false
+      2026-05: false
+      2026-06: true
+    ne_adc:
+      2026-01: 0
+      2026-05: 0

@@ -8,7 +8,9 @@ class ne_adc_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://dhhs.ne.gov/Pages/TANF.aspx",
-        "https://dhhs.ne.gov/Pages/Title-468.aspx",
+        "https://nebraskalegislature.gov/laws/statutes.php?statute=43-504",
+        # PDF pages 1, 4 and 6
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=1",
     )
     defined_for = StateCode.NE
 
@@ -29,3 +31,26 @@ class ne_adc_eligible(Variable):
             & income_eligible
             & resources_eligible
         )
+
+    def formula_2015_07_01(spm_unit, period, parameters):
+        members = spm_unit.members
+        p = parameters(period).gov
+        age = members("age", period.this_year)
+        is_student = members("is_in_secondary_school", period)
+        age_limits = p.hhs.tanf.cash.eligibility.age_limit
+        dependent_child = age < where(
+            is_student, age_limits.student, age_limits.non_student
+        )
+        pregnancy_month = members("current_pregnancy_month", period)
+        qualifying_pregnancy = members("is_pregnant", period.this_year) & (
+            pregnancy_month >= p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
+        )
+        immigration_eligible = members(
+            "is_citizen_or_legal_immigrant", period.this_year
+        )
+        has_qualifying_member = spm_unit.any(
+            immigration_eligible & (dependent_child | qualifying_pregnancy)
+        )
+        income_eligible = spm_unit("ne_adc_income_eligible", period)
+        resources_eligible = spm_unit("ne_adc_resources_eligible", period.this_year)
+        return has_qualifying_member & income_eligible & resources_eligible
