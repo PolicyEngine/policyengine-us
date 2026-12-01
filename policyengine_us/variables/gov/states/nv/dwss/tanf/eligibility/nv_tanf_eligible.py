@@ -10,8 +10,7 @@ class nv_tanf_eligible(Variable):
     defined_for = StateCode.NV
 
     def formula(spm_unit, period, parameters):
-        # Use federal demographic eligibility (minor child with deprived parent)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        demographic_eligible = spm_unit("nv_tanf_demographic_eligible", period)
 
         # Must have at least one U.S. citizen or qualified immigrant
         immigration_eligible = (
