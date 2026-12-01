@@ -83,3 +83,14 @@
     state_code: CA
   output:
     mi_fip_earned_income_after_deductions_for_eligibility_person: 0
+
+- name: Qualifying budget drops cents on gross earnings and the percentage deduction
+  period: 2026-01
+  input:
+    age: 35
+    tanf_gross_earned_income: 797.99
+    state_code: MI
+  output:
+    # $797 gross less $200 leaves $597. The $119.40 deduction
+    # enters line C6 as $119, leaving $478.
+    mi_fip_earned_income_after_deductions_for_eligibility_person: 478

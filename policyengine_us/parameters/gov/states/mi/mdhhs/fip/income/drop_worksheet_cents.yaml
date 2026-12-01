@@ -1,0 +1,13 @@
+description: Michigan drops cents from income and deduction amounts entered on the Family Independence Program budget worksheet.
+
+values:
+  0001-01-01: false
+  2023-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Michigan FIP whole-dollar budget worksheet
+  reference:
+    - title: Michigan DHHS Bridges Eligibility Manual 520 - Computing the FIP/RCA/SDA Budget (pp. 1, 3-4)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/520.pdf#page=1

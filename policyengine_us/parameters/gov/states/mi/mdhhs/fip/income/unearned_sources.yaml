@@ -1,0 +1,27 @@
+description: Michigan counts these modeled sources as unearned income in the Family Independence Program budgets.
+
+values:
+  0001-01-01: null
+  2026-10-01:
+    - veterans_benefits
+    - survivor_benefits
+    - rental_income
+    - alimony_income
+    - financial_assistance
+    - dividend_income
+    - interest_income
+    - miscellaneous_income
+    - pension_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+
+metadata:
+  unit: list
+  period: month
+  label: Michigan FIP unearned income sources
+  reference:
+    - title: Michigan DHHS Bridges Eligibility Manual 503 - Income Unearned, Child Support (pp. 10-11)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/503.pdf#page=10
+    - title: Michigan DHHS Bridges Eligibility Manual 518 - FIP/RCA/SDA Income Budgeting, Child Support (p. 2)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=2

@@ -57,9 +57,8 @@
         state_code: MI
   output:
     # Initial eligibility (20% deduction):
-    # Countable = $814 - [$200 + 20%×$614] = $814 - $322.80 = $491.20
-    # Payment standard (size 3) = $583
-    # $491.20 < $583 → ELIGIBLE
+    # Countable = $814 - $200 - $122 (20% of $614, dropping cents) = $492.
+    # Payment standard (size 3) = $583, giving a qualifying deficit of $91.
     mi_fip_income_eligible: true
 
 - name: New applicant family of 3 just above initial threshold
@@ -153,3 +152,16 @@
     # Qualifying deficit = $583 - $580 = $3 (passes)
     # Issuance deficit = $583 - $500 = $83 (passes)
     mi_fip_income_eligible: true
+
+- name: Applicant with a positive qualifying deficit below one dollar fails
+  period: 2026-01
+  input:
+    is_tanf_enrolled: false
+    state_code: MI
+    mi_fip_payment_standard: 478
+    mi_fip_countable_income_for_eligibility: 477.60
+    mi_fip_countable_income_for_benefit: 299
+  output:
+    # Qualifying deficit = $478 - $477.60 = $0.40, below $1.
+    # Issuance deficit = $478 - $299 = $179, above $10.
+    mi_fip_income_eligible: false

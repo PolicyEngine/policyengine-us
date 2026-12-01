@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import (
+    countable_unearned_income,
+)
 
 
 class mi_fip_countable_income_for_benefit(Variable):
@@ -15,8 +18,8 @@ class mi_fip_countable_income_for_benefit(Variable):
 
     # BEM 520 Section D Line 9: "Enter the sum of line 7 and line 8"
     # Line 7: Countable earned income (after per-person deductions)
-    # Line 8: All countable unearned income (gross, no deductions per BEM 503)
-    adds = [
-        "mi_fip_countable_earned_income_for_benefit",
-        "tanf_gross_unearned_income",
-    ]
+    # Line 8: Countable unearned income
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mi.mdhhs.fip.income
+        earned = spm_unit("mi_fip_countable_earned_income_for_benefit", period)
+        return earned + countable_unearned_income(spm_unit, period, p)

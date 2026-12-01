@@ -556,3 +556,149 @@
     mi_fip_income_eligible: false
     mi_fip_eligible: false
     mi_fip: 0
+
+- name: Court-ordered direct support for a child at home is excluded
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child:
+        age: {2026: 5}
+        child_support_received: {2026: 6_000}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-09: true, 2026-11: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+  output:
+    # $6,000 / 12 = $500 monthly support. In September both budgets count
+    # $500, exceeding $478. By November both exclude it, giving a $478 grant.
+    mi_fip_countable_income_for_eligibility: {2026-09: 500, 2026-11: 0}
+    mi_fip_countable_income_for_benefit: {2026-09: 500, 2026-11: 0}
+    mi_fip_income_eligible: {2026-09: false, 2026-11: true}
+    mi_fip_eligible: {2026-09: false, 2026-11: true}
+    mi_fip: {2026-09: 0, 2026-11: 478}
+
+- name: Wages of a minor attending school and living with a parent are excluded
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child:
+        age: {2026: 16}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 7_200}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+  output:
+    # $7,200 / 12 = $600 monthly wages, all excluded in both budgets.
+    # Grant = $478 - $0 = $478.
+    mi_fip_countable_earned_income_for_eligibility: 0
+    mi_fip_countable_earned_income_for_benefit: 0
+    mi_fip_income_eligible: true
+    mi_fip_eligible: true
+    mi_fip: 478
+
+- name: Applicant with 797 dollars in wages has no qualifying deficit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 9_564}
+      child:
+        age: {2026: 5}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+  output:
+    # $9,564 / 12 - $200 = $597.
+    # The qualifying budget subtracts $119 (20% with cents dropped), leaving $478.
+    # The issuance budget subtracts $298 (50% with cents dropped), leaving $299.
+    # $478 - $478 = $0 qualifying deficit, so the grant is $0.
+    mi_fip_countable_earned_income_for_eligibility: 478
+    mi_fip_countable_earned_income_for_benefit: 299
+    mi_fip_income_eligible: false
+    mi_fip: 0
+
+- name: Applicant with 796 dollars in wages has a one dollar qualifying deficit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 9_552}
+      child:
+        age: {2026: 5}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+  output:
+    # $9,552 / 12 - $200 = $596.
+    # The qualifying budget subtracts $119 (20% with cents dropped), leaving $477.
+    # The issuance budget subtracts $298 (50%), leaving $298.
+    # The $1 qualifying deficit passes. Grant = $478 - $298 = $180.
+    mi_fip_countable_earned_income_for_eligibility: 477
+    mi_fip_countable_earned_income_for_benefit: 298
+    mi_fip_income_eligible: true
+    mi_fip: 180
+
+- name: Both budgets drop cents on countable unearned income
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        interest_income: {2026: 1_199.88}
+      child:
+        age: {2026: 5}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+  output:
+    # $1,199.88 / 12 = $99.99. Lines C8 and D8 each take $99.
+    # Grant = $478 - $99 = $379.
+    mi_fip_countable_income_for_eligibility: 99
+    mi_fip_countable_income_for_benefit: 99
+    mi_fip: 379

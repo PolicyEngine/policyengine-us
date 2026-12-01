@@ -25,7 +25,10 @@ class mi_fip_income_eligible(Variable):
         countable_income_for_eligibility = spm_unit(
             "mi_fip_countable_income_for_eligibility", period
         )
-        passes_qualifying_test = countable_income_for_eligibility < payment_standard
+        qualifying_deficit = payment_standard - countable_income_for_eligibility
+        passes_qualifying_test = (qualifying_deficit > 0) & (
+            qualifying_deficit >= p.minimum_qualifying_deficit
+        )
 
         # All groups: Issuance Deficit Test (BEM 520 Section D)
         # - Uses 50% deduction rate (more generous)
