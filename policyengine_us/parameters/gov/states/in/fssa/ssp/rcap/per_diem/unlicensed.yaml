@@ -2,6 +2,8 @@ description: Indiana provides this amount as the daily per diem rate for unlicen
 
 values:
   2004-01-01: 27
+  # The guide gives an income ceiling of $1,125.41 per month.
+  # The July 1, 2008 start date is unverified.
   2008-07-01: 37
 
 metadata:
@@ -11,5 +13,5 @@ metadata:
   reference:
     - title: Indiana Administrative Code, 455 IAC 1-3-3, Per diem reimbursement rates
       href: https://iar.iga.in.gov/code/2026/455/1#455-1-3-3
-    - title: FSSA RCAP Provider Guide (Sept 2017) - confirms $1,125.41 income limit for county homes
-      href: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf
+    - title: FSSA RCAP Provider Guide, p. 11 (county-home gross monthly income ceiling used to infer the $37 per diem)
+      href: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11

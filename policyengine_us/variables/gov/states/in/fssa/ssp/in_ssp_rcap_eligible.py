@@ -9,7 +9,8 @@ class in_ssp_rcap_eligible(Variable):
     defined_for = StateCode.IN
     reference = (
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/in.html",
-        "https://law.justia.com/codes/indiana/title-12/article-10/chapter-6/section-12-10-6-2-1/",
+        "https://iga.in.gov/laws/2025/ic/titles/12/#12-10-6-2.1",
+        "https://www.in.gov/fssa/resource-guide/#Residential_Care_Assistance_Program",
     )
 
     def formula(person, period, parameters):
