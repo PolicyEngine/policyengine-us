@@ -220,3 +220,143 @@
     la_ccap_eligible: false
     # An ineligible household receives $0.
     la_ccap: 0
+
+- name: Twenty minimum-wage hours count alongside subminimum hours.
+  period: 2026-02
+  input:
+    <<: &activity_household
+      spm_units: {family: {members: [parent, child]}}
+      households: {home: {members: [parent, child], state_code: {2026: LA}}}
+    people:
+      parent:
+        age: {2026: 30}
+        # (20 x $7.25 + 20 x $5) x 52 = $12,740. Only 20 hours qualify.
+        weekly_hours_worked_before_lsr: {2026: 40}
+        weeks_worked: {2026: 52}
+        employment_income: {2026: 12_740}
+        la_ccap_minimum_wage_weekly_hours: 20
+      child: &activity_toddler
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+  output: &activity_passes
+    la_ccap_activity_eligible: true
+    la_ccap_eligible: true
+    # Zero copay. min($14,400 / 12, $42 x 22) = $924.
+    la_ccap: 924
+
+- name: A higher-paying job cannot make subminimum hours count.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # (15 x $20 + 15 x $5) x 52 = $19,500. Only 15 hours qualify.
+        weekly_hours_worked_before_lsr: {2026: 30}
+        weeks_worked: {2026: 52}
+        employment_income: {2026: 19_500}
+        la_ccap_minimum_wage_weekly_hours: 15
+      child: *activity_toddler
+  output: &activity_fails
+    la_ccap_activity_eligible: false
+    la_ccap_eligible: false
+    la_ccap: 0
+
+- name: Zero reported qualifying hours take precedence over annual totals.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # $7,540 / (52 x 20) = $7.25, but 0 qualifying hours in February
+        # is below the 20-hour minimum.
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_540}
+        la_ccap_minimum_wage_weekly_hours: 0
+      child: *activity_toddler
+  output: *activity_fails
+
+- name: An active 26-week job paid at the minimum wage qualifies.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # 20 x 26 x $7.25 = $3,770.
+        weeks_worked: {2026: 26}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 3_770}
+      child: *activity_toddler
+  output: *activity_passes
+
+- name: A fractional weekly schedule paid exactly at the floor qualifies.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # 20.2 x 52 x $7.25 = $7,615.40.
+        weekly_hours_worked_before_lsr: {2026: 20.2}
+        employment_income: {2026: 7_615.40}
+      child: *activity_toddler
+  output: *activity_passes
+
+- name: One cent below the annual wage floor fails.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # 20 x 52 x $7.25 = $7,540.00, greater than $7,539.99.
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_539.99}
+      child: *activity_toddler
+  output: *activity_fails
+
+- name: Specified service business earnings count toward the wage floor.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # $17,000 exceeds the floor of 20 x 52 x $7.25 = $7,540.
+        weekly_hours_worked_before_lsr: {2026: 20}
+        sstb_self_employment_income: {2026: 17_000}
+      child: *activity_toddler
+  output: *activity_passes
+
+- name: Active partnership earnings count toward the wage floor.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # $17,000 exceeds the floor of 20 x 52 x $7.25 = $7,540.
+        weekly_hours_worked_before_lsr: {2026: 20}
+        partnership_self_employment_net_earnings: {2026: 17_000}
+      child: *activity_toddler
+  output: *activity_passes
+
+- name: Adjusted wages and hours preserve eligibility at the same pay rate.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # 40 x 52 x $7.25 = $15,080. After a one-hour weekly reduction,
+        # 39 x 52 x $7.25 = $14,703, and 39 still exceeds 20.
+        weekly_hours_worked_before_lsr: {2026: 40}
+        weekly_hours_worked_behavioural_response: {2026: -1}
+        employment_income_before_lsr: {2026: 15_080}
+        labor_supply_behavioral_response: {2026: -377}
+        employment_income_behavioral_response: {2026: -377}
+      child: *activity_toddler
+  output: *activity_passes

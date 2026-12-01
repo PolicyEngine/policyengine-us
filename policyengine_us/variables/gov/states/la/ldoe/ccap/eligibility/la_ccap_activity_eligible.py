@@ -13,10 +13,10 @@ class la_ccap_activity_eligible(Variable):
         gov = parameters(period).gov
         p = gov.states.la.ldoe.ccap
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        student = person("is_full_time_student", period.this_year)
-        disabled = person("is_disabled", period.this_year)
+        year = period.this_year
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        student = person("is_full_time_student", year)
+        disabled = person("is_disabled", year)
         # LAC 28:CLXV.509.A.5.d reduces the hours requirement for households
         # that qualify for special needs child care (§103).
         has_special_needs_child = (
@@ -34,17 +34,28 @@ class la_ccap_activity_eligible(Variable):
         # certification state we don't model.
         # LAC 28:CLXV.509.A.5.a.i counts work hours paid at or above the
         # federal minimum hourly wage.
-        wages = add(person, period.this_year, p.income.wage_sources)
-        self_employment = max_(
-            add(person, period.this_year, p.income.self_employment_sources), 0
+        verified_hours = person("la_ccap_minimum_wage_weekly_hours", period)
+        # Annual totals can only estimate a single rate across all hours.
+        hours = person("weekly_hours_worked", year)
+        weeks = person("weeks_worked", year)
+        weeks = where(weeks > 0, weeks, WEEKS_IN_YEAR)
+        wages = add(person, year, p.income.wage_sources)
+        self_employment_sources = p.income.self_employment_sources + [
+            "sstb_self_employment_income",
+            "partnership_self_employment_net_earnings",
+        ]
+        self_employment = max_(add(person, year, self_employment_sources), 0)
+        annual_earnings = wages.astype(float) + self_employment
+        minimum_annual_earnings = hours.astype(float) * weeks * gov.dol.minimum_wage
+        # Compare dollar amounts at cent precision to include exact-floor pay.
+        meets_wage_floor = np.round(annual_earnings, 2) >= np.round(
+            minimum_annual_earnings, 2
         )
-        annual_earnings = wages + self_employment
-        minimum_annual_earnings = hours * WEEKS_IN_YEAR * gov.dol.minimum_wage
-        meets_work_requirement = (hours >= spm_unit.project(required_hours)) & (
-            annual_earnings >= minimum_annual_earnings
-        )
+        estimated_hours = where(meets_wage_floor, hours, 0)
+        countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
+        meets_work_requirement = countable_hours >= spm_unit.project(required_hours)
         meets = meets_work_requirement | student | disabled
         failing_adults = spm_unit.sum(is_head_or_spouse & ~meets)
         # §509.A.5.b waives the requirement for homeless parents.
-        homeless = spm_unit.household("is_homeless", period.this_year)
+        homeless = spm_unit.household("is_homeless", year)
         return (failing_adults == 0) | homeless
