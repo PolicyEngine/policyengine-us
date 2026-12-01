@@ -1,5 +1,5 @@
 # Wyoming POWER Benefit Amount Tests
-# Round the monthly grant down to whole dollars from December 2024.
+# DFS Manual Section 1101(F)(7) rounds the monthly grant down to whole dollars.
 # Source: Wyoming DFS Policy Manual Section 1101
 
 - name: Case 1, eligible with income below payment standard.
@@ -190,3 +190,87 @@
     wy_power_gross_unearned_income: [100.5, 0]
     wy_power_countable_income: 100.5
     wy_power: 781
+
+- name: Two monthly income amounts totaling $881 leave a one-dollar grant.
+  period: 2026-07
+  input: &one_dollar_family
+    people:
+      parent:
+        age: {"2026": 30}
+        alimony_income: {"2026": 1_483.56}
+        child_support_received: {"2026": 9_088.44}
+      child: {age: {"2026": 10}}
+    spm_units:
+      family: {members: [parent, child], wy_power_shelter_qualified: true}
+    households:
+      home: {members: [parent, child], state_code: {"2026": WY}}
+  output:
+    # $123.63 + $757.37 = $881. The July grant is $882 - $881 = $1.
+    wy_power_countable_income: 881
+    wy_power_income_eligible: true
+    wy_power: 1
+
+- name: Two monthly income amounts totaling $882 fail the strict income test.
+  period: 2026-07
+  input:
+    <<: *one_dollar_family
+    people:
+      parent:
+        age: {"2026": 30}
+        alimony_income: {"2026": 862.32}
+        child_support_received: {"2026": 9_721.68}
+      child: {age: {"2026": 10}}
+  output:
+    # $71.86 + $810.14 = $882, exactly the July standard.
+    wy_power_countable_income: 882
+    wy_power_income_eligible: false
+    wy_power_eligible: false
+    wy_power: 0
+
+- name: A one-cent grant rounds down to zero while income eligibility passes.
+  period: 2026-07
+  input:
+    <<: *one_dollar_family
+    people:
+      parent:
+        age: {"2026": 30}
+        alimony_income: {"2026": 1_483.56}
+        child_support_received: {"2026": 9_100.32}
+      child: {age: {"2026": 10}}
+  output:
+    # $123.63 + $758.36 = $881.99, below $882. Floor($882 - $881.99) = $0.
+    wy_power_countable_income: 881.99
+    wy_power_income_eligible: true
+    wy_power_eligible: true
+    wy_power: 0
+
+- name: Negative countable income leaves the grant capped at the standard.
+  period: 2026-07
+  input:
+    state_code: {"2026": WY}
+    wy_power_payment_standard: 882
+    wy_power_countable_income: -0.50
+    wy_power_eligible: true
+  output:
+    # $882 - (-$0.50) = $882.50. The payment standard caps the grant at $882.
+    wy_power_income_eligible: true
+    wy_power: 882
+
+- name: The model starts rounding grants with the July 2026 payment schedule.
+  period: 2026-06
+  input:
+    state_code: {"2026": WY}
+    wy_power_payment_standard: {"2026-06": 882, "2026-07": 882}
+    wy_power_countable_income: {"2026-06": 100.50, "2026-07": 100.50}
+    wy_power_eligible: {"2026-06": true, "2026-07": true}
+  output:
+    # Hold the standard fixed. $882 - $100.50 = $781.50, which rounds to $781 in July.
+    wy_power: {"2026-06": 781.50, "2026-07": 781}
+
+- name: Annual TANF includes six one-dollar Wyoming POWER grants.
+  period: 2026
+  input: *one_dollar_family
+  output:
+    # $881 exceeds $847 in January through June. July through December pay
+    # $882 - $881 = $1 a month, for a total of $6.
+    tanf_if_takes_up: 6

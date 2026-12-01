@@ -20,6 +20,7 @@ class wy_power(Variable):
         benefit = max_(payment_standard - countable_income, 0)
         return min_(benefit, payment_standard)
 
-    def formula_2024_12_01(spm_unit, period, parameters):
-        # Round the grant down to whole dollars under DFS Manual 1101(F)(7).
+    def formula_2026_07_01(spm_unit, period, parameters):
+        # Apply DFS Manual 1101(F)(7) with the July 2026 payment standards.
+        # The manual gives no original effective date for rounding.
         return np.floor(wy_power.formula(spm_unit, period, parameters))
