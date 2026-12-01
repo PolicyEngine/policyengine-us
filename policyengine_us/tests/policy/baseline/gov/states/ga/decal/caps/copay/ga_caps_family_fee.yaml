@@ -9,7 +9,7 @@
 # Fee waived (§ 9.5.1) for: minor parents (age <= 17),
 # children in DFCS custody, and income <= 10% FPL.
 #
-# The 2025 FPG applies from January to March 2026. It is $26,650 for three and $21,150 for two.
+# The 2025 FPG applies in January and February 2026. It is $26,650 for three and $21,150 for two.
 # 2026 FPG family of 3: 15,960 + 5,680 * 2 = $27,320
 # 2026 FPG family of 2: 15,960 + 5,680 = $21,640
 
@@ -535,3 +535,103 @@
     # floor(10,821 * 0.05 / 52) = $10/week. 10 * 52 / 12 = $43.33/month.
     ga_caps_family_fee:
       2026-11: 43.33
+
+- name: Split earnings exactly at the seven-person guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 0.49}
+      b: {age: 35, employment_income: 50_039.51}
+      c: &young_child {age: 4}
+      d: *young_child
+      e: *young_child
+      f: *young_child
+      g: *young_child
+    spm_units: {family: {members: &seven [a, b, c, d, e, f, g]}}
+    households: {home: {members: *seven, state_code: GA}}
+  output:
+    # $0.49 + $50,039.51 = $50,040, exactly 100% of the guideline.
+    # floor(50,040 * 0.05 / 52) = $48/week. 48 * 52 / 12 = $208/month.
+    ga_caps_family_fee: {2026-11: 208}
+
+- name: Split earnings one cent above the nine-person guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 32_768.99}
+      b: {age: 35, employment_income: 28_631.02}
+      c: *young_child
+      d: *young_child
+      e: *young_child
+      f: *young_child
+      g: *young_child
+      h: *young_child
+      i: *young_child
+    spm_units: {family: {members: &nine [a, b, c, d, e, f, g, h, i]}}
+    households: {home: {members: *nine, state_code: GA}}
+  output:
+    # $32,768.99 + $28,631.02 = $61,400.01, one cent above $61,400.
+    # floor(61,400.01 * 0.07 / 52) = $82/week. 82 * 52 / 12 = $355.33/month.
+    ga_caps_family_fee: {2026-11: 355.33}
+
+- name: Split earnings exactly at the fourteen-person guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 24_578.99}
+      b: {age: 35, employment_income: 65_221.01}
+      c: *young_child
+      d: *young_child
+      e: *young_child
+      f: *young_child
+      g: *young_child
+      h: *young_child
+      i: *young_child
+      j: *young_child
+      k: *young_child
+      l: *young_child
+      m: *young_child
+      n: *young_child
+    spm_units: {family: {members: &fourteen [a, b, c, d, e, f, g, h, i, j, k, l, m, n]}}
+    households: {home: {members: *fourteen, state_code: GA}}
+  output:
+    # $24,578.99 + $65,221.01 = $89,800, exactly 100% of the guideline.
+    # floor(89,800 * 0.05 / 52) = $86/week. 86 * 52 / 12 = $372.67/month.
+    ga_caps_family_fee: {2026-11: 372.67}
+
+- name: November one dollar below the three-person 10 percent cutoff.
+  period: 2026
+  input:
+    people: {a: {age: 30, employment_income: 2_731}, b: *young_child, c: *young_child}
+    spm_units: {family: {members: &three [a, b, c]}}
+    households: {home: {members: *three, state_code: GA}}
+  output:
+    # $2,731 is below 10% of $27,320 ($2,732), so the fee is $0.
+    ga_caps_family_fee: {2026-11: 0}
+
+- name: November one dollar below the two-person 50 percent cutoff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: {age: 30, employment_income: 10_819}, b: *young_child}
+    spm_units: &two_spm {family: {members: &two [a, b]}}
+    households: &two_home {home: {members: *two, state_code: GA}}
+  output:
+    # $10,819 is below 50% of $21,640 ($10,820).
+    # floor(10,819 * 0.03 / 52) = $6/week. 6 * 52 / 12 = $26/month.
+    ga_caps_family_fee: {2026-11: 26}
+
+- name: November one dollar below the two-person 100 percent cutoff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: {age: 30, employment_income: 21_639}, b: *young_child}
+    spm_units: *two_spm
+    households: *two_home
+  output:
+    # $21,639 is below $21,640.
+    # floor(21,639 * 0.05 / 52) = $20/week. 20 * 52 / 12 = $86.67/month.
+    ga_caps_family_fee: {2026-11: 86.67}

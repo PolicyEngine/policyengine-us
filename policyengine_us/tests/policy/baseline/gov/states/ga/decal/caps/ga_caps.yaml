@@ -570,10 +570,10 @@
     ga_caps:
       2026-11: 307.67
 
-- name: The March 2 guideline takes effect in the first full month.
+- name: The March fee represents an assessment on or after March 2.
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &guideline_transition_household
     people:
       parent:
         age: 30
@@ -605,12 +605,23 @@
       # $21,400 exceeds $21,150. floor(21,400 * 0.07 / 52) = $28/week.
       # 28 * 52 / 12 = $121.33/month.
       2026-01: 121.33
-      2026-03: 121.33
+      2026-02: 121.33
       # $21,400 is below $21,640. floor(21,400 * 0.05 / 52) = $20/week.
       # 20 * 52 / 12 = $86.67/month.
+      2026-03: 86.67
       2026-04: 86.67
     ga_caps:
-      # Subtract each fee from the $100 weekly charge and multiply by 52 / 12.
+      # ($100 - $28) * 52 / 12 = $312/month before the adoption.
       2026-01: 312
-      2026-03: 312
+      2026-02: 312
+      # ($100 - $20) * 52 / 12 = $346.67/month under the 2026 guideline.
       2026-04: 346.67
+
+- name: The March subsidy deducts the fee for an assessment on or after March 2.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *guideline_transition_household
+  output:
+    # ($100 - floor(21,400 * 0.05 / 52)) * 52 / 12 = $346.67/month.
+    ga_caps:
+      2026-03: 346.67
