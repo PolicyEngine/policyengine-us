@@ -1,1 +1,1 @@
-Use Louisiana's published whole-dollar Child Care Assistance Program income limits and copay bands. Calculate copays from attendance days for part-time care.
+Aligned Louisiana CCAP copay bands with the published tables, applied the exact income limit, and used fixed monthly copays subject to a family cap.

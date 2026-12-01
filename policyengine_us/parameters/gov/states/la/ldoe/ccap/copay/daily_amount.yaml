@@ -1,4 +1,4 @@
-description: Louisiana charges this daily co-payment per child under the Child Care Assistance Program, by household income as a share of the state median income. From February 2024, each threshold after zero is the share used to calculate the prior band's whole-dollar income top.
+description: Louisiana publishes this daily co-payment per child under the Child Care Assistance Program, by household income as a share of the state median income. From February 2024, each threshold after zero is the share used to calculate the prior band's whole-dollar income top.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -6,8 +6,8 @@ metadata:
   period: day
   label: Louisiana CCAP daily co-payment by share of state median income
   reference:
-    - title: LDOE 2026 Sliding Fee Scale (effective February 1, 2026; printed band tops equal these shares of the state median income, rounded to whole dollars)
-      href: https://www.louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf
+    - title: LDOE March 2026 Early Childhood Provider Updates, 2026 Sliding Fee Scale
+      href: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(march-2026).pdf#page=11
     - title: LDOE February 2025 Early Childhood Provider Updates, 2025 Sliding Fee Scale
       href: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(february-2025).pdf#page=8
     - title: LDOE 2024 Sliding Fee Scale (effective February 1, 2024, archived)
@@ -16,7 +16,7 @@ metadata:
       href: https://web.archive.org/web/20230327170902/https://www.louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf?sfvrsn=a5728c1f_29
     - title: LDOE 2022 Sliding Fee Scale (archived)
       href: https://web.archive.org/web/20220209001401/https://www.louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf?sfvrsn=2
-    - title: Louisiana CCDF State Plan FFY 2025-2027, Section 3.1.2 (per-child monthly copays of $44 to $220 at 22 days)
+    - title: Louisiana CCDF State Plan FFY 2025-2027, Section 3.1.2 (per-child monthly copays of $44 to $220)
       href: https://doe.louisiana.gov/docs/default-source/early-childhood/approved-2025-2027-ccdf-state-plan.pdf#page=42
     - title: Louisiana CCDF State Plan FFY 2022-2024, Section 3.1.3.g (copay as a daily rate)
       href: https://www.louisianabelieves.com/docs/default-source/early-childhood/2022-2024-ccdf-approved-state-plan.pdf#page=69

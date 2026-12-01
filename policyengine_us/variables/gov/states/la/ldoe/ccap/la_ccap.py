@@ -15,9 +15,13 @@ class la_ccap(Variable):
         daily_rate = person("la_ccap_daily_rate", period)
         monthly_days = person("la_ccap_monthly_days", period)
         copay_days = person("la_ccap_copay_days", period)
-        unit_copay = spm_unit("la_ccap_daily_copay", period)
-        child_copay = spm_unit.project(unit_copay)
+        total_copay_days = spm_unit.sum(copay_days)
+        total_copay = spm_unit("la_ccap_total_copay", period)
+        # Allocate the family fee equally across children with a monthly fee.
+        # For earlier daily fees, allocate in proportion to billed days.
+        copay_per_day = total_copay / where(total_copay_days > 0, total_copay_days, 1)
+        child_copay = spm_unit.project(copay_per_day) * copay_days
         monthly_expense = person("pre_subsidy_childcare_expenses", period)
         capped_charge = min_(monthly_expense, daily_rate * monthly_days)
-        per_child = max_(capped_charge - child_copay * copay_days, 0)
+        per_child = max_(capped_charge - child_copay, 0)
         return spm_unit.sum(per_child)
