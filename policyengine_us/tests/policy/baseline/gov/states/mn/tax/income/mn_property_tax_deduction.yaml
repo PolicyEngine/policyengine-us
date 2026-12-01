@@ -1,6 +1,5 @@
 # 2025 M1SA lines 5–8 combine net eligible real estate tax and personal
-# property tax and apply the filing-status cap. Line 26 produces no
-# reduction at the adjusted gross incomes used here.
+# property tax and apply the filing-status cap before the line 26 reduction.
 # https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf
 # https://www.revisor.mn.gov/statutes/2025/cite/290.0122#stat.290.0122.3
 - name: Case 1, single filer combines property taxes under the Minnesota cap.
@@ -121,3 +120,80 @@
     # $4,000 + $1,000 + $3,000 + $4,000 = $12,000, capped at $10,000.
     mn_property_tax_deduction: 10_000
     mn_itemized_deductions: 10_000
+
+- name: An over-rebate cannot reduce otherwise deductible mortgage interest.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    real_estate_taxes: -1_000
+    home_mortgage_interest: 16_000
+    first_home_mortgage_balance: 200_000
+    first_home_mortgage_origination_year: 2020
+  output:
+    # A net property tax of -$1,000 gives a $0 deduction. All $16,000
+    # of interest qualifies, so taxable income is $100,000 - $16,000.
+    mn_property_tax_deduction: 0
+    mn_itemized_deductions: 16_000
+    mn_deductions: 16_000
+    mn_taxable_income: 84_000
+
+- name: Qualifying personal property taxes alone count while income taxes do not.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 50_000
+    mn_personal_property_taxes: 3_000
+    state_and_local_sales_or_income_tax: 15_000
+  output:
+    # $0 real estate tax + $3,000 personal property tax = $3,000.
+    # The $15,000 of state and local income tax does not enter the sum.
+    mn_property_tax_deduction: 3_000
+    mn_itemized_deductions: 3_000
+
+- name: Separate returns in the same household have independent Minnesota caps.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        real_estate_taxes: 6_000
+      second:
+        mn_personal_property_taxes: 4_000
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        adjusted_gross_income: 50_000
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        adjusted_gross_income: 50_000
+    households:
+      household:
+        members: [first, second]
+        state_code: MN
+  output:
+    # The first return caps $6,000 at $5,000. The second deducts all $4,000.
+    mn_property_tax_deduction: [5_000, 4_000]
+    mn_itemized_deductions: [5_000, 4_000]
+
+- name: The Minnesota AGI reduction uses the capped taxes.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    adjusted_gross_income: [238_950, 239_950]
+    real_estate_taxes: [10_000, 10_000]
+    mn_personal_property_taxes: [2_000, 2_000]
+  output:
+    # Cap $12,000 at $10,000. Reduce that by 3% of $0 or $1,000
+    # above the $238,950 AGI threshold, giving $10,000 or $9,970.
+    mn_property_tax_deduction: [10_000, 10_000]
+    mn_itemized_deductions: [10_000, 9_970]

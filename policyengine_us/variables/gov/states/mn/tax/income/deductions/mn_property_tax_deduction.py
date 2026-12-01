@@ -10,12 +10,13 @@ class mn_property_tax_deduction(Variable):
     documentation = (
         "Before 2019, real estate taxes limited by the federal SALT cap. "
         "From 2019, combined qualifying real estate and personal property taxes "
-        "limited by the Minnesota cap for the filing status."
+        "are floored at zero and limited by the Minnesota cap for the filing status."
     )
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.3",
         # Laws 2019, First Special Session, chapter 6, article 1, section 16
         "https://www.revisor.mn.gov/laws/2019/1/Session+Law/Chapter/6/",
+        "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf#page=3",
     )
     defined_for = StateCode.MN
 
@@ -33,4 +34,4 @@ class mn_property_tax_deduction(Variable):
             period
         ).gov.states.mn.tax.income.deductions.itemized.property_taxes
         filing_status = tax_unit("filing_status", period)
-        return min_(property_taxes, p.cap[filing_status])
+        return min_(max_(property_taxes, 0), p.cap[filing_status])
