@@ -1,0 +1,148 @@
+- name: Social Security issued to a child is excluded from ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+      child:
+        age: 4
+        social_security: 20_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # Count $30,000 in wages and $0 of the child's $20,000 in Social Security.
+    # $30,000 is below the $34,103.82 January limit, so the school-day slot is $15,638.
+    wa_eceap_family_income: 30_000
+    wa_eceap_eligible:
+      2026-01: [false, true]
+    wa_eceap: [0, 15_638]
+
+- name: Court-ordered child support paid reduces ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 50_000
+        child_support_expense: 20_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $50,000 in wages minus $20,000 in support paid is $30,000.
+    # $30,000 is below the $34,103.82 January limit, so the school-day slot is $15,638.
+    wa_eceap_family_income: 30_000
+    wa_eceap_eligible:
+      2026-01: [false, true]
+    wa_eceap: [0, 15_638]
+
+- name: ECEAP income cannot fall below zero when support exceeds income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5_000
+        child_support_expense: 5_100
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $5,000 in wages minus $5,100 in support paid is -$100, which floors to $0.
+    wa_eceap_family_income: 0
+
+- name: Social Security issued to a parent counts as ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        social_security: 20_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $30,000 in wages plus $20,000 in adult Social Security is $50,000.
+    # $50,000 is above the $34,103.82 January limit, so the child receives $0.
+    wa_eceap_family_income: 50_000
+    wa_eceap_eligible:
+      2026-01: [false, false]
+    wa_eceap: [0, 0]
+
+- name: ECEAP counts mixed cash income and excludes SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 24_000
+        self_employment_income: 4_000
+        unemployment_compensation: 2_000
+        interest_income: 1_000
+        child_support_received: 1_500
+      child:
+        age: 4
+      sibling:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        tanf: 2_500
+        snap: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: WA
+  output:
+    # $24,000 + $4,000 + $2,000 + $1,000 + $1,500 + $2,500 = $35,000.
+    # SNAP contributes $0.
+    wa_eceap_family_income: 35_000
