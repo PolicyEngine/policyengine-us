@@ -1,0 +1,16 @@
+description: Michigan determines Child Development and Care payments and contributions for each child receiving care using that child's eligibility category.
+values:
+  0000-01-01: false
+  2026-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Michigan CDC child-specific payments and contributions
+  reference:
+    - title: "BEM 205, CDC Group Composition #page 1-2"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/205.pdf#page=1
+    - title: "BEM 703, CDC Program Requirements #page 15-17"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=15
+    - title: "BEM 706, CDC Payments #page 1-3,6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/706.pdf#page=1

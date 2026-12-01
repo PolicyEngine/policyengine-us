@@ -8,8 +8,9 @@ class mi_ccap_eligible_child(Variable):
     definition_period = MONTH
     defined_for = StateCode.MI
     reference = (
+        # PDF pages 1-2, 15-17
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=1",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=2",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/706.pdf#page=1",
     )
 
     def formula(person, period, parameters):
@@ -53,4 +54,10 @@ class mi_ccap_eligible_child(Variable):
             "is_ccdf_immigration_eligible_child", period.this_year
         )
         is_dependent = person("is_tax_unit_dependent", period.this_year)
-        return age_eligible & immigration_eligible & is_dependent
+        eligible = age_eligible & immigration_eligible & is_dependent
+        if p.child_specific_payments:
+            in_care = person("mi_ccap_child_in_care", period)
+            income_eligible = person.spm_unit("mi_ccap_income_eligible", period)
+            income_waived = person("mi_ccap_child_income_waived", period)
+            eligible = eligible & in_care & (income_eligible | income_waived)
+        return eligible

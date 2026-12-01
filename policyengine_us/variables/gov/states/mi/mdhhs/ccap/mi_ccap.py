@@ -28,6 +28,29 @@ class mi_ccap(Variable):
         # pre_subsidy_childcare_expenses is annual; accessing it with the bare
         # monthly period auto-divides it to a monthly amount.
         monthly_expense = person("pre_subsidy_childcare_expenses", period)
+        p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
+        if p.child_specific_payments:
+            year = period.this_year
+            annual_expense = person("pre_subsidy_childcare_expenses", year)
+            unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+            is_child = person("is_child", year)
+            child_count = spm_unit.sum(is_child)
+            generic_share = (
+                spm_unit.project(unit_bill / max_(child_count, 1)) * is_child
+            )
+            matches_generic_split = annual_expense == generic_share.astype(
+                annual_expense.dtype
+            )
+            # Reallocate only pooled charges. Keep separately reported bills.
+            pooled_bill = (unit_bill > 0) & spm_unit.all(matches_generic_split)
+            in_care = person("mi_ccap_child_in_care", period)
+            care_count = spm_unit.sum(in_care)
+            monthly_share = unit_bill / max_(care_count, 1) / MONTHS_IN_YEAR
+            monthly_expense = where(
+                spm_unit.project(pooled_bill),
+                spm_unit.project(monthly_share),
+                monthly_expense,
+            )
         capped_payment = min_(monthly_payment, monthly_expense)
         total_payment = spm_unit.sum(capped_payment * is_eligible_child)
 

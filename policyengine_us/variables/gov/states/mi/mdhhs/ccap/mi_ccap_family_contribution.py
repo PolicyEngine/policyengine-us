@@ -60,9 +60,6 @@ class mi_ccap_family_contribution(Variable):
         per_child_fc = fc.per_child[band]
         family_limit = fc.family_limit[band]
 
-        # The family contribution is waived entirely for income-waived groups.
-        income_waived = spm_unit("mi_ccap_income_waived", period)
-
         # BEM 706 / RFT 270 p.3: the contribution is also waived per child when
         # the child attends a licensed provider (center or family/group home) at
         # the star waiver threshold or higher. License-exempt providers have no
@@ -84,8 +81,11 @@ class mi_ccap_family_contribution(Variable):
             [1, 2, 3, 4, 5],
         )
         star_waived = is_licensed & (star_level >= fc.star_waiver_threshold)
-        child_pays = is_eligible_child & ~star_waived
+        if p.eligibility.child_specific_payments:
+            income_waived = person("mi_ccap_child_income_waived", period)
+        else:
+            income_waived = spm_unit.project(spm_unit("mi_ccap_income_waived", period))
+        child_pays = is_eligible_child & ~star_waived & ~income_waived
         num_paying_children = spm_unit.sum(child_pays)
         total_fc = per_child_fc * num_paying_children
-        capped_fc = min_(total_fc, family_limit)
-        return where(income_waived, 0, capped_fc)
+        return min_(total_fc, family_limit)
