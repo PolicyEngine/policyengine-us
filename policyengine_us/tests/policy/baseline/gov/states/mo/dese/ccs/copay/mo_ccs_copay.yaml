@@ -6,9 +6,9 @@
 # income equals gross countable income here. The daily fee comes from
 # copay/daily_fee/{full,half,part}_unit by tier and the child's time unit;
 # monthly fee = sum over paying children of daily_fee * attending days.
-# A paying child is an eligible, non-disabled child attending care (days > 0).
-# $1/year minimum (1/12 per month) applies when only-TANF or GROSS income < 25%
-# SMI (the 25% SMI floor keys on gross income per Manual 2025.010 item 3).
+# A paying child is eligible, attends care (days > 0), and has no fee waiver.
+# From October 2024, the $1/year minimum ($1/12 per month) requires a paying
+# child in a TANF household or one with gross income below 25% of SMI.
 #
 # 2025 values used below (test period 2025-01, which uses 2025 FPG to match the
 # Nov-2025 chart dollar bands and the 2025-10-01 copay schedule):
@@ -851,3 +851,39 @@
     # non-special-needs child would pay $5 * 20 = $100, but an SSI recipient is a
     # child with special needs (5 CSR 25-200.050(11)(A)) and is waived.
     mo_ccs_copay: 0
+
+- name: A protective-services infant owes no minimum sliding fee at zero income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 0
+        is_full_time_student: true
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        receives_or_needs_protective_services: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: LICENSED_CENTER
+    tax_units:
+      unit:
+        members: [parent, infant]
+    spm_units:
+      unit:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 30_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MO
+        county: JACKSON_COUNTY_MO
+  output:
+    # The only attending child is fee-exempt, so the fee is $0 * 20 = $0.
+    # The subsidy is min($120 * 20, $30,000 / 12) - $0 = $2,400.
+    mo_ccs_copay: 0
+    mo_ccs: 2_400

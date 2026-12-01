@@ -17,7 +17,8 @@ class mo_ccs_copay(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mo.dese.ccs.copay
+        p_ccs = parameters(period).gov.states.mo.dese.ccs
+        p = p_ccs.copay
         adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
 
         # The sliding fee tier is read from the household-size ladder by
@@ -64,8 +65,8 @@ class mo_ccs_copay(Variable):
         is_eligible_child = person("mo_ccs_eligible_child", period)
         is_special_needs = person("mo_ccs_special_needs", period)
         days = person("childcare_attending_days_per_month", period.this_year)
-        in_care = is_eligible_child & ~is_special_needs & (days > 0)
-        monthly_fee = spm_unit.sum(daily_fee * days * in_care)
+        pays_sliding_fee = is_eligible_child & ~is_special_needs & (days > 0)
+        monthly_fee = spm_unit.sum(daily_fee * days * pays_sliding_fee)
 
         # Households whose only income is Temporary Assistance, or whose gross
         # income is below the state median income floor, pay only the minimum
@@ -75,5 +76,9 @@ class mo_ccs_copay(Variable):
         smi_floor = spm_unit("hhs_smi", period) * p.smi_minimum_rate
         is_tanf = spm_unit("is_tanf_enrolled", period)
         pays_minimum = is_tanf | (gross_income < smi_floor)
+        # At least one child in care must be subject to the sliding fee.
+        pays_minimum &= spm_unit.any(pays_sliding_fee) | (
+            not p_ccs.payment_rules_in_effect
+        )
         minimum_fee = p.minimum_annual_fee / MONTHS_IN_YEAR
         return where(pays_minimum, minimum_fee, monthly_fee)
