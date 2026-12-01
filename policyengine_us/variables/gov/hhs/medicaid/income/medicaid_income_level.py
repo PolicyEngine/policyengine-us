@@ -85,7 +85,7 @@ def medicaid_income_eligible(
 
 
 def medicaid_child_income_eligible(person, period, parameters, income_limit):
-    """Apply the lower Ohio limit to children with other creditable coverage."""
+    """Apply Ohio's coverage tiers and round each tier's disregard separately."""
     ohio_medicaid = parameters(period).gov.states.oh.odm.medicaid
     ohio_limit = ohio_medicaid.child_income_limit_with_other_coverage
     ohio = person.household("state_code", period) == StateCode.OH
@@ -95,7 +95,7 @@ def medicaid_child_income_eligible(person, period, parameters, income_limit):
     uses_ohio_limit = ohio & has_other_coverage & (ohio_limit <= income_limit)
     effective_limit = where(uses_ohio_limit, ohio_limit, income_limit)
     # Ohio publishes separate whole-dollar amounts for the standard and disregard.
-    disregard = where(uses_ohio_limit, ohio_medicaid.child_fpl_disregard, 0)
+    disregard = where(ohio, ohio_medicaid.child_fpl_disregard, 0)
     return medicaid_income_eligible(
         person, period, parameters, effective_limit, separate_fpl_disregard=disregard
     )

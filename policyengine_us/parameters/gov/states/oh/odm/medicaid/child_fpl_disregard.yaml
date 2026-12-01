@@ -1,4 +1,4 @@
-description: Ohio deducts this share of the federal poverty guideline when comparing household income with the highest applicable MAGI standard.
+description: Share of the federal poverty guideline rounded separately as the disregard already included in Ohio's Medicaid child income limits.
 values:
   0000-01-01: 0
   2017-01-01: 0.05

@@ -362,11 +362,11 @@
   output:
     is_older_child_for_medicaid: true
 
-- name: Ohio counts TRICARE and IHS for each covered child
+- name: Ohio counts TRICARE and treats IHS-only children as uninsured
   period: 2026
   input:
-    # 180% exceeds 156% + 5% for covered children and is below 206% + 5%
-    # for the uninsured child. Each child's coverage is evaluated separately.
+    # 180% exceeds 156% + 5% for the TRICARE child and is below 206% + 5%
+    # for the IHS-only and uninsured children.
     people:
       tricare:
         age: 10
@@ -384,8 +384,8 @@
         state_code: OH
         members: [tricare, ihs, uninsured]
   output:
-    oh_medicaid_child_has_other_creditable_coverage: [true, true, false]
-    is_older_child_for_medicaid: [false, false, true]
+    oh_medicaid_child_has_other_creditable_coverage: [true, false, false]
+    is_older_child_for_medicaid: [false, true, true]
 
 - name: Ohio rounds the insured child standard and disregard separately
   period: 2026
@@ -410,3 +410,82 @@
         members: [at_ceiling, above_ceiling]
   output:
     is_older_child_for_medicaid: [true, false]
+
+- name: Ohio IHS-only child qualifies between the two income ceilings
+  period: 2026
+  input:
+    # For three people, $49,176 / 12 = $4,098, between the insured ceiling
+    # of $3,552 + $114 = $3,666 and the uninsured ceiling of $4,690 + $114 = $4,804.
+    state_code: OH
+    age: 10
+    medicaid_household_size: 3
+    medicaid_household_income: 49_176
+    has_indian_health_service_coverage_at_interview: true
+  output:
+    oh_medicaid_child_has_other_creditable_coverage: false
+    is_older_child_for_medicaid: true
+
+- name: Ohio CHAMPVA child is subject to the insured income ceiling
+  period: 2026
+  input:
+    # Ohio Admin. Code 5160:1-1-01(B)(12)(a)(ix) counts public health plans.
+    # 180% exceeds the insured standard plus disregard (156% + 5%).
+    state_code: OH
+    age: 10
+    medicaid_income_level: 1.80
+    has_champva_health_coverage_at_interview: true
+  output:
+    oh_medicaid_child_has_other_creditable_coverage: true
+    is_older_child_for_medicaid: false
+
+- name: Ohio uninsured child income boundary for a family of five
+  period: 2026
+  input:
+    # Ohio's September 2026 help sheet, p. 1: ceil($38,680 x 206% / 12) =
+    # $6,641 and ceil($38,680 x 5% / 12) = $162. The ceiling is $6,803.
+    # The annual incomes are $6,802, $6,803, and $6,804 per month times 12.
+    people:
+      below_ceiling:
+        age: 10
+        medicaid_household_size: 5
+        medicaid_household_income: 81_624
+      at_ceiling:
+        age: 10
+        medicaid_household_size: 5
+        medicaid_household_income: 81_636
+      above_ceiling:
+        age: 10
+        medicaid_household_size: 5
+        medicaid_household_income: 81_648
+    households:
+      family:
+        state_code: OH
+        members: [below_ceiling, at_ceiling, above_ceiling]
+  output:
+    is_older_child_for_medicaid: [true, true, false]
+
+- name: Ohio uninsured child income boundary for a family of ten
+  period: 2026
+  input:
+    # Ohio's September 2026 help sheet, p. 1: ceil($67,080 x 206% / 12) =
+    # $11,516 and ceil($67,080 x 5% / 12) = $280. The ceiling is $11,796.
+    # The annual incomes are $11,795, $11,796, and $11,797 per month times 12.
+    people:
+      below_ceiling:
+        age: 10
+        medicaid_household_size: 10
+        medicaid_household_income: 141_540
+      at_ceiling:
+        age: 10
+        medicaid_household_size: 10
+        medicaid_household_income: 141_552
+      above_ceiling:
+        age: 10
+        medicaid_household_size: 10
+        medicaid_household_income: 141_564
+    households:
+      family:
+        state_code: OH
+        members: [below_ceiling, at_ceiling, above_ceiling]
+  output:
+    is_older_child_for_medicaid: [true, true, false]
