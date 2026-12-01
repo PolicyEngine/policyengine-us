@@ -241,10 +241,12 @@
         age: 30
         own_children_in_household: 1
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080
       person2:
         age: 28
         own_children_in_household: 1
         weekly_hours_worked_before_lsr: 40
+        employment_income: 15_080
       person3:
         age: 7
         ut_ccap_provider_type: LICENSE_EXEMPT_HOME
@@ -303,3 +305,33 @@
     # (pooling against the 1,725 summed caps would instead pay the full
     # 1,200). 1,095 - 160 = 935.
     ut_ccap: 935
+
+- name: Case 11, full-time work below minimum wage does not qualify for a subsidy.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 1_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+        meets_ccdf_activity_test: {2026: false}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # $1,200 / (40 x 52) is about $0.58 per hour, below $7.25.
+    # The family fails the activity test and receives $0.
+    ut_ccap: 0
+    ut_ccap_activity_eligible: false
+    ut_ccap_eligible: false
