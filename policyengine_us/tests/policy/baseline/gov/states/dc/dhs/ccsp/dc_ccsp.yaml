@@ -98,3 +98,76 @@
     # capped expense = min(1000, 986.5) = 986.5
     # benefit = max(986.5 - 18.5, 0) = 968
     dc_ccsp: 968
+
+- name: An enrolled toddler pays the 351–360% first-child part-time fee.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 34
+        employment_income:
+          2026: 77_000
+      toddler:
+        age:
+          2026: 1
+        childcare_attending_days_per_month:
+          2026: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: PART_TIME_TRADITIONAL
+    tax_units:
+      unit:
+        members: [parent, toddler]
+    spm_units:
+      unit:
+        members: [parent, toddler]
+        dc_ccsp_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, toddler]
+        state_code:
+          2026: DC
+  output:
+    # $77,000 in annual wages ÷ 12 = $6,416.67 in monthly countable income.
+    dc_ccsp_countable_income: 6_416.67
+    # Sliding Fee Scale p. 2, 351–360% row: 10 × $7.30 = $73.00.
+    dc_ccsp_copay: 73
+    # FY25 rates p. 1: 10 × $59.19 − $73.00 = $518.90.
+    dc_ccsp: 518.90
+
+- name: A student parent's monthly subsidy sums to the annual benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 0
+        is_full_time_college_student: true
+      toddler:
+        age: 1
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+    tax_units:
+      unit:
+        members: [parent, toddler]
+    spm_units:
+      unit:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: DC
+  output:
+    dc_ccsp_countable_income:
+      2026-01: 0
+    # FY25 rates p. 1: 10 × $98.65 = $986.50 per month at zero income.
+    dc_ccsp:
+      2026-01: 986.50
+    # $986.50 × 12 = $11,838.
+    dc_child_care_subsidies: 11_838
