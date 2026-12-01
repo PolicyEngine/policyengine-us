@@ -18,7 +18,7 @@ class ia_alternate_tax_consolidated(Variable):
         "https://revenue.iowa.gov/media/4386/download?inline",
         "https://www.legis.iowa.gov/docs/code/2026/422.5.pdf#page=2",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_return_income_required"
 
     def formula(tax_unit, period, parameters):
         paired_heads = ia_separate_return_heads(tax_unit, period, parameters)

@@ -17,6 +17,8 @@ values:
     # Iowa Health Insurance Deduction
     # Iowa capital gains deduction
     - ia_529_plan_subtraction
+    # Schedule 1 line 17, column B
+    - ia_net_operating_loss_carryover
     # Schedule 1 line 19b, code h (IA 2440)
     - ia_disability_income_exclusion
     # Schedule 1, line 11, column B, and line 19

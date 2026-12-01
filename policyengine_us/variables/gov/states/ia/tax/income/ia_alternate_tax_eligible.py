@@ -21,7 +21,7 @@ class ia_alternate_tax_eligible(Variable):
         "https://www.legis.iowa.gov/docs/code/2024/422.5.pdf#page=1",
         "https://revenue.iowa.gov/media/4098/download?inline#page=1",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_return_income_required"
 
     def formula(tax_unit, period, parameters):
         filing_status = tax_unit("filing_status", period)

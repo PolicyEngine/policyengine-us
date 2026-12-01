@@ -1,1 +1,1 @@
-Corrected Iowa low-income relief and alternate tax for spouses filing separate returns.
+Corrected Iowa low-income relief for separate filers by using both spouses' all-source income, applying the individual limit, and comparing eligible tax calculations with the required income add-backs.

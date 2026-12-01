@@ -227,7 +227,7 @@
   output:
     # 15,000 + 1,000 = 16,000.
     ia_modified_income: 16_000
-    # 16,000 is over the 13,500 limit.
+    # 16,000 is over the 9,000 individual limit.
     ia_is_tax_exempt: false
     # Form 41-145 requires the spouse's income to calculate alternate tax.
     ia_alternate_tax_eligible: false
@@ -576,3 +576,195 @@
     # The second spouse has no regular tax on negative line 4 income.
     ia_income_tax_consolidated: [696.918, 0]
     ia_income_tax: [656.918, 0]
+
+- name: Iowa line 4 preserves the negative federal amount starting in 2024
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &negative_federal_income
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 13_000}
+      b: {age: 40, employment_income: 500}
+    tax_units:
+      a: *a
+      b: {<<: *b, itemized_taxable_income_deductions: 5_000}
+  output:
+    # Line 4 is 13,000 - 1,000 and 500 - 5,000.
+    ia_taxable_income_consolidated: [12_000, -4_500]
+    # Adding back 1,000 and 5,000 gives 13,500 combined.
+    ia_modified_income: [13_000, 500]
+    ia_is_tax_exempt: [false, true]
+    # min(6,210 x 4.4% + 5,790 x 4.82% - 40, 13,000 - 9,000) = 512.318.
+    ia_income_tax: [512.318, 0]
+
+- name: The 2023 deduction add-back cannot exceed federal AGI
+  period: 2023
+  input: *negative_federal_income
+  output:
+    # The 2023 instructions use the federal return's zero on line 2.
+    ia_taxable_income_consolidated: [12_000, 0]
+    # Add 1,000 and min(5,000, 500) to line 4 for exactly 13,500 combined.
+    ia_modified_income: [13_000, 500]
+    ia_is_tax_exempt: [false, true]
+
+- name: A separate filer without spouse income uses the individual limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people: {a: {age: 40, employment_income: 10_000}}
+    households: {home: {members: [a], state_code: IA}}
+    tax_units: {a: *a}
+  output:
+    # 10,000 exceeds the 9,000 individual limit.
+    ia_is_tax_exempt: false
+    ia_alternate_tax_eligible: false
+    # 6,210 x 4.4% + 2,790 x 4.82% - 40 = 367.718.
+    ia_income_tax: 367.718
+
+- name: A represented spouse outside Iowa counts in the combined test
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 40, employment_income: 8_000}
+    households:
+      ia: {members: [a], state_code: IA}
+      ne: {members: [b], state_code: NE}
+  output:
+    # Both have 7,000 + 1,000 = 8,000. Their 16,000 exceeds 13,500.
+    ia_modified_income: [8_000, 8_000]
+    ia_is_tax_exempt: [false, false]
+    ia_alternate_tax_eligible: [true, true]
+    # (16,000 - 13,500) x 5.7% / 2 - 40 = 31.25 for the Iowa return.
+    ia_income_tax: [31.25, 0]
+
+- name: One claimant disqualification leaves both spouses on regular tax
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      a:
+        age: 20
+        employment_income: 24_000
+        claimed_as_dependent_on_another_return: true
+        ia_dependent_claimant_filing_status: SINGLE
+        ia_dependent_claimant_net_income: 20_000
+      b: {age: 40, employment_income: 5_000}
+    tax_units:
+      a: *a
+      b: {<<: *b, itemized_taxable_income_deductions: 5_000}
+  output:
+    # The claimant's 20,000 exceeds 9,000. The pair uses regular tax.
+    ia_alternate_tax_eligible: [false, true]
+    # 6,210 x 4.4% + 16,790 x 4.82% = 1,082.518. The second line 4 is 0.
+    ia_income_tax_consolidated: [1_082.518, 0]
+
+- name: A pre-2023 Iowa loss carryover reduces line 4 and is added back
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 40, employment_income: 6_000}
+    tax_units:
+      a: *a
+      b: {<<: *b, ia_net_operating_loss_carryover: 1_000}
+  output:
+    # The second spouse's line 4 is 6,000 - 1,000 itemized - 1,000 carryover.
+    ia_taxable_income_consolidated: [7_000, 4_000]
+    # 7,000 + 1,000 and 4,000 + 1,000 + 1,000 give 14,000, above 13,500.
+    ia_modified_income: [8_000, 6_000]
+    ia_is_tax_exempt: [false, false]
+
+- name: Form 4972 income counts toward the senior combined limit in 2024
+  period: 2024
+  input: &lump_sum
+    <<: *pair
+    people:
+      a: {age: 90, employment_income: 16_000}
+      b: {age: 60, employment_income: 15_500}
+    tax_units:
+      a: {<<: *a, form_4972_lumpsum_distributions: 1_000}
+      b: *b
+  output:
+    # 16,000 + 1,000 and 15,500 total 32,500, above the 32,000 senior limit.
+    ia_modified_income: [17_000, 15_500]
+    ia_is_tax_exempt: [false, false]
+
+- name: Iowa-exempt Form 4972 income stays excluded starting in 2025
+  period: 2025
+  input: *lump_sum
+  output:
+    # 16,000 + 1,000 - 1,000 and 15,500 total 31,500, below 32,000.
+    ia_modified_income: [16_000, 15_500]
+    ia_is_tax_exempt: [true, true]
+
+- name: A taxable Form 4972 distribution still counts in 2025
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 40, employment_income: 5_000}
+    tax_units:
+      a: *a
+      b: {<<: *b, form_4972_lumpsum_distributions: 1_000}
+  output:
+    # The taxable 1,000 increases the beneficiary's income to 6,000.
+    # Combined 8,000 + 6,000 exceeds the 13,500 limit.
+    ia_modified_income: [8_000, 6_000]
+    ia_is_tax_exempt: [false, false]
+
+- name: Separate returns above the 2025 limit use the 4.3 percent rate
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &equal_wages
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 40, employment_income: 8_000}
+  output:
+    # (16,000 - 13,500) x 4.3% / 2 = 53.75 each.
+    ia_alternate_tax_consolidated: [53.75, 53.75]
+
+- name: Separate returns above the 2026 limit use the 4.3 percent rate
+  period: 2026
+  absolute_error_margin: 0.005
+  input: *equal_wages
+  output:
+    # (16,000 - 13,500) x 4.3% / 2 = 53.75 each.
+    ia_alternate_tax_consolidated: [53.75, 53.75]
+
+- name: Qualified car-loan interest stays deducted in Iowa modified income
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: {age: 40, employment_income: 9_000, qualified_passenger_vehicle_loan_interest_person: 2_000}
+      b: {age: 40, employment_income: 6_500}
+  output:
+    auto_loan_interest_deduction: [2_000, 0]
+    # 9,000 - 1,000 - 2,000 and 6,500 - 1,000 give lines 4 of 6,000 and 5,500.
+    ia_taxable_income_consolidated: [6_000, 5_500]
+    # Adding back 1,000 each gives exactly 13,500, and both are below 9,000.
+    ia_modified_income: [7_000, 6_500]
+    ia_is_tax_exempt: [true, true]
+    ia_income_tax: [0, 0]
+
+- name: The enhanced senior deduction is added back for a standard deduction filer
+  period: 2025
+  input:
+    people: {a: {age: 65, employment_income: 25_000}}
+    households: {home: {members: [a], state_code: IA}}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, tax_unit_itemizes: false}
+  output:
+    additional_senior_deduction: 6_000
+    # 25,000 - 17,750 standard - 6,000 enhanced senior = 1,250.
+    ia_taxable_income_consolidated: 1_250
+    # 1,250 + 17,750 + 6,000 = 25,000, above the 24,000 senior limit.
+    ia_modified_income: 25_000
+    ia_is_tax_exempt: false

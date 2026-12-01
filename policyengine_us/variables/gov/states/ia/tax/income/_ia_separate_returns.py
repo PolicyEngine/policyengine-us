@@ -12,18 +12,16 @@ def ia_files_separate_return(tax_unit, period, parameters):
 def ia_separate_return_heads(tax_unit, period, parameters):
     person = tax_unit.members
     separate = ia_files_separate_return(tax_unit, period, parameters)
-    separate_head = (
-        tax_unit.project(separate)
-        & person("is_tax_unit_head", period)
-        & (person.household("state_code", period) == StateCode.IA)
-    )
+    separate_head = tax_unit.project(separate) & person("is_tax_unit_head", period)
+    in_iowa = person.household("state_code", period) == StateCode.IA
     marital_unit = person.marital_unit
     tax_unit_id = tax_unit.members_entity_id
-    # Pair the two heads of separate Iowa returns in the same marital unit.
+    # Count both spouses' all-source income when either return is in Iowa.
     return (
         separate_head
         & (marital_unit.nb_persons() == 2)
         & (marital_unit.sum(separate_head) == 2)
+        & (marital_unit.sum(separate_head & in_iowa) > 0)
         & (marital_unit.min(tax_unit_id) != marital_unit.max(tax_unit_id))
     )
 

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.tax.income._ia_separate_returns import (
+    ia_files_separate_return,
     ia_separate_return_heads,
     ia_separate_return_nol_election,
     ia_separate_return_total,
@@ -49,8 +50,9 @@ class ia_is_tax_exempt(Variable):
             tax_unit, paired_heads, modified_income
         )
         # Separate returns must meet both limits under Iowa Code 422.5(2)-(3).
+        separate = ia_files_separate_return(tax_unit, period, parameters)
         modified_income_limit = where(
-            is_single | paired, individual_limit, combined_limit
+            is_single | separate, individual_limit, combined_limit
         )
         carries_loss = ia_separate_return_nol_election(tax_unit, period, paired_heads)
         exempt = (modified_income <= modified_income_limit) & (

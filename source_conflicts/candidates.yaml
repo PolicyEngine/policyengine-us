@@ -4293,6 +4293,33 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11320
   state: unreviewed
+- id: us-ia:lump-sum-relief-exclusion
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Form 4972 distribution that is exempt from Iowa lump-sum tax count toward low-income relief?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(7)(a) and (b) (2026), pp. 3–4
+    url: https://www.legis.iowa.gov/docs/code/2026/422.5.pdf#page=3
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, pp. 10 and 13
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=10
+  readings:
+    statute: Include separately taxed Form 4972 distributions in modified income only to the extent they are taxable in Iowa.
+      The exclusion applies retroactively to tax years beginning January 1, 2025.
+    other: The instructions list all separately federally taxed Form 4972 distributions under line 4 add-backs.
+      Their line 6 instructions describe the Iowa exemption.
+  example: With separate filers aged 90 and 60 earning $16,000 and $15,500, an Iowa-exempt $1,000 Form 4972
+    distribution leaves combined modified income at $31,500 and preserves both exemptions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_modified_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11320
+  state: unreviewed
 - id: us-ia:smme-blind-under-65
   program: ssi-state-supplement
   years:

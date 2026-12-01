@@ -6,7 +6,9 @@ values:
     - ia_reportable_social_security
   2023-01-01:
     - ia_taxable_income_consolidated
-    - taxable_income_deductions
+    - qualified_business_income_deduction
+    - ia_net_operating_loss_carryover
+    - form_4972_lumpsum_distributions
 
 
 metadata:

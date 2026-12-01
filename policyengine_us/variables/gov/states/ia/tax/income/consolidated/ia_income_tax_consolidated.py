@@ -27,9 +27,14 @@ class ia_income_tax_consolidated(Variable):
         combined_alternate_tax = ia_separate_return_total(
             tax_unit, paired_heads, alt_tax
         )
-        # The worksheet compares the two spouses' totals before allocating tax.
-        use_alternate_tax = (combined_alternate_tax > 0) & (
-            combined_alternate_tax < combined_regular_tax
+        both_eligible = (
+            ia_separate_return_total(tax_unit, paired_heads, alt_tax_eligible) == 2
+        )
+        # The worksheet chooses one calculation for the two returns.
+        use_alternate_tax = (
+            both_eligible
+            & (combined_alternate_tax > 0)
+            & (combined_alternate_tax < combined_regular_tax)
         )
         smaller_tax = where(
             tax_unit.any(paired_heads),
