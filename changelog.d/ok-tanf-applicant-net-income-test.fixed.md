@@ -1,1 +1,1 @@
-Apply Oklahoma's TANF net-income test to applicants under the rule effective September 15, 2025. Applicants whose countable income meets or exceeds the monthly payment standard are ineligible.
+Applied Oklahoma's TANF applicant net-income test from December 2023 and used assistance-unit income and the children-only payment standard where applicable.
