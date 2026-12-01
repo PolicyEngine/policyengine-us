@@ -22,9 +22,13 @@ class sd_cca_eligible(Variable):
         protective_services = person(
             "receives_or_needs_protective_services", period.this_year
         )
-        # An eligible child in protective services exempts the whole family
-        # from the asset limit, including siblings in ordinary care.
+        care_requested = person("childcare_hours_per_week", period.this_year) > 0
+        waiver_approved = person(
+            "sd_cca_protective_services_asset_waiver_approved", period
+        )
+        # An approved request for protective-services care waives the family's
+        # asset limit, including for siblings who qualify for ordinary care.
         asset_exempt = p.protective_services_asset_exemption & spm_unit.any(
-            eligible_child & protective_services
+            eligible_child & protective_services & care_requested & waiver_approved
         )
         return has_eligible_child & income_eligible & (asset_eligible | asset_exempt)

@@ -1,6 +1,7 @@
-description: South Dakota exempts families with a child receiving or needing protective services from the Child Care Assistance asset limit when this is true.
+description: South Dakota may waive the Child Care Assistance asset limit for families requesting care for a child in or in need of protective custody.
 
 values:
+  # The FFY 2025–2027 plan begins in October 2024. Earlier months use the model default.
   0001-01-01: false
   2024-10-01: true
 
