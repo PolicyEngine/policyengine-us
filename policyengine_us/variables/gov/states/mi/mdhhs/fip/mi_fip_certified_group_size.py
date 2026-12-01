@@ -16,4 +16,4 @@ class mi_fip_certified_group_size(Variable):
         return spm_unit("spm_unit_size", period)
 
     def formula_2017(spm_unit, period, parameters):
-        return spm_unit.sum(spm_unit.members("ssi", period) <= 0)
+        return add(spm_unit, period, ["mi_fip_is_certified_group_member"])

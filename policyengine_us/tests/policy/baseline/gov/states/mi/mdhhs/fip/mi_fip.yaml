@@ -96,3 +96,54 @@
     mi_fip_payment_standard: [187, 478]
     mi_fip_countable_income_for_benefit: [0, 0]
     mi_fip: [187, 478]
+
+- name: An SSI parent's wages and pension are excluded from both income tests
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, ssi: 650, employment_income_before_lsr: 6000, pension_income: 600}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 p. 8: $6,000 / 12 = $500 wages and $600 / 12 = $50 pension,
+    # all excluded. Both deficits and the grant are $187 - $0 = $187.
+    mi_fip_certified_group_size: 1
+    mi_fip_payment_standard: 187
+    mi_fip_countable_income_for_eligibility: 0
+    mi_fip_countable_income_for_benefit: 0
+    mi_fip_income_eligible: true
+    mi_fip_eligible: true
+    mi_fip: 187
+
+- name: Enrolled child-only group needs a ten-dollar issuance deficit
+  period: 2026
+  input:
+    people:
+      parent: {age: 67, ssi: {2026-01: 800, 2026-02: 800, 2026-03: 800}}
+      child: {age: 5, tanf_gross_unearned_income: {2026-01: 177, 2026-02: 178, 2026-03: 187}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 518 p. 2: $187 - $177 = $10, $187 - $178 = $9, $187 - $187 = $0.
+    mi_fip_income_eligible: {2026-01: true, 2026-02: false, 2026-03: false}
+    mi_fip: {2026-01: 10, 2026-02: 0, 2026-03: 0}
+
+- name: Modeled SSI counts as receipt without an SSI amount override
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, takes_up_ssi_if_eligible: true}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 p. 8 and RFT 210 p. 1: 2 - 1 = 1 certified child, $187 - $0 = $187.
+    mi_fip_certified_group_size: 1
+    mi_fip: 187

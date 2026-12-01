@@ -1,1 +1,1 @@
-Exclude SSI recipients from Michigan FIP certified groups and use the ineligible-grantee payment standard when no adult remains in the group.
+Corrected Michigan FIP certified-group membership, SSI income and asset exclusions, pregnancy eligibility, and the ineligible-grantee rate for 18-year-old high-school students.

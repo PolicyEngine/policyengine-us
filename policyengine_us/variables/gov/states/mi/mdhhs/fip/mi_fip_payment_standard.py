@@ -23,11 +23,16 @@ class mi_fip_payment_standard(Variable):
     def formula_2017(spm_unit, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.fip.payment_standard
         size = spm_unit("mi_fip_certified_group_size", period)
-        is_adult = spm_unit.members("is_adult", period.this_year)
-        receives_ssi = spm_unit.members("ssi", period) > 0
-        has_certified_adult = spm_unit.any(is_adult & ~receives_ssi)
+        person = spm_unit.members
+        dependent_child = person(
+            "mi_fip_meets_dependent_child_age_limit", period.this_year
+        )
+        receives_ssi = person("ssi", period) > 0
+        # BEM 515 p. 2 gives a grantee disqualified for immigration status
+        # the eligible-grantee rate even though they are outside the certified group.
+        has_adult_grantee = spm_unit.any(~dependent_child & ~receives_ssi)
         standard = where(
-            has_certified_adult,
+            has_adult_grantee,
             _payment_standard(size, p, p.base),
             _payment_standard(size, p, p.ineligible_grantee),
         )

@@ -88,3 +88,37 @@
     mi_fip_eligible: false
     mi_fip_payment_standard: 0
     mi_fip: 0
+
+- name: An SSI pregnancy cannot qualify a childless married group
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, ssi: 800, is_pregnant: true}
+      spouse: {age: 30, ssi: 0}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: MI}
+  output:
+    # BEM 210 p. 16: 2 - 1 = 1 certified member, with no certified pregnancy.
+    mi_fip_certified_group_size: 1
+    mi_fip_eligible: false
+    mi_fip: 0
+
+- name: An SSI parent cannot qualify an undocumented child for FIP
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, ssi: 800}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 pp. 8 and 16: 2 - 1 SSI recipient - 1 disqualified child = 0.
+    mi_fip_certified_group_size: 0
+    mi_fip_eligible: false
+    mi_fip: 0
