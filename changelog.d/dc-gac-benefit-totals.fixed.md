@@ -1,1 +1,1 @@
-Include DC General Assistance for Children in SPM unit and household state benefits.
+Include DC General Assistance for Children in baseline and reform SPM unit benefits and in household state benefits.

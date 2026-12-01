@@ -134,6 +134,7 @@ def create_end_child_poverty_act() -> Reform:
             BENEFITS = [
                 "social_security",
                 "ssi",
+                "dc_gac",
                 "ma_state_supplement",  # Massachusetts benefits
                 # California programs.
                 "ca_cvrp",  # California Clean Vehicle Rebate Project.

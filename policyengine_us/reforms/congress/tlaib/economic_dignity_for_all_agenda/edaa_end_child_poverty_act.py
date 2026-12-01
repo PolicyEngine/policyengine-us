@@ -117,6 +117,7 @@ def create_ecpa_only() -> Reform:
             BENEFITS = [
                 "social_security",
                 "ssi",
+                "dc_gac",
                 "ma_state_supplement",
                 "ca_cvrp",
                 "co_ccap_subsidy",

@@ -59,6 +59,7 @@ def create_tx_rebate() -> Reform:
                 "al_ssp",
                 "ak_ssp",
                 "dc_ossp",  # DC benefits
+                "dc_gac",
                 "id_aabd",  # Idaho benefits
                 "ky_ssp",  # Kentucky benefits
                 "de_ssp",  # Delaware benefits
