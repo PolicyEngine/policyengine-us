@@ -63,10 +63,8 @@
     # === Benefit ===
     # 2025-01 uses 5/23/22 historical schedule (current schedule effective 2026-03-01).
     # Default county: Allegany = Region Z, Center, REGULAR, UNIT_3 -> $183/week
-    # annual max reimbursement: $183 * 52 = $9,516
-    # annual copay: $3 * 52 = $156
-    # Monthly: (min(12,000, 9,516) - 156) / 12 = 780
-    md_ccs: 780
+    # Monthly: (min(12,000 / 52, 183) - 3) * 4.338 = 780.84.
+    md_ccs: 780.84
 
 - name: Case 2, two-parent family with two children and mixed income.
   period: 2025-01
@@ -142,10 +140,9 @@
     # Default county: Allegany = Region Z, Center.
     # person3 (age 7, REGULAR, UNIT_3): $183 * 1 = $183/week
     # person4 (age 3, REGULAR, UNIT_2): $183 * (2/3) = $122/week
-    # weekly max: $183 + $122 = $305 -> annual max reimbursement: $305 * 52 = $15,860
-    # annual copay: $5 * 52 = $260
-    # Monthly: (min(18,000, 15,860) - 260) / 12 = 1,300
-    md_ccs: 1_300
+    # The $18,000 family bill is split evenly: $9,000 / 52 per week each.
+    # Monthly: ((9,000 / 52 - 3) + (122 - 2)) * 4.338 = 1,258.35.
+    md_ccs: 1_258.35
 
 - name: Case 3, TCA recipient family with zero copay.
   period: 2025-01
@@ -194,9 +191,8 @@
     md_ccs_weekly_copay: 0
 
     # === Benefit ===
-    # annual: max(8,000 - 0, 0) = 8,000
-    # monthly: 8,000 / 12 = 666.67
-    md_ccs: 666.67
+    # No copay. Monthly: (8,000 / 52) * 4.338 = 667.38.
+    md_ccs: 667.38
 
 - name: Case 4, family at income boundary just below 75 percent SMI.
   period: 2025-01
@@ -260,10 +256,9 @@
     # === Benefit ===
     # 2025-01 uses 5/23/22 historical schedule. Default county: Allegany = Region Z, Center.
     # person3 (age 5, REGULAR, UNIT_3): $183; person4 (age 3, REGULAR, UNIT_3): $183
-    # annual max reimbursement: ($183 + $183) * 52 = $19,032
-    # annual copay: $6 * 52 = $312
-    # Monthly: (min(20,000, 19,032) - 312) / 12 = 1,560
-    md_ccs: 1_560
+    # Both children's charges (10,000 / 52) exceed $183 per week.
+    # Monthly: 2 * (183 - 3) * 4.338 = 1,561.68.
+    md_ccs: 1_561.68
 
 - name: Case 5, enrolled family between 75 and 85 percent SMI with continuation eligibility.
   period: 2025-01
@@ -329,10 +324,9 @@
     # 2025-01 uses 5/23/22 historical schedule. Default county: Allegany = Region Z, Center.
     # person3 (age 6): REGULAR, UNIT_3 -> $183/week
     # person4 (age 2 = 24 months, not < 24): REGULAR, UNIT_3 -> $183/week
-    # annual max reimbursement: ($183 + $183) * 52 = $19,032
-    # annual copay: $6 * 52 = $312
-    # Monthly: (min(22,000, 19,032) - 312) / 12 = 1,560
-    md_ccs: 1_560
+    # Both children's charges (11,000 / 52) exceed $183 per week.
+    # Monthly: 2 * (183 - 3) * 4.338 = 1,561.68.
+    md_ccs: 1_561.68
 
 - name: Case 6, SSI recipient with disabled teenager.
   period: 2025-01
@@ -387,11 +381,8 @@
     # === Benefit ===
     # 2025-01 uses 5/23/22 historical schedule.
     # Default county: Allegany = Region Z, Center, REGULAR, UNIT_3 -> $183/week
-    # annual max reimbursement: $183 * 52 = $9,516
-    # uncapped: max(15,000 - 0, 0) = 15,000
-    # capped: min(15,000, 9,516) = 9,516
-    # monthly: 9,516 / 12 = 793.00
-    md_ccs: 793
+    # No copay. Monthly: min(15,000 / 52, 183) * 4.338 = 793.85.
+    md_ccs: 793.85
 
 - name: Case 7, family with income above 85 percent SMI is not eligible even when enrolled.
   period: 2025-01

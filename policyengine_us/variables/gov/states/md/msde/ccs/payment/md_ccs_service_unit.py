@@ -30,7 +30,7 @@ class md_ccs_service_unit(Variable):
             default=MDCCSServiceUnit.UNIT_1,
         )
 
-    def formula_2022_05_01(person, period, parameters):
+    def formula_2010_01_04(person, period, parameters):
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         # Non-finite hours use the same unit as zero hours.
         hours_per_day = where(np.isfinite(hours_per_day), hours_per_day, 0)

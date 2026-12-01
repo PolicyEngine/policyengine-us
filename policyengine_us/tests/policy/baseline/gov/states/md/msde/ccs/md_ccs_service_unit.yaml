@@ -166,3 +166,30 @@
     md_ccs_service_unit: [UNIT_1, UNIT_2]
     # One child with two units of care pays $2 a week.
     md_ccs_weekly_copay: 2
+
+- name: The daily service-unit thresholds apply in April 2022.
+  period: 2022-04
+  input: &daily_hours_boundaries
+    people:
+      zero: {childcare_hours_per_day: {2022: 0}}
+      negative: {childcare_hours_per_day: {2022: -1}}
+      three: {childcare_hours_per_day: {2022: 3}}
+      above_three: {childcare_hours_per_day: {2022: 3.00005}}
+      below_six: {childcare_hours_per_day: {2022: 5.999}}
+      six: {childcare_hours_per_day: {2022: 6}}
+      positive_infinity: {childcare_hours_per_day: {2022: .inf}}
+      negative_infinity: {childcare_hours_per_day: {2022: -.inf}}
+    households:
+      home:
+        state_code: {2022: MD}
+        members: [zero, negative, three, above_three, below_six, six,
+                  positive_infinity, negative_infinity]
+  output: &daily_hours_units
+    # 3 and below is UNIT_1. 3 < 3.00005 < 5.999 < 6 is UNIT_2.
+    # At 6 hours use UNIT_3. Non-finite hours use UNIT_1.
+    md_ccs_service_unit: [UNIT_1, UNIT_1, UNIT_1, UNIT_2, UNIT_2, UNIT_3, UNIT_1, UNIT_1]
+
+- name: The same daily service-unit thresholds apply in May 2022.
+  period: 2022-05
+  input: *daily_hours_boundaries
+  output: *daily_hours_units

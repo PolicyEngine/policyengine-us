@@ -306,9 +306,8 @@
     md_ccs_payment_rate:
     - 0
     - 183
-    # (4_800 - 3 * 52) / 12 = 4_644 / 12 = 387,
-    # below the cap of 183 * 52 / 12 = 793.
-    md_ccs: 387
+    # Monthly: (min(4,800 / 52, 183) - 3) * 4.338 = 387.42.
+    md_ccs: 387.42
 - name: Case 10, Maryland court-supervised child payment remains capped at the ordinary rate.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -358,8 +357,8 @@
     md_ccs_payment_rate:
     - 0
     - 183
-    # Monthly: (min(12,000, 183 x 52) - 3 x 52) / 12 = 780.
-    md_ccs: 780
+    # Monthly: (min(12,000 / 52, 183) - 3) * 4.338 = 780.84.
+    md_ccs: 780.84
 - name: Case 11, Maryland court supervision does not waive income requirements.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -604,8 +603,8 @@
     - 0
     # Only person2 is charged: $3/week.
     md_ccs_weekly_copay: 3
-    # Monthly: (min(24,000, 183 x 52) - 3 x 52) / 12 = 780.
-    md_ccs: 780
+    # Monthly: (min(24,000 / 52, 183) - 3) * 4.338 = 780.84.
+    md_ccs: 780.84
 - name: Case 16, Maryland mixed siblings retain ordinary and court age boundaries.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -674,8 +673,9 @@
     - 183
     - 183
     - 0
-    # Monthly: (min(24,000, 2 x 183 x 52) - 6 x 52) / 12 = 1,560.
-    md_ccs: 1_560
+    # Both eligible children's charges (12,000 / 52) exceed $183 per week.
+    # Monthly: 2 * (183 - 3) * 4.338 = 1,561.68.
+    md_ccs: 1_561.68
 - name: Case 17, Maryland court route is inert in January 2020 while the disability route applies.
   period: 2020-01
   input:
@@ -790,9 +790,9 @@
     # 1 unit ($1) + 3 units ($3) = $4/week. The 7% federal cap
     # (1_000 * 12 / 52 * 0.07 = 16.15) does not bind.
     md_ccs_weekly_copay: 4
-    # 6_000 - 4 * 52 = 5_792, below the cap of (61 + 262) * 52 = 16_796;
-    # 5_792 / 12 = 482.67.
-    md_ccs: 482.67
+    # Both charges (3,000 / 52) are below the weekly caps of $61 and $262.
+    # Monthly: (2 * (3,000 / 52) - 4) * 4.338 = 483.19.
+    md_ccs: 483.19
 - name: Case 20, Maryland disabled and court-supervised child keeps the age 19 ceiling after October 2021.
   period: 2022-01
   input:
@@ -909,12 +909,12 @@
     - 183
     - 183
     - 183
-    # Four eligible children at $3/week = $12, scaled to the three-child
-    # limit: 12 * 3 / 4 = 9. The 7% federal cap (67.31) does not bind.
+    # The three youngest eligible children owe $3 each.
+    # The 7% federal cap ($67.31 per week) does not bind.
     md_ccs_weekly_copay: 9
-    # 24_000 - 9 * 52 = 23_532, below the cap of 4 * 183 * 52 = 38_064;
-    # 23_532 / 12 = 1_961.
-    md_ccs: 1_961
+    # All four charges (6,000 / 52) are below $183 per week.
+    # Monthly: (4 * (6,000 / 52) - 9) * 4.338 = 1,963.11.
+    md_ccs: 1_963.11
 - name: Case 22, Maryland court-supervised child immigration eligibility follows immigration status.
   period: 2025-01
   input:
@@ -995,6 +995,5 @@
     md_ccs_eligible: true
     # TCA households are exempt from the copay.
     md_ccs_weekly_copay: 0
-    # 4_800 - 0 * 52 = 4_800, below the cap of 183 * 52 = 9_516;
-    # 4_800 / 12 = 400.
-    md_ccs: 400
+    # No copay. Monthly: min(4,800 / 52, 183) * 4.338 = 400.43.
+    md_ccs: 400.43

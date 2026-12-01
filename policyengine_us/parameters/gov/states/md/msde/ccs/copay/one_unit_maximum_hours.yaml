@@ -1,6 +1,6 @@
 description: Maryland assigns one Child Care Scholarship service unit for care up to and including this many hours per day.
 values:
-  2022-05-01: 3
+  2010-01-04: 3
 
 metadata:
   unit: hour
@@ -8,3 +8,7 @@ metadata:
   reference:
     - title: COMAR 13A.14.06.02 B(59)(a) and (b) - Definitions
       href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.02
+    - title: Maryland Register, Vol. 36, Issue 22
+      href: https://mde.maryland.gov/programs/Land/MarylandBrownfieldVCP/Documents/www.mde.state.md.us/assets/document/MD%20Reg%20%20Issue%2022%20%2010-23-2009.pdf#page=112
+    - title: COMAR 13A.14.06 administrative history
+      href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06/index.full.html
