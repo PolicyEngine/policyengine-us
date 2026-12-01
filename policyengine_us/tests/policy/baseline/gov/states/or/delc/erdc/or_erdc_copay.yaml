@@ -98,3 +98,33 @@
     # 1,500/month is below the first paid bracket threshold of 1,804, so the
     # non-categorical family owes no copay.
     or_erdc_copay: 0
+
+- name: Size-four copays at the March 2024 and March 2025 schedule thresholds.
+  period: 2024-02
+  absolute_error_margin: 0.01
+  input:
+    or_erdc_countable_income:
+      2024-02: 2_600
+      2024-03: 2_600
+      2025-02: 2_600
+      2025-03: 2_600
+      2026-02: 2_680
+      2026-03: 2_680
+    spm_unit_size:
+      2024: 4
+      2025: 4
+      2026: 4
+    state_code:
+      2024: OR
+      2025: OR
+      2026: OR
+  output:
+    # The $5 band starts at $2,600 in March 2024, $2,680 in March
+    # 2025, and $2,750 in March 2026. Earlier modeled months use $2,750.
+    or_erdc_copay:
+      2024-02: 0
+      2024-03: 5
+      2025-02: 5
+      2025-03: 0
+      2026-02: 5
+      2026-03: 0

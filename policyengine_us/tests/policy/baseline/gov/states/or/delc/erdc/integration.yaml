@@ -449,3 +449,49 @@
     or_erdc_activity_eligible: false
     or_erdc_eligible: false
     or_erdc: 0
+
+- name: A two-person household's copay changes in March 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 21_600
+        weekly_hours_worked_before_lsr:
+          2026: 21
+      child:
+        age:
+          2026: 4
+        childcare_hours_per_week:
+          2026: 35
+        or_erdc_provider_area:
+          2026: AREA_A
+        or_erdc_provider_type:
+          2026: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses:
+          2026: 18_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+  output:
+    # $21,600 / 12 = $1,800. The $5 band starts at $1,763 before
+    # March 2026 and at $1,804 from March 2026.
+    or_erdc_copay:
+      2026-01: 5
+      2026-02: 5
+      2026-03: 0
+    # 21 work hours qualify for 40 x 1.25 x 4.3 = 215 monthly hours.
+    # Allowable costs are min($18,000 / 12, $1,563) = $1,500.
+    # Subtract $5 in January and February and $0 in March.
+    or_erdc:
+      2026-01: 1_495
+      2026-02: 1_495
+      2026-03: 1_500
