@@ -19,7 +19,7 @@ class nm_ssi_state_supplement_eligible(Variable):
         # recipients who would be a family at home are two separate benefit
         # groups in residential care, so each spouse receives the payment.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        age = person("age", period.this_year)
+        age = person("monthly_age", period)
         p = parameters(period).gov.states.nm.hca.ssi_supplement
         meets_age = age >= p.min_age
         in_residential_care = person("is_in_adult_residential_care", period)

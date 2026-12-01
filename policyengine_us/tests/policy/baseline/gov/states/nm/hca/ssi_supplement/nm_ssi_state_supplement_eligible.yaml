@@ -145,3 +145,80 @@
     people:
       person1:
         nm_ssi_state_supplement_eligible: true
+
+- name: New Mexico checks monthly age before and after the eighteenth birthday.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 18
+        monthly_age:
+          2026-01: 17
+          2026-10: 18
+        ssi:
+          2026-01: 500
+          2026-10: 500
+        is_in_adult_residential_care:
+          2026-01: true
+          2026-10: true
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    # In January, age 17 < 18 gives $0. In October, age 18 >= 18 gives 1 x $100.
+    nm_ssi_state_supplement_eligible:
+      2026-01: false
+      2026-10: true
+    nm_ssi_state_supplement:
+      2026-01: 0
+      2026-10: 100
+
+- name: New Mexico pays in the month an eighteen-year-old enters licensed care.
+  period: 2026-10
+  input:
+    people:
+      person1:
+        age:
+          2026: 17
+        monthly_age: 18
+        ssi: 500
+        is_in_adult_residential_care: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: NM
+  output:
+    # Age 18 >= 18, with SSI and licensed care for 1 month x $100.
+    nm_ssi_state_supplement_eligible: true
+    nm_ssi_state_supplement: 100
+
+- name: New Mexico pays a reported SSI recipient only in the month in licensed care.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        ssi:
+          2026-01: 0
+          2026-02: 0
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+        is_in_adult_residential_care:
+          2026-01: true
+          2026-02: false
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    # Age 70 >= 18 and reported SSI in both months. January has licensed care
+    # for 1 month x $100. February has 0 eligible months x $100.
+    nm_ssi_state_supplement_eligible:
+      2026-01: true
+      2026-02: false
+    nm_ssi_state_supplement:
+      2026-01: 100
+      2026-02: 0
