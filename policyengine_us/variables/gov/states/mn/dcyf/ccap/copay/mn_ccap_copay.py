@@ -9,8 +9,9 @@ class mn_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
-        # DHS-6413N copayment schedules; Minn. Stat. 142E.15.
+        # Copayment schedules under Minn. Stat. 142E.15. PDF pages 6-11.
         "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413N-ENG#page=6",
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413O-ENG#page=6",
     )
 
     def formula(spm_unit, period, parameters):

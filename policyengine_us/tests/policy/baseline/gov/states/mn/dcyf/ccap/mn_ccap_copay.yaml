@@ -1,4 +1,4 @@
-# Tests the MN CCAP family copayment (DHS-6413N, eff Oct 13 2025). Copay is
+# Tests the MN CCAP family copayment (DHS-6413N and DHS-6413O). Copay is
 # looked up by household size (2-13) and gross annual income after deductions,
 # returning a biweekly dollar amount converted to monthly (x 26 / 12). The $0
 # first band embodies the below-75%-FPG no-copay rule (manual section 6.21).
@@ -275,3 +275,30 @@
     # Size-10 table (DHS-6413N p.10): 75,000 lands in the 73,944-76,659 band ->
     # $86 biweekly. Monthly = 86 * 26 / 12 = 186.33.
     mn_ccap_copay: 186.33
+
+- name: Two-person family on both sides of the first nonzero November copay.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+      person2:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MN}
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 16_229
+          max: 16_230
+  output:
+    # DHS-6413O p. 6: $16,229 is in the $0 band.
+    # At $16,230 the biweekly copay is $2, or 2 * 26 / 12 = $4.33 monthly.
+    mn_ccap_copay: [0, 4.33]

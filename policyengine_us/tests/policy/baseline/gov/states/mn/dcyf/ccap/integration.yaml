@@ -1,7 +1,7 @@
 # MN CCAP end-to-end integration scenarios. Benefit (per spm unit) =
 #   max(min(pre_subsidy_expenses, sum of per-child max rate x (1 + quality diff))
 #       - family copay, 0)
-# Rates: DHS-6441F (eff Jan 6 2025). Copay: DHS-6413N (eff Oct 13 2025).
+# Rates: DHS-6441F. Copays: DHS-6413N and DHS-6413O.
 # Weekly-to-monthly conversion = x 52 / 12; copay biweekly-to-monthly = x 26 / 12.
 # spm_unit_pre_subsidy_childcare_expenses is annual; the monthly formula divides
 # it by 12 (e.g. 14,400/year = 1,200/month).
@@ -548,3 +548,78 @@
     mn_ccap_copay: 4.33
     # Subsidy = min(1,000, 888.33) - 4.33 = 884.00.
     mn_ccap: 884
+
+- name: Case C, November student earns below the first nonzero copay.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 16_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        is_full_time_student: {2026: true}
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 45}
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_quality_rating: NONE
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MN}
+        county: {2026: BECKER_COUNTY_MN}
+  output:
+    # The $1,200 monthly bill exceeds Becker's weekly infant rate of $205
+    # (DHS-6441F p. 6) converted to $205 * 52 / 12 = $888.33 per month.
+    # DHS-6413O p. 6: $16,000 is within the zero-copay band ending at $16,229.
+    # The benefit is $888.33 - $0 = $888.33.
+    mn_ccap_copay: 0
+    mn_ccap: 888.33
+
+- name: Case D, November applicant qualifies at $47,000 after the October update.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 47_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 45}
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_quality_rating: NONE
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MN}
+        county: {2026: BECKER_COUNTY_MN}
+  output:
+    # The $1,200 monthly bill exceeds Becker's weekly infant rate of $205
+    # (DHS-6441F p. 6) converted to $205 * 52 / 12 = $888.33 per month.
+    # DHS-6413O pp. 5–6: $47,000 is below the $47,282 entrance limit.
+    # Its $93 biweekly copay is $93 * 26 / 12 = $201.50 monthly.
+    # The benefit is $888.33 - $201.50 = $686.83.
+    mn_ccap_income_eligible:
+      2026-09: false  # DHS-6413N p. 5: $47,000 exceeds $46,022.
+      2026-10: true
+      2026-11: true
+    mn_ccap_copay:
+      2026-09: 225.33  # DHS-6413N p. 6: $104 * 26 / 12 = $225.33.
+      2026-10: 201.50
+      2026-11: 201.50
+    mn_ccap: 686.83

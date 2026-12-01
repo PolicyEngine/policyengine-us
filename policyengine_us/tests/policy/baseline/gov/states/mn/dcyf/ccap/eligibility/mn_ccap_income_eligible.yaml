@@ -318,3 +318,33 @@
     # Enrolled families test against 85% regardless of MFIP/DWP status.
     # 95,000 <= 102,814.57 -> eligible.
     mn_ccap_income_eligible: true
+
+- name: Size-3 MFIP applicant at and one dollar above the November entrance limit.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+      person2:
+        age: {2026: 28}
+      person3:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: MN}
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 83_260
+          max: 83_261
+  output:
+    # DHS-6413O p. 5: $147,939 * 0.84 * 0.67 = $83,260.07.
+    # The $83,260 published limit passes and $83,261 exceeds it.
+    mn_ccap_income_eligible: [true, false]
