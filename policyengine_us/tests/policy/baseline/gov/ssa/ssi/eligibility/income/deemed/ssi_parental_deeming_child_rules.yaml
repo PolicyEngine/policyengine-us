@@ -74,6 +74,18 @@
       2026-10: [0, 963.50]
     ssi_unearned_income_deemed_from_ineligible_parent: [0, 11_562]
     ssi_blind_or_disabled_working_student_exclusion: [0, 9_730]
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-01: [0, 1_000]
+      2026-10: [0, 730]
+      2026-11: [0, 0]
+    # January: $963.50 - $20 = $943.50.
+    # October: $943.50 + ($1,000 - $730 - $65) / 2 = $1,046.
+    ssi_countable_income_monthly:
+      2026-01: [0, 943.50]
+      2026-10: [0, 1_046]
+    # Nine payments of $994 - $943.50 = $50.50 before rounding.
+    ssi:
+      2026: [0, 454.50]
 
 - name: B1 - A married minor lives with their spouse and parents.
   period: 2025

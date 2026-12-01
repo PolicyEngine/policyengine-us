@@ -128,7 +128,7 @@
         person_id: 1
         age: 42
         is_tax_unit_head: true
-        ssi_earned_income: 48_000
+        employment_income_before_lsr: 48_000
       daughter: &virginia_daughter
         person_id: 2
         parent_1_id: 1
@@ -182,7 +182,7 @@
         person_id: 4
         age: 45
         is_tax_unit_spouse: true
-        ssi_earned_income: 96_000
+        employment_income_before_lsr: 96_000
     tax_units:
       family:
         members: [mother, daughter, husband, stepfather]
@@ -199,3 +199,112 @@
     # Only the mother's $4,000 counts. ($4,000 - $20 - $65) / 2 - $967 = $990.50.
     medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
       2025-01: [0, 990.50, 0, 0]
+
+- name: Virginia deems from a 19-year-old's co-resident parent who files separately.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *virginia_married_child
+    people:
+      mother:
+        <<: *virginia_mother
+        medicaid_medically_needy_medical_expenses: 1_200
+      daughter:
+        <<: *virginia_daughter
+        age: 19
+        is_tax_unit_dependent: false
+        is_tax_unit_head: true
+      husband:
+        <<: *virginia_husband
+        is_tax_unit_spouse: true
+    tax_units:
+      parent: {members: [mother]}
+      couple: {members: [daughter, husband]}
+  output:
+    # ($4,000 - $85) / 2 - $967 = $990.50. One child deducts all $1,200.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 990.50, 0]
+    medicaid_parental_medical_expense_share: [0, 1_200, 0]
+
+- name: Virginia excludes a Medicaid-eligible parent's income and medical expenses.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        <<: *virginia_mother
+        employment_income_before_lsr: 30_000
+        medicaid_magi_person: 28_000
+        medicaid_medically_needy_medical_expenses: 1_200
+      daughter: *virginia_daughter
+    tax_units:
+      family: {members: [mother, daughter]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: VA}
+  output:
+    people:
+      mother:
+        is_medicaid_eligible: true
+      daughter:
+        # Exclude all $30,000 and $1,200 because the mother is eligible.
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+          2025-01: 0
+        medicaid_parental_medical_expense_share: 0
+
+- name: Missouri allocates for a married minor sibling outside the Medicaid application.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *missouri_spouse_away
+    people:
+      mother: *missouri_mother
+      daughter:
+        <<: *missouri_daughter
+        is_ssi_disabled: false
+      son: *missouri_son
+      husband: *missouri_husband
+  output:
+    # ($4,000 - ($1,450 - $967) - $85) / 2 - $967 = $749.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 0, 749, 0]
+
+- name: Virginia uses one parental budget when only one sibling supplies a parent link
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        employment_income_before_lsr: 48_000
+        own_children_in_household: 2
+        medicaid_medically_needy_medical_expenses: 1_200
+      daughter:
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      son:
+        person_id: 3
+        age: 9
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+    tax_units:
+      family: {members: [mother, daughter, son]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+      son_unit: {members: [son]}
+    households:
+      home: {members: [mother, daughter, son], state_code: VA}
+  output:
+    # The tax unit has one parent budget: (($4,000 - $85) / 2 - $967)
+    # / 2 = $495.25 per child. Each child deducts $1,200 / 2 = $600.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 495.25, 495.25]
+    medicaid_parental_medical_expense_share: [0, 600, 600]

@@ -188,7 +188,7 @@
         person_id: 1
         age: 42
         is_tax_unit_head: true
-        ssi_earned_income: 48_000
+        employment_income_before_lsr: 48_000
         medicaid_medically_needy_medical_expenses: 1_200
       daughter:
         person_id: 2
@@ -218,3 +218,25 @@
     medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
       2025-01: [0, 990.50, 0]
     is_ssi_ineligible_parent: [false, false, false]
+
+- name: Connecticut splits parental medical expenses only among income-deeming children.
+  period: 2025
+  input:
+    people:
+      mother: {person_id: 1, age: 42, is_tax_unit_head: true, medicaid_medically_needy_medical_expenses: 1_200}
+      daughter: {person_id: 2, parent_1_id: 1, age: 17, is_tax_unit_dependent: true, is_ssi_disabled: true}
+      son: {person_id: 3, parent_1_id: 1, age: 9, is_tax_unit_dependent: true, is_ssi_disabled: true}
+      husband: {person_id: 4, age: 19, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [mother, daughter, son]}
+      husband_unit: {members: [husband]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      couple: {members: [daughter, husband]}
+      son_unit: {members: [son]}
+    households:
+      family_home: {members: [mother, daughter, son], state_code: CT}
+      husband_home: {members: [husband], state_code: CT}
+  output:
+    # The unmarried son gets all $1,200 / 1.
+    medicaid_parental_medical_expense_share: [0, 0, 1_200, 0]

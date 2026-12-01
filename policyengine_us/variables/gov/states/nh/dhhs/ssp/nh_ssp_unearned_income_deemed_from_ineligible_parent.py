@@ -2,6 +2,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
+    ssi_child_allocation,
+)
+from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_anb_child import (
+    nh_anb_child,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
 )
@@ -28,13 +34,17 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             return supplied / MONTHS_IN_YEAR
         # He-W 652.03(g) deems to applicants under 18. Paragraph (h)
         # separately defines which siblings receive an allocation.
-        allocations = person(
-            "ssi_ineligible_child_allocation_monthly", period
-        ) * person("nh_ssp_ineligible_child", period)
+        recipients = nh_anb_child(person, period.this_year)
+        siblings = person("nh_ssp_ineligible_child", period)
+        allocations = (
+            ssi_child_allocation(person, period, parameters, ineligible_child=siblings)
+            * siblings
+        )
         return ssi_parental_deemed_income(
             person,
             period,
             parameters,
             allocations,
-            deeming_children=person("is_child", period.this_year),
+            recipients=recipients,
+            deeming_children=recipients,
         )
