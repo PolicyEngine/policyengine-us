@@ -1,0 +1,1 @@
+Exclude qualifying full-time students’ earnings from North Dakota TANF income. Count direct child support and exclude the portion disbursed by a child support agency or assigned to the Child Support Division.

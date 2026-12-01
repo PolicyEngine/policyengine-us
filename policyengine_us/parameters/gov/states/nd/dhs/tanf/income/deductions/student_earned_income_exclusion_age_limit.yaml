@@ -1,0 +1,15 @@
+description: North Dakota excludes the earned income of full-time elementary or high school students under this age, except for minor parents, under the Temporary Assistance for Needy Families program.
+values:
+  1997-07-01: 0
+  2010-06-01: 19
+metadata:
+  unit: year
+  period: month
+  label: North Dakota TANF student earned income exclusion age limit
+  reference:
+    - title: "N.D. Admin. Code 75-02-01.2-45(1)(a) and (2) Excluded Income #page 33-34"
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=33
+    - title: North Dakota TANF Manual 400-19-55-15-30 Student Earned Income Treatment (June 2010)
+      href: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2016%20-%20ML3482/400_19_55_15_30%20ML%203482.htm
+    - title: North Dakota TANF Manual 400-19-55-15-30 Student Earned Income Treatment
+      href: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_15_30.htm

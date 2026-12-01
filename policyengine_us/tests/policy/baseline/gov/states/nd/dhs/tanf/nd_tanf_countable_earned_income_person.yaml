@@ -134,3 +134,89 @@
     #   Oct-Dec (3 mo): 25% → $730 - $182.5 = $547.5/mo → $1,642.5
     # Yearly total: $2,190 + $1,423.5 + $1,642.5 = $5,256
     nd_tanf_countable_earned_income_person: 5_256
+
+- name: Full-time high school student's earnings are excluded.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 36
+      student:
+        age:
+          2026: 16
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 12_000
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: ND
+  output:
+    # Exclude all $12,000 / 12 = $1,000 of the student's monthly earnings.
+    nd_tanf_countable_earned_income_person: [0, 0]
+    nd_tanf_countable_earned_income: 0
+    nd_tanf_countable_income: 0
+    nd_tanf_eligible: true
+    # One caretaker and one child receive $739 - $0 = $739.
+    nd_tanf: 739
+
+- name: Student earnings exclusion distinguishes school attendance and minor parents.
+  period: 2026-04
+  input:
+    people:
+      full_time_high_school_student:
+        age:
+          2026: 18
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 12_000
+      part_time_high_school_student:
+        age:
+          2026: 17
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: false
+        employment_income_before_lsr:
+          2026: 12_000
+      full_time_college_student:
+        age:
+          2026: 18
+        is_full_time_college_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 12_000
+      minor_parent:
+        age:
+          2026: 17
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        own_children_in_household:
+          2026: 1
+        employment_income_before_lsr:
+          2026: 12_000
+      infant:
+        age:
+          2026: 1
+    households:
+      household:
+        members: [full_time_high_school_student, part_time_high_school_student, full_time_college_student, minor_parent, infant]
+        state_code:
+          2026: ND
+  output:
+    # Exclude $1,000 for the 18-year-old full-time high school student.
+    # The other earners each have ($1,000 - $270) * 50% = $365 countable.
+    nd_tanf_countable_earned_income_person: [0, 365, 365, 365, 0]

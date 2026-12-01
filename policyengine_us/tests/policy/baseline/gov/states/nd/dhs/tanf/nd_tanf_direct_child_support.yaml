@@ -1,0 +1,59 @@
+- name: Direct child support reduces the TANF grant.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        child_support_received:
+          2026: 2_400
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: ND
+  output:
+    # The child receives $2,400 / 12 = $200 directly each month.
+    nd_tanf_gross_unearned_income: [0, 200]
+    nd_tanf_countable_unearned_income: 200
+    nd_tanf_countable_income: 200
+    nd_tanf_eligible: true
+    # One caretaker and one child receive $739 - $200 = $539.
+    nd_tanf: 539
+
+- name: Only the direct portion of mixed child support reduces the TANF grant.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        child_support_received:
+          2026: 3_600
+        nd_tanf_excluded_child_support:
+          2026-04: 100
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: ND
+  output:
+    # $3,600 / 12 = $300 monthly, including $100 disbursed by an agency.
+    nd_tanf_gross_unearned_income: [0, 300]
+    nd_tanf_countable_unearned_income: 200
+    nd_tanf_countable_income: 200
+    nd_tanf_eligible: true
+    # $739 - ($300 - $100) = $539.
+    nd_tanf: 539

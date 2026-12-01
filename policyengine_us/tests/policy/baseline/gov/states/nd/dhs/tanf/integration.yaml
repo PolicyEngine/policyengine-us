@@ -629,6 +629,7 @@
     people:
       person1:
         age: 17
+        is_full_time_student: false
         # Minor works part-time: $400/month = $4,800/year
         employment_income_before_lsr: 4_800
       person2:
