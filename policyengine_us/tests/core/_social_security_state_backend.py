@@ -582,7 +582,7 @@ class Backend:
         )
         # From Core 3.39.0 delete_arrays refuses a read-only simulation and
         # then calls _delete_arrays, which holds the deletion itself.
-        holder_methods += tuple(
+        holder_methods = holder_methods + tuple(
             name
             for name in ("_delete_arrays",)
             if hasattr(core_simulation.Holder, name)
