@@ -1,3 +1,11 @@
+## [2.156.6] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor benefits, veterans benefits, Railroad Retirement, union strike benefits and contributions from relatives as unearned income for Illinois TANF, which had treated pensions and veterans benefits as exempt and left the others out.
+- Idaho House Bill 730 ends SNAP broad-based categorical eligibility in Idaho from July 1, 2026.
+
+
 ## [2.156.5] - 2026-11-30
 
 ### Fixed
