@@ -371,3 +371,110 @@
         state_code: WI
   output:
     wi_works_placement: CSJ
+
+- name: Case 23, a working co-parent rules out CMC.
+  period: 2026-02
+  input:
+    people:
+      applicant:
+        age: {2026: 32}
+        person_id: {2026: 1}
+      worker:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tanf_gross_earned_income: 1_600
+      infant:
+        age: {2026: 0}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+      child:
+        age: {2026: 3}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    tax_units:
+      unit:
+        members: [applicant, worker, infant, child]
+    marital_units:
+      parents:
+        members: [applicant, worker]
+      infant:
+        members: [infant]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [applicant, worker, infant, child]
+    households:
+      household:
+        members: [applicant, worker, infant, child]
+        state_code: {2026: WI}
+  output:
+    # The co-parent works 40 hours. The CSJ applicant works 0 hours,
+    # so the grant is 100% of $653 (W-2 Manual 7.4.1.5 and 7.4.3.1).
+    wi_works_unsubsidized_hours: 0
+    wi_works_placement: CSJ
+    wi_works: 653
+
+- name: Case 24, a married applicant without children cannot receive ARP.
+  period: 2026-02
+  input:
+    people:
+      applicant:
+        age: {2026: 32}
+        person_id: {2026: 1}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 8
+      spouse:
+        age: {2026: 30}
+        person_id: {2026: 2}
+    tax_units:
+      unit:
+        members: [applicant, spouse]
+    marital_units:
+      spouses:
+        members: [applicant, spouse]
+    spm_units:
+      unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: {2026: WI}
+  output:
+    # Marriage rules out the $673 ARP grant, and there is no dependent child for CSJ.
+    wi_works_placement: NONE
+    wi_works: 0
+
+- name: Case 25, a citizen housemate cannot qualify an undocumented ARP applicant.
+  period: 2026-02
+  input:
+    people:
+      applicant:
+        age: {2026: 32}
+        person_id: {2026: 1}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 8
+        immigration_status: {2026: UNDOCUMENTED}
+      housemate:
+        age: {2026: 29}
+        person_id: {2026: 2}
+    tax_units:
+      applicant:
+        members: [applicant]
+      housemate:
+        members: [housemate]
+    spm_units:
+      unit:
+        members: [applicant, housemate]
+    households:
+      household:
+        members: [applicant, housemate]
+        state_code: {2026: WI}
+  output:
+    # The pregnant applicant fails the citizenship test. With no cash placement,
+    # the grant is $0.
+    wi_works_placement: NONE
+    wi_works: 0

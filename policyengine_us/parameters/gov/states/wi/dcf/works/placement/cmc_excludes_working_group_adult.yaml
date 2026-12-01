@@ -1,0 +1,17 @@
+description: Wisconsin excludes families from the Custodial Parent of an Infant placement when another adult in the Wisconsin Works group has unsubsidized employment.
+
+values:
+  0001-01-01: false
+  1997-10-14: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Wisconsin Works infant placement restriction for another adult's employment
+  reference:
+    - title: Wisconsin Statutes 49.148(1m)(a)1
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/148
+    - title: "1997 Wisconsin Act 27, sections 1817 and 9400 #page 1,320,828"
+      href: https://docs.legis.wisconsin.gov/1997/related/acts/27.pdf#page=1
+    - title: W-2 Manual 7.4.3.1 - Eligibility for CMC
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/07/7.4.3_Custodial_Parent_of_an_Infant_CMC_.htm

@@ -1,0 +1,17 @@
+description: Wisconsin requires an unmarried applicant who meets Wisconsin Works eligibility requirements for the At Risk Pregnancy placement.
+
+values:
+  0001-01-01: false
+  2010-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Wisconsin Works At Risk Pregnancy applicant eligibility requirement
+  reference:
+    - title: Wisconsin Statutes 49.148(1m)(a)2
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/148
+    - title: "2009 Wisconsin Act 28, sections 1179 and 9408(10i) #page 234,686"
+      href: https://docs.legis.wisconsin.gov/2009/related/acts/28.pdf#page=234
+    - title: W-2 Manual 7.4.4.1 - ARP Eligibility Requirements
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/07/7.4.4_At_Risk_Pregnancy.htm#..._arp_eli

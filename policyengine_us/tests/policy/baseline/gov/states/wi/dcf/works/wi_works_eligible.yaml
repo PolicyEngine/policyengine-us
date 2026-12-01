@@ -289,3 +289,83 @@
     # The same fallback parent does not receive SSI, so the exclusion
     # does not apply.
     wi_works_eligible: true
+
+- name: Case 14, a citizen child cannot qualify an undocumented custodial parent.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WI}
+  output:
+    wi_works_custodial_parent: [true, false]
+    is_citizen_or_legal_immigrant: [false, true]
+    # No person passes both tests. The family receives $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: Case 15, reported parent links exclude a nonparent adult.
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        person_id: {2026: 1}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 99}
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code: {2026: WI}
+  output:
+    wi_works_custodial_parent: [false, false]
+    # The child's reported parent lives elsewhere. With no applicant, the grant is $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: Case 16, one custodial parent must pass both citizenship and SSI tests.
+  period: 2026-02
+  input:
+    people:
+      citizen_parent:
+        age: {2026: 32}
+        person_id: {2026: 1}
+        receives_ssi: true
+      undocumented_parent:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    spm_units:
+      unit:
+        members: [citizen_parent, undocumented_parent, child]
+    households:
+      household:
+        members: [citizen_parent, undocumented_parent, child]
+        state_code: {2026: WI}
+  output:
+    wi_works_custodial_parent: [true, true, false]
+    # Each parent fails one test. With no qualified parent, the grant is $0.
+    wi_works_eligible: false
+    wi_works: 0
