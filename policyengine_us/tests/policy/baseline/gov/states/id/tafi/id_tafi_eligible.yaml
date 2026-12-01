@@ -324,7 +324,7 @@
 
 - name: A child receiving SSI does not qualify under the archived rule
   period: 2025-01
-  input: &ssi_child
+  input:
     people: {parent: {age: 40}, child: {age: 10, ssi: 100}}
     spm_units: {unit: {members: [parent, child]}}
     households: {home: {members: [parent, child], state_code: ID}}
@@ -333,10 +333,20 @@
 - name: An applicant with a child receiving SSI does not qualify through pregnancy
   period: 2025-07
   input:
-    <<: *ssi_child
     people:
-      parent: {age: 40, person_id: 1, is_pregnant: true, current_pregnancy_month: 7, id_tafi_months_until_due: 2, id_tafi_medically_unable_to_work: true}
-      child: {age: 10, person_id: 2, parent_1_id: 1, ssi: 100}
+      parent:
+        age: {2025: 40}
+        person_id: {2025: 1}
+        is_pregnant: {2025: true}
+        id_tafi_months_until_due: {2025-07: 2}
+        id_tafi_medically_unable_to_work: {2025-07: true}
+      child:
+        age: {2025: 10}
+        person_id: {2025: 2}
+        parent_1_id: {2025: 1}
+        ssi: {2025-07: 100}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2025: ID}}}
   output: {id_tafi_eligible: false, id_tafi: 0}  # One existing child bars the 2 <= 3 pregnancy path.
 
 - name: Age is checked in the month the child turns 18
