@@ -1,1 +1,1 @@
-Use South Dakota's child-only TANF payment standards and infer shared living from household circumstances. Round grants down to whole dollars and withhold payments below $10.
+Corrected South Dakota TANF assistance-unit sizing, child-only payment standards, shared-living classification, and whole-dollar grants.

@@ -5,6 +5,16 @@ metadata:
   period: month
   label: South Dakota TANF child-only payment standard
   reference:
+    - title: ARSD 67:10:05:05 - Child-only payment standard (2014)
+      href: https://sdlegislature.gov/api/Rules/Archived/5559.pdf#page=1
+    - title: ARSD 67:10:05:05 - Child-only payment standard (2016)
+      href: https://sdlegislature.gov/api/Rules/Archived/10995.pdf#page=1
+    - title: ARSD 67:10:05:05 - Child-only payment standard (2021)
+      href: https://sdlegislature.gov/api/Rules/Archived/11394.pdf#page=1
+    - title: ARSD 67:10:05:05 - Child-only payment standard (2022)
+      href: https://sdlegislature.gov/api/Rules/Archived/12037.pdf#page=1
+    - title: ARSD 67:10:05:05 - Child-only payment standard (2023)
+      href: https://sdlegislature.gov/api/Rules/Archived/14010.pdf#page=1
     - title: ARSD 67:10:05:05 - Payment standard -- Child not living with parent (2025)
       href: https://sdlegislature.gov/api/Rules/Archived/15107.pdf#page=1
     - title: ARSD 67:10:05:05 - Payment standard -- Child not living with parent (2026)
@@ -13,49 +23,109 @@ metadata:
       href: https://mylrc.sdlegislature.gov/api/Documents/Register/306924.pdf?Year=2026#page=1
 1:
   values:
+    2014-06-30: 369
+    2016-09-12: 379
+    2021-07-01: 388
+    2022-07-04: 411
+    2023-07-03: 432
     2025-08-04: 389
     2026-07-01: 414
 2:
   values:
+    2014-06-30: 433
+    2016-09-12: 445
+    2021-07-01: 456
+    2022-07-04: 483
+    2023-07-03: 507
     2025-08-04: 456
     2026-07-01: 486
 3:
   values:
+    2014-06-30: 497
+    2016-09-12: 510
+    2021-07-01: 522
+    2022-07-04: 553
+    2023-07-03: 581
     2025-08-04: 523
     2026-07-01: 557
 4:
   values:
+    2014-06-30: 559
+    2016-09-12: 574
+    2021-07-01: 588
+    2022-07-04: 623
+    2023-07-03: 654
     2025-08-04: 589
     2026-07-01: 627
 5:
   values:
+    2014-06-30: 622
+    2016-09-12: 639
+    2021-07-01: 654
+    2022-07-04: 693
+    2023-07-03: 728
     2025-08-04: 655
     2026-07-01: 697
 6:
   values:
+    2014-06-30: 684
+    2016-09-12: 702
+    2021-07-01: 719
+    2022-07-04: 762
+    2023-07-03: 800
     2025-08-04: 720
     2026-07-01: 767
 7:
   values:
+    2014-06-30: 748
+    2016-09-12: 768
+    2021-07-01: 786
+    2022-07-04: 833
+    2023-07-03: 875
     2025-08-04: 788
     2026-07-01: 839
 8:
   values:
+    2014-06-30: 811
+    2016-09-12: 833
+    2021-07-01: 853
+    2022-07-04: 904
+    2023-07-03: 949
     2025-08-04: 854
     2026-07-01: 909
 9:
   values:
+    2014-06-30: 871
+    2016-09-12: 895
+    2021-07-01: 916
+    2022-07-04: 971
+    2023-07-03: 1_020
     2025-08-04: 918
     2026-07-01: 977
 10:
   values:
+    2014-06-30: 934
+    2016-09-12: 959
+    2021-07-01: 982
+    2022-07-04: 1_041
+    2023-07-03: 1_093
     2025-08-04: 984
     2026-07-01: 1_047
 11:
   values:
+    2014-06-30: 996
+    2016-09-12: 1_023
+    2021-07-01: 1_048
+    2022-07-04: 1_111
+    2023-07-03: 1_167
     2025-08-04: 1_050
     2026-07-01: 1_118
 12:
   values:
+    2014-06-30: 1_061
+    2016-09-12: 1_090
+    2021-07-01: 1_116
+    2022-07-04: 1_183
+    2023-07-03: 1_242
     2025-08-04: 1_118
     2026-07-01: 1_190
