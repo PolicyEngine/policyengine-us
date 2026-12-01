@@ -31,7 +31,7 @@ spouse's benefits. These measures count the filers' own return:
   premiums are zero.
 
 READERS holds the income measures. AMOUNTS holds what they feed: the table
-amount, the refund and the credits. These also read the filing status and
+amount, the refund, the credits and Washington's tier and eligibility. These also read the filing status and
 who counts as a dependent, which an aged parent's own income can move: a
 parent must pass a gross income test to be a dependent, and a filer heads a
 household for a parent only if the parent is the filer's dependent. So
@@ -81,7 +81,7 @@ AMOUNTS = {
     "TX": ["state_sales_tax"],
     "CO": ["co_sales_tax_refund"],
     "ME": ["me_sales_tax_fairness_credit", "me_property_tax_fairness_credit"],
-    "WA": [],
+    "WA": ["wa_pte_tier", "wa_pte_income_eligible", "wa_pte_eligible"],
 }
 STATES = list(READERS)
 CHILD_AGE_LIMIT = 18
@@ -189,6 +189,7 @@ def _situation(units, scale=1, moved_to_head=False):
                 "is_tax_unit_dependent": {YEAR: False},
                 "employment_income": {YEAR: unit["head"]["employment_income"]},
                 "rent": {YEAR: unit["rent"]},
+                "real_estate_taxes": {YEAR: 1_000 if state == "WA" else 0},
                 **_amounts(head_amounts),
             }
             if unit["spouse"] is not None:
@@ -221,6 +222,8 @@ def _situation(units, scale=1, moved_to_head=False):
             households[f"hh_{key}"] = {
                 "members": members,
                 "state_code": {YEAR: state},
+                # The county thresholds are looked up before the WA mask.
+                "county": {YEAR: "KING_COUNTY_WA"},
             }
     return {
         "people": people,
@@ -345,5 +348,7 @@ def test_readers_and_amounts_count_the_filers_own_amounts(population):
         for variable, units_checked in checks:
             moved = simulations["moved_to_head"].calculate(variable, YEAR)[rows]
             kept = simulations["as_drawn"].calculate(variable, YEAR)[rows]
-            changed = np.abs(moved - kept)[units_checked] > TOLERANCE
+            changed = ~np.isclose(
+                moved[units_checked], kept[units_checked], rtol=0, atol=TOLERANCE
+            )
             assert changed.any(), f"{state} {variable}"

@@ -249,3 +249,13 @@
     # The filer's 29_999.99 is in the 20_000 to under 30_000 row.
     state_sales_tax_income_bracket: 2
     filer_tax_exempt_social_security: 29_999.99
+
+- name: Reported tax-exempt Social Security still enters the sales tax table
+  period: 2025
+  input:
+    state_code: TX
+    adjusted_gross_income: 24_000
+    tax_exempt_social_security: 12_000
+  output:
+    # 24_000 + 12_000 = 36_000, in row 3 (30_000 to under 40_000).
+    state_sales_tax_income_bracket: 3

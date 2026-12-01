@@ -283,3 +283,28 @@
     # is 0. 0 + 18_000 + 16_000 = 34_000; the sibling's benefits and pension
     # would otherwise count twice (50_000).
     wa_pte_combined_disposable_income: 34_000
+
+- name: Reported tax-exempt Social Security still enters Washington disposable income
+  period: 2024
+  input:
+    state_code: WA
+    age: 64
+    adjusted_gross_income: 30_000
+    tax_exempt_social_security: 12_000
+  output:
+    # 30_000 + 12_000 = 42_000.
+    wa_pte_combined_disposable_income: 42_000
+
+- name: Washington includes a domestic partner's separately reported disposable income
+  period: 2025
+  input:
+    state_code: WA
+    age: 65
+    adjusted_gross_income: 18_000
+    wa_pte_cotenant_disposable_income: 16_000
+    other_medical_expenses: 500
+    medicare_part_b_premium: 0
+  output:
+    # Claimant and partner income less qualifying paid expenses:
+    # 18_000 + 16_000 - 500 = 33_500.
+    wa_pte_combined_disposable_income: 33_500

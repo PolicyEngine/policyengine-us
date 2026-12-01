@@ -118,3 +118,13 @@
   output:
     # C.R.S. 39-22-2003(1.5)(b): 50_000 + 0 + 2_001 = 52_001.
     co_modified_agi: 52_001
+
+- name: Reported tax-exempt Social Security still enters Colorado modified AGI
+  period: 2025
+  input:
+    state_code: CO
+    adjusted_gross_income: 50_000
+    tax_exempt_social_security: 12_000
+  output:
+    # 50_000 + 12_000 + 0 = 62_000.
+    co_modified_agi: 62_000

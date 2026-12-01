@@ -58,3 +58,50 @@
   output:
     # The explicit total takes precedence: 12_500 - 8_000 = 4_500.
     tax_unit_social_security_for_taxability: 4_500
+
+- name: A reform-calculated Social Security total takes precedence over the person sum
+  period: 2025
+  reforms: policyengine_us.tests.core.test_social_security_total_reform.SocialSecurityTotalReform
+  input:
+    people:
+      filer:
+        age: 64
+        social_security_retirement: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      return:
+        members: [filer, child]
+  output:
+    tax_unit_social_security: 12_500
+    # The reform's 12_500 total less the child's 8_000 is 4_500.
+    tax_unit_social_security_for_taxability: 4_500
+
+- name: A legacy exempt total excludes known dependent benefits
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 64
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      return:
+        members: [filer, child]
+        tax_exempt_social_security: 12_500
+  output:
+    # The reported 12_500 household total less the child's 8_000 is 4_500.
+    filer_tax_exempt_social_security: 4_500
+
+- name: The explicitly reported filer amount overrides the legacy exempt total
+  period: 2025
+  input:
+    tax_exempt_social_security: 12_500
+    filer_tax_exempt_social_security: 0
+  output:
+    # The explicit filer amount is $0.
+    filer_tax_exempt_social_security: 0

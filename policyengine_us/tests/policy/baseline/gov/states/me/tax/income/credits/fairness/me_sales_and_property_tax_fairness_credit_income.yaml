@@ -276,3 +276,14 @@
     # 2_500; line 10: 4% of 20_000 = 800; line 13: min(1_700, 2_000) = 1_700
     # (with 25_000: 2_500 - 1_000 = 1_500).
     me_property_tax_fairness_credit: 1_700
+
+- name: Reported tax-exempt Social Security still enters Maine fairness credit income
+  period: 2025
+  input:
+    state_code: ME
+    employment_income: 30_000
+    tax_exempt_social_security: 12_000
+    ssi: 0
+  output:
+    # 30_000 + 12_000 = 42_000.
+    me_sales_and_property_tax_fairness_credit_income: 42_000
