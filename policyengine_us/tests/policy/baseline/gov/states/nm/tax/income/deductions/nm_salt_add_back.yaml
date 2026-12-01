@@ -3,6 +3,7 @@
   period: 2021
   input:
     filing_status: SINGLE
+    adjusted_gross_income: 30_000
     tax_unit_itemizes: True
     state_and_local_sales_or_income_tax: 5_000
     real_estate_taxes: 7_500
@@ -16,6 +17,7 @@
   period: 2021
   input:
     filing_status: SINGLE
+    adjusted_gross_income: 30_000
     tax_unit_itemizes: True
     state_and_local_sales_or_income_tax: 5_000
     real_estate_taxes: 0
@@ -29,6 +31,7 @@
   period: 2021
   input:
     filing_status: SEPARATE
+    adjusted_gross_income: 30_000
     tax_unit_itemizes: True
     state_and_local_sales_or_income_tax: 7_500
     real_estate_taxes: 0
@@ -348,3 +351,54 @@
     # Line 3 = 60,000 / (60,000 + 5,000 + 15,000) = 0.75.
     # Add-back = min(40,000 * 0.75, 50,000 + 40,000 - 31,500) = 30,000.
     nm_salt_add_back: 30_000
+
+- name: New Mexico prorates across reported line 5d including personal property tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 550_000
+    state_and_local_sales_or_income_tax: 30_000
+    real_estate_taxes: 4_000
+    salt: 54_000
+    total_itemized_taxable_income_deductions: 75_000
+  output:
+    # Line 5e = min(54,000, 40,000 - 0.30 * (550,000 - 500,000)) = 25,000.
+    salt_deduction: 25_000
+    # Worksheet line 6 = 25,000 * round(30,000 / 54,000, 4) = 13,890.
+    # Line 9 = 75,000 - 15,750 = 59,250, so line 6 is lower.
+    nm_salt_add_back: 13_890
+
+- name: New Mexico accepts a supplied allowed federal itemized total in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 0
+    itemized_taxable_income_deductions: 20_000
+  output:
+    # Line 6 is 10,000 at the cap floor. Line 9 = 20,000 - 15,750 = 4,250.
+    nm_salt_add_back: 4_250
+
+- name: New Mexico line 9 tracks the modeled federal return when the AGI guard binds
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 20_000
+    state_and_local_sales_or_income_tax: 25_000
+    real_estate_taxes: 0
+    interest_deduction: 10_000
+  output:
+    # The federal model limits SALT to 20,000 of AGI, so line 8 is 30,000.
+    itemized_taxable_income_deductions: 30_000
+    # Worksheet line 9 = 30,000 - 15,750 = 14,250 and binds.
+    nm_salt_add_back: 14_250

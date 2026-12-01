@@ -16,12 +16,9 @@ class nm_salt_add_back(Variable):
 
     def formula(tax_unit, period, parameters):
         itemizes = tax_unit("tax_unit_itemizes", period)
-        p = parameters(period).gov.irs.deductions
-
-        # tax/income, federal Schedule A, line 5a. 1
         salt_sales_or_income = tax_unit("state_and_local_sales_or_income_tax", period)
-        # state_and_local_tax, line 5d. 2
-        total_salt = add(tax_unit, period, ["real_estate_taxes"]) + salt_sales_or_income
+        # Schedule A line 5d includes both lines for property tax.
+        total_salt = tax_unit("salt", period)
         # Worksheet line 3 rounds the share to four decimal places.
         salt_ratio = np.zeros_like(total_salt)
         mask = total_salt != 0
@@ -37,22 +34,28 @@ class nm_salt_add_back(Variable):
         salt = min_(salt_claimed * salt_ratio, salt_claimed)
 
         standard_deduction = tax_unit("standard_deduction", period)
-        if p.itemized.limitation.obbb.applies:
-            # From 2026, compare the allowed federal total, net of the
-            # section 68 reduction, with the standard deduction.
+        # Worksheet line 8 uses the allowed itemized total on the federal return.
+        simulation = tax_unit.simulation
+        limitation = parameters(period).gov.irs.deductions.itemized.limitation
+        if (
+            not limitation.applies
+            and has_input_for_period(
+                simulation, "itemized_deductions_less_salt", period
+            )
+            and not has_input_for_period(
+                simulation, "itemized_taxable_income_deductions", period
+            )
+            and not has_input_for_period(
+                simulation, "total_itemized_taxable_income_deductions", period
+            )
+        ):
+            # Use a reported non-SALT subtotal if no federal total was supplied.
+            us_itemized_deductions = tax_unit(
+                "itemized_deductions_less_salt", period
+            ) + tax_unit("salt_deduction", period)
+        else:
             us_itemized_deductions = tax_unit(
                 "itemized_taxable_income_deductions", period
-            )
-        elif has_input_for_period(
-            tax_unit.simulation, "total_itemized_taxable_income_deductions", period
-        ):
-            # Worksheet line 8 takes the itemized total from the federal return.
-            us_itemized_deductions = tax_unit(
-                "total_itemized_taxable_income_deductions", period
-            )
-        else:
-            us_itemized_deductions = (
-                tax_unit("itemized_deductions_less_salt", period) + salt_claimed
             )
         item_deds = max_(us_itemized_deductions - standard_deduction, 0)
 

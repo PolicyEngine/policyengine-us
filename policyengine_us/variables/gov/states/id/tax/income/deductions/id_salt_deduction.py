@@ -16,9 +16,10 @@ class id_salt_deduction(Variable):
 
     def formula(tax_unit, period):
         income_or_sales_tax = tax_unit("state_and_local_sales_or_income_tax", period)
-        real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        total_salt = income_or_sales_tax + real_estate_taxes
+        total_salt = tax_unit("salt", period)
+        # Schedule A line 5d less line 5a leaves both property tax lines.
+        property_taxes = max_(0, total_salt - income_or_sales_tax)
         salt_cap = tax_unit("salt_cap", period)
         salt_claimed = min_(total_salt, salt_cap)
         # Idaho Code 63-3022(j)(2) excludes income or sales tax in the federal deduction.
-        return max_(salt_claimed - real_estate_taxes, 0)
+        return max_(salt_claimed - property_taxes, 0)

@@ -1,1 +1,1 @@
-Applied the federal SALT cap's 2025–2029 income phase-down to Idaho's SALT subtraction and New Mexico's SALT add-back.
+Applied the federal SALT cap’s 2025–2029 income phase-down to Idaho’s subtraction and New Mexico’s add-back, accounting for reported personal property tax and using the allowed federal itemized total in New Mexico.
