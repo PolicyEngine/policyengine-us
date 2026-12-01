@@ -81,7 +81,10 @@ from policyengine_us.spm import (
     plain_policy_copy,
 )
 
+from .tools.ne_child_care_inputs import install_ne_child_care_input_tracking
+
 install_social_security_input_compatibility()
+install_ne_child_care_input_tracking()
 
 COUNTRY_DIR = Path(__file__).parent
 

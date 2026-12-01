@@ -5,6 +5,7 @@
     ne_child_care_subsidy_eligible: true
     ne_child_care_subsidy_family_fee: 0
     ne_child_care_subsidy_maximum_provider_rate: 450
+    age: 4
     ne_child_care_subsidy_provider_type: CENTER
     pre_subsidy_childcare_expenses: 1_200
     state_code: NE
@@ -20,6 +21,7 @@
     ne_child_care_subsidy_eligible: true
     ne_child_care_subsidy_family_fee: 0
     ne_child_care_subsidy_maximum_provider_rate: 80
+    age: 4
     ne_child_care_subsidy_provider_type: CENTER
     pre_subsidy_childcare_expenses: 1_200
     state_code: NE
@@ -34,6 +36,7 @@
     ne_child_care_subsidy_eligible: true
     ne_child_care_subsidy_family_fee: 150
     ne_child_care_subsidy_maximum_provider_rate: 80
+    age: 4
     ne_child_care_subsidy_provider_type: CENTER
     pre_subsidy_childcare_expenses: 1_200
     state_code: NE
@@ -48,10 +51,12 @@
   input:
     people:
       child1:
+        age: 3
         ne_child_care_subsidy_maximum_provider_rate: 100
         ne_child_care_subsidy_provider_type: CENTER
         pre_subsidy_childcare_expenses: 1_800
       child2:
+        age: 5
         ne_child_care_subsidy_maximum_provider_rate: 100
         ne_child_care_subsidy_provider_type: CENTER
         pre_subsidy_childcare_expenses: 0
@@ -72,11 +77,22 @@
   period: 2024
   absolute_error_margin: 0.01
   input:
-    ne_child_care_subsidy_countable_income: 200
-    ne_child_care_subsidy_eligible: true
-    spm_unit_fpg: 100
-    spm_unit_pre_subsidy_childcare_expenses: 50
-    state_code: NE
+    people:
+      parent:
+        age: 30
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_countable_income: 200
+        ne_child_care_subsidy_eligible: true
+        spm_unit_fpg: 100
+        spm_unit_pre_subsidy_childcare_expenses: 50
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
   output:
     # $50 annual expense less the 7% historical family fee.
     ne_child_care_subsidy: 36
@@ -103,3 +119,560 @@
   output:
     # $100 monthly billed expenses less the $40 family fee.
     ne_child_care_subsidy: 60
+
+- name: Case 7, a teenager without a special need adds nothing to the payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 3
+        ne_child_care_subsidy_maximum_provider_rate: 819
+      teen:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        # $1,000 a month for each child under 18.
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, false]
+    # 392 NAC 2-004(E) covers children age 12 or younger, so the state pays
+    # min($819 maximum, $1,000 share) for the 3-year-old and nothing toward
+    # the 15-year-old's $1,000 share.
+    ne_child_care_subsidy: 819
+
+- name: Case 8, with no care schedule the fallback pays only the covered child's share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 3
+      teen:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    # No attending days, so the rate matrix prices nothing for the 3-year-old.
+    ne_child_care_subsidy_maximum_provider_rate: [0, 0, 0]
+    # The 3-year-old's $1,000 share, and nothing for the teenager's.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 9, a teenager with a special need is a covered child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 3
+        ne_child_care_subsidy_maximum_provider_rate: 819
+      teen:
+        age: 15
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, true]
+    # $819 for the 3-year-old, and the teenager's $1,000 share, which the
+    # rate matrix does not price without a care schedule.
+    ne_child_care_subsidy: 1_819
+
+- name: Case 10, a child with no eligible provider adds nothing to the payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child_in_care:
+        age: 3
+        ne_child_care_subsidy_maximum_provider_rate: 819
+      child_without_provider:
+        age: 5
+        ne_child_care_subsidy_provider_type: NONE
+    spm_units:
+      spm_unit:
+        members: [parent, child_in_care, child_without_provider]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, child_in_care, child_without_provider]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_provider_eligible: [false, true, false]
+    # 392 NAC 2-004(H) requires an approved provider, so the 5-year-old's
+    # $1,000 share adds nothing.
+    ne_child_care_subsidy: 819
+
+- name: Case 11, the historical approximation pays only covered children's shares.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 4
+      teen:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    # No income, so no fee: the 4-year-old's $1,000 share, not the teenager's.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 12, the historical approximation pays for an 18-year-old with a special need.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 18
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+    # The eligible 18-year-old gets the $12,000 / 12 monthly bill.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 13, with no care schedule the fallback pays for an 18-year-old with a special need.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 18
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_maximum_provider_rate: [0, 0]
+    # The eligible 18-year-old gets the $12,000 / 12 monthly bill.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 14, a 19-year-old with a special need takes no part of the bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 19
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, false]
+    # 392 NAC 2-004(E) covers a child with a special need through age 18.
+    ne_child_care_subsidy: 0
+
+- name: A provider marked NONE receives no September 2025 payment
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input: &no_provider
+    state_code: {2025: NE}
+    age: {2025: 4}
+    ne_child_care_subsidy_provider_type: NONE
+    ne_child_care_subsidy_eligible: true
+    ne_child_care_subsidy_countable_income: 0
+    ne_child_care_subsidy_family_fee: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 1_200}
+  output:
+    # No approved provider, so none of the $1,200 / 12 monthly bill is covered.
+    ne_child_care_subsidy: 0
+
+- name: A provider marked NONE receives no October 2025 payment
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input: *no_provider
+  output:
+    # The provider requirement still excludes the full $100 monthly bill.
+    ne_child_care_subsidy: 0
+
+- name: Reported zero attendance produces no regular center reimbursement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 4
+    state_code: NE
+    childcare_hours_per_day: 8
+    childcare_attending_days_per_month: 0
+    ne_child_care_subsidy_provider_type: CENTER
+    ne_child_care_subsidy_eligible: true
+    ne_child_care_subsidy_family_fee: 0
+    spm_unit_pre_subsidy_childcare_expenses: 1_200
+  output:
+    # $39 per full day x 0 days = $0. The $100 monthly bill is capped at $0.
+    ne_child_care_subsidy_maximum_provider_rate: 0
+    ne_child_care_subsidy: 0
+
+- name: Reported attendance leaves a sibling's omitted schedule intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &mixed_attendance
+      reported: &rural_child
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+        ne_child_care_subsidy_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1_200
+      omitted: &billed_rural_child
+        age: 4
+        childcare_hours_per_day: 8
+        ne_child_care_subsidy_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1_200
+    spm_units:
+      unit: &attendance_unit
+        members: [reported, omitted]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: &attendance_home
+        members: [reported, omitted]
+        state_code: NE
+        ne_child_care_subsidy_location: RURAL
+  output:
+    # min($100, 1 x $39) + $100 for the child with no schedule = $139.
+    ne_child_care_subsidy_maximum_provider_rate: [39, 0]
+    ne_child_care_subsidy: 139
+
+- name: Reported attendance leaves another household's omitted schedule intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *mixed_attendance
+    spm_units:
+      first: {<<: *attendance_unit, members: [reported]}
+      second: {<<: *attendance_unit, members: [omitted]}
+    households:
+      first: {<<: *attendance_home, members: [reported]}
+      second: {<<: *attendance_home, members: [omitted]}
+  output:
+    # One full day pays $39 in the first unit. The second pays its $100 bill.
+    ne_child_care_subsidy: [39, 100]
+
+- name: Reported zero attendance caps only the reporting child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported: {<<: *rural_child, childcare_attending_days_per_month: 0}
+      omitted: *billed_rural_child
+    spm_units: {unit: *attendance_unit}
+    households: {home: *attendance_home}
+  output:
+    # min($100, 0 x $39) + $100 for the child with no schedule = $100.
+    ne_child_care_subsidy: 100
+
+- name: Zero days reported for an uncovered sibling leave the covered child's fallback intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported:
+        <<: *rural_child
+        age: 15
+        childcare_attending_days_per_month: 0
+        ne_child_care_subsidy_provider_type: NONE
+      omitted: *billed_rural_child
+    spm_units: {unit: *attendance_unit}
+    households: {home: *attendance_home}
+  output:
+    # $0 for the uncovered sibling + $1,200 / 12 for the covered child = $100.
+    ne_child_care_subsidy: 100
+
+- name: Two equally billed covered children with different caps and only a unit bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger: {age: 4, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
+    spm_units: &equal_bill
+      unit: &equal_bill_unit
+        members: [younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households: &both_children
+      home: {members: [younger, older], state_code: NE}
+  output:
+    # $12,000 / 12 / 2 = $500 each. min($500, $100) + min($500, $500) = $600.
+    ne_child_care_subsidy: 600
+
+- name: Two equally billed covered children with individually reported charges
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger: {age: 4, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, ne_dhhs_has_special_needs: true, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 500}
+    spm_units: *equal_bill
+    households: *both_children
+  output:
+    # Each $6,000 annual charge is $500/month. The caps give $100 + $500.
+    ne_child_care_subsidy: 600
+
+- name: A reported zero charge takes no part of the unitemized remainder
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger: {age: 4, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 0, ne_child_care_subsidy_provider_type: NONE}
+    spm_units:
+      unit: {<<: *equal_bill_unit, members: [younger, older, teen]}
+    households:
+      home: {members: [younger, older, teen], state_code: NE}
+  output:
+    # ($12,000 - $6,000 - $0) / 12 = $500 for the omitted charge.
+    # min($500, $100) + min($500, $500) + $0 = $600.
+    ne_child_care_subsidy: 600
+
+- name: Age 13 without special needs expires at redetermination
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &ages
+      younger: {age: 12}
+      older: {age: 13}
+    spm_units:
+      unit:
+        members: [younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households: *both_children
+  output:
+    # $2,400 / 12 / 2 = $100 for the 12-year-old and $0 for the 13-year-old.
+    ne_child_care_subsidy: 100
+
+- name: Age 13 without special needs continues within a certification period
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *ages
+    spm_units:
+      unit:
+        members: [younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: false
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households: *both_children
+  output:
+    # Both $100 monthly shares qualify, for $200.
+    ne_child_care_subsidy: 200
+
+- name: Approved in-home weekend care qualifies with one child in in-home care
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger: {age: 4, ne_child_care_subsidy_provider_type: CENTER}
+      older:
+        age: 6
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        ne_child_care_subsidy_verified_nontraditional_hours: true
+    spm_units:
+      unit:
+        members: [younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households: *both_children
+  output:
+    # $2,400 / 12 / 2 = $100 per child. $13.50 x 20 x 52 / 12 = $1,170
+    # is above the in-home bill share, so both $100 shares are paid.
+    ne_child_care_subsidy: 200
+
+- name: A negative historical bill produces no payment
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    <<: *no_provider
+    ne_child_care_subsidy_provider_type: CENTER
+    spm_unit_pre_subsidy_childcare_expenses: {2025: -1_200}
+  output:
+    # max(-$1,200 / 12 - $0, $0) = $0.
+    ne_child_care_subsidy: 0
+
+- name: Exactly 100 percent FPG carries no fee
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input: &at_fpg
+    <<: *no_provider
+    ne_child_care_subsidy_provider_type: CENTER
+    spm_unit_fpg: {2025: 12_000}
+    ne_child_care_subsidy_countable_income: 1_000
+  output:
+    # $1,000 equals the monthly guideline. The fee is $0 and the bill is $100.
+    ne_child_care_subsidy: 100
+
+- name: Immediately above 100 percent FPG applies the historical fee
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    <<: *at_fpg
+    ne_child_care_subsidy_countable_income: 1_001
+  output:
+    # $100 - 7% x $1,001 = $29.93.
+    ne_child_care_subsidy: 29.93
+
+- name: September precedes the model cutoff for a licensed provider
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input: &rate_cutoff
+    <<: *no_provider
+    ne_child_care_subsidy_provider_type: CENTER
+    ne_child_care_subsidy_maximum_provider_rate: 80
+  output:
+    # The historical approximation pays the $100 bill without the $80 matrix cap.
+    ne_child_care_subsidy: 100
+
+- name: October applies the rate matrix for a licensed provider
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input: *rate_cutoff
+  output:
+    # min($100 monthly bill, $80 matrix cap) = $80.
+    ne_child_care_subsidy: 80
+
+- name: A flat charge mask before the charges preserves the unitemized bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: [4, 4]}
+    state_code: {2026: [NE, NE]}
+    childcare_hours_per_day: {2026: [8, 8]}
+    ne_child_care_subsidy_location: [RURAL, RURAL]
+    ne_child_care_subsidy_provider_type: [CENTER, CENTER]
+    ne_child_care_subsidy_eligible: [true, true]
+    ne_child_care_subsidy_family_fee: [0, 0]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1_200, 1_200]}
+    ne_child_care_subsidy_charge_reported: {2026: [false, true]}
+    pre_subsidy_childcare_expenses: {2026: [0, 120]}
+  output:
+    # The omitted row gets $1,200 / 12 = $100. The reported row gets $120 / 12 = $10.
+    ne_child_care_subsidy: [100, 10]
+    ne_child_care_subsidy_charge_reported: {2026: [false, true]}
+
+- name: A flat attendance mask before the days preserves the omitted schedule
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: [4, 4]}
+    state_code: {2026: [NE, NE]}
+    childcare_hours_per_day: {2026: [8, 8]}
+    ne_child_care_subsidy_location: [RURAL, RURAL]
+    ne_child_care_subsidy_provider_type: [CENTER, CENTER]
+    ne_child_care_subsidy_eligible: [true, true]
+    ne_child_care_subsidy_family_fee: [0, 0]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1_200, 1_200]}
+    ne_child_care_subsidy_attendance_reported: {2026: [true, false]}
+    childcare_attending_days_per_month: {2026: [1, 0]}
+  output:
+    # One full day caps the $100 bill at $39. The omitted schedule pays $1,200 / 12 = $100.
+    ne_child_care_subsidy: [39, 100]
+    ne_child_care_subsidy_attendance_reported: {2026: [true, false]}
+
+- name: An attendance axis reports days for only the child it varies
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      varied: {age: 4, childcare_hours_per_day: 8, ne_child_care_subsidy_provider_type: CENTER}
+      omitted: {age: 4, childcare_hours_per_day: 8, ne_child_care_subsidy_provider_type: CENTER}
+    spm_units:
+      unit:
+        members: [varied, omitted]
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [varied, omitted]
+        state_code: NE
+        ne_child_care_subsidy_location: RURAL
+    axes:
+      - - {name: childcare_attending_days_per_month, count: 2, min: 0, max: 1, period: "2026"}
+  output:
+    # Each child has a $2,400 / 12 / 2 = $100 share. The varied child gets
+    # 0 x $39 or 1 x $39. The omitted child gets $100 at both points.
+    ne_child_care_subsidy: [100, 139]
+    ne_child_care_subsidy_attendance_reported: {2026: [true, false, true, false]}
