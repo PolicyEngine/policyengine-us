@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class vt_ccfap(Variable):
@@ -10,8 +11,10 @@ class vt_ccfap(Variable):
     label = "Vermont Child Care Financial Assistance Program benefit"
     reference = (
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf",  # PDF pages 13, 17
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=6",
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=11",
         "https://legislature.vermont.gov/statutes/section/33/035/03512",
+        "https://legislature.vermont.gov/statutes/section/33/035/03514",
     )
 
     def formula(spm_unit, period, parameters):
@@ -25,8 +28,10 @@ class vt_ccfap(Variable):
         # https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Understanding-Payments.pdf
         # Section V pays from the first through the last week of submitted
         # attendance under the June 30, 2024 revision. The 2009 rule uses the
-        # first and last days of actual attendance. Use annual care hours as
-        # a proxy. When no child has hours, use positive bill shares instead.
+        # first and last days of actual attendance. Annual care hours proxy
+        # for attendance. They cannot capture payable coded days on an active
+        # certificate. When no child has positive hours, use positive bill
+        # shares instead.
         p = parameters(period).gov.states.vt.dcf.ccfap.rates
         person = spm_unit.members
         year = period.this_year
@@ -39,20 +44,19 @@ class vt_ccfap(Variable):
         unit_has_hours = spm_unit.project(count_with_hours > 0)
         in_care = where(unit_has_hours, child_has_hours, bill_share > 0)
 
-        # The generic split omits 18-year-olds, who can qualify in Vermont.
-        # If the shares match that split, divide the pooled bill among all
-        # children with hours. Otherwise keep the reported provider charges.
-        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-        child_count = spm_unit.sum(is_child)
-        generic_share = spm_unit.project(unit_bill / max_(child_count, 1)) * is_child
-        matches_generic_split = bill_share == generic_share.astype(bill_share.dtype)
-        has_pooled_bill = spm_unit.project(
-            (unit_bill > 0) & spm_unit.all(matches_generic_split)
-        )
-        bill_per_attendee = spm_unit.project(unit_bill / max_(count_with_hours, 1))
-        annual_bill = where(
-            has_pooled_bill & unit_has_hours, bill_per_attendee, bill_share
-        )
+        # For the historical cap, preserve supplied person charges. Divide a
+        # pooled bill among children with hours, including eligible 18-year-olds.
+        annual_bill = bill_share
+        if not p.pays_above_provider_charge and not has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        ):
+            unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+            bill_per_attendee = spm_unit.project(unit_bill / max_(count_with_hours, 1))
+            annual_bill = where(
+                spm_unit.project(unit_bill > 0) & unit_has_hours,
+                bill_per_attendee,
+                bill_share,
+            )
         state_rate = person("vt_ccfap_state_rate", period)
         weekly_rate = where(
             p.pays_above_provider_charge | (annual_bill == 0),

@@ -1,1 +1,1 @@
-Stopped counting children without care hours toward Vermont child care payments when another child has hours and split pooled charges among attending children for the historical payment cap.
+Used reported care hours when available for Vermont child care payments and applied the historical cap using supplied provider charges or pooled bills split among children with hours.

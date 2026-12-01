@@ -540,9 +540,8 @@
         members: [person1, person2, person3]
         state_code: VT
   output:
-    # Only the preschooler has hours, so the preschooler carries the whole bill
-    # and the 10-year-old draws no rate: 439 x 52 / 12 - 1,300 = 602.33, the
-    # state's 139 a week in the January 13, 2026 memo.
+    # The hours proxy counts just the preschooler:
+    # 439 x 52 / 12 - 1,300 = 602.33, or 139 a week as in the August 2026 memo.
     vt_ccfap: 602.33
 
 - name: When no child has care hours, each child with a share of the bill counts.
@@ -605,7 +604,7 @@
     # (240 + 204) x 52 / 12 = 1,924.
     vt_ccfap: 1_924
 
-- name: A 13-year-old's care hours show that a sibling with none attends no provider.
+- name: A 13-year-old's care hours activate the hours proxy for the family.
   absolute_error_margin: 0.01
   period: 2026-01
   input:
@@ -632,8 +631,8 @@
         members: [person1, person2, person3]
         state_code: VT
   output:
-    # The 13-year-old attends but has passed the age limit, and the 3-year-old
-    # has no hours.
+    # The 13-year-old has passed the age limit. The proxy excludes the
+    # 3-year-old without hours. Neither child draws a rate.
     vt_ccfap: 0
 
 - name: Before December 17, 2023, the child in care carries a sibling's share of the bill.
@@ -835,3 +834,68 @@
     # The $350 weekly bill splits into two $175 shares:
     # (min(325, 175) + min(151, 175)) x 52 / 12 = 1,412.67.
     vt_ccfap: 1_412.67
+
+- name: Explicit provider charges matching the pooled split stay explicit.
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {2023: 42}}
+      teen:
+        age: {2023: 18}
+        is_tax_unit_dependent: {2023: true}
+        is_under_court_supervision: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 20}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: {2023: 0}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 35}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: {2023: 20_800}
+    spm_units:
+      unit:
+        members: [adult, teen, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 20_800}
+    households:
+      household: {members: [adult, teen, preschooler], state_code: {2023: VT}}
+  output:
+    # The preschooler's $400 weekly charge exceeds $325. The teen's charge
+    # is unknown, so the $151 state rate applies: (325 + 151) x 52 / 12.
+    vt_ccfap: 2_062.67
+
+- name: A sibling with negative hours has the same effect as one with zero hours.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      adult: {age: 30}
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        vt_ccfap_provider_type: LICENSED_CENTER
+      sibling:
+        age: 10
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: -1
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [adult, preschooler, sibling]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 15_600 # 300 x 52
+        spm_unit_pre_subsidy_childcare_expenses: 18_200 # 350 x 52
+    households:
+      household: {members: [adult, preschooler, sibling], state_code: VT}
+  output:
+    # Only the preschooler has positive hours. Payment is (439 - 300) x 52.
+    # The family owes 18,200 - 7,228. Counted benefits are min(18,200, 7,228).
+    child_care_subsidies: 7_228
+    childcare_expenses: 10_972
+    household_child_care_subsidies: 7_228
