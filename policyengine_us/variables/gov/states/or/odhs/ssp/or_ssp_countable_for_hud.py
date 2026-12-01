@@ -9,14 +9,25 @@ class or_ssp_countable_for_hud(Variable):
     unit = USD
     defined_for = StateCode.OR
     reference = (
-        # 24 CFR 5.609(b)(19)
-        "https://www.law.cornell.edu/cfr/text/24/5.609",
+        # 24 CFR 5.609(b)(19) and (24), 88 FR 9658.
+        "https://www.govinfo.gov/content/pkg/FR-2023-02-14/pdf/2023-01617.pdf#page=59",
+        # OAR 461-155-0630(2)(a).
+        "https://ch461rules.odhs.oregon.gov/rules/461-155-0630.pdf#page=1",
         # DHS 2818 (10/2026)
         "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=583",
     )
-    documentation = "The Oregon SSP payment without the in-home supplement, which reimburses uncovered assistance needs of a person receiving in-home services."
+    documentation = (
+        "Oregon SSP for HUD income, excluding the in-home reimbursement "
+        "and, from July 2025, the one-time initial room and board payment."
+    )
 
     def formula(person, period, parameters):
         category = person("or_ssp_category", period)
         in_home = category == category.possible_values.IN_HOME
         return where(in_home, 0, person("or_ssp", period))
+
+    def formula_2025_07_01(person, period, parameters):
+        category = person("or_ssp_category", period)
+        c = category.possible_values
+        excluded = (category == c.IN_HOME) | (category == c.INITIAL_ROOM_BOARD)
+        return where(excluded, 0, person("or_ssp", period))

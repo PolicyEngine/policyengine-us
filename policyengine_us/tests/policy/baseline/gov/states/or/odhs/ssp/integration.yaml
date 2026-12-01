@@ -158,3 +158,20 @@
     # No care liability, so all 1,014 is available for room and board.
     # 773 room and board standard - 1,014 < 0, so no payment.
     or_ssp: 0
+
+- name: One-time approved room and board is excluded from HUD and school meal income.
+  period: 2026-10
+  input:
+    age: 65
+    state_code:
+      2026: OR
+    or_ssp_category: INITIAL_ROOM_BOARD
+    or_ssp_approved_initial_room_board: 500
+  output:
+    # OAR 461-155-0630(2)(a) and OEP-PT-25-045, p. 7:
+    # min($500 approved, $773 standard) = $500.
+    or_ssp: 500
+    # School meal income excludes the full initial payment: $500 - $500 = $0.
+    or_ssp_countable_for_school_meals: 0
+    # 24 CFR 5.609(b)(24): $500 - $500 nonrecurring income = $0.
+    or_ssp_countable_for_hud: 0
