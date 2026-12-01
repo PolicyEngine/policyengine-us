@@ -1,0 +1,12 @@
+description: Hawaii adds this annual amount for each household member above the Standard of Need table under the Temporary Assistance for Needy Families program.
+values:
+  2007-07-01: 3_910
+metadata:
+  unit: currency-USD
+  period: year
+  label: Hawaii TANF annual Standard of Need increment per additional person
+  reference:
+    - title: U.S. Department of Health and Human Services 2006 Poverty Guidelines for Hawaii
+      href: https://aspe.hhs.gov/2006-hhs-poverty-guidelines
+    - title: "Hawaii Administrative Rules § 17-678-4, Standard of need #page 7-8"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7

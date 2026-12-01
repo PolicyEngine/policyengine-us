@@ -158,3 +158,23 @@
     hi_liheap_countable_income: [20_000, 20_000]
   output:
     hi_liheap_eligible: [true, false]
+
+- name: Reported Hawaii TANF enrollment counts when cash falls below the minimum.
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+    ssi: 0
+    snap: 0
+    general_assistance: 0
+    hi_liheap_countable_income: 100_000
+    hi_tanf_eligible: true
+    receives_tanf: true
+    hi_tanf_countable_income: 7_464
+  output:
+    # 627 - (7464 / 12) = 5 each month, below the $10 cash minimum.
+    # The household exceeds the LIHEAP income limit but receives TANF.
+    tanf: 0
+    hi_liheap_eligible: true
