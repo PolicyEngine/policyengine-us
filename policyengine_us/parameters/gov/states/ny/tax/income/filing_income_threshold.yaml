@@ -1,0 +1,12 @@
+description: New York requires a resident income tax return when federal adjusted gross income plus New York additions exceeds this amount or the New York standard deduction, if lower.
+values:
+  2017-01-01: 4_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: New York resident filing income threshold
+  reference:
+    - title: New York Tax Law § 651(a)(1)(B)
+      href: https://www.nysenate.gov/legislation/laws/TAX/651
+    - title: 2017 Form IT-201 instructions, Who must file?
+      href: https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=6

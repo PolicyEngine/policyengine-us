@@ -9,18 +9,17 @@ class ny_deductions(Variable):
     definition_period = YEAR
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/613",
+        "https://www.nysenate.gov/legislation/laws/TAX/615",
         "https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=20",
     )
     defined_for = StateCode.NY
 
     def formula(tax_unit, period, parameters):
-        # ny_itemizes makes the election. Before 2018 only a federal itemizer
-        # may itemize (N.Y. Tax Law 615(a)). A filer with college tuition
-        # expenses itemizes when that lowers New York State plus City tax, and
-        # any other filer when the itemized deduction exceeds the standard
-        # deduction.
-        return where(
-            tax_unit("ny_itemizes", period),
-            tax_unit("ny_itemized_deductions", period),
-            tax_unit("ny_standard_deduction", period),
-        )
+        standard = tax_unit("ny_standard_deduction", period)
+        itemizes = tax_unit("ny_itemized_election_applies", period)
+        if not itemizes.any():
+            return standard
+
+        itemized = tax_unit("ny_itemized_deductions", period)
+        # Section 613 recomputes liability with the larger standard deduction.
+        return where(itemizes, max_(itemized, standard), standard)

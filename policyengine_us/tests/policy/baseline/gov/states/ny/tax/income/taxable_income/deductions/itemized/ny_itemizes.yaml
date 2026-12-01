@@ -8,6 +8,90 @@
 # $80,650; tax at $13,900 is $599.50. A single filer with $50,000 or $40,000
 # of wages gets no New York household credit or EITC.
 
+- name: A separate NY filer can itemize when the spouse has no filing obligation
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # The spouse with zero income has no federal or NY filing obligation.
+    # The other spouse can take 16,000 > 8,000. The zero-income unit keeps 8,000.
+    ny_itemizes: [true, false]
+    ny_deductions: [16_000, 8_000]
+
+- name: Separate NY filers choose the election that lowers their combined tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 6_100, qualified_tuition_expenses: 2_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    spm_units:
+      family: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # Standard: 599.50 + 5.5% x (42,000 - 13,900) = 2,145 each,
+    # less the second spouse's 200 credit, for 4,090 combined.
+    # Itemized deductions are 16,000 and 6,100 + 2,000 = 8,100.
+    # Taxes are 2,145 - 8,000 x 5.5% = 1,705 and
+    # 2,145 - 100 x 5.5% = 2,139.50, for 3,844.50 combined.
+    ny_itemizes: [true, true]
+    ny_deductions: [16_000, 8_100]
+    ny_income_tax: [1_705, 2_139.50]
+    spm_unit_state_tax: 3_844.50
+
+- name: A fixed NY deduction applies under both elections
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 50_000
+    deductible_mortgage_interest: 16_000
+    qualified_tuition_expenses: 2_000
+    ny_deductions: 8_000
+  output:
+    # Both elections give 50,000 - 8,000 = 42,000 in taxable income and
+    # 599.50 + 5.5% x (42,000 - 13,900) = 2,145 before the tuition credit.
+    # Standard keeps the 200 credit on 2,000 tuition, reducing tax to 1,945.
+    ny_itemizes: false
+    ny_deductions: 8_000
+    ny_college_tuition_credit: 200
+    ny_income_tax: 1_945
+
+- name: New York additions can require a separate spouse to file
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE, ny_additions: 4_001, ny_agi_subtractions: 1_000}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # The second spouse's federal AGI plus additions is 0 + 4,001 > 4,000.
+    # Subtractions do not affect the filing threshold. That spouse has
+    # 0 < 8,000 in itemized deductions, so both take the 8,000 standard amount.
+    ny_itemizes: [false, false]
+    ny_deductions: [8_000, 8_000]
+
 - name: Case 1, a federal itemizer itemizes for New York when its itemized deduction is larger.
   period: 2021
   absolute_error_margin: 0.01
@@ -466,6 +550,90 @@
     # so the larger deduction is taken although the tax ties.
     ny_itemizes: [false, true]
     ny_deductions: [8_000, 10_000]
+
+- name: Separate NY returns must both elect itemization
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # The first spouse has 16,000 > 8,000. The other has 0 < 8,000.
+    # Both must elect itemization to use it, so both take 8,000.
+    ny_itemizes: [false, false]
+    ny_deductions: [8_000, 8_000]
+
+- name: Separate NY returns without a modeled spouse elect independently
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    households:
+      a_home: {members: [a], state_code: NY}
+      b_home: {members: [b], state_code: NY}
+  output:
+    # The households have no modeled marital link. The first return has
+    # 16,000 > 8,000, and the second has 0 < 8,000.
+    ny_itemizes: [true, false]
+    ny_deductions: [16_000, 8_000]
+
+- name: Separate NY itemizers can choose different college tuition benefits
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000, qualified_tuition_expenses: 2_000}
+      b: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000, qualified_tuition_expenses: 2_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_elects_tuition_credit_when_itemizing: true}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # At the 5.5% marginal rate, 8,000 in extra deductions saves the first
+    # spouse 440, with the 200 credit either way. The second saves
+    # 10,000 x 5.5% - 200 = 350 and takes a 16,000 + 2,000 deduction.
+    ny_itemizes: [true, true]
+    ny_deductions: [16_000, 18_000]
+    ny_college_tuition_credit: [200, 0]
+
+- name: With no tuition a larger deduction can reduce the NYC school tax credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 13_000, real_estate_taxes: 12_000}
+      b: {age: 5}
+    tax_units:
+      return:
+        members: [a, b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: false
+    households:
+      home: {members: [a, b], state_code: NY, in_nyc: true}
+  output:
+    # After a 1,000 exemption, taxable income is 800 with the 11,200
+    # standard deduction and 0 with the 12,000 itemized deduction.
+    # Household credits cover the State and City tax at these amounts.
+    # The school tax credit is 63 + 800 x 0.171% = 64.368 with
+    # the standard deduction and 63 + 0 x 0.171% = 63 with itemizing.
+    ny_itemizes: false
+    ny_deductions: 11_200
+    ny_income_tax_before_refundable_credits: 0
+    nyc_school_tax_credit: 64.368
+    nyc_income_tax: -64.368
 
 # Case 16 pins the 2017 federal condition where the election itself moves the
 # federal choice. A separate filer takes no federal tuition deduction.
