@@ -222,6 +222,14 @@
     # > 631 standard of need (size 3), ineligible; so the child care
     # disregard applies: min(300, 175 + 200) = 300.
     ky_ktap_dependent_care_disregard: 300
+    people:
+      # The only earner gets all $300. The children receive $0.
+      parent:
+        ky_ktap_dependent_care_disregard_person: 300
+      child1:
+        ky_ktap_dependent_care_disregard_person: 0
+      child2:
+        ky_ktap_dependent_care_disregard_person: 0
     # Earned: max(400 - 175 - 300, 0) = 0; countable: 0 + 550 = 550
     ky_ktap_countable_income: 550
     # Gross income 950 <= 631 x 1.85 = 1,167.35

@@ -188,3 +188,54 @@
         state_code: TX
   output:
     ky_ktap_incapacitated_adult_care_disregard: 0
+
+- name: An incapacitated adult receiving SSI is excluded from the care disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        ssi: 1_000
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # 921 KAR 2:006 Section 8(1) excludes the adult receiving SSI.
+    # None of the $3,600 / 12 = $300 monthly care expense counts.
+    ky_ktap_incapacitated_adult_care_disregard: 0
+
+- name: Reported SSI receipt excludes an incapacitated adult from the care disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 7_200
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+        receives_ssi: true
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # Reported receipt excludes the full $3,600 / 12 = $300 monthly cost.
+    ky_ktap_incapacitated_adult_care_disregard: 0

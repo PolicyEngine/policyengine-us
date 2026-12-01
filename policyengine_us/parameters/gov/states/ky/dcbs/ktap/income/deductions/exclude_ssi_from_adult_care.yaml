@@ -1,0 +1,15 @@
+description: Kentucky excludes care for incapacitated adults receiving SSI from the K-TAP dependent care disregard.
+
+metadata:
+  unit: bool
+  period: month
+  label: Kentucky K-TAP excludes SSI recipients from the adult care disregard
+  reference:
+    - title: 921 KAR 2:006 Technical requirements for the Kentucky Transitional Assistance Program, Section 8(1)
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/13743/document.engrossed.pdf#page=5
+    - title: "921 KAR 2:006 Technical requirements for the Kentucky Transitional Assistance Program, Section 8(1) (2015 version) #page 11,18"
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10140/document.engrossed.pdf#page=11
+
+values:
+  1997-07-01: false
+  2015-11-18: true
