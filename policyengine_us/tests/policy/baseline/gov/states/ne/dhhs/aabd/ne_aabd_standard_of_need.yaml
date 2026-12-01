@@ -35,3 +35,116 @@
     ne_aabd_couple_rate_applies: [true, true, false]
     ne_aabd_standard_of_need: [443.5, 443.5, 1236]
     ne_aabd: [0, 0, 242]
+
+# 469 NAC 3-006.02B2a and 469-000-211: $1,109 + min($400, $349) = $1,458.
+# The grant is $1,458 - $994 SSI = $464.
+- name: Nebraska applies the multiple shelter cap to a three-person AABD budget
+  period: 2026-01
+  input:
+    people:
+      client:
+        age: {2026: 75}
+        rent: {2026: 4_800}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_approved_essential_person_count: 2
+      resident_1:
+        age: {2026: 52}
+      resident_2:
+        age: {2026: 52}
+    marital_units:
+      client_unit: {members: [client]}
+    tax_units:
+      client_unit: {members: [client]}
+    spm_units:
+      unit:
+        members: &three_residents [client, resident_1, resident_2]
+    households:
+      household:
+        members: *three_residents
+        state_code: {2026: NE}
+  output:
+    ne_aabd_standard_of_need: [1_458, 0, 0]
+    ne_aabd: [464, 0, 0]
+
+# 469 NAC 3-006.02B2a and 469-000-211: $2,471 + $0 shelter = $2,471.
+# The grant is $2,471 - $994 SSI = $1,477.
+- name: Nebraska includes eight approved essential persons in the AABD budget
+  period: 2026-01
+  input: &nine_person_household
+    people: &nine_people
+      client:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_approved_essential_person_count: 8
+      resident_1:
+        age: {2026: 52}
+      resident_2:
+        age: {2026: 52}
+      resident_3:
+        age: {2026: 52}
+      resident_4:
+        age: {2026: 52}
+      resident_5:
+        age: {2026: 52}
+      resident_6:
+        age: {2026: 52}
+      resident_7:
+        age: {2026: 52}
+      resident_8:
+        age: {2026: 52}
+    marital_units:
+      client_unit: {members: [client]}
+    tax_units:
+      client_unit: {members: [client]}
+    spm_units:
+      unit:
+        members: &nine_residents
+          [client, resident_1, resident_2, resident_3, resident_4, resident_5, resident_6, resident_7, resident_8]
+    households:
+      household:
+        members: *nine_residents
+        state_code: {2026: NE}
+  output:
+    ne_aabd_standard_of_need: [2_471, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [1_477, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# 469 NAC 3-006.02B2a and 469-000-211: $2,698 + $0 shelter = $2,698.
+# The grant is $2,698 - $994 SSI = $1,704.
+- name: Nebraska includes nine approved essential persons in the AABD budget
+  period: 2026-01
+  input:
+    <<: *nine_person_household
+    people:
+      <<: *nine_people
+      client:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_approved_essential_person_count: 9
+      resident_9:
+        age: {2026: 52}
+    spm_units:
+      unit:
+        members: &ten_residents
+          [client, resident_1, resident_2, resident_3, resident_4, resident_5, resident_6, resident_7, resident_8, resident_9]
+    households:
+      household:
+        members: *ten_residents
+        state_code: {2026: NE}
+  output:
+    ne_aabd_standard_of_need: [2_698, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [1_704, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# With no approved essential persons, the need is $564 + $0 shelter = $564.
+# The grant is max($564 - $994 SSI, $0) = $0.
+- name: Nebraska keeps the one-person AABD budget for unapproved co-residents
+  period: 2026-01
+  input:
+    <<: *nine_person_household
+    people:
+      <<: *nine_people
+      client:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+  output:
+    ne_aabd_standard_of_need: [564, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0, 0, 0, 0]
