@@ -51,3 +51,102 @@
     # SSI recipient: $1,804 - $994 = $810.
     sc_ssi_state_supplement: [324, 810]
     sc_ssi_state_supplement_countable_income: [1_480, 0]
+
+- name: Monthly SSI override applies only to the person who supplied it
+  period: 2026-01
+  input:
+    people:
+      supplied:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income_monthly: 200
+        ssi: 0
+      pensioner:
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        ssi: 0
+    households:
+      household:
+        members: [supplied, pensioner]
+        state_code: SC
+  output:
+    # $200 is supplied. The other pension counts as $18,000 / 12 - $20 = $1,480.
+    # The first payment is capped at $810. The second is $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement_countable_income: [200, 1_480]
+    sc_ssi_state_supplement: [810, 324]
+
+- name: Annual SSI override applies only to the person who supplied it
+  period: 2026-01
+  input:
+    people:
+      supplied:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income: 2_400
+        ssi: 0
+      pensioner:
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        ssi: 0
+    households:
+      household:
+        members: [supplied, pensioner]
+        state_code: SC
+  output:
+    # $2,400 / 12 = $200. The other pension counts as $18,000 / 12 - $20 = $1,480.
+    # The first payment is capped at $810. The second is $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement_countable_income: [200, 1_480]
+    sc_ssi_state_supplement: [810, 324]
+
+- name: An explicit zero takes precedence over the same person's annual override
+  period: 2026-01
+  input:
+    people:
+      monthly:
+        ssi_countable_income_monthly: 0
+        ssi_countable_income: 2_400
+        pension_income: 18_000
+      annual:
+        ssi_countable_income: 3_600
+        pension_income: 18_000
+      pensioner:
+        pension_income: 18_000
+    households:
+      household:
+        members: [monthly, annual, pensioner]
+        state_code: SC
+  output:
+    # Use $0, $3,600 / 12, and $18,000 / 12 - $20, respectively.
+    sc_ssi_state_supplement_countable_income: [0, 300, 1_480]
+
+- name: VA Aid and Attendance is excluded from the OSS income budget
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    veterans_benefits: 14_400
+    sc_ssi_state_supplement_va_aid_and_attendance: 300
+    ssi: 0
+  output:
+    # $14,400 / 12 - $300 Aid and Attendance - $20 = $880 countable.
+    # $1,804 - $880 = $924, limited to the ordinary $810 cap.
+    sc_ssi_state_supplement_countable_income: 880
+    sc_ssi_state_supplement: 810
+
+- name: Garnishment reduces unearned income without lifting the cap
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    pension_income: 14_400
+    sc_ssi_state_supplement_unearned_income_withheld: 250
+    ssi: 0
+  output:
+    # $14,400 / 12 - $250 - $20 = $930 countable.
+    # Need is $1,804 - $930 = $874, limited to the ordinary $810 cap.
+    sc_ssi_state_supplement_countable_income: 930
+    sc_ssi_state_supplement: 810

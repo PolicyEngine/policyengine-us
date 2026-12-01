@@ -19,7 +19,9 @@ class sc_ssi_state_supplement(Variable):
         countable_income = person("sc_ssi_state_supplement_countable_income", period)
         ssi = person("ssi", period)
         # MPPM 403.05.03B caps ordinary payments even when SSI is zero.
-        # The SSI application month and specified recoupments are unmodeled.
+        cap_exempt = person(
+            "sc_ssi_state_supplement_ssi_application_month", period
+        ) | person("sc_ssi_state_supplement_benefits_recouped", period)
         ordinary_cap = net_income_limit - gov.ssa.ssi.amount.individual
         need = net_income_limit - countable_income - ssi
-        return max_(0, min_(need, ordinary_cap))
+        return max_(0, where(cap_exempt, need, min_(need, ordinary_cap)))

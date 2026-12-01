@@ -1,1 +1,1 @@
-Apply South Carolina's ordinary Optional State Supplementation payment cap. Exclude in-kind support and budget married applicants individually.
+Applied South Carolina's Optional State Supplementation payment cap and its exceptions, budgeted each resident's income separately, and based the personal needs allowance on that budget.

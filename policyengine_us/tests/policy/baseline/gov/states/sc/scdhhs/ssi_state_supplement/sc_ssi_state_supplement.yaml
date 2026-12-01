@@ -90,3 +90,47 @@
     # Net need is $1,804 * 12 - $1 = $21,647.
     # The ordinary cap is ($1,804 - $994) * 12 = $9,720.
     sc_ssi_state_supplement: 9_720
+
+- name: The SSI application month is exempt from the cap
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 0
+    sc_ssi_state_supplement_ssi_application_month: true
+  output:
+    # January need is $1,804 - $0 = $1,804. February's cap is $1,804 - $994.
+    sc_ssi_state_supplement:
+      2026-01: 1_804
+      2026-02: 810
+
+- name: Recoupment exempts Social Security paid net of withholding from the cap
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 7_200
+    ssi: 0
+    sc_ssi_state_supplement_benefits_recouped: true
+  output:
+    # ($750 gross - $150 recouped) - $20 = $580 countable.
+    # The resident receives $1,804 - $580 = $1,224.
+    sc_ssi_state_supplement_countable_income: 580
+    sc_ssi_state_supplement: 1_224
+
+- name: Recoupment is deducted from gross Social Security
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 9_000
+    ssi: 0
+    sc_ssi_state_supplement_benefits_recouped: true
+    sc_ssi_state_supplement_unearned_income_withheld: 150
+  output:
+    # $9,000 / 12 - $150 - $20 = $580 countable, so OSS is $1,804 - $580.
+    sc_ssi_state_supplement_countable_income: 580
+    sc_ssi_state_supplement: 1_224
