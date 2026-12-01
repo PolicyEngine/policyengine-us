@@ -157,9 +157,11 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
     input SEPARATE) are then paired, unless either is separated, a family
-    says they aren't married, either return explicitly says the spouses live
-    apart, or either is already in a couple. A marital unit is a married,
-    co-habiting couple, so filers in different households stay apart.
+    says they aren't married, or either is already in a couple. A return's
+    explicit cohabitation flag applies to its own year. If either return
+    says they lived apart, infer a pair only when another year establishes
+    that they lived together. Keep the years spent apart on the marital
+    unit. Filers in different households stay apart.
 
     Everyone else receives their own unit, without claiming that their
     marital status is known. Inputs that can't settle one static couple
@@ -229,11 +231,15 @@ def _infer_units(situation, people, default_period, system):
             pair = None
         if pair is not None:
             _join(units, pair)
-    for pair in _separate_filer_pairs(
+    for pair, apart_years in _separate_filer_pairs(
         situation, people, tax_units, households, families, default_period
     ):
         if all(units.get(name, {}).get("members") == [name] for name in pair):
             _join(units, pair)
+            if apart_years:
+                units[pair[0]]["marital_unit_lived_apart"] = {
+                    str(year): True for year in sorted(apart_years)
+                }
     return units
 
 
@@ -257,13 +263,6 @@ def _filing_status(situation, tax_unit):
         values = {None: values}
     statuses = {_enum_name(value) for value in values.values() if value is not None}
     return statuses.pop() if len(statuses) == 1 else None
-
-
-def _spouses_live_apart(situation, tax_unit):
-    """Whether a separate return explicitly says its spouses lived apart."""
-    supplied = situation["tax_units"][tax_unit[1]].get("cohabitating_spouses")
-    values = supplied.values() if isinstance(supplied, dict) else (supplied,)
-    return any(value is not None and not _is_true(value) for value in values)
 
 
 def _separate_filer_pairs(
@@ -304,11 +303,25 @@ def _separate_filer_pairs(
         pair = tuple(sorted(names, key=list(people).index))
         if any(
             _true_input_periods(people[name], "is_separated", default_period)
-            or _spouses_live_apart(situation, tax_units[name])
             for name in pair
         ) or _explicitly_unmarried(pair, situation, families):
             continue
-        pairs.append(pair)
+        cohabitation = [
+            (start.year if start is not None else None, _is_true(value))
+            for name in pair
+            for start, value in _dated_values(
+                situation["tax_units"][tax_units[name][1]],
+                "cohabitating_spouses",
+                default_period,
+            )
+        ]
+        apart_years = {year for year, together in cohabitation if not together}
+        together_years = {
+            year for year, together in cohabitation if together and year is not None
+        }
+        if None in apart_years or (apart_years and not together_years - apart_years):
+            continue
+        pairs.append((pair, apart_years))
     return pairs
 
 

@@ -1,1 +1,1 @@
-Update Pennsylvania's Property Tax/Rent Rebate bands and limit for claim year 2026. Count cohabiting spouses' income across tax units, net each spouse's business income, and apply the shared exclusion to death benefits. Allow claimants to report spouse income received while apart.
+Update Pennsylvania's Property Tax/Rent Rebate bands and income limit for claim year 2026. Count linked cohabiting spouses' income regardless of filing arrangement, exclude amounts earned while apart when reported, and preserve the death benefit exclusion for existing inputs.

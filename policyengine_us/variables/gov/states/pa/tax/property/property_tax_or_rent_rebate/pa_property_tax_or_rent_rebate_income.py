@@ -20,71 +20,55 @@ class pa_property_tax_or_rent_rebate_income(Variable):
     defined_for = StateCode.PA
 
     def formula(tax_unit, period, parameters):
-        """Count co-resident spouses' full-year income across tax units by default.
-
-        When supplied, amounts earned or received while apart reduce the
-        spouse's contribution to the claimant's income.
-        """
+        """Count the claimant's income and the spouse's income while living together."""
         p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         adjusted_gross_income = tax_unit("adjusted_gross_income", period)
         above_the_line_deductions = tax_unit("above_the_line_deductions", period)
         taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)
-        half_counted_benefits = tax_unit.sum(
-            head_or_spouse
-            * add(
-                person,
-                period,
-                [
-                    "social_security",
-                    "ssi",
-                    # pa_ssp includes the Supplement for Personal Needs for
-                    # Medicaid facility residents; the PA-1000 does not say
-                    # whether the Department of Revenue treats it as SSP.
-                    "pa_ssp",
-                    "railroad_benefits",
-                ],
-            )
+        # pa_ssp includes the Supplement for Personal Needs for Medicaid
+        # facility residents. The PA-1000 does not say whether it counts as SSP.
+        half_counted_benefits = add(
+            person, period, ["social_security", "ssi", "pa_ssp", "railroad_benefits"]
         )
-        tax_exempt_income = tax_unit.sum(
-            head_or_spouse
-            * add(
-                person,
-                period,
-                [
-                    "tax_exempt_interest_income",
-                    "tax_exempt_pension_income",
-                    "tax_exempt_retirement_distributions",
-                ],
-            )
+        tax_exempt_income = add(
+            person,
+            period,
+            [
+                "tax_exempt_interest_income",
+                "tax_exempt_pension_income",
+                "tax_exempt_retirement_distributions",
+            ],
         )
-        pa_1000_line_11_income = tax_unit.sum(
-            head_or_spouse
-            * add(
-                person,
-                period,
-                [
-                    "alimony_income",
-                    "workers_compensation",
-                    # The taxable part is already in adjusted_gross_income.
-                    "tax_exempt_disability_benefits",
-                ],
-            )
+        pa_1000_line_11_income = add(
+            person,
+            period,
+            [
+                "alimony_income",
+                "workers_compensation",
+                # The taxable part is already in adjusted_gross_income.
+                "tax_exempt_disability_benefits",
+            ],
         )
-        # Line 11b counts net gambling and lottery winnings: losses offset the
-        # winnings but may not exceed them. The winnings are already in
-        # federal adjusted gross income.
-        gambling_loss_offset = tax_unit.sum(
-            head_or_spouse * person("pa_gambling_loss_offset", period)
+        # Line 11b counts net gambling and lottery winnings. The winnings
+        # are already in federal adjusted gross income.
+        gambling_loss_offset = person("pa_gambling_loss_offset", period)
+        insurance_proceeds = max_(0, person("life_insurance_benefits", period))
+        reported_deaths = person(
+            "pa_property_tax_or_rent_rebate_death_benefits", period
         )
-        death_payments = max_(
-            0, person("pa_property_tax_or_rent_rebate_death_benefits", period)
+        death_payments = where(reported_deaths < 0, insurance_proceeds, reported_deaths)
+        reported_overlap = person(
+            "pa_property_tax_or_rent_rebate_death_benefits_overlap", period
         )
-        death_benefits = tax_unit.sum(head_or_spouse * death_payments)
-        non_death_proceeds = tax_unit.sum(
-            head_or_spouse
-            * max_(0, person("life_insurance_benefits", period) - death_payments)
+        overlap = where(
+            reported_overlap < 0,
+            where(death_payments <= insurance_proceeds, death_payments, 0),
+            reported_overlap,
+        )
+        non_death_proceeds = insurance_proceeds - min_(
+            max_(0, overlap), min_(insurance_proceeds, death_payments)
         )
         # Line 10 nets business sources for each owner and floors that category
         # at zero. Replace the separate positive amounts in federal gross income.
@@ -98,77 +82,110 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             amount = person(source, period)
             business_income = business_income + amount
             positive_business_income = positive_business_income + max_(0, amount)
-        business_loss_offset = tax_unit.sum(
-            head_or_spouse * (positive_business_income - max_(0, business_income))
-        )
+        countable_business = max_(0, business_income)
         csrs_pay = person("csrs_retirement_pay", period)
-        csrs_income = tax_unit.sum(head_or_spouse * csrs_pay)
-        csrs_exclusion = tax_unit.sum(
-            head_or_spouse * min_(csrs_pay, p.csrs_income_exclusion)
+        person_adjustment = (
+            p.benefit_income_rate * half_counted_benefits
+            + tax_exempt_income
+            + pa_1000_line_11_income
+            - gambling_loss_offset
+            - (positive_business_income - countable_business)
+            + non_death_proceeds
+            + csrs_pay
+            - min_(csrs_pay, p.csrs_income_exclusion)
         )
-
         income_before_death_benefits = (
             adjusted_gross_income
             + above_the_line_deductions
             - taxable_social_security
-            + p.benefit_income_rate * half_counted_benefits
-            + tax_exempt_income
-            + pa_1000_line_11_income
-            - gambling_loss_offset
-            - business_loss_offset
-            + non_death_proceeds
-            + csrs_income
-            - csrs_exclusion
-        )
-        own_income = max_(
-            0,
-            income_before_death_benefits
-            + max_(0, death_benefits - p.death_benefit_exclusion),
+            + tax_unit.sum(head_or_spouse * person_adjustment)
         )
 
-        # PA-1000 includes a co-resident spouse even if they file no return.
         head = person("is_tax_unit_head", period)
         marital_unit = person.marital_unit
         household_id = person.household.reference_entity.members_entity_id
         tax_unit_id = tax_unit.members_entity_id
-        cohabiting_head = (
-            head
-            & (marital_unit.nb_persons() == 2)
-            & (marital_unit.sum(head) == 2)
+        living_together = (
+            (marital_unit.nb_persons() == 2)
+            & marital_unit.any(head)
             & (marital_unit.min(household_id) == marital_unit.max(household_id))
-            & (marital_unit.min(tax_unit_id) != marital_unit.max(tax_unit_id))
+            & ~marital_unit("marital_unit_lived_apart", period)
         )
-        # Count the claimant's full income and only the spouse's income while
-        # living together. Floor each person's income before combining it.
-        annual_income = cohabiting_head * tax_unit.project(
-            max_(0, income_before_death_benefits)
+        same_return = marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id)
+        joint_spouse = living_together & same_return & head_or_spouse & ~head
+        linked_across_returns = living_together & ~same_return
+        cross_return_head = linked_across_returns & head
+
+        # Remove while-apart business income or loss before flooring line 10.
+        income_while_apart = person(
+            "pa_property_tax_or_rent_rebate_income_while_apart", period
         )
-        annual_death_benefits = cohabiting_head * tax_unit.project(death_benefits)
-        income_while_apart = min_(
-            max_(
-                0, person("pa_property_tax_or_rent_rebate_income_while_apart", period)
-            ),
-            annual_income,
+        reported_business_while_apart = person(
+            "pa_property_tax_or_rent_rebate_business_income_while_apart", period
         )
-        death_benefits_while_apart = min_(
-            max_(
+        business_while_apart = where(
+            reported_business_while_apart == 0,
+            min_(0, income_while_apart),
+            reported_business_while_apart,
+        )
+        business_adjustment = (
+            max_(0, business_income - business_while_apart) - countable_business
+        )
+        adjustment_while_together = business_adjustment - max_(0, income_while_apart)
+        death_benefits_while_together = max_(
+            0,
+            death_payments
+            - max_(
                 0,
                 person(
                     "pa_property_tax_or_rent_rebate_death_benefits_while_apart", period
                 ),
             ),
-            annual_death_benefits,
         )
+        own_death_benefits = tax_unit.sum(
+            head_or_spouse
+            * where(joint_spouse, death_benefits_while_together, death_payments)
+        )
+        own_income = max_(
+            0,
+            income_before_death_benefits
+            + tax_unit.sum(joint_spouse * adjustment_while_together)
+            + max_(0, own_death_benefits - p.death_benefit_exclusion),
+        )
+
+        # A linked spouse claimed as someone else's dependent contributes their
+        # own income, independent of the income reported on that return.
+        nonfiling_spouse = linked_across_returns & ~head_or_spouse
+        nonfiler_income = 0
+        if np.any(nonfiling_spouse):
+            nonfiler_income = (
+                person("dependent_gross_income", period)
+                - person("dependent_taxable_social_security", period)
+                + person_adjustment
+            )
+        annual_income = where(
+            head,
+            tax_unit.project(income_before_death_benefits),
+            where(nonfiling_spouse, nonfiler_income, 0),
+        )
+        income_while_together = linked_across_returns * max_(
+            0, annual_income + adjustment_while_together
+        )
+        death_while_together = linked_across_returns * death_benefits_while_together
         claim_income = (
-            marital_unit.sum(annual_income - income_while_apart) + income_while_apart
+            max_(0, annual_income)
+            + marital_unit.sum(income_while_together)
+            - income_while_together
+            + max_(
+                0,
+                death_payments
+                + marital_unit.sum(death_while_together)
+                - death_while_together
+                - p.death_benefit_exclusion,
+            )
         )
-        claim_death_benefits = (
-            marital_unit.sum(annual_death_benefits - death_benefits_while_apart)
-            + death_benefits_while_apart
-        )
-        claim_income += max_(0, claim_death_benefits - p.death_benefit_exclusion)
         return where(
-            tax_unit.any(cohabiting_head),
-            tax_unit.sum(cohabiting_head * claim_income),
+            tax_unit.any(cross_return_head),
+            tax_unit.sum(cross_return_head * claim_income),
             own_income,
         )
