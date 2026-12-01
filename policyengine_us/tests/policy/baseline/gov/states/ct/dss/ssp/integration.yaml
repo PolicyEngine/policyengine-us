@@ -365,7 +365,7 @@
         ssi_countable_resources: 500
 
         ct_ssp_has_therapeutic_diet: false
-        self_employment_income: -60_000_000  # Extreme negative income
+        self_employment_income: -6_000
         ssi: 994  # monthly SSI (kept as input for edge case)
         employment_income: 0
         rent: 12_000
@@ -383,17 +383,16 @@
         members: [person1]
         state_code: CT
   output:
-    # Benefit should be capped at need standard, not inflated by negative income.
-    # Need = $597.35
-    # Even with extreme negative income, benefit cannot exceed need standard.
-    # Countable income components are each floored at 0, so countable = $432
-    # (same as Case 1: max(0, 994 - 562) = 432, self-employment loss doesn't reduce it)
+    # Monthly SSI is $994 and the $6,000 annual loss is $500 per month.
+    # The applicant has positive gross income and zero countable earnings.
+    # Countable unearned income is max(0, $994 - $562) = $432.
+    # The supplement is $597.35 - $432 = $165.35.
     ct_ssp_need_standard: 597.35
     ct_ssp_countable_income: 432
     ct_ssp_person: 165.35
     ct_ssp: 165.35
 
-- name: Case 8, zero income yields maximum benefit capped at need standard.
+- name: Case 8, zero income yields no supplement.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -439,12 +438,12 @@
     # --- Eligibility ---
     ct_ssp_resource_eligible: true
     ct_ssp_income_eligible: true
-    ct_ssp_eligible_person: true
+    ct_ssp_eligible_person: false
 
     # --- Benefit ---
-    # Benefit = max(0, 597.35 - 0) = $597.35
-    ct_ssp_person: 597.35
-    ct_ssp: 597.35
+    # Gross income is $0, so there is no supplement.
+    ct_ssp_person: 0
+    ct_ssp: 0
 
 - name: Case 9, married couple one blind one aged with earnings.
   period: 2026-01

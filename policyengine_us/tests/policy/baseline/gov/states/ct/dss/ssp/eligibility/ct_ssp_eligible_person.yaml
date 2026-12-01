@@ -239,3 +239,58 @@
     # Child who is both blind AND disabled -> blind pathway makes them eligible
     # Per CGS 17b-600: Only blind children eligible; blind trumps disabled exclusion
     ct_ssp_eligible_person: true
+
+- name: Only applicants with income to supplement qualify.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_income:
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: false
+        rent: 12_000
+      ssi_only:
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: true
+        rent: 12_000
+      social_security_only:
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 13_200
+        rent: 12_000
+    households:
+      no_income: {members: [no_income], state_code: CT}
+      ssi_only: {members: [ssi_only], state_code: CT}
+      social_security_only: {members: [social_security_only], state_code: CT}
+    spm_units:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+    tax_units:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+    marital_units:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+    families:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+  output:
+    # Monthly need is min($12,000 / 12, $400) + $197.35 = $597.35.
+    # With $0 gross income there is no supplement.
+    # SSI alone leaves $994 - $562 = $432 countable.
+    # The supplement is $597.35 - $432 = $165.35.
+    # Social Security alone leaves $13,200 / 12 - $562 = $538 countable.
+    # The supplement is $597.35 - $538 = $59.35.
+    ssi: [0, 994, 0]
+    ct_ssp_categorically_eligible: [true, true, true]
+    ct_ssp_gross_income: [0, 994, 1_100]
+    ct_ssp_countable_income: [0, 432, 538]
+    ct_ssp_eligible_person: [false, true, true]
+    ct_ssp: [0, 165.35, 59.35]
