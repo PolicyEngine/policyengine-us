@@ -79,3 +79,64 @@
     taxable_private_pension_income: 1_106.51
     # 1,000 × (30,939,046 / 342,835) / (30,247,572 / 339,654)
     unemployment_compensation: 1_013.37
+
+- name: Dated farm losses, zero and profits retain their sign within one tax unit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        farm_operations_income: {2022: -1_000}
+      spouse:
+        farm_operations_income: {2022: 500}
+      dependent:
+        farm_operations_income: {2022: 0}
+    tax_units:
+      return:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+  output:
+    # Each person's input × (-27,788,190 / 342,835) / (-25,342,708 / 339,654).
+    farm_operations_income: [-1_086.32, 543.16, 0]
+
+- name: Taxable interest from 2019 uses the new anchor in a 2025 projection.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    taxable_interest_income: {2019: 1_000}
+  output:
+    # 1,000 × (313,812,674 × 323.9 / 286.8 / 349,806) / (153,253,476 / 335,329).
+    # The 323.9 / 286.8 ratio comes from the February 2026 CBO revenue workbook.
+    taxable_interest_income: 2_216.85
+
+- name: Taxable interest dated before 2015 uses the first index value.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    taxable_interest_income: {2014: 1_000}
+  output:
+    # Core uses the 2015 index for 2014. Project the 2023 total as above.
+    # 1,000 × (313,812,674 × 323.9 / 286.8 / 349,806) / (95,881,223 / 326,078).
+    taxable_interest_income: 3_445.58
+
+- name: Tip income dated at the 2023 anchor follows CBO growth to 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    tip_income: {2023: 1_000}
+  output:
+    # The SOI wage anchor cancels in the ratio. CBO February 2026 wages are
+    # $11,367.3B in 2025 and $10,260.3B in 2023.
+    # 1,000 × (11,367.3 / 349,806) / (10,260.3 / 342,835).
+    tip_income: 1_085.81
+
+- name: Prior-year wages use raw 2023 and 2022 line 1z totals.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    employment_income_last_year: {2023: 1_000}
+  output:
+    # 1,000 × 10,204,095,705 / 9,738,950,972. Wages are the tax unit's only
+    # prior-year earned income.
+    employment_income_last_year: 1_047.76
+    tax_unit_earned_income_last_year: 1_047.76
