@@ -1,5 +1,5 @@
 # Unit tests for South Dakota TANF benefit calculation
-# Formula: Benefit = max(Payment Standard - Countable Income, 0)
+# The grant is the whole-dollar difference, with a $10 minimum payment.
 # Source: ARSD 67:10:05:02
 # https://sdlegislature.gov/Rules/Administrative/67:10:05:02
 
@@ -59,3 +59,61 @@
     # Benefit: 701 - 701 = 0
     # Edge case: exactly at threshold
     sd_tanf: 0
+
+- name: A preliminary grant below ten dollars is not paid
+  period: 2026-07
+  absolute_error_margin: 0.0001
+  input: &family_household
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 9_960}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: SD}}
+  output:
+    # ($9,960 / 12 - $90) x 0.80 = $592. The $601 standard leaves $9,
+    # below the $10 minimum.
+    sd_tanf_countable_income: 592
+    sd_tanf_payment_standard: 601
+    sd_tanf_eligible: true
+    sd_tanf: 0
+
+- name: A preliminary grant of ten dollars and sixty cents rounds down
+  period: 2026-07
+  absolute_error_margin: 0.0001
+  input:
+    <<: *family_household
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 9_936}
+      child: {age: {2026: 8}}
+  output:
+    # ($9,936 / 12 - $90) x 0.80 = $590.40. The $601 standard leaves $10.60,
+    # which rounds down to $10 and meets the minimum.
+    sd_tanf_countable_income: 590.4
+    sd_tanf_payment_standard: 601
+    sd_tanf_eligible: true
+    sd_tanf: 10
+
+- name: An exact ten-dollar grant after two earned income deductions is paid
+  period: 2026-07
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent1: {age: {2026: 30}, employment_income_before_lsr: {2026: 1_080.01}}
+      parent2: {age: {2026: 32}, employment_income_before_lsr: {2026: 11_009.99}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent1, parent2, child]}
+    households:
+      home: {members: [parent1, parent2, child], state_code: {2026: SD}}
+  output:
+    # ($12,090 / 12 - 2 x $90) x 0.80 = $662. The $672 standard
+    # leaves exactly $10 once both per-person deductions are applied.
+    sd_tanf: 10

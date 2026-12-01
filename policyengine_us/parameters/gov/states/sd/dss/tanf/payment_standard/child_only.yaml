@@ -1,0 +1,61 @@
+description: South Dakota provides this payment standard for Temporary Assistance for Needy Families assistance units that consist of children without a parent.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  label: South Dakota TANF child-only payment standard
+  reference:
+    - title: ARSD 67:10:05:05 - Payment standard -- Child not living with parent (2025)
+      href: https://sdlegislature.gov/api/Rules/Archived/15107.pdf#page=1
+    - title: ARSD 67:10:05:05 - Payment standard -- Child not living with parent (2026)
+      href: https://sdlegislature.gov/api/Rules/67%3A10%3A05%3A05.html
+    - title: South Dakota Register - Final Administrative Rules (June 15, 2026)
+      href: https://mylrc.sdlegislature.gov/api/Documents/Register/306924.pdf?Year=2026#page=1
+1:
+  values:
+    2025-08-04: 389
+    2026-07-01: 414
+2:
+  values:
+    2025-08-04: 456
+    2026-07-01: 486
+3:
+  values:
+    2025-08-04: 523
+    2026-07-01: 557
+4:
+  values:
+    2025-08-04: 589
+    2026-07-01: 627
+5:
+  values:
+    2025-08-04: 655
+    2026-07-01: 697
+6:
+  values:
+    2025-08-04: 720
+    2026-07-01: 767
+7:
+  values:
+    2025-08-04: 788
+    2026-07-01: 839
+8:
+  values:
+    2025-08-04: 854
+    2026-07-01: 909
+9:
+  values:
+    2025-08-04: 918
+    2026-07-01: 977
+10:
+  values:
+    2025-08-04: 984
+    2026-07-01: 1_047
+11:
+  values:
+    2025-08-04: 1_050
+    2026-07-01: 1_118
+12:
+  values:
+    2025-08-04: 1_118
+    2026-07-01: 1_190
