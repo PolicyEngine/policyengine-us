@@ -1,1 +1,1 @@
-Corrected Maine’s property tax fairness credit veteran match to require a VA permanent service-connected disability rating of 100% and count a qualifying spouse only on a joint return.
+Restricted Maine’s property tax fairness credit match to veterans with the qualifying VA rating and service history, excluded separate filers from both credit amounts, and counted a spouse’s age only on joint returns.
