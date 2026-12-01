@@ -1,1 +1,1 @@
-Modeled Georgia's reduced-price school meals at no charge for students assumed to attend a covered school in school years 2023-24 through 2026-27.
+Model Georgia’s reduced-price school meal copay waivers by student and meal when school coverage is confirmed, using the January USDA income cutoff in 2025 through 2027.

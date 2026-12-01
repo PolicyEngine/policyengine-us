@@ -208,52 +208,8 @@ DE:
 FL:
   0000-01-01: false
 GA:
+  # School-specific coverage uses ga_reduced_price_copay_available.
   0000-01-01: false
-  # The FY2024 accounting guide identifies ESSER funding for reduced-price
-  # meal reimbursement. Official implementing evidence for both copays in
-  # SY2023-24 is still missing. July 1 is a modeling convention based on
-  # the school-year boundary in 7 CFR 210.2. The rollout date and any
-  # retroactive reimbursement are unverified. The annual formula first
-  # applies coverage in 2024.
-  2023-07-01:
-    value: true
-    metadata:
-      reference:
-        - title: Georgia Governor's Office of Education and Workforce Strategy, FY2024 Per Pupil Expenditure Calculation Guide, fund code 9400
-          href: https://goews.georgia.gov/document/document/2024-fesr-calculation-guide/download#page=20
-        - title: 7 CFR 210.2, school year definition
-          href: https://www.ecfr.gov/current/title-7/section-210.2
-  2024-07-01:
-    value: true
-    metadata:
-      reference:
-        - title: Georgia HB 916, FY2025 Appropriations Act, program 24.13, line 1871
-          href: https://opb.georgia.gov/document/appropriations-bills/hb-916-fy-2025-appropriations-bill/download#page=66
-  2025-07-01:
-    value: true
-    metadata:
-      reference:
-        - title: Georgia HB 68, FY2026 Appropriations Act, item 155.4
-          href: https://opb.georgia.gov/document/appropriations-bills-prior-years/hb-68-fy-2026-appropriations-bill/download#page=106
-        - title: Georgia State Auditor fiscal note for LC 49 2461, January 9, 2026
-          href: https://opb.georgia.gov/document/fiscal-notes-2026/lc-49-2461/download#page=1
-  # HB 974 continues general Nutrition funding. District prices vary in
-  # SY2026-27. The state-only model assumes enrollment at a covered school.
-  2026-07-01:
-    value: true
-    metadata:
-      reference:
-        - title: Georgia HB 974, FY2027 Appropriations Act, program 24.13
-          href: https://opb.georgia.gov/document/appropriations-bills-current-year/hb-974-fy-2027-appropriations-bill/download#page=75
-        - title: Atlanta Public Schools, school year 2026-2027 meal prices
-          href: https://www.atlantapublicschools.us/about/departments/operations/nutrition
-  # The FY2027 appropriation ends June 30, 2027.
-  2027-07-01:
-    value: false
-    metadata:
-      reference:
-        - title: Georgia HB 974, FY2027 Appropriations Act, fiscal-year dates
-          href: https://opb.georgia.gov/document/appropriations-bills-current-year/hb-974-fy-2027-appropriations-bill/download#page=16
 GU:
   0000-01-01: false
 HI:
