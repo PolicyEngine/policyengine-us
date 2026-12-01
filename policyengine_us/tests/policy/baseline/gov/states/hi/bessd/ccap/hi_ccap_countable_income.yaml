@@ -262,6 +262,7 @@
     spm_units:
       unit:
         members: [parent, child]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [parent, child]

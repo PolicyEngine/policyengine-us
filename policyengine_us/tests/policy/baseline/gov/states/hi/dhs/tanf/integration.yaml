@@ -71,6 +71,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -134,8 +135,8 @@
     hi_tanf_countable_income: 810
     # SOA = 1590 × 0.48 × 0.80 = 610.56 (mandatory-work steady-state)
     hi_tanf_maximum_benefit: 610.56
-    hi_tanf_eligible: true
-    # Benefit = max(610.56 - 810, 0) = 0 (countable income exceeds SOA)
+    # Applicant net income = $1,800 - $648 = $1,152, above the full $763 standard.
+    hi_tanf_eligible: false
     hi_tanf: 0
 
 - name: Case 4, family of 3 over gross income limit.
@@ -268,6 +269,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
         # $1,800/year = $150/month childcare
         childcare_expenses: 1_800
     tax_units:
@@ -355,6 +357,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5]
+        # Applicant net is $1,400 - $504 + $200 = $1,096, above $1,076.
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3, person4, person5]

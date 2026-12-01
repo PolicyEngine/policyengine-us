@@ -105,3 +105,32 @@
     # Step 2: max(1200 - 200, 0) = 1000
     # Step 3: 1000 * 0.45 = 450
     hi_tanf_countable_earned_income_person: 450
+
+- name: Full-time secondary school student's earnings are exempt.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr:
+          2026: 9_000
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    # HAR 17-676-80(1) exempts all $9,000 / 12 = $750 of the child's wages.
+    hi_tanf_countable_earned_income_person: [0, 0]
+    hi_tanf_gross_earned_income_person: [0, 0]
+    hi_tanf_countable_earned_income: 0
+    # The grant is $1,265 x 0.62 x 0.80 - $0 = $627.44.
+    hi_tanf: 627.44

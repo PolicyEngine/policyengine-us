@@ -92,3 +92,29 @@
   output:
     # Gross = (1_200 + 0) earned + (200 + 300) unearned = 1_700
     hi_tanf_gross_income: 1_700
+
+- name: Full-time student child's wages are exempt in the gross income test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr:
+          2026: 30_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    # State Plan section 10.1 excludes income exempt under HAR 17-676-80(1).
+    # Exempting $30,000 / 12 = $2,500 leaves $0, below $1,265 x 1.85.
+    hi_tanf_gross_income: 0
+    hi_tanf_gross_income_eligible: true
+    hi_tanf_applicant_net_income: 0
+    hi_tanf_eligible: true
+    hi_tanf: 627.44

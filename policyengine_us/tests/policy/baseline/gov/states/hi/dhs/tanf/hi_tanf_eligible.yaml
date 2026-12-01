@@ -3,12 +3,12 @@
   input:
     people:
       person1:
+        age: 5
         is_citizen_or_legal_immigrant: true
     spm_units:
       spm_unit:
         members: [person1]
         hi_tanf_gross_income_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -21,12 +21,12 @@
   input:
     people:
       person1:
+        age: 5
         is_citizen_or_legal_immigrant: true
     spm_units:
       spm_unit:
         members: [person1]
         hi_tanf_gross_income_eligible: false
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -39,12 +39,12 @@
   input:
     people:
       person1:
+        age: 30
         is_citizen_or_legal_immigrant: true
     spm_units:
       spm_unit:
         members: [person1]
         hi_tanf_gross_income_eligible: true
-        is_demographic_tanf_eligible: false
     households:
       household:
         members: [person1]
@@ -57,12 +57,12 @@
   input:
     people:
       person1:
+        age: 30
         is_citizen_or_legal_immigrant: true
     spm_units:
       spm_unit:
         members: [person1]
         hi_tanf_gross_income_eligible: false
-        is_demographic_tanf_eligible: false
     households:
       household:
         members: [person1]
@@ -75,12 +75,12 @@
   input:
     people:
       person1:
+        age: 5
         is_citizen_or_legal_immigrant: false
     spm_units:
       spm_unit:
         members: [person1]
         hi_tanf_gross_income_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -93,17 +93,123 @@
   input:
     people:
       person1:
+        age: 5
         is_citizen_or_legal_immigrant: true
       person2:
+        age: 30
         is_citizen_or_legal_immigrant: false
     spm_units:
       spm_unit:
         members: [person1, person2]
         hi_tanf_gross_income_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
         state_code: HI
   output:
     hi_tanf_eligible: true
+
+- name: Applicant net income at and above the full standard of assistance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 2
+          min: 21_360
+          max: 22_200
+          index: 0
+  output:
+    # HAR 17-676-50 and 17-676-54.1(c): wages are $1,780 and $1,850 per month.
+    # $1,780 - $356 - $200 - floor($1,224 x 0.36) = $784.
+    # $1,850 - $370 - $200 - floor($1,280 x 0.36) = $820.
+    # The full standard is floor($1,265 x 0.62) = $784.
+    hi_tanf_gross_income_eligible: [true, true]
+    hi_tanf_eligible: [true, false]
+    hi_tanf_applicant_net_income: [784, 820]
+    # The eligible applicant's grant is $627.44 - ($1,224 x 0.45) = $76.64.
+    hi_tanf: [76.64, 0]
+
+- name: Continuing net income just below and above the continuing standard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    axes:
+      - - name: tanf_gross_unearned_income
+          period: 2026-01
+          count: 2
+          min: 627
+          max: 628
+          index: 0
+  output:
+    # HAR 17-676-54.1(a): compare $627 and $628 to $1,265 x 0.62 x 0.80 = $627.44.
+    hi_tanf_countable_income: [627, 628]
+    hi_tanf_eligible: [true, false]
+    hi_tanf: [0.44, 0]
+
+- name: Pregnancy qualifies beginning in month nine without another child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 28
+        is_pregnant: true
+    households:
+      household:
+        members: [adult]
+        state_code: HI
+    axes:
+      - - name: current_pregnancy_month
+          period: 2026-01
+          count: 2
+          min: 8
+          max: 9
+          index: 0
+  output:
+    # HAR 17-656.1-15(e): month 8 < 9, while month 9 meets the rule.
+    # The eligible one-person grant is $939 x 0.62 x 0.80 = $465.744.
+    hi_tanf_eligible: [false, true]
+    hi_tanf: [0, 465.744]
+
+- name: Pregnancy with an unspecified month does not meet the ninth-month rule.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 28
+        is_pregnant: true
+    households:
+      household:
+        members: [adult]
+        state_code: HI
+  output:
+    # The default month is 0, which is below 9 under HAR 17-656.1-15(e).
+    hi_tanf_eligible: false
+    hi_tanf: 0
