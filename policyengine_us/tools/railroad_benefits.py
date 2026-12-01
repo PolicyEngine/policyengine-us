@@ -1,36 +1,101 @@
-from policyengine_core.model_api import YEAR, max_, where
-from policyengine_core.simulations.simulation import _latest_input_key
+from policyengine_core.model_api import ADD, YEAR, max_, min_, where
+from policyengine_core.parameters import get_parameter
+from policyengine_core.simulations.simulation import (
+    _latest_input_key,
+    _uprating_index_value,
+)
+
+from policyengine_us.tools.default_uprating import DEFAULT_DOLLAR_INPUT_UPRATING
+from policyengine_us.tools.per_capita_uprating import per_capita_path
 
 
-def railroad_benefits_after_one_time_exclusions(person, period, *components):
+def _source_period(holder, period, branch):
+    inputs = holder.get_input_periods(branch)
+    if period in inputs:
+        return period
+    # Core uprates from an earlier annual input before trying carryover.
+    return max(
+        (candidate for candidate in inputs if candidate.start <= period.start),
+        key=lambda candidate: (
+            holder.variable.uprating is not None
+            and candidate.unit == YEAR
+            and candidate.start < period.start,
+            _latest_input_key(candidate, YEAR),
+        ),
+        default=None,
+    )
+
+
+def _recurring_share(gross, excluded):
+    return max_(gross - excluded, 0) / where(gross > 0, gross, 1)
+
+
+def railroad_benefits_after_one_time_exclusions(
+    person, period, *components, prior_year_components=()
+):
     gross = person("railroad_benefits", period)
     simulation = person.simulation
     holder = simulation.get_holder("railroad_benefits")
     branch = simulation.branch_name
-    source = period
+    source = _source_period(holder, period, branch)
 
-    if holder.variable.uprating is not None:
-        inputs = holder.get_input_periods(branch)
-        if period not in inputs:
-            # Core uprates from an earlier annual input before trying carryover.
-            source = max(
-                (candidate for candidate in inputs if candidate.start <= period.start),
-                key=lambda candidate: (
-                    candidate.unit == YEAR and candidate.start < period.start,
-                    _latest_input_key(candidate, YEAR),
-                ),
-                default=period,
-            )
+    def excluded(year):
+        exclusions = (
+            components if year == period else components + prior_year_components
+        )
+        return sum(max_(person(name, year), 0) for name in exclusions)
 
-    award_year = (
-        source if source.unit == YEAR and source.size == 1 else source.this_year
-    )
-    excluded = sum(max_(person(name, award_year), 0) for name in components)
-    if source == period:
-        return max_(gross - excluded, 0)
+    parts = holder.variable.adds
+    if source == period or (source is None and not parts):
+        return max_(gross - excluded(period), 0)
 
-    # Apply Core's growth to the recurring share of the reported gross.
+    if parts:
+        sources = {
+            name: _source_period(simulation.get_holder(name), period, branch)
+            for name in parts
+        }
+        if any(sources.values()) or source is None:
+            recurring = gross
+            for name, part_source in sources.items():
+                if part_source is None or part_source == period:
+                    continue
+                award_year = part_source.this_year
+                # Awards are reported against the combined amount. Use the
+                # share still countable in each component's source year.
+                part_gross = sum(person(part, award_year) for part in parts)
+                share = _recurring_share(part_gross, excluded(award_year))
+                recurring = recurring - person(name, period) * (1 - share)
+            return max_(recurring - excluded(period), 0)
+
+        # A historical direct total remains usable when no split input is
+        # available. Project its recurring share on the gross input's index.
+        index = get_parameter(
+            simulation.tax_benefit_system.parameters,
+            per_capita_path(DEFAULT_DOLLAR_INPUT_UPRATING),
+        )
+        start = _uprating_index_value(index, source.start)
+        end = _uprating_index_value(index, period.start)
+        factor = end / start if start and end is not None else 1
+        gross = holder.get_array(source, branch) * factor
+
     source_gross = holder.get_array(source, branch)
-    recurring = max_(source_gross - excluded, 0)
-    recurring_share = recurring / where(source_gross > 0, source_gross, 1)
-    return max_(gross * recurring_share, 0)
+    share = _recurring_share(source_gross, excluded(source.this_year))
+    return max_(gross * share, 0)
+
+
+def railroad_benefits_by_receipt_month(person, period):
+    year = period.this_year
+    gross = max_(person("railroad_benefits", year), 0)
+    reported_awards = max_(
+        person("railroad_benefits_retroactive_lump_sum", year), 0
+    ) + max_(person("railroad_benefits_nonretroactive_lump_sum", year), 0)
+    awards = min_(gross, reported_awards)
+    dated_total = person("railroad_benefits_lump_sum_received", year, options=[ADD])
+    dated_total = max_(dated_total, 0)
+    assigned = min_(dated_total, awards)
+    dated_month = max_(person("railroad_benefits_lump_sum_received", period), 0)
+    received = (awards - assigned) / 12 + dated_month * assigned / where(
+        dated_total > 0, dated_total, 1
+    )
+    recurring = person("railroad_benefits_excluding_retroactive_lump_sum", year) / 12
+    return recurring, awards / 12, received

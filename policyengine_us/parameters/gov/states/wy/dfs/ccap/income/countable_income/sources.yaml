@@ -18,7 +18,7 @@ values:
     - dividend_income
     - rental_income  # The manual's mortgage-payment deduction is not modeled
     - pension_income  # Pensions, annuities, retirement
-    - railroad_benefits  # Rules Appendix B: RR retirement is unearned and nonexempt
+    - wy_ccap_countable_railroad_benefits  # Rules §8(e)(iv)(F)(IV) and Appendix B
     - retirement_distributions
     - alimony_income
     - child_support_received  # From a non-assistance-unit member

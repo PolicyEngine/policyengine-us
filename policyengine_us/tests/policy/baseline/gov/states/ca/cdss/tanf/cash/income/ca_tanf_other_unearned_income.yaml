@@ -98,3 +98,27 @@
     ca_tanf_other_unearned_income:
       2026: 12_000
       2027: 12_374.06
+
+- name: CalWORKs does not project an award entered as part of a split railroad total.
+  # ($12,000 part - $12,000 retroactive) = $0. The recurring share uprates to $0.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: CA, 2027: CA}
+    test_railroad_annuity_part: {2026: 12_000}
+    railroad_benefits_retroactive_lump_sum: {2026: 12_000}
+  output:
+    ca_tanf_other_unearned_income: {2026: 0, 2027: 0}
+
+- name: CalWORKs preserves recurring direct totals when the total can also be derived.
+  # ($18,000 - $6,000) * the 1.031171663 per-capita factor = $12,374.06.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: CA, 2027: CA}
+    railroad_benefits: {2026: 18_000}
+    railroad_benefits_retroactive_lump_sum: {2026: 6_000}
+  output:
+    ca_tanf_other_unearned_income: {2026: 12_000, 2027: 12_374.06}

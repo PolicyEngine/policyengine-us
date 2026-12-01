@@ -118,9 +118,11 @@ NO_DEFAULT_UPRATING_VARIABLES = {
 NO_DEFAULT_UPRATING_DATED_FLOWS = {
     # Missouri deducts each recovery in the month the board withholds it.
     "railroad_benefits_overpayment_withheld",
-    # CalWORKs, ND TANF and CCAP, WY POWER, OR ERDC and TX CCS deduct awards in the year entered.
+    # Railroad lump sums and the reported dates and expenses belong to the period entered.
     "railroad_benefits_retroactive_lump_sum",
     "railroad_benefits_nonretroactive_lump_sum",
+    "railroad_benefits_lump_sum_received",
+    "wy_ccap_railroad_death_benefits_used_for_expenses",
     # DC CCSP deducts nonrecurrent payments in the year entered.
     "dc_ccsp_nonrecurrent_railroad_benefits",
 }

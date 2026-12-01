@@ -23,8 +23,16 @@ class dc_ccsp_countable_railroad_benefits(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        recurring = railroad_benefits_after_one_time_exclusions(
-            person, period, "dc_ccsp_nonrecurrent_railroad_benefits"
+        nonrecurrent = "dc_ccsp_nonrecurrent_railroad_benefits"
+        regular = railroad_benefits_after_one_time_exclusions(
+            person, period, nonrecurrent
         )
-        disability = person("railroad_disability_benefits", period)
-        return max_(recurring - max_(disability, 0), 0)
+        after_disability = railroad_benefits_after_one_time_exclusions(
+            person,
+            period,
+            nonrecurrent,
+            prior_year_components=("railroad_disability_benefits",),
+        )
+        disability = max_(person("railroad_disability_benefits", period), 0)
+        # Use the larger of the projected and currently reported disability shares.
+        return min_(after_disability, max_(regular - disability, 0))

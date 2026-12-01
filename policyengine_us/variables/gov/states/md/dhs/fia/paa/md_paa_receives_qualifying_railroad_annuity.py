@@ -16,3 +16,7 @@ class md_paa_receives_qualifying_railroad_annuity(Variable):
         "in railroad_benefits."
     )
     reference = "https://regs.maryland.gov/us/md/exec/comar/07.03.07.03"
+
+    def formula(person, period, parameters):
+        # A reported receipt applies to its own month.
+        return person.filled_array(False)

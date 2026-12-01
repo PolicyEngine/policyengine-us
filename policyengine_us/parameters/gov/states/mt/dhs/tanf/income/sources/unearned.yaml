@@ -10,7 +10,7 @@ values:
     - rental_income
     - total_unemployment_compensation
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     - veterans_benefits
     - workers_compensation
     # TANF 501-1 (Assistance Programs) and Mont. Admin. r. 37.78.402 count
@@ -33,6 +33,4 @@ metadata:
   label: Montana TANF unearned income sources
   reference:
     - title: TANF 501-1 Unearned Income
-      href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501-1Jan012018.pdf#page=1
-    - title: Mont. Admin. r. 37.78.402 - TANF CASH ASSISTANCE; COUNTABLE INCOME
-      href: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.402
+      href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501-1Jan012018.pdf#page=6

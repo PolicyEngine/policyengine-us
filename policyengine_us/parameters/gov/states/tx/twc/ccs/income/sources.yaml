@@ -13,7 +13,7 @@ values:
     # excludes one-time cash payments under 40 TAC 809.44(b)(20).
     # PolicyEngine subtracts the reported retroactive and nonretroactive
     # railroad lump sums.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - tx_ccs_countable_railroad_benefits
     # The statute defines excluded sources rather than included sources:
     # Medicare, Medicaid, SNAP, school meals, housing assistance
     # TANF, social_security, ssi, general assistance, general relief

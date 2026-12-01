@@ -14,7 +14,7 @@ values:
     # D.C. Code 4-205.05(4) counts District and federal public assistance payments
     - general_assistance
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
 
 metadata:
   unit: list

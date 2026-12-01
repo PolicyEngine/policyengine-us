@@ -8,7 +8,7 @@ values:
     - farm_operations_income
     # Unearned income
     - social_security
-    - railroad_benefits
+    - nh_ccap_countable_railroad_benefits
     - pension_income
     - retirement_distributions
     - total_unemployment_compensation
@@ -28,6 +28,6 @@ metadata:
   label: New Hampshire CCAP countable income sources
   reference:
     - title: He-C 6910.06(b)-(c),(e)
-      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.06
+      href: https://gc.nh.gov/rules/state_agencies/he-c6900.html
     - title: New Hampshire CCDF State Plan 2025-2027, Section 2.2.4
       href: https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/ccdf-state-plan-2025-2027.pdf#page=25

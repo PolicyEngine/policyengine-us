@@ -7,3 +7,15 @@
     railroad_benefits: 12_000
   output:
     co_ccap_countable_income: 1_000
+
+- name: Colorado CCAP receipt or average
+  # January budget: min($12,000 received, $12,000 / 12) = $1,000.
+  # February budget: min($0 received, $1,000 average) = $0.
+  period: 2026-01
+  input:
+    state_code: CO
+    railroad_benefits: 12000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    railroad_benefits_lump_sum_received: {2026-01: 12_000}
+  output:
+    co_ccap_countable_income: {2026-01: 1000, 2026-02: 0}

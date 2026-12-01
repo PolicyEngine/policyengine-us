@@ -8,6 +8,6 @@ class nh_ccap_countable_income(Variable):
     definition_period = MONTH
     unit = USD
     defined_for = StateCode.NH
-    reference = "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.06"
+    reference = "https://gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     adds = "gov.states.nh.dhhs.ccap.income.countable_income.sources"

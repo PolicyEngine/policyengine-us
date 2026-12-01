@@ -374,6 +374,8 @@ def test_dated_flows_are_listed_with_no_uprater_and_a_calculate_output():
         "railroad_benefits_overpayment_withheld",
         "railroad_benefits_retroactive_lump_sum",
         "railroad_benefits_nonretroactive_lump_sum",
+        "railroad_benefits_lump_sum_received",
+        "wy_ccap_railroad_death_benefits_used_for_expenses",
         "dc_ccsp_nonrecurrent_railroad_benefits",
     } <= NO_DEFAULT_UPRATING_DATED_FLOWS
     assert not (NO_DEFAULT_UPRATING_VARIABLES & NO_DEFAULT_UPRATING_DATED_FLOWS)

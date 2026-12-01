@@ -112,3 +112,27 @@
     dc_ccsp_countable_income:
       2026-01: 0
       2027-01: 0
+
+- name: DC CCSP prior-year retroactive disability award
+  # The same $12,000 is a disability and retroactive award. $12,000 - $12,000 = $0. Only the $0 countable base can project.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DC, 2027: DC}
+    railroad_benefits: {2026: 12000}
+    railroad_disability_benefits: {2026: 12000, 2027: 0}
+    railroad_benefits_retroactive_lump_sum: {2026: 12000}
+  output:
+    dc_ccsp_countable_income: {2026-01: 0, 2027-01: 0}
+
+- name: DC CCSP deducts continuing railroad disability from a projected split total once.
+  # ($18,000 - $6,000) / 12 = $1,000. SSA projects this to $1,036.19 in 2027.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DC, 2027: DC}
+    test_railroad_annuity_part: {2026: 18_000}
+    railroad_disability_benefits: {2026: 6_000}
+  output:
+    dc_ccsp_countable_income: {2026-01: 1_000, 2027-01: 1_036.19}

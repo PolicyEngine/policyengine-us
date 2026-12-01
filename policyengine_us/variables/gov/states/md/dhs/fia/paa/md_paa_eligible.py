@@ -17,7 +17,7 @@ class md_paa_eligible(Variable):
         # disabled and receive SSI, SSDI, or other federal cash benefit
         # on the basis of those criteria. SSI and SSDI receipt already
         # implies categorical qualification, so the aged/blind/disabled
-        # gate applies to non-SSDI Social Security, railroad annuities and the
+        # gate applies to non-SSDI Social Security and the
         # §300.5 / COMAR 07.03.07.03(G)(1) pending-application pathway,
         # which under COMAR additionally requires DHS to verify ABD
         # status before granting interim PAA — narrower than §300.5
@@ -43,10 +43,8 @@ class md_paa_eligible(Variable):
         # Maryland requires the federal payment to cover age, blindness or
         # disability. Gross railroad benefits also include other annuities.
         receives_railroad_qualifying = (
-            (person("railroad_benefits", period) > 0)
-            & person("md_paa_receives_qualifying_railroad_annuity", period)
-            & is_categorically_qualifying
-        )
+            person("railroad_benefits", period) > 0
+        ) & person("md_paa_receives_qualifying_railroad_annuity", period)
         pending_federal_benefit = (
             person("md_paa_pending_federal_benefit", period)
             & is_categorically_qualifying

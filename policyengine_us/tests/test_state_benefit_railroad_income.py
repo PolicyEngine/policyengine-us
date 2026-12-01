@@ -89,7 +89,6 @@ PROGRAMS = [
     ("GA", "ga_caps_countable_income", "CAPS policy manual"),
     ("HI", "hi_ccap_countable_income", "HAR 17-798.3-10(b)(2)(A)"),
     ("ID", "id_iccp_countable_income", "IDAPA 16.06.12"),
-    ("IL", "il_aabd_gross_unearned_income", "89 Ill. Adm. Code 113.100"),
     ("IL", "il_tanf_gross_unearned_income", "89 Ill. Adm. Code 112.100"),
     ("IL", "il_hbwd_countable_unearned_income", "89 Ill. Adm. Code 120.330"),
     ("IL", "il_isbe_countable_income", "ISBE household income form"),
@@ -149,10 +148,9 @@ PROGRAMS = [
 ]
 
 
-# LIHEAP and energy programs whose formulas read Social Security directly and
-# take railroad benefits from the program's unearned income list, which already
-# named them. R1 confirms the benefits reach the total.
+# These programs already counted railroad benefits. R1 checks their totals.
 ALREADY_COUNTED = [
+    ("IL", "il_aabd_gross_unearned_income", "89 Ill. Adm. Code 113.100"),
     ("CO", "co_leap_countable_income_person", "LEAP income list"),
     ("CT", "ct_ceap_countable_income", "CEAP income list"),
     ("GA", "ga_liheap_income", "LIHEAP income list"),
@@ -265,17 +263,16 @@ def test_railroad_benefits_count_as_received(state, variable, rule, amount):
 
 
 # R2 compares pensions wherever a program counts them directly or through
-# another total. Illinois exempts pension_income in its TANF and AABD lists.
-# The other programs below omit it.
+# another total. The programs below omit pension income in the tested total.
 NO_PENSION_LINE = {
     "ca_ala_general_assistance_countable_income_person",
     "ca_tanf_other_unearned_income",
-    "il_aabd_gross_unearned_income",
     "il_hbwd_countable_unearned_income",
-    "il_tanf_gross_unearned_income",
     "la_general_relief_gross_income",
 }
-PENSION_PROGRAMS = [row for row in PROGRAMS if row[1] not in NO_PENSION_LINE]
+PENSION_PROGRAMS = [row for row in PROGRAMS if row[1] not in NO_PENSION_LINE] + [
+    row for row in ALREADY_COUNTED if row[1] == "il_aabd_gross_unearned_income"
+]
 
 
 @pytest.mark.parametrize(
@@ -318,9 +315,17 @@ TIER_1 = {TIER_1_TAXABLE, TIER_1_DEPENDENT, TIER_1_TAX_FREE}
 RETROACTIVE = "railroad_benefits_retroactive_lump_sum"
 NONRETROACTIVE = "railroad_benefits_nonretroactive_lump_sum"
 DC_NONRECURRENT = "dc_ccsp_nonrecurrent_railroad_benefits"
+RECEIPT_MONTH_LUMP_SUM = "railroad_benefits_lump_sum_received"
+WY_DEATH_EXPENSES = "wy_ccap_railroad_death_benefits_used_for_expenses"
 WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "co_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "nh_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "tx_ccs_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "wa_eceap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "wi_shares_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "wy_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     DC_NONRECURRENT: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_overpayment_withheld": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -331,6 +336,8 @@ RAILROAD_DOLLARS = {
     "nc_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     RETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     NONRETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    RECEIPT_MONTH_LUMP_SUM: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    WY_DEATH_EXPENSES: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     WITHOUT_LUMP_SUMS: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits": TIER_1,
@@ -352,6 +359,8 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
     RETROACTIVE,
     NONRETROACTIVE,
     DC_NONRECURRENT,
+    RECEIPT_MONTH_LUMP_SUM,
+    WY_DEATH_EXPENSES,
     "railroad_benefits_overpayment_withheld",
     "railroad_benefits_medicare_premium_withheld",
 }
@@ -361,8 +370,11 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
 ALL_PAYMENT_KINDS = {"recurring", "retroactive", "nonretroactive"}
 RAILROAD_PAYMENT_KINDS = {
     WITHOUT_LUMP_SUMS: {"recurring"},
+    "tx_ccs_countable_railroad_benefits": {"recurring"},
     RETROACTIVE: {"retroactive"},
     NONRETROACTIVE: {"nonretroactive"},
+    RECEIPT_MONTH_LUMP_SUM: {"retroactive", "nonretroactive"},
+    WY_DEATH_EXPENSES: {"nonretroactive"},
 }
 
 SIGNAL = (
@@ -694,8 +706,8 @@ FEDERAL_GAPS = {
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # Under 7 U.S.C. 2012(j)(7), SNAP agencies treat a railroad disability
-    # annuitant as disabled, and railroad_benefits doesn't separate disability
-    # annuities from the others.
+    # annuitant as disabled. The Medicare and SSI criteria for railroad
+    # annuitants are in 7 CFR 271.2, under Elderly or disabled member.
     "is_usda_disabled": "SNAP disability test: NC, NV, NY and OK energy aid",
     # Under 42 U.S.C. 426(b)(2)(B), a person under 65 gets Medicare Part A
     # after 24 months as "a disabled qualified railroad retirement beneficiary".

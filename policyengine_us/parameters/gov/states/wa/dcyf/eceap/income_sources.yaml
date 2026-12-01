@@ -7,7 +7,7 @@ values:
     - ssi
     - social_security
     # Under PAO-45(2)(c), contractors count regular annuity and retirement payments.
-    - railroad_benefits
+    - wa_eceap_countable_railroad_benefits
     - child_support_received
     - total_unemployment_compensation
     - veterans_benefits

@@ -25,3 +25,19 @@
   output:
     # 60,000 + 12,000 = 72,000
     wa_eceap_family_income: 72_000
+
+- name: Washington ECEAP child survivor payment
+  # $60,000 parent wages + $0 of the child's $12,000 annuity = $60,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 60000}
+      child: {age: 4, railroad_benefits: 12000}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap_family_income: 60000

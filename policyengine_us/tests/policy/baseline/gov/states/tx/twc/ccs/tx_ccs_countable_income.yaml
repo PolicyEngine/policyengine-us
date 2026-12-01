@@ -97,3 +97,19 @@
     tx_ccs_countable_income:
       2026-01: 0
       2027-01: 0
+
+- name: Texas CCS school-attending child survivor payment
+  # ($12,000 parent wages + $0 of the child's survivor annuity) / 12 = $1,000.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12000}
+      child: {age: 16, is_in_k12_school: true, railroad_benefits: 12000}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: TX}
+  output:
+    tx_ccs_countable_income: 1000
