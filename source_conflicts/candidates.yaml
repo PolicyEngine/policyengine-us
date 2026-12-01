@@ -18637,3 +18637,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11296
   state: ruled
   note: The 2025 separate-filer instructions excerpt is in source_conflicts/sources/us-ia/ia1040-2025-separate-filer-exemption.txt.
+- id: us-ia:separate-filer-income-tax-reduction
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Can a married separate filer use the statutory tax reduction when the spouses meet the combined income limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a) and (3)(a), pp. 1–2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 19
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=19
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 18
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=18
+  - kind: form
+    citation: 2025 Iowa Income Tax Reduction Worksheet (41-146), p. 1
+    url: https://revenue.iowa.gov/media/4387/download?inline#page=1
+  readings:
+    statute: The tax cannot reduce a separate filer's modified income below the individual amount when combined modified income meets the couple's limit.
+    other: The department provides the reduction worksheet for filing status 1, Single.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $3,000 of modified income have $27,010 combined. The first filer's tax is capped at $10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_reduced_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: The 2025 worksheet excerpt is in source_conflicts/sources/us-ia/ia1040-2025-tax-reduction.txt.

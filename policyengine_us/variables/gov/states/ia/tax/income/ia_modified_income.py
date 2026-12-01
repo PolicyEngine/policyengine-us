@@ -13,7 +13,7 @@ class ia_modified_income(Variable):
         "https://revenue.iowa.gov/sites/default/files/2023-01/2022IA1040%2841001%29.pdf",
         "https://revenue.iowa.gov/media/2721/download?inline#page=55",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
         sources = parameters(period).gov.states.ia.tax.income.modified_income.sources

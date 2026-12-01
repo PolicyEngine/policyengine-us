@@ -22,3 +22,20 @@ def separate_filers(tax_unit, period):
     own_return = np.arange(tax_unit.count)
     spouse = np.where(spouse_plus_one > 0, spouse_plus_one - 1, own_return)
     return separate, spouse.astype(np.intp)
+
+
+def separate_filer_income_limits(tax_unit, period, parameters, spouse):
+    """Return own modified income, its limit, and whether combined income qualifies."""
+    p = parameters(period).gov.states.ia.tax.income.tax_exempt
+    age = tax_unit("greater_age_head_spouse", period)
+    senior = np.maximum(age, age[spouse]) >= p.elderly_age
+    limits = p.income_limit
+    individual_limit = np.where(senior, limits.single_elderly, limits.single_nonelderly)
+    combined_limit = np.where(senior, limits.other_elderly, limits.other_nonelderly)
+    income = tax_unit("ia_modified_income", period)
+    spouse_income = np.where(
+        spouse != np.arange(tax_unit.count),
+        income[spouse],
+        tax_unit("ia_nonfiling_spouse_modified_income", period),
+    )
+    return income, individual_limit, income + spouse_income <= combined_limit

@@ -1,1 +1,1 @@
-Corrected Iowa modified income for losses and federal deductions and fixed the low-income exemption and alternate tax for married separate filers.
+Corrected Iowa modified income for federal deductions and losses, and fixed married separate filers’ low-income tax relief and alternate tax calculations.

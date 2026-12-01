@@ -18,7 +18,7 @@ class ia_disability_income_exclusion(Variable):
         "https://revenue.iowa.gov/media/4096/download?inline=#page=1",
         "https://www.legis.iowa.gov/docs/iac/rule/11-02-2022.701.302.22.pdf#page=1",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.disability_income_exclusion

@@ -394,3 +394,52 @@
   output:
     # Each amount is at most $24,000 and $32,000 combined meets the limit.
     ia_is_tax_exempt: [true, true]
+
+- name: Separate filers count an out-of-state spouse's income for the exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 64, employment_income: 20_000}
+      spouse: {age: 65, employment_income: 20_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      iowa: {members: [filer], state_code: IA}
+      illinois: {members: [spouse], state_code: IL}
+  output:
+    # $20,000 + $20,000 = $40,000, above the senior couple's $32,000 limit.
+    ia_modified_income: [20_000, 20_000]
+    ia_is_tax_exempt: [false, false]
+    # Iowa return: ($20,000 - $15,750) × 3.8% - $40 = $121.50.
+    ia_income_tax_before_refundable_credits: [121.50, 0]
+
+- name: A separate filer can report zero income for a nonfiling spouse
+  period: 2025
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 23_000
+    ia_nonfiling_spouse_modified_income: 0
+  output:
+    # $23,000 <= $24,000 and $23,000 + $0 <= $32,000.
+    ia_is_tax_exempt: true
+    ia_income_tax_before_refundable_credits: 0
+
+- name: A separate filer without spouse income cannot establish the exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 23_000
+  output:
+    # $23,000 <= $24,000. The couple's income cannot be checked against $32,000.
+    ia_is_tax_exempt: false
+    # ($23,000 - $17,350) × 3.8% - $60 = $154.70.
+    ia_income_tax_before_refundable_credits: 154.70

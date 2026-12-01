@@ -59,3 +59,47 @@
     # ($20,000 - $15,750) × 3.8% + $0 = $161.50, so use regular tax.
     ia_alternate_tax_consolidated: [395.60, 98.90]
     ia_income_tax_consolidated: [161.50, 0]
+
+- name: Alternate tax counts an out-of-state separate filer's income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 33_000}
+      spouse: {age: 66, employment_income: 2_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      iowa: {members: [filer], state_code: IA}
+      illinois: {members: [spouse], state_code: IL}
+  output:
+    # ($35,000 - $32,000) × 4.3% = $129 < $594.70 regular tax.
+    # $33,000 / $35,000 rounds to 94.3%; $129 × 94.3% = $121.65.
+    ia_alternate_tax_consolidated: [121.65, 7.35]
+    ia_income_tax_consolidated: [121.65, 0]
+
+- name: Separate filers allocate alternate tax using signed modified income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 40_000}
+      spouse: {age: 66, self_employment_income: -5_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # The spouse uses the loss this year. ($35,000 - $32,000) × 4.3% = $129.
+    # $40,000 / $35,000 rounds to 114.3%; $129 × 114.3% = $147.45.
+    # The spouse reports the remainder, $129 - $147.45 = -$18.45, on line 5.
+    ia_alternate_tax_consolidated: [147.45, -18.45]
+    ia_income_tax_consolidated: [147.45, -18.45]
+    # Line 12 floors the spouse's balance at zero. $147.45 - $60 = $87.45.
+    ia_income_tax_before_refundable_credits: [87.45, 0]

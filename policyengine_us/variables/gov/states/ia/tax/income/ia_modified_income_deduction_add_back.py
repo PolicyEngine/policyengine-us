@@ -21,7 +21,7 @@ class ia_modified_income_deduction_add_back(Variable):
         "https://revenue.iowa.gov/media/4152/download?inline#page=10",
         "https://revenue.iowa.gov/media/4435/download?inline#page=10",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula_2023(tax_unit, period, parameters):
         agi = tax_unit("adjusted_gross_income", period)

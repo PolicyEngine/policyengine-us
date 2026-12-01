@@ -15,7 +15,7 @@ class ia_alternate_tax_consolidated(Variable):
         "https://www.legis.iowa.gov/docs/code/422.5.pdf#page=2",
         "https://revenue.iowa.gov/media/4435/download?inline#page=12",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
         modified_income = tax_unit("ia_modified_income", period)
@@ -31,10 +31,8 @@ class ia_alternate_tax_consolidated(Variable):
         combined_income = modified_income + spouse_income
         combined_tax = max_(0, combined_income - deduction) * p.rate
         # Round the larger share to a tenth of a percent and use the remainder
-        # for the other return. A loss cannot give a filer negative tax.
-        larger_share = np.clip(
-            max_(modified_income, spouse_income) / max_(1, combined_income), 0, 1
-        )
+        # for the other return. A loss can give a spouse a negative line 5.
+        larger_share = max_(modified_income, spouse_income) / max_(1, combined_income)
         rounded_share = np.floor(larger_share * 1_000 + 0.5) / 1_000
         share = where(
             modified_income >= spouse_income, rounded_share, 1 - rounded_share

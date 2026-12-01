@@ -16,7 +16,7 @@ class ia_claimed_filer_income_disqualified(Variable):
         "person's income, not the dependent filer's."
     )
     definition_period = YEAR
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
     reference = (
         # 2021-2022: 422.5(3)(a) and (3B); renumbered (2) and (3) from 2023.
         "https://www.legis.iowa.gov/docs/code/2022/422.5.pdf#page=3",
