@@ -303,6 +303,36 @@
     il_aabd_person: 521.21
     il_aabd: 521.21  # Person eligible for AABD
 
+- name: SSI and wages share one flat income disregard.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: { "2025": 70 }
+        immigration_status: { "2025": CITIZEN }
+        employment_income: { "2025": 2_400 }
+        ssi: { "2025-12": 20 }
+        rent: { "2025": 0 }
+        il_aabd_is_bedfast: { "2025-12": false }
+    households:
+      household:
+        members: [person1]
+        state_code: { "2025": IL }
+        county_str: { "2025": COOK_COUNTY_IL }
+  output:
+    il_aabd_gross_unearned_income: 20
+    il_aabd_countable_unearned_income: 0 # max(20 - 25, 0)
+    il_aabd_flat_exemption_excess_over_unearned_income: 5 # 25 - 20
+    il_aabd_gross_earned_income: 200 # 2,400 / 12
+    il_withheld_income_tax: 0
+    employee_social_security_tax: 12.40 # 200 x 6.2%
+    # 200 - 12.40 - 5 - (20 + 0.5 x 60) = 132.60.
+    il_aabd_earned_income_after_exemption_person: 132.60
+    il_aabd_countable_income: 132.60 # 132.60 + 0
+    il_aabd_need_standard_person: 851.33 # 788.90 + 62.43
+    il_aabd: 718.73 # 851.33 - 132.60
+
 - name: API partner use case 2 - partial SSI reported
   period: 2024-01
   absolute_error_margin: 0.3
