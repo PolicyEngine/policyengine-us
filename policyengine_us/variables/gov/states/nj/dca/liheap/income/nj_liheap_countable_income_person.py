@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_living_arrangement import (
+    NJSSPLivingArrangement,
+)
 
 
 class nj_liheap_countable_income_person(Variable):
@@ -22,9 +25,9 @@ class nj_liheap_countable_income_person(Variable):
         "does not offset another. Child earnings follow the FY2026 plan. Social "
         "Security counts net of the computed Medicare Part B premium; Social "
         "Security of children and documented veterans benefits are excluded by the "
-        "handbook. The SSI variable carries no Tenants Lifeline supplement, so the "
-        "handbook's SSI deduction has nothing to remove. Gifts, foster payments, "
-        "royalties and roomer receipts cannot be separately identified. The "
+        "handbook. From FY2026, count the state SSI supplement after excluding the "
+        "Lifeline amount in each monthly payment. Gifts, foster payments, royalties "
+        "and roomer receipts cannot be separately identified. The "
         "handbook uses a $500 monthly nonqualified-member disregard while the "
         "readopted regulation still says $268."
     )
@@ -57,7 +60,19 @@ class nj_liheap_countable_income_person(Variable):
         unearned = 0
         for source in p.sources.unearned:
             unearned = unearned + max_(person(source, period), 0)
-        income = earned + social_security + unearned
+        # A joint SSI payment splits one Lifeline amount between spouses.
+        # The Medicaid facility supplement contains no Lifeline amount.
+        lifeline = 0
+        for month in period.get_subperiods(MONTH):
+            supplement = max_(person("nj_ssp", month), 0)
+            joint = person("ssi_couple_computation_applies", month)
+            share = p.lifeline_deduction / where(joint, 2, 1)
+            medicaid_facility = (
+                person("nj_ssp_living_arrangement", month)
+                == NJSSPLivingArrangement.MEDICAID_INSTITUTION
+            )
+            lifeline = lifeline + where(medicaid_facility, 0, min_(supplement, share))
+        income = earned + social_security + unearned - lifeline
         qualified = person("is_citizen_or_legal_immigrant", period)
         # Read the handbook's singular-member rule as a per-person disregard.
         return where(

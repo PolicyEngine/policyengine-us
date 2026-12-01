@@ -2,6 +2,7 @@ description: New Jersey uses these sources as unearned income under the Low Inco
 values:
   2025-10-01:
   - total_unemployment_compensation
+  - nj_ssp
   # The FY2027 plan (1.9, page 6) leaves Strike Pay and General Assistance
   # unchecked where the FY2026 plan checks them; handbook 2.2 (page 6) counts GA
   # grants toward the standard and 2.2.3 makes striker households ineligible,
@@ -30,14 +31,30 @@ values:
   - ordinary_dividend_income
   - workers_compensation
   - disability_benefits
+  0000-01-01:
+  - total_unemployment_compensation
+  - strike_benefits
+  - ssi
+  - pension_income
+  - military_retirement_income
+  - survivor_benefits
+  - general_assistance
+  - rental_income
+  - farm_rent_income
+  - alimony_income
+  - child_support_received
+  - interest_income
+  - ordinary_dividend_income
+  - workers_compensation
+  - disability_benefits
 metadata:
   unit: list
   period: year
   label: New Jersey LIHEAP unearned sources
   reference:
-  - title: FY2026 LIHEAP Handbook, sections 2.3.D and 2.3.E, PDF pages 8, 9
+  - title: FY2026 LIHEAP Handbook, sections 2.3.D, 2.3.E and 2.3.F.7(b), PDF pages 8-10
     href: https://www.nj.gov/dca/dhcr/offices/docs/FY2026%20LIHEAP%20Handbook%20.pdf#page=8
-  - title: FY2027 LIHEAP Handbook, sections 2.3.D and 2.3.E, PDF pages 8, 9
+  - title: FY2027 LIHEAP Handbook, sections 2.3.D, 2.3.E and 2.3.F.7(b), PDF pages 8, 9, 11
     href: https://www.nj.gov/dca/dhcr/offices/docs/FY2027%20LIHEAP%20Handbook.pdf#page=8
   - title: FY2026 LIHEAP State Plan, section 1.9, PDF pages 6, 7
     href: https://liheapch.acf.gov/docs/2026/state-plans/NJ_Plan_2026.pdf#page=6

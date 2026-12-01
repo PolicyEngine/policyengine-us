@@ -7,6 +7,53 @@
 #   earnings box is on page 7):
 #   https://liheapch.acf.gov/docs/2026/state-plans/NJ_Plan_2026.pdf#page=6
 
+# POMS SI 01415.058 J.1 and J.2.a exempt the Medicaid facility supplement
+# from Lifeline. Count 11 * (994 + 31.25 - 18.75) + (30 + 20) = 11,121.50.
+- name: NJ LIHEAP counts the full NJ SSP in the Medicaid facility month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 65
+    ssi_lives_in_medical_treatment_facility:
+      2026-02: true
+      2026-03: false
+    ssi_medicaid_pays_majority_of_care:
+      2026-02: true
+      2026-03: false
+  output:
+    ssi: 10_964
+    nj_ssp: 363.75
+    nj_liheap_countable_income_person: 11_121.50
+
+# POMS SI 01415.058 J.2.b splits the joint payment, including one Lifeline
+# amount, between the spouses. Each gets 1,491 / 2 = 745.50 SSI and
+# 25.35 / 2 = 12.675 in NJ SSP, rounded up to 12.68. Each counts
+# (745.50 + 12.68 - 18.75 / 2) * 12 = 8,985.66 before household rounding.
+- name: NJ LIHEAP deducts one Lifeline amount from a joint SSI payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 65
+      spouse:
+        age: 65
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: NJ
+  output:
+    ssi: [8_946, 8_946]
+    nj_ssp: [152.16, 152.16]
+    nj_liheap_countable_income_person: [8_985.66, 8_985.66]
+
 # Household 1 is a parent (person4) living with a 17-year-old (person1) and a
 # 20-year-old full-time student (person2). Household 2 is a 20-year-old
 # full-time student living alone (person3). Each person has 12_000 in wages,
@@ -224,8 +271,10 @@
     age: [70, 70]
     military_retirement_pay: [24_000, 0]
     military_retirement_pay_survivors: [0, 9_600]
+    # These households receive only the stated military benefits.
     social_security: [0, 0]
     ssi: [0, 0]
+    nj_ssp: [0, 0]
     tanf: [0, 0]
   output:
     nj_liheap_countable_income_person: [24_000, 9_600]

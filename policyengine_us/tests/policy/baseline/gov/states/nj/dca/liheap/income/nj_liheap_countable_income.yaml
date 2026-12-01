@@ -35,3 +35,18 @@
     ssi: [0, 0]
   output:
     nj_liheap_countable_income: [0, 1_200]
+
+# FY2026 LIHEAP Handbook sections 2.3.F and 2.3.F.7(b), PDF pages 9-10.
+# Monthly SSI and NJ SSP (POMS SI 01415.058 J.2.a) are 994 and 31.25.
+# 994 + 31.25 - 18.75 = 1,006.50. Round to 1,007 and multiply by 12.
+- name: NJ LIHEAP rounds household income after deducting Lifeline from SSI and NJ SSP.
+  period: 2026
+  input:
+    state_code: NJ
+    age: 65
+  output:
+    ssi: 11_928
+    nj_ssp: 375
+    tanf: 0
+    nj_liheap_countable_income_person: 12_078
+    nj_liheap_countable_income: 12_084

@@ -1,0 +1,19 @@
+description: New Jersey excludes up to this monthly Lifeline amount from the state Supplemental Security Income supplement under the Low Income Home Energy Assistance Program.
+values:
+  0000-01-01: 0
+  2025-10-01: 18.75
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Jersey LIHEAP monthly Lifeline deduction
+  reference:
+  - title: New Jersey DHS, Lifeline Utility Assistance (Special Utility Supplement)
+    href: https://www.nj.gov/humanservices/doas/services/l-p/lifeline-utility/
+  - title: New Jersey DCA, FY2026 LIHEAP Handbook, section 2.3.F.7(b), PDF page 10
+    href: https://www.nj.gov/dca/dhcr/offices/docs/FY2026%20LIHEAP%20Handbook%20.pdf#page=10
+  - title: New Jersey DCA, FY2026 LIHEAP fact sheet, PDF page 1
+    href: https://nj.gov/dca/dhcr/offices/docs/FY2026%20USFHEA%20Factsheet%20-%20English.pdf#page=1
+  - title: New Jersey DCA, FY2027 LIHEAP Handbook, section 2.3.F.7(b), PDF page 11
+    href: https://www.nj.gov/dca/dhcr/offices/docs/FY2027%20LIHEAP%20Handbook.pdf#page=11
+  - title: SSA POMS SI 01415.058 J, New Jersey supplement rates and Lifeline
+    href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058#j
