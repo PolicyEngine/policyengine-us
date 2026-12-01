@@ -57,10 +57,10 @@
         members: [person1]
         state_code: CT
   output:
-    # Conn. Gen. Stat. § 17b-106(b): All $30 of facility SSI counts toward the $75 allowance.
+    # DSS P-5030.15, item 9: $30 SSI - $0 disregard = $30 toward the allowance.
     ct_ssp_unearned_income_disregard: 0
 
-- name: Case 5, Medicaid facility counts SSI from July 2021.
+- name: Case 5, Medicaid facility counts SSI in July 2021.
   period: 2021-07
   absolute_error_margin: 0.01
   input:
@@ -74,5 +74,5 @@
         members: [person1]
         state_code: {"2021": CT}
   output:
-    # DSS June 2021 letter, p. 1: $30 SSI - $0 disregard = $30 toward the allowance.
+    # DSS P-5030.15, item 9: $30 SSI - $0 disregard = $30 toward the allowance.
     ct_ssp_unearned_income_disregard: 0

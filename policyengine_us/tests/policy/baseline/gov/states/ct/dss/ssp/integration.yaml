@@ -621,7 +621,7 @@
     ct_ssp_person: 165.35
     ct_ssp: 165.35
 
-- name: Case 12, Medicaid facility resident with therapeutic diet.
+- name: Case 12, Medicaid facility resident with qualifying therapeutic diet costs.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -634,7 +634,9 @@
         ssi_countable_resources: 200
         ssi_lives_in_medical_treatment_facility: true
         ssi_medicaid_pays_majority_of_care: true
+        # A physician confirms a medically necessary diet that increases food costs.
         ct_ssp_has_therapeutic_diet: true
+        ct_ssp_therapeutic_diet_increases_food_costs: true
         employment_income: 0
         rent: 0
     marital_units:
@@ -804,3 +806,129 @@
     ssi: 30
     # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
     ct_ssp: 45
+
+- name: Case 16, Medicaid facility supplement increases in July 2021.
+  period: 2021
+  input: &facility_2021
+    state_code: CT
+    age: 80
+    immigration_status: CITIZEN
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: {2021-06: 30, 2021-07: 30}
+    ct_ssp_personal_needs_allowance: {2021-06: 60, 2021-07: 75}
+    # No general facility disregard applies in either month. $30 SSI counts.
+    ct_ssp_unearned_income_disregard: {2021-06: 0, 2021-07: 0}
+    ct_ssp_countable_income: {2021-06: 30, 2021-07: 30}
+    # June: $60 - $30 = $30. July: $75 - $30 = $45.
+    ct_ssp_person: {2021-06: 30, 2021-07: 45}
+
+- name: Case 17, Medicaid facility resident without income in July 2021.
+  period: 2021
+  input:
+    <<: *facility_2021
+    takes_up_ssi_if_eligible: false
+  output:
+    # No SSI or other income means no state payment, even with a $75 allowance.
+    ssi: {2021-07: 0}
+    ct_ssp_eligible_person: {2021-07: false}
+    ct_ssp_person: {2021-07: 0}
+
+- name: Case 18, Medicaid facility resident without income in January 2026.
+  period: 2026-01
+  input:
+    <<: &facility
+      state_code: CT
+      age: 80
+      immigration_status: CITIZEN
+      ssi_lives_in_medical_treatment_facility: true
+      ssi_medicaid_pays_majority_of_care: true
+    takes_up_ssi_if_eligible: false
+  output:
+    # No SSI or other income means no state payment, even with a $75 allowance.
+    ssi: 0
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 19, resident receives SSI despite a self-employment loss.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi: 30
+    self_employment_income: -360
+  output:
+    # $30 SSI - $360 / 12 = $0 gross. SSI still qualifies as an income source.
+    ct_ssp_gross_income: 0
+    ct_ssp_eligible_person: true
+    ct_ssp_earned_income_disregard: 0
+    # Count $30 SSI and $0 available earnings. $75 - $30 = $45.
+    ct_ssp_countable_income: 30
+    ct_ssp_person: 45
+
+- name: Case 20, facility wages leave one dollar of the allowance unpaid.
+  period: 2026-01
+  input: {<<: *facility, employment_income: 528}
+  output:
+    ct_ssp_earned_income_disregard: 0
+    # $528 / 12 + $30 SSI = $74. $75 - $74 = $1.
+    ssi: 30
+    ct_ssp_countable_income: 74
+    ct_ssp_person: 1
+
+- name: Case 21, facility wages exactly fill the allowance gap.
+  period: 2026-01
+  input: {<<: *facility, employment_income: 540}
+  output:
+    # $540 / 12 + $30 SSI = $75. $75 - $75 = $0.
+    ssi: 30
+    ct_ssp_countable_income: 75
+    ct_ssp_person: 0
+
+- name: Case 22, facility wages exceed the allowance gap by one dollar.
+  period: 2026-01
+  input: {<<: *facility, employment_income: 552}
+  output:
+    # $552 / 12 + $30 SSI = $76. The $75 - $76 payment is floored at $0.
+    ssi: 30
+    ct_ssp_countable_income: 76
+    ct_ssp_person: 0
+
+- name: Case 23, a protected VA pension does not reduce the facility supplement.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi: 30
+    veterans_benefits: 1_080
+    ct_ssp_protected_va_pension: 90
+  output:
+    # $30 SSI + $1,080 / 12 VA pension - $90 protected pension = $30.
+    # $75 - $30 = $45.
+    ct_ssp_countable_income: 30
+    ct_ssp_person: 45
+
+- name: Case 24, ordinary pension income reduces the facility supplement.
+  period: 2026-01
+  input: {<<: *facility, ssi: 30, taxable_pension_income: 240}
+  output:
+    # $30 SSI + $240 / 12 = $50. $75 - $50 = $25.
+    ct_ssp_countable_income: 50
+    ct_ssp_person: 25
+
+- name: Case 25, facility provides a therapeutic diet at no cost to the resident.
+  period: 2026-01
+  input: {<<: *facility, ct_ssp_has_therapeutic_diet: true}
+  output:
+    # Food costs do not rise. $75 allowance + $0 add-on - $30 SSI = $45.
+    ct_ssp_special_needs: 0
+    ct_ssp_need_standard: 75
+    ssi: 30
+    ct_ssp_person: 45
+
+- name: Case 26, ordinary VA benefits count toward the facility allowance.
+  period: 2026-01
+  input: {<<: *facility, ssi: 30, veterans_benefits: 1_080}
+  output:
+    # $30 SSI + $1,080 / 12 ordinary VA benefits = $120. $75 - $120 floors at $0.
+    ct_ssp_countable_income: 120
+    ct_ssp_person: 0
