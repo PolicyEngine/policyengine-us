@@ -1,1 +1,1 @@
-Use the state median income in effect each month for Massachusetts Child Care Financial Assistance. Count income equal to the applicable limit as eligible.
+Corrected Massachusetts Child Care Financial Assistance eligibility to use published monthly income limits from October 2021 and include families at the limit.

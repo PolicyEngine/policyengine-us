@@ -8,11 +8,14 @@ class ma_ccfa_income_eligible(Variable):
     definition_period = MONTH
     label = "Income eligible for Massachusetts Child Care Financial Assistance (CCFA)"
     defined_for = StateCode.MA
+    documentation = (
+        "Uses the published EEC monthly limits from October 2021 where available. "
+        "Uses HHS estimates where published limits are unavailable. "
+        "An explicit annual HHS SMI input takes precedence."
+    )
     reference = (
         "https://www.mass.gov/doc/eecs-financial-assistance-policy-guide-february-1-2022/download#page=36",
         "https://www.mass.gov/doc/eec-policy-advisory-field-operations-2023-4-child-care-financial-assistance/download#page=2",
-        "https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-4/download#page=62",
-        "https://www.mass.gov/doc/ma-eec-ccdf-state-plan-ffy-2025-2027-amend-1/download#page=32",
         # PDF pages 12-13
         "https://www.mass.gov/doc/child-care-financial-assistance-regulations-606-cmr-1000/download#page=12",
     )
@@ -24,24 +27,44 @@ class ma_ccfa_income_eligible(Variable):
         monthly_smi = spm_unit("hhs_smi", period)
         return (countable_income <= monthly_smi * smi_rate) | homeless_exempt
 
-    def formula_2023_10_01(spm_unit, period, parameters):
+    def formula_2021_10_01(spm_unit, period, parameters):
         countable_income, smi_rate, homeless_exempt = _income_test_inputs(
             spm_unit, period, parameters
         )
+        # Track the annual variable so branch input changes invalidate this result.
+        monthly_smi_from_annual = spm_unit("hhs_smi", period)
+        if has_input_for_period(spm_unit.simulation, "hhs_smi", period.this_year):
+            income_limit = monthly_smi_from_annual * smi_rate
+            return (countable_income <= income_limit) | homeless_exempt
+
         size = spm_unit("spm_unit_size", period.this_year)
+        table_size = where((size >= 1) & (size <= 12), size, 0)
+        p = parameters(period).gov.states.ma.eec.ccfa.income.monthly_limit
+        published_limit = np.select(
+            [smi_rate == 0.50, smi_rate == 0.85],
+            [p.half_smi[table_size], p.eighty_five_percent_smi[table_size]],
+        )
+
         state = spm_unit.household("state_code_str", period.this_year)
         monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
-        income_limit = monthly_smi * smi_rate
-
-        income_cents = np.rint(countable_income.astype(np.float64) * 100)
-        limit_cents = np.rint(income_limit * 100)
-        # Converting annual income to a monthly float can put an equal amount
-        # one representable value above the limit and across a cent boundary.
-        limit_at_income_precision = income_limit.astype(countable_income.dtype)
-        within_float_precision = countable_income <= np.nextafter(
-            limit_at_income_precision, np.inf
+        estimated_limit = monthly_smi * smi_rate
+        meets_limit = where(
+            published_limit > 0,
+            countable_income <= published_limit,
+            _meets_estimated_limit(countable_income, estimated_limit),
         )
-        return (income_cents <= limit_cents) | within_float_precision | homeless_exempt
+        return meets_limit | homeless_exempt
+
+
+def _meets_estimated_limit(countable_income, income_limit):
+    income_cents = np.rint(countable_income.astype(np.float64) * 100)
+    limit_cents = np.rint(income_limit * 100)
+    # Converting annual income to a monthly float can move an equal amount
+    # one representable value above the estimated limit.
+    limit_at_income_precision = income_limit.astype(countable_income.dtype)
+    return (income_cents <= limit_cents) | (
+        countable_income <= np.nextafter(limit_at_income_precision, np.inf)
+    )
 
 
 def _income_test_inputs(spm_unit, period, parameters):
