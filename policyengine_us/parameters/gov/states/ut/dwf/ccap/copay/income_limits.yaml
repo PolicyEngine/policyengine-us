@@ -21,11 +21,6 @@ description: Utah sets these monthly countable income upper limits for each copa
 # 13,006) suggest 12,486 was intended; the group 16 bound only separates
 # group 15 from group 16 in ut_ccap_income_group, so the discrepancy has
 # no behavioral effect.
-#
-# The October 2026 edition also introduces entry and exit eligibility
-# thresholds (entry at group 6 for applications, exit at group 10 for
-# reviews, and open child care at group 16 between review cycles); that
-# structure is not yet modeled in ut_ccap_income_eligible.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD

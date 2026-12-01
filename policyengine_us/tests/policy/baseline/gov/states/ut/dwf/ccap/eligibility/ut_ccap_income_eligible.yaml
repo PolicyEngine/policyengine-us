@@ -1,9 +1,6 @@
 # Tests for ut_ccap_income_eligible (SPMUnit, MONTH, bool).
-# R986-700-710(6)(b): countable income, less applicable deductions, must be at
-# or below 85% of the state median income for the household size. The
-# ceiling is computed dynamically as smi_rate x hhs_smi (per the approved
-# scope decision), so these cases pin hhs_smi directly: 96,000/year is
-# 8,000/month, and 85% of 8,000 is a 6,800 monthly ceiling.
+# Countable income at or below the applicable limit qualifies. The first
+# four cases set monthly SMI to $8,000, giving a limit of $6,800 at 85%.
 
 - name: Case 1, countable income below the 85 percent ceiling.
   period: 2026-01
@@ -16,7 +13,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 96_000  # 8,000/mo; ceiling 0.85 x 8,000 = 6,800
+        ut_ccap_smi: 8_000
         ut_ccap_countable_income: 6_700
     households:
       household:
@@ -36,7 +33,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 96_000  # 8,000/mo; ceiling 0.85 x 8,000 = 6,800
+        ut_ccap_smi: 8_000
         ut_ccap_countable_income: 6_900
     households:
       household:
@@ -56,15 +53,14 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 96_000  # 8,000/mo; ceiling 0.85 x 8,000 = 6,800
+        ut_ccap_smi: 8_000
         ut_ccap_countable_income: 6_800
     households:
       household:
         members: [person1, person2]
         state_code: UT
   output:
-    # R986-700-710(6)(b) requires income "at or below" the limit, so income
-    # exactly at the ceiling remains eligible.
+    # $8,000 x 0.85 = $6,800, and the limit is inclusive.
     ut_ccap_income_eligible: true
 
 - name: Case 4, zero countable income is eligible.
@@ -78,7 +74,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 96_000
+        ut_ccap_smi: 8_000
         ut_ccap_countable_income: 0
     households:
       household:
@@ -86,3 +82,215 @@
         state_code: UT
   output:
     ut_ccap_income_eligible: true
+
+- name: January income at and above the rounded size-two limit.
+  # Table 4 (effective October 2025), page 2: $5,668.
+  # $117,667 x 0.68 / 12 x 0.85 = $5,667.63, which rounds to $5,668.
+  # Annual wages / 12 - $200 give $5,668 and $5,669. At the limit
+  # the benefit is $900 - $352; above it the benefit is zero.
+  period: 2026-01
+  input:
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 70_416
+          max: 70_428
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 1
+      child:
+        age: 3
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    ut_ccap_countable_income: [5_668, 5_669]
+    ut_ccap_income_eligible: [true, false]
+    ut_ccap: [548, 0]
+
+- name: January income at the rounded size-eight limit.
+  # Table 4 (effective October 2025), page 6:
+  # $117,667 x 1.38 / 12 x 0.85 = $11,501.95, which rounds to $11,502.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 3
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: 8
+        ut_ccap_countable_income: 11_502
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    ut_ccap_income_eligible: true
+
+- name: January size thirteen uses the size-twelve limit.
+  # Table 4 (effective October 2025), page 9:
+  # $117,667 x 1.50 / 12 x 0.85 = $12,502.12, which rounds to $12,502.
+  # $152,436 / 12 - $200 = $12,503.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 152_436
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 1
+      child:
+        age: 3
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: 13
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    ut_ccap_countable_income: 12_503
+    ut_ccap_income_eligible: false
+    ut_ccap: 0
+
+- name: October applications use the entry limit.
+  # October Table 4, page 2: group 6 ends at $3,468. Annual wages / 12
+  # - $200 give $3,468 and $3,469. The benefit at the limit is $900 - $126.
+  period: 2026-10
+  input:
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 44_016
+          max: 44_028
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_countable_income: [3_468, 3_469]
+    ut_ccap_income_eligible: [true, false]
+    ut_ccap: [774, 0]
+
+- name: October redeterminations use the exit limit.
+  # October Table 4, page 2: group 10 ends at $4,509. Annual wages / 12
+  # - $200 give $4,509 and $4,510. The benefit at the limit is $900 - $217.
+  period: 2026-10
+  input:
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 56_508
+          max: 56_520
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+        ut_ccap_enrolled: true
+        ut_ccap_at_redetermination: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_countable_income: [4_509, 4_510]
+    ut_ccap_income_eligible: [true, false]
+    ut_ccap: [683, 0]
+
+- name: October open cases use the rounded size-ten ongoing limit.
+  # DWS fact sheet, page 1: $122,407 x 1.44 / 12 x 0.85 = $12,485.51,
+  # which rounds to $12,486.
+  period: 2026-10
+  input:
+    axes:
+      - - name: ut_ccap_countable_income
+          count: 2
+          min: 12_486
+          max: 12_487
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 3}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: {2026: 10}
+        ut_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_income_eligible: [true, false]
+
+- name: Special-needs care uses the ongoing limit at entry and exit.
+  # October Table 4, pages 1-2: $5,800 is above the $3,468 entry and
+  # $4,509 exit limits and below the $5,896 ongoing limit. $5,897 fails.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 3}
+        is_disabled: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ut_ccap_countable_income:
+          2026-10: 5_800
+          2026-11: 5_800
+          2026-12: 5_897
+        ut_ccap_enrolled:
+          2026-11: true
+          2026-12: true
+        ut_ccap_at_redetermination:
+          2026-11: true
+          2026-12: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_income_eligible:
+      2026-10: true
+      2026-11: true
+      2026-12: false
