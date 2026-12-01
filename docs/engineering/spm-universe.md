@@ -21,12 +21,14 @@ raises the typed `SPM_UNIVERSE_REQUIRED` error. Loading rejects unknown names.
 An invalid index is stored as `UNRESOLVED` and raises the error when scope-dependent
 outputs are requested.
 
-Dataset simulations default to `UNRESOLVED`. A household situation defaults to
-`INCLUDED`. The model never infers scope from missing tenure, age, county or a
+Dataset simulations default to `UNRESOLVED`. A household unit with no declaration
+for a year defaults to `INCLUDED`, even if another unit declares scope for that
+year. The model never infers scope from missing tenure, age, county or a
 zero-adult measurement composition. A dataset must resolve scope for each year;
 an earlier year's declaration does not supply a later year's declaration.
 Automatic dataset extension drops these annual source declarations from its
-generated future-year tables; explicitly supplied multi-year tables retain them.
+generated future-year tables. Explicit multi-year tables and annual HDFStore
+bundles retain their saved declarations.
 
 Scope is a source-owned input with a household fallback, so it is listed in
 `DATASET_SOURCE_INPUTS` rather than rejected. Setting it invalidates dependent
@@ -79,6 +81,7 @@ universe. Equivalised income is `NaN` outside the universe, and decile ranks
 are computed over the included units alone, so an outside record cannot move
 another record's rank. Both are float stock quantities and both reject
 non-finite included inputs with `SPM_MEASUREMENT_INVALID`.
+If the included units' total person weight is zero, all decile ranks are missing.
 
 Use `calculate(..., map_to="person")` and MicroSeries `count`, `sum` and `mean`
 for person-weighted summaries. Keep outside records in full-population coverage

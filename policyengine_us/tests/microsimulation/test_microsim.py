@@ -12,7 +12,19 @@ def _included_spm_units(simulation, period):
     assert (included | (scope == "OUTSIDE")).all(), (
         f"Every SPM unit must declare INCLUDED or OUTSIDE in {period}."
     )
+    assert included.any(), f"At least one SPM unit must be INCLUDED in {period}."
     return included
+
+
+def test_default_spm_scope_rejects_an_all_outside_population():
+    from unittest.mock import Mock
+
+    import numpy as np
+
+    simulation = Mock()
+    simulation.calculate.return_value = np.array(["OUTSIDE", "OUTSIDE"])
+    with pytest.raises(AssertionError, match="At least one SPM unit must be INCLUDED"):
+        _included_spm_units(simulation, 2024)
 
 
 def test_legacy_cps_file_with_stored_measurements_is_rejected_at_load():

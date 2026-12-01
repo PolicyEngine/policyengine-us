@@ -165,7 +165,7 @@ def _normalize_spm_universe_input(value, statuses):
     ).reshape(array.shape)
 
 
-def _normalize_spm_situation(situation, variable):
+def normalize_spm_situation(situation, variable, default_period):
     # Core's explicit entity builder checks and narrows scalar inputs before
     # calling a holder directly. Validate scope before it enters that buffer.
     def normalize_value(value):
@@ -174,24 +174,53 @@ def _normalize_spm_situation(situation, variable):
         index = _spm_universe_index(value, variable.possible_values)
         return index if isinstance(value, (int, np.integer)) else value
 
+    def normalize_period(period):
+        try:
+            return str(periods_.period(period))
+        except (TypeError, ValueError):
+            return period  # Let Core report invalid periods with their input path.
+
     def normalize_unit(unit):
         if not isinstance(unit, dict) or variable.name not in unit:
             return unit
         value = unit[variable.name]
-        normalized = (
-            {period: normalize_value(status) for period, status in value.items()}
-            if isinstance(value, dict)
-            else normalize_value(value)
-        )
-        return {**unit, variable.name: normalized}
+        if isinstance(value, dict):
+            value = {
+                normalize_period(period): normalize_value(status)
+                for period, status in value.items()
+            }
+        else:
+            value = normalize_value(value)
+            if default_period is not None:
+                value = {normalize_period(default_period): value}
+        return {**unit, variable.name: value}
 
-    if not isinstance(situation, dict):
-        return situation
-    singular, plural = variable.entity.key, variable.entity.plural
-    if singular in situation:
-        return {**situation, singular: normalize_unit(situation[singular])}
+    plural = variable.entity.plural
     if isinstance(situation.get(plural), dict):
         units = {key: normalize_unit(unit) for key, unit in situation[plural].items()}
+        declarations = {
+            key: unit.get(variable.name, {})
+            for key, unit in units.items()
+            if isinstance(unit, dict)
+        }
+        # One supplied value makes Core fill the rest of that period's
+        # input buffer with the dataset default. Supply the household
+        # fallback only for slots without an explicit declaration.
+        declared_periods = dict.fromkeys(
+            period
+            for annual in declarations.values()
+            if isinstance(annual, dict)
+            for period, status in annual.items()
+            if status is not None
+        )
+        for key, annual in declarations.items():
+            if declared_periods and isinstance(annual, dict):
+                fallback = {
+                    period: "INCLUDED"
+                    for period in declared_periods
+                    if annual.get(period) is None
+                }
+                units[key] = {**units[key], variable.name: {**annual, **fallback}}
         return {**situation, plural: units}
     return situation
 
@@ -1150,12 +1179,6 @@ class SPMSimulationMixin:
         if config is not None:
             chosen.spm_forecast_provider = create_spm_provider(config)
         arguments.arguments["tax_benefit_system"] = chosen
-        scope = chosen.variables.get(SPM_UNIVERSE_STATUS)
-        if scope is not None and "situation" in arguments.arguments:
-            arguments.arguments["situation"] = _normalize_spm_situation(
-                arguments.arguments["situation"], scope
-            )
-
         # Core constructs a baseline branch for policy reforms. It must use the
         # same SPM selection while retaining baseline tax/benefit policy.
         if reform is not None:

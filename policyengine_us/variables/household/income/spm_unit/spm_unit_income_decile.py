@@ -24,7 +24,9 @@ class spm_unit_income_decile(Variable):
                 "Included units require finite equivalised SPM income for ranking.",
             )
         weights = spm_unit("spm_unit_weight", period) * spm_unit.nb_persons()
-        result[included] = MicroSeries(
-            income[included], weights=weights[included]
-        ).decile_rank()
+        included_weights = weights[included]
+        if included_weights.sum(dtype=float) != 0:
+            result[included] = MicroSeries(
+                income[included], weights=included_weights
+            ).decile_rank()
         return result

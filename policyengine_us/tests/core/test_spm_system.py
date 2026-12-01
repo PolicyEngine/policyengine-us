@@ -1250,6 +1250,43 @@ def test_explicit_dataset_argument_is_not_content_checked(decoy_default_dataset)
     assert simulation.calculate("spm_measurement_adults", 2024).tolist() == [1, 1]
 
 
+def test_default_hdfstore_retains_each_years_spm_scope(tmp_path, monkeypatch):
+    scope = "spm_unit_spm_universe_status"
+    path = tmp_path / "annual_scope.h5"
+    source = USMultiYearDataset(
+        datasets=[
+            USSingleYearDataset(
+                person=pd.DataFrame({"person_id": [1], "person_spm_unit_id": [1]}),
+                household=pd.DataFrame({"household_id": [1]}),
+                tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+                spm_unit=pd.DataFrame({"spm_unit_id": [1], scope: [status]}),
+                time_period=year,
+            )
+            for year, status in ((2024, "INCLUDED"), (2025, "OUTSIDE"))
+        ]
+    )
+    source.save(path)
+    monkeypatch.setattr(system_module, "_resolve_dataset_path", lambda _: path)
+    monkeypatch.setattr(system_module, "DEFAULT_DATASET_SHA256", _file_sha256(path))
+
+    class DatasetReady(Exception):
+        pass
+
+    def check_dataset(self, *, dataset, **kwargs):
+        assert isinstance(dataset, USMultiYearDataset)
+        assert dataset.years == [2024, 2025]
+        annual_scope = dataset.load()[scope]
+        assert {year: values.tolist() for year, values in annual_scope.items()} == {
+            2024: ["INCLUDED"],
+            2025: ["OUTSIDE"],
+        }
+        raise DatasetReady
+
+    monkeypatch.setattr(system_module.CoreMicrosimulation, "__init__", check_dataset)
+    with pytest.raises(DatasetReady):
+        Microsimulation()
+
+
 DEFAULT_BUILD_SECTION = "## Default population build"
 
 

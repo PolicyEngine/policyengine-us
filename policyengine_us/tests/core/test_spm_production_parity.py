@@ -2,9 +2,10 @@
 
 This file has no model imports at collection. A guarded runner explicitly opts
 in with SPM_PARITY_VARIANT, SPM_PARITY_COUNTRY_ROOT and
-SPM_PARITY_FORECAST_SHA256. It runs this exact file against baseline and port
-environments separately; no country module or source overlay is permitted.
-The comparison node reads only the two resulting, externally admitted JSON files.
+SPM_PARITY_FORECAST_SHA256. It runs this file against pinned main and the port
+in separate locked environments with the same bundled forecast. Compare the
+externally admitted captures from the port checkout, or set
+SPM_PARITY_COUNTRY_ROOT to that checkout.
 """
 
 import hashlib
@@ -14,18 +15,21 @@ import math
 import os
 from pathlib import Path
 import re
+import tomllib
 
 import pytest
 
 
 YEAR = 2024
 STATUS = "spm_unit_spm_universe_status"
-DEPENDENCIES = {
-    "policyengine-core": "3.32.5",
-    "microdf-python": "1.3.0",
-    "spm-calculator": "1.0.0",
-    "numpy": "2.4.6",
-    "pandas": "3.0.3",
+# Locked runtime at main commit 094934a029cdc646d4db33583fe77031ac2f3403.
+BASELINE_RUNTIME = {
+    "policyengine-us": "2.156.9",
+    "policyengine-core": "3.37.2",
+    "microdf-python": "1.2.1",
+    "spm-calculator": "1.1.0",
+    "numpy": "2.4.1",
+    "pandas": "3.0.0",
 }
 NULLABLE_INDICATORS = (
     "spm_unit_is_in_spm_poverty",
@@ -146,6 +150,39 @@ def _values_by_id(simulation, variable, entity):
     return result
 
 
+def _expected_runtime(variant, country_root):
+    if variant == "baseline":
+        return BASELINE_RUNTIME.copy()
+    with (country_root / "uv.lock").open("rb") as stream:
+        packages = tomllib.load(stream)["package"]
+    locked = {
+        package["name"]: package["version"]
+        for package in packages
+        if package["name"] in BASELINE_RUNTIME
+    }
+    assert locked.keys() == BASELINE_RUNTIME.keys()
+    return locked
+
+
+def _capture_runtime(variant, country_root):
+    expected = _expected_runtime(variant, country_root)
+    installed = {name: metadata.version(name) for name in expected}
+    assert installed == expected
+    return installed
+
+
+def test_port_capture_accepts_the_locked_checkout_runtime(tmp_path, monkeypatch):
+    installed = {name: "4.5.6" for name in BASELINE_RUNTIME}
+    (tmp_path / "uv.lock").write_text(
+        "".join(
+            f'[[package]]\nname = "{name}"\nversion = "{version}"\n'
+            for name, version in installed.items()
+        )
+    )
+    monkeypatch.setattr(metadata, "version", installed.__getitem__)
+    assert _capture_runtime("port", tmp_path) == installed
+
+
 @pytest.mark.parametrize("geography", ["county", "national"])
 def test_all_included_production_capture(geography):
     variant = os.environ.get("SPM_PARITY_VARIANT")
@@ -167,16 +204,8 @@ def test_all_included_production_capture(geography):
     assert Path(policyengine_us.__file__).resolve() == (
         country_root / "policyengine_us/__init__.py"
     )
-    versions = {name: metadata.version(name) for name in DEPENDENCIES}
-    assert versions == DEPENDENCIES
-    country_version = metadata.version("policyengine-us")
-    assert (
-        country_version
-        == {
-            "baseline": "2.2.1",
-            "port": "2.2.1+spmuniverse.20260919",
-        }[variant]
-    )
+    versions = _capture_runtime(variant, country_root)
+    country_version = versions.pop("policyengine-us")
 
     primitive_tables = _fixture_tables()
     primitive_sha = _json_digest(primitive_tables)
@@ -272,6 +301,8 @@ def test_all_included_production_capture(geography):
 def test_compare_all_included_production_captures(geography):
     if "SPM_PARITY_BASELINE_ARTIFACT_DIR" not in os.environ:
         pytest.skip("Two completed, separately admitted capture artifacts required")
+    root = os.environ.get("SPM_PARITY_COUNTRY_ROOT")
+    port_root = Path(root) if root is not None else Path(__file__).resolve().parents[3]
     records = {}
     for variant in ("baseline", "port"):
         directory = Path(os.environ[f"SPM_PARITY_{variant.upper()}_ARTIFACT_DIR"])
@@ -285,14 +316,16 @@ def test_compare_all_included_production_captures(geography):
             == hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         )
         assert set(record["measures"]) == set(VARIABLES)
-        assert record["dependency_versions"] == DEPENDENCIES
+        expected_runtime = _expected_runtime(variant, port_root)
+        assert record["country_version"] == expected_runtime.pop("policyengine-us")
+        assert record["dependency_versions"] == expected_runtime
         assert record["year"] == YEAR
         provenance = record["spm_provenance"]
         assert provenance["runtime_versions"] == {
             "policyengine": None,
             "policyengine-us": record["country_version"],
-            "policyengine-core": DEPENDENCIES["policyengine-core"],
-            "spm-calculator": DEPENDENCIES["spm-calculator"],
+            "policyengine-core": expected_runtime["policyengine-core"],
+            "spm-calculator": expected_runtime["spm-calculator"],
         }
         assert provenance["year_count"] == 1
         assert set(provenance["years"]) == {str(YEAR)}

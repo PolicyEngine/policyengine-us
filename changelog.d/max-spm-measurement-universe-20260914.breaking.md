@@ -1,1 +1,1 @@
-Required annual SPM scope declarations in datasets and Microdf 1.3.0 or later, and made SPM measurement outputs missing outside the declared universe.
+Required annual SPM scope declarations in datasets and Microdf 1.3.0 or later, and made SPM measurement outputs missing outside the declared universe. Omitted household units default to included even beside explicit declarations, annual HDFStore bundles retain each year's scope, and deciles are missing when total included weight is zero.

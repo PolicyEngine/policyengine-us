@@ -115,3 +115,28 @@ def test_outside_measurements_remain_missing(declaration):
     simulation.set_input("spm_unit_spm_universe_status", 2024, declaration)
     for variable in ("spm_unit_income_decile", "spm_unit_net_income"):
         assert np.isnan(simulation.calculate(variable, 2024)).all()
+
+
+def test_spm_deciles_are_missing_with_zero_included_weight():
+    simulation = Simulation(
+        situation={
+            "people": {"a": {"age": 40}, "b": {"age": 40}},
+            "households": {"home": {"members": ["a", "b"]}},
+            "spm_units": {
+                "included": {
+                    "members": ["a"],
+                    "spm_unit_spm_universe_status": "INCLUDED",
+                    "spm_unit_weight": 0,
+                    "spm_unit_oecd_equiv_net_income": 100,
+                },
+                "outside": {
+                    "members": ["b"],
+                    "spm_unit_spm_universe_status": "OUTSIDE",
+                    "spm_unit_weight": 100,
+                },
+            },
+        },
+        default_input_period=2024,
+    )
+    # The included person's weight is 0 × 1. The outside weight contributes 0.
+    assert np.isnan(simulation.calculate("spm_unit_income_decile", 2024)).all()

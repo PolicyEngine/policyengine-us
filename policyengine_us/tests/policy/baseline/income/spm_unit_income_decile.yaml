@@ -76,3 +76,41 @@
       2027-02: 40_000
     spm_unit_income_decile:
       2027-02: 10
+
+- name: Positive included weight defines deciles alongside zero and outside weights.
+  period: 2024
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+      d: {age: 40}
+    households:
+      home: {members: [a, b, c, d]}
+    spm_units:
+      lower:
+        members: [a]
+        spm_unit_spm_universe_status: INCLUDED
+        spm_unit_oecd_equiv_net_income: 10_000
+        spm_unit_weight: 2
+      upper:
+        members: [b]
+        spm_unit_spm_universe_status: INCLUDED
+        spm_unit_oecd_equiv_net_income: 20_000
+        spm_unit_weight: 2
+      zero:
+        members: [c]
+        spm_unit_spm_universe_status: INCLUDED
+        spm_unit_oecd_equiv_net_income: 20_000
+        spm_unit_weight: 0
+      outside:
+        members: [d]
+        spm_unit_spm_universe_status: OUTSIDE
+        spm_unit_oecd_equiv_net_income: 15_000
+        spm_unit_weight: 100
+  output:
+    spm_units:
+      # The lower rank is 10 × 2 / 4 = 5. The upper tie is 10 × 4 / 4 = 10.
+      lower: {spm_unit_income_decile: 5}
+      upper: {spm_unit_income_decile: 10}
+      zero: {spm_unit_income_decile: 10}
