@@ -1,1 +1,1 @@
-Apply South Carolina Child Care Scholarship income limits of 55% of state median income at application and 85% for continuing recipients starting October 2026. Use the eligibility month's state median income and inclusive whole-dollar annual limits starting October 2025.
+Apply South Carolina's Child Care Scholarship entrance and exit limits by award status, use the published family limits and child-only foster income rules, and protect open CPS cases and continuing awards with temporary income spikes.

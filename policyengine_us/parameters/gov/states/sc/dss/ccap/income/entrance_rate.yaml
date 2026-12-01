@@ -1,6 +1,8 @@
 description: South Carolina limits income to this share of state median income for families applying to the Child Care Scholarship Program.
 values:
-  2022-10-01: 0.85
+  2022-10-01: 0.55
+  # CCDF-85% began May 16. June is the first full eligibility month.
+  2023-06-01: 0.85
   2026-10-01: 0.55
 
 metadata:
@@ -8,6 +10,10 @@ metadata:
   period: year
   label: South Carolina CCAP SMI entrance rate
   reference:
+    - title: SC CCDF State Plan FFY 2022–2024, Section 3.1.3
+      href: https://scchildcare.org/media/5ovftuxf/conditionally-approved-ccdf-state-plan.pdf#page=92
+    - title: SC Child Care Scholarship Program Policy Manual Vol. 40, Program History
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=7
     - title: SC Child Care Scholarship Program Policy Manual Vol. 038, Section 2.13
       href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=89
     - title: SC Child Care Scholarship Program Policy Manual Vol. 039, Section 3.4

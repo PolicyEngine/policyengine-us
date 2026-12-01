@@ -1,0 +1,13 @@
+description: South Carolina uses these published annual family income limits for the Child Care Scholarship Program when one limit applies to both entrance and exit.
+values:
+  2025-10-01:
+    [45_324, 59_269, 73_215, 87_161, 101_106, 115_052, 117_667, 120_282,
+     122_897, 125_511, 128_126, 130_471, 133_086, 135_701, 138_316, 140_931]
+  2026-10-01: []
+metadata:
+  unit: currency-USD
+  period: year
+  label: South Carolina CCAP published annual limits by family size
+  reference:
+    - title: SC Child Care Income Standards 2025–2026
+      href: https://scchildcare.org/media/pskhwthx/income-guidelines-2025-2026.pdf#page=1

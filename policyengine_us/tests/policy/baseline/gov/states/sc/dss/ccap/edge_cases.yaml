@@ -85,7 +85,7 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # September: $56,744 / 12 = $4,728.67, above the prior $4,728.62 limit.
+    # September: $56,744 in annual wages exceeds the $56,743 annual limit.
     # October: $102,542 x 0.68 x 85% rounds to $59,269, above $56,744.
     sc_ccap_income_eligible:
       2025-09: false
@@ -93,8 +93,13 @@
     sc_ccap_eligible:
       2025-09: false
       2025-10: true
+    # October–December: the bill is $1,000/month, above the $127/week cap.
+    # ($127 - $20) x 52 / 12 = $463.67/month.
     sc_ccap:
       2025-09: 0
+      2025-10: 463.67
+      2025-11: 463.67
+      2025-12: 463.67
 
 - name: Case 3, zero income family.
   period: 2025
