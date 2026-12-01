@@ -1125,7 +1125,7 @@
 - name: DE assigns the child care credit to the spouse when either column can use it
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
-  input:
+  input: &de_care_table
     gov.contrib.repeal_state_dependent_exemptions.in_effect: true
     people:
       head:
@@ -1149,6 +1149,9 @@
   output:
     de_files_separately: true
     de_personal_credit_indv: [110, 110, 0, 0]
+    # Each column owes $489 before credits. The head owes $489 - $220,
+    # and the spouse owes $489 - $110 - (50% of $400). With federal EITC
+    # set to zero, Delaware tax is $269 + $179 = $448.
     de_cdcc_indv: [0, 200, 0, 0]
     de_income_tax: 448
 
@@ -1480,7 +1483,7 @@
 - name: DE Status 4 uses the higher remaining-tax column for nonrefundable EITC
   period: 2025
   reforms: *repeal_active
-  input: &de_care_eitc
+  input:
     gov.contrib.repeal_state_dependent_exemptions.in_effect: true
     people:
       a: {age: 60, employment_income: 18_000}
@@ -1502,8 +1505,8 @@
   reforms: *repeal_active
   absolute_error_margin: 0.01
   input:
-    <<: *de_care_eitc
-    tax_units: {unit: {members: [a, b, c, d], cdcc: 400}}
+    <<: *de_care_table
+    tax_units: {unit: {members: [head, spouse, child1, child2], cdcc: 400}}
   output:
     # $7,152 maximum less 21.06% of ($36,000 - $30,470).
     eitc: 5_987.38
@@ -1546,3 +1549,31 @@
   output:
     # $5,800 for the filer + $5,800 for a stillbirth + $3,400 for blindness.
     mi_exemptions: 15_000
+
+- name: DE reports the selected Status 4 column's capped EITC
+  period: 2025
+  reforms: *repeal_active
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head: {age: 60, employment_income: 15_000}
+      spouse: {age: 59, employment_income: 15_000}
+      child1: {age: 5}
+      child2: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], cdcc: 200, eitc: 1_500}
+    households:
+      home: {members: [head, spouse, child1, child2], state_code: DE}
+  output:
+    de_files_separately: true
+    de_cdcc_indv: [100, 0, 0, 0]
+    # After the standard deduction, each column has $11,750 taxable and
+    # owes $345 before credits. Apply $110 per filer, $110 for the head's
+    # age and $100 in care credit (50% of $200) to the head:
+    # $345 - $110 - $110 - $100 = $25. The spouse owes $345 - $110 = $235.
+    de_income_tax_after_non_refundable_credits_indv: [25, 235, 0, 0]
+    de_non_refundable_eitc_potential: 300
+    # Cap 20% of $1,500 at the spouse's $235. The head still owes $25.
+    de_income_tax: 25
+    de_eitc: 235
+    taxsim_state_eitc: 235

@@ -17,24 +17,24 @@ class de_income_tax_before_refundable_credits_separate(Variable):
     defined_for = StateCode.DE
 
     def formula(tax_unit, period, parameters):
-        # Combined separate (FS4) path: per-column non-refundable credits are
-        # already applied in de_income_tax_after_non_refundable_credits_indv
-        # (PIT-RES Line 33). This step applies Line 34 (non-refundable EITC)
-        # to the column with greater remaining tax, capped at that column's tax.
-        members = tax_unit.members
-        is_head = members("is_tax_unit_head", period)
-        is_spouse = members("is_tax_unit_spouse", period)
+        _, remaining_tax = de_combined_separate_eitc_and_tax(tax_unit, period)
+        return remaining_tax
 
-        line33 = members("de_income_tax_after_non_refundable_credits_indv", period)
-        head_line33 = tax_unit.sum(is_head * line33)
-        spouse_line33 = tax_unit.sum(is_spouse * line33)
 
-        # Apply the same remaining-tax comparison used to score each candidate
-        # allocation. Either recipient gives the same tax on an exact tie.
-        head_higher = head_line33 >= spouse_line33
+def de_combined_separate_eitc_and_tax(tax_unit, period):
+    """Return the applied nonrefundable EITC and the remaining Status 4 tax."""
+    members = tax_unit.members
+    is_head = members("is_tax_unit_head", period)
+    is_spouse = members("is_tax_unit_spouse", period)
 
-        eitc = tax_unit("de_non_refundable_eitc_potential", period)
-        head_eitc = where(head_higher, min_(eitc, head_line33), 0)
-        spouse_eitc = where(~head_higher, min_(eitc, spouse_line33), 0)
+    line33 = members("de_income_tax_after_non_refundable_credits_indv", period)
+    head_line33 = tax_unit.sum(is_head * line33)
+    spouse_line33 = tax_unit.sum(is_spouse * line33)
+    higher_tax = max_(head_line33, spouse_line33)
+    lower_tax = min_(head_line33, spouse_line33)
 
-        return max_(head_line33 - head_eitc, 0) + max_(spouse_line33 - spouse_eitc, 0)
+    # PIT-RSS lines 12 and 17 cap the credit at the higher Line 33 balance.
+    potential_eitc = tax_unit("de_non_refundable_eitc_potential", period)
+    applied_eitc = min_(potential_eitc, higher_tax)
+    remaining_tax = max_(higher_tax - applied_eitc, 0) + max_(lower_tax, 0)
+    return applied_eitc, remaining_tax
