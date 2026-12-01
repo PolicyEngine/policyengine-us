@@ -149,16 +149,139 @@
           2026-10: 200
         is_tanf_enrolled:
           2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
     households:
       household:
         members: [parent, student]
         state_code:
           2026: NV
   output:
-    # September is month six since April. $2,000 + $0 <= $2,345.
-    # October is month seven. $2,000 + $500 > $2,345.
+    # April through September is six months. October gross includes the $500.
+    nv_tanf_gross_earned_income:
+      2026-09: [2_000, 0]
+      2026-10: [2_000, 500]
+    # Both months are ongoing. The parent's $2,000 - $400 and the student's
+    # $0 count toward payment in both months even though October gross exceeds $2,345.
     nv_tanf_income_eligible:
       2026-09: true
-      2026-10: false
-    # September net wages are $2,000 - $400 for the parent and $0 for the student.
-    nv_tanf_earned_income_after_disregard: [1_600, 0]
+      2026-10: true
+    nv_tanf_earned_income_after_disregard:
+      2026-09: [1_600, 0]
+      2026-10: [1_600, 0]
+
+- name: Ongoing full-time student after month six
+  period: 2026-10
+  input:
+    people: &full_time_family
+      parent: {age: {2026: 35}}
+      student: &student
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        tanf_gross_earned_income: 500
+    spm_units:
+      unit:
+        members: [parent, student]
+        is_tanf_enrolled: {2026-04: true, 2026-09: true, 2026-10: true}
+    households: &student_home
+      home: {members: [parent, student], state_code: {2026: NV}}
+  output: &payment_only
+    # The student contributes $500 to gross and $0 to the payment worksheet.
+    # The grant is $320 - $0.
+    nv_tanf_gross_earned_income: [0, 500]
+    nv_tanf_countable_income: 0
+    nv_tanf: 320
+
+- name: Reapplication after six student-exemption months
+  period: 2026-10
+  input:
+    people: *full_time_family
+    spm_units:
+      unit:
+        members: [parent, student]
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    households: *student_home
+  output: *payment_only
+
+- name: Part-time student working 29 hours at intake
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      student: &part_time_student
+        <<: *student
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: false}
+        weekly_hours_worked: {2026: 29}
+    spm_units: &student_unit
+      unit: {members: [parent, student]}
+    households: *student_home
+  output: *payment_only
+
+- name: Part-time student working 31 hours gets the standard work deduction
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      student:
+        <<: *student
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: false}
+        weekly_hours_worked: {2026: 31}
+    spm_units: *student_unit
+    households: *student_home
+  output:
+    # $500 counts at intake and $500 - $100 counts at payment.
+    nv_tanf_gross_earned_income: [0, 500]
+    nv_tanf_countable_income: 400
+    nv_tanf: 0
+
+- name: TANF student dependency is independent of tax dependency
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      student:
+        <<: *student
+        is_tax_unit_dependent: {2026: false}
+    spm_units: *student_unit
+    households: *student_home
+  output: &fully_exempt
+    # The full $500 is exempt on both worksheets. $320 - $0 = $320.
+    nv_tanf_gross_earned_income: [0, 0]
+    nv_tanf_countable_income: 0
+    nv_tanf: 320
+
+- name: Eligible 18-year-old full-time secondary student
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      student:
+        <<: *student
+        age: {2026: 18}
+        is_in_k12_school: {2026: true}
+        is_in_secondary_school: {2026: true}
+    spm_units: *student_unit
+    households: *student_home
+  output: *fully_exempt
+
+- name: Ongoing part-time student receives the standard work deduction
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      student: *part_time_student
+    spm_units:
+      unit:
+        members: [parent, student]
+        is_tanf_enrolled: {2026-03: true}
+    households: *student_home
+  output:
+    # The under-30-hours intake rule does not apply. $500 - $100 = $400.
+    nv_tanf_countable_income: 400
+    nv_tanf: 0

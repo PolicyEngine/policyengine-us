@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_earned_income_after_disregard import (
+    nv_tanf_net_of_work_expense,
+)
 
 
 class nv_tanf_income_eligible(Variable):
@@ -7,8 +10,11 @@ class nv_tanf_income_eligible(Variable):
     label = "Nevada TANF income eligible"
     definition_period = MONTH
     reference = (
+        # PDF pages 20-21
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=20",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-c_140.pdf#page=1",
+        # PDF pages 1-2
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-c_180.pdf#page=1",
     )
     defined_for = StateCode.NV
 
@@ -21,16 +27,32 @@ class nv_tanf_income_eligible(Variable):
             ["nv_tanf_gross_earned_income", "tanf_gross_unearned_income"],
         )
 
-        # Must pass gross income test (130% FPL)
         passes_gross_test = gross_income <= gross_income_limit
-
-        # Must also have countable income <= 100% Need Standard
-        # Per C-140.1: Need Standard is used for eligibility determination
-        countable_income = spm_unit("nv_tanf_countable_income", period)
+        countable_income = nv_tanf_initial_countable_income(
+            spm_unit, period, parameters
+        )
         need_standard = spm_unit("nv_tanf_need_standard", period)
-        passes_net_test = countable_income <= need_standard
+        passes_need_test = countable_income <= need_standard
 
-        return passes_gross_test & passes_net_test
+        # Prior-month receipt distinguishes an ongoing case from an intake
+        # calculation in the first reported month.
+        ongoing = spm_unit("is_tanf_enrolled", period.last_month)
+        return ongoing | (passes_gross_test & passes_need_test)
+
+
+def nv_tanf_initial_countable_income(spm_unit, period, parameters):
+    countable_income = spm_unit("nv_tanf_countable_income", period)
+    person = spm_unit.members
+    payment_exempt = person("nv_tanf_student_earnings_exempt_for_payment", period)
+    gross = person("nv_tanf_gross_earned_income", period)
+    # Table V includes student earnings that only Table VI excludes.
+    added_earnings = spm_unit.sum(
+        payment_exempt * nv_tanf_net_of_work_expense(gross, period, parameters)
+    )
+    earnings = spm_unit("nv_tanf_countable_earned_income", period)
+    care = spm_unit("nv_tanf_dependent_care_deduction", period)
+    unused_care = max_(care - earnings, 0)
+    return countable_income + max_(added_earnings - unused_care, 0)
 
 
 def nv_tanf_gross_income_limit(spm_unit, period, parameters):

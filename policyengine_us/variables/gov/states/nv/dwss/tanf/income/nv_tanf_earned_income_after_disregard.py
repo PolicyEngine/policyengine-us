@@ -11,21 +11,14 @@ class nv_tanf_earned_income_after_disregard(Variable):
     defined_for = StateCode.NV
 
     def formula(person, period, parameters):
-        # Per Nevada TANF State Plan Section 2.7.D:
-        # Work expense deduction is $90 or 20% of gross earnings,
-        # whichever is greater, applied to each employed person.
-        p = parameters(period).gov.states.nv.dwss.tanf.income.work_expense_disregard
-        gross_earned = person("nv_tanf_gross_earned_income", period)
+        earnings = person("nv_tanf_gross_earned_income", period)
+        payment_exempt = person("nv_tanf_student_earnings_exempt_for_payment", period)
+        # This is the standard work-expense track. The staged wage-earner
+        # disregard depends on each wage earner's prior use of the disregard.
+        payment_earnings = where(payment_exempt, 0, earnings)
+        return nv_tanf_net_of_work_expense(payment_earnings, period, parameters)
 
-        # Calculate work expense deduction: max of flat amount or percentage
-        # This is applied per person, not per household
-        flat_deduction = p.flat_amount
-        percentage_deduction = gross_earned * p.rate
-        work_expense_deduction = max_(flat_deduction, percentage_deduction)
 
-        # NOTE: Nevada has graduated earned income disregards (100%/85%/75%/65%)
-        # that decrease over 12 months. PolicyEngine cannot track employment
-        # duration, so we apply only the work expense deduction.
-        # The max_(_, 0) handles zero-income cases where the flat deduction
-        # would otherwise create negative countable income.
-        return max_(gross_earned - work_expense_deduction, 0)
+def nv_tanf_net_of_work_expense(earnings, period, parameters):
+    p = parameters(period).gov.states.nv.dwss.tanf.income.work_expense_disregard
+    return max_(earnings - max_(p.flat_amount, earnings * p.rate), 0)

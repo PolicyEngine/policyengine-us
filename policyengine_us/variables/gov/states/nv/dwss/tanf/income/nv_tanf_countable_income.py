@@ -22,22 +22,7 @@ class nv_tanf_countable_income(Variable):
         )
 
     def formula_2020_12_31(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nv.dwss.tanf.income
-        person = spm_unit.members
-        eligible_child = (
-            person("is_child", period.this_year)
-            & person("is_tax_unit_dependent", period.this_year)
-            & (
-                (person("monthly_age", period) < p.childcare_age_limit)
-                | person("is_disabled", period.this_year)
-            )
-        )
-        # Reported out-of-pocket expenses represent verified care needed for work.
-        childcare = where(
-            spm_unit.any(eligible_child),
-            max_(spm_unit("childcare_expenses", period), 0),
-            0,
-        )
+        care = spm_unit("nv_tanf_dependent_care_deduction", period)
         earnings = spm_unit("nv_tanf_countable_earned_income", period)
         unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        return max_(earnings - childcare, 0) + unearned
+        return max_(earnings - care, 0) + unearned

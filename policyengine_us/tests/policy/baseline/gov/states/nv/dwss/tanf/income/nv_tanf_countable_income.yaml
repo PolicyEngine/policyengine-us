@@ -37,7 +37,7 @@
   output:
     nv_tanf_countable_income: 600
 
-- name: Work-related child care reduces the April 2026 countable income and raises the grant
+- name: Work-related child care reduces countable income on the standard work-expense track
   period: 2026-04
   input:
     people:
@@ -94,3 +94,116 @@
     nv_tanf_countable_income: 100
     # $320 - $100 = $220.
     nv_tanf: 220
+
+- name: Deduct care for the eligible child in a mixed-age unit
+  period: 2026-04
+  input:
+    people:
+      parent: &earner {age: {2026: 35}, tanf_gross_earned_income: 500}
+      young: {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 1_200}}
+      older: {age: {2026: 16}, pre_subsidy_childcare_expenses: {2026: 1_200}}
+    spm_units:
+      unit: {members: [parent, young, older], nv_ccdp: 0}
+    households:
+      home: {members: [parent, young, older], state_code: {2026: NV}}
+  output:
+    # Only the younger child's $100 qualifies. $500 - $100 - $100 = $300.
+    nv_tanf_countable_income: 300
+
+- name: Deduct care for an incapacitated adult in the assistance unit
+  period: 2026-04
+  input:
+    people:
+      parent: *earner
+      adult:
+        age: {2026: 40}
+        is_disabled: {2026: true}
+        pre_subsidy_care_expenses: {2026: 2_400}
+    spm_units:
+      unit: {members: [parent, adult]}
+    households:
+      home: {members: [parent, adult], state_code: {2026: NV}}
+  output:
+    # $500 - $100 work expense - $200 adult care = $200.
+    nv_tanf_countable_income: 200
+
+- name: Deduct care for an assistance-unit child without a tax claim
+  period: 2026-04
+  input:
+    people:
+      parent: *earner
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: false}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+    spm_units:
+      unit: {members: [parent, child], nv_ccdp: 0}
+    households: &care_home
+      home: {members: [parent, child], state_code: {2026: NV}}
+  output:
+    # $500 - $100 work expense - $200 child care = $200.
+    nv_tanf_countable_income: 200
+
+- name: CCDP reimbursement reduces only the care expense for that month
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income_before_lsr: {2026: 6_000}}
+      child: {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 2_400}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        nv_ccdp:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 200
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    households: *care_home
+  output:
+    # $500 - $100 - $200 = $200 in March. $500 - $100 - ($200 - $200) = $400 in April.
+    nv_tanf_countable_income: {2026-03: 200, 2026-04: 400}
+
+- name: Monthly reported qualifying care can exclude in-household care
+  period: 2026-04
+  input:
+    people:
+      parent: *earner
+      child:
+        age: {2026: 5}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+        nv_tanf_qualified_dependent_care_expenses: 0
+    spm_units:
+      unit: {members: [parent, child], nv_ccdp: 0}
+    households: *care_home
+  output:
+    # A household member provides the care. $500 - $100 - $0 = $400.
+    nv_tanf_countable_income: 400
+
+- name: Deduct verified care for a disabled 16-year-old in the assistance unit
+  period: 2026-04
+  input:
+    people:
+      parent: *earner
+      child:
+        age: {2026: 16}
+        is_disabled: {2026: true}
+        nv_tanf_qualified_dependent_care_expenses: 100
+      other:
+        age: {2026: 5}
+        nv_tanf_is_assistance_unit_member: false
+        nv_tanf_qualified_dependent_care_expenses: 200
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: NV}}
+  output:
+    # Only the disabled 16-year-old's $100 qualifies. $500 - $100 - $100 = $300.
+    nv_tanf_countable_income: 300

@@ -181,3 +181,64 @@
   output:
     # $2,000 + $0 exempt earnings <= $2,292. $200 <= $1,322.
     nv_tanf_income_eligible: true
+
+- name: Ongoing standard-track case skips both intake tests
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, tanf_gross_earned_income: 2_400}
+      child: {age: {2026: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-03: true}
+        childcare_expenses: {2026: 21_000}
+    households:
+      home: {members: [parent, child], state_code: {2026: NV}}
+  output:
+    # $2,400 exceeds the $2,345 intake limit, but the case was enrolled in March.
+    # $2,400 - $480 - $1,750 = $170. $320 - $170 = $150.
+    nv_tanf_countable_income: 170
+    nv_tanf_income_eligible: true
+    nv_tanf: 150
+
+- name: A nonfarm business loss does not lower gross wages
+  period: 2026-04
+  input:
+    people:
+      earner:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 28_800}
+        self_employment_income_before_lsr: {2026: -1_200}
+      other:
+        age: {2026: 30}
+        self_employment_income_before_lsr: {2026: -1_200}
+    spm_units:
+      unit: {members: [earner, other], nv_tanf_countable_income: 200}
+    households:
+      home: {members: [earner, other], state_code: {2026: NV}}
+  output:
+    # Both $100 losses count as zero. $2,400 + $0 exceeds the $2,345 limit.
+    nv_tanf_gross_earned_income: [2_400, 0]
+    nv_tanf_income_eligible: false
+
+- name: The intake need worksheet includes part-time student wages
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, tanf_gross_earned_income: 1_500}
+      student:
+        age: {2026: 16}
+        is_full_time_student: {2026: false}
+        is_in_k12_school: {2026: true}
+        weekly_hours_worked: {2026: 29}
+        tanf_gross_earned_income: 500
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NV}}
+  output:
+    # Gross is $2,000. Intake uses $1,200 + $400 > $1,353.
+    # The payment worksheet instead uses only the parent's $1,200.
+    nv_tanf_countable_income: 1_200
+    nv_tanf_income_eligible: false
