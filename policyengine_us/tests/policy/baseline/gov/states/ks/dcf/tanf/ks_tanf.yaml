@@ -106,3 +106,38 @@
     # Only the non-child-support income reduces the benefit:
     # 386 - (250 - 150) = 286
     ks_tanf: 286
+
+- name: Allen County shared-living unit of five with no income
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age: {2026: 35}
+      child1:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+      child3:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+      child4:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+    households:
+      household:
+        members: &allen_family [adult, child1, child2, child3, child4]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+    spm_units:
+      spm_unit:
+        members: *allen_family
+    tax_units:
+      tax_unit:
+        members: *allen_family
+  output:
+    # Table II, Groups I and II: $487 standard - $0 countable income = $487.
+    ks_tanf_maximum_benefit: 487
+    ks_tanf: 487

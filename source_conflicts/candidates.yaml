@@ -5229,6 +5229,36 @@ candidates:
     who does not materially participate counts as unearned income, with losses floored at zero (snap_farm_rent_income.py,
     income/sources/unearned.yaml). Verify the Kansas memo and its reported federal clearance, and identify the underlying
     statutory rule; the formula cites 7 U.S.C. 2014(d)(9) for the loss rule.'
+- id: us-ks:tanf-shared-living-payment-standard
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: How does Kansas calculate the shared-living TANF payment standard for assistance units with five or more people?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 30-4-100(b)(2) and 30-4-101, PDF pages 29 and 30
+    url: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29
+  - kind: manual
+    citation: KEESM Appendix F-5, Table II
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm
+  - kind: plan
+    citation: Kansas TANF State Plan FFY 2024-2026, page 29
+    url: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=29
+  readings:
+    statute: K.A.R. 30-4-100(b)(2) reduces the shelter allowance by 30% for five people and 20% for six or more.
+      Table II gives whole-dollar standards through size eight and adds $61 per person thereafter.
+    other: The state plan's shared-living summary adds $61 per person to the four-person standard.
+  example: Table II gives an eight-person shared-living unit in Johnson County a monthly standard of $714.
+    Adding $61 per person to the four-person standard gives $693.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ks/dcf/tanf/payment_standard/shared.yaml
+    - policyengine_us/variables/gov/states/ks/dcf/tanf/ks_tanf_maximum_benefit.py
+    prs: []
+  state: ruled
 - id: us-ky:claim-of-right-deduction-under-federal-credit
   program: income-tax
   years:
