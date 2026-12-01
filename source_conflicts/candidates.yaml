@@ -7298,6 +7298,36 @@ candidates:
     carryovers after its floor; the example uses only current-year gifts.
     The conflict ends if the department takes the federal section 170 amount
     on line 11 of its final 2026 Schedule M1MT.
+- id: us-mo:tanf-dependent-child-birthday-month
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Does the cash grant include the month a child reaches the statutory age limit?
+  sources:
+  - kind: statute
+    citation: RSMo §208.040.1(1)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
+    capture: source_conflicts/sources/us-mo/rsmo-208-040-age-excerpt.txt
+    sha256: 971f8cedcebf3239d64bc0731f099df7d6075a2cefa3135bbc00e6626d000665
+  - kind: instructions
+    citation: DSS Manual §0205.020.00
+    url: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-020-00/
+    capture: source_conflicts/sources/us-mo/dss-ta-0205-020-00-age-excerpt.txt
+    sha256: dfdf44639dae40b9d20f31c09f3c44e511f817774127e36405e7d0f19596dcc2
+  readings:
+    statute: Apply the attained-age limits. A nonstudent must be under 18 and a qualifying student under 19.
+    other: Pay through the month a nonstudent turns 18 or a qualifying student turns 19.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dss/tanf/assistance_unit/mo_tanf_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11449
+  state: unreviewed
+  note: The model applies the statutory limits to monthly age. The manual describes payment months, which may differ from
+    eligibility at attained age. A qualifying student at monthly age 18 and her needy caretaker get $234 at zero countable
+    income. At monthly age 19, the model excludes the child and pays $0.
 - id: us-mo:claim-of-right-federal-tax-deduction
   program: income-tax
   years:

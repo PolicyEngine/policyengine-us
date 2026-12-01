@@ -118,6 +118,8 @@
         age: 18
         is_tax_unit_dependent: true
         is_in_secondary_school: true
+        is_full_time_student: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
         employment_income_before_lsr: 6_000  # $500/month
         own_children_in_household: 1
       baby:
@@ -570,7 +572,7 @@
     mo_tanf_assistance_unit_size: 2
     mo_tanf: 234
 
-- name: A second parent filing separately needs a child link to join the unit
+- name: A known father filing separately is excluded when the child link is missing
   period: 2026-01
   input:
     people:
@@ -598,8 +600,9 @@
         members: [mother, child, father]
         state_code: MO
   output:
-    # The second parent has no child link across tax units. The first
-    # parent and child make 2 members, so Appendix B pays $234 at $0 income.
+    # DSS Manual 0210.005.05 includes both parents when parentage is established.
+    # Without a child-specific link the model includes the mother and child
+    # only, so Appendix B pays $234 at $0 income. With the link it pays $292.
     mo_tanf_is_parent_of_dependent_child: [false, false, true]
     mo_tanf_is_assistance_unit_member: [true, true, false]
     mo_tanf_assistance_unit_size: 2
@@ -619,7 +622,9 @@
         person_id: 33
         age: 5
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 22
+        mo_tanf_parent_2_is_verified: true
         is_tax_unit_dependent: true
     tax_units:
       mother_and_child:
@@ -639,3 +644,132 @@
     mo_tanf_is_assistance_unit_member: [true, true, true]
     mo_tanf_assistance_unit_size: 3
     mo_tanf: 292
+
+- name: A child first eligible in February brings both verified parents into her unit
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 11
+        age: 30
+        is_tax_unit_dependent: false
+      father:
+        person_id: 22
+        age: 35
+        is_tax_unit_dependent: false
+      baby:
+        person_id: 33
+        age: 0
+        monthly_age:
+          2026-01: 19
+          2026-02: 0
+        parent_1_id: 11
+        parent_2_id: 22
+        is_tax_unit_dependent: true
+        mo_tanf_parent_1_is_verified: true
+        mo_tanf_parent_2_is_verified: true
+    tax_units:
+      t0:
+        members: [mother, baby]
+      t1:
+        members: [father]
+    spm_units:
+      s0:
+        members: [mother, father, baby]
+    households:
+      home:
+        members: [mother, father, baby]
+        state_code: MO
+  output:
+    # No eligible child in January means no grant. The baby and her two
+    # parents are three February members. Appendix B gives $292 at $0 income.
+    mo_tanf_is_parent_of_dependent_child: [false, false, false]
+    mo_tanf_is_assistance_unit_member:
+      2026-01: [false, false, false]
+      2026-02: [true, true, true]
+    mo_tanf_assistance_unit_size:
+      2026-02: 3
+    mo_tanf:
+      2026-01: 0
+      2026-02: 292
+
+- name: A shared parent ID naming a separately filing stepfather does not add him to the cash unit
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 11
+        age: 35
+        is_tax_unit_dependent: false
+      stepfather:
+        person_id: 22
+        age: 37
+        is_tax_unit_dependent: false
+      child:
+        person_id: 33
+        age: 5
+        parent_1_id: 11
+        parent_2_id: 22
+        is_tax_unit_dependent: true
+        mo_tanf_parent_1_is_verified: true
+    tax_units:
+      t0:
+        members: [mother, child]
+      t1:
+        members: [stepfather]
+    spm_units:
+      s0:
+        members: [mother, stepfather, child]
+    households:
+      home:
+        members: [mother, stepfather, child]
+        state_code: MO
+    marital_units:
+      parents:
+        members: [mother, stepfather]
+      single:
+        members: [child]
+  output:
+    # The established biological mother and child are the two members.
+    # Their $234 maximum minus $0 countable income yields $234.
+    mo_tanf_is_parent_of_dependent_child: [true, false, false]
+    mo_tanf_is_assistance_unit_member: [true, false, true]
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: An unverified alleged father does not add his needs to the cash unit
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 11
+        age: 35
+        is_tax_unit_dependent: false
+      alleged_father:
+        person_id: 22
+        age: 37
+        is_tax_unit_dependent: false
+      child:
+        person_id: 33
+        age: 5
+        parent_1_id: 11
+        parent_2_id: 22
+        is_tax_unit_dependent: true
+        mo_tanf_parent_1_is_verified: true
+    tax_units:
+      t0:
+        members: [mother, child]
+      t1:
+        members: [alleged_father]
+    spm_units:
+      s0:
+        members: [mother, alleged_father, child]
+    households:
+      home:
+        members: [mother, alleged_father, child]
+        state_code: MO
+  output:
+    # Only the established mother and child count toward the size: 1 + 1 = 2.
+    mo_tanf_is_parent_of_dependent_child: [true, false, false]
+    mo_tanf_is_assistance_unit_member: [true, false, true]
+    mo_tanf_assistance_unit_size: 2

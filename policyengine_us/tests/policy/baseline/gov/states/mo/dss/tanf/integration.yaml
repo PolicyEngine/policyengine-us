@@ -366,6 +366,7 @@
       teen_parent:
         age: 18
         is_in_secondary_school: true
+        is_full_time_student: true
         employment_income_before_lsr: 15_600  # $1,300/month
       infant:
         age: 1

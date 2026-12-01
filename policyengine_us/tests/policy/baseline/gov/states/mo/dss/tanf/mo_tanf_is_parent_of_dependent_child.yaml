@@ -125,6 +125,7 @@
         age: 5
         is_tax_unit_dependent: true
         parent_1_id: 22
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
     tax_units:
       tax_unit:
@@ -159,6 +160,7 @@
         # One known slot suffices: the unknown second slot does not allow
         # an age-based relationship to the unrelated adult.
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
     tax_units:
       tax_unit:
@@ -191,6 +193,7 @@
         is_tax_unit_dependent: true
         parent_1_id: 0
         parent_2_id: 22
+        mo_tanf_parent_2_is_verified: true
     tax_units:
       tax_unit:
         members: [head, adoptive_parent, child]
@@ -293,6 +296,7 @@
         age: 0
         is_tax_unit_dependent: true
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
       unlinked_child:
         person_id: 44
@@ -330,6 +334,7 @@
         age: 17
         is_tax_unit_dependent: true
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
       unlinked_child:
         person_id: 44
@@ -368,6 +373,7 @@
         age: 0
         is_tax_unit_dependent: true
         parent_1_id: 22
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
     tax_units:
       tax_unit:
@@ -408,7 +414,9 @@
         age: 5
         is_tax_unit_dependent: true
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 22
+        mo_tanf_parent_2_is_verified: true
     tax_units:
       tax_unit:
         members: [head, spouse, child]
@@ -475,14 +483,18 @@
         age: 18
         is_tax_unit_dependent: true
         is_in_secondary_school: true
+        is_full_time_student: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: true
         own_children_in_household: 0
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
       baby:
         person_id: 33
         age: 0
         is_tax_unit_dependent: true
         parent_1_id: 22
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 0
     tax_units:
       tax_unit:
@@ -513,7 +525,9 @@
         person_id: 33
         age: 5
         parent_1_id: 11
+        mo_tanf_parent_1_is_verified: true
         parent_2_id: 22
+        mo_tanf_parent_2_is_verified: true
         is_tax_unit_dependent: true
     tax_units:
       mother_and_child:
@@ -530,3 +544,33 @@
   output:
     # The child names 2 co-resident parents in the same SPM unit.
     mo_tanf_is_parent_of_dependent_child: [true, true, false]
+
+- name: A verified co-resident parent counts for the relationship flag across SPM units
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 35
+      child:
+        person_id: 22
+        age: 5
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        mo_tanf_parent_1_is_verified: true
+    tax_units:
+      t0:
+        members: [parent, child]
+    spm_units:
+      s0:
+        members: [parent]
+      s1:
+        members: [child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: MO
+  output:
+    # One established link in the home gives one parent flag even when the
+    # parent and child have separate SPM budgets.
+    mo_tanf_is_parent_of_dependent_child: [true, false]
