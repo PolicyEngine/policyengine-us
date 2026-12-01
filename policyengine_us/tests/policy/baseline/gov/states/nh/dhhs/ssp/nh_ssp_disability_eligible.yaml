@@ -1,0 +1,62 @@
+- name: Disability eligibility requires the federal criteria and a permanent impairment.
+  period: 2026
+  input:
+    people:
+      no_earnings:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+      finite_impairment:
+        age: 40
+        meets_ssi_disability_criteria: true
+      permanent_only:
+        age: 40
+        is_permanently_and_totally_disabled: true
+      above_limit:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 20_400
+    households:
+      home:
+        members: [no_earnings, finite_impairment, permanent_only, above_limit]
+        state_code: NH
+  output:
+    # With both flags, $0 in earnings passes. Either missing flag fails.
+    # $20,400 / 12 = $1,700, above the $1,690 nonblind limit.
+    nh_ssp_disability_eligible: [true, false, false, false]
+
+- name: The nonblind earnings limit is inclusive and the blindness route is separate.
+  period: 2026
+  input:
+    people:
+      at_limit:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 20_280
+      above_limit:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 20_292
+      blind:
+        age: 40
+        is_blind: true
+        employment_income: 20_400
+    households:
+      at_limit_home:
+        members: [at_limit]
+        state_code: NH
+      above_limit_home:
+        members: [above_limit]
+        state_code: NH
+      blind_home:
+        members: [blind]
+        state_code: NH
+  output:
+    # $20,280 / 12 = $1,690 passes. $20,292 / 12 = $1,691 fails.
+    nh_ssp_disability_eligible: [true, false, false]
+    # The separate blindness route passes with $20,400 / 12 = $1,700.
+    nh_ssp_eligible:
+      2026-08: [true, false, true]
