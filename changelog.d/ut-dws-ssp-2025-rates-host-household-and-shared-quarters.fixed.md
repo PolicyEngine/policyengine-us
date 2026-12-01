@@ -1,0 +1,1 @@
+Use Utah's 2025 DWS SSI supplement rates and apply the hosted couple rate when spouses receive shelter and buy their own meals. Count spouses who share care quarters when Medicaid pays half or less of their care.

@@ -19,37 +19,42 @@ class ut_dws_ssp(Variable):
     # reports the monthly amount in the month it accrues.
     reference = (
         "https://jobs.utah.gov/infosource/eligibilitymanual/200_Program_Eligibility_Requirements/205-10_State_Supplemental_Payments_to_SSI_Recipients_-_General_Information.htm",
+        "https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O205/Obsolete_205-10_(01_01_25_to_12_31_25)_State_Supplemental_Payments_to_SSI_Recipients_-_General_Information.htm",
+        "https://www.ecfr.gov/current/title-20/section-416.1132#p-416.1132(b)",
         # Statutory basis: Appropriation Act for the Department of Workforce
         # Services.
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ut.html",
     )
     documentation = """
-    Couple amounts include only the recipient and their co-resident spouse. Set
-    ssi_lives_in_another_persons_household,
-    ssi_receives_shelter_from_others_in_household and ssi_others_pay_all_meals
-    for both spouses to place a couple in the household of another.
+    Couple amounts include only the recipient and their co-resident spouse.
+    From January 2025, set ssi_lives_in_another_persons_household and
+    ssi_receives_shelter_from_others_in_household for both hosted spouses.
     """
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ut.dws.ssp.amount
-        # The couple amounts apply when both spouses qualify, and each spouse
-        # receives half. A person whose spouse does not qualify receives the
-        # single person amount.
-        eligible = person("ut_dws_ssp_eligible", period)
-        couple = _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
-        # 205-10 pays couples "who live in the household of another" and
-        # couples "who live alone or with others in their own household". SSA
-        # paid the same rows by federal living arrangement codes B and A
-        # (205-10, 2004-2013 edition; SSA's January 2011 table).
-        arrangement = person("ssi_federal_living_arrangement", period)
         another_household = (
-            arrangement == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
+            person("ssi_federal_living_arrangement", period)
+            == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
         )
-        # NOTE: Each spouse's half follows that spouse's own living
-        # arrangement, as SSI's couple rate does. Household-of-another inputs
-        # set for only one spouse give a total that matches neither published
-        # couple amount.
-        couple_amount = where(
-            another_household, p.couple.another_household, p.couple.own_household
-        )
-        return where(couple, couple_amount / 2, p.individual)
+        return _ut_dws_ssp_amount(person, period, parameters, another_household)
+
+    def formula_2025_01_01(person, period, parameters):
+        # Manual 205-10 pays the hosted couple rate for living in another household.
+        another_household = person(
+            "ssi_lives_in_another_persons_household", period
+        ) & person("ssi_receives_shelter_from_others_in_household", period)
+        return _ut_dws_ssp_amount(person, period, parameters, another_household)
+
+
+def _ut_dws_ssp_amount(person, period, parameters, another_household):
+    p = parameters(period).gov.states.ut.dws.ssp.amount
+    # The couple amounts apply when both spouses qualify, and each spouse
+    # receives half. A person whose spouse does not qualify receives the
+    # single person amount.
+    eligible = person("ut_dws_ssp_eligible", period)
+    couple = _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
+    # Each spouse's half uses their own living arrangement.
+    couple_amount = where(
+        another_household, p.couple.another_household, p.couple.own_household
+    )
+    return where(couple, couple_amount / 2, p.individual)
