@@ -8,6 +8,7 @@ class ks_tanf_maximum_benefit(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        # PDF pages 29-30
         "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29",
         "https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm",
         "https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=29",

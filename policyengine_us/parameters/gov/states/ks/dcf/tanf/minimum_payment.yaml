@@ -1,0 +1,16 @@
+description: Kansas issues a Temporary Assistance for Needy Families payment only when the net monthly benefit reaches this amount.
+
+values:
+  0000-01-01: 0
+  # September is the first full month after Revision 84 takes effect.
+  2017-08-18: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Kansas TANF minimum monthly payment
+  reference:
+    - title: KEESM 1512.5 - Prohibition of Less Than $10 Payments
+      href: https://content.dcf.ks.gov/ees/keesm/current/keesm1512.htm#1512.5
+    - title: KEESM Revision 84 Summary of Changes
+      href: https://content.dcf.ks.gov/ees/keesm/soc_rev_84_08-17.html
