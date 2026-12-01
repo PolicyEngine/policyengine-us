@@ -79,3 +79,51 @@
         state_code: LA
   output:
     la_fitap_eligible: false
+
+- name: Pregnancy-only eligibility begins in the sixth month
+  # Month 5 is below the threshold. Month 6 pays the $244 one-person
+  # flat grant less $0 in countable income.
+  period: 2026-01
+  input:
+    people:
+      fifth_month:
+        age: 28
+        is_pregnant: true
+        current_pregnancy_month: 5
+      sixth_month:
+        age: 28
+        is_pregnant: true
+        current_pregnancy_month: 6
+    spm_units:
+      fifth_month_unit:
+        members: [fifth_month]
+      sixth_month_unit:
+        members: [sixth_month]
+    tax_units:
+      fifth_month_tax_unit:
+        members: [fifth_month]
+      sixth_month_tax_unit:
+        members: [sixth_month]
+    households:
+      fifth_month_household:
+        members: [fifth_month]
+        state_code: LA
+      sixth_month_household:
+        members: [sixth_month]
+        state_code: LA
+  output:
+    la_fitap_income_eligible: [true, true]
+    la_fitap_eligible: [false, true]
+    la_fitap: [0, 244]
+
+- name: Undated pregnancy alone does not qualify
+  # The default month 0 is below month 6, so the grant is $0.
+  period: 2026-01
+  input:
+    state_code: LA
+    age: 28
+    is_pregnant: true
+  output:
+    la_fitap_income_eligible: true
+    la_fitap_eligible: false
+    la_fitap: 0

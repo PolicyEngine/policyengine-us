@@ -72,3 +72,41 @@
     state_code: LA
   output:
     la_fitap_flat_grant: 911
+
+- name: A child receiving SSI is excluded from flat grant size
+  # Three people less one SSI recipient leaves two filing-unit members.
+  # The grant is $376 for two people less $0 in countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 28
+      child:
+        age: 5
+      child_with_ssi:
+        age: 8
+        ssi: 600
+    spm_units:
+      unit:
+        members: [parent, child, child_with_ssi]
+    tax_units:
+      unit:
+        members: [parent, child, child_with_ssi]
+    households:
+      household:
+        members: [parent, child, child_with_ssi]
+        state_code: LA
+  output:
+    la_fitap_flat_grant: 376
+    la_fitap_countable_income: 0
+    la_fitap: 376
+
+- name: An empty FITAP filing unit has a zero flat grant
+  # One person less one SSI recipient leaves no members and a $0 grant.
+  period: 2026-01
+  input:
+    state_code: LA
+    age: 28
+    ssi: 600
+  output:
+    la_fitap_flat_grant: 0

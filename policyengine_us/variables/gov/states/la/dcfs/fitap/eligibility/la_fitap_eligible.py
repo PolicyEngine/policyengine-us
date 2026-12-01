@@ -7,21 +7,43 @@ class la_fitap_eligible(Variable):
     label = "Louisiana FITAP eligible"
     definition_period = MONTH
     reference = (
-        "https://web.archive.org/web/20260125030953/https://www.doa.la.gov/media/tp3lmkyg/67.pdf#page=37",
-        "https://web.archive.org/web/20260125030953/https://www.doa.la.gov/media/tp3lmkyg/67.pdf#page=38",
+        "https://www.legis.la.gov/legis/Law.aspx?d=100599",
+        # Printed pages 17 and 19–20.
+        "https://www.doa.la.gov/media/oq1j3hys/67.docx",
     )
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
-        # Per LAC 67:III.1221: Child must be under 18 or 18 and in school
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        return _is_fitap_eligible(spm_unit, period, demographic_eligible)
 
-        # Per LAC 67:III.1223: Must be US citizen or qualified alien
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+    def formula_1997_07_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        p = parameters(period).gov
+        age = person("age", period.this_year)
+        is_student = person("is_in_secondary_school", period)
+        age_limit = p.hhs.tanf.cash.eligibility.age_limit
+        # LAC 67:III.1221(A) covers children under 18 and 18-year-old students.
+        # Eligibility when the only child receives SSI is outside this calculation.
+        child_eligible = age < where(
+            is_student, age_limit.student, age_limit.non_student
         )
 
-        # Per LAC 67:III.1229: Countable income <= flat grant
-        income_eligible = spm_unit("la_fitap_income_eligible", period)
+        minimum_month = p.states.la.dcfs.fitap.eligibility.minimum_pregnancy_month
+        pregnancy_eligible = person("is_pregnant", period) & (
+            person("current_pregnancy_month", period) >= minimum_month
+        )
+        demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
+        return _is_fitap_eligible(spm_unit, period, demographic_eligible)
 
-        return demographic_eligible & immigration_eligible & income_eligible
+
+def _is_fitap_eligible(spm_unit, period, demographic_eligible):
+    # Per LAC 67:III.1223: Must be US citizen or qualified alien
+    immigration_eligible = (
+        add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+    )
+
+    # Per LAC 67:III.1229: Countable income <= flat grant
+    income_eligible = spm_unit("la_fitap_income_eligible", period)
+
+    return demographic_eligible & immigration_eligible & income_eligible
