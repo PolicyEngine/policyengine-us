@@ -6,7 +6,7 @@ values:
     # Delaware benefits
     - de_ssp
     # Illinois benefits
-    - il_aabd  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+    - il_aabd_for_benefits  # AABD cash grant, 89 Ill. Adm. Code Part 113.
     # Indiana benefits
     - in_ssp
     # Connecticut benefits
@@ -117,7 +117,7 @@ values:
     # Delaware benefits
     - de_ssp
     # Illinois benefits
-    - il_aabd  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+    - il_aabd_for_benefits  # AABD cash grant, 89 Ill. Adm. Code Part 113.
     # Indiana benefits
     - in_ssp
     # Connecticut benefits
@@ -228,7 +228,7 @@ values:
     # Delaware benefits
     - de_ssp
     # Illinois benefits
-    - il_aabd  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+    - il_aabd_for_benefits  # AABD cash grant, 89 Ill. Adm. Code Part 113.
     # Indiana benefits
     - in_ssp
     # Connecticut benefits
@@ -339,7 +339,7 @@ values:
     # Delaware benefits
     - de_ssp
     # Illinois benefits
-    - il_aabd  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+    - il_aabd_for_benefits  # AABD cash grant, 89 Ill. Adm. Code Part 113.
     # Indiana benefits
     - in_ssp
     # Connecticut benefits

@@ -118,7 +118,7 @@ def create_ecpa_only() -> Reform:
                 "social_security",
                 "ssi",
                 # Illinois benefits
-                "il_aabd",  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+                "il_aabd_for_benefits",  # AABD cash grant, 89 Ill. Adm. Code Part 113.
                 "ma_state_supplement",
                 "ca_cvrp",
                 "co_ccap_subsidy",

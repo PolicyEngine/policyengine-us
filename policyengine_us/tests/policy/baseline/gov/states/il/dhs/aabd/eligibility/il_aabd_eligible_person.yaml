@@ -33,3 +33,24 @@
     state_code: IL
   output: 
     il_aabd_eligible_person: false
+
+- name: Reported zero SSI bars community AABD cash when SSI is available
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    taxable_private_pension_income: 12000
+    rent: 7200
+    ssi: 0
+  output:
+    # Federal SSI would be 994 - (1,000 - 20) = 14. The reported award is zero.
+    ssi_if_takes_up: 14
+    # AABD need is 816.90 + 62.43 + 97 = 976.33, and countable income
+    # is 1,000 - 25 = 975. The 1.33 shortfall meets the cash minimum.
+    il_aabd_need_standard_person: 976.33
+    il_aabd_countable_income: 975
+    il_aabd_financial_eligible_person: true
+    il_aabd_eligible_person: false
+    il_aabd: 0

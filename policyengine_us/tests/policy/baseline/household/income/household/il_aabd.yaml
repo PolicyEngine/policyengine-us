@@ -298,6 +298,7 @@
     state_code: IL
     social_security: 0
     ssi: 0
+    uncapped_ssi: 0
     snap: 0
     wic: 0
     free_school_meals: 0
@@ -353,6 +354,7 @@
     state_code: IL
     social_security: 0
     ssi: 0
+    uncapped_ssi: 0
     snap: 0
     wic: 0
     free_school_meals: 0
@@ -399,22 +401,145 @@
       2026-01: 879.33
       '2026': 10551.96
 
-# The $816.90 grant adjustment plus the $62.43 personal allowance gives a
-# need standard of $879.33. Subtract $878.75 of countable income for $0.58.
-- name: Illinois AABD pays a small award just below the 2026 need standard
-  period: 2026-01
+- name: Illinois community cash starts at a one-dollar monthly shortfall
+  period: 2026
   absolute_error_margin: 0.001
   input:
     age: 70
     state_code: IL
     county_str: COOK_COUNTY_IL
-    immigration_status: CITIZEN
     il_aabd_non_financial_eligible_person: true
+    uncapped_ssi: 0
     il_aabd_countable_assets: 0
-    il_aabd_countable_income: 878.75
+    il_aabd_countable_income:
+      2026-01: 879.33
+      2026-02: 879.34
+      2026-03: 878.75
+      2026-04: 878.33
   output:
-    il_aabd_need_standard_person: 879.33
-    il_aabd: 0.58
+    # 816.90 + 62.43 = 879.33 of need. Shortfalls are 0, -0.01,
+    # 0.58, and 1.00. Only the last meets the $1 community minimum.
+    il_aabd_need_standard_person: {2026-01: 879.33}
+    il_aabd: {2026-01: 0, 2026-02: 0, 2026-04: 1, 2026-03: 0}
+
+- name: Married AABD applicants budget a spouse's excess non-SSI income
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      higher: {age: 70, social_security: 12540, ssi: 0}
+      lower: {age: 69, social_security: 10500, ssi: 0}
+    households:
+      home:
+        members: [higher, lower]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+    marital_units:
+      couple: {members: [higher, lower]}
+  output:
+    # Countable incomes are 1,045 - 25 = 1,020 and 875 - 25 = 850.
+    # Need is 816.90 + 57.25 = 874.15 each. The higher-income spouse
+    # contributes 1,020 - 874.15 = 145.85, so 850 + 145.85 exceeds need.
+    il_aabd_countable_income: {2026-01: [1020, 850]}
+    il_aabd_need_standard_person: {2026-01: [874.15, 874.15]}
+    il_aabd: 0
+
+- name: Married AABD applicants can receive cash after a partial diversion
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      lower: {age: 69, social_security: 10200, ssi: 0}
+      higher: {age: 70, social_security: 10800, ssi: 0}
+    households:
+      home:
+        members: [lower, higher]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+    marital_units:
+      couple: {members: [lower, higher]}
+  output:
+    # The higher-income spouse has 900 - 25 - 874.15 = 0.85 of excess.
+    # The lower-income spouse receives 874.15 - (850 - 25 + 0.85) = 48.30.
+    il_aabd_person: [48.30, 0]
+    il_aabd: 48.30
+
+- name: Public educational or vocational residents receive no AABD cash
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    il_aabd_institutional_status: C
+    il_aabd_countable_assets: 0
+    ssi: 0
+    uncapped_ssi: 0
+  output:
+    # Community need would be 816.90 + 62.43 = 879.33. Medical-only
+    # status precludes cash even when the income test would allow it.
+    il_aabd_eligible_person: false
+    il_aabd: 0
+
+- name: Historical Illinois AABD adjustment changes in March 2015 and 2017
+  period: 2017
+  absolute_error_margin: 0.02
+  input:
+    state_code: {2015: IL, 2017: IL, 2018: IL}
+    age: 70
+    county_str: COOK_COUNTY_IL
+    ssi: 0
+    uncapped_ssi: 0
+  output:
+    # Historical chart rates plus 62.43 for one person eating alone.
+    # (554.90 + 62.43) * 2 + (556.90 + 62.43) * 10 = 7,427.96.
+    il_aabd_grant_amount:
+      2015-01: 542.90
+      2015-03: 554.90
+      2017-02: 554.90
+      2017-03: 556.90
+      2018-01: 571.90
+    il_aabd: 7427.96
+    household_state_benefits: 7427.96
+
+- name: Illinois community grant adjustment increases in January 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2025: IL, 2026: IL}
+  output:
+    # The community adjustment increases by 816.90 - 788.90 = 28.00.
+    il_aabd_grant_amount: {2025-12: 788.90, 2026-01: 816.90}
+
+- name: Wisconsin AABD unit input contributes zero to household and SPM totals
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    age: 30
+    state_code: WI
+    snap: 0
+    il_aabd: {2024-01: 100}
+  output:
+    # Illinois residency is required, so the Illinois cash contribution is 0.
+    il_aabd: {2024-01: 100}
+    household_state_benefits: 0
+    household_benefits: 0
+    household_net_income: 0
+    spm_unit_benefits: 0
+    spm_unit_net_income: 0
+
+- name: Nonuniform reported Illinois AABD payments sum into annual benefits
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    age: 30
+    state_code: IL
+    snap: 0
+    il_aabd: {2024-02: 100, 2024-08: 25}
+  output:
+    # Only February and August have reported payments. 100 + 25 = 125.
+    household_state_benefits: 125
+    spm_unit_benefits: 125
 
 - name: Illinois AABD sums two recipients across one SPM unit
   period: 2024

@@ -13,7 +13,7 @@ class spm_unit_benefits(Variable):
             "social_security",
             "ssi",
             # Illinois benefits
-            "il_aabd",  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+            "il_aabd_for_benefits",  # AABD cash grant, 89 Ill. Adm. Code Part 113.
             "in_ssp",
             "ct_ssp",
             "ga_ssp",

@@ -1,5 +1,8 @@
-description: Illinois provides this grant amount under the Aid to the Aged, Blind or Disabled program.
+description: Illinois uses this grant adjustment for ordinary community AABD cash cases.
 values:
+  2014-03-01: 542.90
+  2015-03-01: 554.90
+  2017-03-01: 556.90
   2018-01-01: 571.9
   2019-01-01: 592.9
   2020-01-01: 604.9

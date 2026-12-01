@@ -135,7 +135,7 @@ def create_end_child_poverty_act() -> Reform:
                 "social_security",
                 "ssi",
                 # Illinois benefits
-                "il_aabd",  # AABD cash grant, 89 Ill. Adm. Code Part 113.
+                "il_aabd_for_benefits",  # AABD cash grant, 89 Ill. Adm. Code Part 113.
                 "ma_state_supplement",  # Massachusetts benefits
                 # California programs.
                 "ca_cvrp",  # California Clean Vehicle Rebate Project.

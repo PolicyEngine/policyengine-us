@@ -23,9 +23,8 @@ class il_aabd_non_financial_eligible_person(Variable):
         # blindness when the client has been denied SSI on the basis of too
         # much income." So blind persons are also covered.
         #
-        # is_ssi_eligible checks categorical (aged/blind/disabled), resources,
-        # and immigration status for SSI. If True, person qualifies for IL AABD
-        # regardless of whether they actually receive SSI (income may be too high).
+        # This screens for SSI categorical, resource, and immigration criteria.
+        # Cash status also checks SSI receipt or income-based ineligibility.
         ssi_status_eligible = person("is_ssi_eligible", period)
 
         # IL AABD has additional qualified noncitizen categories beyond SSI

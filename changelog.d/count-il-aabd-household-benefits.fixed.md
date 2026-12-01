@@ -1,1 +1,1 @@
-Included Illinois AABD cash in annual household and SPM benefit totals, including under reforms, and updated the January 2026 grant adjustment.
+Included Illinois AABD cash in household and SPM benefit totals, updated the community grant adjustment schedule, and corrected cash eligibility and payment calculations.
