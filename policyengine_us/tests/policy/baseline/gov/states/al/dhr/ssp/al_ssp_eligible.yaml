@@ -59,25 +59,29 @@
   output:
     al_ssp_eligible: false
 
-- name: SSI eligible in FCMP Nursing Care
-  period: 2025-01
+- name: SSI recipient outside the closed FCMP nursing cohort is ineligible
+  period: 2026-01
   input:
     is_ssi_eligible: true
     uncapped_ssi: 1
     al_ssp_payment_category: FCMP_NURSING_CARE
     state_code: AL
   output:
-    al_ssp_eligible: true
+    # The permanent resident has no qualifying route, so SSP is $0.
+    al_ssp_eligible: false
+    al_ssp: 0
 
-- name: SSI eligible in Nursing Care
-  period: 2025-01
+- name: SSI recipient outside the closed nursing cohort is ineligible
+  period: 2026-01
   input:
     is_ssi_eligible: true
     uncapped_ssi: 1
     al_ssp_payment_category: NURSING_CARE
     state_code: AL
   output:
-    al_ssp_eligible: true
+    # The permanent resident has no qualifying route, so SSP is $0.
+    al_ssp_eligible: false
+    al_ssp: 0
 
 - name: SSI eligible but income too high to receive SSI
   period: 2025-01
@@ -155,3 +159,20 @@
     state_code: AL
   output:
     al_ssp_eligible: true
+
+- name: Unclaimed SSI does not qualify a home care claimant
+  period: 2026-01
+  input:
+    age: 70
+    takes_up_ssi_if_eligible: false
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    state_code: AL
+  output:
+    # Federal entitlement is $994, but the claimant receives $0.
+    # Without SSI receipt the $60 supplement is unavailable.
+    uncapped_ssi: 994
+    ssi: 0
+    al_ssp_eligible: false
+    al_ssp: 0

@@ -1,0 +1,1 @@
+Require SSI receipt for current Alabama State Supplementary Payment applicants and limit nursing home payments to the grandfathered cohort. Pay $60 for specialized private home care and reduce closed-cohort supplements by excess countable income, subject to the SSI resource limit.

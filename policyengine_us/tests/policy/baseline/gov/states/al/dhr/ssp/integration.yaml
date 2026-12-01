@@ -193,26 +193,47 @@
     al_ssp_eligible: [true, true]
     al_ssp: [110, 56]
 
-- name: Case 7b, FCMP nursing care uses the $100 payment amount.
-  period: 2025-01
-  absolute_error_margin: 0.01
+- name: Case 7b, permanent nursing home residents need the closed route.
+  period: 2026-01
   input:
     people:
-      person1:
+      medicaid:
         age: 70
-        is_ssi_eligible: true
-        uncapped_ssi: 1
-        al_ssp_payment_category: FCMP_NURSING_CARE
-    spm_units:
-      spm_unit:
-        members: [person1]
+        al_ssp_care_setting: NURSING_FACILITY
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      other_payer:
+        age: 70
+        al_ssp_care_setting: NURSING_FACILITY
+        ssi_lives_in_medical_treatment_facility: true
+      grandfathered:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_grandfathered: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      medicaid_marital_unit:
+        members: [medicaid]
+      other_payer_marital_unit:
+        members: [other_payer]
+      grandfathered_marital_unit:
+        members: [grandfathered]
     households:
-      household:
-        members: [person1]
+      medicaid_household:
+        members: [medicaid]
+        state_code: AL
+      other_payer_household:
+        members: [other_payer]
+        state_code: AL
+      grandfathered_household:
+        members: [grandfathered]
         state_code: AL
   output:
-    al_ssp_eligible: [true]
-    al_ssp: [100]
+    ssi: [30, 994, 30]
+    # Only the grandfathered resident qualifies for the modeled nursing rate.
+    al_ssp_eligible: [false, false, true]
+    al_ssp: [0, 0, 100]
 
 - name: Case 8, wrong state receives zero.
   period: 2025-01
@@ -465,30 +486,38 @@
     al_ssp_eligible: [true]
     al_ssp: [60]
 
-- name: Case 16, care_setting PRIVATE_HOME_IHC with level_b derives IHC_LEVEL_B.
-  period: 2025-01
-  absolute_error_margin: 0.01
+- name: Case 16, specialized and grandfathered private home care rates.
+  period: 2026-01
   input:
     people:
-      person1:
+      specialized:
         age: 70
-        is_ssi_eligible: true
-        uncapped_ssi: 1
         al_ssp_care_setting: PRIVATE_HOME_IHC
         al_level_b_care: true
         al_receives_elderly_disabled_medicaid_waiver: true
         al_meets_snf_criteria: true
-    spm_units:
-      spm_unit:
-        members: [person1]
+      grandfathered:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_level_b_care: true
+        al_ssp_grandfathered: true
+    marital_units:
+      specialized_marital_unit:
+        members: [specialized]
+      grandfathered_marital_unit:
+        members: [grandfathered]
     households:
-      household:
-        members: [person1]
+      specialized_household:
+        members: [specialized]
+        state_code: AL
+      grandfathered_household:
+        members: [grandfathered]
         state_code: AL
   output:
-    al_ssp_payment_category: IHC_LEVEL_B
-    al_ssp_eligible: [true]
-    al_ssp: [56]
+    ssi: [994, 994]
+    al_ssp_eligible: [true, true]
+    # Appendix I sets specialized private home care at $60 and Level B at $56.
+    al_ssp: [60, 56]
 
 - name: Case 17, care_setting FOSTER_HOME derives FOSTER_CARE.
   period: 2025-01

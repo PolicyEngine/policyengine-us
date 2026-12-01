@@ -53,3 +53,115 @@
     al_ssp_payment_category: IHC_LEVEL_A
   output:
     al_ssp: 0
+
+- name: Cerebral palsy supplement falls by excess income
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,054 - $20 - $994) = $156.
+    al_ssp: 156
+    al_ssp_eligible: true
+
+- name: Cerebral palsy supplement pays the last dollar
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 14_508
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,209 - $20 - $994) = $1.
+    al_ssp: 1
+    al_ssp_eligible: true
+
+- name: Cerebral palsy supplement ends at the income cutoff
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 14_520
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,210 - $20 - $994) = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Cerebral palsy supplement ends above the resource limit
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_001
+  output:
+    # $2,001 exceeds the $2,000 SSI resource limit, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Non-SSI home care supplement falls by excess income
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,054 - $20 - $994) = $20.
+    al_ssp: 20
+    al_ssp_eligible: true
+
+- name: Non-SSI home care supplement pays the last dollar
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_876
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,073 - $20 - $994) = $1.
+    al_ssp: 1
+    al_ssp_eligible: true
+
+- name: Non-SSI home care supplement ends at the income cutoff
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_888
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,074 - $20 - $994) = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Non-SSI home care supplement ends above the resource limit
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_001
+  output:
+    # $2,001 exceeds the $2,000 SSI resource limit, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
