@@ -1,6 +1,5 @@
 # Wyoming POWER Resources Eligibility Tests
-# Formula: spm_unit_cash_assets <= $5,000 limit
-# Source: Wyoming DFS Policy Manual
+# Sources: W.S. 42-2-202(d)(v) and Wyoming DFS Policy Manual §806
 
 - name: Case 1, zero resources.
   period: 2026-01
@@ -34,3 +33,89 @@
     spm_unit_cash_assets: 5_001
   output:
     wy_power_resources_eligible: false
+
+- name: Non-home equity at and above the resource limit.
+  period: 2026-07
+  input:
+    people:
+      adult_at_limit:
+        age:
+          2026: 30
+      child_at_limit:
+        age:
+          2026: 10
+      adult_over_limit:
+        age:
+          2026: 30
+      child_over_limit:
+        age:
+          2026: 10
+    spm_units:
+      at_limit:
+        members: [adult_at_limit, child_at_limit]
+        wy_power_shelter_qualified: true
+      over_limit:
+        members: [adult_over_limit, child_over_limit]
+        wy_power_shelter_qualified: true
+    households:
+      at_limit:
+        members: [adult_at_limit, child_at_limit]
+        state_code:
+          2026: WY
+        household_other_real_estate_equity:
+          2026: 5_000
+      over_limit:
+        members: [adult_over_limit, child_over_limit]
+        state_code:
+          2026: WY
+        household_other_real_estate_equity:
+          2026: 5_001
+  output:
+    spm_units:
+      at_limit:
+        # $0 cash + $5,000 equity = $5,000, which passes.
+        wy_power_resources_eligible: true
+      over_limit:
+        # $0 cash + $5,001 equity = $5,001, which fails and pays $0.
+        wy_power_resources_eligible: false
+        wy_power_eligible: false
+        wy_power: 0
+
+- name: Cash and positive non-home equity count toward the same limit.
+  period: 2016-07
+  input:
+    people:
+      owner:
+        bank_account_assets:
+          2016: 1
+      borrower:
+        bank_account_assets:
+          2016: 5_001
+    spm_units:
+      owner_unit:
+        members: [owner]
+      borrower_unit:
+        members: [borrower]
+    households:
+      owner_household:
+        members: [owner]
+        state_code:
+          2016: WY
+        household_other_real_estate_equity:
+          2016: 5_000
+      borrower_household:
+        members: [borrower]
+        state_code:
+          2016: WY
+        household_other_real_estate_equity:
+          2016: -1
+  output:
+    spm_units:
+      owner_unit:
+        # June counts $1 of cash. From July, $1 + $5,000 = $5,001.
+        wy_power_resources_eligible:
+          2016-06: true
+          2016-07: false
+      borrower_unit:
+        # Underwater property adds $0 to $5,001 of cash.
+        wy_power_resources_eligible: false

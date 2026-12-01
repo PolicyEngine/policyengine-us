@@ -1,0 +1,15 @@
+description: The model counts other real estate equity in the Wyoming POWER resource test starting with the $5,000 statutory limit.
+
+values:
+  0000-01-01: false
+  2016-07-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Wyoming POWER counts other real estate equity
+  reference:
+    - title: Wyoming DFS SNAP and POWER Policy Manual Section 806 - Treatment of Assets
+      href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/
+    - title: Wyoming 2016 House Enrolled Act 43 - Public assistance eligibility
+      href: https://wyoleg.gov/2016/Enroll/HB0114.pdf#page=2
