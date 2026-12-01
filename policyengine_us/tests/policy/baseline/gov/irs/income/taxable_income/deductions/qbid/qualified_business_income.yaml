@@ -104,3 +104,32 @@
     self_employed_pension_contribution_ald_person: 0
   output:
     qualified_business_income: 99_000
+
+- name: A named farm plan deduction only reduces farm QBI
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    farm_operations_income: 20_000
+    sstb_self_employment_income: 20_000
+    self_employed_pension_plan_business: SCHEDULE_F
+    self_employed_pension_contributions_desired: 3_000
+  output:
+    # Each business receives half of 40,000 x .9235 x .153 / 2 = 2,825.91
+    # in deductible SE tax. Section 404's entire 3,000 belongs to the farm.
+    qualified_business_income: 15_587.045
+    sstb_qualified_business_income: 18_587.045
+
+- name: Multi-business pension deduction excludes unrelated rental income
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    farm_operations_income: 20_000
+    sstb_self_employment_income: 20_000
+    rental_income: 20_000
+    self_employed_pension_contributions_desired: 3_000
+  output:
+    # Each category receives one third of 2,825.91 in deductible SE tax
+    # per the general model split. Only farm and SSTB profits enter the
+    # pension limit, so each receives half of the 3,000 pension deduction.
+    qualified_business_income: 36_616.06
+    sstb_qualified_business_income: 17_558.03

@@ -609,3 +609,26 @@
     # plan deduction, so it is all 34,934.818. Line 10: 57,174.09 -
     # 34,934.818 = 22,239.272.
     self_employed_health_insurance_earned_income_limit: 22_239.272
+
+- name: Case 38, separate partnership compensation limits change line 9
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    self_employment_income: 43_000
+    partnership_self_employment_net_earnings: 43_000
+    self_employed_partnership_has_separate_pension_limits: true
+    self_employed_pension_contributions_desired: 60_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+  output:
+    # Line 8 is 43,000 - (86,000 x .9235 x .153 / 2) / 2 = 39,962.14675
+    # per business. Employer room is .2 x 39,962.14675 = 7,992.42935 each.
+    # A split of 24,500 deferrals keeps both plans within their compensation
+    # limits, so line 16 is 2 x 7,992.42935 + 24,500 = 40,484.8587.
+    self_employed_pension_contribution_ald_person: 40_484.8587
+    # To minimize Schedule C's share, give the partnership the largest
+    # deferral d that preserves its full employer room:
+    # (39,962.14675 - d) / 2 = 7,992.42935, so d = 23,977.28805.
+    # Line 9 is 7,992.42935 + (24,500 - 23,977.28805) = 8,515.1413.
+    # Line 13 is 39,962.14675 - 8,515.1413 = 31,447.00545.
+    self_employed_health_insurance_earned_income_limit: 31_447.00545

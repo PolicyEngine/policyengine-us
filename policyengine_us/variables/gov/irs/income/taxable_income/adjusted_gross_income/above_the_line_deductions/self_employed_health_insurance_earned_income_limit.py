@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.retirement.self_employed_pension_contribution_limit import (
     elective_deferral_room,
+    pension_annual_additions_bounds,
+    pension_deferral_rooms,
 )
 
 
@@ -39,17 +41,12 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         "the employer of its partners, so its plan has a limit of its own. The "
         "model figures that limit from the person's own earned income from the "
         "partnership, as in the Pub. 560 worksheet, leaving out other "
-        "participants' compensation. As in the plan limit, the model applies "
-        "the dollar limit and the limit of half of earned income less deferrals "
-        "to all of the plans together, as section 415 requires when the "
-        "businesses count as one employer under section 414. For common "
-        "control, the person must own at least 80 percent of the partnership's "
-        "profits or capital interest. When the businesses count as separate "
-        "employers, the partnership's plan has its own section 415 limits, "
-        "which can raise line 9; the model has no data on ownership. The plan "
-        "deduction attributable to a business is then the part of it above what "
-        "the other plans can carry. Each kind of "
-        "business is one total per person: all "
+        "participants' compensation. The model pools the section 415 dollar "
+        "and compensation limits by default. When the partnership and the "
+        "person's own businesses are separate employers with separate plans, "
+        "set self_employed_partnership_has_separate_pension_limits to use "
+        "the partnership's own limits in the line 9 calculation. Each kind "
+        "of business is one total per person: all "
         "Schedule C income (SSTB and non-SSTB), all Schedule F profit, all "
         "K-1 box 14 code A earnings and all more-than-2% shareholder wages, "
         "so a loss in one business of a kind reduces line 4. Schedule 1 line "
@@ -67,8 +64,8 @@ class self_employed_health_insurance_earned_income_limit(Variable):
     definition_period = YEAR
     reference = (
         # Subsection (l)(2)(A), and (l)(5) for S corporation shareholders.
-        "https://www.law.cornell.edu/uscode/text/26/162#l",
-        "https://www.law.cornell.edu/uscode/text/26/401#c_2_A",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartB-partVI-sec162.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec401.htm",
         # Subsections (a)(3)(A)(i)(I) and (iv), (a)(8), (a)(12), (h)(2) and
         # (n): the 25% limit on an employer's contributions, with one
         # employer's profit-sharing trusts as one trust and a SEP's deduction
@@ -77,24 +74,24 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         # earned income from the plan's business; each plan's contributions
         # within that earned income; and elective deferrals outside the
         # limit.
-        "https://www.law.cornell.edu/uscode/text/26/404",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec404.htm",
         # Subsection (f)(1)(B): one employer's defined contribution plans
         # count as one plan.
-        "https://www.law.cornell.edu/uscode/text/26/415",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartB-sec415.htm",
         # Subsection (c): businesses under common control are one employer
         # for section 415, though not for section 404.
-        "https://www.law.cornell.edu/uscode/text/26/414#c",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartB-sec414.htm",
         # Paragraphs (b)(2)(i), (c) and (e) Example 4: a sole proprietorship
         # and a partnership form a brother-sister group only when the
         # proprietor owns, directly or by attribution, at least 80 percent of
         # the partnership's profits or capital interest.
-        "https://www.law.cornell.edu/cfr/text/26/1.414(c)-2",
+        "https://www.ecfr.gov/current/title-26/section-1.414(c)-2",
         # Paragraph (f)(1): Treasury keeps that 80 percent brother-sister test
         # when it applies section 415(h)'s more-than-50-percent test.
-        "https://www.law.cornell.edu/cfr/text/26/1.415(a)-1",
+        "https://www.ecfr.gov/current/title-26/section-1.415(a)-1",
         # Subsection (g)(1)(A): one elective deferral limit for each
         # individual.
-        "https://www.law.cornell.edu/uscode/text/26/402#g_1_A",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec402.htm",
         # PDF pages 7, 10: a sole proprietor is their own employer and a
         # partnership is each partner's, and the plans one employer maintains
         # count together.
@@ -182,6 +179,46 @@ def plan_deduction_attributable_to_business(
     return max_(0, plan_deduction - other_plans)
 
 
+def separate_plan_deduction_attributable_to_business(
+    deduction,
+    same_employer_income,
+    employer_income,
+    other_employer_income,
+    reduced_rate,
+    dollar_limit,
+    regular,
+    catch_up,
+):
+    """Least deduction the health business must carry with separate limits.
+
+    If its section 415 group can carry at most X (including the health
+    business), cap each of that group's regular contribution bounds at X.
+    The combined regular capacity is the minimum of the two groups' bases
+    plus regular deferrals, half the sum of their bases, slope changes and
+    regular deferrals, and their combined dollar caps. Solving those bounds,
+    plus the earned income cap, for X gives the minimum required group total.
+    The other business in the same group can carry up to its own earned income.
+    """
+    base, _, _ = pension_annual_additions_bounds(
+        employer_income, reduced_rate, dollar_limit
+    )
+    other_base, other_fast, other_cap = pension_annual_additions_bounds(
+        other_employer_income, reduced_rate, dollar_limit
+    )
+    regular_needed = deduction - catch_up
+    half_rate_bound = 2 * regular_needed - regular - other_base - other_fast
+    minimum_group_total = np.maximum.reduce(
+        [
+            deduction - other_employer_income,
+            regular_needed - other_base - regular,
+            half_rate_bound / 2,
+            half_rate_bound - base,
+            regular_needed - other_cap,
+        ]
+    )
+    return max_(0, minimum_group_total - same_employer_income)
+
+
 def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
     """Form 7206 line 13 for the plan business.
 
@@ -224,16 +261,28 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
     # (steps 4 and 5) times the earned income of the businesses whose plans
     # it maintains. The person is the employer for their own Schedule C
     # business and farm, and a partnership for its partners.
-    rate = parameters(
-        period
-    ).gov.irs.gross_income.retirement_contributions.limit.profit_sharing_deduction_rate
+    p = parameters(period).gov.irs.gross_income.retirement_contributions.limit
+    rate = p.profit_sharing_deduction_rate
     reduced_rate = rate / (1 + rate)
-    own_businesses_employer_room = reduced_rate * (schedule_c_line_8 + farm_line_8)
+    own_line_8 = schedule_c_line_8 + farm_line_8
+    own_businesses_employer_room = reduced_rate * own_line_8
     partnership_employer_room = reduced_rate * partnership_line_8
     # Elective deferrals can sit in any of the plans.
     deferral_room = elective_deferral_room(person, period)
 
-    def line_9(other_businesses_line_8, other_businesses_employer_room, business):
+    separate = person(
+        "self_employed_partnership_has_separate_pension_limits", period
+    ) & (retirement_plan_business == retirement_plan_businesses.ALL)
+    has_separate = np.any(separate)
+    if has_separate:
+        regular, catch_up = pension_deferral_rooms(person, period)
+
+    def line_9(
+        other_businesses_line_8,
+        other_businesses_employer_room,
+        business,
+        same_employer_income,
+    ):
         # A retirement plan under one named business: all of line 16.
         named = where(
             retirement_plan_business == business, retirement_plan_deduction, 0
@@ -246,6 +295,23 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
             other_businesses_employer_room,
             deferral_room,
         )
+        if has_separate:
+            under_partnership = business == retirement_plan_businesses.PARTNERSHIP
+            employer_income = partnership_line_8 if under_partnership else own_line_8
+            other_employer_income = (
+                own_line_8 if under_partnership else partnership_line_8
+            )
+            separate_least = separate_plan_deduction_attributable_to_business(
+                retirement_plan_deduction,
+                same_employer_income,
+                employer_income,
+                other_employer_income,
+                reduced_rate,
+                p.annual_additions,
+                regular,
+                catch_up,
+            )
+            least = where(separate, separate_least, least)
         return where(
             retirement_plan_business == retirement_plan_businesses.ALL, least, named
         )
@@ -261,6 +327,7 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
             farm_line_8 + partnership_line_8,
             min_(farm_line_8, own_businesses_employer_room) + partnership_employer_room,
             retirement_plan_businesses.SCHEDULE_C,
+            farm_line_8,
         ),
     )
     farm = max_(
@@ -271,6 +338,7 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
             min_(schedule_c_line_8, own_businesses_employer_room)
             + partnership_employer_room,
             retirement_plan_businesses.SCHEDULE_F,
+            schedule_c_line_8,
         ),
     )
     partnership = max_(
@@ -280,6 +348,7 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
             schedule_c_line_8 + farm_line_8,
             own_businesses_employer_room,
             retirement_plan_businesses.PARTNERSHIP,
+            0,
         ),
     )
     # Line 11: an S corporation shareholder's wages from the corporation.

@@ -167,6 +167,7 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "farm_operations_income": 0,
         "payroll_tax_gross_wages": 0,
         "self_employed_pension_contribution_ald_person": 0,
+        "self_employed_partnership_has_separate_pension_limits": False,
         "s_corp_shareholder_medicare_wages": 0,
         # Line 9 for plans under every business also reads the person's
         # elective deferral room; the oracles below name the Schedule C
