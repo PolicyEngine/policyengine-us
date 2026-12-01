@@ -188,7 +188,7 @@
     # 1737 < 1737.15 = eligible (just below limit)
     hi_tanf_gross_income_eligible: true
 
-- name: Case 9, single person just over threshold ($0.01 over).
+- name: Case 9, a single wage source passes after rounding.
   period: 2024-01
   input:
     people:
@@ -204,8 +204,8 @@
         members: [person1]
         state_code: HI
   output:
-    # 1737.16 > 1737.15 = ineligible
-    hi_tanf_gross_income_eligible: false
+    # floor(1737.16) = 1737 <= 1737.15.
+    hi_tanf_gross_income_eligible: true
 
 - name: Nine people with $6,559 of monthly gross income.
   period: 2026-01
@@ -255,4 +255,28 @@
     hi_tanf_gross_income: 7_764
   output:
     # floor((38640 + 3 × 3910) / 12) = 4197. 7764 < 4197 × 1.85 = 7764.45.
+    hi_tanf_gross_income_eligible: true
+
+- name: Nine people with $6,558.99 in one monthly wage source.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 9
+    employment_income_before_lsr: 78_707.88
+  output:
+    # floor(78707.88 / 12) = 6558 <= 3545 × 1.85 = 6558.25.
+    hi_tanf_gross_income: 6_558
+    hi_tanf_gross_income_eligible: true
+
+- name: Two separate monthly unearned sources below a dollar each.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 9
+    employment_income_before_lsr: 78_696
+    interest_income: 9
+    dividend_income: 9
+  output:
+    # 6558 + floor(0.75) + floor(0.75) = 6558 <= 6558.25.
+    hi_tanf_gross_income: 6_558
     hi_tanf_gross_income_eligible: true

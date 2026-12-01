@@ -38,10 +38,10 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 0
-    # floor(1265 × 0.48 × 0.80) = 485 (continuing mandatory-work household)
-    hi_tanf_maximum_benefit: 485
+    # First full month: floor(1265 × 0.48) = 607
+    hi_tanf_maximum_benefit: 607
     hi_tanf_eligible: true
-    hi_tanf: 485
+    hi_tanf: 607
 
 - name: Case 2, single parent with child, moderate earned income.
   period: 2024-01
@@ -59,6 +59,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -103,6 +104,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -122,7 +124,7 @@
     hi_tanf_countable_income: 810
     # floor(1590 × 0.48 × 0.80) = 610 (continuing mandatory-work household)
     hi_tanf_maximum_benefit: 610
-    hi_tanf_eligible: true
+    hi_tanf_eligible: false
     # Benefit = max(610 - 810, 0) = 0 (countable income exceeds SOA)
     hi_tanf: 0
 
@@ -176,6 +178,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -215,6 +218,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -256,6 +260,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
         # $1,800/year = $150/month childcare
         childcare_expenses: 1_800
     tax_units:
@@ -295,6 +300,7 @@
     spm_units:
       spm_unit:
         members: [person1]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1]
@@ -343,6 +349,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3, person4, person5]
@@ -382,6 +389,10 @@
       child6: {age: 6, is_tax_unit_dependent: true}
       child7: {age: 7, is_tax_unit_dependent: true}
       child8: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8]
+        is_tanf_enrolled: true
     households:
       household:
         members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8]
@@ -408,6 +419,10 @@
       child7: {age: 7, is_tax_unit_dependent: true}
       child8: {age: 8, is_tax_unit_dependent: true}
       child9: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        is_tanf_enrolled: true
     households:
       household:
         members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8, child9]
@@ -418,3 +433,55 @@
     hi_tanf_maximum_benefit: 2081
     hi_tanf: 2081
     hi_tanf_standard_of_need: 4197
+
+- name: Continuing parent and child with a fractional monthly wage.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 18_566.76}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    # floor(18566.76 / 12) = 1547; 1547 - 309 - 200 - 570 = 468.
+    hi_tanf_countable_income: 468
+    hi_tanf_eligible: true
+    # floor(1265 × 0.62 × 0.80) - 468 = 627 - 468 = 159.
+    hi_tanf: 159
+
+- name: The applicant and continuing screens use different deductions.
+  period: 2024-01
+  input:
+    state_code: [HI, HI, HI]
+    spm_unit_size: [2, 2, 2]
+    is_demographic_tanf_eligible: [true, true, true]
+    is_tanf_enrolled: [false, true, true]
+    hi_tanf_work_reduction_applies: [false, true, false]
+    employment_income_before_lsr: [18_000, 18_000, 18_000]
+  output:
+    # 1500 - 300 - 200 = 1000. The applicant deducts 360 and the
+    # continuing households deduct 550. Their standards are 607, 485, 607.
+    hi_tanf_applicant_net_income: [640, 640, 640]
+    hi_tanf_maximum_benefit: [607, 485, 607]
+    hi_tanf_eligible: [false, true, true]
+    # 640 > 607; 485 - 450 = 35; 607 - 450 = 157.
+    hi_tanf: [0, 35, 157]
+
+- name: A large Hawaii TANF applicant uses the shared need standard.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 11
+    is_demographic_tanf_eligible: true
+    tanf_gross_unearned_income: 2_500
+  output:
+    # floor((38640 + 3 × 3910) / 12) = 4197; floor(4197 × 0.62) = 2602.
+    # Net income is 2500, under the full standard; 2602 - 2500 = 102.
+    hi_tanf_eligible: true
+    hi_tanf: 102

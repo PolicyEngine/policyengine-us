@@ -11,6 +11,7 @@
     spm_units:
       spm_unit:
         members: [person1]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1]
@@ -30,6 +31,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2]
@@ -51,6 +53,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -74,6 +77,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -99,6 +103,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4, person5]
@@ -126,6 +131,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4, person5, person6]
@@ -155,6 +161,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4, person5, person6, person7]
@@ -186,6 +193,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4, person5, person6, person7, person8]
@@ -223,6 +231,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
@@ -245,6 +254,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -260,6 +270,10 @@
       parent: {age: 30}
       child1: {age: 5, is_tax_unit_dependent: true}
       child2: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
     households:
       household:
         members: [parent, child1, child2]

@@ -15,11 +15,6 @@ class hi_tanf(Variable):
     defined_for = "hi_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        maximum_benefit = spm_unit("hi_tanf_maximum_benefit", period)
-        countable_income = spm_unit("hi_tanf_countable_income", period)
-
-        benefit = max_(maximum_benefit - countable_income, 0)
-        capped_benefit = min_(benefit, maximum_benefit)
-        payment = np.floor(np.round(capped_benefit, 2))
+        payment = spm_unit("hi_tanf_payment_before_minimum", period)
         minimum_payment = parameters(period).gov.states.hi.dhs.tanf.minimum_payment
         return where(payment >= minimum_payment, payment, 0)

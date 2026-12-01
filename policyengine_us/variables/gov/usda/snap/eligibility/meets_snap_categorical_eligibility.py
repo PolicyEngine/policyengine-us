@@ -7,7 +7,10 @@ class meets_snap_categorical_eligibility(Variable):
     label = "SNAP categorical eligibility"
     documentation = "Whether this SPM unit is eligible for SNAP benefits via participation in other programs"
     definition_period = MONTH
-    reference = "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
+        "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
+    )
 
     def formula(spm_unit, period, parameters):
         programs = parameters(period).gov.usda.snap.categorical_eligibility
@@ -19,4 +22,5 @@ class meets_snap_categorical_eligibility(Variable):
             all_members_receive_ssi
             | (add(spm_unit, period, spm_level_programs) > 0)
             | spm_unit("receives_tanf", period)
+            | (("tanf" in programs) & spm_unit("hi_tanf_payment_withheld", period))
         )

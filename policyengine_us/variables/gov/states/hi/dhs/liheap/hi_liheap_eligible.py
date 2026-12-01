@@ -35,7 +35,18 @@ class hi_liheap_eligible(Variable):
             (person("ssi", period) > 0) | (add(person, period, ["receives_ssi"]) > 0)
         )
         categorical = receives_ssi | (
-            add(spm_unit, period, ["snap", "tanf", "general_assistance"]) > 0
+            add(
+                spm_unit,
+                period,
+                [
+                    "snap",
+                    "tanf",
+                    "general_assistance",
+                    "is_tanf_enrolled",
+                    "hi_tanf_payment_withheld",
+                ],
+            )
+            > 0
         )
         # The Energy Credit goes to one gas or electricity account (draft 2.12
         # and application Q17). The model uses a gas or electric bill and a

@@ -419,3 +419,14 @@
     # The disabled adult has no care cost: min(0, 175) = 0.
     # Person1 is not disabled, so person1's care cost does not count.
     hi_tanf_dependent_care_deduction: 0
+
+- name: Deduct each eligible adult's care cost in whole dollars.
+  period: 2026-01
+  input:
+    state_code: [HI, HI]
+    age: [40, 50]
+    is_disabled: [true, true]
+    care_expenses: [1_209, 1_209]
+  output:
+    # Each monthly cost is 1209 / 12 = 100.75, below the $165 cap.
+    hi_tanf_dependent_care_deduction: [100, 100]

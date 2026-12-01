@@ -8,6 +8,7 @@ class hi_tanf_countable_earned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=31",
         "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=19",
     )
     defined_for = StateCode.HI
@@ -15,16 +16,13 @@ class hi_tanf_countable_earned_income_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.hi.dhs.tanf.deductions
 
-        # Start with person's gross earned income (federal baseline)
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("hi_tanf_gross_earned_income_person", period)
+        return net_earned_income(gross_earned, p, p.eidr_rate)
 
-        # Step 1: Apply 20% standard deduction
-        after_standard = gross_earned * (1 - p.standard_rate)
 
-        # Step 2: Apply $200 flat rate deduction (per person)
-        after_flat = max_(after_standard - p.flat_amount, 0)
-
-        # Step 3: Apply 55% earned income disregard
-        # NOTE: 55% applies for months 1-24; 36% applies after month 24
-        # 55% is used as default here
-        return after_flat * (1 - p.eidr_rate)
+def net_earned_income(gross_earned, deductions, disregard_rate):
+    gross_earned = gross_earned.astype(np.float64)
+    standard = np.floor(gross_earned * (deductions.standard_rate * 100) / 100)
+    remainder = max_(gross_earned - standard - deductions.flat_amount, 0)
+    disregard = np.floor(remainder * (disregard_rate * 100) / 100)
+    return remainder - disregard

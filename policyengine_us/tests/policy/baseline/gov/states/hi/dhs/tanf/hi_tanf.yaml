@@ -82,6 +82,7 @@
   input:
     state_code: HI
     spm_unit_size: 2
+    is_tanf_enrolled: true
     hi_tanf_eligible: true
     hi_tanf_countable_income: 617
   output:
@@ -93,6 +94,7 @@
   input:
     state_code: HI
     spm_unit_size: 2
+    is_tanf_enrolled: true
     hi_tanf_eligible: true
     hi_tanf_countable_income: 618
   output:
@@ -104,6 +106,7 @@
   input:
     state_code: HI
     spm_unit_size: 2
+    is_tanf_enrolled: true
     hi_tanf_eligible: true
     hi_tanf_countable_income: 627
   output:
@@ -115,20 +118,33 @@
   input:
     state_code: HI
     spm_unit_size: 2
+    is_tanf_enrolled: true
     hi_tanf_eligible: true
     hi_tanf_countable_income: 616.25
   output:
     # floor(1265 × 0.62 × 0.80) = 627. floor(627 - 616.25) = floor(10.75) = 10.
     hi_tanf: 10
 
-- name: Hawaii TANF preserves a whole-dollar payment despite float32 noise.
+- name: Hawaii TANF floors a literal sub-cent payment difference.
   period: 2026-01
   input:
     state_code: HI
     spm_unit_size: 2
+    is_tanf_enrolled: true
     hi_tanf_eligible: true
     hi_tanf_countable_income: 616.00006
   output:
-    # floor(1265 × 0.62 × 0.80) = 627. The difference rounds to $11.00
-    # at cents precision, so the payment is $11.
-    hi_tanf: 11
+    # floor(627 - 616.00006) = 10.
+    hi_tanf: 10
+
+- name: Cash just below $10 stays below the minimum after flooring.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    is_tanf_enrolled: true
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 617.004
+  output:
+    # floor(627 - 617.004) = floor(9.996) = 9 < 10.
+    hi_tanf: 0

@@ -8,8 +8,8 @@ class hi_tanf_dependent_care_deduction(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/hawaii/Haw-Code-R-SS-17-676-54-1",
-        "https://www.law.cornell.edu/regulations/hawaii/Haw-Code-R-SS-17-676-2",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=31",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=36",
         "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=20",
     )
     defined_for = StateCode.HI
@@ -39,4 +39,4 @@ class hi_tanf_dependent_care_deduction(Variable):
         rate = p.amount.calc(max_adult_hours)
 
         # Deduct each disabled adult's actual cost up to the rate
-        return spm_unit.sum(min_(adult_care_expenses, spm_unit.project(rate)))
+        return spm_unit.sum(np.floor(min_(adult_care_expenses, spm_unit.project(rate))))

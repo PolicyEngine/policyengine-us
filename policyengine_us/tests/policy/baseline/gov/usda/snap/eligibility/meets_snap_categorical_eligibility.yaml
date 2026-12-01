@@ -130,3 +130,20 @@
     tanf: 3_000
   output:
     meets_snap_categorical_eligibility: true
+
+- name: Hawaii TANF payment withheld below $10 still confers SNAP categorical eligibility.
+  period: 2026-01
+  input:
+    state_code: [HI, HI, HI]
+    spm_unit_size: [2, 2, 2]
+    is_tanf_non_cash_eligible: [false, false, false]
+    ssi: [0, 0, 0]
+    is_tanf_enrolled: [true, true, true]
+    hi_tanf_eligible: [true, true, true]
+    hi_tanf_countable_income: [622, 622, 627]
+    takes_up_tanf_if_eligible: [true, false, true]
+  output:
+    # The standard is 627; only the first household takes up a $5 grant.
+    # 627 - 627 = 0, so the third household has no grant to withhold.
+    hi_tanf: [0, 0, 0]
+    meets_snap_categorical_eligibility: [true, false, false]
