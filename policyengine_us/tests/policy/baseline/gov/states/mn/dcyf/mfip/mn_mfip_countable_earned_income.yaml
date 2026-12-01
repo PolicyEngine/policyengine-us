@@ -91,7 +91,7 @@
     mn_mfip_countable_income_for_eligibility: 0
     mn_mfip: 661
 
-- name: The full-time minor student exemption applies from August 2016.
+- name: A full-time secondary student qualifies under both 2016 exemptions.
   period: 2016
   input:
     people:
@@ -99,6 +99,7 @@
         age: 38
       student:
         age: 17
+        is_in_secondary_school: true
         is_full_time_student: true
         employment_income_before_lsr: 7_200
     spm_units:
@@ -110,8 +111,8 @@
         state_code: MN
   output:
     mn_mfip_countable_earned_income:
-      # July: ($600 - $65) / 2 = $267.50. August: exempt all $600.
-      2016-07: 267.5
+      # The earlier half-time and later full-time rules both exempt $600.
+      2016-07: 0
       2016-08: 0
 
 - name: A second adult with no wages has no disregard.
@@ -170,7 +171,7 @@
     mn_mfip_eligible: true
     mn_mfip: 453.5
 
-- name: Initial countable income includes child support and deducts dependent care.
+- name: Initial countable income includes support and deducts care from gross earnings.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -191,6 +192,7 @@
         state_code: MN
   output:
     # Benefit earnings: ($265 - $65) / 2 = $100.
+    # Minn. Stat. 142G.16, subd. 1(b)(2), deducts care from gross earnings.
     # Initial earnings: ($265 - min($200, $175) - $65) / 2 = $12.50.
     # Countable support: $250 - $100 = $150. Initial total: $12.50 + $150.
     # Cash: min($1,225 - $100, $1,114) - $150 - $453 = $511.
@@ -199,3 +201,99 @@
     mn_mfip_countable_unearned_income: 150
     mn_mfip_countable_income_for_eligibility: 162.5
     mn_mfip: 511
+
+- name: A minor who left secondary school has countable earnings.
+  period: 2026-01
+  input: &student_household
+    people:
+      adult: {age: 36}
+      student:
+        age: 17
+        is_in_secondary_school: false
+        employment_income_before_lsr: 7_200
+    spm_units:
+      unit: {members: [adult, student]}
+    households:
+      home: {members: [adult, student], state_code: MN}
+  output:
+    # With no full-time attendance, ($600 - $65) / 2 = $267.50.
+    mn_mfip_countable_earned_income: 267.5
+    mn_mfip_countable_earned_income_for_eligibility: 267.5
+
+- name: A full-time student's earnings count in the month they turn 18.
+  period: 2026
+  input:
+    <<: *student_household
+    people:
+      adult: {age: 36}
+      student:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 18}
+        is_full_time_student: true
+        employment_income_before_lsr: 7_200
+  output:
+    # January exempts $600. February counts ($600 - $65) / 2 = $267.50.
+    mn_mfip_countable_earned_income: {2026-01: 0, 2026-02: 267.5}
+    mn_mfip_countable_earned_income_for_eligibility: {2026-01: 0, 2026-02: 267.5}
+
+- name: A minor's reported full-time college enrollment qualifies.
+  period: 2026-01
+  input:
+    <<: *student_household
+    people:
+      adult: {age: 36}
+      student:
+        age: 17
+        is_in_k12_school: false
+        is_in_secondary_school: false
+        is_full_time_college_student: true
+        employment_income_before_lsr: 7_200
+  output:
+    # Full-time college attendance exempts all $600 in monthly wages.
+    mn_mfip_countable_earned_income: 0
+
+- name: Reported monthly attendance controls the student earnings exemption.
+  period: 2016
+  input:
+    <<: *student_household
+    people:
+      adult: {age: 36}
+      student:
+        age: 17
+        is_full_time_student: false
+        mn_mfip_meets_student_attendance_requirement: {2016-07: true, 2016-08: false}
+        employment_income_before_lsr: 7_200
+  output:
+    # Approved half-time secondary attendance qualifies in July only.
+    # July exempts $600. August counts ($600 - $65) / 2 = $267.50.
+    mn_mfip_countable_earned_income: {2016-07: 0, 2016-08: 267.5}
+
+- name: A minor stops attending school full time midyear.
+  period: 2026
+  input:
+    <<: *student_household
+    people:
+      adult: {age: 36}
+      student:
+        age: 17
+        is_full_time_student: true
+        mn_mfip_meets_student_attendance_requirement: {2026-01: true, 2026-02: false}
+        employment_income_before_lsr: 7_200
+  output:
+    # January exempts $600. February counts ($600 - $65) / 2 = $267.50.
+    mn_mfip_countable_earned_income: {2026-01: 0, 2026-02: 267.5}
+
+- name: Exempt student wages leave the entire earned income deduction with the support payer.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_household
+    people:
+      adult: {age: 36, employment_income_before_lsr: 12_000, child_support_expense: 5_400}
+      student: {age: 17, is_full_time_student: true, employment_income_before_lsr: 7_200}
+  output:
+    # The student's $600 is exempt. The payer counts ($1,000 - $65) / 2
+    # = $467.50 and deducts $450 of court-ordered support. Cash caps at $661.
+    mn_mfip_countable_earned_income: 467.5
+    mn_mfip_countable_income_for_eligibility: 17.5
+    mn_mfip: 661

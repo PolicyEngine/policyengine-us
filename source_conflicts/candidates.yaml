@@ -18686,3 +18686,27 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-mn:mfip-dependent-care-deduction-order
+  program: mfip
+  years:
+    from: 2026
+    type: calendar
+  question: Does Minnesota subtract dependent care costs before or after the MFIP earned income disregard in the initial income test?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.16, subdivision 1(b)(2), PDF page 1
+    url: https://www.revisor.mn.gov/statutes/2025/cite/142G.16/pdf#page=1
+  - kind: manual
+    citation: Minnesota Combined Manual 0018, MFIP initial income test
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_0018
+  readings:
+    statute: The instruction to deduct dependent care costs from gross earned income puts the deduction before the earned income disregard.
+    other: The manual lists the earned income disregard first and the dependent care deduction third, after allocations.
+  example: With $265 monthly wages and $200 in dependent care for an eight-year-old, the $175 capped deduction leaves $12.50 countable earnings under the model's statutory reading or $0 under the manual's order. With $150 in countable child support, initial countable income is $162.50 or $150. Both orders give $511 in monthly cash.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/income/earned/mn_mfip_countable_earned_income_for_eligibility.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11368
+  state: open

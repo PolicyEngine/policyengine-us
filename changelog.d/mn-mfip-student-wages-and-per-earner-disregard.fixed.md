@@ -1,1 +1,1 @@
-Exclude earnings of full-time minor students from Minnesota Family Investment Program income and cap each wage earner's flat disregard at their own earnings.
+Apply Minnesota Family Investment Program student earnings exclusions using age and attendance in the payment month, including the rule in effect before August 2016. Cap each earner's flat disregard at their own earnings and allocate the child support paid deduction using earnings after those exclusions and disregards.
