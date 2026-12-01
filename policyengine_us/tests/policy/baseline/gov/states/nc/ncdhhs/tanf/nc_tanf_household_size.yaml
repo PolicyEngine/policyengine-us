@@ -152,3 +152,55 @@
     nc_tanf_countable_gross_unearned_income: 300
     nc_tanf_countable_resources: 500
     nc_tanf: 1_587
+
+- name: A nonexempt permanent resident is excluded during the five-year bar.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+      child: {age: 8, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # Four years is below five. One member gives $362 * 0.5 * 12 = $2,172.
+    nc_tanf_household_size: 1
+    nc_tanf: 2_172
+
+- name: A nonexempt permanent resident qualifies at five years.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      child: {age: 8, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # Five years completes the bar. Two members give $472 * 0.5 * 12 = $2,832.
+    nc_tanf_household_size: 2
+    nc_tanf: 2_832
+
+- name: A refugee qualifies before five years.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: REFUGEE, years_since_us_entry: 1}
+      child: {age: 8, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # The refugee exemption gives two members and $472 * 0.5 * 12 = $2,832.
+    nc_tanf_household_size: 2
+    nc_tanf: 2_832
+
+- name: Ordinary parole for at least a year does not waive the five-year bar.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: PAROLED_ONE_YEAR, years_since_us_entry: 2}
+      child: {age: 8, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # Two years is below five. The one-member payment is $362 * 0.5 * 12 = $2,172.
+    nc_tanf_household_size: 1
+    nc_tanf: 2_172

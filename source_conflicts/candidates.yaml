@@ -8817,6 +8817,30 @@ candidates:
   state: unreviewed
   note: PE-US follows state rules from October 1, 2017; obtain historical versions because the supplied manual is
     a 2026 revision.
+- id: us-nc:work-first-student-graduation-deadline
+  program: tanf
+  years:
+    from: 2009
+    type: calendar
+  question: Must an 18-year-old Work First student expect to graduate by their 19th birthday or by the end of that month?
+  sources:
+  - kind: statute
+    citation: North Carolina General Statutes section 108A-24(15), PDF page 1
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-24.pdf#page=1
+  - kind: manual
+    citation: Work First Manual 109, section I, PDF page 1
+    url: https://policies.ncdhhs.gov/wp-content/uploads/wf109.pdf#page=1
+  readings:
+    statute: The student must expect to graduate by the date of their 19th birthday and may receive benefits through the earlier month of graduation or that birthday.
+    other: The manual allows an expected graduation date any time in the month of the 19th birthday.
+  example: An enrolled 18-year-old who turns 19 on May 10 and expects to graduate May 25 fails the statutory deadline and meets the manual deadline.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/tanf/nc_tanf_is_student_of_continuation_age.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11482
+  state: ruled
 - id: us-nd:liheap-child-earnings-exclusion
   program: liheap
   years:

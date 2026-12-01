@@ -1,1 +1,1 @@
-Count qualifying 18-year-old high school students as dependent children in ongoing North Carolina Work First cases. Exclude members without qualifying immigration status from the payment size.
+Apply North Carolina Work First student continuation, the federal five-year immigration bar, and mixed-status family budgeting rules to monthly payments.

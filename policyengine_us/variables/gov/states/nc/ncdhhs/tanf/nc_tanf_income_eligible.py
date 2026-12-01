@@ -13,15 +13,4 @@ class nc_tanf_income_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nc.ncdhhs.tanf
-        household_size = spm_unit("nc_tanf_household_size", period)
-        reduced_need_standard = spm_unit("nc_tanf_reduced_need_standard", period)
-        # State Plan Financial Rules 8: a family remains eligible if the
-        # payment (50% of the difference between countable income and the
-        # need standard) is $25 or more.
-        payment = reduced_need_standard * p.benefit.payment_percentage
-        minimum_payment = (
-            p.eligibility.average_reduced_need_standard_threshold * MONTHS_IN_YEAR
-        )
-
-        return (household_size > 0) & (payment >= minimum_payment)
+        return spm_unit("nc_tanf_monthly_income_eligible", period, options=[ADD]) > 0

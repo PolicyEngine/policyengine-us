@@ -125,5 +125,9 @@
         members: [parent, student]
         state_code: NC
   output:
-    # Exclude the student's $1,000. Count $2,000 * (1 - 0.275) = $1,450.
-    nc_tanf_countable_earned_income: 1_450
+    # October excludes the student's share. November counts both shares.
+    # For the year, ($2,000 + $1,000 * 11/12) * 0.725 = $2,114.5833.
+    nc_tanf_countable_earned_income:
+      2026: 2114.5833
+      2026-10: 120.8333  # $2,000 / 12 * 0.725
+      2026-11: 181.25  # $3,000 / 12 * 0.725
