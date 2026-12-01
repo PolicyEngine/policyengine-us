@@ -1,7 +1,7 @@
 description: Florida disregards earned income for family members no older than this age in completed years who attend high school or its equivalent full time.
 
 values:
-  # A negative limit disables the exclusion before the earliest documented year.
+  # The 1997 statutory edition records the age limit without an effective date.
   0000-01-01: -1
   1997-01-01: 19
 

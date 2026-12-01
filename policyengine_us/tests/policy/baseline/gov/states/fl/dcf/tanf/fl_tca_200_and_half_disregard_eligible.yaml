@@ -4,7 +4,7 @@
 # without the earnings disregard."
 # DCF ESS Program Policy Manual 2420.0315: the member must
 #   1. have been eligible for and received TCA in one of the past four months
-#      (is_tanf_enrolled); or
+#      (fl_tca_received_cash_assistance); or
 #   2. have gross countable income, less the $90 standard earned income
 #      disregard, which is less than the applicable payment standard.
 # All cases: three people, shelter obligation over $50, so the payment standard
@@ -15,6 +15,7 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
         pre_subsidy_rent: 9_600
@@ -25,7 +26,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -33,7 +33,7 @@
   output:
     fl_tca_payment_standard: 303
     # Income after $90 = $500 - $90 = $410 >= $303, so condition 2 fails, but
-    # the unit is a current participant (condition 1).
+    # the earner is a current participant (condition 1).
     fl_tca_200_and_half_disregard_eligible: true
 
 - name: Case 2, applicant with the same income is not eligible for the disregard.
@@ -164,42 +164,35 @@
   period: 2026-04
   input:
     people:
-      march_parent: &parent
-        age: {2026: 30}
-        employment_income_before_lsr: {2026: 4_200}
-        pre_subsidy_rent: {2026: 12_000}
+      march_parent:
+        <<: &parent
+          age: {2026: 30}
+          employment_income_before_lsr: {2026: 4_200}
+          pre_subsidy_rent: {2026: 12_000}
+        fl_tca_received_cash_assistance: {2026-03: true}
       march_child: &child
         age: {2026: 10}
-      december_parent: *parent
+      december_parent:
+        <<: *parent
+        fl_tca_received_cash_assistance: {2025-12: true}
       december_child: *child
-      november_parent: *parent
+      november_parent:
+        <<: *parent
+        fl_tca_received_cash_assistance: {2025-11: true}
       november_child: *child
-      no_receipt_parent: *parent
+      no_receipt_parent:
+        <<: *parent
+        fl_tca_is_enrolled: {2026-03: true}
       no_receipt_child: *child
     spm_units:
       march_unit:
         members: [march_parent, march_child]
-        is_tanf_enrolled:
-          2026-03: true
-          2026-04: false
       december_unit:
         members: [december_parent, december_child]
-        is_tanf_enrolled:
-          2025-12: true
-          2026-04: false
       november_unit:
         members: [november_parent, november_child]
-        is_tanf_enrolled:
-          2025-11: true
-          2026-04: false
       no_receipt_unit:
         members: [no_receipt_parent, no_receipt_child]
-        is_tanf_enrolled:
-          2025-12: false
-          2026-01: false
-          2026-02: false
-          2026-03: false
-          2026-04: false
     households:
       march_home:
         members: [march_parent, march_child]
@@ -215,9 +208,58 @@
         state_code: {2026: FL}
   output:
     # $4,200 / 12 - $90 = $260, above the $241 Tier I standard for all four units.
-    # March and December are within the four prior months. November is outside.
+    # March and December receipts are within the four prior months. November is outside.
+    # Enrollment without receipt in a prior month does not qualify.
     fl_tca_200_and_half_disregard_eligible: [true, true, false, false]
     # With the full disregard, ($350 - $200) / 2 = $75. Otherwise $260 counts.
     fl_tca_countable_income: [75, 75, 260, 260]
     # $241 - $75 = $166. The two units above the standard receive $0.
     fl_tca: [166, 166, 0, 0]
+
+- name: Prior Georgia TANF does not establish Florida receipt
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_200}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2025-12: true, 2026-04: false}
+    households:
+      home: {members: [parent, child], state_code: {2025: GA, 2026: FL}}
+  output:
+    # $4,200 / 12 - $90 = $260, above the $241 Tier I payment standard.
+    fl_tca_200_and_half_disregard_eligible: false
+    fl_tca_countable_income: 260
+    fl_tca: 0
+
+- name: A new member has no prior receipt of their own
+  period: 2026-04
+  input:
+    people:
+      recipient:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_200}
+        pre_subsidy_rent: {2026: 12_000}
+        fl_tca_received_cash_assistance: {2026-03: true}
+      new_adult: {age: {2026: 28}, employment_income_before_lsr: {2026: 4_200}}
+      child:
+        age: {2026: 10}
+        fl_tca_received_cash_assistance: {2026-03: true}
+    spm_units:
+      family: {members: [recipient, new_adult, child]}
+    households:
+      home: {members: [recipient, new_adult, child], state_code: {2026: FL}}
+  output:
+    # The applicant test gives 2 x ($350 - $90) = $520, above $303.
+    # The recipient counts ($350 - $200) / 2 = $75. The new adult counts $260.
+    # $75 + $260 = $335, above the $303 Tier I payment standard.
+    fl_tca_200_and_half_disregard_eligible: true
+    fl_tca_200_and_half_disregard_eligible_person: [true, false, true]
+    fl_tca_countable_earned_income_person: [75, 260, 0]
+    fl_tca_countable_income: 335
+    fl_tca: 0

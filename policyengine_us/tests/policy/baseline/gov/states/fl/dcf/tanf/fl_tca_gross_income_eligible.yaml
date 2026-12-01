@@ -94,14 +94,12 @@
       student:
         age: {2026: 16}
         employment_income_before_lsr: {2026: 7_200}
-        is_in_secondary_school: {2026: true}
-        is_full_time_student: {2026: true}
+        fl_tca_is_full_time_high_school_student: true
       parent_nonstudent: *parent
       nonstudent:
         age: {2026: 16}
         employment_income_before_lsr: {2026: 7_200}
-        is_in_secondary_school: {2026: false}
-        is_full_time_student: {2026: false}
+        fl_tca_is_full_time_high_school_student: false
     spm_units:
       student_unit:
         members: [parent_student, student]

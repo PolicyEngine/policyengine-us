@@ -6,7 +6,7 @@
 # first $200 earned income disregard": an eligible member has $90 and then
 # another $110 deducted, "for a total of $200", and then half of the rest.
 # The $200 and 1/2 disregard is granted (2420.0314-.0315) to a member who
-# received TCA in one of the past four months (is_tanf_enrolled) or when income
+# received TCA in one of the past four months (fl_tca_received_cash_assistance) or when income
 # after the $90 disregard is below the payment standard for the size of the SFU;
 # otherwise only the $90 is deducted.
 #
@@ -277,10 +277,12 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 35
         employment_income_before_lsr: 3_600  # $300/month
         pre_subsidy_rent: 12_000
       person2:
+        fl_tca_is_enrolled: true
         age: 33
         employment_income_before_lsr: 3_600  # $300/month
       person3:
@@ -290,7 +292,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -306,6 +307,7 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 35
         employment_income_before_lsr: 7_200  # $600/month
         pre_subsidy_rent: 12_000
@@ -318,7 +320,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4]

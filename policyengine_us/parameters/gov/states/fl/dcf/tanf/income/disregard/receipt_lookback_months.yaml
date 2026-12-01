@@ -2,7 +2,7 @@ description: Florida checks this many prior months for receipt of Temporary Cash
 
 values:
   0000-01-01: 0
-  # Chapter 2400 documents this rule in April 2022.
+  # April 2022 dates the available manual. The manual gives no effective date.
   2022-04-01: 4
 
 metadata:

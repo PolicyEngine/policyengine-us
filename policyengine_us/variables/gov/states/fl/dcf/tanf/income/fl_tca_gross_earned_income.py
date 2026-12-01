@@ -15,13 +15,12 @@ class fl_tca_gross_earned_income(Variable):
     defined_for = StateCode.FL
 
     def formula(person, period, parameters):
-        year = period.this_year
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
-        age = np.floor(person("age", year))
+        age = np.floor(person("fl_tca_student_age", period))
         student_earnings_excluded = (
             (age <= p.student_max_age)
-            & person("is_in_secondary_school", year)
-            & person("is_full_time_student", year)
+            & person("fl_tca_is_full_time_high_school_student", period)
+            & ~person("fl_tca_is_payee", period)
         )
         earnings = person("tanf_gross_earned_income", period)
         return where(student_earnings_excluded, 0, earnings)

@@ -13,10 +13,12 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 35
         employment_income_before_lsr: 3_600  # $300/month
         pre_subsidy_rent: 12_000
       person2:
+        fl_tca_is_enrolled: true
         age: 33
         employment_income_before_lsr: 3_600  # $300/month
       person3:
@@ -26,7 +28,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -41,6 +42,7 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 35
         employment_income_before_lsr: 7_200  # $600/month
         pre_subsidy_rent: 12_000
@@ -53,7 +55,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -98,8 +99,8 @@
     people:
       student_19: &student
         age: {2026: 19.5}
-        is_in_secondary_school: {2026: true}
-        is_full_time_student: {2026: true}
+        fl_tca_is_full_time_high_school_student: true
+        fl_tca_is_enrolled: true
         employment_income_before_lsr: {2026: 7_200}
         pre_subsidy_rent: {2026: 12_000}
       student_20:
@@ -108,15 +109,14 @@
       part_time_student:
         <<: *student
         age: {2026: 16}
-        is_full_time_student: {2026: false}
+        fl_tca_is_full_time_high_school_student: false
       student_outside_high_school:
         <<: *student
         age: {2026: 16}
-        is_in_secondary_school: {2026: false}
+        fl_tca_is_full_time_high_school_student: false
     spm_units:
       filing_unit:
         members: [student_19, student_20, part_time_student, student_outside_high_school]
-        is_tanf_enrolled: true
     households:
       household:
         members: [student_19, student_20, part_time_student, student_outside_high_school]
