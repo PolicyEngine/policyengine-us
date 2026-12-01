@@ -27,7 +27,7 @@ class mt_itemized_deductions_for_federal_itemization_joint(Variable):
     def formula(person, period, parameters):
         charitable_deduction = person.tax_unit("charitable_deduction", period)
         investment_interest = person.tax_unit(
-            "investment_interest_expense_deduction", period
+            "mt_investment_interest_expense_deduction_joint", period
         )
         # A joint return deducts the interest either spouse paid, excluding
         # dependents. Montana allows only mortgage interest federal law

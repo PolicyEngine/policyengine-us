@@ -483,3 +483,29 @@
     mt_itemized_deductions_joint: [19_900, 0]
     # Wages of 60,000 + 40,000, with no Montana additions or subtractions.
     mt_agi_joint: 100_000
+
+- name: Montana excludes Treasury interest from joint investment income through 2023
+  period: 2023
+  input:
+    state_code: MT
+    taxable_interest_income: 900
+    us_govt_interest_person: 900
+    investment_interest_expense: 900
+  output:
+    # Federal line 8 = min(900 interest, 900 taxable income).
+    investment_interest_expense_deduction: 900
+    # Montana line 10 = min(900 interest, 900 - 900 Treasury interest).
+    mt_itemized_deductions_joint: 0
+    mt_itemized_deductions_for_federal_itemization_joint: 0
+
+- name: Montana uses federal investment interest from 2024
+  period: 2024
+  input:
+    state_code: MT
+    taxable_interest_income: 900
+    us_govt_interest_person: 900
+    investment_interest_expense: 900
+  output:
+    # Montana keeps federal line 8 = min(900 interest, 900 taxable income).
+    mt_itemized_deductions_joint: 900
+    mt_itemized_deductions_for_federal_itemization_joint: 900

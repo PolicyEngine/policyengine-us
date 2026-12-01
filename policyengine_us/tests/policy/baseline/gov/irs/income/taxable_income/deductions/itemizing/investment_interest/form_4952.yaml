@@ -400,3 +400,109 @@
     # FTB 3526 line 9 takes federal line 8. Federal line 7 = 5,000 - 3,000.
     investment_income_form_4952: 3_000
     form_4952_investment_interest_carryforward: 2_000
+
+- name: 2009 Schedule A caps investment interest in a supplied aggregate
+  period: 2009
+  input:
+    deductible_interest_expense: 2_000
+    investment_interest_expense: 1_000
+    taxable_interest_income: 500
+  output:
+    # The $1,000 other interest remains. Form 4952 allows min(1,000, 500).
+    interest_deduction: 1_500
+
+- name: 2009 Form 4952 uses the historical two percent miscellaneous floor
+  period: 2009
+  input:
+    adjusted_gross_income: 100_000
+    taxable_interest_income: 5_000
+    investment_interest_expense: 5_000
+    investment_expenses: 3_000
+  output:
+    # Line 5 = min(3,000, 3,000 - 2% x 100,000) = 1,000.
+    form_4952_investment_expenses: 1_000
+    # Line 8 = min(5,000 interest, 5,000 income - 1,000 expenses).
+    investment_interest_expense_deduction: 4_000
+
+- name: 2025 allows nonmiscellaneous investment expense and disallows fees
+  period: 2025
+  input:
+    taxable_interest_income: 2_000
+    investment_interest_expense: 2_000
+    investment_expenses: 200
+    allowed_non_miscellaneous_investment_expenses: 800
+  output:
+    # Line 5 includes $800 of allowed depreciation and $0 of the $200 fees.
+    form_4952_investment_expenses: 800
+    # Line 8 = min(2,000 interest, 2,000 income - 800 expenses).
+    investment_interest_expense_deduction: 1_200
+
+- name: 2017 Form 4952 uses a supplied Schedule A line 27
+  period: 2017
+  input:
+    adjusted_gross_income: 100_000
+    taxable_interest_income: 5_000
+    investment_interest_expense: 5_000
+    investment_expenses: 1_000
+    misc_deduction: 2_000
+  output:
+    # Line 5 = min(1,000 from line 23, 2,000 from line 27).
+    form_4952_investment_expenses: 1_000
+    # Line 8 = min(5,000 interest, 5,000 income - 1,000 expenses).
+    investment_interest_expense_deduction: 4_000
+
+- name: Dependent tax preparation fees do not increase filer Form 4952 line 5
+  period: 2017
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_expenses: 1_000
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        tax_preparation_fees: 3_000
+    tax_units:
+      unit:
+        members: [head, child]
+        adjusted_gross_income: 100_000
+  output:
+    # The shared total includes $3,000 of dependent fees. On the filer's
+    # Schedule A, line 27 = max(0, 4,000 - 3,000 - 2% x 100,000).
+    total_misc_deductions: 4_000
+    misc_deduction: 0
+    # Line 5 = min(1,000 from line 23, 0 from line 27).
+    form_4952_investment_expenses: 0
+
+- name: Negative investment interest carryover gives no deduction
+  period: 2025
+  input:
+    form_4952_disallowed_investment_interest_expense_prior_year: -100
+    taxable_interest_income: 500
+  output:
+    # Line 3 = $0 paid + max(0, -100). Line 8 = min(0, 500).
+    form_4952_total_investment_interest_expense: 0
+    investment_interest_expense_deduction: 0
+
+- name: Negative current interest does not offset disallowed prior-year interest
+  period: 2025
+  input:
+    investment_interest_expense: -100
+    form_4952_disallowed_investment_interest_expense_prior_year: 200
+    taxable_interest_income: 500
+  output:
+    # Line 3 = max(0, -100) + 200. Line 8 = min(200, 500).
+    form_4952_total_investment_interest_expense: 200
+    investment_interest_expense_deduction: 200
+
+- name: Negative investment fees do not increase net investment income
+  period: 2017
+  input:
+    adjusted_gross_income: 100_000
+    taxable_interest_income: 500
+    investment_expenses: -100
+    tax_preparation_fees: 3_000
+  output:
+    # Line 5 cannot deduct negative fees. Line 6 = 500 - 0.
+    form_4952_investment_expenses: 0
+    form_4952_net_investment_income: 500

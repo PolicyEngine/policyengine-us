@@ -192,3 +192,16 @@
     # and max(0, 3,000 - 2% x 200,000) = 0 for the spouse.
     # Line 8 allows 8,000 - 3,000 = 5,000 and 8,000 - 0 = 8,000.
     mt_investment_interest_expense_deduction_indiv: [5_000, 8_000]
+
+- name: Montana excludes Treasury interest from separate investment income
+  period: 2023
+  input:
+    state_code: MT
+    taxable_interest_income: 900
+    us_govt_interest_person: 900
+    investment_interest_expense: 900
+  output:
+    # Federal line 8 = min(900 interest, 900 taxable income).
+    investment_interest_expense_deduction: 900
+    # Montana line 10 = min(900 interest, 900 - 900 Treasury interest).
+    mt_investment_interest_expense_deduction_indiv: 0

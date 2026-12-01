@@ -20,8 +20,8 @@ class mt_investment_interest_expense_deduction_indiv(Variable):
     property classification, gain netting, and capped election as the federal
     form. Dependents' amounts do not enter either spouse's computation.
 
-    Montana investment-income adjustments and separate-return carryovers
-    are not modeled. The federal prior-year carryover input is at tax-unit
+    Exclude modeled interest on U.S. government obligations through 2023.
+    Separate-return carryovers are not modeled. The federal carryover is at tax-unit
     level and cannot identify the carryover belonging to each spouse.
     Investment expenses follow the modeled federal miscellaneous deduction
     rules, applying any allowed expense pool and AGI floor separately.
@@ -51,18 +51,29 @@ class mt_investment_interest_expense_deduction_indiv(Variable):
         gross_income = add(
             person, period, ["taxable_interest_income", "ordinary_dividend_income"]
         )
+        government_interest = max_(0, person("us_govt_interest_person", period))
         investment_income = (
-            gross_income - qualified_dividends + net_gain - net_capital_gain + election
+            gross_income
+            - government_interest
+            - qualified_dividends
+            + net_gain
+            - net_capital_gain
+            + election
         )
         p = parameters(period).gov.irs.deductions.itemized.misc
         if p.applies:
             misc_expenses = add(person, period, p.sources)
             own_agi = max_(0, person("adjusted_gross_income_person", period))
             allowed_misc = max_(0, misc_expenses - p.floor * own_agi)
-            expenses = min_(person("investment_expenses", period), allowed_misc)
+            expenses = max_(
+                0, min_(person("investment_expenses", period), allowed_misc)
+            )
         else:
             expenses = 0
-        net_investment_income = max_(0, investment_income - expenses)
+        other_expenses = max_(
+            0, person("allowed_non_miscellaneous_investment_expenses", period)
+        )
+        net_investment_income = max_(0, investment_income - expenses - other_expenses)
         return filer * min_(interest, net_investment_income)
 
     def formula_2024(person, period, parameters):

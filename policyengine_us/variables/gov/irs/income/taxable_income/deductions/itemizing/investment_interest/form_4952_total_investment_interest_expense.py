@@ -29,4 +29,6 @@ class form_4952_total_investment_interest_expense(Variable):
         carryover = tax_unit(
             "form_4952_disallowed_investment_interest_expense_prior_year", period
         )
-        return paid + carryover
+        # Each line reports an expense amount. A negative input cannot offset
+        # interest on the other line.
+        return max_(0, paid) + max_(0, carryover)
