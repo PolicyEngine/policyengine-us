@@ -72,13 +72,14 @@
   period: 2024
   absolute_error_margin: 0.01
   input:
-    ne_child_care_subsidy_countable_income: 200
+    ne_child_care_subsidy_gross_income: 200
     ne_child_care_subsidy_eligible: true
-    spm_unit_fpg: 100
+    ne_child_care_subsidy_fpg: 100
     spm_unit_pre_subsidy_childcare_expenses: 50
     state_code: NE
   output:
-    # $50 annual expense less the 7% historical family fee.
+    # $200 / 12 gross exceeds ceil($100 / 12) each month.
+    # $50 annual expenses less 7% * $200 is $36.
     ne_child_care_subsidy: 36
 
 - name: Case 6, an unreported care schedule falls back to billed expenses.
@@ -103,3 +104,30 @@
   output:
     # $100 monthly billed expenses less the $40 family fee.
     ne_child_care_subsidy: 60
+
+- name: Case 7, a verified unborn child makes the historical subsidy fee-free.
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        employment_income: {2024: 24_000}
+        ne_child_care_subsidy_verified_unborn_children: 1
+      infant:
+        age: {2024: 0}
+        immigration_status: {2024: CITIZEN}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 6_000}
+    households:
+      home:
+        members: [parent, infant]
+        state_code: {2024: NE}
+  output:
+    # $2,000 gross is below $25,820 / 12, so the fee is $0.
+    # $6,000 / 12 in expenses less $0 is a $500 monthly subsidy.
+    ne_child_care_subsidy_fpg: 2_151.67
+    ne_child_care_subsidy_family_fee: 0
+    ne_child_care_subsidy: 500

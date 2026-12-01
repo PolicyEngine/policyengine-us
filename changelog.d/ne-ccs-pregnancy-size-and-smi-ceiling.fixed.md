@@ -1,1 +1,1 @@
-Count unborn children from verified pregnancies in Nebraska Child Care Subsidy family size. Round up the ongoing income limit to match the October 2026 schedule.
+Use monthly verified unborn-child counts and Nebraska's subsidy family rules for child care income limits and fees. Apply the 85% state median income ceiling at redetermination, match the October 2026 published ceilings, and use the published 2016 poverty guidelines for historical calculations.

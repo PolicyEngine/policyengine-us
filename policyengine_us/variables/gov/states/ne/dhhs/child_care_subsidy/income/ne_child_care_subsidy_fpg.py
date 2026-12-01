@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class ne_child_care_subsidy_fpg(Variable):
@@ -15,13 +16,7 @@ class ne_child_care_subsidy_fpg(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p_subsidy = parameters(period).gov.states.ne.dhhs.child_care_subsidy
-        current_pregnancies = spm_unit.sum(
-            spm_unit.members("current_pregnancies", period.this_year)
-        )
-        size = spm_unit("spm_unit_size", period.this_year) + where(
-            p_subsidy.count_unborn_children, current_pregnancies, 0
-        )
+        size = spm_unit("ne_child_care_subsidy_family_size", period)
         # Nebraska publishes updated subsidy standards each October. Months
         # before October therefore continue to use the prior year's FPG.
         state_group = spm_unit.household("state_group_str", period.this_year)
@@ -30,7 +25,4 @@ class ne_child_care_subsidy_fpg(Variable):
             instant_str = f"{year}-10-01"
         else:
             instant_str = f"{year - 1}-10-01"
-        p = parameters(instant_str).gov.hhs.fpg
-        return (
-            p.first_person[state_group] + p.additional_person[state_group] * (size - 1)
-        ) / MONTHS_IN_YEAR
+        return fpg(size, state_group, instant_str, parameters) / MONTHS_IN_YEAR

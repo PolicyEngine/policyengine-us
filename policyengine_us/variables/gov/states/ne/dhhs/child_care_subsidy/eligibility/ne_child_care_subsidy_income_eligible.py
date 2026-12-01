@@ -32,8 +32,10 @@ class ne_child_care_subsidy_income_eligible(Variable):
             np.round(current_period_smi),
         )
         initial_eligible = income <= initial_limit
-        redetermination_eligible = income < redetermination_limit
         current_period_eligible = income <= current_period_limit
+        redetermination_eligible = (
+            income < redetermination_limit
+        ) & current_period_eligible
         categorical = spm_unit("ne_child_care_subsidy_categorical_waived", period)
         return categorical | select(
             [at_redetermination, enrolled],

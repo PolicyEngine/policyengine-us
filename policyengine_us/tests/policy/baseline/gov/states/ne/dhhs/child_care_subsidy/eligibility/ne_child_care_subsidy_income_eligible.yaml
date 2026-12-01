@@ -189,7 +189,7 @@
     people:
       parent:
         age: {2026: 30}
-        is_pregnant: {2026: true}
+        ne_child_care_subsidy_verified_unborn_children: 1
         employment_income: {2026: 43_200}
         is_tax_unit_head_or_spouse: {2026: true}
       infant:
@@ -279,3 +279,120 @@
     ne_child_care_subsidy_income_eligible: [true, false]
     # min($24,000 / 12, $66.35 * 20) - $0 = $1,327 at the ceiling.
     ne_child_care_subsidy: [1_327, 0]
+
+- name: Case 18, a pregnancy report without proof leaves the family size unchanged.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        employment_income: {2026: 43_200}
+      infant:
+        age: {2026: 0}
+    households:
+      home:
+        members: [parent, infant]
+        state_code: {2026: NE}
+  output:
+    # $21,640 / 12 and $121,844 * 0.68 / 12 for two people.
+    # $3,600 is above ceil($21,640 / 12 * 1.85) = $3,337.
+    ne_child_care_subsidy_fpg: 1_803.33
+    ne_child_care_subsidy_smi: 6_904.49
+    ne_child_care_subsidy_income_eligible: false
+
+- name: Case 19, a minor parent and child form a separate family from the pregnant grandparent.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: {2026: 44}
+        person_id: {2026: 1}
+        ne_child_care_subsidy_verified_unborn_children: 1
+      minor_parent:
+        age: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      infant:
+        age: {2026: 0}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+    spm_units:
+      family:
+        members: [grandparent, minor_parent, infant]
+        ne_child_care_subsidy_countable_income: 4_500
+    households:
+      home:
+        members: [grandparent, minor_parent, infant]
+        state_code: {2026: NE}
+  output:
+    # The minor parent and infant use $21,640 / 12 and $121,844 * 0.68 / 12.
+    # $4,500 exceeds ceil($21,640 / 12 * 1.85) = $3,337.
+    ne_child_care_subsidy_fpg: 1_803.33
+    ne_child_care_subsidy_smi: 6_904.49
+    ne_child_care_subsidy_income_eligible: false
+
+- name: Case 20, redetermination also applies the 85 percent SMI ceiling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 38}
+        ne_child_care_subsidy_verified_unborn_children: 1
+      child1: {age: {2026: 5}}
+      child2: {age: {2026: 5}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 5}}
+      child5: {age: {2026: 5}}
+      child6: {age: {2026: 5}}
+      child7: {age: {2026: 5}}
+      child8: {age: {2026: 5}}
+      child9: {age: {2026: 5}}
+      child10: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        ne_child_care_subsidy_countable_income: 13_000
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: true
+    households:
+      home:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        state_code: {2026: NE}
+  output:
+    # 11 born + 1 unborn = 12. 200% FPG = 2 * ($15,960 + 11 * $5,680) / 12.
+    # 85% SMI = $121,844 * (1.32 + 6 * 0.03) / 12 * 0.85 = $12,945.93.
+    # $13,000 is below $13,073.33 but above the SMI ceiling of $12,946.
+    ne_child_care_subsidy_fpg: 6_536.67
+    ne_child_care_subsidy_smi: 15_230.50
+    ne_child_care_subsidy_income_eligible: false
+
+- name: Case 21, income equal to 200 percent FPG fails redetermination.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child1: {age: {2026: 4}}
+      child2: {age: {2026: 5}}
+      child3: {age: {2026: 6}}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: true
+    households:
+      home:
+        members: [parent, child1, child2, child3]
+        state_code: {2026: NE}
+    axes:
+      - - name: ne_child_care_subsidy_countable_income
+          min: 5_499
+          max: 5_500
+          count: 2
+          period: 2026-10
+  output:
+    # 2 * ($15,960 + 3 * $5,680) / 12 = $5,500. The statute requires less.
+    ne_child_care_subsidy_income_eligible: [true, false]
