@@ -1,3 +1,10 @@
+## [2.160.1] - 2026-12-01
+
+### Fixed
+
+- Fix the Social Security input state-machine test helper for policyengine-core 3.39.0, which adds read-only simulations.
+
+
 ## [2.160.0] - 2026-12-01
 
 ### Added
