@@ -139,7 +139,7 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # The non-working spouse is a head/spouse with no qualifying activity.
+    # The non-working spouse has no qualifying activity.
     ks_ccap_activity_eligible: false
 
 - name: Case 6, TANF-enrolled family is eligible with no working caretaker.
@@ -192,9 +192,7 @@
     # $7,163 / (19 * 52) = $7.25 per hour, but 19 < 20 hours.
     ks_ccap_activity_eligible: false
 
-# Edge case: degenerate unit with no head/spouse caretaker. With no caretaker,
-# has_caretaker is false and the non-TANF path returns false.
-- name: Case 8, unit with no head or spouse is not activity eligible.
+- name: Case 8, child-only unit is not activity eligible.
   period: 2025-01
   input:
     people:
@@ -210,7 +208,7 @@
         members: [person1]
         state_code: KS
   output:
-    # No tax-unit head or spouse -> has_caretaker is false -> ineligible.
+    # The child is the only household member, so there is no caretaker.
     ks_ccap_activity_eligible: false
 
 - name: Case 9, parent at 20 hours and below the federal minimum wage is ineligible.
@@ -275,6 +273,153 @@
         state_code: KS
   output:
     # $24,000 / (20 * 52) = $23.08 per hour for the head.
-    # -$8,320 / (20 * 52) = -$8 per hour for the spouse, below $7.25.
-    # The combined rate is $15,680 / (40 * 52) = $7.54 per hour.
+    # The spouse's loss counts as $0, so the spouse earns $0 per hour.
+    # Even the pooled $24,000 / (40 * 52) = $11.54 does not qualify them.
+    ks_ccap_activity_eligible: false
+
+- name: Case 11, current 26-week job pays the federal hourly floor.
+  period: 2026-05
+  input: &single_parent
+    people:
+      parent: &parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 26}
+        employment_income_before_lsr: {2026: 3_770}
+      child: &child {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units: {tax_unit: {members: [parent, child]}}
+    spm_units: {spm_unit: {members: [parent, child], is_tanf_enrolled: false}}
+    households: {household: {members: [parent, child], state_code: {2026: KS}}}
+  output:
+    # $3,770 / (20 x 26) = $7.25 per hour.
+    ks_ccap_activity_eligible: true
+
+- name: Case 12, fractional hours at exactly the hourly floor.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent: &fractional_hours
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 20.03}
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 7_551.31}
+      child: *child
+  output:
+    # 20.03 x 52 x $7.25 = $7,551.31.
+    ks_ccap_activity_eligible: true
+
+- name: Case 13, one cent below the floor for fractional hours.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *fractional_hours
+        employment_income_before_lsr: {2026: 7_551.30}
+      child: *child
+  output:
+    # $7,551.30 < 20.03 x 52 x $7.25 = $7,551.31.
+    ks_ccap_activity_eligible: false
+
+- name: Case 14, a side business loss does not reduce wages.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 25}
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 10_400}
+        self_employment_income_before_lsr: {2026: -1_500}
+      child: *child
+  output:
+    # Twenty wage hours plus five business hours per week. The $1,500
+    # loss contributes $0. $10,400 / (25 x 52) = $8 per hour.
+    ks_ccap_activity_eligible: true
+
+- name: Case 15, the standard business deduction reduces earnings below the floor.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent: &business
+        <<: *parent
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 0}
+        self_employment_income_before_lsr: {2026: 8_000}
+        ks_ccap_self_employment_gross_income: {2026: 8_000}
+      child: *child
+  output:
+    # ($8,000 - 25% x $8,000) / (20 x 52) = $5.77 per hour.
+    ks_ccap_activity_eligible: false
+
+- name: Case 16, higher approved actual business costs replace the standard deduction.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *business
+        self_employment_income_before_lsr: {2026: 8_000}
+        ks_ccap_self_employment_gross_income: {2026: 12_000}
+        ks_ccap_self_employment_expenses: {2026: 5_000}
+      child: *child
+  output:
+    # The 25% standard is $3,000. Actual costs leave $7,000, or
+    # $7,000 / (20 x 52) = $6.73 per hour.
+    ks_ccap_activity_eligible: false
+
+- name: Case 17, a college student who is a tax dependent still qualifies as a caretaker.
+  period: 2026-05
+  input:
+    people:
+      grandparent:
+        age: {2026: 52}
+        employment_income_before_lsr: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 6_240}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child: *child
+    tax_units: {tax_unit: {members: [grandparent, parent, child]}}
+    spm_units: {spm_unit: {members: [grandparent, parent, child], is_tanf_enrolled: false}}
+    households: {household: {members: [grandparent, parent, child], state_code: {2026: KS}}}
+  output:
+    # The grandparent's $24,000 / (40 x 52) exceeds the floor. The
+    # applying parent earns $6,240 / (20 x 52) = $6 per hour and fails.
+    ks_ccap_activity_eligible: false
+
+- name: Case 18, new self-employment approval applies only during the approved period.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent: &new_business
+        <<: *business
+        self_employment_income_before_lsr: {2026: 6_240}
+        ks_ccap_self_employment_gross_income: {2026: 8_320}
+        ks_ccap_new_self_employment_approved: {2026-05: true}
+      child: *child
+  output:
+    # $8,320 x 75% / (20 x 52) = $6 per hour. The person works 20 hours
+    # and is approved in May. The usual floor applies at the next review.
+    ks_ccap_activity_eligible: {2026-05: true, 2026-06: false}
+
+- name: Case 19, approved new self-employment still requires 20 hours.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *new_business
+        weekly_hours_worked_before_lsr: {2026: 19}
+      child: *child
+  output:
+    # Approval waives the wage floor, but 19 hours is below 20.
     ks_ccap_activity_eligible: false
