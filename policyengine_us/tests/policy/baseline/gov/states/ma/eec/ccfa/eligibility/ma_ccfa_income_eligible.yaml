@@ -127,3 +127,169 @@
   output:
     ma_ccfa_income_eligible:
       2020-01: true
+
+- name: Case 9, the 2026 SMI update takes effect in October.
+  # $97,000 / 12 = $8,083.33. For two people, the monthly ceiling goes
+  # from $165,955 * 0.68 * 0.85 / 12 = $7,993.50 to
+  # $171,749 * 0.68 * 0.85 / 12 = $8,272.58.
+  period: 2026
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income_before_lsr:
+          2026: 97_000
+        weekly_hours_worked_before_lsr:
+          2026: 30
+      child:
+        age:
+          2026: 3
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code:
+          2026: MA
+        county_str:
+          2026: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_income_eligible:
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    ma_ccfa_eligible:
+      2026-09: false
+      2026-10: true
+
+- name: Case 10, a family of two qualifies at the ceiling and fails above it.
+  # $165,955 * 0.68 * 0.85 = $95,921.99, or $7,993.50 per month.
+  # $95,940 / 12 = $7,995.00, which exceeds the monthly ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: MA
+    axes:
+      - - name: employment_income_before_lsr
+          min: 95_921.99
+          max: 95_940
+          count: 2
+          period: 2026
+  output:
+    ma_ccfa_countable_income: [7_993.50, 7_995.00]
+    ma_ccfa_income_eligible: [true, false]
+
+- name: Case 11, a family of six qualifies at 85 percent of SMI.
+  # $165,955 * 1.32 * 0.85 / 12 = $15,516.7925.
+  period: 2026-01
+  input:
+    spm_unit_size: 6
+    state_code: MA
+    ma_ccfa_countable_income: 15_516.7925
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: Case 12, a family of ten qualifies at 85 percent of SMI.
+  # $165,955 * (1.32 + 4 * 0.03) * 0.85 / 12 = $16,927.41.
+  period: 2026-01
+  input:
+    spm_unit_size: 10
+    state_code: MA
+    ma_ccfa_countable_income: 16_927.41
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: Case 13, a family of eleven qualifies at 85 percent of SMI.
+  # $165,955 * (1.32 + 5 * 0.03) * 0.85 / 12 = $17,280.064375.
+  period: 2026-01
+  input:
+    spm_unit_size: 11
+    state_code: MA
+    ma_ccfa_countable_income: 17_280.064375
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: Case 14, the 2024 SMI update takes effect in October.
+  # $52,000 / 12 = $4,333.33. At 50% SMI for two people, the monthly
+  # ceiling goes from the published FY2024 monthly amount of $4,122 to
+  # $157,680 * 0.68 * 0.50 / 12 = $4,467.60.
+  period: 2024
+  input:
+    spm_unit_size:
+      2024: 2
+    state_code:
+      2024: MA
+    ma_ccfa_countable_income:
+      2024: 52_000
+  output:
+    ma_ccfa_income_eligible:
+      2024-09: false
+      2024-10: true
+      2024-11: true
+      2024-12: true
+
+- name: Case 15, the 2025 SMI update takes effect in October.
+  # $55,000 / 12 = $4,583.33. At 50% SMI for two people, the monthly
+  # ceiling goes from $157,680 * 0.68 * 0.50 / 12 = $4,467.60 to
+  # $165,955 * 0.68 * 0.50 / 12 = $4,702.06.
+  period: 2025
+  input:
+    spm_unit_size:
+      2025: 2
+    state_code:
+      2025: MA
+    ma_ccfa_countable_income:
+      2025: 55_000
+  output:
+    ma_ccfa_income_eligible:
+      2025-09: false
+      2025-10: true
+      2025-11: true
+      2025-12: true
+
+- name: Case 16, a family of eleven qualifies at the October 2026 ceiling.
+  # $171,749 * (1.32 + 5 * 0.03) * 0.85 / 12 = $17,883.364625.
+  # An income of $17,883.37 is above the ceiling when compared in cents.
+  period: 2026-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      family:
+        members: [person1]
+        spm_unit_size:
+          2026: 11
+    households:
+      family:
+        members: [person1]
+        state_code:
+          2026: MA
+    axes:
+      - - name: ma_ccfa_countable_income
+          min: 17_883.364625
+          max: 17_883.37
+          count: 2
+          period: 2026-10
+  output:
+    ma_ccfa_income_eligible: [true, false]
