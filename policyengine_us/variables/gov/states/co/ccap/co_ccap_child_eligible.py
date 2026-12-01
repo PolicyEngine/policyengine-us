@@ -10,6 +10,7 @@ class co_ccap_child_eligible(Variable):
     label = "Child eligibility for Colorado Child Care Assistance Program"
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=17",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=6",
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=35",
         "https://spl.cde.state.co.us/artemis/huserials/hu62510internet/hu62510202527internet.pdf#page=23",
     )
@@ -29,4 +30,10 @@ class co_ccap_child_eligible(Variable):
             disabled | court_supervision, p.disabled_age_limit, p.age_limit
         )
         age_eligible = person("age", period.this_year) < age_limit
-        return age_eligible & person("is_tax_unit_dependent", period.this_year)
+        dependent = person("is_tax_unit_dependent", period.this_year)
+        status_eligible = where(
+            parameters(period).gov.states.co.ccap.child_status_test_in_effect,
+            person("is_ccdf_immigration_eligible_child", period.this_year),
+            True,
+        )
+        return age_eligible & dependent & status_eligible

@@ -52,3 +52,60 @@
   output:
     co_ccap_child_eligible:
       2015-01: true
+
+- name: October redetermination checks each child's citizenship or legal residence.
+  period: 2026-10
+  input:
+    people:
+      adult_1: &adult
+        age: {"2026": 35}
+        employment_income: {"2026": 12_000}
+        weekly_hours_worked_before_lsr: {"2026": 20}
+        immigration_status: {"2026": UNDOCUMENTED}
+      child_1: &child
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": UNDOCUMENTED}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        pre_subsidy_childcare_expenses: {"2026": 12_000}
+      adult_2: *adult
+      child_2:
+        <<: *child
+        immigration_status: {"2026": CITIZEN}
+      adult_3: *adult
+      child_3:
+        <<: *child
+        immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
+    spm_units:
+      family_1: &family
+        members: [adult_1, child_1]
+        spm_unit_assets: {"2026": 0}
+        co_ccap_is_in_entry_process: {"2026": false}
+        co_ccap_is_in_re_determination_process: {"2026": true}
+      family_2:
+        <<: *family
+        members: [adult_2, child_2]
+      family_3:
+        <<: *family
+        members: [adult_3, child_3]
+    households:
+      home_1: &home
+        members: [adult_1, child_1]
+        state_code: {"2026": CO}
+        county: {"2026": DENVER_COUNTY_CO}
+      home_2:
+        <<: *home
+        members: [adult_2, child_2]
+      home_3:
+        <<: *home
+        members: [adult_3, child_3]
+  output:
+    # All children are age 4 and dependents. From September, only the
+    # citizen and permanent resident qualify. The adults' status has no effect.
+    co_ccap_child_eligible:
+      2026-08: [false, true, false, true, false, true]
+      2026-10: [false, false, false, true, false, true]
+    # Monthly wages and care each equal $12,000 / 12 = $1,000.
+    # Eligible families receive $1,000 − ($1,000 × 1%) = $990.
+    co_ccap_subsidy: [0, 990, 990]

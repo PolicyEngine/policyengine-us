@@ -1,0 +1,13 @@
+description: Colorado applies the child care asset limit at application and redetermination under the August 2026 rules.
+values:
+  2015-01-01: false
+  2026-08-14: true
+metadata:
+  unit: bool
+  period: month
+  label: Colorado CCAP asset test in effect
+  reference:
+    - title: 8 CCR 1403-1, section 3.111(H)(5)(c), page 46
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=46
+    - title: 8 CCR 1403-1, section 3.113(A)(1)(d), page 59
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=59

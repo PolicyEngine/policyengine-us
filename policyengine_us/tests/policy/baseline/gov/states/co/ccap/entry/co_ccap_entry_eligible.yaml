@@ -41,3 +41,16 @@
   output:
     co_ccap_entry_eligible: 
       2023-01: false
+
+- name: Entry accepts total assets up to one million dollars.
+  period: 2026-09
+  input:
+    co_ccap_entry_income_eligible: {"2026-08": [true, true, true], "2026-09": [true, true, true]}
+    co_ccap_eligible_children: {"2026-08": [1, 1, 1], "2026-09": [1, 1, 1]}
+    spm_unit_assets: {"2026": [999_999, 1_000_000, 1_000_001]}
+  output:
+    co_ccap_entry_eligible:
+      # Monthly eligibility uses the rule in effect at the start of the month.
+      2026-08: [true, true, true]
+      # $999,999 and $1,000,000 are at or below the cap. $1,000,001 exceeds it.
+      2026-09: [true, true, false]

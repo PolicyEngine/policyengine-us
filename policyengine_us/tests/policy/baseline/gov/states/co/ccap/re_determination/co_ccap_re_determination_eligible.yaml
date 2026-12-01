@@ -21,3 +21,54 @@
     co_ccap_eligible_children: 1
   output:
     co_ccap_re_determination_eligible: false
+
+- name: CO6 redetermination at and one dollar above the asset cap.
+  period: 2026-10
+  input:
+    people:
+      adult_above_limit: &adult
+        age: {"2026": 35}
+        employment_income: {"2026": 12_000}
+        weekly_hours_worked_before_lsr: {"2026": 20}
+        bank_account_assets: {"2026": 1_000_001}
+      child_above_limit: &child
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        pre_subsidy_childcare_expenses: {"2026": 7_200}
+      adult_at_limit:
+        <<: *adult
+        bank_account_assets: {"2026": 1_000_000}
+      child_at_limit: *child
+    spm_units:
+      family_above_limit: &family
+        members: [adult_above_limit, child_above_limit]
+        spm_unit_assets: {"2026": 1_000_001}
+        co_ccap_is_in_entry_process: {"2026": false}
+        co_ccap_is_in_re_determination_process: {"2026": true}
+      family_at_limit:
+        <<: *family
+        members: [adult_at_limit, child_at_limit]
+        spm_unit_assets: {"2026": 1_000_000}
+    households:
+      home_above_limit: &home
+        members: [adult_above_limit, child_above_limit]
+        state_code: {"2026": CO}
+        county: {"2026": DENVER_COUNTY_CO}
+      home_at_limit:
+        <<: *home
+        members: [adult_at_limit, child_at_limit]
+  output:
+    # Monthly wages are $12,000 / 12 = $1,000 for each family.
+    co_ccap_countable_income: [1_000, 1_000]
+    # $1,000,001 exceeds the cap. $1,000,000 equals it.
+    co_ccap_re_determination_eligible: [false, true]
+    co_ccap_eligible: [false, true]
+    # The eligible family pays a $1,000 × 1% = $10 fee and receives
+    # $7,200 / 12 − $10 = $590. The ineligible family receives $0.
+    co_ccap_subsidy: [0, 590]
+    # The asset test applies from September. 8 × $590 = $4,720 and
+    # 12 × $590 = $7,080, respectively.
+    co_child_care_subsidies: {"2026": [4_720, 7_080]}
