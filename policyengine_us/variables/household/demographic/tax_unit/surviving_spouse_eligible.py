@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     tax_unit_parent_indices,
 )
 
@@ -18,7 +19,8 @@ class surviving_spouse_eligible(Variable):
         "link naming the filer also confirms a child relationship. When the "
         "relationship remains unknown, the ordinary dependency test applies. "
         "The dependent must share the filer's modeled household, and the "
-        "filer must not have remarried."
+        "filer must not have remarried. A child filing jointly in another "
+        "tax unit can qualify through surviving_spouse_joint_return_child_id."
     )
     reference = (
         "https://www.irs.gov/irb/2017-07_IRB",
@@ -103,6 +105,9 @@ class surviving_spouse_eligible(Variable):
         household = person.household.reference_entity.members_entity_id
         shares_home = (head >= 0) & (household == household[np.maximum(head, 0)])
         has_qualifying_child = tax_unit.any(is_dependent & is_child & shares_home)
+        has_qualifying_child |= _has_qualifying_joint_return_child(
+            tax_unit, period, is_head & is_surviving_spouse, unit
+        )
 
         # A married couple can head two separate tax units.
         in_couple = person.marital_unit.nb_persons() == 2
@@ -110,3 +115,28 @@ class surviving_spouse_eligible(Variable):
             is_head & in_couple
         )
         return surviving_spouse_head & has_qualifying_child & ~remarried
+
+
+def _has_qualifying_joint_return_child(tax_unit, period, is_widowed_head, units):
+    child_id = tax_unit("surviving_spouse_joint_return_child_id", period)
+    if not np.any(child_id):
+        return child_id != 0
+
+    person = tax_unit.members
+    child_id = tax_unit.project(child_id)
+    person_id = person("person_id", period)
+    joint_filer = person.tax_unit("tax_unit_married", period) & person(
+        "is_tax_unit_head_or_spouse", period
+    )
+    matches = np.zeros(person.count, dtype=int)
+    qualifies = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        names_member = (
+            is_widowed_head
+            & (child_id != 0)
+            & (member >= 0)
+            & (person_id[member] == child_id)
+        )
+        matches += names_member
+        qualifies |= names_member & (units[member] != units) & joint_filer[member]
+    return tax_unit.any(qualifies & (matches == 1))

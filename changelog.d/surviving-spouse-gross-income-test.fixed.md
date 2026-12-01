@@ -1,1 +1,1 @@
-Removed the gross income test for confirmed children and stepchildren of surviving spouses and excluded known nonqualifying dependents, children living in a separate household, and remarried filers.
+Waive the gross income test for confirmed children and stepchildren of widowed filers. Allow an otherwise qualifying child who files jointly in a separate tax unit. Check household membership for the head-of-household fallback and recognize cohabiting spouses who file separately.

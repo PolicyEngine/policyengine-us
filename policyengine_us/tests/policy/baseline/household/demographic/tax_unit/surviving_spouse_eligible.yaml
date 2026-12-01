@@ -692,7 +692,6 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
-        taxable_pension_income: 20_000
     tax_units:
       head_unit:
         members: [head, grandmother]
@@ -702,6 +701,9 @@
       household:
         members: [head, mother, grandmother]
   output:
+    # $0 < $5,200 gives one ordinary child dependent in the first return.
+    # Two parent links identify a grandmother, so zero children qualify.
+    tax_unit_child_dependents: [1, 0]
     surviving_spouse_eligible: [false, false]
 
 - name: Unmarked adult sibling with $12,000 of wages does not qualify.

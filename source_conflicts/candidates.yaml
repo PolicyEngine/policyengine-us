@@ -18076,7 +18076,7 @@ candidates:
     url: https://www.law.cornell.edu/uscode/text/26/2#a_1_B
   - kind: instructions
     citation: 2025 Form 1040 instructions, page 15, Qualifying Surviving Spouse item 2
-    url: https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=15
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=15
   - kind: guidance
     citation: REG-137604-07 preamble (I.R.B. 2017-7), proposed regulations
     url: https://www.irs.gov/irb/2017-07_IRB
@@ -18088,9 +18088,9 @@ candidates:
   example: A widowed filer with a confirmed adult child earning $12,000 in wages is SINGLE on main.
     The draft PR gives SURVIVING_SPOUSE and a $31,500 basic standard deduction when the child shares the household.
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
-    - policyengine_us/variables/household/demographic/tax_unit/tax_unit_child_dependents.py
+    - policyengine_us/variables/household/demographic/tax_unit/surviving_spouse_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10273
   state: unreviewed

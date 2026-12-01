@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    tax_unit_parent_indices,
+)
+from policyengine_us.variables.household.demographic.tax_unit._cohabiting_spouses import (
+    has_cohabiting_spouse_in_separate_tax_unit,
+)
 
 
 class head_of_household_eligible(Variable):
@@ -6,7 +12,8 @@ class head_of_household_eligible(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Qualifies for head of household filing status"
-    reference = "https://www.law.cornell.edu/uscode/text/26/2#b"
+    # PDF pages 14-15
+    reference = "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=14"
 
     def formula(tax_unit, period, parameters):
         # tax_unit_married is true iff a spouse is present in this tax unit.
@@ -18,12 +25,15 @@ class head_of_household_eligible(Variable):
         # creating a circular dependency through filing_status -> hoh_eligible.
         married = tax_unit("tax_unit_married", period)
         person = tax_unit.members
+        cohabiting_separate_filer = has_cohabiting_spouse_in_separate_tax_unit(
+            tax_unit, period
+        )
         # IRC 7703(b) "considered unmarried" applies to the taxpayer (head or
         # spouse), not to dependents. A separated dependent must not trigger
         # the 7703(b) child-only qualifying-person path.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_separated = tax_unit.any(is_head_or_spouse & person("is_separated", period))
-        # Qualifying children and permanently disabled always count
+        # Qualifying children and permanently disabled dependents can count.
         is_qualifying_child = person("is_qualifying_child_dependent", period)
         is_disabled_dependent = person(
             "is_permanently_and_totally_disabled", period
@@ -36,7 +46,17 @@ class head_of_household_eligible(Variable):
             | is_disabled_dependent
             | (is_qualifying_relative & is_related)
         )
-        has_qualifying_person = tax_unit.sum(is_hoh_qualifying) > 0
+        household = person.household.reference_entity.members_entity_id
+        is_head = person("is_tax_unit_head", period)
+        heads_household = person.tax_unit.max(where(is_head, household, -1))
+        lives_with_head = household == heads_household
+        # A dependent parent can qualify through a separate home.
+        is_parent = person("is_parent_of_filer_or_spouse", period).copy()
+        for parent in tax_unit_parent_indices(person, period):
+            is_parent[parent[is_head & (parent >= 0)]] = True
+        has_qualifying_person = tax_unit.any(
+            is_hoh_qualifying & (lives_with_head | is_parent)
+        )
         # IRC 7703(b) treated-unmarried status supports HoH only through the
         # child-abode path, not the broader qualifying-relative route.
         # IRC 7703(b)(1) further requires the taxpayer to file a separate
@@ -51,12 +71,8 @@ class head_of_household_eligible(Variable):
         treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         surviving_spouse = tax_unit("surviving_spouse_eligible", period)
-        unmarried_qualifies = has_qualifying_person & ~married & ~is_separated
-        # ~married masks the JOINT-with-is_separated=true case: a JOINT
-        # filer cannot use IRC 7703(b)(1) because they have not filed a
-        # separate return. MFS filers (spouse in a different tax unit) have
-        # married=false and continue to qualify via this branch.
-        separated_qualifies = (
-            treated_unmarried_qualifies & is_separated & ~married & lived_apart
-        )
-        return (unmarried_qualifies | separated_qualifies) & ~surviving_spouse
+        eligible = ~married & ~cohabiting_separate_filer & ~surviving_spouse
+        unmarried_qualifies = has_qualifying_person & ~is_separated
+        # Spouses who file separately can qualify when they live apart.
+        separated_qualifies = treated_unmarried_qualifies & is_separated & lived_apart
+        return eligible & (unmarried_qualifies | separated_qualifies)
