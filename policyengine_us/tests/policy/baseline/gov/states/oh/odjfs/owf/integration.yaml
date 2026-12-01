@@ -224,3 +224,38 @@
     oh_owf_payment_standard: 640
     oh_owf_income_eligible: true
     oh_owf_eligible: true
+
+- name: Continuing Ohio Works First families receive payment at the ten-dollar minimum
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+    axes:
+      - - name: employment_income_before_lsr
+          min: 18_120
+          max: 18_144
+          count: 3
+          period: 2026
+  output:
+    # Annual wages of $18,120, $18,132, and $18,144 give monthly wages of
+    # $1,510, $1,511, and $1,512. Subtract $250 and count half of the remainder.
+    oh_owf_countable_income: [630, 630.5, 631]
+    oh_owf_eligible: [true, true, true]
+    # ACT 297 sets the standard at $640. Subtracting countable income gives
+    # $10, $9.50, and $9. OAC 5101:1-23-40(E) allows only the $10 payment.
+    oh_owf: [10, 0, 0]

@@ -1,0 +1,15 @@
+description: Ohio applies this minimum monthly payment under the Ohio Works First program.
+
+values:
+  0000-01-01: 0
+  2023-10-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Ohio Works First minimum payment
+  reference:
+    - title: Ohio Administrative Code § 5101:1-23-40(E) (effective October 1, 2023)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20231001.pdf#page=5
+    - title: Ohio Administrative Code § 5101:1-23-40(E) (effective November 1, 2026)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20261101.pdf#page=4
