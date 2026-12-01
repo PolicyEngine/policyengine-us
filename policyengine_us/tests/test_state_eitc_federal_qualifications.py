@@ -146,17 +146,24 @@ def assert_invariants(households, year, r):
     assert not (age_path & federal_age).any()
     assert not (age_path & ~childless).any()
     assert not (age_path & ~r["filer_meets_eitc_identification_requirements"]).any()
-    # A federally eligible filer gets exactly 40% of the federal credit,
-    # whatever its size, and nothing else.
-    eligible = nj & r["eitc_eligible"]
-    np.testing.assert_allclose(
-        r["nj_eitc"][eligible], nj_match * r["eitc"][eligible], atol=tol
+    # The regular match uses the allowable federal amount even when the
+    # filer omits the federal claim.
+    pro_forma = np.minimum(
+        r["eitc_phased_in"],
+        np.maximum(0, r["eitc_maximum"] - r["eitc_reduction"]),
     )
-    # A New Jersey filer who meets the federal age test, or has a qualifying
-    # child, gets 40% of the federal credit and never the age-path amount.
+    eligible = nj & r["eitc_eligible"]
+    regular_match = nj_match * np.where(r["eitc"] > 0, r["eitc"], pro_forma)
+    np.testing.assert_allclose(
+        r["nj_eitc"][eligible], regular_match[eligible], atol=tol
+    )
+    # A filer who meets the federal age test or has a qualifying child
+    # receives the regular match if eligible, and otherwise gets zero.
     federal_only = nj & (federal_age | ~childless)
     np.testing.assert_allclose(
-        r["nj_eitc"][federal_only], nj_match * r["eitc"][federal_only], atol=tol
+        r["nj_eitc"][federal_only],
+        np.where(eligible, regular_match, 0)[federal_only],
+        atol=tol,
     )
     # Otherwise the credit is 40% of the childless maximum or nothing.
     rest = nj & ~eligible
@@ -165,13 +172,23 @@ def assert_invariants(households, year, r):
         np.isclose(paid, 0, atol=tol)
         | np.isclose(paid, nj_match * childless_maximum, atol=tol)
     ), paid
-    # The age path pays only when a federal credit recomputed without the age
-    # test would be positive (the federal earned income and AGI limits).
-    pro_forma = np.minimum(
-        r["eitc_phased_in"],
-        np.maximum(0, r["eitc_maximum"] - r["eitc_reduction"]),
+    # First zero band or statutory limit in Pub. 596's childless columns
+    # (nonjoint, joint). The 2026 limits are from Rev. Proc. 2025-32.
+    nonjoint_limit, joint_limit = {
+        2021: (21_430, 27_380),
+        2022: (16_480, 22_600),
+        2025: (19_100, 26_214),
+        2026: (19_540, 26_820),
+    }[year]
+    positive_table_credit = np.array(
+        [
+            h["wages"] >= 1
+            and h["wages"] + h["unemployment"]
+            < (joint_limit if h["spouse_age"] is not None else nonjoint_limit)
+            for h in households
+        ]
     )
-    assert not (nj & (r["nj_eitc"] > 0) & ~r["eitc_eligible"] & (pro_forma <= 0)).any()
+    assert not (nj & (r["nj_eitc"] > 0) & ~eligible & ~positive_table_credit).any()
     assert (r["nj_eitc"] >= 0).all()
 
     # Maryland's pro forma is the federal computation without the minimum
@@ -212,7 +229,7 @@ def assert_invariants(households, year, r):
     # New Jersey pays such a filer who fails only the federal age test 40%
     # of the federal childless maximum whenever the federal credit
     # recomputed without the age test would be positive.
-    nj_age_only = nj & qualified & ~federal_age & (pro_forma > 0)
+    nj_age_only = nj & qualified & ~federal_age & positive_table_credit
     np.testing.assert_allclose(
         r["nj_eitc"][nj_age_only], nj_match * childless_maximum, atol=tol
     )

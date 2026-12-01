@@ -27,33 +27,26 @@ class nj_eitc(Variable):
             "nj_eitc_separate_filer_eligible", period
         )
 
-        # Section 1a(4): a childless filer "ineligible to claim the federal
-        # earned income tax credit due to age requirements" gets the match on
-        # "the federal maximum amount for taxpayers with no qualifying child"
-        # (2025 NJ-1040 line 58: "enter $260", 40% of $649). The filer must
-        # still meet the federal earned income and AGI limits, so the federal
-        # credit recomputed without the age test must be positive. Comparing the phase-in amount with the
-        # reduction instead would deny the credit to a low earner whose
-        # unearned income puts the reduction above the phase-in amount but
-        # below the maximum.
+        # Section 1a(1) bases the match on the amount that would be allowed.
+        # A paid amount can be supplied as an input. If none is paid, compute
+        # the allowable amount on the same schedule before federal take-up.
         phased_in = tax_unit("eitc_phased_in", period)
         maximum = tax_unit("eitc_maximum", period)
         reduction = tax_unit("eitc_reduction", period)
-        meets_federal_income_limits = min_(phased_in, max_(0, maximum - reduction)) > 0
-        childless_eitc_eligible = (
-            tax_unit("nj_childless_eitc_age_eligible", period)
-            & meets_federal_income_limits
+        allowable = min_(phased_in, max_(0, maximum - reduction))
+        paid = tax_unit("eitc", period)
+        regular_amount = where(paid > 0, paid, allowable)
+
+        # Section 1a(4) matches the federal childless maximum. The income
+        # gate checks the upper table limit, and the first table band starts
+        # at $1 of earned income. The phase-in rate is the credit at $1.
+        phase_in_rate = tax_unit("eitc_phase_in_rate", period)
+        age_path_eligible = tax_unit("nj_childless_eitc_age_eligible", period) & (
+            phased_in >= phase_in_rate
         )
-        federal_eitc = select(
-            [
-                federal_eitc_eligible,
-                childless_eitc_eligible,
-            ],
-            [
-                tax_unit("eitc", period),
-                p_fed.max.calc(0),
-            ],
+        federal_amount = select(
+            [federal_eitc_eligible, age_path_eligible],
+            [regular_amount, p_fed.max.calc(0)],
             default=0,
         )
-
-        return federal_eitc * p.match
+        return federal_amount * p.match

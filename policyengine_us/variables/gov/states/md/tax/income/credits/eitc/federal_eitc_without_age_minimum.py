@@ -7,7 +7,7 @@ class federal_eitc_without_age_minimum(Variable):
     entity = TaxUnit
     label = "Federal EITC without age minimum"
     unit = USD
-    documentation = "The federal EITC with the minimum age condition ignored; the maximum age condition and the bar on a childless filer who can be claimed as a dependent still apply, as does the bar on section 911 claimants."
+    documentation = "The federal EITC with the minimum age condition ignored; the maximum age condition and the bar on a childless filer who can be claimed as a dependent still apply, as do the federal marital and section 911 requirements."
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false",
@@ -55,10 +55,12 @@ class federal_eitc_without_age_minimum(Variable):
         investment_eligible = tax_unit("eitc_investment_income_eligible", period)
         filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)
         section_911_eligible = eitc_section_911_eligible(tax_unit, period)
+        marital_eligible = tax_unit("eitc_marital_eligible", period)
         return (
             min_(phased_in, max_(0, maximum - reduction))
             * investment_eligible
             * filer_has_ssn
             * demographic_eligible
             * section_911_eligible
+            * marital_eligible
         )

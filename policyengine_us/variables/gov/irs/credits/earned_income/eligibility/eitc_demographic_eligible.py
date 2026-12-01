@@ -28,28 +28,6 @@ class eitc_demographic_eligible(Variable):
             has_child = has_child | tax_unit.any(
                 person("is_eitc_qualifying_child", period)
             )
-        age = person("age", period)
-        # Relative parameter reference break branching in some states that
-        # modify EITC age limits.
-        min_age_non_student = parameters.gov.irs.credits.eitc.eligibility.age.min(
-            period
-        )
-        min_age_student = parameters.gov.irs.credits.eitc.eligibility.age.min_student(
-            period
-        )
-        student = person("is_full_time_student", period)
-        min_age = where(student, min_age_student, min_age_non_student)
-        max_age = parameters.gov.irs.credits.eitc.eligibility.age.max(period)
-        # IRC 32(c)(1)(A)(ii)(II): "attained age 25 but not attained age 65
-        # before the close of the taxable year". The parameter is the highest
-        # completed age that qualifies, so compare completed years: a filer
-        # aged 64.5 has not attained 65. The minimum already works for
-        # fractional ages. This reads `age` as the age at the close of the
-        # taxable year.
-        meets_age_requirements = (age >= min_age) & (np.floor(age) <= max_age)
-        # IRC § 32(c)(1)(A)(ii)(II) applies the age test to the filer or,
-        # on a joint return, either spouse — never to dependents.
-        is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
         # IRC § 32(c)(1)(A)(ii)(III): without a qualifying child, the filer
         # must not be a dependent of another taxpayer; on a joint return,
         # "neither you nor your spouse can be claimed as a dependent by another
@@ -60,7 +38,6 @@ class eitc_demographic_eligible(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         childless_eligible = (
-            tax_unit.any(meets_age_requirements & is_filer_or_spouse)
-            & ~dependent_elsewhere
+            tax_unit("eitc_childless_age_eligible", period) & ~dependent_elsewhere
         )
         return has_child | childless_eligible

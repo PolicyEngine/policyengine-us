@@ -10,8 +10,7 @@ class nj_childless_eitc_age_eligible(Variable):
         "Eligible for the New Jersey EITC as a filer without a qualifying child "
         "who is at least 18, fails the federal age requirements, and meets the "
         "federal identification, investment income, adjusted gross income and "
-        "section 911 requirements. nj_eitc also requires a positive federal "
-        "credit recomputed without the age test."
+        "section 911 requirements. nj_eitc also checks the earned income minimum."
     )
     definition_period = YEAR
     reference = (
@@ -50,24 +49,6 @@ class nj_childless_eitc_age_eligible(Variable):
         is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
         age_eligible = (age >= p.eligibility.age.min) & is_filer_or_spouse
 
-        # Section 1a(4) reaches only a filer who "is ineligible to claim the
-        # federal earned income tax credit due to age requirements": no filer
-        # or spouse meets the federal minimum and maximum ages, as tested in
-        # eitc_demographic_eligible. A childless filer who meets them gets 40%
-        # of the federal credit, not the age-path amount.
-        # Relative parameter reference break branching in some states that
-        # modify EITC age limits.
-        federal_age = parameters.gov.irs.credits.eitc.eligibility.age
-        student = person("is_full_time_student", period)
-        federal_min_age = where(
-            student, federal_age.min_student(period), federal_age.min(period)
-        )
-        # The federal maximum is the oldest eligible age in completed years.
-        meets_federal_age = (age >= federal_min_age) & (
-            np.floor(age) <= federal_age.max(period)
-        )
-        federal_age_ineligible = ~tax_unit.any(meets_federal_age & is_filer_or_spouse)
-
         # IRC 32(c)(1)(E) and 32(m): the filer and any spouse need a social
         # security number valid for the EITC. New Jersey waives only the age
         # requirements.
@@ -93,7 +74,7 @@ class nj_childless_eitc_age_eligible(Variable):
             & nj_separate_filer_eligible
             & no_qualifying_children
             & tax_unit.any(age_eligible)
-            & federal_age_ineligible
+            & ~tax_unit("eitc_childless_age_eligible", period)
             & filer_has_ssn
             & tax_unit("nj_eitc_income_eligible", period)
             & ~claims_section_911
