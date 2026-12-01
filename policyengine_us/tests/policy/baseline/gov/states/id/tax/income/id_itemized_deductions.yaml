@@ -209,3 +209,33 @@
     total_itemized_taxable_income_deductions: 117_325
     # 17,325 is less than the 359,400 excess. 17,325 × 35/37 = 16,388.513513…
     id_itemized_deductions: 16_388.513513513513
+
+- name: Idaho allowed deductions from a supplied pre-limit Schedule A total
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: ID
+    tax_unit_itemizes: true
+    id_salt_deduction: 0
+    total_itemized_taxable_income_deductions: 18_007.60
+  output:
+    # 18,007.60 × 35/37 - 0 = 17,034.216216…
+    id_itemized_deductions: 17_034.216216216216
+
+- name: Idaho subtracts state income tax before rounding a supplied Schedule A total
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: ID
+    tax_unit_itemizes: true
+    id_salt_deduction: 1_000
+    total_itemized_taxable_income_deductions: 18_007.60
+  output:
+    # 18,007.60 × 35/37 - 1,000 = 16,034.216216…
+    id_itemized_deductions: 16_034.216216216216

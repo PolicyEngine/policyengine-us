@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    calculate_itemized_deduction_before_rounding,
+)
 
 
 class amt_income_before_separate_addition(Variable):
@@ -72,10 +75,17 @@ class amt_income_before_separate_addition(Variable):
             if limitation.applies and limitation.obbb.applies
             else ()
         )
+        reduction_name = "itemized_taxable_income_deductions_reduction"
+
+        def reverse_reduction():
+            # Reverse section 68 on supplied totals and under the historical
+            # limitation (2017 Form 6251, line 6).
+            reduction = where(itemizes, tax_unit(reduction_name, period), 0)
+            return amt_income - reduction
+
         if itemized in itemizer_deductions and not any(
             has_input_for_period(tax_unit.simulation, variable, period)
             for variable in (
-                "taxable_income",
                 "taxable_income_deductions",
                 "taxable_income_deductions_if_itemizing",
                 itemized,
@@ -92,20 +102,33 @@ class amt_income_before_separate_addition(Variable):
                 - add(tax_unit, period, other_deductions)
                 - full_itemized
             )
-            return where(
-                itemizes,
+            amt_income_without_section_68 = (
                 income_without_section_68
                 + deductions_add_back
                 + amt_excluded_deductions
-                - tax_refunds,
-                amt_income,
+                - tax_refunds
+            )
+            if not has_input_for_period(tax_unit.simulation, "taxable_income", period):
+                return where(itemizes, amt_income_without_section_68, amt_income)
+
+            reduction = calculate_itemized_deduction_before_rounding(
+                tax_unit, period, parameters, reduction_name
+            )
+            # A supplied amount can match the calculated regular income once
+            # stored as float32. Use the pre-limit deductions for that filer.
+            regular_income = (
+                income_without_section_68 - exemptions + min_(reduction, full_itemized)
+            )
+            matches_regular_income = (
+                itemizes
+                & (reduction > 0)
+                & (taxable_income > 0)
+                & (taxable_income == regular_income.astype(taxable_income.dtype))
+            )
+            return where(
+                matches_regular_income,
+                amt_income_without_section_68,
+                reverse_reduction(),
             )
 
-        # Reverse the reduction on supplied regular-tax totals and under
-        # the historical limitation (2017 Form 6251, line 6).
-        section_68_reduction = where(
-            itemizes,
-            tax_unit("itemized_taxable_income_deductions_reduction", period),
-            0,
-        )
-        return amt_income - section_68_reduction
+        return reverse_reduction()

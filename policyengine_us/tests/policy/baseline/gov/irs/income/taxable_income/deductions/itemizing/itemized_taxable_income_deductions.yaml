@@ -27,3 +27,32 @@
   output:
     # 37,916 is less than the 259,400 excess. 37,916 × 35/37 = 35,866.486486…
     itemized_taxable_income_deductions: 35_866.48648648649
+
+- name: Federal allowed deductions round after the statutory reduction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 18_007.60
+  output:
+    # 18,007.60 is less than 900,000 - 640,600. 18,007.60 × 35/37 = 17,034.216216…
+    itemized_taxable_income_deductions: 17_034.216216216216
+
+- name: Federal allowed deductions preserve an abolished section 68 reduction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 37_000
+    gov.abolitions.itemized_taxable_income_deductions_reduction: true
+  output:
+    # The reduction is zero under this reform. 37,000 - 0 = 37,000.
+    itemized_taxable_income_deductions: 37_000

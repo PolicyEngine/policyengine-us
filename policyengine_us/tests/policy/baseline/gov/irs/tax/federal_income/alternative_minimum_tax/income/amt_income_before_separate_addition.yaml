@@ -121,3 +121,36 @@
   output:
     # With no section 68 reduction or SALT addback, 2,000,000 − 768,260 = 1,231,740.
     amt_income_before_separate_addition: 1_231_740
+
+- name: AMTI with supplied regular taxable income
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 2_000_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    salt_deduction: 0
+    total_itemized_taxable_income_deductions: 951_451
+    taxable_income: 1_099_978.7837837838
+  output:
+    # Regular taxable income is 2,000,000 - 951,451 × 35/37.
+    # AMTI is 2,000,000 - 951,451 = 1,048,549.
+    amt_income_before_separate_addition: 1_048_549
+
+- name: AMTI honors supplied taxable income that differs from calculated income
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 2_000_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    salt_deduction: 0
+    total_itemized_taxable_income_deductions: 951_451
+    taxable_income: 1_100_000
+  output:
+    # 1,100,000 - 951,451 × 2/37 = 1,048,570.216216…
+    amt_income_before_separate_addition: 1_048_570.2162162162

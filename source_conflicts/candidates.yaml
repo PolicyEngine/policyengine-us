@@ -4336,6 +4336,33 @@ candidates:
   state: ruled
   note: 'Code not yet on main: ia_ssa_smme_countable_income. Iowa determines SMME income according to SSI income
     criteria (6-B p.77), and 20 CFR 416.1112(c)(3) also has no marital test.'
+- id: us-id:itemized-deduction-federal-foreign-tax-credit
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does an Idaho filer add a claimed federal foreign tax credit to Idaho itemized deductions?
+  sources:
+  - kind: statute
+    citation: Idaho Code section 63-3022(j)(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+  - kind: instructions
+    citation: Idaho 2025 Form 40 instructions, line 14, PDF page 10
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+  readings:
+    statute: Idaho starts with federal itemized deductions under IRC section 63. The statute names an exception for
+      certain state and local taxes. The federal foreign tax credit is outside federal itemized deductions.
+    other: The Form 40 instructions add the amount claimed for the federal foreign tax credit to Idaho itemized deductions.
+  example: A 2025 single filer with $25,000 of otherwise allowable deductions and a $200 federal foreign tax credit
+    deducts $25,000 under the federal starting-point reading or $25,200 under the Form 40 instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_itemized_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11302
+  state: unreviewed
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:

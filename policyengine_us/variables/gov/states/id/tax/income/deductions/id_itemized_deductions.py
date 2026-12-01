@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    calculate_itemized_deduction_before_rounding,
+)
 
 
 class id_itemized_deductions(Variable):
@@ -34,8 +37,15 @@ class id_itemized_deductions(Variable):
         # claimed as part of the Idaho itemized deduction, if allowable")
         # are consistent with no unconditional addback here.
         id_salt_ded = tax_unit("id_salt_deduction", period)
+        p = parameters(period).gov.irs.deductions.itemized.limitation
         if supplied_itemized:
-            itemized_ded = tax_unit("itemized_taxable_income_deductions", period)
+            itemized = "itemized_taxable_income_deductions"
+            if p.applies and p.obbb.applies:
+                itemized_ded = calculate_itemized_deduction_before_rounding(
+                    tax_unit, period, parameters, itemized
+                )
+            else:
+                itemized_ded = tax_unit(itemized, period)
             return max_(0, itemized_ded - id_salt_ded)
         federal_medical = tax_unit("medical_expense_deduction", period)
         claimant_medical = tax_unit(
@@ -44,7 +54,6 @@ class id_itemized_deductions(Variable):
 
         # Correct the medical component of derived itemized totals as well as
         # premium overlap, so dependent-paid costs do not remain deducted here.
-        p = parameters(period).gov.irs.deductions.itemized.limitation
         if p.applies and p.obbb.applies:
             # IRC 68 applies after the medical deduction is limited. Removing
             # invalid medical costs can also reduce the 2/37 limitation.
