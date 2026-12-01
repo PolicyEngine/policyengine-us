@@ -223,3 +223,53 @@
     # Commercial Preschool; this pairs both provider types at the same
     # three-year-old band so a one-sided edit to either row fails.
     ut_ccap_market_rate: [437, 437]
+
+- name: Case 15, monthly participation caps start in October 2026.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center_part_time:
+        age: {"2026": 3}
+        childcare_hours_per_week: {"2026": 20}
+        ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
+      exempt_home:
+        age: {"2026": 2}
+        childcare_hours_per_week: {"2026": 15}
+        ut_ccap_provider_type: {"2026-09": LICENSE_EXEMPT_HOME, "2026-10": LICENSE_EXEMPT_HOME}
+      preschool:
+        age: {"2026": 2}
+        childcare_hours_per_week: {"2026": 23}
+        ut_ccap_provider_type: {"2026-09": LICENSED_COMMERCIAL_PRESCHOOL, "2026-10": LICENSED_COMMERCIAL_PRESCHOOL}
+      exempt_center:
+        age: {"2026": 4}
+        childcare_hours_per_week: {"2026": 14.9}
+        ut_ccap_provider_type: {"2026-09": LICENSE_EXEMPT_CENTER, "2026-10": LICENSE_EXEMPT_CENTER}
+      family_home:
+        age: {"2026": 6}
+        childcare_hours_per_week: {"2026": 31.9}
+        ut_ccap_provider_type: {"2026-09": LICENSED_FAMILY_HOME, "2026-10": LICENSED_FAMILY_HOME}
+      center_full_time:
+        age: {"2026": 3}
+        childcare_hours_per_week: {"2026": 32}
+        ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
+      no_reported_hours:
+        age: {"2026": 1}
+        ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
+    households:
+      household:
+        members:
+          - center_part_time
+          - exempt_home
+          - preschool
+          - exempt_center
+          - family_home
+          - center_full_time
+          - no_reported_hours
+        state_code: {"2026": UT}
+  output:
+    ut_ccap_market_rate:
+      # September: all amounts come from Table 3.
+      2026-09: [900, 443, 443, 567, 640, 900, 1_230]
+      # October: Table 5 tiers 2, 2, 3, 1, 3, and 4, then the Table 3 fallback.
+      2026-10: [516, 254, 353, 212, 511, 900, 1_230]

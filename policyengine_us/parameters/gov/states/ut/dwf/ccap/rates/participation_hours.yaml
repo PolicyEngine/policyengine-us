@@ -1,0 +1,19 @@
+description: Utah uses these weekly child care hours as the starting points for the higher Child Care Assistance participation tiers.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: hour
+  period: week
+  label: Utah CCAP weekly participation tier thresholds
+  reference:
+    - title: Utah DWS Eligibility Policy Manual 620-1 - Needs Test - Employment Support Child Care
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+    - title: Utah DWS Table 5 - Child Care Monthly Tiered Participation Maximum (effective October 1, 2026)
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+
+tier_2:
+  2026-10-01: 15
+tier_3:
+  2026-10-01: 23
+tier_4:
+  2026-10-01: 32

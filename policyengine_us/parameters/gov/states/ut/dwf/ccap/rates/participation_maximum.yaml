@@ -1,0 +1,239 @@
+description: Utah caps monthly child care payments at these amounts for the first three participation tiers under the Child Care Assistance program.
+
+# Tier 4 uses the full-time monthly local market rate.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  label: Utah CCAP monthly participation maximum
+  breakdown:
+    - ut_ccap_provider_type
+    - ut_ccap_age_group
+    - range(1, 4)
+  breakdown_labels:
+    - Provider type
+    - Child age group
+    - Participation tier
+  reference:
+    - title: Utah DWS Table 5 - Child Care Monthly Tiered Participation Maximum (effective October 1, 2026)
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+
+LICENSE_EXEMPT_HOME:
+  UNDER_TWO:
+    1:
+      2026-10-01: 185
+    2:
+      2026-10-01: 283
+    3:
+      2026-10-01: 395
+  TWO_YEAR_OLD:
+    1:
+      2026-10-01: 165
+    2:
+      2026-10-01: 254
+    3:
+      2026-10-01: 353
+  THREE_YEAR_OLD:
+    1:
+      2026-10-01: 163
+    2:
+      2026-10-01: 251
+    3:
+      2026-10-01: 349
+  FOUR_YEAR_OLD:
+    1:
+      2026-10-01: 156
+    2:
+      2026-10-01: 239
+    3:
+      2026-10-01: 332
+  FIVE_YEAR_OLD:
+    1:
+      2026-10-01: 154
+    2:
+      2026-10-01: 237
+    3:
+      2026-10-01: 330
+  SCHOOL_AGE:
+    1:
+      2026-10-01: 144
+    2:
+      2026-10-01: 221
+    3:
+      2026-10-01: 308
+
+LICENSED_COMMERCIAL_PRESCHOOL:
+  UNDER_TWO:
+    1:
+      2026-10-01: 185
+    2:
+      2026-10-01: 283
+    3:
+      2026-10-01: 395
+  TWO_YEAR_OLD:
+    1:
+      2026-10-01: 165
+    2:
+      2026-10-01: 254
+    3:
+      2026-10-01: 353
+  THREE_YEAR_OLD:
+    1:
+      2026-10-01: 163
+    2:
+      2026-10-01: 251
+    3:
+      2026-10-01: 349
+  FOUR_YEAR_OLD:
+    1:
+      2026-10-01: 156
+    2:
+      2026-10-01: 239
+    3:
+      2026-10-01: 332
+  FIVE_YEAR_OLD:
+    1:
+      2026-10-01: 154
+    2:
+      2026-10-01: 237
+    3:
+      2026-10-01: 330
+  SCHOOL_AGE:
+    1:
+      2026-10-01: 144
+    2:
+      2026-10-01: 221
+    3:
+      2026-10-01: 308
+
+LICENSE_EXEMPT_CENTER:
+  UNDER_TWO:
+    1:
+      2026-10-01: 252
+    2:
+      2026-10-01: 387
+    3:
+      2026-10-01: 538
+  TWO_YEAR_OLD:
+    1:
+      2026-10-01: 225
+    2:
+      2026-10-01: 346
+    3:
+      2026-10-01: 482
+  THREE_YEAR_OLD:
+    1:
+      2026-10-01: 223
+    2:
+      2026-10-01: 342
+    3:
+      2026-10-01: 476
+  FOUR_YEAR_OLD:
+    1:
+      2026-10-01: 212
+    2:
+      2026-10-01: 325
+    3:
+      2026-10-01: 453
+  FIVE_YEAR_OLD:
+    1:
+      2026-10-01: 210
+    2:
+      2026-10-01: 323
+    3:
+      2026-10-01: 450
+  SCHOOL_AGE:
+    1:
+      2026-10-01: 196
+    2:
+      2026-10-01: 301
+    3:
+      2026-10-01: 419
+
+LICENSED_FAMILY_HOME:
+  UNDER_TWO:
+    1:
+      2026-10-01: 317
+    2:
+      2026-10-01: 487
+    3:
+      2026-10-01: 678
+  TWO_YEAR_OLD:
+    1:
+      2026-10-01: 280
+    2:
+      2026-10-01: 430
+    3:
+      2026-10-01: 599
+  THREE_YEAR_OLD:
+    1:
+      2026-10-01: 271
+    2:
+      2026-10-01: 416
+    3:
+      2026-10-01: 578
+  FOUR_YEAR_OLD:
+    1:
+      2026-10-01: 265
+    2:
+      2026-10-01: 407
+    3:
+      2026-10-01: 566
+  FIVE_YEAR_OLD:
+    1:
+      2026-10-01: 261
+    2:
+      2026-10-01: 402
+    3:
+      2026-10-01: 559
+  SCHOOL_AGE:
+    1:
+      2026-10-01: 239
+    2:
+      2026-10-01: 367
+    3:
+      2026-10-01: 511
+
+LICENSED_CENTER:
+  UNDER_TWO:
+    1:
+      2026-10-01: 459
+    2:
+      2026-10-01: 705
+    3:
+      2026-10-01: 981
+  TWO_YEAR_OLD:
+    1:
+      2026-10-01: 370
+    2:
+      2026-10-01: 568
+    3:
+      2026-10-01: 792
+  THREE_YEAR_OLD:
+    1:
+      2026-10-01: 336
+    2:
+      2026-10-01: 516
+    3:
+      2026-10-01: 718
+  FOUR_YEAR_OLD:
+    1:
+      2026-10-01: 327
+    2:
+      2026-10-01: 502
+    3:
+      2026-10-01: 699
+  FIVE_YEAR_OLD:
+    1:
+      2026-10-01: 308
+    2:
+      2026-10-01: 473
+    3:
+      2026-10-01: 659
+  SCHOOL_AGE:
+    1:
+      2026-10-01: 247
+    2:
+      2026-10-01: 379
+    3:
+      2026-10-01: 527

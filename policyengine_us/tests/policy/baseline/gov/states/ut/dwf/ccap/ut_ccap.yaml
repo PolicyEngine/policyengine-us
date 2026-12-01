@@ -1,7 +1,7 @@
 # Tests for ut_ccap (SPMUnit, MONTH, USD).
 # R986-700-713: each child's care is paid at the lower of the child's
 # billed child care expenses (the SPM unit total split evenly across
-# children) and that child's Table 3 market rate cap; the summed
+# children) and that child's monthly payment cap; the summed
 # per-child amounts are reduced by the Table 4 copayment, floored at
 # zero. When the copayment exceeds the cost of care the family receives
 # nothing (R986-700-707(3)).
@@ -303,3 +303,51 @@
     # (pooling against the 1,725 summed caps would instead pay the full
     # 1,200). 1,095 - 160 = 935.
     ut_ccap: 935
+
+- name: Case 11, October 2026 part-time and full-time care.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part_time_parent:
+        age: {"2026": 30}
+        employment_income: {"2026": 44_016}
+        weekly_hours_worked_before_lsr: {"2026": 20}
+        own_children_in_household: {"2026": 1}
+      part_time_child:
+        age: {"2026": 3}
+        childcare_hours_per_week: {"2026": 20}
+        ut_ccap_provider_type: LICENSED_CENTER
+      full_time_parent:
+        age: {"2026": 30}
+        employment_income: {"2026": 44_016}
+        weekly_hours_worked_before_lsr: {"2026": 40}
+        own_children_in_household: {"2026": 1}
+      full_time_child:
+        age: {"2026": 3}
+        childcare_hours_per_week: {"2026": 40}
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      part_time_family:
+        members: [part_time_parent, part_time_child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+      full_time_family:
+        members: [full_time_parent, full_time_child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      part_time_household:
+        members: [part_time_parent, part_time_child]
+        state_code: {"2026": UT}
+      full_time_household:
+        members: [full_time_parent, full_time_child]
+        state_code: {"2026": UT}
+  output:
+    # 44,016 / 12 - 100 earned income deduction - 100 medical deduction
+    # = 3,468. Table 4, p. 2: size 2, group 6, one child, copay 126.
+    ut_ccap_countable_income: [3_468, 3_468]
+    ut_ccap_eligible: [true, true]
+    ut_ccap_copay: [126, 126]
+    # Monthly bill: 12,000 / 12 = 1,000 per child.
+    # Table 5, 20 hours: min(1,000, 516) - 126 = 390.
+    # Table 5, 40 hours: min(1,000, 900) - 126 = 774.
+    ut_ccap: [390, 774]
