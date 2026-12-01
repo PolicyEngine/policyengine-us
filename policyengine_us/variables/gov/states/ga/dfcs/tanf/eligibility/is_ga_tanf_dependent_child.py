@@ -1,10 +1,17 @@
 from policyengine_us.model_api import *
 
 
+def age_in_month(person, period):
+    monthly_age = person("monthly_age", period)
+    annual_age = person("age", period.this_year)
+    # A partial monthly age input leaves omitted people at zero.
+    return where((monthly_age == 0) & (annual_age > 1), annual_age, monthly_age)
+
+
 def dependent_child_role(person, period):
     is_parent = person("is_parent", period.this_year)
     is_dependent = person("is_tax_unit_dependent", period.this_year)
-    lives_with_adult = person.spm_unit.any(person("monthly_age", period) >= 18)
+    lives_with_adult = person.spm_unit.any(age_in_month(person, period) >= 18)
     return ~is_parent | (is_dependent & lives_with_adult)
 
 
@@ -25,7 +32,7 @@ class is_ga_tanf_dependent_child(Variable):
     defined_for = StateCode.GA
 
     def formula_1997_07_01(person, period, parameters):
-        age = person("monthly_age", period)
+        age = age_in_month(person, period)
         student_age_limit = parameters(
             period
         ).gov.states.ga.dfcs.tanf.income.student_age_limit

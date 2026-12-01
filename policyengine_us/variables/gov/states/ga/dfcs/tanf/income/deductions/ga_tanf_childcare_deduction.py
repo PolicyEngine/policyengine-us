@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility.is_ga_tanf_dependent_child import (
+    age_in_month,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     drop_fractional_cents,
 )
@@ -10,7 +13,7 @@ def _deduct_care_expenses(spm_unit, period, cap):
     incapacitated_adult = person("is_adult", period.this_year) & person(
         "is_incapable_of_self_care", period.this_year
     )
-    child_cap = spm_unit.sum(cap * (dependent & (person("monthly_age", period) < 18)))
+    child_cap = spm_unit.sum(cap * (dependent & (age_in_month(person, period) < 18)))
     childcare_expenses = spm_unit("childcare_expenses", period)
     adult_care_expenses = person("care_expenses", period)
     adult_care = spm_unit.sum(min_(adult_care_expenses, cap) * incapacitated_adult)
@@ -28,14 +31,14 @@ class ga_tanf_childcare_deduction(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.tanf.income.deductions
-        age = spm_unit.members("monthly_age", period)
+        age = age_in_month(spm_unit.members, period)
         return _deduct_care_expenses(spm_unit, period, p.childcare.calc(age))
 
     def formula_2022_12_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.tanf.income.deductions
         person = spm_unit.members
-        age = person("monthly_age", period)
-        previous_age = person("monthly_age", period.last_month)
+        age = age_in_month(person, period)
+        previous_age = age_in_month(person, period.last_month)
         older_tier_age = p.childcare.thresholds[-1]
         within_birthday_month = (age >= older_tier_age) & (
             age < older_tier_age + 1 / MONTHS_IN_YEAR

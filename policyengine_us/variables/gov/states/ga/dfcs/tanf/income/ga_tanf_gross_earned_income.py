@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility.is_ga_tanf_dependent_child import (
+    age_in_month,
     dependent_child_role,
     in_high_school,
 )
@@ -15,7 +16,7 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
 def exclude_student_earnings(
     person, period, parameters, earned, include_part_time=False
 ):
-    age = person("monthly_age", period)
+    age = age_in_month(person, period)
     p = parameters(period).gov.states.ga.dfcs.tanf.income
     school = in_high_school(person, period)
     full_time = person("is_full_time_student", period.this_year)
