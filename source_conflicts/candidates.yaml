@@ -15058,6 +15058,7 @@ candidates:
   - kind: guidance
     citation: HUD FY 2025 Burlington fair market rent, bedroom schedule and note
     url: https://www.huduser.gov/portal/datasets/fmr/fmrs/FY2025_code/2025summary.odn?year=2025&fmrtype=Final&cbsasub=METRO15540M15540
+    capture: source_conflicts/sources/us-hud-fmr-additional-bedrooms.txt
   - kind: guidance
     citation: HUD FY 2026 Fair Market Rent Schedule, Vermont, pages 49-50
     url: https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY2026_FMR_Schedule.pdf#page=49
