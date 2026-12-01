@@ -1,4 +1,4 @@
-- name: Case 1, a minor tax unit head's earnings count.
+- name: Case 1, a standalone minor's earnings count.
   period: 2025-01
   input:
     state_code: WI
@@ -8,7 +8,7 @@
     tanf_gross_unearned_income: 0
     child_support_received: 0
   output:
-    # All $1,000 of the minor tax unit head's wages count.
+    # All $1,000 of the standalone minor's wages count.
     wi_works_countable_income: 1_000
 
 - name: Case 2, unearned income only.
@@ -123,7 +123,7 @@
         state_code:
           2026: WI
   output:
-    # $2,300 + $1,000 for the adult + $0 for the child exceeds $3,168.
+    # $2,300 + $1,000 for the adult + $0 for the child exceeds $3,162.50.
     wi_works_countable_income:
       2026-02: 3_300
       2026-03: 3_300
@@ -133,3 +133,124 @@
     wi_works:
       2026-02: 0
       2026-03: 0
+
+- name: An 18-year-old dependent may file a separate tax return.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: 1_800
+      child:
+        age: {2026: 18}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        wi_works_completes_secondary_school_before_19: {2026: true}
+        tanf_gross_earned_income: 400
+        ssi: 200
+    tax_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: WI}
+  output:
+    # $1,800 + $0 wages + $0 SSI is below the two-person $2,073.83… limit.
+    wi_works_countable_income: 1_800
+    wi_works_income_eligible: true
+
+- name: The parent income limit excludes an 18-year-old part-time student.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: 1_800
+      child:
+        age: {2026: 18}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+        wi_works_completes_secondary_school_before_19: {2026: true}
+    tax_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: WI}
+  output:
+    # $1,800 exceeds $15,960 × 115% ÷ 12 = $1,529.50 for one.
+    wi_works_countable_income: 1_800
+    wi_works_income_eligible: false
+    wi_works: 0
+
+- name: An 18-year-old expected to finish school after turning 19 is excluded.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: 1_800
+      child:
+        age: {2026: 18}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        wi_works_completes_secondary_school_before_19: {2026: false}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: WI}
+  output:
+    # $1,800 exceeds $1,529.50 for one.
+    wi_works_income_eligible: false
+
+- name: A 19-year-old student's wages and SSI are outside the parent group.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: 1_800
+      student:
+        age: {2026: 19}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        tanf_gross_earned_income: 400
+        ssi: 200
+    tax_units:
+      parent: {members: [parent]}
+      student: {members: [student]}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home:
+        members: [parent, student]
+        state_code: {2026: WI}
+  output:
+    # Only the parent's $1,800 enters the calculation.
+    wi_works_countable_income: 1_800
+
+- name: Count reported adult earnings in July 2009.
+  period: 2009-07
+  input:
+    state_code: {2009: WI}
+    age: {2009: 33}
+    tanf_gross_earned_income: 1_000
+  output:
+    # $1,000 in earnings and $0 in unearned income.
+    wi_works_countable_income: 1_000

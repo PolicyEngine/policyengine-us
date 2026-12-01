@@ -66,11 +66,118 @@
         state_code:
           2026: WI
   output:
-    # DCF's two-person limits are $2,027 in January and $2,074 in February.
-    # $2,027 < $2,050 < $2,074, so only February pays the $653 CSJ grant.
+    # The two-person HHS limits are $2,026.875 in January and $2,073.83… in February.
+    # $2,026.875 < $2,050 < $2,073.83…, so only February pays the $653 CSJ grant.
     wi_works_income_eligible:
       2026-01: false
       2026-02: true
     wi_works:
       2026-01: 0
       2026-02: 653
+
+- name: Four-person income at the statutory limit qualifies and one cent more fails.
+  period: 2026-02
+  input:
+    state_code: {2026: WI}
+    spm_unit_size: {2026: 4}
+    wi_works_countable_income:
+      2026-02: 3_162.50
+      2026-03: 3_162.51
+  output:
+    # $33,000 × 115% ÷ 12 = $3,162.50.
+    wi_works_income_eligible:
+      2026-02: true
+      2026-03: false
+
+- name: The statute controls where the four-person agency table differs.
+  period: 2026-02
+  input:
+    state_code: {2026: WI}
+    spm_unit_size: {2026: 4}
+    wi_works_countable_income: 3_165
+  output:
+    # $33,000 × 115% ÷ 12 = $3,162.50. $3,165 exceeds that limit.
+    wi_works_income_eligible: false
+
+- name: One-person income qualifies under the 2008 guideline.
+  period: 2008-02
+  input:
+    state_code: {2008: WI}
+    wi_works_countable_income: 900
+  output:
+    # $10,400 × 115% ÷ 12 = $996.66…; $900 qualifies.
+    wi_works_income_eligible: true
+
+- name: One-person income qualifies under the missing 2009, 2010 and 2012 guidelines.
+  period: 2009-02
+  input:
+    state_code: {2009: WI, 2010: WI, 2012: WI}
+    wi_works_countable_income:
+      2009-02: 1_025
+      2010-02: 1_025
+      2012-02: 1_050
+  output:
+    # $10,830 × 115% ÷ 12 = $1,037.875 in 2009 and 2010.
+    # $11,170 × 115% ÷ 12 = $1,070.458… in 2012.
+    wi_works_income_eligible:
+      2009-02: true
+      2010-02: true
+      2012-02: true
+
+- name: February 1, 2024 applications use the 2023 guideline.
+  period: 2024-02
+  input:
+    state_code: {2024: WI}
+    wi_works_application_day: 1
+    wi_works_countable_income: 1_420
+  output:
+    # $14,580 × 115% ÷ 12 = $1,397.25; $1,420 exceeds it.
+    wi_works_income_eligible: false
+
+- name: February 2, 2024 applications use the 2023 guideline.
+  period: 2024-02
+  input:
+    state_code: {2024: WI}
+    wi_works_application_day: 2
+    wi_works_countable_income: 1_420
+  output:
+    # $14,580 × 115% ÷ 12 = $1,397.25; $1,420 exceeds it.
+    wi_works_income_eligible: false
+
+- name: February 3, 2024 applications use the 2024 guideline.
+  period: 2024-02
+  input:
+    state_code: {2024: WI}
+    wi_works_application_day: 3
+    wi_works_countable_income: 1_420
+  output:
+    # $15,060 × 115% ÷ 12 = $1,443.25; $1,420 qualifies.
+    wi_works_income_eligible: true
+
+- name: An unrelated roommate does not increase the W-2 group income limit.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: 2_300
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 1}
+      roommate:
+        age: {2026: 35}
+    tax_units:
+      family: {members: [parent, child]}
+      roommate: {members: [roommate]}
+    spm_units:
+      unit: {members: [parent, child, roommate]}
+    households:
+      home:
+        members: [parent, child, roommate]
+        state_code: {2026: WI}
+  output:
+    # $2,300 exceeds $21,640 × 115% ÷ 12 = $2,073.83… for two.
+    wi_works_countable_income: 2_300
+    wi_works_income_eligible: false
+    wi_works: 0

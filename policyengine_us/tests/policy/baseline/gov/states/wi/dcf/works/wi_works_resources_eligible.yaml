@@ -36,3 +36,25 @@
     state_code: CA
   output:
     wi_works_resources_eligible: false
+
+- name: Cash and property equity totaling exactly $2,500 qualify.
+  period: 2026
+  input:
+    state_code: WI
+    bank_account_assets: 2_105.87
+    stock_assets: 384.60
+    household_other_real_estate_equity: 9.53
+  output:
+    # $2,105.87 + $384.60 + $9.53 = $2,500.00.
+    wi_works_resources_eligible: true
+
+- name: Cash and property equity totaling $2,500.01 fail.
+  period: 2026
+  input:
+    state_code: WI
+    bank_account_assets: 2_105.87
+    stock_assets: 384.60
+    household_other_real_estate_equity: 9.54
+  output:
+    # $2,105.87 + $384.60 + $9.54 = $2,500.01.
+    wi_works_resources_eligible: false

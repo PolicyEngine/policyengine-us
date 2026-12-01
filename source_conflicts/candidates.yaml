@@ -15766,6 +15766,32 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:works-income-limit-calculation
+  program: tanf
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Which Wisconsin Works gross income limit applies when the agency table differs from 115 percent of the poverty guideline?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 49.145(3)(b)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145
+  - kind: manual
+    citation: Wisconsin Works Manual Release 26-02, section 3.2.1, PDF page 124
+    url: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease2602.pdf#page=124
+  readings:
+    statute: Use 115 percent of the annual HHS poverty guideline divided by 12, or $3,162.50 for four people in February 2026.
+    other: Use DCF's published monthly limit of $3,168 for four people.
+  example: A group of four at $3,165 a month fails the statutory test and passes the published monthly test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dcf/works/eligibility/wi_works_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11504
+  state: ruled
+  note: DCF's $37,956 annual table entry gives $3,163 a month. The 2026 HHS guideline is $33,000 for four people.
 - id: us-wv:claim-of-right-subtraction-authority
   program: income-tax
   years:

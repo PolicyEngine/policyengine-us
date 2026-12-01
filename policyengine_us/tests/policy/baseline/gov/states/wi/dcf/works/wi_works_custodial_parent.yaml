@@ -104,6 +104,8 @@
         person_id: 2
         parent_1_id: 1
         is_in_secondary_school: true
+        is_full_time_student: true
+        wi_works_completes_secondary_school_before_19: true
         is_pregnant: true
     spm_units:
       spm_unit:

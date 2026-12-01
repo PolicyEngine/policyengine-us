@@ -1,0 +1,10 @@
+description: Wisconsin Works requires dependent full-time secondary students to be below this age and to be expected to finish before reaching it.
+values:
+  1997-01-01: 19
+metadata:
+  unit: year
+  reference:
+    - title: Wis. Stat. § 49.141(1)(c)
+      href: https://docs.legis.wisconsin.gov/document/statutes/49.141(1)(c)
+    - title: Wisconsin Works Manual Release 09-02, section 3.2.8.1
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease0902.pdf#page=28

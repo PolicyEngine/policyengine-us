@@ -1,0 +1,20 @@
+description: Annual Wisconsin poverty guideline for each additional person in years absent from the shared HHS series.
+values:
+  2007-01-01: 0
+  2008-01-01: 3_600
+  2009-01-01: 3_740
+  2011-01-01: 0
+  2012-01-01: 3_960
+  2013-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  reference:
+    - title: HHS poverty guidelines, 2008
+      href: https://aspe.hhs.gov/sites/default/files/documents/587de16ccc186e6a4cad47337d9ab496/HHS-Poverty-Guidelines-Fed-Register-2008.pdf#page=1
+    - title: HHS poverty guidelines, 2009
+      href: https://aspe.hhs.gov/sites/default/files/documents/25aa0dac09637796368c07e63f84c360/HHS-Poverty-Guidelines-Fed-Register-2009.pdf#page=2
+    - title: HHS poverty guidelines, 2010-Aug
+      href: https://aspe.hhs.gov/sites/default/files/documents/125c225e9f70ca33febde9abb6bc7931/HHS-Poverty-Guidelines-Fed-Register-2010-Aug.pdf#page=2
+    - title: HHS poverty guidelines, 2012
+      href: https://aspe.hhs.gov/sites/default/files/documents/d38c66eeab0efd591b7d956479eedf05/HHS-Poverty-Guidelines-Fed-Register-2012.pdf#page=2

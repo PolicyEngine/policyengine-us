@@ -121,3 +121,78 @@
     wi_works_resources_eligible:
       2026: true
     wi_works: 653
+
+- name: Underwater real estate does not reduce countable cash.
+  period: 2026
+  input:
+    state_code: WI
+    spm_unit_cash_assets: 3_000
+    household_other_real_estate_equity: -1_000
+  output:
+    # $3,000 + max($0, −$1,000) = $3,000, above $2,500.
+    wi_works_countable_resources: 3_000
+    wi_works_resources_eligible: false
+
+- name: A co-resident's equity belongs to that owner's group.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: 1_000
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 1}
+      owner:
+        age: {2026: 65}
+        second_residence_value: {2026: 20_000}
+    tax_units:
+      family: {members: [parent, child]}
+      owner: {members: [owner]}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: {2026: 1_000}
+      owner: {members: [owner]}
+    households:
+      home:
+        members: [parent, child, owner]
+        state_code: {2026: WI}
+        household_other_real_estate_equity: {2026: 15_000}
+  output:
+    # $1,000 + $0 meets the $2,500 cap. The owner has $15,000.
+    wi_works_countable_resources: {2026: [1_000, 15_000]}
+    wi_works_resources_eligible: {2026: [true, false]}
+    wi_works: [653, 0]
+
+- name: Count the group's legally available share of real estate equity.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 33
+        person_id: 1
+        wi_works_available_other_real_estate_equity: 1_500
+      child:
+        age: 8
+        parent_1_id: 1
+      spouse:
+        age: 32
+        wi_works_available_other_real_estate_equity: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    spm_units:
+      unit:
+        members: [parent, child, spouse]
+        spm_unit_cash_assets: 1_000
+    households:
+      home:
+        members: [parent, child, spouse]
+        state_code: WI
+        household_other_real_estate_equity: 15_000
+  output:
+    # $1,000 + $1,500 available share + $0 unavailable share = $2,500.
+    wi_works_countable_resources: 2_500
+    wi_works_resources_eligible: true
