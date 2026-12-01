@@ -6,10 +6,8 @@ metadata:
   breakdown:
     - state_code
   reference:
-  - title: 42 U.S.C. § 1396d(b) — FMAP formula (50%/83% bounds)
-    href: https://www.law.cornell.edu/uscode/text/42/1396d
-  - title: 42 U.S.C. § 1396d(b) — District of Columbia 70 percent (Balanced Budget Act of 1997, § 4725(b))
-    href: https://www.law.cornell.edu/uscode/text/42/1396d
+  - title: 42 U.S.C. § 1396d(b) — FMAP formula (50%/83% bounds) and District of Columbia 70 percent
+    href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapXIX-sec1396d.htm
   - title: FY2027 FMAP Federal Register notice (90 FR 54696, Nov 28 2025), Table 1
     href: https://www.federalregister.gov/d/2025-21332
   - title: FY2026 FMAP Federal Register notice (89 FR 94742, Nov 29 2024)
@@ -133,7 +131,7 @@ DE:
   2025-10-01: 0.5941
   2026-10-01: 0.6033
 DC:
-  2015-01-01: 0.0
+  2014-10-01: 0.7000
   2017-10-01: 0.7000
   2018-10-01: 0.7000
   2019-10-01: 0.7000

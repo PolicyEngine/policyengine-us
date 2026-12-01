@@ -100,7 +100,9 @@ Across the 50 states and DC, the lone-enrollee value for 2024 and later ranges f
 
 ### Federal and state shares
 
-`medicaid_federal_cost` multiplies `medicaid_cost` by `medicaid_federal_share`, and `medicaid_state_cost` takes the remainder. `medicaid_federal_share` applies the expansion FMAP (`gov.hhs.medicaid.cost_share.expansion_fmap`, 42 U.S.C. 1396d(y)) to the adult expansion category and the state's regular FMAP (`gov.hhs.medicaid.cost_share.fmap`, 42 U.S.C. 1396d(b)) to every other category. It applies 0 to people with no category. It also applies 0 to Rhode Island state-funded postpartum enrollees unless they have a category and an eligible immigration status.
+`medicaid_federal_cost` multiplies `medicaid_cost` by `medicaid_federal_share`, and `medicaid_state_cost` takes the remainder.
+
+`medicaid_federal_share` applies the expansion FMAP (42 U.S.C. 1396d(y)) to federally matched `ADULT` enrollees whose income is within the expansion group's limit, capped at 133% of the federal poverty guideline when a higher optional group receives the income disregard, and by default also requires that the state covers the full expansion group. Other enrollees in a Medicaid category who pass the federal immigration test receive the state's regular FMAP (42 U.S.C. 1396d(b)), and people without a federally matched Medicaid category receive zero.
 
 ### Net income
 

@@ -55,7 +55,7 @@ class medicaid_federal_share(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_i_VIII",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapXIX-sec1396a.htm",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1611",
         "https://www.law.cornell.edu/uscode/text/8/1613",

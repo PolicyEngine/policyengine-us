@@ -6,12 +6,10 @@ metadata:
   breakdown:
   - state_code
   reference:
-  - title: 42 U.S.C. § 1396a(a)(10)(A)(i)(VIII) — adult group with income not exceeding 133 percent of the poverty line
-    href: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_i_VIII
-  - title: 42 U.S.C. § 1396a(e)(14)(I) — 5 percentage point income disregard
-    href: https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I
+  - title: 42 U.S.C. § 1396a(a)(10)(A)(i)(VIII) and (e)(14)(I) — 133 percent adult group income limit and 5 percentage point disregard
+    href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapXIX-sec1396a.htm
   - title: 42 U.S.C. § 1396d(y)(1) — expansion FMAP for newly eligible individuals described in subclause (VIII)
-    href: https://www.law.cornell.edu/uscode/text/42/1396d#y_1
+    href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapXIX-sec1396d.htm
   - title: 42 CFR § 435.218 — optional group for adults with income above 133 percent FPL (section 1902(a)(10)(A)(ii)(XX))
     href: https://www.ecfr.gov/current/title-42/section-435.218
   - title: KFF, Medicaid and CHIP Eligibility as of January 2019, Table 5 — Indiana other adults at 139 percent FPL, with a state-specific disregard of five percent of the income threshold (note 5)

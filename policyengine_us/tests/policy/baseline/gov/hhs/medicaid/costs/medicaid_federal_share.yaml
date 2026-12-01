@@ -442,6 +442,25 @@
     medicaid_enrolled: [true, true, true]
     medicaid_federal_share: [0.9, 0.7, 0.7]
 
+# At 200% FPL, this adult exceeds the 133% expansion match limit.
+# The regular FMAP pays $100 x 0.70 = $70, leaving $100 - $70 = $30.
+- name: District of Columbia adult at 200% FPL receives the regular FMAP in 2016.
+  period: 2016
+  input:
+    state_code: DC
+    age: 30
+    immigration_status: CITIZEN
+    medicaid_household_size: 1
+    medicaid_income_level: 2.0
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost: 100
+  output:
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    medicaid_federal_share: 0.70
+    medicaid_federal_cost: 70
+    medicaid_state_cost: 30
+
 # Through 2020 Indiana applied a disregard of 5 percent of the 133% FPL
 # standard (KFF, January 2019, Table 5 note 5), so its adult group ran to
 # about 139.65% FPL (stored as 1.39) with no higher optional group. An Indiana
