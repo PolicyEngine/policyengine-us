@@ -2,16 +2,20 @@
   period: 2024-09
   input: &historical
     people:
-      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 30_000}
-      child: {age: 3}
+      parent:
+        age: {2024: 30}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        employment_income: {2024: 30_000}
+      child: {age: {2024: 3}}
     households:
-      family: {members: [parent, child], state_code: OK}
+      family: {members: [parent, child], state_code: {2024: OK}}
     spm_units:
       family:
         members: [parent, child]
-        spm_unit_assets: 1_000_001
+        spm_unit_assets: {2024: 1_000_001}
         ok_ccs_income_eligible: true
-  output: &denied
+  output:
+    ok_ccs_activity_eligible: true
     # $1,000,001 > $1,000,000, so the benefit is $0.
     ok_ccs_eligible: false
     ok_ccs: 0
@@ -19,7 +23,11 @@
 - name: October 2024 determination applies the same ceiling
   period: 2024-10
   input: *historical
-  output: *denied
+  output:
+    ok_ccs_activity_eligible: true
+    # $1,000,001 > $1,000,000, so the benefit is $0.
+    ok_ccs_eligible: false
+    ok_ccs: 0
 
 - name: One cent above the asset ceiling fails
   period: 2026-10
@@ -172,4 +180,7 @@
       child: *child
     households: *households
     spm_units: *over_limit_units
-  output: *denied
+  output:
+    # $1,000,001 > $1,000,000 and the eligible child has no exemption.
+    ok_ccs_eligible: false
+    ok_ccs: 0
