@@ -1,1 +1,1 @@
-Update Delaware TANF payment standards and apply the published October 2026 need and gross income limits.
+Updated Delaware TANF payment standards, applied the published October 2026 need and income limits, and enforced the $10 minimum grant.

@@ -89,3 +89,100 @@
     de_tanf_resources_eligible: false
     de_tanf_eligible: false
     de_tanf: 0
+
+- name: Ten-person zero-income grant under the published DHSS table
+  period: 2026-10
+  input: &ten
+    people: &ten_people
+      p: {age: {2026: 35}}
+      c1: {age: {2026: 16}}
+      c2: {age: {2026: 15}}
+      c3: {age: {2026: 14}}
+      c4: {age: {2026: 13}}
+      c5: {age: {2026: 12}}
+      c6: {age: {2026: 11}}
+      c7: {age: {2026: 10}}
+      c8: {age: {2026: 9}}
+      c9: {age: {2026: 8}}
+    households:
+      home: {members: &ten_members [p, c1, c2, c3, c4, c5, c6, c7, c8, c9], state_code: {2026: DE, 2027: DE}}
+    spm_units:
+      family: {members: *ten_members}
+  output:
+    # The DHSS schedule caps the grant at min($4,194 / 2, $982) = $982.
+    de_tanf: 982
+
+- name: Ten-person applicant over the published DHSS net limit
+  period: 2026-10
+  input:
+    <<: *ten
+    people:
+      <<: *ten_people
+      p: {age: {2026: 35}, employment_income_before_lsr: {2026: 12870}}
+    spm_units:
+      family: {members: *ten_members, is_tanf_enrolled: false}
+  output:
+    # $12,870 / 12 - $90 = $982.50, above the $982 applicant limit.
+    de_tanf_net_income: 982.50
+    de_tanf_net_income_eligible: false
+    de_tanf_eligible: false
+    de_tanf: 0
+
+- name: Four-person recipient receives no grant below the ten-dollar minimum
+  period: 2026-10
+  input:
+    people: &four_people
+      parent: {age: {2026: 35}, unemployment_compensation: {2026: 24_750}}
+      a: {age: {2026: 12}}
+      b: {age: {2026: 8}}
+      c: {age: {2026: 4}}
+    households: &four_household
+      home: {members: &four_members [parent, a, b, c], state_code: {2026: DE}}
+    spm_units: &four_unit
+      family: {members: *four_members, is_tanf_enrolled: true}
+  output:
+    # $24,750 / 12 = $2,062.50. ($2,063 - $2,062.50) / 2 = $0.25.
+    # Delaware issues no payment below $10.
+    de_tanf_countable_income: 2062.50
+    de_tanf_eligible: true
+    de_tanf: 0
+
+- name: Ten-person payment standard in the last month of the DHSS schedule
+  period: 2027-09
+  input: *ten
+  output:
+    # The DHSS schedule gives $982 through September 2027.
+    de_tanf_payment_standard: 982
+
+- name: Ten-person payment standard after the DHSS schedule expires
+  period: 2027-10
+  input: *ten
+  output:
+    # The State Plan formula gives $817 + 2 × $83 = $983.
+    de_tanf_payment_standard: 983
+
+- name: Eleven-person payment standard uses the State Plan formula
+  period: 2026-10
+  input:
+    people:
+      <<: *ten_people
+      c10: {age: {2026: 7}}
+    households:
+      home: {members: &eleven_members [p, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10], state_code: {2026: DE}}
+    spm_units:
+      family: {members: *eleven_members}
+  output:
+    # The State Plan formula gives $817 + 3 × $83 = $1,066.
+    de_tanf_payment_standard: 1066
+
+- name: Four-person recipient receives a grant exactly at the ten-dollar minimum
+  period: 2026-10
+  input:
+    people:
+      <<: *four_people
+      parent: {age: {2026: 35}, unemployment_compensation: {2026: 24_516}}
+    households: *four_household
+    spm_units: *four_unit
+  output:
+    # $24,516 / 12 = $2,043. ($2,063 - $2,043) / 2 = $10.
+    de_tanf: 10
