@@ -126,3 +126,52 @@
         state_code: MN
   output:
     mn_ccap_rate_unit: FULL_DAY
+
+- name: Weekly rates start at 30 hours for qualifying high-quality care before kindergarten.
+  period: 2026-11
+  input:
+    people:
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-11: FAMILY_CHILD_CARE}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      preschooler:
+        age: {2026: 5}
+        is_in_k12_school: {2026: false}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-11: CHILD_CARE_CENTER}
+        mn_ccap_quality_rating: {2026-11: ACCREDITED_OR_3STAR}
+      kindergartner:
+        age: {2026: 5}
+        is_in_k12_school: {2026: true}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      older_child:
+        age: {2026: 6}
+        is_in_k12_school: {2026: false}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      below_threshold:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 29}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      nonlicensed_care:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-11: LEGAL_NON_LICENSED}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+    households:
+      household:
+        members: [infant, preschooler, kindergartner, older_child, below_threshold, nonlicensed_care]
+        state_code: {2026: MN}
+  output:
+    # 30 >= 30 for children through age five who have not started kindergarten.
+    # Otherwise, 29 or 30 <= 35 and 10 > 5 selects full day, or hourly for LNL.
+    mn_ccap_rate_unit: [WEEKLY, WEEKLY, FULL_DAY, FULL_DAY, FULL_DAY, LNL_HOURLY]

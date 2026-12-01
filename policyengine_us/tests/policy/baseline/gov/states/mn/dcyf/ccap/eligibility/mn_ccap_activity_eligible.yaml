@@ -324,3 +324,25 @@
     # Section 4.6.9: families experiencing homelessness are exempt from the
     # activity requirement (same inactive caretaker as Case 2, but homeless).
     mn_ccap_activity_eligible: true
+
+- name: Enrolled parent keeps activity eligibility after work drops to 15 hours.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 15
+        employment_income: 18_000
+      infant:
+        age: 0
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MN
+  output:
+    # 15 < 20 hours, but the minimum applies at application and redetermination.
+    mn_ccap_activity_eligible: true

@@ -1,0 +1,1 @@
+Preserve Minnesota Child Care Assistance Program activity eligibility when an enrolled parent's work hours drop during certification. Use the weekly rate for qualifying high-quality care starting at 30 hours per week for children through age five who have yet to start kindergarten.

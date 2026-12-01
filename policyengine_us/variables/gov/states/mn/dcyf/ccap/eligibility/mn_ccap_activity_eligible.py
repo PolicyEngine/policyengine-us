@@ -11,9 +11,8 @@ class mn_ccap_activity_eligible(Variable):
         # Minn. Stat. 142E.12, subd. 1(b) — minimum weekly hours for an
         # employed caretaker (20).
         "https://www.revisor.mn.gov/statutes/cite/142E.12",
-        # Minn. Rules 3400.0040; CCAP Policy Manual 4.6.1 — activity
-        # requirements based on family composition.
-        "https://www.revisor.mn.gov/rules/3400.0040/",
+        # Minn. Rules 3400.0040, subp. 8(E) — continuing eligibility.
+        "https://www.revisor.mn.gov/rules/3400.0040/#rule.3400.0040.8.E",
     )
 
     def formula(spm_unit, period, parameters):
@@ -56,8 +55,11 @@ class mn_ccap_activity_eligible(Variable):
         # household flagged as homeless is treated as meeting the requirement for
         # the full period.
         is_homeless = spm_unit.household("is_homeless", period.this_year)
+        # Enrollment represents a family within its certification period.
+        enrolled = spm_unit("mn_ccap_enrolled", period)
         return (
-            on_mfip_or_dwp
+            enrolled
+            | on_mfip_or_dwp
             | fallback
             | is_homeless
             | (no_inactive_caretaker & has_active_caretaker)

@@ -548,3 +548,63 @@
     mn_ccap_copay: 4.33
     # Subsidy = min(1,000, 888.33) - 4.33 = 884.00.
     mn_ccap: 884
+
+- name: A Becker infant in four-star family care qualifies for the weekly rate at 30 hours.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        childcare_attending_days_per_month: {2026: 13}
+        mn_ccap_provider_type: {2026-11: FAMILY_CHILD_CARE}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MN}
+        county: {2026: BECKER_COUNTY_MN}
+  output:
+    # DHS-6441F p. 6 and Minn. Stat. 142E.17, subd. 5: $205 * 52 / 12 * 1.20 = $1,066.
+    mn_ccap_max_rate: [0, 1_066]
+    # DHS-6413O p. 6: $18,000 income for a family of two gives a $2 biweekly copay.
+    # min($15,600 / 12, $1,066) - $2 * 26 / 12 = $1,061.67.
+    mn_ccap: 1_061.67
+
+- name: A Becker infant keeps the subsidy when an enrolled parent works 15 hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 15
+      infant:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MN
+        county: BECKER_COUNTY_MN
+  output:
+    # DHS-6441F p. 6 and DHS-6413N p. 6:
+    # min($14,400 / 12, $205 * 52 / 12) - $2 * 26 / 12 = $884.
+    mn_ccap: 884
