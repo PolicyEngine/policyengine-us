@@ -1,4 +1,4 @@
-# Per-child monthly subsidy = max(min(expense, rate x days) - copay x days, 0).
+# Per-child monthly subsidy = max(capped charge - attendance-day copay, 0).
 # Days = childcare_days_per_week x 52/12, capped at 22 per month; with 5 days
 # per week, days = 21.67. January 2026 uses the 2025 sliding fee scale.
 - name: Case 1, zero-copay family with a toddler in a Type III center.
@@ -49,7 +49,7 @@
     # $910 - $2 x 21.67 days = $866.67.
     la_ccap: 866.67
 
-- name: Case 3, part-time hours prorate the monthly day maximum.
+- name: Case 3, part-time hours prorate the provider rate and incur a 22-day copay.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -70,8 +70,8 @@
         members: [person1, person2]
         state_code: LA
   output:
-    # 22 days x 15/30 hours = 11 days; $42 x 11 = $462; minus $2 x 11 = $440.
-    la_ccap: 440
+    # Provider charge is $42 x (22 x 15/30) = $462. Copay is $2 x 22.
+    la_ccap: 418
 
 - name: Case 4, child not in care receives nothing.
   period: 2026-01
@@ -221,7 +221,7 @@
     # copay $3 x 21.67 = $65; $910 - $65 = $845.
     la_ccap: 845
 
-- name: Case 10, part-time schedule with attendance days bills hourly.
+- name: Case 10, part-time care uses hour units for the rate and attendance days for the copay.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -243,10 +243,9 @@
         members: [person1, person2]
         state_code: LA
   output:
-    # Part-time (15 < 30 hours/week) bills the hours proration even though
-    # attendance days are reported: 22 x 15/30 = 11 day-equivalents;
-    # min($1,000, $42 x 11 = $462) - $2 x 11 = $440 — not 21.67 full days.
-    la_ccap: 440
+    # Provider charge is $42 x (22 x 15/30) = $462.
+    # Copay is $2 x (5 x 52/12) = $43.33. $462 - $43.33 = $418.67.
+    la_ccap: 418.67
 
 - name: Case 11, full-time hours with attendance days bills day units.
   period: 2026-01
@@ -298,3 +297,26 @@
     # The min(hours/30, 1) clamp holds the proration at the 22-day maximum:
     # min($1,000, $42 x 22 = $924) - $2 x 22 = $880.
     la_ccap: 880
+
+- name: A toddler at the two-person income ceiling receives the subsidy.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 56_724}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: LA}
+  output:
+    # $4,727 qualifies at $10/day. min($1,200, $42 x 22) - $10 x 22 = $704.
+    la_ccap: 704

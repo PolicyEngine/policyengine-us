@@ -212,3 +212,54 @@
     # EHS-CCP, not generic Head Start, is the waiver category and is not
     # tracked, so the top-band co-payment still applies.
     la_ccap_daily_copay: 10
+
+- name: A three-person household at the first dollar of the February 2026 $8 band.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 61_008}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+      sibling:
+        age: {2026: 15}
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: {2026: LA}
+  output:
+    # $61,008 / 12 = $5,084, one dollar above the $3 band.
+    la_ccap_daily_copay: 8
+    # $8 x 22 = $176. min($1,200, $42 x 22) - $176 = $748.
+    la_ccap_total_copay: 176
+    la_ccap: 748
+
+- name: A three-person household at the first dollar of the January 2026 $8 band.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 59_556
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 2
+      sibling:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: LA
+  output:
+    # $59,556 / 12 = $4,963, one dollar above the $3 band on the 2025 scale.
+    la_ccap_daily_copay: 8

@@ -1,4 +1,4 @@
-description: Louisiana charges this daily co-payment per child under the Child Care Assistance Program, based on household income as a share of the state median income.
+description: Louisiana charges this daily co-payment per child under the Child Care Assistance Program, by household income as a share of the state median income. From February 2024, each threshold after zero is the share used to calculate the prior band's whole-dollar income top.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -8,8 +8,8 @@ metadata:
   reference:
     - title: LDOE 2026 Sliding Fee Scale (effective February 1, 2026; printed band tops equal these shares of the state median income, rounded to whole dollars)
       href: https://www.louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf
-    - title: LDOE 2025 Sliding Fee Scale (effective February 3, 2025, archived)
-      href: https://web.archive.org/web/20250302135951/https://doe.louisiana.gov/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf
+    - title: LDOE February 2025 Early Childhood Provider Updates, 2025 Sliding Fee Scale
+      href: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(february-2025).pdf#page=8
     - title: LDOE 2024 Sliding Fee Scale (effective February 1, 2024, archived)
       href: https://web.archive.org/web/20240625175822/https://louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf
     - title: LDOE 2023 Sliding Fee Scale (archived)
@@ -29,20 +29,24 @@ brackets:
   - threshold:
       2022-02-01: 0.6501
       2023-02-01: 0.6401
+      2024-02-01: 0.64
     amount:
       2022-02-01: 2
   - threshold:
       2022-02-01: 0.7001
       2023-02-01: 0.6901
+      2024-02-01: 0.69
     amount:
       2022-02-01: 3
   - threshold:
       2022-02-01: 0.7501
       2023-02-01: 0.7401
+      2024-02-01: 0.74
     amount:
       2022-02-01: 8
   - threshold:
       2022-02-01: 0.8001
       2023-02-01: 0.7901
+      2024-02-01: 0.79
     amount:
       2022-02-01: 10

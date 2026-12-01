@@ -1,4 +1,4 @@
-# Total monthly co-payment = sliding fee scale daily copay x paid days,
+# Total monthly co-payment = sliding fee scale daily copay x attendance days,
 # summed over eligible children in care; the copay is per child per day.
 - name: Case 1, one toddler in the $2 band five days a week.
   period: 2026-01
@@ -72,7 +72,7 @@
   output:
     la_ccap_total_copay: 0
 
-- name: Case 4, part-time hours owe the copay on prorated days.
+- name: Case 4, part-time hours without attendance days use 22 copay days.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -92,5 +92,28 @@
         members: [person1, person2]
         state_code: LA
   output:
-    # $2 x 11 day-equivalents = $22.
-    la_ccap_total_copay: 22
+    # $2 x 22 days = $44.
+    la_ccap_total_copay: 44
+
+- name: A toddler in part-time care owes the state plan's $44 copay.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 37_848
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 2
+        childcare_hours_per_week: 15
+        pre_subsidy_childcare_expenses: 14_400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    # $37,848 / 12 = $3,154. The plan lists $44 ($2 x 22 days).
+    la_ccap_total_copay: 44

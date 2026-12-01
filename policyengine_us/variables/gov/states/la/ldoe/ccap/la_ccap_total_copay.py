@@ -12,8 +12,6 @@ class la_ccap_total_copay(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        # The sliding fee scale co-payment applies per child per paid day;
-        # waivers zero it through la_ccap_daily_copay.
         daily_copay = spm_unit("la_ccap_daily_copay", period)
-        monthly_days = spm_unit.sum(person("la_ccap_monthly_days", period))
-        return daily_copay * monthly_days
+        copay_days = spm_unit.sum(person("la_ccap_copay_days", period))
+        return daily_copay * copay_days

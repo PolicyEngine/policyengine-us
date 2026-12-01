@@ -99,3 +99,50 @@
         state_code: LA
   output:
     la_ccap_income_eligible: false
+
+- name: A two-person household at the February 2026 ceiling qualifies.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 56_724}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: LA}
+  output:
+    # $56,724 / 12 = $4,727, the last eligible dollar on the 2026 scale.
+    la_ccap_income_eligible: true
+
+- name: A four-person household at the January 2026 ceiling qualifies.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 81_432
+      child:
+        age: 2
+      sibling1:
+        age: 15
+      sibling2:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2]
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2]
+        state_code: LA
+  output:
+    # $81,432 / 12 = $6,786, the last eligible dollar on the 2025 scale.
+    la_ccap_income_eligible: true
