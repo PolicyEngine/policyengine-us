@@ -164,3 +164,27 @@
     dc_gac_standard_payment: 418
     dc_gac_need_standard: 450
     dc_gac_income_eligible: true
+
+- name: Direct monthly inputs for a caretaker do not count as GAC child income
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        dc_gac_monthly_wages: 500
+        dc_gac_gross_self_employment_receipts: 500
+      child:
+        dc_gac_eligible_child: true
+        is_full_time_student: true
+        employment_income: 4_800
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The child's $4,800 / 12 = $400 is below the $504 standard.
+    # Neither of the caretaker's $500 inputs enters the screen.
+    dc_gac_income_eligible: true
+    dc_gac: 504
