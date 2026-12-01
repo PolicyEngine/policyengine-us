@@ -23,8 +23,7 @@ class ne_adc_eligible(Variable):
         )
         # Income eligibility
         income_eligible = spm_unit("ne_adc_income_eligible", period)
-        # Resource eligibility (YEAR variable)
-        resources_eligible = spm_unit("ne_adc_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("ne_adc_resources_eligible", period)
         return (
             demographic_eligible
             & immigration_eligible
@@ -46,11 +45,11 @@ class ne_adc_eligible(Variable):
             pregnancy_month >= p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
         )
         immigration_eligible = members(
-            "is_citizen_or_legal_immigrant", period.this_year
+            "ne_adc_immigration_status_eligible", period.this_year
         )
         has_qualifying_member = spm_unit.any(
             immigration_eligible & (dependent_child | qualifying_pregnancy)
         )
         income_eligible = spm_unit("ne_adc_income_eligible", period)
-        resources_eligible = spm_unit("ne_adc_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("ne_adc_resources_eligible", period)
         return has_qualifying_member & income_eligible & resources_eligible

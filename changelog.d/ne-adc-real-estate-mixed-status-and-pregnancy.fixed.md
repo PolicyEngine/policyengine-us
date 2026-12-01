@@ -1,1 +1,1 @@
-Count available nonexempt real estate in Nebraska ADC resources. Require a qualifying child or a person in the last three months of pregnancy to meet the immigration criteria for Nebraska ADC.
+Corrected Nebraska ADC eligibility to count available monthly resources to the nearest cent, size grants by immigration-eligible members, and require a qualifying child or a pregnancy in its last three months.

@@ -79,3 +79,89 @@
     ne_adc:
       2026-01: 0
       2026-05: 0
+
+- name: ADC uses the countable assets available that month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 10}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: {2026: 7_000}
+        ne_adc_countable_cash_assets: {2026-01: 0, 2026-06: 0}
+        ne_adc_countable_real_estate_equity: {2026-01: 0, 2026-06: 7_000}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # January $0 + $0 <= $6,000. June $0 + $7,000 > $6,000.
+    ne_adc_eligible: {2026-01: true, 2026-06: false}
+
+- name: Cash from an undocumented parent counts against the child's cap
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 5_000
+      child: {age: 10, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # Two SPM members minus one immigration-ineligible parent = one grant member.
+    # The parent's $5,000 plus the child's $0 exceeds the $4,000 cap.
+    ne_adc_eligible: false
+
+- name: A citizen child can receive ADC without an undocumented parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 10, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # Two SPM members minus one immigration-ineligible parent = one grant member.
+    # $0 <= $4,000 in resources and $0 < the $727 one-person need standard.
+    ne_adc_eligible: true
+    ne_adc_need_standard: 727
+
+- name: A recent permanent resident with no qualifying quarters fails ADC
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN}
+      child:
+        age: 10
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # One year < five years and zero quarters < 40 quarters.
+    ne_adc_eligible: false
+
+- name: Five years or 40 qualifying quarters satisfy the permanent resident test
+  period: 2026-01
+  input:
+    people:
+      child_at_five_years:
+        age: 10
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 5
+      child_with_forty_quarters:
+        age: 10
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        snap_alien_qualifying_quarters: 40
+    spm_units:
+      five_year_unit: {members: [child_at_five_years]}
+      forty_quarter_unit: {members: [child_with_forty_quarters]}
+    households:
+      five_year_home: {members: [child_at_five_years], state_code: NE}
+      forty_quarter_home: {members: [child_with_forty_quarters], state_code: NE}
+  output:
+    # Five years meets the wait. One year falls short but 40 quarters qualifies.
+    ne_adc_eligible: [true, true]
