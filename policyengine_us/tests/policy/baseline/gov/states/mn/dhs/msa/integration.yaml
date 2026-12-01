@@ -192,11 +192,12 @@
   output:
     mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE
     mn_msa_assistance_standard: 1_055
-    mn_msa_housing_assistance: 497
+    # Minn. Stat. § 256D.44, subd. 5(g)(1): $967 (July 2025 SSI rate) / 2.
+    mn_msa_housing_assistance: 483.50
     mn_msa_eligible_person: true
-    # Base: $1,055 - max($994 SSI - $20, 0) = $81; plus $497 housing add-on = $578.
-    mn_msa_person: 578
-    mn_msa: 578
+    # $1,055 - ($994 - $20) = $81. Add $483.50 housing to get $564.50.
+    mn_msa_person: 564.50
+    mn_msa: 564.50
 
 - name: Case 6, negative countable income does not inflate benefit.
   period: 2026-01
@@ -392,10 +393,11 @@
     mn_msa_assistance_standard: [1_582, 1_582]
     # Couple SSI track countable = $1,491 FBR + 0 unearned - $20 = $1,471.
     # Supplement = max(0, $1,582 - $1,471) / 2 = $55.50 each.
-    # Housing add-on (0.5 * $994) goes only to person1 (the eligible spouse).
-    mn_msa_housing_assistance: [497, 0]
-    mn_msa_person: [552.50, 55.50]
-    mn_msa: 608
+    # Only person1 receives $967 (July 2025 individual SSI rate) / 2.
+    # $55.50 + $483.50 = $539 for person1. $539 + $55.50 = $594.50 total.
+    mn_msa_housing_assistance: [483.50, 0]
+    mn_msa_person: [539, 55.50]
+    mn_msa: 594.50
 
 - name: Case 11, non-SSI track recipient with earned income, rep payee, and guardian fee.
   period: 2026-01
