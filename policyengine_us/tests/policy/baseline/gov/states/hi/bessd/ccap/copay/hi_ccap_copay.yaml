@@ -313,6 +313,8 @@
         is_disabled: true
       child:
         age: 5
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
         hi_ccap_maximum_monthly_rate: 1_000
     spm_units:
       unit:

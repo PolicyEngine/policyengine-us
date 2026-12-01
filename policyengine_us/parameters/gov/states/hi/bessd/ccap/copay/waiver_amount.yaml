@@ -1,0 +1,13 @@
+description: Hawaii waives up to this amount of the family child care copayment per eligible child in qualifying care, limited to the child's provider charge.
+values:
+  2020-01-01: 0
+  2021-08-06: 100
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii CCAP copayment waiver limit per child
+  reference:
+    - title: "Hawaii Administrative Rules 17-798.3-16(b), Method of computing the child care payment #page 36-37"
+      href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=36
+    - title: Hawaii Child Care and Development Fund Plan FFY 2025–2027, section 3.2.1(b)(ii)
+      href: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=39
