@@ -362,3 +362,52 @@
     in_tanf_fpg: 2_277
     in_tanf_countable_income_eligible: false
     # Continuing net income must be strictly below the published standard.
+
+- name: Indiana TANF mixed earner histories can change continuing eligibility
+  period: 2026-11
+  input:
+    people:
+      first:
+        age: 32
+        tanf_gross_earned_income: 420
+        tanf_gross_unearned_income: 1800
+        in_tanf_one_third_disregard_month: 1
+      second:
+        age: 31
+        tanf_gross_earned_income: 420
+        in_tanf_one_third_disregard_month: 5
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [first, second, child]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [first, second, child], state_code: {"2026": IN}}
+  output:
+    # ($420 - $90 - $30) * 2/3 + ($420 - $90 - $30) + $1,800 = $2,300.
+    # $2,300 exceeds the three-person continuing limit of $2,277.
+    in_tanf_countable_income_for_eligibility: 2300
+    in_tanf_countable_income_eligible: false
+
+- name: Indiana TANF continuing net monthly limit is strict
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: {2026-03: 4245, 2026-04: 4244.99}
+        in_tanf_one_third_disregard_month: {2026-03: 3, 2026-04: 4}
+      c1: {age: 12}
+      c2: {age: 10}
+      c3: {age: 8}
+    spm_units:
+      family:
+        members: [parent, c1, c2, c3]
+        is_tanf_enrolled: {2026-03: true, 2026-04: true}
+    households:
+      home: {members: [parent, c1, c2, c3], state_code: {"2026": IN}}
+  output:
+    # ($4,245 - $90 - $30) * 2/3 = $2,750, exactly the four-person limit.
+    # With one cent less gross income, ($4,244.99 - $120) * 2/3 = $2,749.99333.
+    in_tanf_countable_earned_income_for_eligibility: {2026-03: 2750, 2026-04: 2749.99333}
+    in_tanf_countable_income_eligible: {2026-03: false, 2026-04: true}
