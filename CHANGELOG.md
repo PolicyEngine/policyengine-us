@@ -1,3 +1,10 @@
+## [2.156.7] - 2026-12-01
+
+### Fixed
+
+- Use the applicable Hawaii standard deduction to choose the default deduction method. Honor a filer's election and enforce mandatory itemization.
+
+
 ## [2.156.6] - 2026-11-30
 
 ### Fixed
