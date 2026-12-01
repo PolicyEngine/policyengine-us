@@ -767,11 +767,10 @@
     free_school_meals: 1_119.60
     reduced_price_school_meals: 0
 
-# SNAP from October gives categorical eligibility from October: free meals
-# for three months, and at $90,000 of earnings for two people the paid rate
-# before then. Calendar 2025 contiguous rates above the paid rate: breakfast
-# 2.37 - 0.39 = 1.98, lunch 4.43 - 0.42 = 4.01.
-# (1.98 + 4.01) * 3 / 12 * 180 = 269.55.
+# SNAP beginning in October gives 45 free days at the July schedule,
+# 45 * ((2.46 - 0.40) + (4.60 - 0.44)) = 279.90. The other 135 days
+# are paid. The gross daily rate is (6 * 0.81 + 3 * 0.84 + 3 * 7.06) / 12.
+# The paid baseline for net value is (0.81 + 0.84) / 2 = 0.825.
 - name: SNAP from October gives three months of free school meals.
   period: 2025
   absolute_error_margin: 0.01
@@ -805,7 +804,9 @@
         state_code: GA
   output:
     school_meal_categorical_eligibility_months: 3
-    free_school_meals: 269.55
+    school_meal_daily_subsidy: 2.38
+    school_meal_net_subsidy: 279.90
+    free_school_meals: 279.90
     reduced_price_school_meals: 0
 
 # SSI in July gives the child six months of modeled Head Start eligibility.
@@ -861,9 +862,9 @@
     free_school_meals: 0
     reduced_price_school_meals: 0
 
-# One child is individually free for all 180 days. Their sibling is free
-# for 3 / 12 * 180 = 45 days. At January 2025 rates the value above paid is
-# (2.37 - 0.39) + (4.43 - 0.42) = 5.99. The free value is 225 * 5.99.
+# One child is individually free for 90 days at $5.99 above paid and 90
+# days at $6.22. Their sibling gets 45 days at $6.22. The total is
+# 90 * 5.99 + 135 * 6.22 = 1378.80.
 - name: Head Start enrollment keeps one child's meals free before household certification.
   period: 2025
   absolute_error_margin: 0.01
@@ -885,11 +886,11 @@
         members: [enrollee, sibling]
         state_code: GA
   output:
-    free_school_meals: 1347.75
+    free_school_meals: 1378.80
     reduced_price_school_meals: 0
 
 # October through December is 12 - 9 = 3 months. School meals use
-# 180 * 3 / 12 = 45 days at the January 2025 rate above paid of $5.99.
+# 180 * 3 / 12 = 45 days at the October 2025 rate above paid of $6.22.
 - name: October-only SNAP, TANF and SSI reports count when December is false.
   period: 2025
   absolute_error_margin: 0.01
@@ -929,4 +930,4 @@
     head_start_qualifying_months: [3, 3, 3]
     meets_school_meal_categorical_eligibility: [true, true, false]
     school_meal_categorical_eligibility_months: [3, 3, 0]
-    free_school_meals: [269.55, 269.55, 0]
+    free_school_meals: [279.90, 279.90, 0]

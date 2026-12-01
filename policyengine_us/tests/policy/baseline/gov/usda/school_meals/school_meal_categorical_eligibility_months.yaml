@@ -259,3 +259,31 @@
     meets_school_meal_categorical_eligibility: true
   output:
     school_meal_categorical_eligibility_months: 12
+
+# October TANF receipt gives 12 - 9 = 3 months, even with -$2 in SNAP.
+- name: Negative SNAP cannot cancel reported TANF receipt in October.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: -2
+      2025-11: 0
+      2025-12: 0
+    receives_tanf:
+      2025-01: false
+      2025-10: true
+      2025-11: false
+      2025-12: false
+  output:
+    school_meal_categorical_eligibility_months: 3
+    meets_school_meal_categorical_eligibility: true

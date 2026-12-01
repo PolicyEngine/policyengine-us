@@ -261,12 +261,11 @@
     school_meal_lunch_tier: [FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, PAID, PAID, PAID, PAID, PAID, PAID, PAID, PAID, FREE]
     school_meal_daily_subsidy: [7.30, 7.30, 7.30, 7.30, 7.30, 7.30, 9.48, 11.81, 7.30, 7.30, 2.99, 0.87, 0.87, 0.87, 0.87, 1.11, 1.38, 0.87, 7.30]
 
-# Categorical eligibility from October: three months at the tiers with it and
-# nine at the tiers without it. Calendar 2025 contiguous rates: FREE
-# 4.43 + 2.37 = 6.80, REDUCED 4.03 + 2.07 = 6.10, PAID 0.42 + 0.39 = 0.81.
-# At 300% of the poverty guideline: 6.80 * 3 / 12 + 0.81 * 9 / 12 = 2.3075.
-# At 160%: 6.80 * 3 / 12 + 6.10 * 9 / 12 = 6.275.
-# Categorical eligibility in every month: 6.80.
+# January through June use SY 2024-25 rates. July through December use SY
+# 2025-26 rates when the household has a part-year certification.
+# Paid before October: (6 * 0.81 + 3 * 0.84 + 3 * 7.06) / 12 = 2.38.
+# Reduced before October: (6 * 6.10 + 3 * 6.36 + 3 * 7.06) / 12 = 6.405.
+# The full-year input keeps the January rate of 6.80.
 - name: Months before categorical eligibility count at the tiers without it.
   period: 2025
   absolute_error_margin: 0.0001
@@ -276,7 +275,7 @@
     school_meal_categorical_eligibility_months: [3, 3, 12]
     school_meal_fpg_ratio: [3, 1.6, 3]
   output:
-    school_meal_daily_subsidy: [2.3075, 6.275, 6.80]
+    school_meal_daily_subsidy: [2.38, 6.405, 6.80]
 
 # Supplied annual category with a supplied contiguous rate schedule:
 # 2.37 + 4.43 = 6.80 per day. Above paid, (6.80 - 0.39 - 0.42) * 180.
@@ -295,9 +294,11 @@
     free_school_meals: 1078.20
     reduced_price_school_meals: 0
 
-# Breakfast is paid throughout. Lunch is reduced-price for 135 days and
-# free for 45 days. Daily: 0.39 + (9 * 4.03 + 3 * 4.43) / 12 = 4.52.
-# Reduced: (4.03 - 0.42) * 135. Free: (4.43 - 0.42) * 45.
+# The supplied paid breakfast tier keeps the annual rate of 0.39. Lunch
+# is reduced-price for 90 days at 4.03 and 45 at 4.20, then free for 45
+# days at 4.60. Daily: 0.39 + (6 * 4.03 + 3 * 4.20 + 3 * 4.60) / 12.
+# Reduced: 90 * (4.03 - 0.42) + 45 * (4.20 - 0.44) = 494.10.
+# Free: 45 * (4.60 - 0.44) = 187.20.
 - name: Supplied paid breakfast tier applies before and after certification.
   period: 2025
   absolute_error_margin: 0.01
@@ -309,6 +310,23 @@
     school_meal_breakfast_tier: PAID
     is_in_k12_school: true
   output:
-    school_meal_daily_subsidy: 4.52
-    free_school_meals: 180.45
-    reduced_price_school_meals: 487.35
+    school_meal_daily_subsidy: 4.605
+    free_school_meals: 187.20
+    reduced_price_school_meals: 494.10
+
+# April certification gives 45 free days at the January net rate of 5.99
+# and 90 at the July net rate of 6.22: 45 * 5.99 + 90 * 6.22 = 829.35.
+# Gross daily: (3 * 0.81 + 3 * 6.80 + 6 * 7.06) / 12 = 5.4325.
+- name: April certification uses the rates on both sides of July.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: GA
+    is_in_k12_school: true
+    school_meal_fpg_ratio: 3.0
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 9
+  output:
+    school_meal_daily_subsidy: 5.4325
+    school_meal_net_subsidy: 829.35
+    free_school_meals: 829.35

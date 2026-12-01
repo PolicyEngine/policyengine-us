@@ -7,6 +7,13 @@ def has_annual_school_meal_input(spm_unit, variable, period):
     return period in holder.get_input_periods(simulation.branch_name)
 
 
+def _participates_in_any_program(spm_unit, period, programs):
+    participating = np.zeros(spm_unit.count, dtype=bool)
+    for program in programs:
+        participating |= add(spm_unit, period, [program]) > 0
+    return participating
+
+
 def school_meal_household_categorical_months(spm_unit, period, parameters):
     """Count months from the household's first qualifying participation."""
     programs = parameters(period).gov.usda.school_meals.categorical_eligibility
@@ -19,12 +26,12 @@ def school_meal_household_categorical_months(spm_unit, period, parameters):
         else:
             annual_programs.append(program)
 
-    qualifying = add(spm_unit, period, annual_programs) > 0
+    qualifying = _participates_in_any_program(spm_unit, period, annual_programs)
     months = qualifying.astype(int) * MONTHS_IN_YEAR
     for index, month in enumerate(period.get_subperiods(MONTH)):
         if qualifying.all():
             break
-        participating = add(spm_unit, month, monthly_programs) > 0
+        participating = _participates_in_any_program(spm_unit, month, monthly_programs)
         months = where(participating & ~qualifying, MONTHS_IN_YEAR - index, months)
         qualifying |= participating
     return months

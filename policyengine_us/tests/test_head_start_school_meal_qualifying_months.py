@@ -13,8 +13,8 @@ Invariants:
   and adding a month of SNAP never lowers the count.
 - Head Start and Early Head Start: the value is the full-year value times
   months / 12, and zero without SNAP.
-- School meals: each value is the value without categorical eligibility
-  plus months / 12 of the gain from a full year of it.
+- School meals: part-year certifications use each month's tier and the
+  reimbursement schedule in force. Annual tiers use the January rates.
 - Accounting: free plus reduced-price meals equal the net subsidy.
 """
 
@@ -155,12 +155,25 @@ def test_school_meal_months_match_head_start_months(results):
 
 @pytest.mark.parametrize("name", ["free", "reduced", "net", "daily"])
 def test_school_meal_values_weight_the_year_by_months(results, name):
-    for row in results[name]:
-        without = row[0]
-        full_year = row[FULL_YEAR][0]
-        share = np.where(HAS_SNAP, EXPECTED / 12, 0)
-        expected = without + share * (full_year - without)
-        np.testing.assert_allclose(row, expected, rtol=1e-6, atol=1e-6)
+    months = np.where(HAS_SNAP, EXPECTED, 0)[:, None]
+    month_index = np.arange(12)
+    certified = month_index >= 12 - months
+    uses_july_rates = (months > 0) & (months < 12) & (month_index >= 6)
+
+    # USDA reimbursement tables for SY 2024-25 and SY 2025-26.
+    paid = np.where(uses_july_rates, 0.40 + 0.44, 0.39 + 0.42)
+    reduced = np.where(uses_july_rates, 2.16 + 4.20, 2.07 + 4.03)
+    free = np.where(uses_july_rates, 2.46 + 4.60, 2.37 + 4.43)
+    for row, before, reduced_tier in zip(results[name], (paid, reduced), (False, True)):
+        daily = np.where(certified, free, before)
+        expected = {
+            "daily": daily.mean(axis=1),
+            "net": 15 * (daily - paid).sum(axis=1),
+            "free": 15 * np.where(certified, free - paid, 0).sum(axis=1),
+            "reduced": 15
+            * np.where(~certified & reduced_tier, reduced - paid, 0).sum(axis=1),
+        }
+        np.testing.assert_allclose(row, expected[name], rtol=1e-6, atol=1e-6)
 
 
 def test_free_and_reduced_meals_add_up_to_the_net_subsidy(results):

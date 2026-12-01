@@ -38,6 +38,8 @@ class head_start_qualifying_months(Variable):
             | person("was_in_foster_care", period)
             | (person.spm_unit("tanf", period) > 0)
         )
+        if whole_year.all():
+            return np.full(person.count, MONTHS_IN_YEAR, dtype=int)
         # Count the months from the first month of public assistance that
         # the model measures by month. Eligibility continues after that
         # month in the annual imputation, so a month counts once any

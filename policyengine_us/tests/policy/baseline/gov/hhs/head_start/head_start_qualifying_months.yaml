@@ -401,3 +401,19 @@
         state_code: GA
   output:
     head_start_qualifying_months: [12, 12]
+
+# The annual income route gives 12 / 12 of each FY 2022 amount per slot.
+# Head Start: $237,082,753 / 22,245. Early Head Start: $103,643,695 / 6,303.
+- name: Puerto Rico annual Head Start income eligibility does not need SNAP.
+  period: 2022
+  absolute_error_margin: 0.02
+  input:
+    state_code: PR
+    is_head_start_eligible: true
+    is_early_head_start_eligible: true
+    is_head_start_income_eligible: true
+    tanf: 0
+  output:
+    head_start_qualifying_months: 12
+    head_start: 10657.80
+    early_head_start: 16443.55
