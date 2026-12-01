@@ -356,3 +356,45 @@
         # Countable income: ($341.56 - $200) / 2 + $70.22 = $141.
         # $241 - $141 = $100, even with float32 noise in the income.
         fl_tca: 100
+
+- name: A true half-cent deficit below the minimum stays below the minimum
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_400.84}
+        dividend_income: {2026: 2_771.64}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # Countable income: ($200.07 - $200) / 2 + $230.97 = $231.005.
+    # Drop cents from $241 - $231.005 = $9.995 to get $9, below the $10 minimum.
+    fl_tca_countable_income: 231.005
+    fl_tca: 0
+
+- name: A true half-cent deficit below $100 truncates to $99
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_400.12}
+        dividend_income: {2026: 1_692}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # Countable income: ($200.01 - $200) / 2 + $141 = $141.005.
+    # Drop cents from $241 - $141.005 = $99.995 to issue $99.
+    fl_tca_countable_income: 141.005
+    fl_tca: 99

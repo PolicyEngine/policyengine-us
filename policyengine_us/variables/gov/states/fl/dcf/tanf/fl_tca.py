@@ -25,9 +25,13 @@ class fl_tca(Variable):
         # standard when countable income is negative).
         benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
 
-        # Drop cents from the deficit (DCF 2420.0602). Round to cents first
-        # to preserve whole-dollar deficits affected by floating-point noise.
-        benefit = np.floor(np.round(benefit, 2))
+        # A whole-dollar deficit can land just below the dollar in float32.
+        # Use the payment standard's precision to account for the subtraction.
+        next_dollar = np.ceil(benefit)
+        within_float_precision = next_dollar - benefit <= np.spacing(payment_standard)
+
+        # Drop cents from the deficit (DCF 2420.0602).
+        benefit = where(within_float_precision, next_dollar, np.floor(benefit))
 
         # Issue only grants that meet the minimum (DCF 2620.0111.01, Step 6).
         return where(benefit >= p.minimum_benefit, benefit, 0)
