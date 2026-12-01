@@ -1,9 +1,9 @@
 description: Utah requires children to need at least this many hours of care per month to qualify for Child Care Assistance.
 
-# Apply the minimum from the first full month covered by the March 31, 2022 rule edition.
+# The eight-hour rule is documented by the amendment effective July 1, 2021.
 values:
   2020-01-01: 0
-  2022-04-01: 8
+  2021-07-01: 8
 
 metadata:
   unit: hour
@@ -12,3 +12,7 @@ metadata:
   reference:
     - title: Utah Admin. Code R986-700-702(3)
       href: https://jobs.utah.gov/occ/provider/r986700.pdf#page=2
+    - title: Utah State Bulletin, May 15, 2021, R986-700-702(3)
+      href: https://rules.utah.gov/wp-content/uploads/b20210515.pdf#page=121
+    - title: Utah State Bulletin, July 15, 2021, effective date of filing 53464
+      href: https://rules.utah.gov/wp-content/uploads/b20210715.pdf#page=87

@@ -180,3 +180,26 @@
     ut_ccap_child_count_group: ONE
     ut_ccap_copay: 23
     ut_ccap: 877
+
+- name: A zero-hours sibling does not count before October 2024.
+  # Both children are set eligible. Only one needs care, so use column one
+  # from the October 2023 through September 2024 Table 4.
+  period: 2024-09
+  input:
+    people:
+      child:
+        age: {2024: 3}
+        childcare_hours_per_week: {2024: 40}
+        ut_ccap_eligible_child: true
+      sibling:
+        age: {2024: 8}
+        childcare_hours_per_week: {2024: 0}
+        ut_ccap_eligible_child: true
+    spm_units:
+      family: {members: [child, sibling]}
+    households:
+      household:
+        members: [child, sibling]
+        state_code: {2024: UT}
+  output:
+    ut_ccap_child_count_group: ONE

@@ -52,6 +52,7 @@ from .tools.social_security_inputs import (
     migrate_social_security_inputs,
 )
 from .tools.section_911 import validate_section_911_batch_inputs
+from .tools.utah_ccap_inputs import preserve_ut_ccap_person_reports
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
@@ -163,6 +164,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        preserve_ut_ccap_person_reports(situation)
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(

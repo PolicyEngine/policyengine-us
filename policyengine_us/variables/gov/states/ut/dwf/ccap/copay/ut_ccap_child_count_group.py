@@ -17,24 +17,14 @@ class ut_ccap_child_count_group(Variable):
     defined_for = StateCode.UT
     reference = (
         "https://jobs.utah.gov/occ/provider/table1026.pdf#page=1",
-        # PDF pages 42-45
-        "https://jobs.utah.gov/occ/ccdfplan.pdf#page=42",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables,_Appendices,_and_Charts/Table_4/Obsolete_Table_4_(10_01_23_to_09_30_24).htm",
     )
 
     def formula(spm_unit, period, parameters):
-        eligible_children = add(spm_unit, period, ["ut_ccap_eligible_child"])
-        return _child_count_group(eligible_children)
-
-    def formula_2024_10_01(spm_unit, period, parameters):
         person = spm_unit.members
-        year = period.this_year
         eligible = person("ut_ccap_eligible_child", period)
-        has_hours = person("is_child", year) & (
-            person("childcare_hours_per_week", year) > 0
-        )
-        unit_has_hours = spm_unit.project(spm_unit.any(has_hours))
-        # Use eligible children when the unit has no reported care hours.
-        eligible_in_care = eligible & (~unit_has_hours | has_hours)
+        weekly_hours = person("ut_ccap_weekly_care_hours", period)
+        eligible_in_care = eligible & (weekly_hours != 0)
         return _child_count_group(spm_unit.sum(eligible_in_care))
 
 

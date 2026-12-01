@@ -35,10 +35,9 @@ class ut_ccap_eligible_child(Variable):
         # immigration test.
         immigration_eligible = person("is_ccdf_immigration_eligible_child", year)
 
-        # With no reported child care hours, keep the age and immigration tests.
-        weekly_hours = person("childcare_hours_per_week", year)
-        child_has_hours = person("is_child", year) & (weekly_hours > 0)
-        unit_has_hours = person.spm_unit.any(child_has_hours)
+        weekly_hours = person("ut_ccap_weekly_care_hours", period)
         monthly_hours = weekly_hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR
-        meets_care_need = ~unit_has_hours | (monthly_hours >= p.min_monthly_care_hours)
+        meets_care_need = (weekly_hours == -1) | (
+            monthly_hours >= p.min_monthly_care_hours
+        )
         return age_eligible & immigration_eligible & meets_care_need
