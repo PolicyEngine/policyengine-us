@@ -43,7 +43,7 @@
   output:
     ct_ssp_unearned_income_disregard: 629.90
 
-- name: Case 4, Medicaid facility resident gets community disregard.
+- name: Case 4, Medicaid facility resident has no unearned income disregard.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -57,5 +57,22 @@
         members: [person1]
         state_code: CT
   output:
-    # Per SSA 2011: community/roomer/Medicaid facility all use the community disregard ($562)
-    ct_ssp_unearned_income_disregard: 562
+    # Conn. Gen. Stat. § 17b-106(b): All $30 of facility SSI counts toward the $75 allowance.
+    ct_ssp_unearned_income_disregard: 0
+
+- name: Case 5, Medicaid facility counts SSI from July 2021.
+  period: 2021-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {"2021": 70}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household:
+        members: [person1]
+        state_code: {"2021": CT}
+  output:
+    # DSS June 2021 letter, p. 1: $30 SSI - $0 disregard = $30 toward the allowance.
+    ct_ssp_unearned_income_disregard: 0

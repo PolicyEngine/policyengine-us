@@ -274,7 +274,7 @@
     # --- Federal SSI ---
     ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
     ssi: 30
-    # In Medicaid facility -> federal SSI reduced to $30/mo per 42 USC § 1382(e)(1)(A)
+    # In Medicaid facility -> federal SSI reduced to $30/mo per 20 CFR § 416.414(b)(1)
 
     # --- Need Standard ---
     ct_ssp_shelter_allowance: 0
@@ -284,23 +284,21 @@
     # Need = $0 + $75 + $0 = $75
 
     # --- Income ---
-    ct_ssp_unearned_income_disregard: 562
-    # Medicaid facility uses community disregard = $562
+    ct_ssp_unearned_income_disregard: 0
     ct_ssp_earned_income_disregard: 0
-    ct_ssp_countable_income: 0
-    # Unearned: max(0, 30 - 562) = $0
+    ct_ssp_countable_income: 30
+    # Countable unearned income = $30 SSI - $0 disregard = $30.
 
     # --- Eligibility ---
     ct_ssp_resource_eligible: true
     ct_ssp_income_eligible: true
-    # Countable $0 <= Need $75, Gross $30 <= Cap $2,982
+    # Countable $30 <= Need $75, Gross $30 <= Cap $2,982
     ct_ssp_eligible_person: true
 
     # --- Benefit ---
-    # Benefit = max(0, 75 - 0) = $75
-    # Total: $30 federal + $75 state = $105 combined
-    ct_ssp_person: 75
-    ct_ssp: 75
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
+    ct_ssp: 45
 
 - name: Case 6, married couple both aged in community.
   period: 2026-01
@@ -666,10 +664,10 @@
     # Need = $0 + $75 + $36.20 = $111.20
 
     # --- Income ---
-    ct_ssp_unearned_income_disregard: 562
+    ct_ssp_unearned_income_disregard: 0
     ct_ssp_earned_income_disregard: 0
-    ct_ssp_countable_income: 0
-    # Unearned: max(0, 30 - 562) = $0
+    ct_ssp_countable_income: 30
+    # Countable unearned income = $30 SSI - $0 disregard = $30.
 
     # --- Eligibility ---
     ct_ssp_resource_eligible: true
@@ -677,10 +675,10 @@
     ct_ssp_eligible_person: true
 
     # --- Benefit ---
-    # Benefit = max(0, 111.20 - 0) = $111.20
-    # Total: $30 federal + $111.20 state = $141.20 combined
-    ct_ssp_person: 111.20
-    ct_ssp: 111.20
+    # Conn. Gen. Stat. § 17b-106(b) and DSS January 2026 standards, p. 1:
+    # $75 allowance + $36.20 diet - $30 federal SSI = $81.20 state supplement.
+    ct_ssp_person: 81.20
+    ct_ssp: 81.20
 
 - name: Case 13, income at gross cap boundary eligible but countable exceeds need.
   period: 2026-01
@@ -774,5 +772,35 @@
     # Medicaid facility -> $30/mo federal
 
     # --- State SSP ---
-    ct_ssp_person: 75
-    ct_ssp: 75
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
+    ct_ssp: 45
+
+- name: Case 15, federal SSI counts toward the Medicaid facility allowance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age: 80
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      marital_unit:
+        members: [resident]
+    tax_units:
+      tax_unit:
+        members: [resident]
+    spm_units:
+      spm_unit:
+        members: [resident]
+    households:
+      household:
+        members: [resident]
+        state_code: CT
+  output:
+    ct_ssp_living_arrangement: MEDICAID_FACILITY
+    ssi: 30
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp: 45

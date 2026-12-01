@@ -16,6 +16,8 @@ metadata:
       href: https://www.ctdssmap.com/CTPortal/Information/Get/UPM#4520.20
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Connecticut
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html
+    - title: Connecticut DSS - Increase in the Personal Needs Allowance (PNA)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/long-term-care/letter-to-snf-administrators-re-pna-increase---july-2021.pdf?hash=2E3BD0899CBB527D218618AB4DBFD9C0&rev=c22e14eb1308436a84bd253389ba5551#page=1
 
 COMMUNITY_ALONE:
   2011-01-01: 164
@@ -32,5 +34,7 @@ BOARDING_HOME:
   2024-07-01: 34.75
 
 MEDICAID_FACILITY:
+  # The January 2011 amount is the state share in SSA's Table 1.
   2011-01-01: 39
-  2022-07-01: 75
+  # The full monthly allowance applies from July 2021.
+  2021-07-01: 75
