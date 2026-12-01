@@ -25,6 +25,7 @@
         members:
         - person1
         adjusted_gross_income: 15_000
+        wv_income_tax_before_refundable_credits: 0
         alternative_minimum_tax: 0
         wv_sctc_homestead_qualified: true
         wv_sctc_family_unit_size: 1
@@ -38,6 +39,7 @@
         members:
         - person2
         adjusted_gross_income: 15_000
+        wv_income_tax_before_refundable_credits: 0
         alternative_minimum_tax: 0
         wv_sctc_homestead_qualified: true
         wv_sctc_family_unit_size: 1
@@ -51,6 +53,7 @@
         members:
         - person3
         adjusted_gross_income: 15_000
+        wv_income_tax_before_refundable_credits: 0
         alternative_minimum_tax: 0
         wv_sctc_homestead_qualified: true
         wv_sctc_family_unit_size: 1
@@ -112,3 +115,14 @@
     - true
     - false
     - false
+
+# $109 of SCTC - $100 of tax = $9, below the $10 refund minimum.
+- name: SCTC refund diagnostic tests the remainder after income tax
+  period: 2025
+  input:
+    state_code: WV
+    wv_sctc: 109
+    wv_sctc_amount_available: true
+    wv_income_tax_before_refundable_credits: 100
+  output:
+    wv_sctc_refund_minimum_met: false

@@ -18470,6 +18470,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10927
   state: ruled
   note: Records the statute-first current-period reading already in the code; this candidate proposes no formula change. Its years are limited to the explicit retained 2025-versus-2024 conflict. The first two code files read current-period income directly; the gross-income variable aggregates its configured income sources for the requested period. The conflicting overview is captured in source_conflicts/sources/us-wv-heptc-current-year-income.txt; pin it through the normal post-merge registration process. Do not add a source-conflict marker in the initial ruling PR. Negative gross income, household composition, income-source lists, and combined-cap interpretations remain outside this registration.
+- id: us-wv:heptc-family-unit-size
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: Does the HEPTC income limit count family members or all residents of the homestead?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §11-21-23(h)(2)-(3)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 HEPTC-1 Part I, IT-140 booklet physical page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  - kind: instructions
+    citation: 2025 IT-140 booklet, general instructions, physical page 21
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=21
+  readings:
+    statute: The income threshold uses the number of individuals in the family unit residing in the homestead.
+      The booklet's general instructions also describe the number of family members.
+    other: Part I of HEPTC-1 describes limits based on the number of people living in the home.
+  example: A one-person family with a separate roommate and $55,000 AGI exceeds the one-person limit
+    of $46,950, despite falling below the two-person limit of $63,450.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_homestead_excess_property_tax_credit_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: ruled
+  note: Use declared family size when supplied and tax-unit size otherwise. The 2025 form and
+    instructions are captured in source_conflicts/sources/us-wv-heptc-family-unit-size.txt.
 - id: us:medicaid-parental-child-allocation-ssi-floor
   program: medicaid
   years:

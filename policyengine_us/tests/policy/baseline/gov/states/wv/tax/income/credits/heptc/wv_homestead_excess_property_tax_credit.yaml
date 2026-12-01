@@ -218,3 +218,90 @@
     wv_refundable_credits: 1_000
     # $600 liability - $1,000 HEPTC = -$400 modeled tax.
     wv_income_tax: -400
+
+# $1 of actual AMT disqualifies the $1,000 - 4% of $15,000 = $400 claim.
+- name: Positive actual AMT disqualifies HEPTC without SCTC receipts
+  period: 2025
+  input:
+    state_code: WV
+    age: 45
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    alternative_minimum_tax: 1
+  output:
+    wv_homestead_excess_property_tax_credit: 0
+
+# The potential $1,000 - 4% of $15,000 = $400 assumes $0 SCTC.
+# The missing payment facts prevent that assumption.
+- name: Unknown SCTC should not be treated as known zero in HEPTC
+  period: 2025
+  input:
+    state_code: WV
+    age: 70
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    alternative_minimum_tax: 0
+    wv_homestead_exemption: 20000
+  output:
+    wv_heptc_coordination_available: false
+    wv_homestead_excess_property_tax_credit: 0
+    wv_property_tax_credits_applied: 0
+
+# $55,000 exceeds 3 x $15,650 = $46,950 for a one-person family.
+# Including the roommate would allow $3,000 - 4% of $55,000 = $800.
+- name: Unrelated co-resident does not raise the statutory family guideline
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 45
+        real_estate_taxes: 3000
+      unrelated_roommate:
+        age: 45
+    tax_units:
+      owner_return:
+        members: [owner]
+        adjusted_gross_income: 55000
+        wv_gross_household_income: 55000
+      roommate_return:
+        members: [unrelated_roommate]
+    households:
+      home:
+        members: [owner, unrelated_roommate]
+        state_code: WV
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    wv_homestead_excess_property_tax_credit: [0, 0]
+
+# $25,000 exceeds 1.5 x $15,650 = $23,475, so the owner has $0 SCTC.
+# $2,000 - 4% of $25,000 = $1,000 of HEPTC.
+- name: Ordinary senior with income above the SCTC limit can receive HEPTC
+  period: 2025
+  input:
+    state_code: WV
+    age: 70
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 25_000
+    wv_gross_household_income: 25_000
+    real_estate_taxes: 2_000
+  output:
+    wv_homestead_excess_property_tax_credit: 1_000
+
+# Permanent and total disability can qualify a younger owner for SCTC.
+# The $1,000 - 4% of $15,000 = $400 calculation would assume $0 SCTC.
+- name: Ordinary younger owner with permanent disability needs a known SCTC
+  period: 2025
+  input:
+    state_code: WV
+    age: 45
+    is_permanently_and_totally_disabled: true
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15_000
+    real_estate_taxes: 1_000
+    wv_gross_household_income: 15_000
+  output:
+    wv_homestead_excess_property_tax_credit: 0

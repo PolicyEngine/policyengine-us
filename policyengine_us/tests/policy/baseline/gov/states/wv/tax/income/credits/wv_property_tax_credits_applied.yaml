@@ -2,9 +2,10 @@
 
 # CONDITIONAL UNIT TEST: S/H/L are upstream entitlements/liability, not public award
 # inputs. Sections 21(a)(2)-(3)/23(a)-(b) support offset/refund restrictions.
-# The proposed calculation applies restricted credits to liability first.
-# Rows 5 and 6 test two $9 credits with $10 and $0 of liability. Rows 11
-# and 12 mix restricted and refundable credits. Row 10 has a $5 remainder.
+# SCTC offsets tax first. Each remainder has its own refund minimum.
+# Rows 5 and 6 test two $9 credits against $10 and $0 of tax. Row 10
+# offsets $195 and suppresses the $5 remainder. Row 11 offsets $5 and
+# refunds $200 of HEPTC. Row 12 offsets $5 and refunds $195 of SCTC.
 - name: Case 1, independently thresholded credits share one liability pool.
   period: 2025
   absolute_error_margin: 0.01
@@ -248,9 +249,9 @@
     - 10
     - 10
     - 400
+    - 195
+    - 205
     - 200
-    - 205
-    - 205
     - 400
     - 0
     wv_refundable_credits:
@@ -263,9 +264,9 @@
     - 10
     - 10
     - 400
+    - 195
+    - 205
     - 200
-    - 205
-    - 205
     - 400
     - 0
     wv_income_tax:
@@ -278,14 +279,14 @@
     - -10
     - -10
     - -400
-    - -5
+    - 0
     - -200
-    - -200
+    - -195
     - 100
     - 20
 
 # Conditional helper-only guard: the native upstream liability already floors at 0.
-# Clamp this finite override to 0; only the 200 refundable pool applies. No native
+# Clamp this finite override to 0; only the $200 HEPTC refund applies. No native
 # final-tax claim is made from a negative upstream override.
 - name: Case 2, a finite negative raw liability is clamped for application.
   period: 2025
@@ -442,3 +443,67 @@
     wv_homestead_excess_property_tax_credit: 200
     wv_property_tax_credits_applied: 400
     wv_refundable_credits: 400
+
+# $109 - $100 = $9, which is suppressed. $110 - $100 = $10, which is refunded.
+# Run each remainder through SCTC and HEPTC separately.
+- name: Each verified minimum applies to the post-liability remainder
+  period: 2025
+  input:
+    people:
+      s9: {age: 70}
+      h9: {age: 45}
+      s10: {age: 70}
+      h10: {age: 45}
+    tax_units:
+      s9:
+        members: [s9]
+        wv_sctc: 109
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+      h9:
+        members: [h9]
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 109
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+      s10:
+        members: [s10]
+        wv_sctc: 110
+        wv_homestead_excess_property_tax_credit: 0
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+      h10:
+        members: [h10]
+        wv_sctc: 0
+        wv_homestead_excess_property_tax_credit: 110
+        wv_income_tax_before_refundable_credits: 100
+        wv_heptc_coordination_available: true
+    households:
+      s9: {members: [s9], state_code: WV}
+      h9: {members: [h9], state_code: WV}
+      s10: {members: [s10], state_code: WV}
+      h10: {members: [h10], state_code: WV}
+  output:
+    wv_property_tax_credits_applied: [100, 100, 110, 110]
+    wv_refundable_credits: [100, 100, 110, 110]
+    wv_income_tax: [0, 0, -10, -10]
+
+# $609 - 4% of $15,000 = $9 of HEPTC. With $0 of tax, the entire $9
+# is below the refund minimum and neither WV nor state tax becomes negative.
+- name: Ordinary HEPTC of nine dollars cannot generate a refund
+  period: 2025
+  input:
+    state_code: WV
+    age: 45
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 609
+    wv_income_tax_before_refundable_credits: 0
+  output:
+    wv_homestead_excess_property_tax_credit: 9
+    wv_property_tax_credits_applied: 0
+    wv_refundable_credits: 0
+    wv_income_tax: 0
+    state_income_tax: 0

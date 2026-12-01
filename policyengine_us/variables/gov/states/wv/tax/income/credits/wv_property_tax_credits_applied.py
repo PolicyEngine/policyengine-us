@@ -5,7 +5,7 @@ from policyengine_us.variables.gov.states.wv.tax.income.credits.heptc.wv_heptc_c
 
 
 class wv_property_tax_credits_applied(Variable):
-    """Route ordinary HEPTC and apply verified credits against shared liability."""
+    """Apply property tax credits against shared liability and tested refunds."""
 
     value_type = float
     entity = TaxUnit
@@ -22,24 +22,37 @@ class wv_property_tax_credits_applied(Variable):
         available = tax_unit("wv_property_tax_credits_applied_available", period)
         senior_credit = tax_unit("wv_sctc", period)
         homestead_credit = tax_unit("wv_homestead_excess_property_tax_credit", period)
-        liability = max_(tax_unit("wv_income_tax_before_refundable_credits", period), 0)
-        p = parameters(period).gov.states.wv.tax.income.credits
-        senior_restricted = senior_credit < p.sctc.refund_minimum
-        homestead_restricted = homestead_credit < p.heptc.refund_minimum
-        restricted = where(senior_restricted, senior_credit, 0) + where(
-            homestead_restricted, homestead_credit, 0
-        )
-        refundable = where(senior_restricted, 0, senior_credit) + where(
-            homestead_restricted, 0, homestead_credit
-        )
-        # Under the proposed ordering, restricted credits use liability first.
-        applied = refundable + min_(restricted, liability)
+        tax = tax_unit("wv_income_tax_before_refundable_credits", period)
 
-        # Ordinary household inputs retain the direct HEPTC amount.
         coordinated = tax_unit("wv_heptc_coordination_available", period)
         uses_verified_facts = _uses_verified_property_tax_facts(tax_unit, period)
-        ordinary = ~(coordinated | uses_verified_facts)
-        ordinary_heptc = where(
-            ordinary & np.isfinite(homestead_credit), homestead_credit, 0
+        homestead_eligible = tax_unit(
+            "wv_homestead_excess_property_tax_credit_eligible", period
         )
-        return where(available, applied, ordinary_heptc)
+        ordinary = (
+            ~(coordinated | uses_verified_facts)
+            & homestead_eligible
+            & (senior_credit == 0)
+            & np.isfinite(homestead_credit)
+            & (homestead_credit >= 0)
+            & np.isfinite(tax)
+        )
+        can_apply = available | ordinary
+        senior_credit = where(can_apply, senior_credit, 0)
+        homestead_credit = where(can_apply, homestead_credit, 0)
+        liability = where(can_apply, max_(tax, 0), 0)
+
+        # Use the statutory calculation order to allocate the single tax balance.
+        senior_offset = min_(senior_credit, liability)
+        homestead_offset = min_(homestead_credit, liability - senior_offset)
+        senior_remainder = senior_credit - senior_offset
+        homestead_remainder = homestead_credit - homestead_offset
+
+        p = parameters(period).gov.states.wv.tax.income.credits
+        senior_refund = where(
+            senior_remainder >= p.sctc.refund_minimum, senior_remainder, 0
+        )
+        homestead_refund = where(
+            homestead_remainder >= p.heptc.refund_minimum, homestead_remainder, 0
+        )
+        return senior_offset + homestead_offset + senior_refund + homestead_refund

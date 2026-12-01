@@ -1,1 +1,1 @@
-Corrected West Virginia’s 2025 senior property tax credit to use qualifying taxes paid and preserved ordinary access to the excess property tax credit with resident-based income limits.
+Corrected West Virginia’s 2025 senior property tax credit to use qualifying taxes paid. The excess property tax credit uses family size, excludes filers with federal alternative minimum tax, and requires a known senior credit amount or a basis for treating it as zero. Each property tax credit must meet its own refund minimum after offsetting state income tax.

@@ -1,0 +1,10 @@
+Source: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf
+Retrieved: 2026-11-30
+Extraction: pdftotext from physical pages 11 and 21.
+Original PDF SHA-256: 6383bf9748fde18c0469b0eb1b836f4ff6999a2c541bf4e909502a8b3132e0b0
+
+Physical page 11, Schedule HEPTC-1, Part I:
+If there is only 1 person living in your home, your federal adjusted gross income must be $46,950 or less.
+
+Physical page 21, general instructions:
+based upon the number of individuals in the family.
