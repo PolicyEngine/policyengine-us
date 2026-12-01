@@ -510,3 +510,85 @@
     nh_ccap:
       2026-01: 520
     nh_child_care_subsidies: 6_240
+
+- name: Reported hours for unlinked care do not reduce the billed child's share.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 30000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      enrolled:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: {2026: 6240}
+      unlinked:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: CITIZEN
+        childcare_hours_per_week: {2026: 20}
+    spm_units:
+      unit: {members: [parent, enrolled, unlinked]}
+    tax_units:
+      unit: {members: [parent, enrolled, unlinked]}
+    households:
+      household: {members: [parent, enrolled, unlinked], state_code: {2026: NH}}
+  output:
+    # 30,000 / 27,320 = 109.8% of FPG, so the family's weekly share is $5.
+    # One billed child pays all $5. (6,240 / 52 - 5) * 52 / 12 = $498.33.
+    nh_ccap_cost_share: 5
+    nh_ccap: 498.33
+
+- name: Monthly provider links take precedence over the annual bill.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      billed:
+        age: {2026: 4}
+        nh_ccap_eligible_child: {2026-07: true, 2026-08: true}
+        pre_subsidy_childcare_expenses: {2026: 6240}
+      linked_without_charge:
+        age: {2026: 3}
+        nh_ccap_eligible_child: {2026-07: true, 2026-08: true}
+        nh_ccap_enrollment_status: {2026-07: LINKED, 2026-08: UNLINKED}
+      unlinked_with_charge:
+        age: {2026: 2}
+        nh_ccap_eligible_child: {2026-07: true, 2026-08: true}
+        pre_subsidy_childcare_expenses: {2026: 6240}
+        nh_ccap_enrollment_status: {2026-07: UNLINKED, 2026-08: UNLINKED}
+    spm_units:
+      unit:
+        members: [billed, linked_without_charge, unlinked_with_charge]
+        nh_ccap_eligible: {2026-07: true, 2026-08: true}
+        nh_ccap_cost_share: {2026-07: 10, 2026-08: 10}
+        nh_ccap_authorized_activity_hours: {2026-07: 40, 2026-08: 40}
+    households:
+      household:
+        members: [billed, linked_without_charge, unlinked_with_charge]
+        state_code: {2026: NH}
+  output:
+    # July has two links, and only the first child draws payment.
+    # (6,240 / 52 - 10 / 2) * 52 / 12 = $498.33.
+    # August has one link. (6,240 / 52 - 10) * 52 / 12 = $476.67.
+    nh_ccap: {2026-07: 498.33, 2026-08: 476.67}
+
+- name: Under-six exempt-center care remains barred with a supplied positive rate.
+  period: 2026-07
+  input:
+    state_code: {2026: NH}
+    age: {2026: 4}
+    nh_ccap_eligible_child: true
+    nh_ccap_eligible: true
+    nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+    nh_ccap_payment_rate: 120
+    nh_ccap_service_level: FULL_TIME
+    is_disabled: {2026: true}
+    pre_subsidy_childcare_expenses: {2026: 6240}
+  output:
+    # A four-year-old is below the six-year cutoff. The $120 weekly charge
+    # and $100 weekly disability supplement both pay $0.
+    nh_ccap: 0

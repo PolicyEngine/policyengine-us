@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
+    NHCCAPEnrollmentStatus,
+)
 
 
 class nh_ccap(Variable):
@@ -25,23 +28,24 @@ class nh_ccap(Variable):
         # He-C 6910.17(e): payment = min(charge, WSR) - cost share
         capped_rate = min_(weekly_expense, weekly_rate)
 
-        # He-C 6910.18(f): divide the cost share among eligible enrolled children.
-        # A charge or reported care hours indicates enrollment with a payable provider.
+        # He-C 6910.07(r) bars both the base payment and the supplement.
+        exempt_center_bar = p.payment.requires_payable_rate & person(
+            "nh_ccap_underage_for_exempt_center", period
+        )
+
+        # He-C 6910.18(f): divide the share among eligible children with a
+        # provider link. A bill approximates a link when the status is unknown.
         is_eligible_child = person("nh_ccap_eligible_child", period)
-        has_payable_rate = weekly_rate > 0
-        care_hours = person("childcare_hours_per_week", period.this_year)
-        is_enrolled = (
-            is_eligible_child
-            & has_payable_rate
-            & ((annual_expense > 0) | (care_hours > 0))
+        enrollment = person("nh_ccap_enrollment_status", period)
+        is_enrolled = (enrollment == NHCCAPEnrollmentStatus.LINKED) | (
+            (enrollment == NHCCAPEnrollmentStatus.UNKNOWN) & (annual_expense > 0)
         )
-        n_sharing_cost = spm_unit.sum(
-            where(
-                p.cost_share.split_among_enrolled_children,
-                is_enrolled,
-                is_eligible_child,
-            )
+        can_share_cost = is_eligible_child & where(
+            p.cost_share.split_among_enrolled_children,
+            is_enrolled & ~exempt_center_bar,
+            True,
         )
+        n_sharing_cost = spm_unit.sum(can_share_cost)
         family_cost_share = spm_unit("nh_ccap_cost_share", period)
         per_child_cost_share = where(
             n_sharing_cost > 0, family_cost_share / max_(n_sharing_cost, 1), 0
@@ -54,13 +58,13 @@ class nh_ccap(Variable):
         per_child_weekly_payment = base_payment + disability_supplement * (
             annual_expense > 0
         )
-        # He-C 6910.07(r) bars the full payment when the provider cannot be paid.
-        per_child_weekly_payment = where(
-            p.payment.requires_payable_rate & ~has_payable_rate,
-            0,
-            per_child_weekly_payment,
+        has_payable_provider = ~exempt_center_bar & (
+            where(p.payment.requires_payable_rate, weekly_rate > 0, True)
         )
         per_child_monthly_payment = (
-            per_child_weekly_payment * weeks_per_month * is_eligible_child
+            per_child_weekly_payment
+            * weeks_per_month
+            * can_share_cost
+            * has_payable_provider
         )
         return spm_unit.sum(per_child_monthly_payment)

@@ -1,10 +1,42 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_child_age_category import (
+    NHCCAPChildAgeCategory,
+    _age_category_index,
     _age_in_months,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_provider_type import (
     NHCCAPProviderType,
 )
+
+
+def _opening_age_category(person, period, parameters):
+    p = parameters(period).gov.states.nh.dhhs.ccap.age_category
+    category = person("nh_ccap_child_age_category", period)
+    age_months = _age_in_months(person, period, parameters)
+    previous_month = period.last_month
+    previous_age = person("monthly_age", previous_month)
+    annual_age = person("age", period.this_year)
+    previous_annual_age = person("age", previous_month.this_year)
+    # An annual age carried into a month does not date an age-category change.
+    has_monthly_age = (age_months != annual_age * MONTHS_IN_YEAR) | (
+        (previous_age != previous_annual_age)
+        & (previous_age * MONTHS_IN_YEAR < age_months)
+    )
+
+    # He-C 6910.17(i): only birthdays before the latest Monday change the
+    # opening rate. Estimate elapsed days from the fractional month and round
+    # to the nearest day when finding the age on the preceding Sunday.
+    days_since_sunday = period.start.date.weekday() + 1
+    age_on_sunday = age_months - (days_since_sunday - 0.5) / previous_month.size_in_days
+    current_category = _age_category_index(age_months, p)
+    opening_category = _age_category_index(age_on_sunday, p)
+    return NHCCAPChildAgeCategory.encode(
+        where(
+            p.use_current_age & has_monthly_age & (category == current_category),
+            opening_category,
+            category,
+        )
+    )
 
 
 class nh_ccap_payment_rate(Variable):
@@ -22,20 +54,18 @@ class nh_ccap_payment_rate(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ccap.payment
         provider_type = person("nh_ccap_provider_type", period)
-        age_category = person("nh_ccap_child_age_category", period)
+        age_category = _opening_age_category(person, period, parameters)
         service_level = person("nh_ccap_service_level", period)
-        age_months = _age_in_months(person, period, parameters)
 
         licensed_center_rate = p.rates.licensed_center[age_category][service_level]
         licensed_family_rate = p.rates.licensed_family[age_category][service_level]
         exempt_in_home_rate = licensed_family_rate * p.exempt_in_home_rate
         # Form 2533: exempt center uses school-age center rate as base
         school_age_center_rate = p.rates.licensed_center.SCHOOL_AGE[service_level]
-        # Form 2533: no payments for exempt center children under minimum age
         exempt_center_rate = where(
-            age_months >= p.exempt_center_min_age_months,
-            school_age_center_rate * p.exempt_center_rate,
+            person("nh_ccap_underage_for_exempt_center", period),
             0,
+            school_age_center_rate * p.exempt_center_rate,
         )
 
         return select(

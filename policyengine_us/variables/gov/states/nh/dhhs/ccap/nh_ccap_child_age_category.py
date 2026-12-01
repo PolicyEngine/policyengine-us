@@ -18,6 +18,22 @@ class NHCCAPChildAgeCategory(Enum):
     SCHOOL_AGE = "School Age (79-155 months)"
 
 
+def _age_category_index(age_months, p):
+    return select(
+        [
+            age_months < p.infant_max_months,
+            age_months < p.toddler_max_months,
+            age_months < p.preschool_max_months,
+        ],
+        [
+            NHCCAPChildAgeCategory.INFANT.index,
+            NHCCAPChildAgeCategory.TODDLER.index,
+            NHCCAPChildAgeCategory.PRESCHOOL.index,
+        ],
+        default=NHCCAPChildAgeCategory.SCHOOL_AGE.index,
+    )
+
+
 class nh_ccap_child_age_category(Variable):
     value_type = Enum
     entity = Person
@@ -32,16 +48,4 @@ class nh_ccap_child_age_category(Variable):
         p = parameters(period).gov.states.nh.dhhs.ccap.age_category
         age_months = _age_in_months(person, period, parameters)
 
-        return select(
-            [
-                age_months < p.infant_max_months,
-                age_months < p.toddler_max_months,
-                age_months < p.preschool_max_months,
-            ],
-            [
-                NHCCAPChildAgeCategory.INFANT,
-                NHCCAPChildAgeCategory.TODDLER,
-                NHCCAPChildAgeCategory.PRESCHOOL,
-            ],
-            default=NHCCAPChildAgeCategory.SCHOOL_AGE,
-        )
+        return _age_category_index(age_months, p)

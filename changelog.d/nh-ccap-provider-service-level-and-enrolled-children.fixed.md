@@ -1,1 +1,1 @@
-Correct New Hampshire Child Care Scholarship payments for license-exempt centers and children eligible for half-time service. Use current age for payment categories and split family cost shares among eligible children enrolled in care.
+Corrected New Hampshire child care scholarship payments for provider enrollment, age-based rates, and school-age service levels.
