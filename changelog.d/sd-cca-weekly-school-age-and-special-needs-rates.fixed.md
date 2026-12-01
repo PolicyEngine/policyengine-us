@@ -1,1 +1,1 @@
-Correct South Dakota Child Care Assistance weekly reimbursement rates for limited-time school-age care at licensed centers in all three regions and for part-time care in urban areas.
+Correct South Dakota Child Care Assistance weekly rates for limited-time school-age care at licensed centers and school-age programs in all three regions and for part-time care in urban areas. Apply the weekly special-needs supplement only with DSS approval, and return a zero weekly rate for children without care.
