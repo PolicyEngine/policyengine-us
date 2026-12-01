@@ -1,6 +1,91 @@
 # Unit tests for nv_tanf_resources_eligible
 # Tests resource limit of $10,000
 
+- name: Real estate equity at and above the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 10_000
+          max: 10_001
+          count: 2
+  output:
+    # $0 + $10,000 meets the limit. $0 + $10,001 exceeds it.
+    nv_tanf_resources_eligible: [true, false]
+    # The eligible unit receives $320 - $0. The ineligible unit receives $0.
+    nv_tanf: [320, 0]
+
+- name: Cash and real estate equity at and above the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 6_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 4_000
+          max: 4_001
+          count: 2
+  output:
+    # $6,000 + $4,000 = $10,000. $6,000 + $4,001 = $10,001.
+    nv_tanf_resources_eligible: [true, false]
+    # The eligible unit receives $320 - $0. The ineligible unit receives $0.
+    nv_tanf: [320, 0]
+
+- name: Cash balances and real estate equity compared in cents
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: 8_688.73
+        stock_assets: 9.74
+      child:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 1_301.53
+          max: 1_301.54
+          count: 2
+  output:
+    # $8,688.73 + $9.74 + $1,301.53 = $10,000.00. An extra cent exceeds the limit.
+    nv_tanf_resources_eligible: [true, false]
+    # The eligible unit receives $320 - $0. The ineligible unit receives $0.
+    nv_tanf: [320, 0]
+
 - name: No assets (eligible)
   period: 2025-01
   input:
