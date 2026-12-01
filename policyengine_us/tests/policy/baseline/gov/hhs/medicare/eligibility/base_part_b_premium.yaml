@@ -109,3 +109,15 @@
     is_medicare_eligible: true
   output:
     base_part_b_premium: 4_062  # $338.50 * 12 months
+
+- name: The modeled standard Part B premium rounds the long-range index monthly
+  period: 2050
+  absolute_error_margin: 0.01
+  input:
+    is_medicare_eligible: {2050: true, 2100: true, 2101: true}
+  output:
+    base_part_b_premium:
+      # Round $751.2601 and $4,612.4579 to the nearest dime, then annualize.
+      2050: 9_015.60  # $751.30 x 12
+      2100: 55_350  # $4,612.50 x 12
+      2101: 55_350  # Holds the 2100 amount.
