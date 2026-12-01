@@ -7,7 +7,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     dependent_income_and_deductions,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.taxable_ss_magi import (
-    taxable_ss_magi_amount,
+    taxable_ss_magi_before_floor,
 )
 from policyengine_us.variables.household.expense.retirement._ira_contribution_allocation import (
     IRAContributionAllocation,
@@ -97,7 +97,7 @@ def filer_taxable_social_security(person, period, parameters, roth_magi_before_s
         rates.threshold.adjusted_base.separate_cohabitating,
         rates.threshold.adjusted_base.main[filing_status],
     )
-    before_ira = taxable_ss_magi_amount(
+    before_ira = taxable_ss_magi_before_floor(
         tax_unit, period, parameters, include_ira_deduction=False
     ).astype(np.float64)
 

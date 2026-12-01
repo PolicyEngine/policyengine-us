@@ -1,20 +1,9 @@
 from policyengine_us.model_api import *
 
 
-class taxable_ss_magi(Variable):
-    value_type = float
-    entity = TaxUnit
-    label = "Modified adjusted gross income (SS)"
-    unit = USD
-    documentation = "Income used to determine taxability of Social Security."
-    definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/86"
-
-    def formula(tax_unit, period, parameters):
-        return max_(0, taxable_ss_magi_amount(tax_unit, period, parameters))
-
-
-def taxable_ss_magi_amount(tax_unit, period, parameters, include_ira_deduction=True):
+def taxable_ss_magi_before_floor(
+    tax_unit, period, parameters, include_ira_deduction=True
+):
     irs = parameters(period).gov.irs
     gross_income_sources = irs.gross_income.sources
     ss_magi = irs.social_security.taxability.income
@@ -57,3 +46,16 @@ def taxable_ss_magi_amount(tax_unit, period, parameters, include_ira_deduction=T
         include_dependents=irs.ald.filer_amounts_recorded_on_dependents,
     )
     return gross_income - total_deductions
+
+
+class taxable_ss_magi(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Modified adjusted gross income (SS)"
+    unit = USD
+    documentation = "Income used to determine taxability of Social Security."
+    definition_period = YEAR
+    reference = "https://www.law.cornell.edu/uscode/text/26/86"
+
+    def formula(tax_unit, period, parameters):
+        return max_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters))
