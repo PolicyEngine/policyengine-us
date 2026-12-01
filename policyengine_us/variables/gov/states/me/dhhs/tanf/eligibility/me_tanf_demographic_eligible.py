@@ -13,16 +13,6 @@ class me_tanf_demographic_eligible(Variable):
         return spm_unit("is_demographic_tanf_eligible", period)
 
     def formula_1997_06_12(spm_unit, period, parameters):
-        age = spm_unit.members("age", period.this_year)
-        is_student = spm_unit.members("is_in_secondary_school", period)
-        age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        is_eligible_child = age < where(
-            is_student, age_limit.student, age_limit.non_student
-        )
-
-        is_pregnant = spm_unit.members("is_pregnant", period.this_year)
-        pregnancy_month = spm_unit.members("current_pregnancy_month", period)
-        minimum_month = parameters(period).gov.states.me.dhhs.tanf.pregnancy_month
-        # The seventh through ninth months approximate the final 90 days.
-        is_eligible_pregnancy = is_pregnant & (pregnancy_month >= minimum_month)
-        return spm_unit.any(is_eligible_child | is_eligible_pregnancy)
+        has_child = spm_unit("me_tanf_has_eligible_child", period)
+        pregnancy = spm_unit.members("me_tanf_pregnancy_due_date_eligible", period)
+        return has_child | spm_unit.any(pregnancy)
