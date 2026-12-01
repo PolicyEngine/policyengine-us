@@ -18,11 +18,9 @@ class de_poc_copay(Variable):
         countable_income = spm_unit("de_poc_countable_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
         fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
-        referred = spm_unit.members("de_poc_dfs_referred_child", period)
-        other_child = spm_unit.members("de_poc_eligible_child", period) & ~referred
-        ordinary_authorization = spm_unit.any(other_child) & spm_unit(
-            "de_poc_income_eligible", period
+        # DSSM 11004.7(2)(C) waives the family's copayment.
+        dfs_waiver = spm_unit.any(
+            spm_unit.members("de_poc_has_active_dfs_referral", period)
         )
-        dfs_waiver = spm_unit.any(referred) & ~ordinary_authorization
         waived = dfs_waiver | (fpl_ratio <= p.waiver_fpl_rate)
         return where(waived, 0, countable_income * p.rate)

@@ -1,1 +1,1 @@
-Excluded minor students’ earnings from Delaware Purchase of Care income and applied the income and copayment exemptions to children with active Division of Family Services referrals.
+Excluded minor students' earnings and adult dependents' income from Delaware Purchase of Care and applied active DFS referrals to child eligibility, family copayments, and authorized care payments.

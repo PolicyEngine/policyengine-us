@@ -17,5 +17,6 @@ class de_poc_eligible(Variable):
         income_eligible = spm_unit("de_poc_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_eligible = spm_unit("de_poc_activity_eligible", period)
-        eligible_child = has_referred_child | (has_eligible_child & income_eligible)
-        return eligible_child & asset_eligible & activity_eligible
+        # A DFS referral establishes the child's need (DSSM 11003.8(C)).
+        ordinary_eligible = has_eligible_child & income_eligible & activity_eligible
+        return asset_eligible & (has_referred_child | ordinary_eligible)

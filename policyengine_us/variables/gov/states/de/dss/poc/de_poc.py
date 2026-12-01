@@ -9,7 +9,8 @@ class de_poc(Variable):
     definition_period = MONTH
     defined_for = "de_poc_eligible"
     reference = (
-        "https://regulations.delaware.gov/api/AdminCode/title16/11000/d4a60754-55cf-4996-beda-0fc4138caea4#page=28",
+        # PDF pages 30, 39 (DSSM 11004.7.2 and 11006.3–11006.4).
+        "https://regulations.delaware.gov/api/AdminCode/title16/11000/d4a60754-55cf-4996-beda-0fc4138caea4#page=30",
         "https://web.archive.org/web/20260614012446/https://dhss.delaware.gov/dss/childcr/",
     )
 
@@ -23,23 +24,19 @@ class de_poc(Variable):
         )
         monthly_cap = spm_unit.sum(weekly_rate) * weeks_per_month
         capped_expenses = min_(pre_subsidy_childcare_expenses, monthly_cap)
-        family_payment = max_(capped_expenses - copay, 0)
 
-        # DSSM 11003.7.8(1)(D) exempts referred children from the income test.
-        # Apply the 11004.7(2)(C) fee waiver to their authorizations. An eligible
-        # sibling's ordinary fee applies only to the sibling's care.
+        # In DFS cases, cap each child's expenses at that child's authorized
+        # rate before adding payments (DSSM 11006.3–11006.4).
         referred = person("de_poc_dfs_referred_child", period)
-        ordinary = person("de_poc_eligible_child", period) & ~referred
-        mixed = spm_unit.any(referred) & spm_unit.any(ordinary)
-        expenses = person("pre_subsidy_childcare_expenses", period)
-        referred_expenses = spm_unit.sum(where(referred, expenses, 0))
-        referred_cap = spm_unit.sum(where(referred, weekly_rate, 0)) * weeks_per_month
-        referred_payment = max_(min_(referred_expenses, referred_cap), 0)
-        ordinary_expenses = spm_unit.sum(where(ordinary, expenses, 0))
-        ordinary_cap = spm_unit.sum(where(ordinary, weekly_rate, 0)) * weeks_per_month
-        ordinary_payment = where(
-            spm_unit("de_poc_income_eligible", period),
-            max_(min_(ordinary_expenses, ordinary_cap) - copay, 0),
-            0,
+        ordinary_eligible = (
+            person("de_poc_eligible_child", period)
+            & person.spm_unit("de_poc_income_eligible", period)
+            & person.spm_unit("de_poc_activity_eligible", period)
         )
-        return where(mixed, referred_payment + ordinary_payment, family_payment)
+        expenses = person("pre_subsidy_childcare_expenses", period)
+        child_payment = max_(min_(expenses, weekly_rate * weeks_per_month), 0)
+        authorized_expenses = spm_unit.sum(
+            where(referred | ordinary_eligible, child_payment, 0)
+        )
+        dfs_case = spm_unit.any(person("de_poc_has_active_dfs_referral", period))
+        return max_(where(dfs_case, authorized_expenses, capped_expenses) - copay, 0)

@@ -532,7 +532,7 @@
         employment_income: 72_000
       child_referred:
         age: 8
-        receives_or_needs_protective_services: true
+        de_poc_has_active_dfs_referral: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 8
       parent_ordinary:
@@ -587,7 +587,7 @@
       referred:
         age: 8
         is_tax_unit_dependent: false
-        receives_or_needs_protective_services: true
+        de_poc_has_active_dfs_referral: true
         childcare_hours_per_day: 8
       sibling:
         age: 9
@@ -617,7 +617,7 @@
     de_poc_age_group: [NONE, SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_FULL_TIME]
     de_poc: 500
 
-- name: Case 11, a mixed household's ordinary fee applies only to the sibling's care.
+- name: Case 11, the DFS family copayment waiver covers both authorized children.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -627,7 +627,7 @@
         employment_income: 48_000
       referred:
         age: 8
-        receives_or_needs_protective_services: true
+        de_poc_has_active_dfs_referral: true
         childcare_hours_per_day: 8
         pre_subsidy_childcare_expenses: 6_000
       sibling:
@@ -648,13 +648,13 @@
         state_code: DE
   output:
     # $48,000 / 12 = $4,000, between 150% and 200% FPG for three people.
-    # The sibling's $100 monthly expense less the $280 fee yields $0.
-    # The referred child's $500 monthly expense is below the rate cap.
+    # DSSM 11004.7(2)(C) waives the family's copayment.
+    # Both expenses are below their caps: ($6,000 + $1,200) / 12 = $600.
     de_poc_countable_income: 4_000
     de_poc_income_eligible: true
     de_poc_eligible: true
-    de_poc_copay: 280
-    de_poc: 500
+    de_poc_copay: 0
+    de_poc: 600
 
 - name: Case 12, the student exclusion covers both types of self-employment income.
   period: 2026-01
@@ -693,6 +693,31 @@
         state_code: DE
   output:
     # Exclude the 17-year-old student's $12,000 in self-employment earnings.
-    # Count the parent's wages, the 18-year-old's wages, the nonstudent's
-    # wages and the student's survivor benefits: $50,400 / 12 = $4,200.
-    de_poc_countable_income: 4_200
+    # The 18-year-old is outside the family budget. Count the parent's
+    # wages, the nonstudent's wages and the survivor benefits:
+    # ($36,000 + $1,200 + $1,200) / 12 = $3,200.
+    de_poc_countable_income: 3_200
+
+- name: Case 13, wages of minor college students at any course load are excluded.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      half_time:
+        age: 17
+        is_in_k12_school: false
+        is_full_time_student: false
+        is_part_time_college_student: true
+        employment_income: 12_000
+      less_than_half_time:
+        age: 17
+        is_in_k12_school: false
+        is_full_time_student: false
+        de_poc_has_other_student_enrollment: true
+        employment_income: 12_000
+    tax_units: {family: {members: [parent, half_time, less_than_half_time]}}
+    spm_units: {family: {members: [parent, half_time, less_than_half_time]}}
+    households: {home: {members: [parent, half_time, less_than_half_time], state_code: DE}}
+  output:
+    # Exclude both students' wages. $36,000 / 12 = $3,000.
+    de_poc_countable_income: 3_000
