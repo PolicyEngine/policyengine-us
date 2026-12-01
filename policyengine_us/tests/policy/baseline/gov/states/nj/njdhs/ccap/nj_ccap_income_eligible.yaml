@@ -1,17 +1,7 @@
-# nj_ccap_income_eligible: SPMUnit, bool, MONTH
-# Initial (not enrolled): income <= FPL * 2.0 (200% FPL)
-# Continuing (enrolled): income <= FPL * 2.5 (250% FPL)
-# Exit: income <= SMI * 0.85
-#
-# 2026 FPG (Contiguous US): first_person = 15_960, additional = 5_680
-#   Family of 2: 15_960 + 5_680 = 21_640
-#   Family of 3: 15_960 + 2*5_680 = 27_320
-#   Family of 4: 15_960 + 3*5_680 = 33_000
-#
-# 200% FPL family of 2: 21_640 * 2 = 43_280
-# 250% FPL family of 2: 21_640 * 2.5 = 54_100
+# New applicants use 200% of the guideline in effect for NJ CCAP.
+# Enrolled families use the published monthly exit limit.
 
-- name: Case 1, initial applicant at 150% FPL is eligible.
+- name: Case 1, initial applicant below the entry threshold is eligible.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -29,30 +19,49 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 32_460 / 12 = 2_705/mo; FPG fam of 2 = 21_640
-    # 200% FPL = 43_280; 32_460 <= 43_280 -> eligible
+    # 32_460 / 12 <= 42_300 / 12 -> eligible
     nj_ccap_income_eligible: true
 
-- name: Case 2, initial applicant exactly at 200% FPL is eligible.
-  period: 2026-01
+- name: Case 2, the new entry limit starts in March.
+  period: 2026-04
   absolute_error_margin: 0.01
   input:
     people:
-      person1:
-        age: 30
-        employment_income: 43_280
-      person2:
-        age: 4
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 43_280}
+        immigration_status: {2026: CITIZEN}
+      infant:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        nj_ccap_provider_type: LICENSED_CENTER
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
     spm_units:
       spm_unit:
-        members: [person1, person2]
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
     households:
       household:
-        members: [person1, person2]
-        state_code: NJ
+        members: [parent, infant]
+        state_code: {2026: NJ}
   output:
-    # 43_280 = 200% FPL family of 2 -> exactly at limit -> eligible
-    nj_ccap_income_eligible: true
+    nj_ccap_income_eligible:
+      # 43_280 > 42_300 in February, then 43_280 = 43_280 from March.
+      2026-02: false
+      2026-03: true
+      2026-04: true
+    nj_ccap_copay:
+      # 43_280 / 12 * 0.04 = 144.27
+      2026-04: 144.27
+    nj_ccap:
+      # The monthly bill is 12_000 / 12 = 1_000, below the infant rate.
+      # 1_000 - 144.27 = 855.73
+      2026-04: 855.73
 
 - name: Case 3, initial applicant above 200% FPL is ineligible.
   period: 2026-01
@@ -72,10 +81,10 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 43_281 > 43_280 (200% FPL) -> ineligible for initial
+    # 43_281 / 12 > 42_300 / 12 -> ineligible
     nj_ccap_income_eligible: false
 
-- name: Case 4, enrolled family at 220% FPL is eligible.
+- name: Case 4, enrolled family above the entry threshold is eligible.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -94,8 +103,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 47_608 = ~220% FPL; enrolled -> limit is 250% = 54_100
-    # 47_608 <= 54_100 -> eligible
+    # 47_608 / 12 <= 84_962 / 12 -> eligible
     nj_ccap_income_eligible: true
 
 - name: Case 5, enrolled family exactly at 250% FPL is eligible.
@@ -105,7 +113,7 @@
     people:
       person1:
         age: 30
-        employment_income: 54_100
+        employment_income: 52_875
       person2:
         age: 4
     spm_units:
@@ -117,8 +125,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 54_100 = 250% FPL family of 2; enrolled -> limit is 54_100
-    # 54_100 <= 54_100 -> eligible
+    # 52_875 = 2.5 * 21_150 and 52_875 / 12 <= 84_962 / 12 -> eligible
     nj_ccap_income_eligible: true
 
 - name: Case 6, enrolled family above 250% FPL but below 85% SMI is eligible.
@@ -140,9 +147,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 54_101 > 250% FPL (54_100) but enrolled families use 85% SMI
-    # 85% SMI family of 2 = 88_516; 54_101 <= 88_516 -> eligible
-    # (graduated phase-out, CCDF State Plan Section 2.5)
+    # 54_101 > 52_875 and 54_101 / 12 <= 84_962 / 12 -> eligible
     nj_ccap_income_eligible: true
 
 - name: Case 7, zero income is eligible.
@@ -162,10 +167,10 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # $0 <= 43_280 (200% FPL) -> eligible
+    # 0 <= 42_300 / 12 -> eligible
     nj_ccap_income_eligible: true
 
-- name: Case 8, family of 4 at 200% FPL boundary.
+- name: Case 8, family of 4 above the January entry limit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -187,6 +192,146 @@
         members: [person1, person2, person3, person4]
         state_code: NJ
   output:
-    # FPG family of 4 = 33_000; 200% = 66_000
-    # 66_000 <= 66_000 -> eligible
+    # 66_000 / 12 > 64_300 / 12 -> ineligible
+    nj_ccap_income_eligible: false
+
+- name: January applicant one dollar above the prior entry limit receives zero.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 42_301
+        immigration_status: CITIZEN
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nj_ccap_provider_type: LICENSED_CENTER
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code: NJ
+  output:
+    # 42_301 / 12 = 3_525.08, above 42_300 / 12 = 3_525.
+    nj_ccap_countable_income: 3_525.08
+    nj_ccap_income_eligible: false
+    nj_ccap: 0
+
+- name: Enrolled family of two one dollar above the April exit limit receives zero.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 88_517}
+        immigration_status: {2026: CITIZEN}
+      infant:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        nj_ccap_provider_type: LICENSED_CENTER
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: NJ}
+  output:
+    # 88_517 / 12 > 88_516 / 12 -> ineligible.
+    nj_ccap_income_eligible: false
+    nj_ccap: 0
+
+- name: Enrolled family of twelve at the April exit limit remains eligible.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 214_724}
+        immigration_status: {2026: CITIZEN}
+      infant:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        nj_ccap_provider_type: LICENSED_CENTER
+      sibling1: {age: {2026: 8}}
+      sibling2: {age: {2026: 8}}
+      sibling3: {age: {2026: 8}}
+      sibling4: {age: {2026: 8}}
+      sibling5: {age: {2026: 8}}
+      sibling6: {age: {2026: 8}}
+      sibling7: {age: {2026: 8}}
+      sibling8: {age: {2026: 8}}
+      sibling9: {age: {2026: 8}}
+      sibling10: {age: {2026: 8}}
+    tax_units:
+      tax_unit:
+        members: [parent, infant, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7, sibling8, sibling9, sibling10]
+    spm_units:
+      spm_unit:
+        members: [parent, infant, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7, sibling8, sibling9, sibling10]
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, infant, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7, sibling8, sibling9, sibling10]
+        state_code: {2026: NJ}
+  output:
+    # 214_724 / 12 = 17_893.67, the monthly exit limit.
     nj_ccap_income_eligible: true
+    # 214_724 > 2 * 78_440; 214_724 / 12 * 0.05 = 894.68.
+    nj_ccap_copay: 894.68
+    # The monthly bill is 1_000, below the infant rate. 1_000 - 894.68 = 105.32.
+    nj_ccap: 105.32
+
+- name: The 2024 and 2025 entry schedules also start in March.
+  period: 2024-02
+  input:
+    people:
+      parent:
+        age: {2023: 29, 2024: 30, 2025: 31}
+        employment_income:
+          2023: 39_440
+          2024: 40_880
+          2025: 42_300
+      child:
+        age: {2023: 3, 2024: 4, 2025: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2023: NJ, 2024: NJ, 2025: NJ}
+  output:
+    nj_ccap_income_eligible:
+      # The earlier model uses the calendar-year limit, 2 * 19_720.
+      2023-02: true
+      # 40_880 > 2 * 19_720 in February, then 40_880 = 2 * 20_440.
+      2024-02: false
+      2024-03: true
+      # 42_300 > 40_880 in February, then 42_300 = 2 * 21_150.
+      2025-02: false
+      2025-03: true

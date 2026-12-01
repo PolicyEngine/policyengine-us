@@ -1,0 +1,14 @@
+description: New Jersey increases the annual Child Care Assistance Program exit limit by this amount per person above the largest listed family size.
+values:
+  2025-03-01: 8_415
+  2026-03-01: 9_435
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey CCAP annual exit limit increment per additional family member
+  reference:
+    - title: New Jersey DHS Child Care Assistance Program Important Information, 2025-2026 income limits at 85% SMI
+      href: https://www.childcarenj.gov/Parents/CCAP/ImportantInfo
+    - title: New Jersey DHS CC-229 Income Eligibility Schedules for Publicly Subsidized Child Care Assistance or Services
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1

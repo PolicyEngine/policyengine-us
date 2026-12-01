@@ -1,0 +1,16 @@
+description: This month starts a new federal poverty guideline year for New Jersey Child Care Assistance Program entry eligibility.
+values:
+  # Earlier model periods use the calendar-year guideline.
+  2015-01-01: 1
+  2024-01-01: 3
+
+metadata:
+  unit: /1
+  label: New Jersey CCAP entry schedule start month
+  reference:
+    - title: New Jersey FFY 2025-2027 Child Care and Development Fund State Plan, Section 2.2.4
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=26
+    - title: Bergen County New Jersey Child Care Assistance Application Check List
+      href: https://bergencountynj.gov/wp-content/uploads/2025/04/NJ-Child-Care-Assistance-Program-English-Application-4-25.pdf#page=1
+    - title: New Jersey DHS CC-229 Income Eligibility Schedules for Publicly Subsidized Child Care Assistance or Services
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1

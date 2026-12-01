@@ -1,0 +1,77 @@
+description: New Jersey sets this maximum annual family income prior to exit from the Child Care Assistance Program by family size.
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: year
+  label: New Jersey CCAP annual exit limit by family size
+  reference:
+    - title: New Jersey DHS Child Care Assistance Program Important Information, 2025-2026 income limits at 85% SMI
+      href: https://www.childcarenj.gov/Parents/CCAP/ImportantInfo
+    - title: New Jersey DHS CC-229 Income Eligibility Schedules for Publicly Subsidized Child Care Assistance or Services
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1
+
+brackets:
+  - threshold:
+      2025-03-01: 1
+    amount:
+      2025-03-01: 69_567
+      2026-03-01: 72_197
+  - threshold:
+      2025-03-01: 2
+    amount:
+      2025-03-01: 84_962
+      2026-03-01: 88_516
+  - threshold:
+      2025-03-01: 3
+    amount:
+      2025-03-01: 108_303
+      2026-03-01: 113_577
+  - threshold:
+      2025-03-01: 4
+    amount:
+      2025-03-01: 134_671
+      2026-03-01: 139_244
+  - threshold:
+      2025-03-01: 5
+    amount:
+      2025-03-01: 143_086
+      2026-03-01: 148_679
+  - threshold:
+      2025-03-01: 6
+    amount:
+      2025-03-01: 151_501
+      2026-03-01: 158_114
+  - threshold:
+      2025-03-01: 7
+    amount:
+      2025-03-01: 159_916
+      2026-03-01: 167_549
+  - threshold:
+      2025-03-01: 8
+    amount:
+      2025-03-01: 168_331
+      2026-03-01: 176_984
+  - threshold:
+      2025-03-01: 9
+    amount:
+      2025-03-01: 176_746
+      2026-03-01: 186_419
+  - threshold:
+      2025-03-01: 10
+    amount:
+      2025-03-01: 185_161
+      2026-03-01: 195_854
+  # The 2025 schedule lists family sizes through 10.
+  - threshold:
+      2025-03-01: null
+      2026-03-01: 11
+    amount:
+      2025-03-01: null
+      2026-03-01: 205_289
+  - threshold:
+      2025-03-01: null
+      2026-03-01: 12
+    amount:
+      2025-03-01: null
+      2026-03-01: 214_724
