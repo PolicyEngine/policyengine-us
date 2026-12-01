@@ -1,0 +1,26 @@
+description: Alaska sets this minimum hourly wage.
+values:
+  2021-01-01: 10.34
+  2023-01-01: 10.85
+  2024-01-01: 11.73
+  2025-01-01: 11.91
+  2025-07-01: 13
+  2026-07-01: 14
+  2027-07-01: 15
+metadata:
+  unit: currency-USD
+  period: hour
+  label: Alaska minimum hourly wage
+  reference:
+    - title: Alaska 2022 Minimum Wage Determination
+      href: https://labor.alaska.gov/lss/forms/2022_Minimum_Wage_Determination.pdf#page=1
+    - title: Alaska 2023 Minimum Wage Determination
+      href: https://labor.alaska.gov/lss/forms/2023_Minimum_Wage_Determination.pdf#page=1
+    - title: Summary of Alaska Wage and Hour Act (revised December 2023)
+      href: https://dol.alaska.gov/lss/forms/Summary_of_Alaska_Wage_and_Hour_Act__Rev_1-24.pdf#page=1
+    - title: Summary of Alaska Wage and Hour Act (revised November 2024)
+      href: https://labor.alaska.gov/lss/forms/Summary_of_Alaska_Wage_and_Hour_Act__Rev_1-23.pdf#page=1
+    - title: Alaska Minimum Wage will increase July 1, 2025
+      href: https://labor.alaska.gov/news/2025/news25-11.htm
+    - title: Alaska Wage and Hour
+      href: https://labor.alaska.gov/lss/whhome.htm

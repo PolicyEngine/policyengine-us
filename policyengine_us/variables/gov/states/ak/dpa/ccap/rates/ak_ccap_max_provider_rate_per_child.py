@@ -40,7 +40,8 @@ class ak_ccap_max_provider_rate_per_child(Variable):
             provider_type == AKCCAPProviderType.LICENSED_CENTER,
             provider_type == AKCCAPProviderType.LICENSED_GROUP_HOME,
             provider_type == AKCCAPProviderType.LICENSED_HOME,
-            provider_type == AKCCAPProviderType.APPROVED_RELATIVE_IN_HOME,
+            (provider_type == AKCCAPProviderType.APPROVED_RELATIVE_IN_HOME)
+            | (provider_type == AKCCAPProviderType.APPROVED_IN_HOME),
         ]
         day_rate = select(
             provider_conditions,

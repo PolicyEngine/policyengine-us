@@ -6,6 +6,7 @@ class AKCCAPProviderType(Enum):
     LICENSED_GROUP_HOME = "Licensed group home"
     LICENSED_HOME = "Licensed or military family home"
     APPROVED_RELATIVE_IN_HOME = "Approved relative or in-home care"
+    APPROVED_IN_HOME = "Approved in-home care"
 
 
 class ak_ccap_provider_type(Variable):

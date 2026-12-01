@@ -656,3 +656,31 @@
   output:
     # PT_DAY Fairbanks TODDLER approved_relative_in_home = 22; x 1 day = 22
     ak_ccap_max_provider_rate_per_child: 22
+
+- name: Approved in-home care uses the shared monthly and daily rates.
+  period: "2026"
+  input:
+    people:
+      infant:
+        age: 0
+        ak_ccap_provider_type:
+          2026-06: APPROVED_IN_HOME
+      toddler:
+        age: 2
+        ak_ccap_provider_type:
+          2026-06: APPROVED_IN_HOME
+        ak_ccap_care_schedule:
+          2026-06: PT_DAY
+        childcare_attending_days_per_month: 2
+    spm_units:
+      family:
+        members: [infant, toddler]
+    households:
+      household:
+        members: [infant, toddler]
+        state_code: AK
+        county_str: ALEUTIANS_EAST_BOROUGH_AK
+  output:
+    # The infant's full-month rate is 673. The toddler gets 2 x 26 = 52.
+    ak_ccap_max_provider_rate_per_child:
+      2026-06: [673, 52]
