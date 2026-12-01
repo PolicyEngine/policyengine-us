@@ -18,9 +18,9 @@ description: Utah sets these monthly countable income upper limits for each copa
 # the usual .01 lower-bound offset). The October 2026 size 10 group 16
 # bound is encoded as published (12,846), although the uniform steps of
 # the surrounding sizes (size 9: 12,225, size 11: 12,746, size 12:
-# 13,006) suggest 12,486 was intended; the group 16 bound only separates
-# group 15 from group 16 in ut_ccap_income_group, so the discrepancy has
-# no behavioral effect.
+# 13,006) suggest 12,486 was intended. The discrepancy has no effect on
+# the lookup. Group 16 starts above the group 15 upper bound ($11,935),
+# and ut_ccap_income_group reads only groups 1 through 15.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD

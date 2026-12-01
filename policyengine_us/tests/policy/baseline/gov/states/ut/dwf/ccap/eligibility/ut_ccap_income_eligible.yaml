@@ -261,7 +261,7 @@
   output:
     ut_ccap_income_eligible: [true, false]
 
-- name: Special-needs care uses the ongoing limit at entry and exit.
+- name: Approved special-needs care uses the ongoing limit at entry and exit.
   # October Table 4, pages 1-2: $5,800 is above the $3,468 entry and
   # $4,509 exit limits and below the $5,896 ongoing limit. $5,897 fails.
   period: 2026-10
@@ -271,7 +271,7 @@
         age: {2026: 30}
       child:
         age: {2026: 3}
-        is_disabled: {2026: true}
+        ut_ccap_special_needs_approved: {2026-10: true, 2026-11: true, 2026-12: true}
     spm_units:
       unit:
         members: [parent, child]
@@ -294,3 +294,55 @@
       2026-10: true
       2026-11: true
       2026-12: false
+
+- name: Disability without approved care uses the ordinary entry and review limits.
+  # October Table 4, pp. 1-2: $5,800 exceeds both the $3,468 entry
+  # limit and the $4,509 annual review limit for two people.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 3}
+        is_disabled: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ut_ccap_countable_income: {2026-10: 5_800, 2026-11: 5_800}
+        ut_ccap_enrolled: {2026-11: true}
+        ut_ccap_at_redetermination: {2026-11: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_income_eligible: {2026-10: false, 2026-11: false}
+
+- name: Approved size-ten special-needs care uses the 85 percent ceiling.
+  # $122,407 x 1.44 x 0.85 / 12 rounds to $12,486, inclusive.
+  # Table 4 (p. 7) starts group 16 at $11,935.01 for both incomes.
+  period: 2026-10
+  input:
+    axes:
+      - - name: ut_ccap_countable_income
+          count: 2
+          min: 12_486
+          max: 12_487
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 3}
+        ut_ccap_special_needs_approved: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: {2026: 10}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_income_group: [16, 16]
+    ut_ccap_income_eligible: [true, false]

@@ -15,7 +15,7 @@ class ut_ccap_income_eligible(Variable):
     reference = (
         "https://jobs.utah.gov/occ/provider/r986700.pdf#page=5",
         "https://jobs.utah.gov/occ/provider/table1025.pdf#page=1",
-        # PDF pages 1-2, 9
+        # PDF pages 1-2, 7-8
         "https://jobs.utah.gov/occ/provider/table1026.pdf#page=1",
         "https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1",
     )
@@ -34,9 +34,8 @@ class ut_ccap_income_eligible(Variable):
         enrolled = spm_unit("ut_ccap_enrolled", period)
         at_redetermination = spm_unit("ut_ccap_at_redetermination", period)
         person = spm_unit.members
-        # Disability of an eligible child proxies approval for special-needs care.
         special_needs = spm_unit.any(
-            person("is_disabled", period.this_year)
+            person("ut_ccap_special_needs_approved", period)
             & person("ut_ccap_eligible_child", period)
         )
         use_ongoing_limit = special_needs | (enrolled & ~at_redetermination)

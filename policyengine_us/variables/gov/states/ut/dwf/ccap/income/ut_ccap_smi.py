@@ -11,9 +11,10 @@ class ut_ccap_smi(Variable):
     defined_for = StateCode.UT
     reference = (
         "https://jobs.utah.gov/occ/provider/table1025.pdf#page=9",
-        "https://jobs.utah.gov/occ/provider/table1026.pdf#page=9",
-        "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=1",
-        "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=1",
+        "https://jobs.utah.gov/occ/provider/table1026.pdf#page=8",
+        # PDF pages 3, 6 in both HHS notices
+        "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=3",
+        "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=3",
     )
 
     def formula(spm_unit, period, parameters):

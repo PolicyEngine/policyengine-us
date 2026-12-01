@@ -1,1 +1,1 @@
-Use monthly state median income and round Utah Child Care Assistance income limits to whole dollars, with household size capped at 12. Apply separate October 2026 income limits for applications, redeterminations, and ongoing cases.
+Applied Utah child care income limits by month and enrollment status, required approved special-needs care for the higher income limit, and used the provider's infant cap for approved care from age two.
