@@ -7,7 +7,10 @@ class va_tanf_income_eligibility(Variable):
     label = "VA TANF income eligibility"
     definition_period = MONTH
     defined_for = StateCode.VA
-    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51"
+    reference = (
+        "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31",
+        "https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/",
+    )
 
     def formula(spm_unit, period, parameters):
         # Two-step income test per Virginia TANF Manual Section 305.1
@@ -16,7 +19,7 @@ class va_tanf_income_eligibility(Variable):
         need_standard = spm_unit("va_tanf_need_standard", period)
         step1_pass = gross_income <= need_standard
 
-        # Step 2: Countable income (after all deductions) <= Grant Standard
+        # Step 2: Countable income must be below the grant standard.
         countable_income = spm_unit("va_tanf_countable_income", period)
         # Two-parent (TANF-UP) units are screened at the TANF standard unless
         # the separate TANF-UP standards are in effect.
@@ -26,6 +29,6 @@ class va_tanf_income_eligibility(Variable):
         grant_standard = spm_unit("va_tanf_grant_standard", period)
         up_grant_standard = spm_unit("va_tanf_up_grant_standard", period)
         applicable_grant = where(uses_up_standards, up_grant_standard, grant_standard)
-        step2_pass = countable_income <= applicable_grant
+        step2_pass = countable_income < applicable_grant
 
         return step1_pass & step2_pass

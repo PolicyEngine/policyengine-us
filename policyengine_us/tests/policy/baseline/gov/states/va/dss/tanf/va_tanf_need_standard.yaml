@@ -1,5 +1,4 @@
-# Tests use 2021-01 period to validate base values (multiplier = 1.0)
-# Parameter tables contain July 2020 values; multiplier adjusts for later periods
+# January 2021 uses the July 2020 table and a multiplier of 1.
 
 - name: If one person and lives in Arlington, need standard is $631/month.
   period: 2021-01
@@ -64,16 +63,15 @@
   output:
     va_tanf_need_standard: 0
 
-# Test multiplier effect for 2023 period (multiplier = 1.155)
-- name: Need standard in 2023 reflects 15.5% increase from base.
-  # Base $631 * 1.155 = $728.805/month
+- name: Need standard in 2023 uses the published Group III amount.
+  # The July 2022 chart sets the one-person Group III limit at $730.
   period: 2023-01
   input:
     state_code: VA
     spm_unit_size: 1
     county_str: ARLINGTON_COUNTY_VA
   output:
-    va_tanf_need_standard: 728.805
+    va_tanf_need_standard: 730
 
 # Test multiplier effect for 2018 period (multiplier = 0.8282)
 - name: Need standard in 2018-01 for size 3 in Group III locality.
@@ -85,3 +83,84 @@
     county_str: ARLINGTON_COUNTY_VA
   output:
     va_tanf_need_standard: 842.2794
+
+- name: Arlington family qualifies at the published gross income limit.
+  absolute_error_margin: 0.01
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_mother: true
+        employment_income_before_lsr: 14_100
+        hours_worked_last_week: 18
+      child1:
+        age: 5
+        is_child: true
+      child2:
+        age: 7
+        is_child: true
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        childcare_expenses: 2_640
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # The Group III limit for three people is $1,175.
+    va_tanf_need_standard: 1_175
+    # $14,100 / 12 = $1,175, which passes the gross test at equality.
+    va_tanf_gross_income: 1_175
+    # Each child incurs $110/month, below the $120 part-time cap.
+    # ($1,175 - $209) * 0.8 - $220 = $552.80, below the $587 grant standard.
+    va_tanf_countable_income: 552.80
+    va_tanf_grant_standard: 587
+    va_tanf_income_eligibility: true
+    va_tanf_eligibility: true
+    # $587 - $552.80 = $34.20, rounded down to $34.
+    va_tanf: 34
+
+- name: Pittsylvania two-person unit passes at the July 2022 gross limit.
+  period: 2022-07
+  input:
+    state_code:
+      2022: VA
+    county_str:
+      2022: PITTSYLVANIA_COUNTY_VA
+    spm_unit_size:
+      2022: 2
+    va_tanf_gross_income: 767
+    va_tanf_countable_income: 300
+  output:
+    # $767 equals the Group II gross limit. $300 is below the $385 grant standard.
+    va_tanf_need_standard: 767
+    va_tanf_income_eligibility: true
+
+- name: Pittsylvania two-person unit fails one dollar above the gross limit.
+  period: 2022-07
+  input:
+    state_code:
+      2022: VA
+    county_str:
+      2022: PITTSYLVANIA_COUNTY_VA
+    spm_unit_size:
+      2022: 2
+    va_tanf_gross_income: 768
+    va_tanf_countable_income: 300
+  output:
+    # $768 = $767 + $1, so the gross test fails even though net income is below $385.
+    va_tanf_need_standard: 767
+    va_tanf_income_eligibility: false
+
+- name: Arlington eleven-person unit includes the published additional amount.
+  period: 2026-01
+  input:
+    state_code: VA
+    county_str: ARLINGTON_COUNTY_VA
+    spm_unit_size: 11
+  output:
+    # $2,509 + $189 = $2,698 for one person above ten in Group III.
+    va_tanf_need_standard: 2_698
