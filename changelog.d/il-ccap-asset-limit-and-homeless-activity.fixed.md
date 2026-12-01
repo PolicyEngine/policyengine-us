@@ -1,0 +1,1 @@
+Apply Illinois's Child Care Assistance Program family asset limit and its designated protective care waivers. Allow otherwise eligible families experiencing homelessness to qualify before they have a qualifying activity.

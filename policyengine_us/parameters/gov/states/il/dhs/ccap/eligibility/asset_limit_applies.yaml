@@ -1,0 +1,13 @@
+description: Illinois applies the federal family asset limit to Child Care Assistance Program eligibility.
+
+values:
+  0000-01-01: false
+  2016-06-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Illinois CCAP family asset test applies
+  reference:
+    - title: "Illinois Child Care and Development Fund State Plan FFY 2016-2018, section 3.1.10 #page 62-63"
+      href: https://www.dhs.state.il.us/OneNetLibrary/27897/documents/HCD%20Reports/Child%20Care/ILCCDFPlanFFY20162018Rev013118.pdf#page=62
