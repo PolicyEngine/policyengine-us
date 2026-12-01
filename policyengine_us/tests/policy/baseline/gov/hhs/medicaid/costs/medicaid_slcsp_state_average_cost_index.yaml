@@ -119,3 +119,60 @@
     # TX: 100,000 / 1,000 = 100 each. CA: 200,000 / 500 = 400 each.
     medicaid_slcsp_state_average_cost_index: [100, 300, 100, 200]
     medicaid_cost_if_enrolled: [100, 100, 400, 400]
+
+- name: Exclude negative and zero indices across tax units in the same household.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    calibration.gov.hhs.medicaid.totals.enrollment.TX: 1_000
+    people:
+      a: {medicaid_slcsp_cost_index: 100, person_weight: 1, medicaid_enrolled: true}
+      e: {medicaid_slcsp_cost_index: 900, person_weight: 2, medicaid_enrolled: true}
+      b: {medicaid_slcsp_cost_index: 300, person_weight: 3, medicaid_enrolled: false}
+      c: {medicaid_slcsp_cost_index: -200, person_weight: 9, medicaid_enrolled: true}
+      d: {medicaid_slcsp_cost_index: 0, person_weight: 5, medicaid_enrolled: true}
+    tax_units:
+      ab: {members: [a, b]}
+      c_unit: {members: [c]}
+      d_unit: {members: [d]}
+      e_unit: {members: [e]}
+    households:
+      first: {members: [a, b, c, d], state_code: TX}
+      peer: {members: [e], state_code: TX}
+  output:
+    # The first household's mean is (1 * 100 + 3 * 300) / (1 + 3) = 250, including b.
+    # The peer household's mean is (2 * 900) / 2 = 900.
+    medicaid_slcsp_state_average_cost_index: [250, 900, 250, 250, 250]
+    medicaid_slcsp_cost_index_filled: [100, 900, 300, 250, 250]
+    # Multiply each household mean by 1,000.
+    medicaid_slcsp_state_denominator: [250_000, 900_000, 250_000, 250_000, 250_000]
+    # 100,000 * filled index / denominator gives 40, 100, 120, 100, 100.
+    # Enrollment gates Medicaid cost, so b's actual cost is 0.
+    medicaid_cost_if_enrolled: [40, 100, 120, 100, 100]
+    medicaid_cost: [40, 100, 0, 100, 100]
+
+- name: Keep Medicaid premium averages inside each axis point.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    calibration.gov.hhs.medicaid.totals.enrollment.TX: 1_000
+    people:
+      adult: {medicaid_slcsp_cost_index: 100, person_weight: 1}
+      child: {medicaid_slcsp_cost_index: 0, person_weight: 1}
+    households:
+      family: {members: [adult, child], state_code: TX}
+    axes:
+      - - name: medicaid_slcsp_cost_index
+          count: 2
+          min: 100
+          max: 300
+          period: 2026
+          index: 0
+  output:
+    # Only the adult contributes. The means are (1 * 100) / 1 and (1 * 300) / 1.
+    medicaid_slcsp_state_average_cost_index: [100, 100, 300, 300]
+    medicaid_slcsp_cost_index_filled: [100, 100, 300, 300]
+    # The filled index cancels against the mean, leaving 100,000 / 1,000 = 100.
+    medicaid_cost_if_enrolled: [100, 100, 100, 100]

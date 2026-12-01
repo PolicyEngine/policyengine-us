@@ -105,3 +105,21 @@
   output:
     # The stored average fills the zero index: 100,000 * 250 / 1,250 = 20,000.
     medicaid_cost_if_enrolled: 20_000
+
+- name: Use a stored denominator with a locally filled index.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    calibration.gov.hhs.medicaid.totals.spending.TX: 100_000
+    people:
+      a: {medicaid_slcsp_cost_index: 200, medicaid_slcsp_state_denominator: 1_000}
+      b: {medicaid_slcsp_cost_index: 0, medicaid_slcsp_state_denominator: 1_000}
+      c: {medicaid_slcsp_cost_index: 600, medicaid_slcsp_state_denominator: 1_000}
+    households:
+      first: {members: [a, b], state_code: TX}
+      second: {members: [c], state_code: TX}
+  output:
+    # a is the only contributor to b's household mean, so b uses 200.
+    medicaid_slcsp_cost_index_filled: [200, 200, 600]
+    # 100,000 * [200, 200, 600] / 1,000 = [20,000, 20,000, 60,000].
+    medicaid_cost_if_enrolled: [20_000, 20_000, 60_000]

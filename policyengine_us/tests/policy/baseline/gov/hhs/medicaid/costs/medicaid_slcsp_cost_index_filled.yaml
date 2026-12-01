@@ -37,3 +37,19 @@
     # No positive index gives person1 a fallback of 1.
     # Retain 1,000 * 1.6706 = 1,670.6 and 2,000 * 1.6706 = 3,341.2 for the peers.
     medicaid_slcsp_cost_index_filled: [1, 1_670.6, 3_341.2]
+
+- name: Use the household fallback for a missing index beside a Texas peer.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      missing: {medicaid_slcsp_cost_index: 0, person_weight: 1}
+      peer: {medicaid_slcsp_cost_index: 300, person_weight: 1}
+    households:
+      first: {members: [missing], state_code: TX}
+      second: {members: [peer], state_code: TX}
+  output:
+    # The first household has zero positive-index weight, so use 1.
+    # The second household's mean is (1 * 300) / 1 = 300.
+    medicaid_slcsp_state_average_cost_index: [1, 300]
+    medicaid_slcsp_cost_index_filled: [1, 300]

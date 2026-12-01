@@ -33,16 +33,16 @@ Three variables carry the value:
 - `medicaid_cost_if_enrolled` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_if_enrolled.py`) computes the value for person $i$ in state $s$:
 
 $$
-\text{value}_i = S_s \times \frac{c_i}{D_s}
+\text{value}_i = S_s \times \frac{c_i}{D_i}
 $$
 
 where
 
 - $S_s$ is the state's total Medicaid spending (`calibration.gov.hhs.medicaid.totals.spending`);
 - $c_i$ is the person's cost index (`medicaid_slcsp_cost_index_filled`);
-- $D_s$ is the state denominator (`medicaid_slcsp_state_denominator`).
+- $D_i$ is the allocation denominator used for that person (`medicaid_slcsp_state_denominator`).
 
-The value is 0 when $D_s$ is 0.
+The value is 0 when $D_i$ is zero or negative.
 
 ### Cost index
 
@@ -62,7 +62,7 @@ New York and Vermont rate premiums by family tier. `medicaid_slcsp_family_tier_c
 
 `medicaid_slcsp_family_tier_multiplier` multiplies a New York tier factor by 1.05 when one of the tax unit's enrollees is a tax dependent aged 26 to 29. The parameter's first value is dated 2023-01-01; the model backfills that value to 2015. The multiplier then adds the one-adult factor for each enrolled adult beyond two. `medicaid_slcsp_family_tier_person_share` multiplies the age-0 premium by the factor and splits the result evenly among the tax unit's enrollees. `is_medicaid_slcsp_dependent_child` counts as a child anyone aged 20 or younger, a tax dependent under 26 and, in New York, a tax dependent aged 26 to 29. A Vermont tax unit whose only enrollees are children gets the age-rated index, which in Vermont equals the age-0 premium at every age.
 
-Where the index is 0, `medicaid_slcsp_cost_index_filled` substitutes the state average (`medicaid_slcsp_state_average_cost_index`): the person-weighted mean of the positive indices among the simulation's people in that state.
+`medicaid_slcsp_cost_index_filled` keeps a positive index and fills a zero or negative index with `medicaid_slcsp_state_average_cost_index`. This average weights positive indices by `person_weight`. Dataset simulations group people by state. Household calculations group people by their own household, including when the simulation contains multiple households. A group gets an average of 1 when its positive indices have a total weight of zero or less.
 
 ### State spending and enrollment
 
@@ -83,11 +83,13 @@ Each January 1 entry pairs that federal fiscal year's spending with that year's 
 
 ### State denominator
 
-`medicaid_slcsp_state_denominator` computes $D_s$ in one of two ways.
+`medicaid_slcsp_state_denominator` computes $D_i$ in one of two ways.
 
-**Population runs.** Over a dataset, $D_s$ sums person weight times cost index over the state's Medicaid enrollees. The weighted values of a state's enrollees then add up to $S_s$. A reform simulation keeps the baseline denominator but recomputes cost indices. In New York and Vermont, enrolling another family member can reduce existing enrollees' shares of a fixed tier premium, so additional enrollment need not raise total spending.
+**Population runs.** Over a dataset, $D_i$ sums person weight times filled cost index over the state's Medicaid enrollees. When that sum is positive, the weighted values of the state's enrollees add up to $S_s$. A reform simulation keeps the baseline denominator but recomputes cost indices. In New York and Vermont, enrolling another family member can reduce existing enrollees' shares of a fixed tier premium, so additional enrollment need not raise total spending.
 
-**Household calculations.** A household calculation has no population to sum, so $D_s$ equals the state's January enrollment times the state average index. For a single household, the state average index covers the household's own members. A lone enrollee therefore receives the state's spending divided by its enrollment. When every member of a household enrolls, their values average that amount and differ in proportion to their indices.
+**Household calculations.** The denominator for each person equals their state's January enrollment times their household's average index. With a positive person weight and denominator, an enrollee in a one-person household receives state spending divided by state enrollment. With positive person weights and full household enrollment, the person-weighted average equals that amount. Individual values vary in proportion to their filled indices.
+
+A supplied average or denominator takes precedence over its formula.
 
 | State | FY2024 spending | January 2024 enrollment | Lone enrollee, 2024 and later |
 |-------|----------------:|------------------------:|------------------------------:|
