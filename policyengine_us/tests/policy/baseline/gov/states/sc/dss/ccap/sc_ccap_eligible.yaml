@@ -1,6 +1,6 @@
 # SC CCAP overall eligibility tests
 # sc_ccap_eligible is SPMUnit, MONTH
-# Combines: income eligible, asset eligible, activity eligible, has eligible child, residency
+# Standard pathway: child eligibility, care hours, income, assets, activity, residency
 
 - name: Case 1, eligible family in SC.
   period: 2025
@@ -14,6 +14,7 @@
       person2:
         age: 5
         is_tax_unit_dependent: true
+        childcare_hours_per_week: 15
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -144,6 +145,7 @@
       person2:
         age: 2
         is_tax_unit_dependent: true
+        childcare_hours_per_week: 15
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -317,3 +319,88 @@
     # Head Start path requires the SAME child to be both enrolled
     # and CCDF-eligible, so unit is ineligible.
     sc_ccap_eligible: false
+
+- name: Standard applicant needs 10 hours of child care per week.
+  period: 2025-11
+  input:
+    people:
+      parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 20}
+      child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output:
+    # 20 work hours >= 15, but 10 care hours including travel < 15.
+    # The January eligibility period starts before the January 13 revision.
+    # In November, the care requirement makes the monthly subsidy $0.
+    sc_ccap_activity_eligible: true
+    sc_ccap_eligible:
+      2025-01: true
+      2025-11: false
+    sc_ccap: 0
+
+- name: Standard care eligibility starts at 15 hours per child.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: &working_parent
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 20}
+      child_below:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_day: {2025: 2}
+        childcare_days_per_week: {2025: 7}
+      parent_at: *working_parent
+      child_at:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_day: {2025: 3}
+        childcare_days_per_week: {2025: 5}
+    tax_units:
+      below:
+        members: [parent_below, child_below]
+      at:
+        members: [parent_at, child_at]
+    spm_units:
+      below:
+        members: [parent_below, child_below]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+      at:
+        members: [parent_at, child_at]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+    households:
+      below:
+        members: [parent_below, child_below]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+      at:
+        members: [parent_at, child_at]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output:
+    # 2 * 7 = 14 < 15. 3 * 5 = 15 meets the minimum.
+    # At 15 hours, the $140 weekly rate caps the $1,000 monthly bill
+    # at $140 * 52 / 12 = $606.67, with a $0 copay.
+    sc_ccap_eligible: [false, true]
+    sc_ccap: [0, 606.67]

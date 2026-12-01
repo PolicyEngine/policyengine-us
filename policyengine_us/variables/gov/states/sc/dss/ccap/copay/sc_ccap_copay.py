@@ -124,11 +124,8 @@ class sc_ccap_copay(Variable):
             p.weekly_amounts.calc(tier + 1),
         )
 
-        # Head Start children have no copay (Section 2.15); only count
-        # non-Head-Start eligible children for the copay calculation.
-        # Non-Head-Start children are only covered when the unit qualifies
-        # through the standard or protective pathway (income + activity
-        # or protective services).  Head Start-only units pay $0.
+        # Count children covered through the standard pathway.
+        # Protective services and Head Start children have no copay.
         is_head_start = person("is_enrolled_in_head_start", period.this_year)
         # Reported care days or hours establish participation independently
         # of the missing-hours pricing fallback.
@@ -144,10 +141,10 @@ class sc_ccap_copay(Variable):
         )
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
         activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
-        covers_non_hs = (income_eligible & activity_eligible) | protective
+        meets_care_minimum = person("sc_ccap_meets_minimum_care_hours", period)
         num_paying = where(
-            covers_non_hs,
-            spm_unit.sum(is_eligible & ~is_head_start & in_care),
+            income_eligible & activity_eligible,
+            spm_unit.sum(is_eligible & ~is_head_start & in_care & meets_care_minimum),
             0,
         )
         uncapped_monthly = (

@@ -14,14 +14,18 @@ class sc_ccap_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        has_eligible_child = add(spm_unit, period, ["sc_ccap_eligible_child"]) > 0
+        person = spm_unit.members
+        eligible_child = person("sc_ccap_eligible_child", period)
+        has_eligible_child = spm_unit.any(eligible_child)
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
 
         # Standard non-welfare low-income pathway (Section 2.13).
+        meets_care_minimum = person("sc_ccap_meets_minimum_care_hours", period)
+        has_standard_child = spm_unit.any(eligible_child & meets_care_minimum)
         standard = (
-            has_eligible_child & income_eligible & asset_eligible & activity_eligible
+            has_standard_child & income_eligible & asset_eligible & activity_eligible
         )
 
         # Protective services pathway (Section 2.4) — waives copay and
@@ -36,8 +40,7 @@ class sc_ccap_eligible(Variable):
         # and activity.  The Head Start child itself must be CCDF-eligible
         # (age + immigration); a sibling's eligibility cannot combine with
         # a different child's Head Start enrollment.
-        person = spm_unit.members
-        head_start_eligible_child = person("sc_ccap_eligible_child", period) & person(
+        head_start_eligible_child = eligible_child & person(
             "is_enrolled_in_head_start", period.this_year
         )
         has_head_start_eligible_child = spm_unit.any(head_start_eligible_child)

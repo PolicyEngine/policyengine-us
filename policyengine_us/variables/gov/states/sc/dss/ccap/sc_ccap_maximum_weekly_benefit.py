@@ -108,8 +108,11 @@ class sc_ccap_maximum_weekly_benefit(Variable):
         asset_eligible = person.spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_eligible = person.spm_unit("sc_ccap_activity_eligible", period)
         protective = person.spm_unit("sc_ccap_protective_services", period)
+        meets_care_minimum = person("sc_ccap_meets_minimum_care_hours", period)
         standard_or_protective = (
-            income_eligible & asset_eligible & (activity_eligible | protective)
+            income_eligible
+            & asset_eligible
+            & ((activity_eligible & meets_care_minimum) | protective)
         )
         child_covered = is_head_start | standard_or_protective
 

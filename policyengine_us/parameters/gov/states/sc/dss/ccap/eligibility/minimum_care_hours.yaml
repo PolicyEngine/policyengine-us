@@ -1,0 +1,16 @@
+description: South Carolina requires this many weekly hours of child care, including eligible travel time, per child on the standard Child Care Scholarship Program pathway.
+values:
+  0000-01-01: 0
+  2025-01-13: 15
+
+metadata:
+  unit: hour
+  period: week
+  label: South Carolina CCAP minimum weekly child care hours
+  reference:
+    - title: "SC Child Care Scholarship Program Policy Manual Vol. 38 (January 2025) #page 37,59,89"
+      href: https://scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=37
+    - title: "SC Child Care Scholarship Program Policy Manual Vol. 39 (February 2026) #page 37,61,92"
+      href: https://scchildcare.org/media/ib0bkc0n/2026manualrevisionfinal.pdf#page=37
+    - title: "SC Child Care Scholarship Program Policy Manual Vol. 40 (October 2026) #page 39,63,94"
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=39
