@@ -147,3 +147,110 @@
     # MRR: $30 * 23 = $690
     # Benefit: min(833.33, 690) = $690
     va_ccsp: 690
+
+- name: Attendance by an ineligible sibling adds nothing to the payment cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        immigration_status: CITIZEN
+      sibling:
+        age: 13
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # 10 eligible days at $30 = $300, below the $12,000 / 12 bill.
+    va_ccsp_child_eligible: [false, true, false]
+    va_ccsp_copay: 0
+    va_ccsp: 300
+
+- name: Child support deductions cannot raise the payment above the bill or rate cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        employment_income: 12_000
+        child_support_expense: 13_200
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_280
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # ($12,000 - $13,200) / 12 = -$100. The copay cap is 5% of $0.
+    # The $8,280 / 12 bill and 23 days at $30 both cap payment at $690.
+    va_ccsp_countable_income: -100
+    va_ccsp_copay: 0
+    va_ccsp: 690
+
+- name: Four-hour infant care uses the published part-day payment cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # Four hours is a part day. 20 days at $50 = $1,000,
+    # below the $14,400 / 12 bill. The copay is $0.
+    va_ccsp_is_full_day:
+      2026: [true, false]
+    va_ccsp_daily_mrr: [30, 50]
+    va_ccsp: 1_000

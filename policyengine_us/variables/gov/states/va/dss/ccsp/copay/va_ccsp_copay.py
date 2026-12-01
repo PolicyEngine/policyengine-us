@@ -9,38 +9,49 @@ class va_ccsp_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     reference = (
+        "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/",
+        "https://register.dls.virginia.gov/details.aspx?id=7091",
+        # PDF pages 63-64, 137
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=63",
-        "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=137",
+        "https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/125.10/",
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.va.dss.ccsp.copay
         countable_income = spm_unit("va_ccsp_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        return _family_copay(spm_unit, period, parameters, countable_income)
 
-        # FPG ratio for copay bracket lookup
-        fpg_ratio = np.divide(
-            countable_income,
-            fpg,
-            out=np.zeros_like(countable_income),
-            where=fpg > 0,
-        )
-        per_child_copay = p.per_child_scale.calc(fpg_ratio)
+    def formula_2018_10_17(spm_unit, period, parameters):
+        countable_income = max_(spm_unit("va_ccsp_countable_income", period), 0)
+        return _family_copay(spm_unit, period, parameters, countable_income)
 
-        # Count eligible children actually in care, capped at max_children
-        person = spm_unit.members
-        eligible_child = person("va_ccsp_child_eligible", period)
-        attending = person("childcare_attending_days_per_month", period.this_year) > 0
-        n_eligible_children = spm_unit.sum(eligible_child & attending)
-        n_assessed = min_(n_eligible_children, p.max_children)
 
-        # Total from scale
-        total_from_scale = per_child_copay * n_assessed
+def _family_copay(spm_unit, period, parameters, countable_income):
+    p = parameters(period).gov.states.va.dss.ccsp.copay
+    fpg = spm_unit("spm_unit_fpg", period)
 
-        # Income cap
-        income_cap = countable_income * p.income_cap_rate
-        family_copay = min_(total_from_scale, income_cap)
+    # FPG ratio for copay bracket lookup
+    fpg_ratio = np.divide(
+        countable_income,
+        fpg,
+        out=np.zeros_like(countable_income),
+        where=fpg > 0,
+    )
+    per_child_copay = p.per_child_scale.calc(fpg_ratio)
 
-        # TANF recipients exempt from copay
-        is_tanf = spm_unit("is_tanf_enrolled", period)
-        return where(is_tanf, 0, family_copay)
+    # Count eligible children actually in care, capped at max_children
+    person = spm_unit.members
+    eligible_child = person("va_ccsp_child_eligible", period)
+    attending = person("childcare_attending_days_per_month", period.this_year) > 0
+    n_eligible_children = spm_unit.sum(eligible_child & attending)
+    n_assessed = min_(n_eligible_children, p.max_children)
+
+    # Total from scale
+    total_from_scale = per_child_copay * n_assessed
+
+    # Income cap
+    income_cap = countable_income * p.income_cap_rate
+    family_copay = min_(total_from_scale, income_cap)
+
+    # TANF recipients exempt from copay
+    is_tanf = spm_unit("is_tanf_enrolled", period)
+    return where(is_tanf, 0, family_copay)

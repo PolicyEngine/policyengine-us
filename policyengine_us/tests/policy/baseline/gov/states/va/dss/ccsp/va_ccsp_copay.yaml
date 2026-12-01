@@ -214,3 +214,35 @@
     # Income cap: 36,000 * 0.07 / 12 = 210
     # Copay: min(180, 210) = $180
     va_ccsp_copay: 180
+
+- name: Child support above earnings leaves a zero copay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        employment_income: 12_000
+        child_support_expense: 13_200
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # ($12,000 - $13,200) / 12 = -$100. The copay cap is 5% of $0.
+    va_ccsp_countable_income: -100
+    va_ccsp_copay: 0
