@@ -1,0 +1,13 @@
+description: Nebraska uses this resource limit for AABD budgets including an essential person.
+two:
+  2014-07-08: 3_000
+additional_person:
+  2014-07-08: 25
+metadata:
+  unit: currency-USD
+  propagate_metadata_to_children: true
+  reference:
+    - title: 469 NAC 2-009.08
+      href: https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=73
+    - title: 469 NAC 2-009.09(C)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=27

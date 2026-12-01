@@ -1,1 +1,1 @@
-Include approved essential persons in Nebraska's independent AABD budgets for units of up to 10 people. Apply the multiple-person shelter cap when the budget covers more than one person.
+Include approved essential persons in Nebraska's independent AABD budgets using the applicable monthly rates, including the published increment beyond ten people. Use shelter paid by the budget, subtract available non-spouse essential-person income from the SSI supplement, and apply the combined resource limit.

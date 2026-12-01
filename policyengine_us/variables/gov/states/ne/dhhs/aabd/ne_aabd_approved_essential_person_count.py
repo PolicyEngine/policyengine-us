@@ -11,5 +11,6 @@ class ne_aabd_approved_essential_person_count(Variable):
     documentation = (
         "Enter on the independently living AABD client the number of co-residents "
         "approved as essential persons in the client's budget. Defaults to zero. "
-        "The standard of need uses up to nine essential persons from January 2021."
+        "Use the budget income, resources and shelter inputs for amounts that "
+        "cannot be determined from the approved count and household inputs."
     )
