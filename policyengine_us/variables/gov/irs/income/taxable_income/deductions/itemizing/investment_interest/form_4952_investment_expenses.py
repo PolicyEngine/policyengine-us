@@ -36,4 +36,16 @@ class form_4952_investment_expenses(Variable):
         if not np.any(fees > 0):
             return allowed_expenses
         line_27 = tax_unit("misc_deduction", period)
+        # Use a supplied Schedule A line 27. A computed line 27 can include
+        # dependent non-investment expenses from the shared miscellaneous pool.
+        supplied_line_27 = tax_unit.simulation._get_recorded_input_array(
+            "misc_deduction", period
+        )
+        if supplied_line_27 is None:
+            p = parameters(period).gov.irs.deductions.itemized.misc
+            filer_misc = tax_unit_non_dep_add(tax_unit, period, p.sources)
+            filer_line_27 = max_(
+                0, filer_misc - p.floor * tax_unit("positive_agi", period)
+            )
+            line_27 = min_(line_27, filer_line_27)
         return allowed_expenses + max_(0, min_(fees, line_27))

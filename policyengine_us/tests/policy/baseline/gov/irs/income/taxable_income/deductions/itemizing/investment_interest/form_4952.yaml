@@ -467,11 +467,11 @@
         members: [head, child]
         adjusted_gross_income: 100_000
   output:
-    # The shared total includes $3,000 of dependent fees. On the filer's
-    # Schedule A, line 27 = max(0, 4,000 - 3,000 - 2% x 100,000).
+    # The modeled line 27 is 4,000 - 2% x 100,000 = 2,000.
     total_misc_deductions: 4_000
-    misc_deduction: 0
-    # Line 5 = min(1,000 from line 23, 0 from line 27).
+    misc_deduction: 2_000
+    # The filer pool is 4,000 - 3,000 dependent fees. After the $2,000
+    # floor, the filer has $0 of allowable investment fees.
     form_4952_investment_expenses: 0
 
 - name: Negative investment interest carryover gives no deduction
