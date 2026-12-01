@@ -39,6 +39,18 @@ class ut_homeowner_renter_relief_nontaxable_income(Variable):
         nontaxable_social_security = max_(
             0, social_security - ssdi - taxable_social_security
         )
+        taxable_railroad_benefits = where(
+            is_dependent,
+            person(
+                "dependent_taxable_railroad_social_security_equivalent_benefits", period
+            )
+            + person("taxable_railroad_pension_benefits", period),
+            person("taxable_railroad_benefits", period),
+        )
+        nontaxable_railroad_benefits = max_(
+            0,
+            person("railroad_benefits", period) - taxable_railroad_benefits,
+        )
         total_unemployment_compensation = person(
             "total_unemployment_compensation", period
         )
@@ -55,5 +67,6 @@ class ut_homeowner_renter_relief_nontaxable_income(Variable):
         return (
             listed_sources
             + nontaxable_social_security
+            + nontaxable_railroad_benefits
             + nontaxable_unemployment_compensation
         )

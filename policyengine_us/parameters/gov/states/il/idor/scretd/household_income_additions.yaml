@@ -30,10 +30,9 @@ values:
     # Security that AGI leaves out. SSI is paid under title XVI of that Act.
     - filer_tax_exempt_social_security
     - ssi
-    # (E) Benefits paid under the Railroad Retirement Act, including Medicare
-    # premiums withheld (IL-1017 line 2). railroad_benefits is not in federal
-    # gross income in PolicyEngine, so all of it is added.
-    - railroad_benefits
+    # The part federal AGI excludes (320 ILCS 25/3.07). IL-1017 line 2
+    # counts the full benefit, including Medicare premiums withheld.
+    - nontaxable_railroad_benefits
     # (F) Cash public assistance from any governmental agency (IL-1017
     # line 6): TANF and general assistance. Illinois Aid to the Aged, Blind
     # or Disabled cash (il_aabd_person) is also cash public assistance but

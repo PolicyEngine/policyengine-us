@@ -148,3 +148,50 @@
     tax_unit_taxable_social_security: 0
     tob_revenue_oasdi: 0
     tob_revenue_medicare_hi: 0
+
+- name: Medicare HI receives the 1993 increase on taxable railroad benefits
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 60
+        employment_income: 60_000
+        railroad_social_security_equivalent_benefits: 20_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: TX
+  output:
+    # Current law includes 85% x 20,000 = 17,000. Pre-1993 law includes
+    # 50% x 20,000 = 10,000. Both additional amounts are in the 22%
+    # bracket, so HI receives (17,000 - 10,000) x 22% = 1,540.
+    # The pre-1993 railroad revenue goes to the railroad account.
+    tax_unit_taxable_section_86_benefits: 17_000
+    tob_revenue_oasdi: 0
+    tob_revenue_medicare_hi: 1_540
+
+- name: Pre-1993 railroad inclusion restores the full IRA deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 60
+    employment_income: 65_000
+    railroad_social_security_equivalent_benefits: 20_000
+    traditional_ira_contributions: 8_000
+    ira_active_participant: true
+  output:
+    # Current: 65,000 + 17,000 gives 82,000 IRA MAGI, halfway through the
+    # 77,000 to 87,000 phaseout, so deduct 4,000. Taxable income is
+    # 65,000 + 17,000 - 4,000 - 14,600 = 63,400. Tax is 9,001.
+    # Old law: 65,000 + 10,000 gives 75,000 IRA MAGI and an 8,000 deduction.
+    # Taxable income is 65,000 + 10,000 - 8,000 - 14,600 = 52,400.
+    # Old tax is 5,426 + 22% x (52,400 - 47,150) = 6,581.
+    ira_219g_magi: 82_000
+    traditional_ira_deduction: 4_000
+    income_tax_chapter_1: 9_001
+    tob_revenue_medicare_hi: 2_420

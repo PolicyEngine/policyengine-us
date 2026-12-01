@@ -6,6 +6,7 @@ values:
     - pa_nontaxable_roth_conversions
     - taxable_unemployment_compensation
     - taxable_social_security
+    - taxable_railroad_benefits  # 45 U.S.C. 231m(a)
     - us_govt_interest
     - salt_refund_income
     - military_retirement_income
@@ -35,6 +36,8 @@ metadata:
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/061/chapter101/s101.6.html
     - title: "2024 Pennsylvania PIT Return Instructions (PA-40 IN), nontaxable sick pay and disability benefits and Code 3 disability distributions #page 8,13"
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf#page=8
+    - title: 45 U.S. Code § 231m(a) - Railroad Retirement Act annuities are exempt from state tax
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title45/html/USCODE-2023-title45-chap9-subchapIV-sec231m.htm
     # Compensation is remuneration "received for services rendered" (72 P.S.
     # 7301(d)), which a union's strike benefit is not, and the guide lists
     # strike benefits among the "Income Items Never Taxable as PA

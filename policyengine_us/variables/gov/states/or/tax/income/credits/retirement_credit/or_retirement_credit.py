@@ -30,13 +30,18 @@ class or_retirement_credit(Variable):
             0, total_retirement_income - federal_pension_subtraction
         )
 
-        # Line 5, total social security
-        social_security = add(tax_unit, period, ["social_security"])
+        # Line 5, total social security. ORS 316.157(2)(f) counts tier 1
+        # railroad retirement benefits as Social Security benefits.
+        social_security = tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            ["social_security", "railroad_social_security_equivalent_benefits"],
+        )
 
         # Line 6, base amount reduced by social security benefits received
         p = parameters(period).gov.states["or"].tax.income.credits.retirement_income
         filing_status = tax_unit("filing_status", period)
-        reduced_base = max_(0, p.base[filing_status] - social_security)
+        reduced_base = max_(0, p.base[filing_status] - max_(0, social_security))
 
         # Line 7, household income
         household_income = tax_unit("or_retirement_credit_household_income", period)

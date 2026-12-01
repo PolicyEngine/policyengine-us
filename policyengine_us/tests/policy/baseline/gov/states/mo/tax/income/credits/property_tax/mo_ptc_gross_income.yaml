@@ -386,3 +386,26 @@
     # and only lines 2 and 6 bring in minor children's amounts, so the 600
     # adds nothing: 20,000.
     mo_ptc_gross_income: 20_000
+
+- name: Missouri property tax credit counts the full railroad pension
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        ssi: 0
+        taxable_railroad_pension_benefits: 7_000
+        tax_exempt_railroad_pension_benefits: 1_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: MO
+  output:
+    # MO-PTS line 4 adds the full 7,000 + 1,000 pension, including the
+    # return of cost. Missouri AGI excludes the federally taxable 7,000.
+    adjusted_gross_income: 7_000
+    mo_ptc_gross_income: 8_000

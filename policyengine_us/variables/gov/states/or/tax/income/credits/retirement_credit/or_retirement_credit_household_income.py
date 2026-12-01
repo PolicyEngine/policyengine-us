@@ -36,7 +36,14 @@ class or_retirement_credit_household_income(Variable):
         # (2)(b): household income "does not include Social Security benefits
         # received by the taxpayer or the spouse", which (2)(f) defines as
         # IRC 86 benefits.
-        taxable_social_security = add(tax_unit, period, ["taxable_social_security"])
+        taxable_section_86 = add(
+            tax_unit,
+            period,
+            [
+                "taxable_social_security",
+                "taxable_railroad_social_security_equivalent_benefits",
+            ],
+        )
         # (2)(c)(A): otherwise exempt income. (2)(b) counts the income of the
         # taxpayer and spouse, so a dependent's own amounts are left out,
         # except amounts the taxpayer receives that may be recorded on a
@@ -49,4 +56,4 @@ class or_retirement_credit_household_income(Variable):
         )
         # (2)(c)(B)(i)-(iv): net losses above the limit in each category.
         disallowed_losses = tax_unit("or_retirement_credit_disallowed_losses", period)
-        return agi - taxable_social_security + exempt_income + disallowed_losses
+        return agi - taxable_section_86 + exempt_income + disallowed_losses

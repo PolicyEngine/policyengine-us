@@ -51,6 +51,21 @@ class mo_ptc_gross_income(Variable):
         core_income = tax_unit.sum(missouri_agi + line_3_income)
         # Line 2: Social Security benefits not included in Missouri AGI.
         exempt_socsec_benefits = tax_unit("tax_exempt_social_security", period)
+        # Form MO-PTS adds the Tier 1 equivalent (line 2) and the rest of
+        # the railroad annuity (2021 line 4), which Missouri AGI excludes.
+        minor_child = ~not_dependent & (person("age", period) < 18)
+        railroad_equivalent = tax_unit.sum(
+            (not_dependent | minor_child)
+            * person("railroad_social_security_equivalent_benefits", period)
+        )
+        railroad_pension = tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            [
+                "taxable_railroad_pension_benefits",
+                "tax_exempt_railroad_pension_benefits",
+            ],
+        )
         # Line 5: veterans payments and benefits. Under RSMo 135.010(5)(a)
         # they don't count when the claimant or the claimant's spouse is a
         # one hundred percent service-connected disabled veteran, and such a
@@ -103,6 +118,8 @@ class mo_ptc_gross_income(Variable):
         return (  # Line 8
             core_income
             + exempt_socsec_benefits
+            + railroad_equivalent
+            + railroad_pension
             + veterans_benefits_income
             + public_assistance_income
             + nonbusiness_losses

@@ -14,7 +14,7 @@ class capped_qualified_tuition_expenses_ald(Variable):
         "`adjusted_gross_income`."
     )
     reference = (
-        "https://www.irs.gov/pub/irs-pdf/f8917.pdf#page=2",
+        "https://www.irs.gov/pub/irs-prior/f8917--2020.pdf#page=1",
         # 2020 Pub. 970, Worksheet 6-1, MAGI for the Tuition and Fees Deduction.
         "https://www.irs.gov/pub/irs-prior/p970--2020.pdf#page=46",
         # Law was repealed starting tax year 2021.
@@ -34,10 +34,11 @@ class capped_qualified_tuition_expenses_ald(Variable):
         qualified_tuition_expenses = add(
             tax_unit, period, ["qualified_tuition_expenses"]
         )
-        # Build a simple MAGI from non-dependent person-level income sources,
-        # excluding sources that depend on MAGI themselves (taxable SS, UI).
-        # Total UI stands in for taxable UI, so reforms that drop taxable UI
-        # from gross income drop it here too.
+        if not np.any(qualified_tuition_expenses):
+            return 0
+        # Use taxable section 86 benefits from Form 1040 line 6b. Publication
+        # 915 Worksheet 1 computes them before the tuition deduction. Total
+        # UI stands in for taxable UI; keep the gross-income source gating.
         irs = parameters(period).gov.irs
         gross_income_sources = irs.gross_income.sources
         person = tax_unit.members
@@ -49,17 +50,23 @@ class capped_qualified_tuition_expenses_ald(Variable):
                 else src
             )
             for src in gross_income_sources
-            if src != "taxable_social_security"
         ]
         magi = 0
         for source in safe_sources:
             magi += not_dependent * max_(0, add(person, period, [source]))
         magi = tax_unit.sum(magi)
+        # Form 1040 line 9 includes deductible losses. The model records
+        # them separately from its positive gross income sources.
+        if "loss_ald" in all_alds:
+            magi -= tax_unit("loss_ald", period)
         # 2020 Pub. 970 Worksheet 6-1 line 2 subtracts Form 1040 line 10b,
         # the charitable deduction for non-itemizers, with the Schedule 1
         # adjustments (which this simplified MAGI leaves out).
         magi = magi - tax_unit("charitable_contributions_ald", period)
         p = parameters(period).gov.irs.deductions.tuition_and_fees
         joint = filing_status == filing_status.possible_values.JOINT
+        # Form 8917 changes the cap only above each cutoff. Move the
+        # input down one representable step to include equality at the cutoff.
+        magi = max_(0, np.nextafter(magi.astype(np.float64), -np.inf))
         cap = where(joint, p.joint.calc(magi), p.non_joint.calc(magi))
         return where(separate, 0, min_(qualified_tuition_expenses, cap))

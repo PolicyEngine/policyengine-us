@@ -10,14 +10,20 @@ class tob_revenue_total(Variable):
         "Increase in chapter 1 income tax liability after nonrefundable "
         "credits and before refundable credits from taxing Social Security "
         "benefits, per 42 U.S.C. 401 note. Excludes chapter 2A net investment "
-        "income tax under section 1411. The total and its "
-        "OASDI and Medicare HI shares are signed: negative unit differences "
-        "are retained for aggregation."
+        "income tax under section 1411. The counterfactual removes taxable "
+        "Title II benefits. The signed total equals OASDI revenue plus the "
+        "Title II portion of Medicare HI revenue. Medicare HI also receives "
+        "the increase from the 1993 amendments on the Social Security "
+        "equivalent part of tier 1 railroad benefits. Section 121(e) and 45 U.S.C. "
+        "231n-1(b)(1)(B) credit railroad benefit tax to the Social Security Equivalent "
+        "Benefit Account, except the part from the 1993 amendments, which "
+        "goes to HI."
     )
     unit = USD
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/401",
         "https://www.law.cornell.edu/uscode/text/26/1411",
+        "https://www.law.cornell.edu/uscode/text/45/231n-1",
     )
 
     def formula(tax_unit, period, parameters):

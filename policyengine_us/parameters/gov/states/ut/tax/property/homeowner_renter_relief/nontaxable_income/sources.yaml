@@ -10,7 +10,6 @@ values:
     # Loss carryforwards claimed during the year ((20)(a)(ii)); Form TC-90CB
     # line 5 reports capital gain or loss without carryforwards.
     - ut_homeowner_renter_relief_loss_carryforward
-    - railroad_benefits
     # Payments received under the Social Security Act ((20)(a)(vii)): SSI is
     # title XVI of that act. (20)(b)(vi) leaves out only social security
     # disability income, and SSI is not public assistance, which (24) limits

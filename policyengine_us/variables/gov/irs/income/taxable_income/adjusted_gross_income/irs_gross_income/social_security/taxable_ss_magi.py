@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.tax_unit_taxable_section_86_benefits import (
+    SECTION_86_GROSS_INCOME_SOURCES,
+)
 
 
 def taxable_ss_magi_before_floor(tax_unit, period, parameters):
@@ -14,7 +17,8 @@ def taxable_ss_magi_before_floor(tax_unit, period, parameters):
             else income_source
         )
         for income_source in gross_income_sources
-        if income_source != "taxable_social_security"
+        # IRC 86(b)(2)(A): determined without regard to section 86.
+        if income_source not in SECTION_86_GROSS_INCOME_SOURCES
     ]
     income_sources_without_ss.append("tax_exempt_interest_income")
     gross_income = 0
@@ -55,4 +59,5 @@ class taxable_ss_magi(Variable):
     reference = "https://www.law.cornell.edu/uscode/text/26/86"
 
     def formula(tax_unit, period, parameters):
-        return max_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters))
+        # Include deductible losses before adding half of the benefits.
+        return taxable_ss_magi_before_floor(tax_unit, period, parameters)

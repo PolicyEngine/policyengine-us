@@ -293,3 +293,17 @@
     # Each spouse pays the 2,434.80 premium.
     # 30,000 + 20,000 - 2 x 2,434.80 = 45,130.40.
     tn_elderly_property_tax_relief_income: 45_130.4
+
+- name: TN counts taxable railroad pension and recovered cost once
+  period: 2025
+  input:
+    state_code: TN
+    age: 70
+    taxable_railroad_pension_benefits: 10_000
+    tax_exempt_railroad_pension_benefits: 2_000
+    ssi: 0
+    medicare_part_b_premium: 0
+  output:
+    # AGI includes 10,000. Add the 2,000 of cost recovered tax free.
+    adjusted_gross_income: 10_000
+    tn_elderly_property_tax_relief_income: 12_000

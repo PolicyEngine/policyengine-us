@@ -80,7 +80,12 @@ class TobCalculationMixin:
 
 
 def income_tax_with_social_security_override(
-    simulation, period, *, taxable_social_security=None
+    simulation,
+    period,
+    *,
+    taxable_social_security=None,
+    taxable_railroad=None,
+    section_86_inclusion_for_ira=None,
 ):
     """Return only counterfactual chapter 1 tax, then release its simulation.
 
@@ -88,7 +93,8 @@ def income_tax_with_social_security_override(
     before refundable credits, without the chapter 2A net investment income
     tax. ``None`` neutralizes taxable Social Security; an array supplies an
     alternative inclusion, which the caller has already bounded. The caller
-    caches the returned array in an ordinary variable holder, so different TOB
+    may also supply a bounded railroad inclusion and its corresponding
+    Section 86 inclusion before the IRA deduction. Cached results let TOB
     variables share the counterfactual without retaining its other calculated
     arrays or its cloned tax-benefit system.
     """
@@ -97,6 +103,8 @@ def income_tax_with_social_security_override(
         if taxable_social_security is None
         else "_tob_pre_1993_social_security"
     )
+    if taxable_railroad is not None:
+        name = "_tob_pre_1993_section_86"
     branch = simulation.get_branch(name, clone_system=True)
     try:
         if taxable_social_security is None:
@@ -107,6 +115,14 @@ def income_tax_with_social_security_override(
         if taxable_social_security is not None:
             branch.get_holder("tax_unit_taxable_social_security").set_input(
                 period, taxable_social_security
+            )
+        if taxable_railroad is not None:
+            branch.get_holder(
+                "tax_unit_taxable_railroad_social_security_equivalent_benefits"
+            ).set_input(period, taxable_railroad)
+        if section_86_inclusion_for_ira is not None:
+            branch.get_holder("ira_219g_taxable_social_security").set_input(
+                period, section_86_inclusion_for_ira
             )
         # The result must not keep a view into a branch's cached storage.
         return branch.tax_unit("income_tax_chapter_1", period).copy()

@@ -46,7 +46,7 @@ class mt_withheld_income_tax(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mt.tax.income
-        agi = person("adjusted_gross_income_person", period)
+        agi = person("state_withholding_agi", period)
         if p.married_filing_separately_on_same_return_allowed:
             # Before 2024 one rate schedule applied to every filing status
             # and spouses could file separately on the same return, so each

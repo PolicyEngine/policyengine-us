@@ -217,3 +217,25 @@
     # Cotenant filed a separate return; statute folds their disposable income
     # into the combined total. 30,000 + 25,000 = 55,000.
     wa_pte_combined_disposable_income: 55_000
+
+- name: Washington includes federally exempt railroad benefits in disposable income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        employment_income: 12_000
+        railroad_social_security_equivalent_benefits: 6_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: WA
+  output:
+    # 12,000 + 6,000 / 2 = 15,000 of provisional income, below 25,000.
+    # RCW 84.36.383(7)(g) adds the full 6,000 to AGI of 12,000.
+    adjusted_gross_income: 12_000
+    wa_pte_combined_disposable_income: 18_000
