@@ -149,3 +149,67 @@
     # $1,157.81 + $285.17 + $557.03 = $2,000.01, one cent over the limit.
     az_tanf_resources_eligible: false
     az_tanf: 0
+
+- name: A parcel within the good-faith sale exclusion contributes no equity.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    spm_units:
+      family:
+        members: *equity_members
+        az_tanf_excluded_real_estate_equity: {"2026-01": 5_000}
+  output:
+    # $0 cash + ($5,000 − $5,000) = $0 in January. After the exclusion ends
+    # the still-owned parcel counts $5,000 > $2,000.
+    az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}
+
+- name: An unrelated renter does not inherit the owner's property.
+  period: 2026-01
+  input:
+    people:
+      owner: {age: {2026: 40}}
+      renter: {age: {2026: 30}}
+    spm_units:
+      owner_unit:
+        members: [owner]
+        az_tanf_real_estate_equity: {"2026-01": 5_000}
+      renter_unit:
+        members: [renter]
+    households:
+      home:
+        members: [owner, renter]
+        state_code: {2026: AZ}
+        household_other_real_estate_equity: {2026: 5_000}
+  output:
+    # Owner $5,000 > $2,000. Renter $0 <= $2,000.
+    az_tanf_resources_eligible: [false, true]
+
+- name: Underwater property cannot offset cash.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    people:
+      <<: *equity_family_people
+      parent:
+        <<: *equity_parent
+        bank_account_assets: {2026: 2_001}
+    households:
+      home:
+        <<: *equity_home
+        household_other_real_estate_equity: {2026: -100}
+  output:
+    # $2,001 + max(-$100, $0) = $2,001 > $2,000.
+    az_tanf_resources_eligible: false
+
+- name: Use monthly cash proceeds and equity after a sale.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    spm_units:
+      family:
+        members: *equity_members
+        az_tanf_real_estate_equity: {"2026-01": 0, "2026-02": 0}
+        az_tanf_cash_assets: {"2026-01": 0, "2026-02": 5_000}
+  output:
+    # $0 in January during the exclusion. $5,000 cash after sale in February.
+    az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}

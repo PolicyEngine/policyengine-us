@@ -18686,3 +18686,27 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-az:tanf-student-completion-before-19
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Must an 18-year-old cash assistance student be expected to finish before their 19th birthday?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 46-101(8)
+    url: https://www.azleg.gov/ars/46/00101.htm
+  - kind: manual
+    citation: Arizona Cash and Nutrition Assistance Policy Manual FAA3.D05, Full-time Students
+    url: https://dbmefaapolicy.azdes.gov/FAA3/CA_Student_Criteria.html
+  readings:
+    statute: The student must reasonably be expected to complete the program before turning 19.
+    other: The criteria list allows expected completion before or during the month the student turns 19.
+  example: An 18-year-old student who turns 19 on November 5 and is expected to graduate on November 20 fails the statutory completion test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11505
+  state: ruled
