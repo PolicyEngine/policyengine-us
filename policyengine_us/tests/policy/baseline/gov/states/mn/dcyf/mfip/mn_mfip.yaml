@@ -289,3 +289,64 @@
     # adult's $300 unearned. Cash grant: $1,430 - $300 - $652 = $478.
     mn_mfip_countable_income_for_eligibility: 300
     mn_mfip: 478
+
+- name: Dated child support paid overrides the annual estimate, including zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer:
+        age: 30
+        workers_compensation: 3_000
+        child_support_expense: 100
+        mn_mfip_child_support_expense:
+          2026-01: 100
+          2026-02: 0
+      child: {age: 8}
+    spm_units: {unit: {members: [payer, child]}}
+    households: {home: {members: [payer, child], state_code: MN}}
+  output:
+    mn_mfip_countable_income_for_eligibility:
+      2026-01: 150 # $250 - $100 = $150.
+      2026-02: 250 # $250 - $0 = $250.
+    mn_mfip:
+      2026-01: 511 # $661 - $150 = $511.
+      2026-02: 411 # $661 - $250 = $411.
+
+- name: A wage earner's unused flat disregard cannot reduce another payer's earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer:
+        age: 30
+        employment_income_before_lsr: 7_980
+        workers_compensation: 2_400
+        child_support_expense: 3_480
+      other: {age: 30, employment_income_before_lsr: 300}
+      child: {age: 8}
+    spm_units: {unit: {members: [payer, other, child]}}
+    households: {home: {members: [payer, other, child], state_code: MN}}
+  output:
+    # Payer: ($665 - $65) / 2 = $300. Other: max($25 - $65, $0) / 2 = $0.
+    mn_mfip_countable_earned_income: 300
+    # $300 - $290 paid leaves $10 earned and $200 unearned.
+    mn_mfip_countable_income_for_eligibility: 210
+    # min($1,573 - $10, $1,430) - $200 - $652 = $578.
+    mn_mfip: 578
+
+- name: An adult's support payment cannot offset support received for a resident child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, child_support_received: 3_600, child_support_expense: 3_000}
+      child: {age: 8}
+    spm_units: {unit: {members: [adult, child]}}
+    households: {home: {members: [adult, child], state_code: MN}}
+  output:
+    # The child has $300 - $100 = $200. The adult has $0 to offset.
+    mn_mfip_countable_unearned_income: 200
+    mn_mfip_countable_income_for_eligibility: 200
+    # $661 - $200 = $461.
+    mn_mfip: 461

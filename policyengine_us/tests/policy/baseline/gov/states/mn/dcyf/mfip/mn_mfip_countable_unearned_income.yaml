@@ -19,7 +19,7 @@
     # Gross $200 GA + $300 child support; existing child support rules apply.
     mn_mfip_countable_unearned_income: 400
 
-- name: Retirement and survivor benefits each get an individual SSI exclusion from July 2024.
+- name: Retirement and survivor benefits each get an individual SSI exclusion from September 2024.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -40,4 +40,19 @@
   output:
     mn_mfip_countable_unearned_income:
       2024-06: 1_550 # $1,050 + $500 = $1,550.
-      2024-07: 107 # ($1,050 - $943) + max($500 - $943, $0) = $107.
+      2024-07: 1_550 # $1,050 + $500 = $1,550.
+      2024-08: 1_550 # $1,050 + $500 = $1,550.
+      2024-09: 107 # ($1,050 - $943) + max($500 - $943, $0) = $107.
+
+- name: One recipient is at the individual SSI maximum and another is one dollar over.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, social_security_disability: 11_928}
+      child: {age: 8, social_security_survivors: 11_940}
+    spm_units: {unit: {members: [adult, child]}}
+    households: {home: {members: [adult, child], state_code: MN}}
+  output:
+    # ($11,928 / 12 - $994) + ($11,940 / 12 - $994) = $1.
+    mn_mfip_countable_unearned_income: 1
