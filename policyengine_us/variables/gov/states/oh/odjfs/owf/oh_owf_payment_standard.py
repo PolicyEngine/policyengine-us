@@ -10,24 +10,25 @@ class oh_owf_payment_standard(Variable):
     defined_for = StateCode.OH
     reference = (
         "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-10",  # (B), (E)(1)
-        "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-2-30",  # (A)
+        "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-10_20210401.pdf#page=3",
     )
 
     def formula(spm_unit, period, parameters):
         size = spm_unit("spm_unit_size", period.this_year)
         return _payment_standard(size, period, parameters)
 
-    def formula_2023(spm_unit, period, parameters):
+    def formula_2021_04_01(spm_unit, period, parameters):
         size = spm_unit("spm_unit_size", period.this_year)
         meets_citizenship_requirement = spm_unit.members(
-            "is_citizen_or_legal_immigrant", period.this_year
+            "oh_owf_immigration_status_eligible", period
         )
         excluded_members = spm_unit.sum(~meets_citizenship_requirement).astype(int)
         assistance_group_size = size - excluded_members
 
         # The payment table starts at one person.
         standard = _payment_standard(max_(assistance_group_size, 1), period, parameters)
-        return where(assistance_group_size > 0, standard, 0)
+        has_eligible_member = spm_unit.any(meets_citizenship_requirement)
+        return where(has_eligible_member & (assistance_group_size > 0), standard, 0)
 
 
 def _payment_standard(size, period, parameters):

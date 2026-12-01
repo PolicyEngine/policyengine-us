@@ -224,3 +224,35 @@
     oh_owf_payment_standard: 640
     oh_owf_income_eligible: true
     oh_owf_eligible: true
+
+- name: Ohio OWF grant below ten dollars is not authorized
+  period: 2026-01
+  input: &ohio_small_grant
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 5, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+        oh_owf_countable_income: 375
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # OAC 5101:1-23-40(E). $375 < $382, but $382 - $375 = $7 is barred.
+    oh_owf_income_eligible: true
+    oh_owf: 0
+
+- name: Ohio OWF grant of ten dollars is authorized
+  period: 2026-01
+  input:
+    <<: *ohio_small_grant
+    spm_units:
+      unit:
+        members: [parent, child]
+        oh_owf_countable_income: 372
+  output:
+    # OAC 5101:1-23-40(E). $382 - $372 = $10 is payable.
+    oh_owf_income_eligible: true
+    oh_owf: 10
