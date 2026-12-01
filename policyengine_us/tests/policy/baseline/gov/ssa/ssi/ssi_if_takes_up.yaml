@@ -446,7 +446,123 @@
   output:
     # $721 - ($8,886 / 12 - $20) = $0.50. The $87 living-alone
     # supplement is federally paid in September and state-paid in October
-    # (POMS SI 01415.046 A and L).
+    # (POMS SI 01415.046 A and K.2.a).
     ssi:
       2014-09: 0.5
       2014-10: 1
+
+- name: Texas facility resident has exactly 30 dollars of countable income.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    age: 70
+    employment_income: 1498.32
+    social_security_retirement: 240.84
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # $30 - (($124.86 - $65) / 2 + ($20.07 - $20)) = $0.
+    ssi: 0
+
+- name: Texas pays the minimum with genuine sub-mill entitlement.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    age: 70
+    ssi_countable_income_monthly: 993.99995
+  output:
+    # $994 - $993.99995 = $0.00005 before rounding, so the floor pays $1.
+    ssi: 1
+
+- name: SSI distinguishes entitlements immediately below and at a mill.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      below: {uncapped_ssi: 446.49099}
+      at: {uncapped_ssi: 446.491}
+      first_mill_above_minimum: {uncapped_ssi: 1.001}
+    households:
+      home: {members: [below, at, first_mill_above_minimum], state_code: TX}
+  output:
+    # $446.49099 truncates to $446.490. $446.491 rounds up to $446.50.
+    # $1.001 keeps its third decimal and rounds up to $1.01.
+    ssi_if_takes_up: [446.49, 446.50, 1.01]
+
+- name: Nevada in 2025 pays the minimum to a disabled recipient without OSS.
+  period: 2025-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2025: NV}
+    age: {2025: 50}
+    meets_ssi_disability_criteria: {2025: true}
+    social_security_retirement: {2025: 11838}
+  output:
+    # $967 - ($11,838 / 12 - $20) = $0.50. The disabled OSS rate is $0.
+    nv_oss: 0
+    ssi: 1
+
+- name: Utah pays the minimum to an individual living alone in 2013.
+  period: 2013-12
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2013: UT}
+    age: {2013: 70}
+    social_security_retirement: {2013: 8754}
+  output:
+    # $710 - ($8,754 / 12 - $20) = $0.50. Utah has no award for this person.
+    ssi: 1
+
+- name: California potential SSI uses the supplement payable on take-up.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: CA
+    age: 70
+    social_security_retirement: 12162
+    takes_up_ssi_if_eligible: false
+  output:
+    # $994 - ($12,162 / 12 - $20) = $0.50. On take-up, $0.50 + $239.94
+    # exceeds the $1 minimum. Without take-up, SSI pays $0.
+    ssi_if_takes_up: 0.50
+    ssi: 0
+
+- name: California pays the standalone minimum when its supplement is abolished.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: CA
+    age: 70
+    social_security_retirement: 12162
+    gov.abolitions.ca_state_supplement_person: true
+  output:
+    # $994 - ($12,162 / 12 - $20) = $0.50. With a $0 supplement, pay $1.
+    ca_state_supplement_person: 0
+    ssi: 1
+
+- name: Rhode Island pays the standalone minimum in Category D.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: RI
+    age: 70
+    ri_ssp_certified_residential_care: true
+    social_security_retirement: 12162
+  output:
+    # $994 - ($12,162 / 12 - $20) = $0.50. DHS issues $332 separately.
+    ri_ssp: 332
+    ssi: 1
+
+- name: Historical Utah pays a supplement in the household of another.
+  period: 2013-12
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2013: UT}
+    age: {2013: 70}
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    uncapped_ssi: 0.50
+  output:
+    # The $3.13 federal code B supplement plus $0.50 exceeds $1.
+    ssi: 0.50

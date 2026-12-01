@@ -89,3 +89,16 @@
         members: [person1, person2]
   output:
     is_ssi_recipient_for_medicaid: [true, false]
+
+- name: California federally paid SSP alone qualifies for SSI-linked Medicaid.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: CA
+    age: 70
+    uncapped_ssi: 0.0005
+  output:
+    # $0.0005 truncates to $0 monthly. Twelve $239.94 SSP awards total $2,879.28.
+    ssi: 0
+    ca_state_supplement_person: 2879.28
+    is_ssi_recipient_for_medicaid: true

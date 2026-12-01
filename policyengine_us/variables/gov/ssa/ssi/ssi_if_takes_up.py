@@ -37,12 +37,11 @@ class ssi_if_takes_up(Variable):
         if mills_per_dollar is not None:
             cents_per_dollar = rounding.payment_units_per_dollar
             mills_per_cent = mills_per_dollar / cents_per_dollar
-            # A decimal on a mill boundary may be stored just below it.
-            # Allow half the spacing of the stored amount before truncating.
-            mills = np.floor(
-                (payment.astype(np.float64) + np.spacing(payment) / 2)
-                * mills_per_dollar
-            )
+            mills = np.floor(payment * mills_per_dollar)
+            # Multiplication can land on the wrong side of a mill.
+            # Check the mill boundaries in the original dollar units.
+            mills += payment >= (mills + 1) / mills_per_dollar
+            mills -= payment < mills / mills_per_dollar
             rounded = np.ceil(mills / mills_per_cent) / cents_per_dollar
 
         minimum = getattr(p, "ssi_minimum_payment", None)

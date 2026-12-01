@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._federal_ssi_payment import (
+    has_federally_administered_supplement,
+)
 
 
 class is_ssi_recipient_for_medicaid(Variable):
@@ -13,7 +16,7 @@ class is_ssi_recipient_for_medicaid(Variable):
     definition_period = YEAR
     reference = (
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501715010",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#f",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501730005#a2",
         "https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-more-restrictive-requirements-1902f-209bstates.pdf#page=3",
     )
 
@@ -29,6 +32,16 @@ class is_ssi_recipient_for_medicaid(Variable):
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
+        # SSA counts either a federal SSI payment or a federally administered
+        # supplement in at least one month for Section 1634 determinations.
+        candidates = is_covered & (classified == classifications.SECTION_1634)
+        for month in period.get_subperiods(MONTH):
+            remaining = candidates & ~receives_ssi
+            if not np.any(remaining):
+                break
+            receives_ssi = receives_ssi | has_federally_administered_supplement(
+                person, month, parameters, remaining
+            )
         return (receives_ssi & is_covered & covered_classification) | person(
             "is_209b_ssi_recipient_for_medicaid", period
         )

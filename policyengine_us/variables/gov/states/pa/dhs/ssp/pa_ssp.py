@@ -21,7 +21,7 @@ class pa_ssp(Variable):
         "http://services.dpw.state.pa.us/oimpolicymanuals/ltc/450_Income/450_2_Countable_Income.htm#450.243_SSI_Benefits",
     )
 
-    def formula(person, period, parameters, federal_only=False):
+    def formula(person, period, parameters):
         p = parameters(period).gov.states.pa.dhs.ssp
         arrangement = person("pa_ssp_living_arrangement", period)
         arrangements = arrangement.possible_values
@@ -38,8 +38,6 @@ class pa_ssp(Variable):
         )
         age = person("age", period.this_year)
         payment = where(care & (age < p.care_age_threshold), 0, payment)
-        if federal_only:
-            return where(care, payment, 0)
         # LTC Handbook 450.243: SSI recipients in a Medicaid facility get the
         # state-issued Supplement for Personal Needs, so federal rounding and
         # the federal minimum payment do not apply.

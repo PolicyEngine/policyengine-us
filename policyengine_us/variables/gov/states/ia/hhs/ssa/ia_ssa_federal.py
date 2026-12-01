@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.hhs.ssa.ia_ssa_care_countable_income import (
-    ia_ssa_care_countable_income,
-)
 from policyengine_us.variables.gov.states.ia.hhs.ssa._ia_ssa_spouses import (
     ia_ssa_spouse_value,
 )
@@ -30,7 +27,7 @@ class ia_ssa_federal(Variable):
     )
     defined_for = "ia_ssa_eligible"
 
-    def formula(person, period, parameters, federal_payment=None):
+    def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.hhs.ssa
         ssi = parameters(period).gov.ssa.ssi
         category = person("ia_ssa_category", period)
@@ -47,22 +44,8 @@ class ia_ssa_federal(Variable):
             max_(dependent, ia_ssa_spouse_value(person, period, dependent)),
             dependent,
         )
-        if federal_payment is None:
-            federal_payment = person("ssi", period)
-            eligible = person("ia_ssa_eligible", period)
-            care_income = person("ia_ssa_care_countable_income", period)
-        else:
-            # 6-B p.9 accepts SSA's age, disability and resource findings
-            # for SSI recipients. Use them to evaluate the federal supplement
-            # before the SSI payment is finalized.
-            eligible = person("ia_ssa_nonfinancial_eligible", period) & person(
-                "is_ssi_eligible", period
-            )
-            care_income = ia_ssa_care_countable_income.formula(
-                person, period, parameters, family_life_ssi=federal_payment
-            )
-        recipient_income = (
-            person("ssi_countable_income_monthly", period) + federal_payment
+        recipient_income = person("ssi_countable_income_monthly", period) + person(
+            "ssi", period
         )
         group_income = (
             where(
@@ -103,7 +86,9 @@ class ia_ssa_federal(Variable):
         # federal benefit rate.
         general = ssi.income.exclusions.general
         family_life_need = ssi.amount.individual + p.family_life_supplement
-        flh = (category == c.FAMILY_LIFE_HOME) & (care_income < family_life_need)
+        flh = (category == c.FAMILY_LIFE_HOME) & (
+            person("ia_ssa_care_countable_income", period) < family_life_need
+        )
         family_life_individual = p.family_life_supplement - general
         family_life_couple = 2 * family_life_need - ssi.amount.couple - general
         federal_la = person("ssi_federal_living_arrangement", period)
@@ -138,7 +123,7 @@ class ia_ssa_federal(Variable):
             + flh * family_life_couple
             + 2 * blind * p.blind_amount
         )
-        recipient = (individual_rate > 0) & ~medical & eligible
+        recipient = (individual_rate > 0) & ~medical & person("ia_ssa_eligible", period)
         count = _ssi_couple_total(person, period.this_year, recipient.astype(int))
         payment = ssi_state_supplement(
             person,

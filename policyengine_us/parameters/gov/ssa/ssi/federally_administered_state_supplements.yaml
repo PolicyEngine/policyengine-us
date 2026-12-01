@@ -4,10 +4,12 @@ values:
   1999-01-01: [CA, DC, DE, HI, IA, MA, MI, MT, NJ, NV, NY, PA, RI, UT, VT, WA]
   # January 2003 is the first published schedule that excludes Washington.
   2003-01-01: [CA, DC, DE, HI, IA, MA, MI, MT, NJ, NV, NY, PA, RI, UT, VT]
-  2012-04-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, NY, PA, RI, UT, VT]
+  # R.I. Gen. Laws § 40-6-27(a)(2) assigns supplements to DHS.
+  2010-07-01: [CA, DC, DE, HI, IA, MA, MI, MT, NJ, NV, NY, PA, UT, VT]
+  2012-04-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, NY, PA, UT, VT]
   # January 2014 is the first published schedule that excludes Utah.
-  2014-01-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, NY, PA, RI, VT]
-  2014-10-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, PA, RI, VT]
+  2014-01-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, NY, PA, VT]
+  2014-10-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, PA, VT]
 metadata:
   label: Jurisdictions with federally administered SSI supplements
   unit: list
@@ -27,3 +29,5 @@ metadata:
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415057#a
     - title: SSA State Assistance Programs for SSI Recipients - Texas program administration and effective date
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/tx.html
+    - title: R.I. Gen. Laws § 40-6-27(a)(2) - State administration from July 2010
+      href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-6/40-6-27.htm

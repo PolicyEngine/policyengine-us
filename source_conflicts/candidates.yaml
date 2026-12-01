@@ -12645,7 +12645,7 @@ candidates:
 - id: us-ri:ssp-federal-administration-after-2010
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2010
     type: calendar
   question: Does SSA still administer Rhode Island's Category D supplement, when R.I. Gen. Laws §40-6-27(a)(2) says
     state supplements are not federally administered as of July 1, 2010?
@@ -12669,14 +12669,17 @@ candidates:
   example: 'ri_ssp.yaml Case 17: a reported SSI recipient with countable income 331.50 above the FBR receives 1
     when SSA pays, with its $1 minimum, and 0.50 when DHS pays.'
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
+    - policyengine_us/parameters/gov/ssa/ssi/federally_administered_state_supplements.yaml
     - policyengine_us/variables/gov/states/ri/dhs/ssp/ri_ssp.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10168
+    - https://github.com/PolicyEngine/policyengine-us/pull/11303
   state: unreviewed
-  note: 'The model follows the regulation and POMS: SSA pays Category D to SSI recipients (comment in ri_ssp.py);
-    ri_ssp.yaml Case 17 pins it. The readings differ only by SSA''s rounding and $1 minimum.'
+  note: The federal SSI minimum follows the statute. A recipient with $0.50 of federal entitlement and a
+    $332 Category D award receives $1 in federal SSI because DHS pays the supplement separately.
+    The existing Rhode Island state award formula and its Case 17 still follow the regulation and POMS.
 - id: us-ri:ssp-supportive-residential-care-category
   program: ssi-state-supplement
   years:

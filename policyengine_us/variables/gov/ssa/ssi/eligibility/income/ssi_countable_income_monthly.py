@@ -28,9 +28,14 @@ class ssi_countable_income_monthly(Variable):
     the net countable ISM equals 1/3 FBR (matching POMS SI 00835.901 values).
     """
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep fractional dollars through the federal payment calculation.
+        self.dtype = np.float64
+
     def formula(person, period, parameters):
         supplied = annual_input(person, period, "ssi_countable_income")
         if supplied is not None:
-            return supplied / MONTHS_IN_YEAR
+            return np.asarray(supplied, dtype=np.float64) / MONTHS_IN_YEAR
 
         return ssi_countable_income(person, period, parameters)

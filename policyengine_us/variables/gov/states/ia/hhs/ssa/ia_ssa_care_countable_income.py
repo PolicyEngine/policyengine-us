@@ -26,7 +26,7 @@ class ia_ssa_care_countable_income(Variable):
         "https://hhs.iowa.gov/media/3987/download?inline=#page=34",
     )
 
-    def formula(person, period, parameters, family_life_ssi=None):
+    def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.hhs.ssa
         ssi = parameters(period).gov.ssa.ssi
         category = person("ia_ssa_category", period)
@@ -36,17 +36,11 @@ class ia_ssa_care_countable_income(Variable):
         joint = person("ssi_couple_computation_applies", period)
         spouse = person("ia_ssa_has_spouse", period)
         adult = ~person("is_child", period.this_year)
-        if family_life_ssi is None:
-            combine = select(
-                [home, rcf],
-                [adult & spouse, person("ia_ssa_rcf_couple_budget", period)],
-                default=joint,
-            )
-        else:
-            # Only family-life home uses this budget for a federal supplement.
-            home = np.zeros_like(home)
-            rcf = np.zeros_like(rcf)
-            combine = joint
+        combine = select(
+            [home, rcf],
+            [adult & spouse, person("ia_ssa_rcf_couple_budget", period)],
+            default=joint,
+        )
         # NOTE: 441 IAC 52.1(3)"a"(1) deducts "impairment-related work
         # expenses, as defined by SSI plus $65 plus one-half of any remaining
         # earned income" (6-B p.65, Mr. L). Neither federal SSI nor this
@@ -85,13 +79,11 @@ class ia_ssa_care_countable_income(Variable):
         )
         # 6-B: "do not rely on SSI deeming calculations for children" in
         # in-home health-related care; other care uses SSI parental deeming.
-        deemed = person(
-            "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+        deemed = where(
+            home,
+            person("ia_ssa_income_deemed_from_parents", period),
+            person("ssi_unearned_income_deemed_from_ineligible_parent_monthly", period),
         )
-        if family_life_ssi is None:
-            deemed = where(
-                home, person("ia_ssa_income_deemed_from_parents", period), deemed
-            )
         unearned = unearned + ~adult * deemed
         # NOTE: 6-B pp.60-61 treats spouses "as individuals beginning the month
         # after the month of entry", and the examples on pp.68-71 then use the
@@ -118,10 +110,7 @@ class ia_ssa_care_countable_income(Variable):
             & state_is_married(person, period.this_year)
             & ~person("ia_ssa_care_initial_partial_month", period)
         )
-        if family_life_ssi is None:
-            benefit = where(separated, individual_ssi, person("ssi", period))
-        else:
-            benefit = family_life_ssi
+        benefit = where(separated, individual_ssi, person("ssi", period))
         # RCF's prior-SSI entry budget retains the marriage across facilities;
         # other care paths pool only with the spouse living in the home.
         earned = where(

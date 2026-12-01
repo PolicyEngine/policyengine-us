@@ -117,7 +117,7 @@ def _ssi_couple_total(person, period, values):
     return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
 
 
-def _ssi_couple_income(person, period, variable):
+def _ssi_couple_income(person, period, variable, precise_monthly=False):
     """A person's income, plus the spouse's when the couple computation applies.
 
     416.1802(b)(1) counts an eligible couple's combined income. 416.414(b)(3)
@@ -130,7 +130,16 @@ def _ssi_couple_income(person, period, variable):
     over a year.
     """
     couple_computation = person("ssi_couple_computation_applies", period)
-    income = person(variable, period)
+    if precise_monthly:
+        annual = person(variable, period.this_year)
+        precise = annual.astype(np.float64)
+        cents = np.round(precise, 2)
+        # Recover an annual dollars-and-cents amount if it has the same
+        # stored value. Keep distinguishable fractional-cent inputs.
+        income = where(cents.astype(annual.dtype) == annual, cents, precise)
+        income = income / MONTHS_IN_YEAR
+    else:
+        income = person(variable, period)
     spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
     return income + where(couple_computation, income[spouse], 0)
 
