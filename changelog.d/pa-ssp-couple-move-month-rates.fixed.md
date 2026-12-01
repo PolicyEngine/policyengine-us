@@ -1,1 +1,1 @@
-Pay each spouse half the Pennsylvania SSP couple rate for their own living arrangement in the month either spouse enters a personal care home. Both spouses use individual SSP rates in later months while personal care continues.
+Corrected Pennsylvania State Supplementary Payments in the month a spouse entered personal care and applied individual SSI and supplement rules in later months.

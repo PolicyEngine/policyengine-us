@@ -128,13 +128,13 @@
 - name: Case 6, mixed independent and personal care home couple.
   period: 2026-01
   absolute_error_margin: 0.01
-  input:
+  input: &mixed
     people:
       person1:
-        age: 65
+        age: {2026: 65}
       person2:
-        age: 65
-        pa_ssp_care_home:
+        age: {2026: 65}
+        pa_ssp_care_home: &care
           2025-12: NONE
           2026-01: PERSONAL_CARE
           2026-02: PERSONAL_CARE
@@ -147,12 +147,16 @@
     households:
       household:
         members: [person1, person2]
-        state_code: PA
+        state_code: {2026: PA}
   output:
-    # A personal care home is not a medical facility, so the couple stays joint.
-    ssi_couple_computation_applies: [true, true]
-    # Couple FBR 1,491 / 2 = 745.50 each with no income.
-    ssi: [745.5, 745.5]
+    ssi_couple_computation_applies:
+      2026-01: [true, true]
+      2026-02: [false, false]
+    ssi:
+      # Couple FBR 1,491 / 2 = 745.50 each with no income.
+      2026-01: [745.50, 745.50]
+      # Individual FBR 994 - 0 = 994 each.
+      2026-02: [994, 994]
     pa_ssp_living_arrangement: [INDEPENDENT, PERSONAL_CARE]
     pa_ssp:
       # Each spouse gets half their arrangement's couple rate under POMS
@@ -160,6 +164,9 @@
       2026-01: [16.65, 678.70]
       # The next month uses individual payments of 22.10 and 639.30.
       2026-02: [22.10, 639.30]
+    snap_unearned_income_person:
+      # SSI plus SSP: 994 + 22.10 = 1,016.10 and 994 + 639.30 = 1,633.30.
+      2026-02: [1_016.10, 1_633.30]
 
 - name: Case 7, aged person with an ineligible working spouse.
   period: 2026-01
@@ -197,3 +204,128 @@
     # Own-income payment: 680 is below 994, so 22.10. Deemed payment: 1,275.83
     # is below 1,491, so the 33.30 couple rate. The lower amount, 22.10, applies.
     pa_ssp: [22.1, 0]
+
+- name: Personal care home couple receives individual rates after the move month.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: PERSONAL_CARE
+          2026-02: PERSONAL_CARE
+      person2:
+        age: 65
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: PERSONAL_CARE
+          2026-02: PERSONAL_CARE
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+  output:
+    pa_ssp:
+      # POMS SI 01415.058 K.2: 1,357.40 / 2 = 678.70 each in the move month.
+      2026-01: [678.70, 678.70]
+      # Both spouses receive the individual rate of 639.30 in February.
+      2026-02: [639.30, 639.30]
+    ssi:
+      # 1,491 / 2 = 745.50 in January and 994 per person in February.
+      2026-01: [745.50, 745.50]
+      2026-02: [994, 994]
+
+- name: Count only each spouse's own income after a permanent move.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      person1: {age: {2026: 65}}
+      person2:
+        age: {2026: 65}
+        pa_ssp_care_home: *care
+        social_security_retirement: {2025: 19_440, 2026: 19_440}
+  output:
+    # 19,440 / 12 - 20 = 1,600 for the care resident.
+    ssi_countable_income_monthly: [0, 1_600]
+    # 994 - 0 = 994 and max(994 - 1,600, 0) = 0.
+    ssi: [994, 0]
+    # 22.10 - 0 = 22.10 and 639.30 - (1,600 - 994) = 33.30.
+    pa_ssp: [22.10, 33.30]
+
+- name: The independent spouse gets zero at the combined payment limit.
+  period: 2026-02
+  absolute_error_margin: 0.000001
+  input:
+    <<: *mixed
+    people:
+      person1:
+        age: {2026: 65}
+        social_security_retirement: {2025: 12_433.20, 2026: 12_433.20}
+      person2: {age: {2026: 65}, pa_ssp_care_home: *care}
+  output:
+    # 12,433.20 / 12 - 20 = 1,016.10, leaving zero federal SSI.
+    ssi: [0, 994]
+    # 22.10 - (1,016.10 - 994) = 0. The care spouse gets 639.30 - 0.
+    pa_ssp: [0, 639.30]
+
+- name: Each spouse qualifies at the individual resource limit after separation.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      person1: {age: {2026: 65}, bank_account_assets: {2026: 2_000}}
+      person2:
+        age: {2026: 65}
+        pa_ssp_care_home: *care
+        bank_account_assets: {2026: 2_000}
+  output:
+    meets_ssi_resource_test:
+      # 2,000 + 2,000 > 3,000 in January. Each has 2,000 <= 2,000 in February.
+      2026-01: [false, false]
+      2026-02: [true, true]
+    pa_ssp:
+      # No payment in January. With no income, each gets their full
+      # individual rate in February, 22.10 or 639.30.
+      2026-01: [0, 0]
+      2026-02: [22.10, 639.30]
+
+- name: A first care record with missing history uses individual rates.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      person1: {age: {2026: 65}}
+      person2:
+        age: {2026: 65}
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE}
+  output:
+    # With no established move month and no countable income, each keeps
+    # the full individual rate, 994 federal plus 22.10 or 639.30 state.
+    ssi: [994, 994]
+    pa_ssp: [22.10, 639.30]
+
+- name: Each separated spouse must meet the individual resource limit.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      person1: {age: {2026: 65}, bank_account_assets: {2026: 2_001}}
+      person2: {age: {2026: 65}, pa_ssp_care_home: *care}
+  output:
+    # 2,001 > 2,000 for the independent spouse. The care resident has 0.
+    meets_ssi_resource_test: [false, true]
+    # The independent spouse gets 0. The care resident gets 639.30 - 0.
+    pa_ssp: [0, 639.30]

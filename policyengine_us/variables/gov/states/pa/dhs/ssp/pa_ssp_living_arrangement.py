@@ -32,9 +32,9 @@ class pa_ssp_living_arrangement(Variable):
     living arrangement A (POMS SI PHI01415.010 G.3). Use federal living
     arrangement inputs that reflect this.
 
-    When either spouse moves into a personal care boarding home, pa_ssp uses
-    half the couple rate for each spouse's own arrangement in the move month
-    and individual rates in later months while personal care continues
+    An eligible couple uses half the couple rate for each spouse's arrangement
+    in the month of a documented move into personal care. SSI and SSP treat
+    them as individuals from the following month while personal care continues
     (POMS SI 01415.058 K.2.b and SI PHI01415.010 Appendix I, Chart 35, note 2).
     """
 

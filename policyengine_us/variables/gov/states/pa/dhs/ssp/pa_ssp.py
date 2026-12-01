@@ -44,26 +44,24 @@ class pa_ssp(Variable):
         personal_care_couple = (
             joint & (spouse >= 0) & (personal_care | personal_care[spouse_row])
         )
-        previous_care = person("pa_ssp_care_home", period.last_month)
-        previous_personal_care = (
-            previous_care == previous_care.possible_values.PERSONAL_CARE
-        )
-        move_month = personal_care_couple & ~(
-            previous_personal_care | previous_personal_care[spouse_row]
-        )
-
-        # Set each spouse's standard directly for personal care home couples.
-        # Use half their own arrangement's couple rate for the move month and
-        # the individual rate for later months.
+        # Only the move month uses the joint computation in personal care.
+        # Pay each spouse half their own arrangement's couple rate.
         payment = ssi_state_supplement(
             person,
             period,
             parameters,
-            where(move_month, couple / 2, individual),
+            where(personal_care_couple, couple / 2, individual),
             couple,
             federal_payment_rules=care,
             joint=joint & ~personal_care_couple,
         )
+        # Compare at the income array's precision so the exact combined
+        # SSI and SSP cutoff yields zero after separation (20 CFR 416.2025(b)(4)).
+        separated = person("pa_ssp_personal_care_separation", period)
+        countable = person("ssi_countable_income_monthly", period)
+        federal = person("ssi_amount_if_eligible", period)
+        combined_limit = (federal + individual).astype(countable.dtype)
+        payment = where(separated & (countable >= combined_limit), 0, payment)
         age = person("age", period.this_year)
         payment = where(care & (age < p.care_age_threshold), 0, payment)
         # LTC Handbook 450.243: SSI recipients in a Medicaid facility get the
