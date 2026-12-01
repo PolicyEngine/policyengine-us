@@ -117,3 +117,47 @@
         state_code: MT
   output:
     mt_tanf_eligible: false
+
+- name: Eligible parent with only a barred child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_tanf_income_eligible: true
+        mt_tanf_resources_eligible: true
+        mt_tanf_meets_work_requirements: true
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    # The child must pass the immigration screen. One qualified-status
+    # year is less than five; a parent alone is insufficient.
+    mt_tanf_eligible: false
+
+- name: Barred parent with an eligible child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_tanf_income_eligible: true
+        mt_tanf_resources_eligible: true
+        mt_tanf_meets_work_requirements: true
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    # The citizen child passes and the parent has 1 < 5 qualified years.
+    # One eligible child + zero eligible parents = one payment-unit member.
+    mt_tanf_payment_eligible_requirements: [false, true]
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf_eligible: true

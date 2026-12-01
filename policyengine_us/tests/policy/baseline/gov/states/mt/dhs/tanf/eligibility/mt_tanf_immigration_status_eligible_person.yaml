@@ -61,3 +61,168 @@
     # TANF 301-2, pp. 9–10: 1 < 5, 5 >= 5, 6 > 5, default 5 >= 5,
     # refugee exemption at 1 year, then 1 < 5 for each other barred status.
     mt_tanf_immigration_status_eligible_person: [false, true, true, true, true, false, false]
+
+- name: A recently admitted ordinary LPR was barred on the first Montana parameter date.
+  period: 2009-07
+  input:
+    people:
+      applicant:
+        immigration_status: {2009: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2009: 1}
+    households:
+      household:
+        members: [applicant]
+        state_code: {2009: MT}
+  output:
+    # One year of qualified status is less than the five-year wait.
+    mt_tanf_immigration_status_eligible_person: false
+
+- name: The same bar applied in November and December 2024.
+  period: 2024-11
+  input:
+    people:
+      applicant:
+        immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2024: 1}
+    households:
+      household:
+        members: [applicant]
+        state_code: {2024: MT}
+  output:
+    # One year of qualified status is less than the five-year wait.
+    mt_tanf_immigration_status_eligible_person:
+      2024-11: false
+      2024-12: false
+
+- name: Pre-cutoff entry exempts applicants who qualified before the cutoff or stayed continuously until qualification.
+  period: 2024-11
+  input:
+    people:
+      continuous:
+        immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
+        mt_tanf_us_entry_date: {2024: "1995-01-01"}
+        mt_tanf_qualified_status_date: {2024: "2023-11-01"}
+        mt_tanf_continuous_presence_until_qualified: {2024: true}
+      interrupted:
+        immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
+        mt_tanf_us_entry_date: {2024: "1995-01-01"}
+        mt_tanf_qualified_status_date: {2024: "2023-11-01"}
+      cutoff:
+        immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
+        mt_tanf_us_entry_date: {2024: "1996-08-22"}
+        mt_tanf_qualified_status_date: {2024: "2023-11-01"}
+        mt_tanf_continuous_presence_until_qualified: {2024: true}
+      already_qualified:
+        immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
+        mt_tanf_us_entry_date: {2024: "1995-01-01"}
+        mt_tanf_qualified_status_date: {2024: "1995-01-01"}
+    households:
+      household:
+        members: [continuous, interrupted, cutoff, already_qualified]
+        state_code: {2024: MT}
+  output:
+    # 1995 < 1996-08-22. Continuous presence protects the first entrant.
+    # Neither interrupted presence nor entry on the cutoff protects the
+    # next two. November 2024 minus November 2023 is 1 < 5 years.
+    # The last entrant was already qualified when the cutoff arrived.
+    mt_tanf_immigration_status_eligible_person: [true, false, false, true]
+
+- name: An individual exemption covers verified military and humanitarian cases during their eligibility.
+  period: 2026-01
+  input:
+    people:
+      veteran:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        is_veteran: true
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true, 2026-02: true}
+      survivor:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true, 2026-02: true}
+      adjusted_refugee:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true}
+      ordinary_parolee:
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 1
+      covered_parolee_with_tps:
+        immigration_status: TPS
+        years_since_us_entry: 1
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true, 2026-02: true}
+      veteran_without_qualifying_service:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        is_veteran: true
+    households:
+      household:
+        members: [veteran, survivor, adjusted_refugee, ordinary_parolee, covered_parolee_with_tps, veteran_without_qualifying_service]
+        state_code: MT
+  output:
+    # 1 < 5 years. The lawfully resident veteran and qualifying survivor
+    # are exempt. The adjusted refugee's seven-year window ends before
+    # February. Covered humanitarian parole survives TPS, ordinary parole
+    # waits five years, and the veteran flag alone establishes no exemption.
+    mt_tanf_immigration_status_eligible_person:
+      2026-01: [true, true, true, false, true, false]
+      2026-02: [true, true, false, false, true, false]
+
+- name: Time in qualified status takes precedence over elapsed time since arrival.
+  period: 2026-01
+  input:
+    state_code: MT
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 8
+    mt_tanf_us_entry_date: "2018-01-01"
+    mt_tanf_qualified_status_date: "2025-01-01"
+  output:
+    # 2026 - 2018 = 8 years since entry, but 2026 - 2025 = 1 < 5 qualified years.
+    mt_tanf_immigration_status_eligible_person: false
+
+- name: The wait expires on the fifth calendar anniversary of qualification.
+  period: 2026-01
+  input:
+    people:
+      midmonth:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 4.88
+        mt_tanf_qualified_status_date: "2021-02-15"
+      statutory_boundary:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_qualified_status_date: "2021-02-02"
+      exactly_five_years:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_qualified_status_date: "2021-02-01"
+      day_before_anniversary:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_qualified_status_date: "2021-02-15"
+        mt_tanf_immigration_screen_date: {2026-02: "2026-02-14"}
+      on_anniversary:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_qualified_status_date: "2021-02-15"
+        mt_tanf_immigration_screen_date: {2026-02: "2026-02-15"}
+      qualified_before_entry:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2021-03-01"
+        mt_tanf_qualified_status_date: "2021-02-01"
+    households:
+      household:
+        members:
+          - midmonth
+          - statutory_boundary
+          - exactly_five_years
+          - day_before_anniversary
+          - on_anniversary
+          - qualified_before_entry
+        state_code: MT
+  output:
+    # February 15, 2021 + 5 years = February 15, 2026, before March 1.
+    # February 2, 2021 + 1,825 days = February 1, 2026, but five years
+    # ends February 2, 2026. February 1, 2021 + 5 years = February 1, 2026.
+    # A February 15 grant clears on February 15, not February 14. Someone
+    # already qualified on March 1, 2021 entry must wait to March 1, 2026.
+    mt_tanf_immigration_status_eligible_person:
+      2026-01: [false, false, false, false, false, false]
+      2026-02: [false, false, true, false, true, false]
+      2026-03: [true, true, true, true, true, true]

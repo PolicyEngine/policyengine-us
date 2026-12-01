@@ -440,3 +440,39 @@
         state_code: MT
   output:
     mt_liheap_categorical_eligibility: NONE
+
+- name: A barred LPR parent whose income counts for the TANF recipient child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, employment_income: 1200, ssi: 0}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 1200, snap: 0}
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    # TANF is $1,200 > 0, and SNAP and SSI are zero. The child receives TANF.
+    # The parent has 1 < 5 qualified years but their income and resources
+    # count for the child, so 2 of 2 members are covered.
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: A barred adult in a separate tax unit has no TANF child whose case counts their income.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 8, ssi: 0}
+      outsider: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      outsider: {members: [outsider]}
+    spm_units:
+      unit: {members: [parent, child, outsider], tanf: 1200, snap: 0}
+    households:
+      unit: {members: [parent, child, outsider], state_code: MT}
+  output:
+    # $1,200 TANF > 0; SSI and SNAP are zero. Only 2 of 3 members are covered.
+    mt_liheap_categorical_eligibility: NONE

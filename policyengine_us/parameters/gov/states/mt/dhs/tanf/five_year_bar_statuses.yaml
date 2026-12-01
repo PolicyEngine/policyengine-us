@@ -1,7 +1,6 @@
 description: Montana applies the Temporary Assistance for Needy Families five-year waiting period to these modeled immigration statuses, subject to individual exemptions.
 values:
-  2009-07-01: []
-  2024-12-01:
+  2009-07-01:
     - CONDITIONAL_ENTRANT
     - LEGAL_PERMANENT_RESIDENT
     - PAROLED_ONE_YEAR
@@ -11,5 +10,5 @@ metadata:
   period: month
   unit: list
   reference:
-    - title: "Montana TANF 301-2 - Alien Status #page 9,18"
+    - title: "Montana TANF 301-2 - Alien Status, page 9"
       href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=9

@@ -18686,3 +18686,27 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-mt:tanf-five-year-bar-calendar-anniversary
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does the five-year wait expire on the fifth calendar anniversary or after 1,825 days?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. § 1613(a), enacted in Public Law 104-193 § 403(a), PDF page 161
+    url: https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf#page=161
+  - kind: manual
+    citation: Montana TANF 301-2, Alien Status, December 2024, PDF page 9
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=9
+  readings:
+    statute: The waiting period lasts five calendar years from entry with qualified status.
+    other: Montana instructs workers to count 1,825 days from the date qualified status began.
+  example: For a February 15, 2021 grant after entry, 1,825 days elapse on February 14, 2026. Five calendar years elapse on February 15, 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_immigration_status_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11380
+  state: ruled

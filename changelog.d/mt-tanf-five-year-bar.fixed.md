@@ -1,1 +1,1 @@
-Apply Montana TANF’s five-year waiting period to non-exempt qualified noncitizens using the years since qualified immigration status began.
+Applied Montana TANF’s five-year immigration bar across modeled years, accounted for individual exemptions, and preserved LIHEAP categorical eligibility for parents whose finances count for a child’s TANF grant.
