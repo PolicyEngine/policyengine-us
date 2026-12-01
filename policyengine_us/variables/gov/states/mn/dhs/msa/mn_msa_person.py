@@ -37,9 +37,7 @@ class mn_msa_person(Variable):
         # split 50/50 to avoid wasting disregards on asymmetric income.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
-        is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
-            arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
         standard = person("mn_msa_assistance_standard", period)
         special_needs = person("mn_msa_special_needs_total", period)

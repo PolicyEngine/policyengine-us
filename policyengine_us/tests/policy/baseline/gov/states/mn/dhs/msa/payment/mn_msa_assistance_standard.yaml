@@ -337,3 +337,40 @@
     # standard; CM 0020.21 (01/2026) publishes it as $1,055, not the
     # $755.33 living-with-others standard.
     mn_msa_assistance_standard: 1_055
+
+- name: A pre-1994 couple living with others uses the grandfathered shared standard.
+  period: 2026-02
+  input:
+    people:
+      person1:
+        age: {2026: 72}
+        ssi_countable_resources: {2026: 800}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+        ssi_claim_is_joint: {2026: true}
+        ssi: 745.50
+      person2:
+        age: {2026: 70}
+        ssi_countable_resources: {2026: 800}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+        ssi_claim_is_joint: {2026: true}
+        ssi: 745.50
+      housemate:
+        age: {2026: 40}
+        ssi: 0
+        mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS
+    marital_units:
+      couple:
+        members: [person1, person2]
+      housemate:
+        members: [housemate]
+    households:
+      household:
+        members: [person1, person2, housemate]
+        state_code: {2026: MN}
+  output:
+    # The couple meets the pre-1994 receipt and eligibility continuity rule.
+    # The $1,321 standard is below $1,471 countable income ($1,491 - $20).
+    mn_msa_assistance_standard: [1_321, 1_321, 755.33]
+    mn_msa_net_income_eligible: [false, false, true]
+    mn_msa_person: [0, 0, 0]
+    mn_msa: 0
