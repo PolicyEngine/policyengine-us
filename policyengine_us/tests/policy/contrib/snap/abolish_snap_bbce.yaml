@@ -281,3 +281,20 @@
     # the family receives without the reform.
     snap_allotment_before_eligibility: 245
     snap: 0
+
+- name: Hawaii TANF below the minimum still qualifies before the SNAP reform takes effect.
+  period: 2026-01
+  reforms: policyengine_us.reforms.snap.abolish_snap_bbce.abolish_snap_bbce
+  input:
+    gov.contrib.snap.abolish_bbce.in_effect: false
+    state_code: HI
+    spm_unit_size: 2
+    is_tanf_non_cash_eligible: false
+    ssi: 0
+    is_tanf_enrolled: true
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 622
+  output:
+    # 627 - 622 = 5. The $10 minimum withholds cash under the baseline rules.
+    hi_tanf: 0
+    meets_snap_categorical_eligibility: true

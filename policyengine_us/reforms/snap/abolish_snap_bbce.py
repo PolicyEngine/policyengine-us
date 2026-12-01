@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.usda.snap.eligibility.meets_snap_categorical_eligibility import (
+    meets_snap_categorical_eligibility as baseline_categorical_eligibility,
+)
 
 
 def create_abolish_snap_bbce() -> Reform:
@@ -31,17 +34,17 @@ def create_abolish_snap_bbce() -> Reform:
 
         def formula(spm_unit, period, parameters):
             p = parameters(period).gov
-            programs = p.usda.snap.categorical_eligibility
-            # The switch is read for each month, so the baseline list applies
-            # in every period before the reform takes effect.
-            if p.contrib.snap.abolish_bbce.in_effect:
-                # Proposed 7 CFR 273.2(j)(2)(i) keeps only the TANF assistance
-                # and SSI routes; (ii)-(iv) are reserved.
-                programs = [
-                    program
-                    for program in programs
-                    if program != "is_tanf_non_cash_eligible"
-                ]
+            if not p.contrib.snap.abolish_bbce.in_effect:
+                return baseline_categorical_eligibility.formula(
+                    spm_unit, period, parameters
+                )
+            # Proposed 7 CFR 273.2(j)(2)(i) keeps only the TANF assistance
+            # and SSI routes; (ii)-(iv) are reserved.
+            programs = [
+                program
+                for program in p.usda.snap.categorical_eligibility
+                if program != "is_tanf_non_cash_eligible"
+            ]
             spm_level_programs = [program for program in programs if program != "ssi"]
             person = spm_unit.members
             receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
