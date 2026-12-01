@@ -2,6 +2,7 @@ from collections import defaultdict
 
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.periods import YEAR, period as as_period
+from policyengine_core.simulations.helpers import transform_to_strict_syntax
 
 from policyengine_us.tools.general import has_input_for_period
 
@@ -19,21 +20,61 @@ def _annual_period(key):
         return period
 
 
+def _complete_tax_units(situation, tax_units):
+    # Core assigns a singleton to each unlisted person. Declare those units
+    # before it sizes input arrays, so their slots start at the missing value.
+    people = situation.get("people")
+    if not isinstance(people, dict):
+        return
+    unassigned = set(map(str, people))
+    for tax_unit in tax_units.values():
+        if not isinstance(tax_unit, dict):
+            return
+        members = transform_to_strict_syntax(tax_unit.get("members", []))
+        if not isinstance(members, list) or any(
+            not isinstance(member, str) for member in members
+        ):
+            return
+        for member in members:
+            unassigned.discard(member)
+
+    unit_ids = set(map(str, tax_units))
+    for person in unassigned:
+        unit_id = person
+        while unit_id in unit_ids:
+            unit_id += "_tax_unit"
+        tax_units[unit_id] = {"members": [person]}
+        unit_ids.add(unit_id)
+
+
 def move_sparse_oregon_tax_inputs(situation, default_period):
     """Keep the supplied entries of a sparse annual Oregon tax input."""
     tax_units = situation.get("tax_units")
-    if not isinstance(tax_units, dict) or len(tax_units) < 2:
+    if not isinstance(tax_units, dict):
+        return
+
+    tax_axes = [
+        axis
+        for group in situation.get("axes") or ()
+        for axis in group
+        if axis.get("name") == OR_TAX_BEFORE_CREDITS
+    ]
+    if not tax_axes and not any(
+        isinstance(tax_unit, dict) and OR_TAX_BEFORE_CREDITS in tax_unit
+        for tax_unit in tax_units.values()
+    ):
+        return
+    _complete_tax_units(situation, tax_units)
+    if len(tax_units) < 2:
         return
 
     axis_periods = set()
-    for group in situation.get("axes") or ():
-        for axis in group:
-            if axis.get("name") == OR_TAX_BEFORE_CREDITS:
-                period = _annual_period(axis.get("period", default_period))
-                if period is not None:
-                    axis["name"] = REPORTED_OR_TAX_BEFORE_CREDITS
-                    axis["period"] = str(period)
-                    axis_periods.add(period)
+    for axis in tax_axes:
+        period = _annual_period(axis.get("period", default_period))
+        if period is not None:
+            axis["name"] = REPORTED_OR_TAX_BEFORE_CREDITS
+            axis["period"] = str(period)
+            axis_periods.add(period)
 
     reports_by_period = defaultdict(list)
     for tax_unit in tax_units.values():

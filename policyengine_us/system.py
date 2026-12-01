@@ -45,7 +45,11 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
-from .tools.or_kicker import move_sparse_oregon_tax_inputs
+from .tools.or_kicker import (
+    OR_TAX_BEFORE_CREDITS,
+    REPORTED_OR_TAX_BEFORE_CREDITS,
+    move_sparse_oregon_tax_inputs,
+)
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
@@ -613,6 +617,11 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+
+    def delete_arrays(self, variable, period=None):
+        super().delete_arrays(variable, period)
+        if variable == OR_TAX_BEFORE_CREDITS:
+            super().delete_arrays(REPORTED_OR_TAX_BEFORE_CREDITS, period)
 
 
 def _download_or_explain(dataset_str, download):
