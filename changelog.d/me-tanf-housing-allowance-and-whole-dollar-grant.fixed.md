@@ -1,1 +1,1 @@
-Add Maine TANF’s Special Need Housing Allowance for qualifying families and round monthly grants down to whole dollars.
+Added Maine’s TANF housing allowance, corrected grant schedules and Step disregards, and rounded payments down to whole dollars.

@@ -56,10 +56,14 @@
         members: [parent, child]
         state_code: ME
   output:
-    # Rule 120A, Chapter IV G(4), with the modeled basic grant.
-    # $7,200 / 12 = $600, above 50% of $669. $669 + $300 = $969.
+    # Rule 127A, PDF pp. 3–4. $7,200 / 12 = $600, above both cutoffs.
+    # The January cutoff is $686 / 2 = $343. The grant is $686 + $300 = $986.
+    # The October cutoff is $705 / 2 = $352.50. The grant is $705 + $300 = $1,005.
+    me_tanf_standard_of_need: {2026-01: 786, 2026-10: 805}
+    me_tanf_maximum_benefit: {2026-01: 686, 2026-10: 705}
     me_tanf:
-      2026-01: 969
+      2026-01: 986
+      2026-10: 1_005
 
 - name: Maine TANF compares the tenant share with half of income including child support.
   period: 2025
@@ -100,7 +104,7 @@
 
 - name: Maine TANF can issue a housing allowance when the basic grant is zero.
   period: 2025
-  input:
+  input: &housing_only
     state_code: ME
     me_tanf_eligible:
       2025-09: true
@@ -113,9 +117,212 @@
     mortgage_payments: 3_600
     real_estate_taxes: 600
     homeowners_insurance: 414
+    me_tanf_child_support_assignment_met: {2025-09: true}
+    me_tanf_aspire_requirement_met: {2025-09: true}
   output:
     # Rule 120A, Chapter IV G(4), and Rule 125A, PDF p. 2.
     # ($3,600 + $600 + $414) / 12 = $384.50, exactly half of $769.
     # min($669 + $300, $769 + $300 - $769) = $300.
     me_tanf:
       2025-09: 300
+
+- name: Reported rent in one unit leaves the other unit's subsidy calculation available
+  period: 2025
+  input: &mixed_rent
+    people:
+      a: {rent: 4_800}
+      b: {pre_subsidy_rent: 7_200}
+    spm_units:
+      a: {members: [a], me_tanf_eligible: {2025-09: true}}
+      b: {members: [b], me_tanf_eligible: {2025-09: true}, receives_housing_assistance: true, housing_assistance: 2_400}
+    households:
+      a: {members: [a], state_code: ME}
+      b: {members: [b], state_code: ME}
+  output:
+    # $4,800 / 12 = ($7,200 - $2,400) / 12 = $400. Each unit gets $425 + $300.
+    me_tanf: {2025-09: [725, 725]}
+
+- name: A reported subsidy leaves the other unit's unknown subsidy unknown
+  period: 2025
+  input: &mixed_subsidy
+    people:
+      a: {pre_subsidy_rent: 7_200}
+      b: {pre_subsidy_rent: 7_200}
+    spm_units:
+      a: {members: [a], me_tanf_eligible: {2025-09: true}, receives_housing_assistance: true, housing_assistance: 2_400}
+      b: {members: [b], me_tanf_eligible: {2025-09: true}, receives_housing_assistance: true}
+    households:
+      a: {members: [a], state_code: ME}
+      b: {members: [b], state_code: ME}
+  output:
+    # A owes $400/month, above $425 / 2. B has $0 verified rent and gets $425.
+    me_tanf: {2025-09: [725, 425]}
+
+- name: An explicit zero tenant rent or subsidy is a reported amount
+  period: 2025
+  input:
+    <<: *mixed_subsidy
+    spm_units:
+      a: {members: [a], me_tanf_eligible: {2025-09: true}, receives_housing_assistance: true, housing_assistance: 2_400, me_tanf_reported_tenant_rent: 0}
+      b: {members: [b], me_tanf_eligible: {2025-09: true}, receives_housing_assistance: true, me_tanf_reported_housing_subsidy: 0}
+  output:
+    # A owes $0. B owes ($7,200 - $0) / 12 = $600 and gets $425 + $300.
+    me_tanf: {2025-09: [425, 725]}
+
+- name: Annual TANF preserves the rent reporting of each unit
+  period: 2025
+  input: *mixed_rent
+  output:
+    # September is the only eligible month. Each annual total is $425 + $300.
+    tanf: [725, 725]
+
+- name: Rent equal to the threshold to the cent qualifies
+  period: 2025
+  input: &cent_threshold
+    state_code: ME
+    rent: 4_015.68
+    me_tanf_eligible: {2025-09: true}
+    me_tanf_countable_income: {2025-09: 0.28}
+    me_tanf_standard_of_need: {2025-09: 769}
+    me_tanf_maximum_benefit: {2025-09: 669}
+  output:
+    # $4,015.68 / 12 = ($669 + $0.28) / 2 = $334.64. The grant is $669 + $300 = $969.
+    me_tanf: {2025-09: 969}
+
+- name: Annual rent one cent below the threshold fails
+  period: 2025
+  input:
+    <<: *cent_threshold
+    rent: 4_015.67
+  output:
+    # $4,015.67 < 12 * ($669 + $0.28) / 2 = $4,015.68. Issue $669.
+    me_tanf: {2025-09: 669}
+
+- name: The allowance applies on both sides of the October 2024 rate change
+  period: 2024
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, rent: 7_200}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: ME}
+  output:
+    # Rule 125A, PDF p. 2. $600 exceeds $540 / 2 and $669 / 2.
+    # September is $540 + $300 = $840. October is $669 + $300 = $969.
+    me_tanf: {2024-09: 840, 2024-10: 969}
+
+- name: A child-only grant uses the child schedule and the verified SSI caretaker share
+  period: 2025
+  input: &child_only
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, ssi: {2025-09: 700}, rent: 7_200}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child], me_tanf_shelter_cost_share: {2025-09: 0.5}}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: ME}
+  output:
+    # Rule 125A, PDF p. 2. One eligible child has $290 SON and a $254 cap.
+    # $7,200 / 12 * 0.5 = $300, above $254 / 2. The grant is $254 + $300 = $554.
+    me_tanf: {2025-09: 554}
+    me_tanf_standard_of_need: {2025-09: 290}
+    me_tanf_maximum_benefit: {2025-09: 254}
+
+- name: A verified prorated share can put a child-only grant below the housing cutoff
+  period: 2025
+  input:
+    <<: *child_only
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, rent: 2_400, me_tanf_excluded_from_assistance_group: {2025-09: true}}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+  output:
+    # A nonrecipient caretaker's $200/month rent has a verified $100 share.
+    # $100 < $254 / 2 = $127. Issue the $254 child-only basic grant.
+    me_tanf: {2025-09: 254}
+
+- name: A voluntary payment to an outside leaseholder does not count
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, rent: 4_800}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      leaseholder: {age: 30, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child], me_tanf_shelter_cost_share: {2025-09: 0}}
+      other: {members: [leaseholder]}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [leaseholder]}
+    households:
+      family: {members: [parent, child, leaseholder], state_code: ME}
+  output:
+    # $4,800 / 12 * 0 = $0, below $669 / 2. The family gets $669.
+    me_tanf: {2025-09: [669, 0]}
+
+- name: Statutory Step-one earnings exclusion applies to the housing test
+  period: 2025
+  input: &step_family
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 19_740, rent: 4_320, me_tanf_step_earnings_disregard: {2025-09: 1_645}}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: ME}
+  output:
+    # § 3762(3)(B)(6), (7-D). $19,740 / 12 = $1,645. The Step disregard is 100%.
+    # $360 >= ($669 + $0) / 2 = $334.50. Issue $669 + $300 = $969.
+    me_tanf_countable_earned_income: {2025-09: 0}
+    me_tanf: {2025-09: 969}
+
+- name: Statutory Step-two earnings exclusion applies to the housing test
+  period: 2025
+  input:
+    <<: *step_family
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 19_740, rent: 4_620, me_tanf_step_earnings_disregard: {2025-09: 1_233.75}}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+  output:
+    # $1,645 * 75% = $1,233.75. Count $411.25. $769 - $411.25 = $357.75.
+    # Rent $385 exceeds ($357.75 + $411.25) / 2 = $384.50. floor($657.75) = $657.
+    me_tanf_countable_earned_income: {2025-09: 411.25}
+    me_tanf: {2025-09: 657}
+
+- name: A Step disregard that does not increase the grant does not change countable income
+  period: 2025
+  input:
+    <<: *step_family
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 2_400, rent: 4_080, me_tanf_step_earnings_disregard: {2025-09: 200}}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+  output:
+    # ($200 - $108) * 50% = $46. Both basic grants reach the $669 cap.
+    # $340 < ($669 + $46) / 2 = $357.50. The family gets $669.
+    me_tanf_countable_earned_income: {2025-09: 46}
+    me_tanf: {2025-09: 669}
+
+- name: Housing-only payment requires child support assignment
+  period: 2025
+  input:
+    <<: *housing_only
+    me_tanf_child_support_assignment_met: {2025-09: false}
+  output:
+    # $384.50 reaches $769 / 2. Missing assignment bars the $300 payment.
+    me_tanf: {2025-09: 0}
+
+- name: Housing-only payment requires ASPIRE participation
+  period: 2025
+  input:
+    <<: *housing_only
+    me_tanf_aspire_requirement_met: {2025-09: false}
+  output:
+    # $384.50 reaches $769 / 2. Missing participation bars the $300 payment.
+    me_tanf: {2025-09: 0}

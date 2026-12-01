@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 
 
@@ -19,48 +21,79 @@ class me_tanf(Variable):
         maximum_benefit = spm_unit("me_tanf_maximum_benefit", period)
         return min_(max_(standard_of_need - countable_income, 0), maximum_benefit)
 
-    def formula_2024_10_01(spm_unit, period, parameters):
+    def formula_2019_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.me.dhhs.tanf
         basic_grant = me_tanf.formula(spm_unit, period, parameters)
         countable_income = spm_unit("me_tanf_countable_income", period)
-        child_support = add(spm_unit, period, ["child_support_received"])
-        child_support_above_pass_through = max_(
-            child_support - p.child_support_deduction, 0
+        child_support = spm_unit.sum(
+            spm_unit.members("child_support_received", period.this_year)
         )
-        housing_test_income = (
-            basic_grant + countable_income + child_support_above_pass_through
+        child_support_cents = max_(
+            np.rint(child_support * 100) - 1_200 * p.child_support_deduction, 0
         )
 
-        shelter_costs = _monthly_shelter_costs(spm_unit, period)
-        qualifies_for_allowance = (shelter_costs > 0) & (
-            shelter_costs >= housing_test_income * p.special_need_housing.income_share
+        # Compare annual cents to preserve a cent-exact monthly threshold.
+        grant_cents = np.rint(basic_grant.astype(float) * 100)
+        income_cents = np.rint(countable_income.astype(float) * 100)
+        housing_test_income = 12 * (grant_cents + income_cents) + child_support_cents
+        shelter_costs = _annual_shelter_cost_cents(spm_unit, period)
+        housing_only_requirements_met = spm_unit(
+            "me_tanf_child_support_assignment_met", period
+        ) & spm_unit("me_tanf_aspire_requirement_met", period)
+        qualifies_for_allowance = (
+            (shelter_costs > 0)
+            & (
+                shelter_costs
+                >= housing_test_income * p.special_need_housing.income_share
+            )
+            & ((basic_grant >= 1) | housing_only_requirements_met)
         )
         # Chapter IV G(4)-(6): Increase both grant limits by the allowance,
         # then round down the final payment.
-        allowance = where(qualifies_for_allowance, p.special_need_housing.amount, 0)
-        return np.floor(basic_grant + allowance)
+        grant = basic_grant + where(
+            qualifies_for_allowance, p.special_need_housing.amount, 0
+        )
+        if period.start.date >= date(2024, 10, 1):
+            return np.floor(grant)
+        return grant
 
 
-def _monthly_shelter_costs(spm_unit, period):
+def _annual_shelter_cost_cents(spm_unit, period):
     year = period.this_year
     simulation = spm_unit.simulation
-    # Reported tenant rent gives the share owed by the family. Calculated
-    # rent depends on HUD assistance, which counts TANF as income.
+    # Read supplied amounts only: calculated rent and subsidy depend on TANF.
+    reported_rent = spm_unit("me_tanf_reported_tenant_rent", year)
     if has_input_for_period(simulation, "rent", year):
-        tenant_rent = add(spm_unit, period, ["rent"])
-    else:
-        gross_rent = add(spm_unit, period, ["pre_subsidy_rent"])
-        if has_input_for_period(simulation, "housing_assistance", year):
-            reported_subsidy = spm_unit("housing_assistance", period)
-            tenant_rent = max_(gross_rent - reported_subsidy, 0)
-        else:
-            subsidized = spm_unit(
-                "receives_housing_assistance", year
-            ) | spm_unit.household("is_in_public_housing", year)
-            tenant_rent = where(subsidized, 0, gross_rent)
-    ownership_costs = add(
-        spm_unit,
-        period,
-        ["mortgage_payments", "real_estate_taxes", "homeowners_insurance"],
+        rent = spm_unit.sum(spm_unit.members("rent", year))
+        reported_rent = where((reported_rent < 0) & (rent > 0), rent, reported_rent)
+
+    reported_subsidy = spm_unit("me_tanf_reported_housing_subsidy", year)
+    if has_input_for_period(simulation, "housing_assistance", year):
+        subsidy = spm_unit("housing_assistance", year)
+        reported_subsidy = where(
+            (reported_subsidy < 0) & (subsidy > 0), subsidy, reported_subsidy
+        )
+
+    subsidized = spm_unit("receives_housing_assistance", year) | spm_unit.household(
+        "is_in_public_housing", year
     )
-    return tenant_rent + ownership_costs
+    gross_rent_cents = np.rint(
+        spm_unit.sum(spm_unit.members("pre_subsidy_rent", year)) * 100
+    )
+    subsidy_cents = np.rint(reported_subsidy.astype(float) * 100)
+    tenant_rent_cents = where(
+        reported_rent >= 0,
+        np.rint(reported_rent.astype(float) * 100),
+        where(
+            reported_subsidy >= 0,
+            max_(gross_rent_cents - subsidy_cents, 0),
+            where(subsidized, 0, gross_rent_cents),
+        ),
+    )
+    ownership_costs = (
+        spm_unit("mortgage_payments", year).astype(float)
+        + spm_unit.sum(spm_unit.members("real_estate_taxes", year))
+        + spm_unit("homeowners_insurance", year)
+    )
+    countable_share = spm_unit("me_tanf_shelter_cost_share", period)
+    return (tenant_rent_cents + np.rint(ownership_costs * 100)) * countable_share
