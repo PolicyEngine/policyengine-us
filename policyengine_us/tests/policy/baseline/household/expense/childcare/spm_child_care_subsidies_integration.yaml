@@ -326,6 +326,7 @@
       spm_unit:
         members: [parent, child]
         spm_unit_pre_subsidy_childcare_expenses: 20_000
+        snap_expense_counted_share: 1
     households:
       household:
         members: [parent, child]
@@ -334,8 +335,13 @@
     child_care_subsidies: 2_704
     # 20,000 - 2,704.
     spm_unit_capped_work_childcare_expenses: 17_296
+    # Level bills are 20,000 / 12. January has no subsidy.
+    # October's bill is 20,000 / 12 - 2,704 / 3.
+    snap_dependent_care_deduction:
+      2024-01: 1_666.67
+      2024-10: 765.33
 
-- name: Texas, a program the 2024 list left out
+- name: Texas enters the 2024 list using the model's East Texas copay fallback
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -367,6 +373,81 @@
         members: [parent, child]
         state_code: TX
   output:
+    # Anderson County uses the model's statewide fallback. TWC's December
+    # 2024 waiver request (p. 2) dates the statewide phase-in to January 2025.
     child_care_subsidies: 5_793.01
     # 20,000 - 5,793.01.
     spm_unit_capped_work_childcare_expenses: 14_206.99
+
+- name: DC reported payments retain the full SNAP and HUD deductions
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &reported_payments
+    _dataset_inputs: true
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        is_tax_unit_head: true
+        is_household_head: true
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        childcare_attending_days_per_month: 21
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    families:
+      family:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 20_000
+        snap_expense_counted_share: 1
+    households:
+      household:
+        members: [parent, child]
+        state_code: DC
+  output:
+    child_care_subsidies: 15_876
+    spm_unit_capped_work_childcare_expenses: 20_000
+    # The family paid 20,000 / 12 after its subsidy.
+    snap_dependent_care_deduction:
+      2024-01: 1_666.67
+    # 24,000 earnings - 480 dependent deduction - 20,000 paid for care.
+    hud_adjusted_income: 3_520
+
+- name: Tennessee reported payments retain the full January SNAP deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *reported_payments
+    households:
+      household:
+        members: [parent, child]
+        state_code: TN
+  output:
+    child_care_subsidies: 2_704
+    spm_unit_capped_work_childcare_expenses: 20_000
+    # Use 20,000 / 12 from annual reported payments.
+    snap_dependent_care_deduction:
+      2024-01: 1_666.67
+
+- name: Texas reported payments retain the full SNAP deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *reported_payments
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # The reported 20,000 already reflects the subsidy. Divide by 12.
+    spm_unit_capped_work_childcare_expenses: 20_000
+    snap_dependent_care_deduction:
+      2024-01: 1_666.67

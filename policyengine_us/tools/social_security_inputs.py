@@ -1123,16 +1123,15 @@ def install_social_security_input_compatibility():
                 if overwritten is None and len(args) > 2:
                     overwritten = args[2]
                 if (
-                    from_dataset
-                    and overwritten is not None
+                    overwritten is not None
                     and getattr(overwritten, "baseline", None) is not None
-                    and not getattr(overwritten, "is_over_dataset", False)
+                    and (from_dataset or holds_dataset_inputs(overwritten))
                 ):
                     raise ValueError(
-                        "A situation marked `_dataset_inputs: true` does not yet "
-                        "overwrite a simulation that holds a baseline arm and "
-                        "runs over no dataset. Build a new simulation from it "
-                        "without reform=, or overwrite one built without reform=. "
+                        "A replacement involving dataset inputs does not yet "
+                        "overwrite a simulation that holds a baseline arm. "
+                        "Build a new simulation from the situation without "
+                        "reform=, or overwrite one built without reform=. "
                         "See PolicyEngine/policyengine-us#11284."
                     )
             outermost = not _initial_social_security_ingress.get()
@@ -1264,6 +1263,37 @@ def install_social_security_input_compatibility():
         return payload
 
     CoreSimulation.extract_person = extract_person
+
+    def refuse_reform_dump(simulation):
+        if (
+            _enabled(simulation)
+            and holds_dataset_inputs(simulation)
+            and simulation.baseline is not None
+        ):
+            raise ValueError(
+                "dump_simulation does not yet dump a reform simulation whose "
+                "inputs came from a dataset. Dump simulation.baseline, or the "
+                "dataset simulation built without reform=. "
+                "See PolicyEngine/policyengine-us#11284."
+            )
+
+    original_dump_simulation = simulation_dumper.dump_simulation
+
+    @wraps(original_dump_simulation)
+    def dump_simulation(simulation, directory):
+        refuse_reform_dump(simulation)
+        return original_dump_simulation(simulation, directory)
+
+    simulation_dumper.dump_simulation = dump_simulation
+    original_dump_entity = simulation_dumper._dump_entity
+
+    @wraps(original_dump_entity)
+    def dump_entity(population, directory):
+        # A caller may have imported Core's entry point before PolicyEngine US.
+        refuse_reform_dump(population.simulation)
+        return original_dump_entity(population, directory)
+
+    simulation_dumper._dump_entity = dump_entity
 
     original_dump = simulation_dumper._dump_holder
 

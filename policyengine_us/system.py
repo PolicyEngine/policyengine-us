@@ -516,8 +516,8 @@ def _rebuild_baseline_branch(simulation):
     ``weekly_hours_worked_before_lsr`` empty, and kept the stale
     ``input_variables``. Its TANF counted no earnings, and the baseline
     marginal tax rate that labor supply responses compare against erased
-    pre-response wages. Branching again from the simulation, as core's
-    ``subsample`` does, gives the baseline the same inputs as the reform,
+    pre-response wages. Branching again from the simulation gives the
+    baseline the same initial inputs as the reform,
     except those the reform stored for its own definition of a variable in
     another entity or with other ``ETERNITY`` storage, which core's branch
     dropped too. Where it would drop such an input, it raises instead,

@@ -398,3 +398,30 @@
     child_care_subsidies: 2_000
   output:
     spm_unit_capped_work_childcare_expenses: 0
+
+- name: A negative reported payment cannot offset work expenses
+  period: 2026
+  input:
+    _dataset_inputs: true
+    spm_unit_pre_subsidy_childcare_expenses: -500
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 20_000
+  output:
+    # min(1,000 + max(-500, 0), 20,000) = 1,000.
+    spm_unit_capped_work_childcare_expenses: 1_000
+
+- name: A negative direct childcare input cannot offset work expenses
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: -500
+        spm_unit_work_expenses: 1_000
+        spm_unit_head_spouse_earned_cap: 20_000
+  output:
+    # min(1,000 + max(-500, 0), 20,000) = 1,000.
+    spm_unit_capped_work_childcare_expenses: 1_000

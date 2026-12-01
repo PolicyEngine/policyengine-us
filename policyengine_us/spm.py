@@ -12,6 +12,7 @@ from copy import copy, deepcopy
 from functools import lru_cache
 from inspect import ismethod, signature
 
+import numpy as np
 from policyengine_core import periods as periods_
 from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.simulations import Simulation as CoreSimulation
@@ -1173,70 +1174,105 @@ class SPMSimulationMixin:
         for branch in getattr(self, "branches", {}).values():
             yield from branch._simulation_family()
 
-    def subsample(self, *args, **kwargs):
-        if (
-            self.branch_name == "baseline"
-            and getattr(self, "baseline", None) is not None
-        ):
-            # Core rebuilds the arm with get_branch("baseline"), which returns
-            # the simulation itself when that is its own name. A branch named
-            # "baseline" with an arm would then take baseline policy and lose
-            # its arm, so refuse before anything changes.
+    def subsample(
+        self, n=None, frac=None, seed=None, time_period=None, quantize_weights=True
+    ):
+        baseline = getattr(self, "baseline", None)
+        if self.branch_name == "baseline" and baseline is not None:
             raise ValueError(
                 'A simulation named "baseline" with a baseline arm cannot '
-                'subsample. Core rebuilds the arm as the branch named "baseline", '
-                "and that name returns this simulation, so it would take "
-                "baseline policy and lose its arm. Name the branch something "
-                'else, such as get_branch("trial"), and subsample that.'
+                "subsample. Name the branch something else, such as "
+                'get_branch("trial"), and subsample that.'
             )
-        inherited = getattr(self, "baseline", None)
-        had_entry = "baseline" in self.branches
-        previous = self.branches.get("baseline")
-        arm_copy = None
-        if inherited is not None and previous is not inherited:
-            # Core rebuilds an arm only from ``branches["baseline"]``. A branch
-            # shares its parent's arm, on the parent's population, and holds
-            # nothing there or something other than its arm, such as a
-            # calculation branch the caller named "baseline". Hand core a copy
-            # of the arm, whose policy it gives the arm it builds on this
-            # branch's sample. Core's subsample drops every other calculation
-            # branch, and this drops whatever the copy replaces.
-            arm_copy = inherited.clone(clone_tax_benefit_system=False)
-            self.branches["baseline"] = arm_copy
+        options = dict(
+            n=n,
+            frac=frac,
+            seed=seed,
+            time_period=time_period,
+            quantize_weights=quantize_weights,
+        )
+        original = vars(self).copy()
+        system = self.tax_benefit_system
+        data_modified = system.data_modified
+        forecast = system.spm_forecast_provider
+        # Core replaces populations before loading the sampled inputs. Keep
+        # the original state and county records until both arms have rebuilt.
+        self._fast_cache = self._fast_cache.copy()
+        self.branches = {}
         try:
-            result = super().subsample(*args, **kwargs)
+            system.spm_forecast_provider = forecast.snapshot(copy_receipts=True)
+            if baseline is not None:
+                if seed is None:
+                    options["seed"] = self.dataset.name
+                if time_period is None:
+                    options["time_period"] = self.default_calculation_period
+                weight_period = self._subsample_weight_period(options["time_period"])
+                weights = self.calculate(
+                    "household_weight", weight_period, map_to="person"
+                )
+            result = super().subsample(**options)
+            if baseline is not None:
+                sampled = baseline.clone(clone_tax_benefit_system=False)
+                if getattr(sampled, "dataset", None) is None:
+                    sampled.dataset = original["dataset"]
+                calculate = sampled.calculate
+
+                def calculate_with_sampling_weights(variable, period=None, **kwargs):
+                    # Core uses these weights to choose households. It still
+                    # rescales the baseline's own inputs on the chosen sample.
+                    if (
+                        variable == "household_weight"
+                        and kwargs.get("map_to") == "person"
+                    ):
+                        return weights
+                    return calculate(variable, period, **kwargs)
+
+                # The baseline can lack weights when they were supplied only
+                # to the reform. It uses the reform's selection period too.
+                sampled._subsample_weight_period = lambda _: weight_period
+                sampled.calculate = calculate_with_sampling_weights
+                try:
+                    super(SPMSimulationMixin, sampled).subsample(**options)
+                finally:
+                    del sampled.calculate
+                    del sampled._subsample_weight_period
+                if not all(
+                    np.array_equal(population.ids, sampled.populations[key].ids)
+                    and (
+                        population.entity.is_person
+                        or np.array_equal(
+                            population.members_entity_id,
+                            sampled.populations[key].members_entity_id,
+                        )
+                    )
+                    for key, population in self.populations.items()
+                ):
+                    raise ValueError(
+                        "The reform and baseline samples have different populations."
+                    )
+                sampled.parent_branch = self
+                sampled.trace = self.trace
+                sampled.tracer = self.tracer
+                self.branches["baseline"] = self.baseline = sampled
+            self._record_county_input_types()
+            if baseline is not None:
+                # An owning simulation keeps the same baseline policy across
+                # samples. An inherited arm stays owned by its original parent.
+                if original["branches"].get("baseline") is baseline:
+                    policy = baseline.tax_benefit_system
+                    policy.spm_forecast_provider = (
+                        sampled.tax_benefit_system.spm_forecast_provider
+                    )
+                    sampled.tax_benefit_system = policy
+                    sampled._rebind_holders()
+                    vars(baseline).pop(BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
+                sampled._isolate_parameter_tracing()
         except BaseException:
-            # Where core raises with the copy still in place, put back what
-            # the branch held before, and leave the rest as core left it.
-            if arm_copy is not None and self.branches.get("baseline") is arm_copy:
-                if had_entry:
-                    self.branches["baseline"] = previous
-                else:
-                    del self.branches["baseline"]
+            vars(self).clear()
+            vars(self).update(original)
+            system.data_modified = data_modified
+            system.spm_forecast_provider = forecast
             raise
-        baseline = self.branches.get("baseline")
-        if baseline is not None:
-            # Core rebuilds the baseline arm by branching this simulation, so
-            # the new arm starts out as a copy of this one: its holders hold
-            # this simulation's variables, a reform's neutralized or replaced
-            # ones included, and its own ``baseline`` is the arm it replaces,
-            # on the population from before subsampling. Core then hands it
-            # the replaced arm's policy; before 3.32.21 it does not rebind the
-            # holders to that policy, and it never claims the policy for the
-            # new arm or primes the policy's private parameter-tracing root,
-            # which are this package's state. Give it what construction gives
-            # a baseline arm: no baseline of its own, so it computes no
-            # behavioural responses, holders bound to its own policy, and that
-            # policy's tracing primed for this arm.
-            baseline.baseline = None
-            baseline._refuse_inputs_baseline_policy_drops()
-            baseline._drop_holders_built_for_another_policy()
-            baseline._rebind_holders()
-            baseline._isolate_parameter_tracing()
-        # Core hands the rebuilt baseline arm the previous arm's policy and so
-        # its provider, which recorded the counties the previous arm read.
-        # Record what every simulation in the family reads now.
-        self._record_county_input_types()
         return result
 
     def set_input(self, variable_name, period, value):

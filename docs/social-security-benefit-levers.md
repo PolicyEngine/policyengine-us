@@ -85,14 +85,18 @@ simulation built from it reads the expense as a dataset simulation does. It
 reads the unemployment months that way too, since the situation carries
 `person_id`. Built with `reform=`, it raises `ValueError`, as a marked reload
 does, and so does one built from a situation that `sample_person` takes. A
-builder that overwrites a simulation holding a baseline arm, and running over
-no dataset, with a marked situation raises `ValueError` too. Neither interface
-settles the separate API/application metadata and field-exposure contract. A
-dump of a dataset simulation through Core's `dump_simulation` holds the mark,
-as JSON true, in `__entities__/dataset_inputs.json`. Core's
-`restore_simulation` builds no baseline arm, so where a simulation it restores
-from that dump calculates the expense, it reads it as a dataset simulation with
-no arm does. An expense the dump already holds comes back as dumped.
+builder raises `ValueError` when replacing the situation of a simulation that
+has a baseline arm and either set of inputs comes from a dataset. Build a new
+simulation for the replacement situation. Neither interface settles the
+separate API/application metadata and field-exposure contract.
+
+A dataset simulation without a baseline arm can be dumped through Core's
+`dump_simulation`. The dump stores the mark as JSON true in
+`__entities__/dataset_inputs.json`. After restoring, the simulation continues
+to treat its child care expenses as reported payments. Dumping a dataset
+simulation with a baseline arm raises `ValueError` because Core restores only
+one arm. Dump the baseline arm on its own for a baseline-only result, or rebuild
+both arms from the source dataset and reform.
 
 Annual benefit inputs retain Core's period normalization. For example, supplying
 `social_security_retirement: {"2024-07": 500}` through a PE-US constructor stores

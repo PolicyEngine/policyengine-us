@@ -41,17 +41,15 @@ set the mark a situation carries, true or false, on the simulation they build,
 including one they overwrite.
 
 A simulation built from a marked situation, a marked reload among them,
-raises under ``reform=``, as does a builder that overwrites a simulation holding
-an arm, over no dataset, with a marked situation. ``export_source_inputs``
-raises for a reform simulation over a dataset and for its branches, and its
-arm exports. An unmarked situation built under a reform exports and reloads
+raises under ``reform=``. A builder refuses to overwrite a simulation holding
+an arm when either the simulation or the replacement holds dataset inputs.
+``export_source_inputs`` raises for a reform simulation over a dataset and for
+its branches, and its arm exports. An unmarked situation built under a reform exports and reloads
 with its overrides on the reform side alone.
 
-A test here pins one limit too. Where core builds the arm, in ``subsample``,
-it has already dropped a holder the reform built for its own definition of a
-variable, with that holder's recorded inputs. So an input set after
-construction and then subsampled raises nothing: the new arm calculates the
-variable.
+Subsampling keeps each arm's own inputs. A failed rebuild leaves both arms
+on their original populations. A dataset reform's dump raises before writing,
+since Core only restores a single arm.
 """
 
 import json
@@ -358,8 +356,7 @@ def test_an_input_set_after_construction_is_calculated_after_a_subsample():
     keeps the second, the family a plain run pays more than $500. After
     construction the reform gets a $500 subsidy, which it stores for all
     time. Its arm never sees an input set after construction, and the
-    subsample raises nothing: core drops the reform's holder from the arm it
-    builds, so that arm calculates the subsidy, as on main."""
+    sampled baseline keeps its own inputs and calculates the subsidy."""
     families = (FAMILIES[1], FAMILIES[0])
     simulations = [
         Microsimulation(
@@ -424,8 +421,8 @@ STANDARD_DEDUCTION = Reform.from_dict(
 )
 
 
-def two_new_york_earners():
-    """Two single earners in New York who each paid $500 for care. Only the
+def two_new_york_earners(reported=500):
+    """Two single earners in New York who paid the same amount for care. Only the
     second weighs anything, and each has its own subsidy."""
     columns = {
         "person_id": [0, 1],
@@ -439,7 +436,7 @@ def two_new_york_earners():
         f"state_fips__{YEAR}": [NEW_YORK, NEW_YORK],
         f"household_weight__{YEAR}": [0.0, 1.0],
         f"{SUBSIDY}__{YEAR}": [100.0, 200.0],
-        f"spm_unit_pre_subsidy_childcare_expenses__{YEAR}": [500.0, 500.0],
+        f"spm_unit_pre_subsidy_childcare_expenses__{YEAR}": [reported, reported],
     }
     return Dataset.from_dataframe(pd.DataFrame(columns), time_period=YEAR)
 
@@ -475,6 +472,31 @@ def test_a_subsampled_branch_reads_an_arm_on_its_own_sample():
     np.testing.assert_allclose(value(parent, EXPENSE), [500, 500])
 
 
+@pytest.mark.parametrize("branch", [False, True])
+def test_subsample_keeps_each_arms_child_care_and_payroll_inputs(branch):
+    parent = Simulation(
+        dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
+    )
+    simulation = parent.get_branch("trial") if branch else parent
+    baseline = simulation.baseline
+    simulation.set_input(SUBSIDY, YEAR, [500, 600])
+    simulation.set_input("fica_pre_tax_contributions", YEAR, [1_000, 1_000])
+    payroll_change = "employer_payroll_tax_fixed_employer_cost_change"
+    expected_payroll = 1_000 * 0.0765 / 1.0765
+    np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
+    np.testing.assert_allclose(value(simulation, payroll_change), expected_payroll)
+
+    simulation.subsample(n=1, seed=0)
+
+    # The retained family paid 1,000 and gained 600 - 200 in subsidy.
+    np.testing.assert_allclose(value(simulation, EXPENSE), [600])
+    np.testing.assert_allclose(value(simulation, "childcare_expenses"), [600])
+    np.testing.assert_allclose(value(simulation, payroll_change), [expected_payroll])
+    np.testing.assert_array_equal(value(simulation.baseline, SUBSIDY), [200])
+    np.testing.assert_array_equal(value(simulation, SUBSIDY), [600])
+    np.testing.assert_array_equal(value(baseline, SUBSIDY), [100, 200])
+
+
 REPEAL = Reform.from_dict(
     {"gov.abolitions.child_care_subsidies": {"2026-01-01.2026-12-31": True}},
     country_id="us",
@@ -496,17 +518,16 @@ def repeals_the_subsidy(simulation):
 
 
 def households(simulation):
-    return simulation.calculate("household_id", YEAR).values.tolist()
+    return np.asarray(simulation.calculate("household_id", YEAR)).tolist()
 
 
 def test_a_branch_named_baseline_gives_way_to_the_arm_in_a_subsample():
     """Core rebuilds the arm from ``branches["baseline"]``. So where the
     caller had named one of a branch's calculation branches "baseline", the
     branch's subsample built its new arm from that one, under the reform:
-    with the subsidy repealed, S0 read $0 and the expense $6,000. Now the
-    subsample hands core a copy of the arm in its place, and the branch
-    reads what a subsample of the reform itself reads. The parent keeps its
-    arm, on both households."""
+    with the subsidy repealed, S0 read $0 and the expense $6,000. Subsampling
+    installs the baseline arm on the branch's sample. The parent keeps its
+    arm on both households."""
     top = Microsimulation(dataset=new_york_families(), reform=REPEAL)
     top.subsample(n=1, seed=0)
     assert households(top) == [1]
@@ -559,6 +580,30 @@ def test_a_failed_branch_subsample_leaves_the_branch_as_it_found_it():
         np.testing.assert_allclose(value(branch, EXPENSE), SAMPLED_EXPENSE)
     assert parent.baseline is arm
     assert households(arm) == [0, 1]
+
+
+def test_failed_subsample_after_rebuild_preserves_both_arms(monkeypatch):
+    simulation = Simulation(dataset=new_york_families(), reform=REPEAL)
+    arm = simulation.baseline
+    build_from_dataset = simulation.build_from_dataset
+
+    def fail_after_rebuild():
+        build_from_dataset()
+        raise RuntimeError("failed after rebuilding populations")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(simulation, "build_from_dataset", fail_after_rebuild)
+        with pytest.raises(RuntimeError, match="failed after rebuilding populations"):
+            simulation.subsample(n=1, seed=0)
+
+    assert simulation.baseline is simulation.branches["baseline"] is arm
+    assert households(simulation) == households(arm) == [0, 1]
+    np.testing.assert_allclose(
+        value(simulation, EXPENSE), REPEALED_EXPENSE, atol=TOLERANCE
+    )
+    simulation.subsample(n=1, seed=0)
+    assert households(simulation) == households(simulation.baseline) == [1]
+    np.testing.assert_allclose(value(simulation, EXPENSE), SAMPLED_EXPENSE)
 
 
 NAMED_REFUSAL = 'A simulation named "baseline" with a baseline arm cannot subsample'
@@ -838,6 +883,27 @@ def test_a_dump_of_a_dataset_simulation_restores_with_the_dataset_reading(tmp_pa
     assert not (household / "__entities__" / DUMP_MARK_FILE).exists()
 
 
+def test_a_cold_dump_refuses_a_dataset_reform_and_accepts_its_baseline(tmp_path):
+    simulation = Simulation(
+        dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
+    )
+    simulation.set_input(SUBSIDY, YEAR, [500, 600])
+    for source in (simulation, simulation.get_branch("trial")):
+        directory = tmp_path / source.branch_name
+        with pytest.raises(ValueError, match="does not yet dump a reform simulation"):
+            simulation_dumper.dump_simulation(source, str(directory))
+        assert not directory.exists()
+    np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
+
+    directory = tmp_path / "baseline"
+    arm = simulation.baseline
+    simulation_dumper.dump_simulation(arm, str(directory))
+    restored = simulation_dumper.restore_simulation(
+        str(directory), arm.tax_benefit_system
+    )
+    np.testing.assert_allclose(value(restored, EXPENSE), [1_000, 1_000])
+
+
 def illinois():
     """A parent earning $30,000 and a child aged 3 in full-time care in
     Illinois, who paid $14,000 for it in 2026, over a dataset that gives the
@@ -969,3 +1035,25 @@ def test_a_builder_refuses_to_overwrite_an_arm_with_a_marked_situation():
     overwrite(control, illinois_situation())
     assert not holds_dataset_inputs(control)
     assert control.baseline is not None
+
+
+def test_a_dataset_reform_refuses_a_situation_overwrite():
+    simulation = Simulation(dataset=new_york_families(), reform=REPEAL)
+    arm = simulation.baseline
+    replacement = simulation.extract_person(0)
+    builder = SimulationBuilder()
+    builder.default_period = str(YEAR)
+
+    for marked in (True, False):
+        with pytest.raises(ValueError, match=GUARD_A2):
+            builder.build_from_dict(
+                simulation.tax_benefit_system,
+                {**replacement, DATASET_INPUTS: marked},
+                simulation,
+            )
+
+    assert simulation.baseline is arm
+    assert households(simulation) == households(arm) == [0, 1]
+    np.testing.assert_allclose(
+        value(simulation, EXPENSE), REPEALED_EXPENSE, atol=TOLERANCE
+    )
