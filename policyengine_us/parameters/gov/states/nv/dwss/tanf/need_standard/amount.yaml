@@ -10,6 +10,8 @@ metadata:
     - Household size
   label: Nevada TANF need standard amount
   reference:
+    - title: Nevada Eligibility and Payments Manual, C-140 TANF Need Standards (2026)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-c_140.pdf#page=1
     - title: TANF Need Standards Chart (2025)
       href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-c_140.pdf
     - title: TANF Need Standards Chart (2018)
@@ -21,31 +23,39 @@ metadata:
   2015-04-01: 736
   2018-04-01: 759
   2025-04-01: 979
+  2026-04-01: 998
 2:
   2015-04-01: 996
   2018-04-01: 1_029
   2025-04-01: 1_322
+  2026-04-01: 1_353
 3:
   2015-04-01: 1_256
   2018-04-01: 1_299
   2025-04-01: 1_666
+  2026-04-01: 1_708
 4:
   2015-04-01: 1_516
   2018-04-01: 1_569
   2025-04-01: 2_010
+  2026-04-01: 2_063
 5:
   2015-04-01: 1_776
   2018-04-01: 1_839
   2025-04-01: 2_354
+  2026-04-01: 2_418
 6:
   2015-04-01: 2_036
   2018-04-01: 2_109
   2025-04-01: 2_697
+  2026-04-01: 2_773
 7:
   2015-04-01: 2_296
   2018-04-01: 2_379
   2025-04-01: 3_041
+  2026-04-01: 3_128
 8:
   2015-04-01: 2_556
   2018-04-01: 2_649
   2025-04-01: 3_385
+  2026-04-01: 3_483

@@ -36,3 +36,61 @@
     tanf_gross_unearned_income: 200
   output:
     nv_tanf_countable_income: 600
+
+- name: Work-related child care reduces the April 2026 countable income and raises the grant
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 6_000
+      child:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses:
+          2026: 2_400
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NV
+  output:
+    # $500 - max($90, $500 x 0.20) - $200 = $200.
+    nv_tanf_countable_income: 200
+    # $320 - $200 = $120.
+    nv_tanf: 120
+
+- name: Child care deducts from earned income only
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 2_400
+        social_security:
+          2026: 1_200
+      child:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses:
+          2026: 4_800
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NV
+  output:
+    # max($200 - $90 - $400, $0) + $100 = $100.
+    nv_tanf_countable_income: 100
+    # $320 - $100 = $220.
+    nv_tanf: 220

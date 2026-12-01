@@ -1,0 +1,1 @@
+Update Nevada TANF need standards for April 2026 and apply the April guideline year and whole-dollar chart to the gross income test. Exclude qualifying student earnings and deduct unreimbursed work-related child care from earned income.

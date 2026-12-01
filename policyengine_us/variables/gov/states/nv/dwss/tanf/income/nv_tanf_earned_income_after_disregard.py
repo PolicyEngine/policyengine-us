@@ -11,11 +11,11 @@ class nv_tanf_earned_income_after_disregard(Variable):
     defined_for = StateCode.NV
 
     def formula(person, period, parameters):
-        # Per Nevada TANF State Plan Section 3.4:
+        # Per Nevada TANF State Plan Section 2.7.D:
         # Work expense deduction is $90 or 20% of gross earnings,
         # whichever is greater, applied to each employed person.
         p = parameters(period).gov.states.nv.dwss.tanf.income.work_expense_disregard
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("nv_tanf_gross_earned_income", period)
 
         # Calculate work expense deduction: max of flat amount or percentage
         # This is applied per person, not per household

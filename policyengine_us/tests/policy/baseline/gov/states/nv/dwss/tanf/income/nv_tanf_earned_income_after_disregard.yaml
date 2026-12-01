@@ -91,3 +91,74 @@
     nv_tanf_earned_income_after_disregard: [310, 480, 0]
     # Total: $310 + $480 = $790
     nv_tanf_countable_earned_income: 790
+
+- name: Minor full-time dependent student's earnings are exempt in January
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      student:
+        age:
+          2026: 16
+        is_full_time_student:
+          2026: true
+        is_tax_unit_dependent:
+          2026: true
+        employment_income_before_lsr:
+          2026: 6_000
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: NV
+  output:
+    # All $6,000 / 12 = $500 of the student's monthly earnings are exempt.
+    nv_tanf_earned_income_after_disregard: [0, 0]
+    nv_tanf_countable_earned_income: 0
+    # $320 for two people minus $0 countable income.
+    nv_tanf: 320
+
+- name: The six-month student exemption runs from the first month of assistance
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 24_000
+      student:
+        age:
+          2026: 16
+        is_full_time_student:
+          2026: true
+        is_tax_unit_dependent:
+          2026: true
+        employment_income_before_lsr:
+          2026: 6_000
+    spm_units:
+      unit:
+        members: [parent, student]
+        nv_tanf_countable_income:
+          2026-09: 200
+          2026-10: 200
+        is_tanf_enrolled:
+          2026-04: true
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: NV
+  output:
+    # September is month six since April. $2,000 + $0 <= $2,345.
+    # October is month seven. $2,000 + $500 > $2,345.
+    nv_tanf_income_eligible:
+      2026-09: true
+      2026-10: false
+    # September net wages are $2,000 - $400 for the parent and $0 for the student.
+    nv_tanf_earned_income_after_disregard: [1_600, 0]

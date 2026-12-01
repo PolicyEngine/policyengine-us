@@ -1,0 +1,11 @@
+description: Nevada exempts earnings of a minor full-time dependent student for this many months per calendar year for Temporary Assistance for Needy Families.
+values:
+  2020-12-31: 6
+metadata:
+  unit: month
+  label: Nevada TANF student earnings exemption months
+  reference:
+    - title: Nevada TANF State Plan, Section 2.7.D Disregards
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=17
+    - title: "Nevada Eligibility and Payments Manual, A-726 Children’s Earned Income #page 16-17"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-a-700-income.pdf#page=16

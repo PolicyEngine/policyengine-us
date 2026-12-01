@@ -100,3 +100,84 @@
     # Need standard + $1 = $1,300 > $1,299
     # Above threshold = ineligible
     nv_tanf_income_eligible: false
+
+- name: April 2026 earnings below the updated need standard
+  period: 2026-04
+  input:
+    state_code:
+      2026: NV
+    spm_unit_size:
+      2026: 2
+    tanf_gross_earned_income: 1_690
+  output:
+    # $1,690 <= $2,345. $1,690 - $338 = $1,352 <= $1,353.
+    nv_tanf_countable_income: 1_352
+    nv_tanf_income_eligible: true
+
+- name: January 2026 gross test still uses the April 2025 chart
+  period: 2026-01
+  input:
+    state_code:
+      2026: NV
+    spm_unit_size:
+      2026: 2
+    tanf_gross_earned_income: 2_293
+    nv_tanf_countable_income: 200
+  output:
+    # $200 <= $1,322, but $2,293 exceeds the $2,292 gross limit.
+    nv_tanf_income_eligible: false
+
+- name: April 2026 gross income at the whole-dollar limit passes
+  period: 2026-04
+  input:
+    state_code:
+      2026: NV
+    spm_unit_size:
+      2026: 2
+    tanf_gross_earned_income: 2_345
+    nv_tanf_countable_income: 200
+  output:
+    # $21,640 x 1.30 / 12 rounds up to $2,345. $200 <= $1,353.
+    nv_tanf_income_eligible: true
+
+- name: The April 2026 gross chart adds $616 above size eight
+  period: 2026-04
+  input:
+    state_code:
+      2026: NV
+    spm_unit_size:
+      2026: 9
+    tanf_gross_earned_income: 6_653
+    nv_tanf_countable_income: 200
+  output:
+    # $6,037 + $616 = $6,653, and $200 <= $3,838.
+    nv_tanf_income_eligible: true
+
+- name: Gross test exempts a minor full-time dependent student's earnings
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        tanf_gross_earned_income: 2_000
+      student:
+        age:
+          2026: 16
+        is_full_time_student:
+          2026: true
+        is_tax_unit_dependent:
+          2026: true
+        tanf_gross_earned_income: 500
+    spm_units:
+      unit:
+        members: [parent, student]
+        nv_tanf_countable_income: 200
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: NV
+  output:
+    # $2,000 + $0 exempt earnings <= $2,292. $200 <= $1,322.
+    nv_tanf_income_eligible: true
