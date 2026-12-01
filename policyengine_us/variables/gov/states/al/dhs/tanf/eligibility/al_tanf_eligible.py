@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
 
 
 class al_tanf_eligible(Variable):
@@ -18,10 +22,40 @@ class al_tanf_eligible(Variable):
         person = spm_unit.members
         year = period.this_year
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("age", year)
-        is_student = person("is_in_secondary_school", year)
-        age_limit = where(is_student, p.student, p.non_student)
-        is_child = age < age_limit
-        has_eligible_status = person("is_citizen_or_legal_immigrant", year)
-        has_eligible_child = spm_unit.any(is_child & has_eligible_status)
+        birth_month = person("al_tanf_birth_month", year)
+        has_birth_month = (birth_month >= 1) & (birth_month <= 12)
+        month = period.start.month
+        age = person("age", year) - (has_birth_month & (month < birth_month))
+        turns_18_this_month = (
+            has_birth_month & (month == birth_month) & (age == p.non_student)
+        )
+        school = person("al_tanf_secondary_school_status", period)
+        is_student = where(
+            school == school.possible_values.UNKNOWN,
+            person("is_in_secondary_school", year),
+            school == school.possible_values.FULL_TIME,
+        )
+        meets_age_test = (age >= 0) & (
+            (age < p.non_student)
+            | turns_18_this_month
+            | (is_student & (age < p.student))
+        )
+        has_eligible_status = person("al_tanf_immigration_status_eligible", period)
+        parent_1, parent_2 = co_resident_parent_indices(person, year)
+        adult = age >= p.non_student
+        has_other_adult = person.spm_unit.sum(adult) > adult
+        inferred_relative = where(
+            has_parent_ids(person, year),
+            (parent_1 >= 0) | (parent_2 >= 0),
+            has_other_adult,
+        )
+        relative = person("al_tanf_specified_relative_status", period)
+        has_relative = where(
+            relative == relative.possible_values.UNKNOWN,
+            inferred_relative,
+            relative == relative.possible_values.LIVES_WITH_RELATIVE,
+        )
+        has_eligible_child = spm_unit.any(
+            meets_age_test & has_eligible_status & has_relative
+        )
         return has_eligible_child & spm_unit("al_tanf_income_eligible", period)

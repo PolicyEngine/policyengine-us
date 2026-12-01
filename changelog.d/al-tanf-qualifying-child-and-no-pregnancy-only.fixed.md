@@ -1,1 +1,1 @@
-Alabama Family Assistance now requires a dependent child who meets the age and citizenship or qualified noncitizen requirements, including in units with a pregnant member.
+Required a qualifying child for Alabama Family Assistance, applied the monthly age and school rules and the noncitizen waiting period, and excluded immigration-ineligible members from the payment standard.
