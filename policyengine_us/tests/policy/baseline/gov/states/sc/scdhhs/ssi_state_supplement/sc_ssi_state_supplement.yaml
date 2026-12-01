@@ -77,10 +77,8 @@
     ssi_countable_income: 0
     ssi: 0
   output:
-    # NIL annual = $1,804 * 12 = $21,648
-    # Total countable = $0 + $0 = $0
-    # OSS = $21,648 - $0 = $21,648 (maximum possible supplement)
-    sc_ssi_state_supplement: 21_648
+    # The ordinary cap is ($1,804 - $994) * 12 = $9,720.
+    sc_ssi_state_supplement: 9_720
 
 - name: Edge case - very small countable income with no SSI.
   period: 2026
@@ -89,7 +87,6 @@
     ssi_countable_income: 1
     ssi: 0
   output:
-    # NIL annual = $1,804 * 12 = $21,648
-    # Total countable = $1 + $0 = $1
-    # OSS = $21,648 - $1 = $21,647
-    sc_ssi_state_supplement: 21_647
+    # Net need is $1,804 * 12 - $1 = $21,647.
+    # The ordinary cap is ($1,804 - $994) * 12 = $9,720.
+    sc_ssi_state_supplement: 9_720

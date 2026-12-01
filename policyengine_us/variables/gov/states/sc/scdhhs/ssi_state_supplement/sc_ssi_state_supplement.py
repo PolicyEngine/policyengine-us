@@ -8,15 +8,18 @@ class sc_ssi_state_supplement(Variable):
     label = "South Carolina SSI State Supplement"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/regulations/south-carolina/R-126-910",
-        "https://www.law.cornell.edu/regulations/south-carolina/R-126-920",
+        "https://www.scstatehouse.gov/coderegs/Chapter%20126.pdf#page=28",
+        "https://img1.scdhhs.gov/mppm/SCMPPM/Chapter_403.docx",
     )
     defined_for = "sc_ssi_state_supplement_eligible"
 
     def formula(person, period, parameters):
-        # Per S.C. Code Regs. 126-910: OSS = max(0, NIL - countable income)
-        p = parameters(period).gov.states.sc.scdhhs.ssi_state_supplement
-        nil = p.net_income_limit
-        countable_income = person("ssi_countable_income_monthly", period)
+        gov = parameters(period).gov
+        net_income_limit = gov.states.sc.scdhhs.ssi_state_supplement.net_income_limit
+        countable_income = person("sc_ssi_state_supplement_countable_income", period)
         ssi = person("ssi", period)
-        return max_(0, nil - countable_income - ssi)
+        # MPPM 403.05.03B caps ordinary payments even when SSI is zero.
+        # The SSI application month and specified recoupments are unmodeled.
+        ordinary_cap = net_income_limit - gov.ssa.ssi.amount.individual
+        need = net_income_limit - countable_income - ssi
+        return max_(0, min_(need, ordinary_cap))

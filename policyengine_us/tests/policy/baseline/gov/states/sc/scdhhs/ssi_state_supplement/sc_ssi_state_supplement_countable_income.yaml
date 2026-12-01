@@ -1,0 +1,53 @@
+- name: Zero-income resident awaiting SSI after their application month
+  period: 2026-01
+  input:
+    age: 70
+    is_in_residential_care_facility: true
+    state_code: SC
+    ssi: 0
+  output:
+    # The resident applied for SSI in November. The January cap is $1,804 - $994.
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_countable_income: 0
+
+- name: Federal in-kind shelter support is excluded from OSS
+  period: 2026-01
+  input:
+    age: 70
+    is_in_residential_care_facility: true
+    state_code: SC
+    pension_income: 18_000
+    ssi: 0
+    ssi_receives_outside_shelter_support: true
+    ssi_shelter_support_value: 100
+  output:
+    # Count the pension ($18,000 / 12 - $20 = $1,480) and exclude shelter support.
+    # The payment is $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement: 324
+    sc_ssi_state_supplement_countable_income: 1_480
+
+- name: Two married CRCF residents are budgeted individually
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        ssi: 0
+      recipient:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 994
+    households:
+      household:
+        members: [pensioner, recipient]
+        state_code: SC
+    marital_units:
+      couple:
+        members: [pensioner, recipient]
+  output:
+    # Pensioner: $1,804 - ($18,000 / 12 - $20) = $324.
+    # SSI recipient: $1,804 - $994 = $810.
+    sc_ssi_state_supplement: [324, 810]
+    sc_ssi_state_supplement_countable_income: [1_480, 0]
