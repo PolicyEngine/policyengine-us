@@ -1,1 +1,1 @@
-Exclude children receiving Supplemental Security Income from the North Dakota TANF standard of need.
+Excluded children receiving Supplemental Security Income from North Dakota TANF household budgeting, corrected eligibility for the sole-child exception, and applied the $10 payment minimum.

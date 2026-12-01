@@ -22,8 +22,8 @@ class nd_tanf_standard_of_need(Variable):
         # Exclude children receiving SSI from the standard of need.
         is_dependent = person("is_tax_unit_dependent", period)
         is_tanf_eligible = person("is_person_demographic_tanf_eligible", period)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        is_child = is_dependent & is_tanf_eligible & ~receives_ssi
+        ssi_child = person("nd_tanf_ssi_child", period)
+        is_child = is_dependent & is_tanf_eligible & ~ssi_child
         child_count = spm_unit.sum(is_child)
 
         # Caretakers: head or spouse of tax unit

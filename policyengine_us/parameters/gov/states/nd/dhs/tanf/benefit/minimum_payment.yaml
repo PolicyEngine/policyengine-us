@@ -1,0 +1,15 @@
+description: North Dakota does not issue TANF payments below this amount.
+values:
+  2010-06-01: 10
+
+metadata:
+  label: North Dakota TANF minimum payment
+  unit: currency-USD
+  period: month
+  reference:
+    - title: N.D. Admin Code 75-02-01.2-43
+      href: https://ndlegis.gov/prod/acdata/pdf/75-02-01.2.pdf#page=31
+    - title: North Dakota TANF Policy Manual 400-19-110-20
+      href: https://www.nd.gov/dhs/policymanuals/40019/400_19_110_20.htm
+    - title: North Dakota TANF Policy Manual 400-19-110-20 (June 2010)
+      href: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/400_19_110_20_ml3272.htm

@@ -237,3 +237,16 @@
     # Limit: $6,000 + $25 * (10-2) = $6,000 + $200 = $6,200
     # $6,200 <= $6,200 = true
     nd_tanf_resources_eligible: true
+
+- name: The SSI child's own bank balance is exempt
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, ssi: 100, bank_account_assets: {2026: 16000}}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # Exclude the child's $16,000. $0 passes the resource test and $523 - $0 = $523.
+    nd_tanf_resources_eligible: true
+    nd_tanf: 523
