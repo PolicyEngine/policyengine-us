@@ -2,12 +2,16 @@
 # These tests verify the FULL calculation pipeline with all intermediate values.
 #
 # Gap Budgeting Methodology:
-#   Step 1: Net Earned Income = Gross Earned * (1 - disregard_rate) - Child Care
+#   Step 1: Exclude student earnings, apply the disregard, then deduct qualifying care.
 #           - Initial applicant screen: 20% disregard
-#           - Ongoing eligibility and payment: 50% disregard
+#           - Ongoing eligibility and payment after LB607: 50% disregard
 #   Step 2: Gap = Need Standard - Net Earned Income
 #   Step 3: Benefit = min(Gap, Payment Standard)
 #   Step 4: Final Benefit = Benefit - Unearned Income
+#
+# The need test below follows current 468 NAC 3-001 (PDF p. 35).
+# The January 2017 archive (PDF p. 112) describes a gap-to-payment-standard
+# comparison at screening and gives the same disregard rates and deduction order.
 #
 # Income Standards (July 2023):
 #   Size 2: Need Standard = $843, Payment Standard = $463.65
@@ -295,6 +299,8 @@
     ne_adc_eligible: true
     # Payment counts $600 × 50% = $300. The maximum is min($703, $551.65).
     ne_adc_maximum_benefit: 551.65
+    # With zero unearned income, the model returns $551.65 before grant rounding.
+    ne_adc: 551.65
 
 - name: Case 9, family of 3 with no income in 2016 uses 2015 values.
   period: 2016-01

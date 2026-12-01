@@ -134,3 +134,53 @@
     # The grant uses the 50% disregard: $897 − $1,000 × 50% = $397.
     ne_adc_maximum_benefit: 397
     ne_adc: 397
+
+- name: Ongoing payment uses the supplied countable earnings.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true, ne_adc_countable_earned_income: 650}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $897 − $650 gap is $247, below the $897 × 55% cap of $493.35.
+    ne_adc_maximum_benefit: 247
+    ne_adc: 247
+
+- name: Applicant payment uses the 20 percent disregard before LB607.
+  period: 2015-07
+  input:
+    people:
+      parent: {age: {2015: 35}, employment_income_before_lsr: {2015: 10_800}}
+      first_child: {age: {2015: 10}}
+      second_child: {age: {2015: 8}}
+    spm_units:
+      unit: {members: [parent, first_child, second_child], is_tanf_enrolled: {2015-07: false}}
+    households:
+      home: {members: [parent, first_child, second_child], state_code: {2015: NE}}
+  output:
+    # $900 × 80% = $720 in both budgets. The $793 − $720 gap is $73.
+    ne_adc_countable_earned_income: 720
+    ne_adc_maximum_benefit: 73
+    ne_adc: 73
+
+- name: Applicant payment uses the 50 percent disregard after LB607.
+  period: 2015-09
+  input:
+    people:
+      parent: {age: {2015: 35}, employment_income_before_lsr: {2015: 10_800}}
+      first_child: {age: {2015: 10}}
+      second_child: {age: {2015: 8}}
+    spm_units:
+      unit: {members: [parent, first_child, second_child], is_tanf_enrolled: {2015-09: false}}
+    households:
+      home: {members: [parent, first_child, second_child], state_code: {2015: NE}}
+  output:
+    # The screen counts $900 × 80% = $720. Payment counts $900 × 50% = $450.
+    # The $793 − $450 gap is $343, below the 55% cap of $436.15.
+    ne_adc_countable_earned_income: 720
+    ne_adc_maximum_benefit: 343
+    ne_adc: 343

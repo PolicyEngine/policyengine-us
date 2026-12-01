@@ -122,6 +122,7 @@
         members: [parent, child]
         is_tanf_enrolled: true
         childcare_expenses: 1_200
+        ne_adc_qualifying_child_care_expenses: 100
     households:
       household:
         members: [parent, child]
@@ -148,6 +149,7 @@
         members: [parent, child]
         is_tanf_enrolled: false
         childcare_expenses: 1_200
+        ne_adc_qualifying_child_care_expenses: 100
     households:
       household:
         members: [parent, child]
@@ -211,3 +213,75 @@
   output:
     # Exclude $500 at age 18. Count ($1,000 + $300) × 50% = $650.
     ne_adc_countable_earned_income: 650
+
+- name: An ADC student filing a separate tax return still has exempt wages.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_000}
+      student: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 6_000}
+    tax_units:
+      parent_return: {members: [parent], filing_status: HEAD_OF_HOUSEHOLD}
+      student_return: {members: [student], filing_status: SINGLE}
+    spm_units:
+      unit: {members: [parent, student], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, student], state_code: NE}
+  output:
+    # Exclude the student's $500 per month. Count $1,000 × 50% = $500.
+    ne_adc_countable_earned_income: 500
+    # $897 − $500 = $397.
+    ne_adc: 397
+
+- name: A student aged 18 and a half still has exempt wages.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_000}
+      student: {age: 18.5, is_in_secondary_school: true, employment_income_before_lsr: 6_000}
+    spm_units:
+      unit: {members: [parent, student], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, student], state_code: NE}
+  output:
+    # The student is under 19. Count only $1,000 × 50% = $500.
+    ne_adc_countable_earned_income: 500
+    # $897 − $500 = $397.
+    ne_adc: 397
+
+- name: An emancipated minor parent in school has countable wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 18
+        is_in_secondary_school: true
+        ne_adc_student_earnings_exempt: false
+        employment_income_before_lsr: 12_000
+      child: {age: 2}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The parent is treated as an adult. Count $1,000 × 50% = $500.
+    ne_adc_countable_earned_income: 500
+
+- name: An applicant cannot deduct care paid solely for personal reasons.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 14_400}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        childcare_expenses: 1_200
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $1,200 wages × 80% − $0 qualifying care = $960, above $897.
+    ne_adc_countable_earned_income: 960
+    ne_adc_income_eligible: false
+    ne_adc: 0
