@@ -16,5 +16,5 @@ class nj_wfnj_gross_income(Variable):
     adds = [
         "tanf_gross_earned_income",
         "tanf_gross_unearned_income",
-        "workers_compensation",
+        "nj_wfnj_recurring_workers_compensation",
     ]

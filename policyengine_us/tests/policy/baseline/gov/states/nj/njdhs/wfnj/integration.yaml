@@ -182,8 +182,8 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # Income eligible (no income)
-    nj_wfnj_income_eligible: true
+    # With zero eligible members there is no Schedule I limit.
+    nj_wfnj_income_eligible: false
     nj_wfnj_resources_eligible: true
     # Ineligible due to immigration status
     nj_wfnj_eligible: false
@@ -201,30 +201,39 @@
         pension_income: {2026: 240}
       compensation_child:
         age: {2026: 5}
+        is_citizen_or_legal_immigrant: {2026: true}
       pension_parent:
         age: {2026: 30}
         is_citizen_or_legal_immigrant: {2026: true}
         pension_income: {2026: 5_100}
       pension_child:
         age: {2026: 5}
+        is_citizen_or_legal_immigrant: {2026: true}
       savings_parent:
         age: {2026: 30}
         is_citizen_or_legal_immigrant: {2026: true}
         bank_account_assets: {2026: 2_000}
       child1:
         age: {2026: 5}
+        is_citizen_or_legal_immigrant: {2026: true}
       child2:
         age: {2026: 6}
+        is_citizen_or_legal_immigrant: {2026: true}
       child3:
         age: {2026: 7}
+        is_citizen_or_legal_immigrant: {2026: true}
       child4:
         age: {2026: 8}
+        is_citizen_or_legal_immigrant: {2026: true}
       child5:
         age: {2026: 9}
+        is_citizen_or_legal_immigrant: {2026: true}
       child6:
         age: {2026: 10}
+        is_citizen_or_legal_immigrant: {2026: true}
       child7:
         age: {2026: 11}
+        is_citizen_or_legal_immigrant: {2026: true}
     spm_units:
       compensation:
         members: [compensation_parent, compensation_child]
@@ -250,19 +259,91 @@
         # ($1,200 + $1,200 + $240) / 12 = $220 gross.
         # $220 - $100 child support disregard = $120 countable.
         # $425 - $120 = $305 from Schedule II.
+        nj_wfnj_payment_levels: 425
         nj_wfnj_gross_income: 220
         nj_wfnj_countable_unearned_income: 120
         nj_wfnj_countable_income: 120
         nj_wfnj: 305
       pension:
         # $5,100 / 12 = $425 gross and countable. $425 = the Schedule II limit.
+        nj_wfnj_payment_levels: 425
         nj_wfnj_gross_income: 425
         nj_wfnj_countable_income: 425
         nj_wfnj_income_eligible: false
         nj_wfnj: 0
       savings:
         # $2,000 in savings meets the resource limit. $961 - $0 = $961.
+        nj_wfnj_payment_levels: 961
         nj_wfnj_gross_income: 0
         nj_wfnj_countable_income: 0
         nj_wfnj_resources_eligible: true
         nj_wfnj: 961
+
+- name: Temporary compensation is expected only in August and September
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        nj_wfnj_monthly_workers_compensation: {2026-08: 600, 2026-09: 600}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # $600 exceeds the $425 payment level. After payments end, $425 - $0 = $425.
+    nj_wfnj_gross_income: {2026-08: 600, 2026-09: 600, 2026-10: 0}
+    nj_wfnj_countable_unearned_income: {2026-08: 600, 2026-09: 600, 2026-10: 0}
+    nj_wfnj: {2026-08: 0, 2026-09: 0, 2026-10: 425}
+
+- name: A retroactive August award bars September benefits with timely notice
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        nj_wfnj_workers_compensation_lump_sum: {2026-08: 1_200}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # $1,200 > 2 × $425 = $850 and floor($1,200 / $850) = 1 month.
+    # The award is separate from recurring income and the bar starts in September.
+    nj_wfnj_gross_income: {2026-08: 0, 2026-09: 0}
+    nj_wfnj_countable_unearned_income: {2026-08: 0, 2026-09: 0}
+    nj_wfnj_income_eligible: {2026-08: true, 2026-09: false, 2026-10: true}
+    nj_wfnj: {2026-08: 425, 2026-09: 0, 2026-10: 425}
+
+- name: Schedule VI uses a strict cutoff and delayed notice can carry a bar across years
+  period: 2026
+  input:
+    people:
+      parent_at: {age: {2026: 30}, pension_income: {2026: 600}}
+      child_at: {age: {2026: 5}}
+      parent_above: {age: {2026: 30}, pension_income: {2026: 600}}
+      child_above: {age: {2026: 5}}
+    spm_units:
+      at:
+        members: [parent_at, child_at]
+        is_tanf_enrolled: {2026-11: true, 2026-12: true, 2027-01: true, 2027-02: true, 2027-03: true}
+        nj_wfnj_workers_compensation_lump_sum: {2026-11: 800}
+      above:
+        members: [parent_above, child_above]
+        is_tanf_enrolled: {2026-11: true, 2026-12: true, 2027-01: true, 2027-02: true, 2027-03: true}
+        nj_wfnj_workers_compensation_lump_sum: {2026-11: 1_650}
+        nj_wfnj_workers_compensation_lump_sum_notice_delayed: {2026-11: true}
+    households:
+      at: {members: [parent_at, child_at], state_code: {2026: NJ, 2027: NJ}}
+      above: {members: [parent_above, child_above], state_code: {2026: NJ, 2027: NJ}}
+  output:
+    spm_units:
+      at:
+        # $800 + $600 / 12 = $850, so there is no bar.
+        nj_wfnj_income_eligible: {2026-12: true, 2027-01: true}
+      above:
+        # floor(($1,650 + $50) / $850) = 2 months, starting in January after delayed notice.
+        nj_wfnj_income_eligible: {2026-12: true, 2027-01: false, 2027-02: false, 2027-03: true}

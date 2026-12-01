@@ -9995,6 +9995,32 @@ candidates:
     and delegates no dollar conversion. Pinning cases: the New Jersey statutory-limit cases in school_meal_tier.yaml
     (2024 at 199%; 2026 one and two people at 224%) and the 2028 breakfast-only case in school_meal_breakfast_tier.yaml.
     Form 427s before SY 2026-27 were not checked.'
+- id: us-nj:wfnj-schedule-i-income-at-limit
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: Does an applicant with income equal to the Schedule I maximum pass the initial Work First New Jersey TANF income test?
+  sources:
+  - kind: regulation
+    citation: N.J.A.C. 10:90-3.2(a), PDF page 85
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=85
+  - kind: plan
+    citation: Draft New Jersey TANF State Plan FFY 2024-2026, PDF page 22
+    url: https://www.nj.gov/humanservices/notices/documents/public-notices/Draft%20New%20Jersey%20State%20Plan%20for%20Temporary%20Assistance%20for%20Needy%20Families%20(TANF)%20FFY%202024%20-%20FFY%202026.pdf#page=22
+  readings:
+    regulation: The initial income test passes when income is equal to or less than the Schedule I maximum.
+    other: The draft plan says income must be less than the Schedule I maximum.
+  example: A three-person unit with $839 in monthly income passes under the regulation and fails under the draft plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/njdhs/wfnj/eligibility/nj_wfnj_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11481
+  state: ruled
+  note: The binding regulation controls over the draft plan.
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:
