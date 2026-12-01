@@ -8,6 +8,7 @@ class vt_medical_expense_deduction(Variable):
     label = "Vermont medical expense deduction"
     reference = (
         "https://legislature.vermont.gov/statutes/section/32/151/05811",  # Titl. 32 V.S.A. § 5811(21)(C)(iv)
+        "https://legislature.vermont.gov/Documents/2020/Docs/ACTS/ACT071/ACT071%20As%20Enacted.pdf#page=31",  # 2019 Act 71, Sec. 24(2)
         "https://tax.vermont.gov/medical-deduction",
     )
     unit = USD
