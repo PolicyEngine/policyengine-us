@@ -52,3 +52,34 @@
     # He-W 654.13(c): the 20% test income 800 > 753, although the
     # benefit income 500 is below the payment standard
     nh_fanf_income_eligible: false
+
+- name: March 2026 applicants just below and exactly at the payment standard
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NH}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 2
+          min: 16_224
+          max: 16_230
+  output:
+    # 21,640 * 0.60 / 12 = 1,082. Only 1,352 * 0.80 = 1,081.60 is below it.
+    # 1,352.50 * 0.80 = 1,082 exactly.
+    nh_fanf_payment_standard: [1_082, 1_082]
+    nh_fanf_countable_income_for_eligibility: [1_081.60, 1_082]
+    nh_fanf_income_eligible: [true, false]
+    # The eligible family gets 1,082 - (1,352 * 0.50) = 406.
+    nh_fanf: [406, 0]

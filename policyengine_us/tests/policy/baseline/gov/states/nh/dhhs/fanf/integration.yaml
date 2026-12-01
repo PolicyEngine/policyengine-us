@@ -460,8 +460,8 @@
     # He-W 654.13(e): 1,500 * 0.50 = 750
     nh_fanf_countable_earned_income: 750
     nh_fanf_income_eligible: true
-    # 1,332.50 - 750 = 582.50
-    nh_fanf: 582.50
+    # 1,332.50 - 750 = 582.50, rounded down to 582.
+    nh_fanf: 582
 
 - name: Case 17, recipient with countable earnings above the payment standard is ineligible.
   period: 2025-01
@@ -572,5 +572,106 @@
     nh_fanf_eligible: true
     # Benefit: 1,275 * 0.50 = 637.50
     nh_fanf_countable_earned_income: 637.50
-    # 1,022 - 637.50 = 384.50
-    nh_fanf: 384.50
+    # 1,022 - 637.50 = 384.50, rounded down to 384.
+    nh_fanf: 384
+
+- name: Case 21, maximum grant for a family of eight in 2025 and 2026.
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 31}
+      child1:
+        age: {2025: 5, 2026: 6}
+      child2:
+        age: {2025: 5, 2026: 6}
+      child3:
+        age: {2025: 5, 2026: 6}
+      child4:
+        age: {2025: 5, 2026: 6}
+      child5:
+        age: {2025: 5, 2026: 6}
+      child6:
+        age: {2025: 5, 2026: 6}
+      child7:
+        age: {2025: 5, 2026: 6}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2025: NH, 2026: NH}
+  output:
+    # 54,150 * 0.60 / 12 = 2,707.50 and 55,720 * 0.60 / 12 = 2,786.
+    nh_fanf_payment_standard:
+      2025-12: 2_707.50
+      2026-03: 2_786
+    # Subtract zero income and round down to whole dollars.
+    nh_fanf:
+      2025-12: 2_707
+      2026-03: 2_786
+
+- name: Case 22, March 2026 recipients on either side of the minimum grant.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NH}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 2
+          min: 25_716
+          max: 25_740
+  output:
+    # 2,143 * 0.50 = 1,071.50 and 2,145 * 0.50 = 1,072.50.
+    nh_fanf_countable_income: [1_071.50, 1_072.50]
+    # Both amounts are below the 1,082 payment standard.
+    nh_fanf_eligible: [true, true]
+    # 1,082 - 1,071.50 = 10.50, rounded down to 10.
+    # 1,082 - 1,072.50 = 9.50, rounded down to 9 and unpaid.
+    nh_fanf: [10, 0]
+
+- name: Case 23, January 2025 recipients at and below the minimum grant.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+      child1:
+        age: 5
+      child2:
+        age: 2
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: NH
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2025
+          count: 2
+          min: 31_740
+          max: 31_848
+  output:
+    # 26,650 * 0.60 / 12 = 1,332.50.
+    nh_fanf_payment_standard: [1_332.50, 1_332.50]
+    # 2,645 * 0.50 = 1,322.50 and 2,654 * 0.50 = 1,327.
+    nh_fanf_countable_income: [1_322.50, 1_327]
+    nh_fanf_eligible: [true, true]
+    # 1,332.50 - 1,322.50 = 10, and 1,332.50 - 1,327 = 5.50.
+    nh_fanf: [10, 0]

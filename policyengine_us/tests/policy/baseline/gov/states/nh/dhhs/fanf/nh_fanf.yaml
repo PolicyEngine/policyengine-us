@@ -1,7 +1,8 @@
 # Tests for NH FANF benefit calculation
-# Formula: Benefit = max(Payment Standard - Net Countable Income, 0)
+# Formula: Subtract net countable income from the payment standard. From the
+# first month beginning after December 17, 2021, round down and pay grants of $10 or more.
 # Benefit is 0 if not eligible (handled by defined_for)
-# Source: SR 97-03 Dated 02/97; FAM 603
+# Source: He-W 670.03(b); SR 97-03 Dated 02/97; FAM 603
 
 - name: Case 1, maximum benefit with zero income.
   period: 2024-01
@@ -56,3 +57,34 @@
   output:
     # max(753 - 800, 0) = 0
     nh_fanf: 0
+
+- name: December 2021 and January 2022 grants below the minimum
+  period: 2021-12
+  input:
+    nh_fanf_eligible:
+      2021-12: true
+      2022-01: true
+    nh_fanf_payment_standard:
+      2021-12: 800
+      2022-01: 800
+    nh_fanf_countable_income:
+      2021-12: 795.50
+      2022-01: 795.50
+  output:
+    # 800 - 795.50 = 4.50. January is the first month beginning after
+    # December 17, 2021, so its rounded $4 grant falls below $10.
+    nh_fanf:
+      2021-12: 4.50
+      2022-01: 0
+
+- name: A ten-dollar grant with float32 noise in countable income
+  period: 2025-01
+  absolute_error_margin: 0
+  input:
+    state_code: NH
+    nh_fanf_eligible: true
+    nh_fanf_payment_standard: 1_332.50
+    nh_fanf_countable_income: 1_322.500122
+  output:
+    # To the cent, 1,332.50 - 1,322.50 = 10. The extra fraction is float32 noise.
+    nh_fanf: 10

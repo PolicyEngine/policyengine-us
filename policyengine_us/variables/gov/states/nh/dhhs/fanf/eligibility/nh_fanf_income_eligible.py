@@ -19,4 +19,6 @@ class nh_fanf_income_eligible(Variable):
         payment_standard = spm_unit("nh_fanf_payment_standard", period)
         # RSA 167:79 III(e) and FAM 611.01: net income must be less than
         # the payment standard.
-        return countable_income < payment_standard
+        rounded_income = np.round(countable_income.astype(np.float64), 2)
+        rounded_standard = np.round(payment_standard.astype(np.float64), 2)
+        return rounded_income < rounded_standard

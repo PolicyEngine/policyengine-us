@@ -1,0 +1,11 @@
+description: New Hampshire rounds Financial Assistance to Needy Families grants down to this dollar increment.
+values:
+  2021-12-17: 1
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Hampshire FANF grant rounding increment
+  reference:
+    - title: He-W 670.03(b)(3), Determination of Grant
+      href: https://gc.nh.gov/rules/state_agencies/he-w600.html

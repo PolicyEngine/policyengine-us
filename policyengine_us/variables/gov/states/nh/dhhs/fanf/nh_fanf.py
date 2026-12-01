@@ -9,6 +9,7 @@ class nh_fanf(Variable):
     definition_period = MONTH
     reference = (
         "https://gc.nh.gov/rsa/html/xii/167/167-77-g.htm",
+        "https://gc.nh.gov/rules/state_agencies/he-w600.html",
         "https://www.dhhs.nh.gov/sr_htm/html/sr_97-03_dated_02_97.htm",
     )
     defined_for = "nh_fanf_eligible"
@@ -18,3 +19,11 @@ class nh_fanf(Variable):
         countable_income = spm_unit("nh_fanf_countable_income", period)
         benefit = max_(payment_standard - countable_income, 0)
         return min_(benefit, payment_standard)
+
+    def formula_2021_12_17(spm_unit, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.fanf
+        benefit = nh_fanf.formula(spm_unit, period, parameters)
+        # Round to cents before flooring to preserve whole-dollar grants.
+        benefit = np.round(benefit.astype(np.float64), 2)
+        grant = np.floor(benefit / p.grant_rounding_step) * p.grant_rounding_step
+        return where(grant >= p.minimum_grant, grant, 0)
