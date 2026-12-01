@@ -8,6 +8,7 @@ class az_dependent_tax_credit_potential(Variable):
     unit = USD
     reference = (
         "https://www.azleg.gov/ars/43/01023.htm",
+        "https://www.azleg.gov/legtext/54leg/1R/laws/0273.pdf#page=102",
         "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01073-01.htm",
         "https://www.azleg.gov/ars/43/01001.htm",
         "https://www.law.cornell.edu/uscode/text/26/152#b_1",
@@ -15,7 +16,7 @@ class az_dependent_tax_credit_potential(Variable):
     definition_period = YEAR
     defined_for = StateCode.AZ
 
-    def formula(tax_unit, period, parameters):
+    def formula_2019(tax_unit, period, parameters):
         person = tax_unit.members
         p = parameters(period).gov.states.az.tax.income.credits.dependent_credit
         # A.R.S. 43-1001(3) gives "dependent" the IRC 152 meaning, and under

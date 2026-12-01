@@ -1,1 +1,1 @@
-Require taxpayers to pay more than half of a parent's or grandparent's support to claim Arizona's exemption. Exclude each relative who receives the exemption from the Arizona dependent credit.
+Corrected Arizona’s parent and grandparent exemption eligibility and prevented the dependent credit from overlapping with that exemption in baseline and reforms.

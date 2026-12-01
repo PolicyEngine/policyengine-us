@@ -248,17 +248,25 @@
 
 - name: Joint filers receive the exemption and no credit for the same parent
   period: 2025
-  input:
-    people:
+  input: &qualifying_parent
+    people: &parent_household
       filer:
         age: 40
         employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
       spouse:
         age: 40
-      parent:
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      parent: &parent
         age: 70
         is_parent_of_filer_or_spouse: true
         is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        az_requires_daily_living_assistance: true
+        az_lived_with_filer_all_year: true
         care_and_support_costs: 10_000
         care_and_support_payments_from_tax_filer: 6_000
     tax_units:
@@ -274,6 +282,8 @@
     az_dependent_tax_credit_potential: 0
     az_dependent_tax_credit: 0
     az_parents_grandparents_exemption: [0, 0, 10_000]
+    # ($60,000 - $31,500 - $10,000) * 2.5% = $462.50.
+    az_income_tax: 462.50
 
 - name: Joint filers receive the exemption for a grandparent and the credit for a child
   period: 2026
@@ -282,12 +292,18 @@
       filer:
         age: 40
         employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
       spouse:
         age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
       grandparent:
         age: 75
         is_grandparent_of_filer_or_spouse: true
         is_tax_unit_dependent: true
+        az_requires_daily_living_assistance: true
+        az_lived_with_filer_all_year: true
         care_and_support_costs: 10_000
         care_and_support_payments_from_tax_filer: 6_000
       child:
@@ -306,3 +322,83 @@
     az_dependent_tax_credit_potential: 125
     az_dependent_tax_credit: 125
     az_parents_grandparents_exemption: [0, 0, 10_000, 0]
+
+- name: Joint filers receive the exemption and no credit for the same parent in 2026
+  period: 2026
+  input: *qualifying_parent
+  output:
+    # The $10,000 exemption displaces the $25 credit.
+    # ($60,000 - $32,200 - $10,000) * 2.5% = $445.
+    az_parents_grandparents_exemption: [0, 0, 10_000]
+    az_dependent_tax_credit: 0
+    az_income_tax: 445
+
+- name: Dependent parent can perform daily activities unassisted
+  period: 2025
+  input:
+    <<: *qualifying_parent
+    people:
+      <<: *parent_household
+      parent:
+        <<: *parent
+        az_requires_daily_living_assistance: false
+  output: &parent_credit_only
+    # No exemption. ($60,000 - $31,500) * 2.5% - $25 = $687.50.
+    az_parents_grandparents_exemption: [0, 0, 0]
+    az_dependent_tax_credit_potential: 25
+    az_dependent_tax_credit: 25
+    az_income_tax: 687.50
+
+- name: Dependent parent lived elsewhere for part of the year
+  period: 2025
+  input:
+    <<: *qualifying_parent
+    people:
+      <<: *parent_household
+      parent:
+        <<: *parent
+        az_lived_with_filer_all_year: false
+  # No exemption. ($60,000 - $31,500) * 2.5% - $25 = $687.50.
+  output: *parent_credit_only
+
+- name: Negative support costs and payments do not qualify for the exemption
+  period: 2025
+  input:
+    <<: *qualifying_parent
+    people:
+      <<: *parent_household
+      parent:
+        <<: *parent
+        care_and_support_costs: -10_000
+        care_and_support_payments_from_tax_filer: -6_000
+  # Two negative amounts cannot establish qualifying support.
+  # ($60,000 - $31,500) * 2.5% - $25 = $687.50.
+  output: *parent_credit_only
+
+- name: Qualifying parent and child before the dependent credit took effect
+  period: 2018
+  input: &parent_and_child
+    people:
+      <<: *parent_household
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [filer, spouse, parent, child], filing_status: JOINT}}
+    households: {household: {members: [filer, spouse, parent, child], state_code: AZ}}
+  output:
+    # $6,000 / $10,000 = 60%, so the parent qualifies for $10,000.
+    # The dependent credit began in 2019, so the credit is $0 in 2018.
+    az_parents_grandparents_exemption: [0, 0, 10_000, 0]
+    az_dependent_tax_credit_potential: 0
+
+- name: Qualifying parent and child in the first year of the dependent credit
+  period: 2019
+  input: *parent_and_child
+  output: &historical_parent_and_child
+    # The exempt parent contributes $0 and the child contributes $100.
+    az_parents_grandparents_exemption: [0, 0, 10_000, 0]
+    az_dependent_tax_credit_potential: 100
+
+- name: Qualifying parent and child in the second year of the dependent credit
+  period: 2020
+  input: *parent_and_child
+  # The exempt parent contributes $0 and the child contributes $100.
+  output: *historical_parent_and_child
