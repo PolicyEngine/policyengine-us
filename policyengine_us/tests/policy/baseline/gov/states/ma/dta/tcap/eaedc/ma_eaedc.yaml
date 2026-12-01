@@ -225,3 +225,31 @@
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
     ma_eaedc: 0  # because tafdc is higher than eaedc    
+
+- name: SSI denial for an elderly applicant held in a Massachusetts jail
+  period: 2026-01
+  input:
+    age: 70
+    state_code: MA
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: true
+  output:
+    # SSI and EAEDC each bar payment in this case. The grants are both $0.
+    ssi: 0
+    ma_eaedc_eligible_elderly_present: false
+    ma_eaedc: 0
+
+- name: SSI denial for a disabled adult held in a Massachusetts jail
+  period: 2026-01
+  input:
+    age: 40
+    is_disabled: true
+    is_ssi_disabled: true
+    state_code: MA
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: true
+  output:
+    # SSI and EAEDC each bar payment in this case. The grants are both $0.
+    ssi: 0
+    ma_eaedc_eligible_disabled_head_or_spouse: false
+    ma_eaedc: 0

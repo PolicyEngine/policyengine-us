@@ -326,3 +326,28 @@
     ssi_resources_deemed_from_ineligible_parent: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     ssi_resources_deemed_from_ineligible_spouse: [3001, 0, 0, 0, 0, 0, 0, 0, 0]
     meets_ssi_resource_test: [true, true, true, true, true, true, true, true, true]
+
+- name: An institutionalized spouse's assets do not count for the spouse at home
+  period: 2026-01
+  input:
+    people:
+      jailed:
+        age: {"2026": 72}
+        is_tax_unit_head: true
+        ssi_in_public_institution_full_month: true
+        ssi_countable_resources:
+          "2026": 4_000
+      at_home:
+        age: {"2026": 70}
+        is_tax_unit_spouse: true
+        ssi_countable_resources:
+          "2026": 1_000
+    marital_units:
+      couple:
+        members: [jailed, at_home]
+  output:
+    # $4,000 exceeds $2,000. The spouse at home's $1,000 is below $2,000.
+    meets_ssi_resource_test: [false, true]
+    is_ssi_eligible: [false, true]
+    # The inmate gets $0. The spouse at home gets $994 minus $0 income.
+    ssi: [0, 994]

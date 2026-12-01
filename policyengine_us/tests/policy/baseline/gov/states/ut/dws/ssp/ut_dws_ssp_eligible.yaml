@@ -188,6 +188,7 @@
       person1:
         age: 72
         is_incarcerated: true
+        ssi_in_public_institution_full_month: true
         receives_ssi: true
       person2:
         age: 45
@@ -317,15 +318,13 @@
         age: 72
         is_tax_unit_head: true
         is_incarcerated: true
+        ssi_in_public_institution_full_month: true
       person2:
         age: 70
         is_tax_unit_spouse: true
-    # The spouses live apart for SSI during the month of incarceration.
     marital_units:
-      marital_unit1:
-        members: [person1]
-      marital_unit2:
-        members: [person2]
+      marital_unit:
+        members: [person1, person2]
     spm_units:
       spm_unit:
         members: [person1, person2]

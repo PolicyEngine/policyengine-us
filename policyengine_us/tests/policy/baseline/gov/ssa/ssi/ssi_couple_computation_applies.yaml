@@ -165,3 +165,31 @@
   output:
     ssi_claim_is_joint: [true, true, false]
     ssi_couple_computation_applies: [true, true, false]
+
+- name: One full month in jail with the same annual marital unit
+  period: 2026-01
+  input:
+    people:
+      jailed:
+        age: 72
+        is_tax_unit_head: true
+        ssi_in_public_institution_full_month:
+          2026-01: false
+          2026-02: true
+          2026-03: false
+      at_home:
+        age: 70
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [jailed, at_home]
+  output:
+    ssi_couple_computation_applies:
+      2026-01: [true, true]
+      2026-02: [false, false]
+      2026-03: [true, true]
+    # In January and March, $1,491 / 2 each. In February, $0 and $994.
+    ssi:
+      2026-01: [745.5, 745.5]
+      2026-02: [0, 994]
+      2026-03: [745.5, 745.5]

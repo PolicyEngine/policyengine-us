@@ -16,14 +16,12 @@ class is_ssi_eligible(Variable):
         is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
         meets_immigration_status = is_qualified_noncitizen | is_citizen
 
-        return abd_person & meets_resource_test & meets_immigration_status
-
-    def formula_1974_01_01(person, period, parameters):
-        # A true incarceration flag represents residence for the full month.
-        incarcerated = person("is_incarcerated", period)
-        medicaid_facility = person(
-            "ssi_lives_in_medical_treatment_facility", period
-        ) & person("ssi_medicaid_pays_majority_of_care", period)
-        return is_ssi_eligible.formula(person, period, parameters) & (
-            ~incarcerated | medicaid_facility
+        institutional_exclusion = person(
+            "ssi_public_institution_exclusion_applies", period
+        )
+        return (
+            abd_person
+            & meets_resource_test
+            & meets_immigration_status
+            & ~institutional_exclusion
         )
