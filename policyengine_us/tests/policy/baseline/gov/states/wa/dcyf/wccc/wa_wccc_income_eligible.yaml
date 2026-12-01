@@ -208,3 +208,48 @@
     # Size 2 monthly limit at 65% SMI = $4,827.156.
     # Income $58,000/yr = $4,833.333/mo, above limit -> ineligible.
     wa_wccc_income_eligible: false
+
+- name: January reapplicants at and above 65% SMI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+        is_wccc_enrolled: true
+      spouse:
+        age: 31
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      child1: &january_child
+        age: 2
+        is_tax_unit_dependent: true
+        wa_wccc_provider_type: CENTER
+      child2: *january_child
+    spm_units:
+      unit:
+        members: &january_members [parent, spouse, child1, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+        snap: 0
+    tax_units:
+      tax:
+        members: *january_members
+    households:
+      home:
+        members: *january_members
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+    axes:
+      - - name: employment_income
+          period: "2026"
+          index: 0
+          count: 2
+          min: 90_553.45
+          max: 90_566
+  output:
+    # $139,313 × 65% = $90,553.45. The inclusive limit accepts equality.
+    # $28,800 / 12 − $215 = $2,185. The cap is 2 × 23 × $56.14 = $2,582.44.
+    wa_wccc_income_eligible: [true, false]
+    wa_wccc_eligible: [true, false]
+    wa_wccc: [2_185, 0]
