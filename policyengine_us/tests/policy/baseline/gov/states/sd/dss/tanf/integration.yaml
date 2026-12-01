@@ -210,9 +210,8 @@
     sd_tanf_eligible: false
     sd_tanf: 0
 
-- name: Scenario 5 - Child support excluded from countable unearned income.
-  # Per ARSD 67:10:03:04, child support is excluded from countable income
-  # Social security is counted; child support is not
+- name: Scenario 5 - No child support was available to the assistance unit.
+  # ARSD 67:10:03:02 counts child support made available to the unit.
   period: 2024-01
   absolute_error_margin: 0.5
   input:
@@ -221,7 +220,8 @@
         age: 30
         employment_income_before_lsr: 4_800  # $400/month earned
         social_security: 1_200  # $100/month unearned (counted)
-        child_support_received: 600  # $50/month (excluded)
+        child_support_received: 600  # $50/month reported before pass-through
+        sd_tanf_child_support_received: 0
       person2:
         age: 5
         is_in_k12_school: true
@@ -243,7 +243,7 @@
     # Monthly gross earned income: $400
     # Countable earned: (400 - 90) x 0.80 = $248
     # Monthly gross unearned: $100 (SS) + $50 (child support) = $150
-    # Countable unearned: $150 - $50 (child support excluded) = $100
+    # Countable unearned: $100 Social Security + $0 available support = $100
     # Countable income: $248 + $100 = $348
     # Payment standard (family of 3): $701
     # Benefit: $701 - $348 = $353
@@ -388,9 +388,11 @@
       parent:
         age: {2026: 30}
         taxable_interest_income: {2026: 1_200}
+        sd_tanf_non_trust_interest: 100
       child:
         age: {2026: 16}
-        is_in_secondary_school: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
         employment_income_before_lsr: {2026: 4_800}
     tax_units:
       tax_unit:
@@ -418,7 +420,8 @@
         age: {2026: 30}
       child:
         age: {2026: 16}
-        is_in_secondary_school: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
         employment_income_before_lsr: {2026: 4_800}
     tax_units:
       tax_unit:
@@ -442,6 +445,7 @@
       parent:
         age: {2026: 30}
         taxable_interest_income: {2026: 1_200}
+        sd_tanf_non_trust_interest: 100
       child:
         age: {2026: 16}
         is_in_secondary_school: {2026: true}
@@ -457,7 +461,7 @@
     sd_tanf_countable_unearned_income: 0
     sd_tanf: 601
 
-- name: Exempt interest leaves Social Security in countable income.
+- name: Exempt interest leaves Social Security and passed-through support countable.
   period: 2026-07
   input:
     people:
@@ -467,6 +471,8 @@
         tax_exempt_interest_income: {2026: 600}
         social_security: {2026: 1_200}
         child_support_received: {2026: 720}
+        sd_tanf_non_trust_interest: 100
+        sd_tanf_child_support_received: 60
       child:
         age: {2026: 8}
     spm_units:
@@ -477,10 +483,10 @@
         members: [parent, child]
         state_code: {2026: SD}
   output:
-    # Countable unearned = $260 - $100 interest - $60 support received = $100.
-    # Grant = $601 - $100 = $501.
-    sd_tanf_countable_unearned_income: 100
-    sd_tanf: 501
+    # Countable unearned = $100 Social Security + $60 passed through = $160.
+    # Grant = $601 - $160 = $441.
+    sd_tanf_countable_unearned_income: 160
+    sd_tanf: 441
 
 - name: Legally mandated child support paid reduces countable income.
   period: 2026-07
@@ -489,7 +495,8 @@
       parent:
         age: {2026: 30}
         employment_income_before_lsr: {2026: 4_800}
-        child_support_expense: {2026: 1_200}
+        sd_tanf_is_assistance_unit_member: true
+        sd_tanf_child_support_paid: 100
       child:
         age: {2026: 8}
     spm_units:
@@ -513,7 +520,8 @@
       parent:
         age: {2026: 30}
         employment_income_before_lsr: {2026: 4_800}
-        child_support_expense: {2026: 3_600}
+        sd_tanf_is_assistance_unit_member: true
+        sd_tanf_child_support_paid: 300
       child:
         age: {2026: 8}
     spm_units:
@@ -527,3 +535,130 @@
     # Countable income = max($248 - $300, $0) = $0. Grant = $601.
     sd_tanf_countable_income: 0
     sd_tanf: 601
+
+- name: An 18-year-old full-time secondary student's wages are exempt.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: FULL_TIME_SECONDARY
+        tanf_gross_earned_income: 400
+    households:
+      household: {members: [parent, child], state_code: {2026: SD}}
+  output:
+    # All $400 is exempt. Grant = $601 - $0 = $601.
+    sd_tanf_countable_earned_income_person: [0, 0]
+    sd_tanf: 601
+
+- name: Trust interest remains countable alongside Social Security.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        taxable_interest_income: {2026: 1_800}
+        sd_tanf_non_trust_interest: 50
+        social_security: {2026: 6_600}
+      child: {age: {2026: 8}}
+    households:
+      household: {members: [parent, child], state_code: {2026: SD}}
+  output:
+    # Of $150 interest, $50 is from savings and $100 is from a trust.
+    # $100 + $550 = $650, above the $601 standard, so the grant is $0.
+    sd_tanf_countable_unearned_income: 650
+    sd_tanf_countable_income: 650
+    sd_tanf_income_eligible: false
+    sd_tanf: 0
+
+- name: Support passed through once counts only in the month received.
+  period: 2026-07
+  input:
+    state_code: {2026: SD}
+    child_support_received: {2026: 1200}
+    sd_tanf_child_support_received: {2026-07: 60}
+  output:
+    # Of the generic $1,200, only $60 was made available in July and $0 in August.
+    sd_tanf_countable_unearned_income: {2026-07: 60, 2026-08: 0}
+
+- name: Only assistance-unit members can deduct child support paid.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}, tanf_gross_earned_income: 400}
+      child: {age: {2026: 8}}
+      ssi_recipient:
+        age: {2026: 34}
+        receives_ssi: true
+        sd_tanf_is_assistance_unit_member: true
+        sd_tanf_child_support_paid: 100
+      nonmember:
+        age: {2026: 40}
+        sd_tanf_child_support_paid: 100
+    spm_units:
+      unit: {members: [parent, child, ssi_recipient, nonmember]}
+    households:
+      household: {members: [parent, child, ssi_recipient, nonmember], state_code: {2026: SD}}
+  output:
+    # The nonmember and the SSI recipient each deduct $0.
+    # Countable earnings are ($400 - $90) x 0.80 = $248.
+    sd_tanf_countable_income: 248
+
+- name: Support for a child in the same household is not deductible.
+  period: 2026-07
+  input:
+    state_code: {2026: SD}
+    tanf_gross_earned_income: 400
+    sd_tanf_is_assistance_unit_member: true
+    child_support_expense: {2026: 1_200}
+  output:
+    # None of the $100 generic monthly expense qualifies. ($400 - $90) x 0.80 = $248.
+    sd_tanf_countable_income: 248
+
+- name: A single $1,200 payment is deducted in July only.
+  period: 2026-07
+  input:
+    state_code: {2026: SD}
+    tanf_gross_earned_income: {2026-07: 400, 2026-08: 400}
+    child_support_expense: {2026: 1_200}
+    sd_tanf_is_assistance_unit_member: {2026-07: true, 2026-08: true}
+    sd_tanf_child_support_paid: {2026-07: 1_200}
+  output:
+    # Earnings: ($400 - $90) x 0.80 = $248 each month.
+    # July: max($248 - $1,200, $0) = $0. August: $248 - $0 = $248.
+    sd_tanf_countable_income: {2026-07: 0, 2026-08: 248}
+
+- name: Negative payments do not offset a second payer's deduction.
+  period: 2026-07
+  input:
+    people:
+      first_parent:
+        age: {2026: 36}
+        tanf_gross_earned_income: 400
+        sd_tanf_is_assistance_unit_member: true
+        sd_tanf_child_support_paid: -100
+      second_parent:
+        age: {2026: 37}
+        sd_tanf_is_assistance_unit_member: true
+        sd_tanf_child_support_paid: 100
+      child: {age: {2026: 8}}
+    households:
+      household: {members: [first_parent, second_parent, child], state_code: {2026: SD}}
+  output:
+    # Earnings: ($400 - $90) x 0.80 = $248. Deduct $0 + $100, leaving $148.
+    sd_tanf_countable_income: 148
+
+- name: The August 1997 support rule first applies in the September calculation.
+  period: 1997-09
+  input:
+    state_code: {1997: SD}
+    sd_tanf_countable_earned_income: {1997-08: 248, 1997-09: 248}
+    sd_tanf_countable_unearned_income: {1997-08: 0, 1997-09: 0}
+    sd_tanf_is_assistance_unit_member: {1997-08: true, 1997-09: true}
+    sd_tanf_child_support_paid: {1997-08: 100, 1997-09: 100}
+  output:
+    # August: $248. September: $248 - $100 = $148.
+    sd_tanf_countable_income: {1997-08: 248, 1997-09: 148}

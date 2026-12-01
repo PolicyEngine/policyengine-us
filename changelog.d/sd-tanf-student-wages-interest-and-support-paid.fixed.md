@@ -1,1 +1,1 @@
-Exempt earnings of dependent students under age 18 and non-trust interest from South Dakota TANF income. Deduct legally mandated child support paid.
+Corrected South Dakota TANF income to exempt qualifying student wages at the applicable half-time or full-time threshold and non-trust interest, count available child support received, and deduct qualifying child support paid by assistance-unit members in the payment month.

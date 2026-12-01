@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.sd.dss.tanf.eligibility.sd_tanf_school_attendance import (
+    SDTANFSchoolAttendance,
+)
 
 
 class sd_tanf_countable_earned_income_person(Variable):
@@ -10,7 +13,7 @@ class sd_tanf_countable_earned_income_person(Variable):
     reference = (
         "https://sdlegislature.gov/api/Rules/67%3A10%3A03%3A03.html",
         "https://sdlegislature.gov/api/Rules/Archived/7076.pdf#page=1",
-        "https://sdlegislature.gov/Rules/Administrative/67:10:03:05",
+        "https://sdlegislature.gov/api/Rules/67%3A10%3A03%3A05.html",
     )
     defined_for = StateCode.SD
 
@@ -23,14 +26,19 @@ class sd_tanf_countable_earned_income_person(Variable):
         return after_flat * (1 - p.percentage)
 
     def formula_2009_12_21(person, period, parameters):
-        year = period.this_year
-        is_student = person("is_in_k12_school", year) | person(
-            "is_in_secondary_school", year
+        age = person("monthly_age", period)
+        attendance = person("sd_tanf_school_attendance", period)
+        full_time_secondary = attendance == SDTANFSchoolAttendance.FULL_TIME_SECONDARY
+        at_least_half_time = attendance != SDTANFSchoolAttendance.BELOW_HALF_TIME
+        student_of_eligible_age = ((age < 18) & at_least_half_time) | (
+            (age < 19) & full_time_secondary
         )
-        is_dependent_child = person("is_child", year) & person(
-            "is_tax_unit_dependent", year
+        meets_dependency_conditions = person(
+            "sd_tanf_meets_child_dependency_conditions", period
         )
         countable_earned = sd_tanf_countable_earned_income_person.formula(
             person, period, parameters
         )
-        return where(is_dependent_child & is_student, 0, countable_earned)
+        return where(
+            student_of_eligible_age & meets_dependency_conditions, 0, countable_earned
+        )

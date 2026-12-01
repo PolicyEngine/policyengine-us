@@ -23,5 +23,10 @@ class sd_tanf_countable_unearned_income(Variable):
         countable_unearned = sd_tanf_countable_unearned_income.formula(
             spm_unit, period, parameters
         )
-        # Treat the general interest input as non-trust interest.
-        return countable_unearned - add(spm_unit, period, ["interest_income"])
+        interest = add(spm_unit.members, period, ["interest_income"])
+        non_trust_interest = spm_unit.members("sd_tanf_non_trust_interest", period)
+        exempt_interest = min_(max_(non_trust_interest, 0), max_(interest, 0))
+        support_received = spm_unit.members("sd_tanf_child_support_received", period)
+        return countable_unearned + spm_unit.sum(
+            max_(support_received, 0) - exempt_interest
+        )

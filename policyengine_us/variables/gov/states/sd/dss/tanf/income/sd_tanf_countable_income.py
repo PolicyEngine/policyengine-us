@@ -9,7 +9,8 @@ class sd_tanf_countable_income(Variable):
     definition_period = MONTH
     reference = (
         "https://sdlegislature.gov/api/Rules/67%3A10%3A03%3A04.html",
-        "https://sdlegislature.gov/Rules/Administrative/67:10:05:02",
+        "https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A05.html",
+        "https://sdlegislature.gov/api/Rules/67%3A10%3A05%3A02.html",
     )
     defined_for = StateCode.SD
 
@@ -24,5 +25,12 @@ class sd_tanf_countable_income(Variable):
         countable_income = sd_tanf_countable_income.formula(
             spm_unit, period, parameters
         )
-        support_paid = add(spm_unit, period, ["child_support_expense"])
-        return max_(countable_income - support_paid, 0)
+        is_member = spm_unit.members("sd_tanf_is_assistance_unit_member", period)
+        receives_ssi = spm_unit.members("receives_ssi", period) | (
+            spm_unit.members("ssi", period) > 0
+        )
+        support_paid = spm_unit.members("sd_tanf_child_support_paid", period)
+        deductible_support = spm_unit.sum(
+            where(is_member & ~receives_ssi, max_(support_paid, 0), 0)
+        )
+        return max_(countable_income - deductible_support, 0)
