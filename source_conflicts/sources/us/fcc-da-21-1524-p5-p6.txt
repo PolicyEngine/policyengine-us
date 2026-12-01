@@ -1,4 +1,6 @@
 Source: https://docs.fcc.gov/public/attachments/DA-21-1524A1.pdf#page=5
+Retrieval date: unrecorded. The source PDF returned HTTP 403 when checked on 2026-11-30.
+SHA-256 (extracted text below): 13a30ce84b97bb55a5e86ec79c50bc6705676f1c439554a2968b18d4e518c885
 PDF pages 5-6, paragraphs 14-15, text extracted with pdftotext -layout (poppler); page headers and footnotes excluded.
 
         14.      Households Eligible for the 60-day Transition Period. The Infrastructure Act provides

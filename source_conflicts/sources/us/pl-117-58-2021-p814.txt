@@ -1,4 +1,6 @@
 Source: https://www.govinfo.gov/content/pkg/PLAW-117publ58/pdf/PLAW-117publ58.pdf#page=814
+Retrieved: 2026-11-30
+SHA-256 (source PDF): 9f5806990c5b1a7561132fb159782891ecfb1b64bfd130b07701de7efe2aa853
 PDF page 814 (printed 135 Stat. 1242), legal text extracted with pdftotext -layout -x 85 -y 80 -W 445 -H 640 (poppler); production footers excluded.
 
 135 STAT. 1242             PUBLIC LAW 117–58—NOV. 15, 2021

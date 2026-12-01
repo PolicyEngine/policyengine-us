@@ -391,3 +391,50 @@
     acp_may_2024_discount: 0
   output:
     acp: 330
+
+# Four months pay $120 non-Tribal and $300 Tribal. May adds $0 and min($60, $35, $100).
+- name: A negative May discount floors at zero and a large one caps at reimbursement
+  period: 2024
+  input:
+    people:
+      negative: {age: 25}
+      large: {age: 25}
+    spm_units:
+      negative_home:
+        members: [negative]
+        is_acp_eligible: true
+        broadband_cost_after_lifeline: 1200
+        acp_may_2024_discount: -1
+      large_home:
+        members: [large]
+        is_acp_eligible: true
+        broadband_cost_after_lifeline: 1200
+        acp_may_2024_discount: 60
+    households:
+      non_tribal: {members: [negative], state_code: TX, is_on_tribal_land: false}
+      tribal: {members: [large], state_code: AK, is_on_tribal_land: true}
+  output:
+    acp: [120, 335]
+
+# No month is funded in 2025, and the period contains zero May 2024 billing months.
+- name: A May 2024 specific discount has no default in a year without May 2024
+  period: 2025
+  input:
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1200
+  output:
+    acp: 0
+    acp_may_2024_discount: 0
+
+# June 2023-April 2024 pays 11 × $30. May adds the default $14, for $344.
+- name: A rolling year ending in May 2024 uses the default May discount
+  period: year:2023-06
+  input:
+    is_ebb_eligible: false
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 1_200
+  output:
+    acp_may_2024_discount: 14
+    acp: 344

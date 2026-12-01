@@ -265,9 +265,9 @@
     ebb: 180
     acp: 180
 
-# Calculated IRS gross income is $38,000, or 190% of the $20,000 guideline.
-# Both discounts are $360 / 12 = $30. There is no reduction, so ACP pays 12 × $30.
-- name: Calculated IRS gross income qualifies a household with dependent wages for ACP
+# ($38,000 + $4,000) / $20,000 = 210%, above ACP's 200% limit.
+# EBB pays 2 × ($360 / 12) = $60 because ACP would pay $0.
+- name: Dependent wages can put an enrolled household above the ACP limit
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -314,10 +314,10 @@
         members: [parent, student]
         state_code: TX
   output:
-    fcc_fpg_ratio: 1.9
-    is_acp_eligible: true
-    ebb: 0
-    acp: 360
+    fcc_fpg_ratio: 2.1
+    is_acp_eligible: false
+    ebb: 60
+    acp: 0
 
 # $40,000 is 200% of the guideline, at ACP's inclusive limit. Both discounts are $30.
 - name: A dependent's supplied gross income at the ACP income limit leaves ACP in place
@@ -374,9 +374,10 @@
     ebb: 0
     acp: 360
 
-# Calculated IRS gross income is $17,500, or 87.5% of the $20,000 guideline.
-# Both discounts are $360 / 12 = $30. There is no reduction, so ACP pays 12 × $30.
-- name: Calculated IRS gross income qualifies a household with dependent survivor benefits for ACP
+# Taxable survivor benefits are 50% × ($22,000 + $10,000 / 2 - $25,000) = $1,000.
+# ($17,500 + $22,000 + $1,000) / $20,000 = 202.5%, above ACP's limit.
+# EBB pays 2 × ($360 / 12) = $60 because ACP would pay $0.
+- name: Taxable dependent survivor benefits can put an enrolled household above the ACP limit
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -424,10 +425,10 @@
         members: [parent, student]
         state_code: TX
   output:
-    fcc_fpg_ratio: 0.875
-    is_acp_eligible: true
-    ebb: 0
-    acp: 360
+    fcc_fpg_ratio: 2.025
+    is_acp_eligible: false
+    ebb: 60
+    acp: 0
 
 # $359.88 / 12 = $29.99, under both caps, so only ACP pays.
 - name: A cost one cent a month below the ACP cap has no legacy reduction
@@ -454,3 +455,70 @@
   output:
     ebb: 60.02
     acp: 300
+
+# $12,500 - $6,500 = $6,000 in wages. $6,500 - $5,000 = $1,500 in taxable care benefits.
+# ($33,500 + $6,000 + $1,500) / $20,000 = 205%, above ACP's 200% limit.
+# EBB pays 2 × ($360 / 12) = $60 because ACP would pay $0.
+- name: A dependent's taxable employer care excess crosses the ACP income limit
+  period: 2022
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      parent: {age: 40, employment_income: 33500}
+      student:
+        age: 18
+        employment_income: 12500
+        dependent_care_employer_benefits: 6500
+        is_tax_unit_dependent: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      student_unit: {members: [student]}
+    families:
+      family: {members: [parent, student]}
+    tax_units:
+      tax:
+        members: [parent, student]
+        filing_status: SINGLE
+        count_cdcc_eligible: 1
+        dependent_care_assistance_qualified_expenses: 6500
+    spm_units:
+      spm:
+        members: [parent, student]
+        spm_unit_fpg: 20000
+        experienced_covid_income_loss: true
+        enrolled_in_ebb: true
+        broadband_cost_after_lifeline: 360
+        lifeline: 0
+        snap: 0
+    households:
+      home: {members: [parent, student], state_code: TX}
+  output:
+    taxable_dependent_care_benefits: [0, 1500]
+    fcc_fpg_ratio: 2.05
+    is_acp_eligible: false
+    ebb: 60
+    acp: 0
+
+# At $100/month, EBB pays 2 × $50 and ACP pays 10 × $30.
+# At $30/month, both discounts are $30, so ACP pays all 12 months.
+- name: Legacy payments are allocated separately across eligible SPM units
+  period: 2022
+  input:
+    people:
+      higher_bill: {age: 25, pell_grant: 100}
+      equal_bill: {age: 25, pell_grant: 100}
+    spm_units:
+      higher:
+        members: [higher_bill]
+        enrolled_in_ebb: true
+        broadband_cost_after_lifeline: 1200
+      equal:
+        members: [equal_bill]
+        enrolled_in_ebb: true
+        broadband_cost_after_lifeline: 360
+    households:
+      higher_home: {members: [higher_bill], state_code: TX}
+      equal_home: {members: [equal_bill], state_code: TX}
+  output:
+    ebb: [100, 0]
+    acp: [300, 360]

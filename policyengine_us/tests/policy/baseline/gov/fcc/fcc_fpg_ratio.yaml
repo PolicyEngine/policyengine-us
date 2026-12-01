@@ -31,7 +31,7 @@
   output:
     fcc_fpg_ratio: 3
 
-- name: The FCC ratio uses calculated IRS gross income for a household with dependent wages
+- name: The FCC ratio includes dependent wages
   period: 2022
   input:
     people:
@@ -62,9 +62,9 @@
         members: [parent, student]
         state_code: TX
   output:
-    # Calculated IRS gross income is $38,000 + $0; $38,000 / $20,000 = 1.9.
+    # IRS gross income excludes the dependent. FCC income is ($38,000 + $4,000) / $20,000.
     irs_gross_income: [38_000, 0]
-    fcc_fpg_ratio: 1.9
+    fcc_fpg_ratio: 2.1
 
 - name: A dependent's supplied gross income counts once
   period: 2022
@@ -103,7 +103,7 @@
     irs_gross_income: [36_000, 4_000]
     fcc_fpg_ratio: 2
 
-- name: The FCC ratio uses calculated IRS gross income for a household with dependent survivor benefits
+- name: The FCC ratio includes the taxable part of a dependent's survivor benefits
   period: 2022
   absolute_error_margin: 0.0001
   input:
@@ -137,10 +137,9 @@
         state_code: TX
   output:
     # The student's benefits are taxable at 50% × ($22,000 + $5,000 - $25,000)
-    # = $1,000 (26 U.S.C. 86). Calculated IRS gross income for the student
-    # is $0, so the FCC ratio is ($17,500 + $0) / $20,000 = 0.875.
+    # = $1,000 (26 U.S.C. 86). FCC income is ($17,500 + $22,000 + $1,000) / $20,000.
     dependent_taxable_social_security: [0, 1_000]
-    fcc_fpg_ratio: 0.875
+    fcc_fpg_ratio: 2.025
 
 - name: Excluded 2020 unemployment leaves a New York household eligible for Lifeline
   period: 2020

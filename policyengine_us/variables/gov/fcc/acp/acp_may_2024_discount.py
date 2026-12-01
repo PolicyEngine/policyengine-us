@@ -10,7 +10,8 @@ class acp_may_2024_discount(Variable):
     label = "ACP discount passed through in May 2024"
     documentation = (
         "Dollar discount passed through in May 2024. Enter zero if no discount "
-        "was passed through. The default assumes the applicable May reimbursement ceiling."
+        "was passed through. The default is the applicable reimbursement ceiling "
+        "for annual periods containing May 2024 and zero otherwise."
     )
     definition_period = YEAR
     unit = USD
@@ -20,6 +21,9 @@ class acp_may_2024_discount(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        if MAY_2024 not in period.get_subperiods(MONTH):
+            return 0
+
         amount = parameters(MAY_2024.stop).gov.fcc.acp.amount
         tribal = spm_unit.household("is_on_tribal_land", period)
         return where(tribal, amount.tribal, amount.standard)
