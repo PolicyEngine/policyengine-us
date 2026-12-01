@@ -1,0 +1,123 @@
+- name: A dependent child can file separately and still qualify for the exemption.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 17, parent_1_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 9_600}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      parent_tax: {members: [parent]}
+      child_tax: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: WV}
+  output:
+    # Exclude $9,600 / 12 = $800. Gross $0 <= $786 and the grant is $480 - $0.
+    wv_works_earned_income_exempt: [false, true]
+    wv_works_countable_earned_income: 0
+    wv_works_income_eligible: true
+    wv_works_eligible: true
+    wv_works: 480
+
+- name: An out-of-school minor parent heading a unit counts earnings with inferred tax roles.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, is_parent: true, employment_income_before_lsr: 4_800}
+      child: {age: 1}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WV}
+  output:
+    # Gross is $4,800 / 12 = $400. Count $400 * 60% = $240 and pay $480 - $240.
+    wv_works_earned_income_exempt: [false, true]
+    wv_works_income_eligible: true
+    wv_works_countable_earned_income: 240
+    wv_works_eligible: true
+    wv_works: 240
+
+- name: An out-of-school minor parent heading a unit counts earnings with explicit tax roles.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, is_parent: true, tax_unit_role_input: HEAD, employment_income_before_lsr: 4_800}
+      child: {age: 1, tax_unit_role_input: DEPENDENT}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WV}
+  output:
+    # Gross is $4,800 / 12 = $400. Count $400 * 60% = $240 and pay $480 - $240.
+    wv_works_earned_income_exempt: [false, true]
+    wv_works_countable_earned_income: 240
+    wv_works: 240
+
+- name: A minor parent heading a unit starts secondary school in September.
+  period: 2026-08
+  input:
+    people:
+      parent:
+        age: {2026: 17}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 4_800}
+        is_in_secondary_school: {2026: true}
+        wv_works_in_secondary_school: {2026-08: false, 2026-09: true}
+      child:
+        age: {2026: 1}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WV}}
+  output:
+    # August counts $4,800 / 12 * 60% = $240 and pays $480 - $240.
+    # September excludes all $400 and pays $480 - $0.
+    wv_works_earned_income_exempt:
+      2026-08: [false, true]
+      2026-09: [true, true]
+    wv_works_countable_earned_income: {2026-08: 240, 2026-09: 0}
+    wv_works: {2026-08: 240, 2026-09: 480}
+
+- name: Two exempt earners leave gross income at the limit before dependent care.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 10_800, pension_income: 1_092}
+      child_a: {age: 17, employment_income_before_lsr: 9_600}
+      child_b: {age: 16, employment_income_before_lsr: 4_800}
+    spm_units:
+      family: {members: [parent, child_a, child_b], childcare_expenses: 1_800}
+    tax_units:
+      family: {members: [parent, child_a, child_b]}
+    households:
+      home: {members: [parent, child_a, child_b], state_code: WV}
+  output:
+    # Exclude both minors' wages. Gross = $900 + $91 = $991, at the limit.
+    # Countable wages = $900 * 60% - $150 = $390. Grant = $542 - $390 - $91.
+    wv_works_earned_income_exempt: [false, true, true]
+    wv_works_income_eligible: true
+    wv_works_countable_earned_income: 390
+    wv_works: 61
+
+- name: An exempt minor's business loss cannot offset the adult's earnings.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 9_600}
+      child: {age: 17, self_employment_income_before_lsr: -1_200}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WV}
+  output:
+    # Exclude -$1,200 / 12 = -$100. Gross $800 > $786, so the grant is $0.
+    # Countable wages = $800 * 60% = $480.
+    wv_works_income_eligible: false
+    wv_works_countable_earned_income: 480
+    wv_works: 0

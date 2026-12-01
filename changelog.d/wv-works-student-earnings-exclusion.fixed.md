@@ -1,1 +1,1 @@
-Exclude dependent minors’ earnings and qualifying minor parents’ earnings from the West Virginia WORKS gross income test and benefit calculation.
+Excluded qualifying minors’ earnings from West Virginia WORKS and applied the net income limit when determining eligibility.

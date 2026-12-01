@@ -16120,6 +16120,10 @@ candidates:
     - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_earned_income_exempt.py
     - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_income_eligible.py
     - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_countable_earned_income.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_is_dependent_child.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_in_secondary_school.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11497
   state: ruled
   note: The 1999 WV Works Act amendment removed the school condition for dependent children.
     The manual provides the exclusion for enrolled minor parents.
