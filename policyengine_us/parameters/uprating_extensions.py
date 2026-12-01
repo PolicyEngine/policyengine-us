@@ -109,8 +109,9 @@ def extend_or_ctc_parameters(parameters: ParameterNode, end_year: int) -> None:
 
 
 def get_az_standard_deduction_cpi(cpi: Parameter, tax_year: int) -> Fraction:
-    """Average chained CPI-U over September through August before the tax year."""
+    """Average monthly chained CPI-U observations over September through August."""
     start = instant(f"{tax_year - 2}-09-01")
+    # The prior observation carries forward through gaps and the unobserved tail.
     return (
         sum(
             Fraction(str(cpi(start.offset(month, MONTH))))
@@ -123,9 +124,21 @@ def get_az_standard_deduction_cpi(cpi: Parameter, tax_year: int) -> Fraction:
 def extend_az_standard_deduction(parameters: ParameterNode, end_year: int) -> None:
     """Project Arizona's deduction under A.R.S. 43-1041(H) and 26 U.S.C. 63(c)(7)."""
     amount = parameters.gov.states.az.tax.income.deductions.standard.amount
-    cpi = parameters.gov.bls.cpi.c_cpi_u
-    base_date = "2025-01-01"  # The index for tax year 2025 covers calendar year 2024.
-    base_index = get_az_standard_deduction_cpi(cpi, 2025)
+    cpi = parameters.gov.bls.cpi
+    monthly = Parameter(
+        cpi.c_cpi_u.name,
+        data={
+            value.instant_str: value.value
+            for value in cpi.c_cpi_u.values_list
+            if not value.metadata.get("projection")
+        },
+    )
+    last_observation = instant(monthly.values_list[0].instant_str)
+    # September starts the window for the tax year two calendar years later.
+    last_observed_tax_year = last_observation.year + 1 + (last_observation.month >= 9)
+    base_date = "2025-01-01"  # The tax-year window ends in August 2024.
+    base_index = get_az_standard_deduction_cpi(monthly, 2025)
+    observed_index = get_az_standard_deduction_cpi(monthly, last_observed_tax_year)
 
     for deduction, base, multiplier in (
         (amount.SINGLE, amount.SINGLE(base_date), 1),
@@ -136,7 +149,15 @@ def extend_az_standard_deduction(parameters: ParameterNode, end_year: int) -> No
         last_published_year = int(deduction.values_list[0].instant_str[:4])
         for year in range(last_published_year + 1, end_year + 1):
             effective_date = f"{year}-01-01"
-            growth = get_az_standard_deduction_cpi(cpi, year) / base_index - 1
+            if year <= last_observed_tax_year:
+                index = get_az_standard_deduction_cpi(monthly, year)
+            else:
+                # Apply CBO's tax-year growth to the last window with BLS data.
+                projection = cpi.tax_year_projection.c_cpi_u
+                forecast = Fraction(str(projection(effective_date)))
+                anchor = Fraction(str(projection(f"{last_observed_tax_year}-01-01")))
+                index = observed_index * forecast / anchor
+            growth = index / base_index - 1
             increase = 50 * (max(0, base * growth) // 50)
             deduction.update(start=effective_date, value=multiplier * (base + increase))
 
@@ -494,6 +515,15 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_day=1,
     )
 
+    # Arizona uses the tax-year projections and monthly BLS observations.
+    # Compute it before extending the calendar-year chained CPI-U series.
+    extend_parameter_values(
+        parameters.gov.bls.cpi.tax_year_projection.c_cpi_u,
+        last_projected_year=2036,
+        end_year=END_YEAR,
+    )
+    extend_az_standard_deduction(parameters, end_year=END_YEAR)
+
     # Chained CPI-U (February values, last projection year 2036), as for CPI-U.
     extend_parameter_values(
         parameters.gov.bls.cpi.c_cpi_u,
@@ -502,9 +532,6 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=2,
         period_day=1,
     )
-
-    # Arizona's September–August windows use the extended chained CPI-U series.
-    extend_az_standard_deduction(parameters, end_year=END_YEAR)
 
     # CPI-W (February values, last projection year 2034)
     extend_parameter_values(

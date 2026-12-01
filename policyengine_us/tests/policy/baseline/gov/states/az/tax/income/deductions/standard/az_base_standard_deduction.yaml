@@ -142,11 +142,11 @@
     state_code: [AZ, AZ, AZ, AZ, AZ]
     filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
   output:
-    # September–August CPI ratio: 186.280 / 173.0934167. The single and
-    # separate increase of $1,199.86 rounds down to $1,150, giving $16,900.
-    # Joint is 2 * $16,900 = $33,800. The $1,799.80 increase for HOH and
-    # surviving spouses rounds down to $1,750, giving $23,625 + $1,750.
-    az_base_standard_deduction: [16_900, 16_900, 33_800, 25_375, 25_375]
+    # September 2025–August 2026 averages 182.42425 with June carried
+    # forward through August. The 2028 index is 182.42425 * 185.881 / 181.654.
+    # Relative to 173.0934167, the $1,235.28 and $1,852.91 increases floor
+    # to $1,200 and $1,850. Joint is 2 * ($15,750 + $1,200) = $33,900.
+    az_base_standard_deduction: [16_950, 16_950, 33_900, 25_475, 25_475]
 
 - name: Arizona's projected deduction also reduces individual withholding
   period: 2028
@@ -156,6 +156,39 @@
     filing_status: SINGLE
     adjusted_gross_income_person: 30_000
   output:
-    # $15,750 + $1,150 = $16,900. Withholding is ($30,000 - $16,900) * 2.5%.
-    az_withheld_income_tax: 327.50
-    az_base_standard_deduction: 16_900
+    # $15,750 + $1,200 = $16,950. Withholding is ($30,000 - $16,950) * 2.5%.
+    az_withheld_income_tax: 326.25
+    az_base_standard_deduction: 16_950
+
+- name: Arizona withholding follows CBO tax-year inflation growth
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    adjusted_gross_income_person: 30_000
+  output:
+    # 182.42425 * 189.775 / 181.654 = 190.579685. Relative to the base,
+    # the $1,591.10 increase floors to $1,550. ($30,000 - $17,300) * 2.5%.
+    az_withheld_income_tax: 317.50
+    az_base_standard_deduction: 17_300
+
+- name: Arizona uses the final published CBO tax-year projection
+  period: 2036
+  input:
+    state_code: [AZ, AZ]
+    filing_status: [HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # 182.42425 * 217.680 / 181.654 = 218.603008. The $6,211.47 increase
+    # floors to $6,200. $23,625 + $6,200 = $29,825.
+    az_base_standard_deduction: [29_825, 29_825]
+
+- name: Arizona extends tax-year inflation past the CBO horizon
+  period: 2037
+  input:
+    state_code: [AZ, AZ]
+    filing_status: [HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # 218.603008 * 217.680 / 213.471 = 222.913195. The $6,799.75 increase
+    # floors to $6,750. $23,625 + $6,750 = $30,375.
+    az_base_standard_deduction: [30_375, 30_375]

@@ -320,19 +320,18 @@ values:
   2026-04-01: 184.499
   2026-05-01: 185.589
   2026-06-01: 184.992
-  # CBO projections from CBO Feb 2026 forecast for future periods.
-  # CBO projects the average C-CPI-U over the 12mo ending August,
-  # which determines tax parameters for the following year.
-  2027-02-01: 187.2 # 2028 value.
-  2028-02-01: 191.1 # 2029 value.
-  2029-02-01: 194.9 # 2030 value.
-  2030-02-01: 198.8 # 2031 value.
-  2031-02-01: 202.7 # 2032 value.
-  2032-02-01: 206.7 # 2033 value.
-  2033-02-01: 210.8 # 2034 value.
-  2034-02-01: 214.9 # 2035 value.
-  2035-02-01: 219.2 # 2036 value.
-  2036-02-01: 223.5 # 2037 value.
+  # CBO February 2026 calendar-year averages. Replace the entire entry
+  # when a BLS monthly observation becomes available at that instant.
+  2027-02-01: {value: 187.2, metadata: {projection: true}}
+  2028-02-01: {value: 191.1, metadata: {projection: true}}
+  2029-02-01: {value: 194.9, metadata: {projection: true}}
+  2030-02-01: {value: 198.8, metadata: {projection: true}}
+  2031-02-01: {value: 202.7, metadata: {projection: true}}
+  2032-02-01: {value: 206.7, metadata: {projection: true}}
+  2033-02-01: {value: 210.8, metadata: {projection: true}}
+  2034-02-01: {value: 214.9, metadata: {projection: true}}
+  2035-02-01: {value: 219.2, metadata: {projection: true}}
+  2036-02-01: {value: 223.5, metadata: {projection: true}}
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
   economy: false

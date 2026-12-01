@@ -257,33 +257,51 @@ def test_az_standard_deduction_projects_from_2025(status):
     arizona = getattr(
         SYSTEM.parameters.gov.states.az.tax.income.deductions.standard.amount, status
     )
-    cpi = SYSTEM.parameters.gov.bls.cpi.c_cpi_u
-
-    def index(calendar_year):
-        months = [(calendar_year - 1, m) for m in range(9, 13)]
-        months += [(calendar_year, m) for m in range(1, 9)]
-        return sum(Fraction(str(cpi(f"{y}-{m:02d}-01"))) for y, m in months) / 12
-
-    base_index = index(2024)
-    base = arizona("2025-01-01")
     assert arizona("2026-01-01") == (
         24_150 if status == "HEAD_OF_HOUSEHOLD" else 16_100
     )
     assert arizona("2027-01-01") == (
         24_925 if status == "HEAD_OF_HOUSEHOLD" else 16_600
     )
+    # CBO tax-year workbook, row 153, 2027–2036. Use the published row
+    # independently of the model parameters and their calendar-year series.
+    projections = {
+        year: Fraction(value)
+        for year, value in enumerate(
+            (
+                "181.654",
+                "185.881",
+                "189.775",
+                "193.600",
+                "197.440",
+                "201.335",
+                "205.302",
+                "209.346",
+                "213.471",
+                "217.680",
+            ),
+            start=2027,
+        )
+    }
+    # The release-vintage sums for the latest observed window and the
+    # statutory base are 2189.091 and 2077.121, respectively.
+    window_ratio = Fraction(2_189_091, 2_077_121)
+    tail_growth = projections[2036] / projections[2035]
+    base = 23_625 if status == "HEAD_OF_HOUSEHOLD" else 15_750
+    assert arizona("2025-01-01") == base
+
     previous = arizona("2027-01-01")
     for year in range(2028, 2101):
-        period = f"{year}-01-01"
-        amount = arizona(period)
+        amount = arizona(f"{year}-01-01")
         assert amount >= previous, (status, year)
         previous = amount
-        increase = Fraction(base) * (index(year - 1) / base_index - 1)
-        assert amount == base + floor(increase / 50) * 50, (status, year)
+        level = projections[min(year, 2036)] * tail_growth ** max(year - 2036, 0)
+        inflation = window_ratio * level / projections[2027] - 1
+        assert amount == base + 50 * floor(base * inflation / 50), (status, year)
     assert arizona("2035-01-01") > arizona("2027-01-01")
 
 
-def test_az_standard_deduction_includes_august_in_the_inflation_window():
+def az_standard_deduction_parameters(monthly_values, projection_values=None):
     bases = {
         "SINGLE": 15_750,
         "SEPARATE": 15_750,
@@ -293,20 +311,28 @@ def test_az_standard_deduction_includes_august_in_the_inflation_window():
     amounts = {
         status: {"values": {"2025-01-01": base}} for status, base in bases.items()
     }
-    cpi_values = {
-        "2023-09-01": 100,
-        "2026-08-01": 88,
-        "2026-09-01": 100,
-        "2027-08-01": 112,
-        "2027-09-01": 88,
-    }
+    cpi = {"c_cpi_u": {"values": monthly_values}}
+    if projection_values is not None:
+        cpi["tax_year_projection"] = {"c_cpi_u": {"values": projection_values}}
     gov = {
-        "bls": {"cpi": {"c_cpi_u": {"values": cpi_values}}},
+        "bls": {"cpi": cpi},
         "states": {
             "az": {"tax": {"income": {"deductions": {"standard": {"amount": amounts}}}}}
         },
     }
-    parameters = ParameterNode("parameters", data={"gov": gov})
+    return ParameterNode("parameters", data={"gov": gov})
+
+
+def test_az_standard_deduction_includes_august_in_the_inflation_window():
+    parameters = az_standard_deduction_parameters(
+        {
+            "2023-09-01": 100,
+            "2026-08-01": 88,
+            "2026-09-01": 100,
+            "2027-08-01": 112,
+            "2027-09-01": 88,
+        }
+    )
     cpi = parameters.gov.bls.cpi.c_cpi_u
     # Eleven months carry forward 100. August is 112, so the average is 101.
     assert get_az_standard_deduction_cpi(cpi, 2025) == 100
@@ -321,6 +347,52 @@ def test_az_standard_deduction_includes_august_in_the_inflation_window():
     assert amount.SEPARATE("2028-01-01") == 15_900
     assert amount.HEAD_OF_HOUSEHOLD("2028-01-01") == 23_825
     assert amount.JOINT("2028-01-01") == 31_800
+
+
+def test_az_standard_deduction_splices_growth_from_the_tax_year_projection():
+    parameters = az_standard_deduction_parameters(
+        {
+            "2023-09-01": 100,
+            "2025-02-01": {"value": 200, "metadata": {"projection": True}},
+            "2026-02-01": 112,
+            "2027-02-01": {"value": 250, "metadata": {"projection": True}},
+        },
+        {"2027-01-01": 110, "2028-01-01": 121},
+    )
+
+    extend_az_standard_deduction(parameters, end_year=2028)
+
+    amount = parameters.gov.states.az.tax.income.deductions.standard.amount
+    # February 2025 has a calendar-year projection and no observation.
+    # The 2026 window carries forward 100 for all twelve months.
+    assert amount.SINGLE("2026-01-01") == 15_750
+    # The last observed window has five months at 100 and seven at 112.
+    # Apply 121 / 110 to that 107 average for a 2028 index of 117.7.
+    # From 100, the single increase is $2,787.75, which floors to $2,750.
+    assert amount.SINGLE("2028-01-01") == 18_500
+
+
+@pytest.mark.parametrize(
+    ("raw_increase", "deduction"),
+    (("149.99", 15_850), ("150.00", 15_900), ("150.01", 15_900)),
+)
+def test_az_standard_deduction_rounds_the_projected_increase_down(
+    raw_increase, deduction
+):
+    # Index growth is (15,750 + raw increase) / 15,750, so applying it to
+    # the $15,750 statutory base reproduces the chosen increase exactly.
+    parameters = az_standard_deduction_parameters(
+        {"2023-09-01": 100, "2026-06-01": 100},
+        {
+            "2027-01-01": 15_750,
+            "2028-01-01": float(15_750 + Fraction(raw_increase)),
+        },
+    )
+
+    extend_az_standard_deduction(parameters, end_year=2028)
+
+    amount = parameters.gov.states.az.tax.income.deductions.standard.amount
+    assert amount.SINGLE("2028-01-01") == deduction
 
 
 def test_az_joint_standard_deduction_is_twice_the_single_amount():
