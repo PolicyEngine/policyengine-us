@@ -128,7 +128,8 @@
     pell_grant_countable_assets: 1
   output:
     # Income equals allowances. Raw EFC is 6,206 + 1 * 0.20 = 6,206.20.
-    # It rounds to 6,206 for eligibility. (20,000 - 6,206.20) * 9/9 caps at 6,895.
+    # The 0.20 asset contribution rounds to 0 for eligibility, so the EFC is 6,206.
+    # (20,000 - 6,206.20) * 9/9 caps at 6,895.
     pell_grant_efc: 6_206.20
     pell_grant: 6_895
 
@@ -146,7 +147,7 @@
     pell_grant_countable_assets: 3
   output:
     # Income equals allowances. Raw EFC is 6,206 + 3 * 0.20 = 6,206.60.
-    # It rounds to 6,207, above the 6,206 limit, so the award is 0.
+    # The 0.60 asset contribution rounds to 1, so 6,206 + 1 exceeds the limit.
     pell_grant_efc: 6_206.60
     pell_grant: 0
 
@@ -212,4 +213,96 @@
     pell_grant_months_in_school: 9
   output:
     # Zero costs cap the award at 0.
+    pell_grant: 0
+
+# The 2022–2023 EFC Formula Guide, pp. 7 and 10, rounds each contribution.
+- name: 2022 Formula A rounds 0.50 income up and 0.40 assets down
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_205
+    pell_grant_dependent_available_income: 7_041
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 2
+  output:
+    # (7,041 - 7,040) * 0.50 = 0.50 -> 1, and 2 * 0.20 = 0.40 -> 0.
+    # 6,205 + 1 + 0 = 6,206, so (20,000 - 6,205.90) * 9/9 caps at 6,895.
+    pell_grant_efc: 6_205.90
+    pell_grant: 6_895
+
+- name: 2022 Formula A rounds 0.50 income and 0.60 assets up separately
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_205
+    pell_grant_dependent_available_income: 7_041
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 3
+  output:
+    # (7,041 - 7,040) * 0.50 = 0.50 -> 1, and 3 * 0.20 = 0.60 -> 1.
+    # 6,205 + 1 + 1 = 6,207, which exceeds the 6,206 eligibility limit.
+    pell_grant_efc: 6_206.10
+    pell_grant: 0
+
+- name: 2022 award with a supplied EFC just below the half-dollar boundary
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_efc: 6_206.499
+  output:
+    # 6,206.499 rounds to 6,206. (20,000 - 6,206.499) * 9/9 caps at 6,895.
+    pell_grant: 6_895
+
+- name: 2022 no award with a supplied EFC at the half-dollar boundary
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_efc: 6_206.500
+  output:
+    # 6,206.500 rounds to 6,207, above the 6,206 limit.
+    pell_grant: 0
+
+- name: 2022 eligible Formula A award uses the unrounded EFC for sizing
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    cost_of_attending_college: 7_200
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_206
+    pell_grant_dependent_available_income: 7_040
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 1
+  output:
+    # 6,206 + 0 + round(1 * 0.20) = 6,206 for eligibility.
+    # The simplified award is (7,200 - 6,206.20) * 9/9 = 993.80.
+    pell_grant: 993.80
+
+- name: 2022 Formula A uses a supplied combined student contribution
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_206
+    pell_grant_dependent_contribution: 0.50
+    pell_grant_dependent_available_income: 7_040
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 0
+  output:
+    # The supplied 0.50 rounds to 1, so 6,206 + 1 exceeds the limit.
+    pell_grant_efc: 6_206.50
     pell_grant: 0

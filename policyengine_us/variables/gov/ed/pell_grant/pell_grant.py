@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant.efc.pell_grant_efc import (
+    efc_for_eligibility,
+)
 
 
 class pell_grant(Variable):
@@ -31,8 +34,8 @@ class pell_grant(Variable):
             months_in_school = person("pell_grant_months_in_school", period)
             efc = person("pell_grant_efc", period)
             unbounded = coa - efc
-            # The 2022–2023 EFC Formula Guide (p. 7) rounds half dollars up.
-            above_efc_limit = np.floor(efc + 0.5) > p.efc.max_eligible
+            eligibility_efc = efc_for_eligibility(person, period, parameters, efc)
+            above_efc_limit = eligibility_efc > p.efc.max_eligible
             ineligible = above_efc_limit | (unbounded < p.amount.min)
             amount = where(ineligible, 0, unbounded)
             uncapped = amount * (months_in_school / p.months_in_school_year)
