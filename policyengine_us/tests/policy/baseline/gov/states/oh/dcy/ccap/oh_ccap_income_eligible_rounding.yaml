@@ -1,0 +1,265 @@
+- name: Family of 2 qualifies through the published ongoing limit.
+  # Procedure Letter 45, p. 2. 21,640 x 300% / 12 = 5,410.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+    spm_units:
+      family:
+        members: [parent, toddler]
+        oh_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, toddler]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 64_920  # 5,410/month
+          max: 64_932  # 5,411/month
+  output:
+    oh_ccap_income_eligible: [true, false]
+
+- name: Family of 8 qualifies through the published ongoing limit.
+  # Procedure Letter 45, p. 2. 55,720 x 300% / 12 = 13,930.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+      child3:
+        age:
+          2026: 12
+      child4:
+        age:
+          2026: 12
+      child5:
+        age:
+          2026: 12
+      child6:
+        age:
+          2026: 12
+      child7:
+        age:
+          2026: 12
+      child8:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child3, child4, child5, child6, child7, child8]
+        oh_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, toddler, child3, child4, child5, child6, child7, child8]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 167_160  # 13,930/month
+          max: 167_172  # 13,931/month
+  output:
+    oh_ccap_income_eligible: [true, false]
+
+- name: Family of 2 qualifies through the published special needs limit.
+  # Procedure Letter 45, p. 2. 21,640 x 150% / 12 = 2,705.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        has_developmental_delay:
+          2026: true
+    spm_units:
+      family:
+        members: [parent, toddler]
+    households:
+      household:
+        members: [parent, toddler]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 32_460  # 2,705/month
+          max: 32_472  # 2,706/month
+  output:
+    oh_ccap_income_eligible: [true, false]
+
+- name: Family of 8 qualifies through the published special needs limit.
+  # Procedure Letter 45, p. 2. 55,720 x 150% / 12 = 6,965.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        has_developmental_delay:
+          2026: true
+      child3:
+        age:
+          2026: 12
+      child4:
+        age:
+          2026: 12
+      child5:
+        age:
+          2026: 12
+      child6:
+        age:
+          2026: 12
+      child7:
+        age:
+          2026: 12
+      child8:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child3, child4, child5, child6, child7, child8]
+    households:
+      household:
+        members: [parent, toddler, child3, child4, child5, child6, child7, child8]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 83_580  # 6,965/month
+          max: 83_592  # 6,966/month
+  output:
+    oh_ccap_income_eligible: [true, false]
+
+- name: Family of 2 qualifies through the published transitional limit.
+  # Procedure Letter 45, p. 2. 21,640 x 150% / 12 = 2,705.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        oh_ccap_owf_transitional: true
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+    spm_units:
+      family:
+        members: [parent, toddler]
+    households:
+      household:
+        members: [parent, toddler]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 32_460  # 2,705/month
+          max: 32_472  # 2,706/month
+  output:
+    oh_ccap_income_eligible: [true, false]
+
+- name: Family of 8 qualifies through the published transitional limit.
+  # Procedure Letter 45, p. 2. 55,720 x 150% / 12 = 6,965.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        oh_ccap_owf_transitional: true
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+      child3:
+        age:
+          2026: 12
+      child4:
+        age:
+          2026: 12
+      child5:
+        age:
+          2026: 12
+      child6:
+        age:
+          2026: 12
+      child7:
+        age:
+          2026: 12
+      child8:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child3, child4, child5, child6, child7, child8]
+    households:
+      household:
+        members: [parent, toddler, child3, child4, child5, child6, child7, child8]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 83_580  # 6,965/month
+          max: 83_592  # 6,966/month
+  output:
+    oh_ccap_income_eligible: [true, false]
