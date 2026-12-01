@@ -47,6 +47,9 @@ class nv_liheap_energy_cost(Variable):
         )
         electricity_bill = where(electric_heat, heating, electricity)
         other_heating_bill = where(electric_heat, 0, max_(heating - gas_deduction, 0))
-        return other_heating_bill + max_(
+        energy_cost = other_heating_bill + max_(
             electricity_bill - p.electricity[electricity_provider], 0
         )
+        # Bills are stored as float32, so a bill equal to its deduction can
+        # leave a fraction of a cent. Round to cents.
+        return np.round(energy_cost, 2)

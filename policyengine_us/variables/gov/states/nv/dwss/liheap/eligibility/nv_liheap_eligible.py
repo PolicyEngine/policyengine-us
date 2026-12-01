@@ -46,16 +46,19 @@ class nv_liheap_eligible(Variable):
         # without heating can only use the latter. The Section 42-only housing
         # exception, roomers and boarders, master meters and solar vendor
         # credits have no inputs.
-        # The energy burden is the energy cost after the vendor service fee
-        # deduction (Section 507), so a subsidized, utilities-in-rent household
-        # whose only bill is at or below its vendor's Appendix A deduction has
-        # no energy burden.
         utilities_in_rent = heat_in_rent | ~spm_unit.household(
             "tenant_pays_utilities", period
         )
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
         )
-        energy_burden = spm_unit("nv_liheap_energy_cost", period) > 0
-        housing_eligible = ~(utilities_in_rent & subsidized) | energy_burden
+        # Section 503 excludes these tenants only when they are not billed
+        # separately for their energy costs, so the bills count here before
+        # the Appendix A vendor deduction that nv_liheap_energy_cost applies.
+        # heating_expense is the electricity bill for electric and solar heat.
+        billed_separately = (
+            spm_unit("heating_expense", period)
+            + spm_unit("pre_subsidy_electricity_expense", period)
+        ) > 0
+        housing_eligible = ~(utilities_in_rent & subsidized) | billed_separately
         return (size > 0) & income_eligible & heating_type_reported & housing_eligible
