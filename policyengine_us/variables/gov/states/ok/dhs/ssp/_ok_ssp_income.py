@@ -1,5 +1,3 @@
-from policyengine_core.periods import instant
-
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
@@ -7,10 +5,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
-
-
-# OAC 317:35-5-42, revision dated September 12, 2022.
-OHCA_INCOME_RULE_REVISION = instant("2022-09-12")
 
 
 def ok_ssp_income(person, period, parameters, *, combined):
