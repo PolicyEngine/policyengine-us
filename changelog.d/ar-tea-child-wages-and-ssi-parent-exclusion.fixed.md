@@ -1,1 +1,1 @@
-Disregard child family members’ earnings in Arkansas Transitional Employment Assistance. Exclude Supplemental Security Income recipients from the payment size and disregard their income.
+Corrected how Arkansas TEA counts child and minor-parent earnings, determines SSI assistance-unit membership, and disregards income for SSI recipients and protected Medicaid recipients.

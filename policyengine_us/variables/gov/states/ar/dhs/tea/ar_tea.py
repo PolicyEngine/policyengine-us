@@ -31,8 +31,8 @@ class ar_tea(Variable):
         maximum_benefit = spm_unit("ar_tea_maximum_benefit", period)
 
         # Countable monthly gross income before work deductions.
-        gross_earned = countable_gross_earned_income(spm_unit, period, p.income)
-        unearned = countable_unearned_income(spm_unit, period, p.income)
+        gross_earned = countable_gross_earned_income(spm_unit, period, p)
+        unearned = countable_unearned_income(spm_unit, period, p)
         gross_income = gross_earned + unearned
 
         # When gross income >= trigger: payment reduced by 50% of the maximum.

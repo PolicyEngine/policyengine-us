@@ -17,9 +17,9 @@ class ar_tea_countable_earned_income(Variable):
     defined_for = StateCode.AR
 
     def formula(spm_unit, period, parameters):
-        income = parameters(period).gov.states.ar.dhs.tea.income
-        p = income.work_deduction
-        gross_earned = countable_gross_earned_income(spm_unit, period, income)
+        tea = parameters(period).gov.states.ar.dhs.tea
+        p = tea.income.work_deduction
+        gross_earned = countable_gross_earned_income(spm_unit, period, tea)
 
         # Step 1: Apply 20% work expense deduction (applies to all)
         after_work_expense = gross_earned * (1 - p.expense_rate)

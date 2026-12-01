@@ -16,6 +16,6 @@ class ar_tea_countable_income(Variable):
     defined_for = StateCode.AR
 
     def formula(spm_unit, period, parameters):
-        income = parameters(period).gov.states.ar.dhs.tea.income
+        tea = parameters(period).gov.states.ar.dhs.tea
         earnings = spm_unit("ar_tea_countable_earned_income", period)
-        return earnings + countable_unearned_income(spm_unit, period, income)
+        return earnings + countable_unearned_income(spm_unit, period, tea)
