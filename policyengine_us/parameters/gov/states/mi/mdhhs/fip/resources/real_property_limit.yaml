@@ -1,0 +1,14 @@
+description: Michigan limits countable real property to this amount under the Family Independence Program.
+
+values:
+  2017-01-01: 200_000
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Michigan FIP real property limit
+  reference:
+    - title: "Michigan Department of Health and Human Services Bridges Eligibility Manual 400 - Assets #page 3,5,35"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=3
+    - title: Michigan Temporary Assistance for Needy Families State Plan effective January 1, 2017
+      href: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6

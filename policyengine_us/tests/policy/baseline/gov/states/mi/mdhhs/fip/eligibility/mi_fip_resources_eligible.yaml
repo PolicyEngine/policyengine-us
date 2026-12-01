@@ -45,3 +45,56 @@
     spm_unit_cash_assets: 10_000
   output:
     mi_fip_resources_eligible: 0
+
+# $199,999 < $200,000, $200,000 = $200,000, and $200,001 > $200,000.
+# Equity of $199,999 does not change the fair market value test.
+# With $0 cash and $0 countable income, eligible families receive $478 - $0.
+- name: Fair market value determines eligibility and benefits at the property limit
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MI}
+        household_other_real_estate_equity: {2026: 199_999}
+    axes:
+      - - name: household_other_real_estate_value
+          min: 199_999
+          max: 200_001
+          count: 3
+          period: 2026
+  output:
+    mi_fip_resources_eligible: [true, true, false]
+    mi_fip_eligible: [true, true, false]
+    mi_fip: [478, 478, 0]
+
+# $0 cash passes in all months. The property is worth exactly $200,000.
+# The 2017 plan requires value < $200,000. The 2020 plan allows value <= $200,000.
+- name: The property limit starts in 2017 and includes the exact limit from 2020
+  period: 2017-01
+  input:
+    state_code: {2016: MI, 2017: MI, 2019: MI, 2020: MI}
+    spm_unit_cash_assets: {2016: 0, 2017: 0, 2019: 0, 2020: 0}
+    household_other_real_estate_value:
+      2016: 200_000
+      2017: 200_000
+      2019: 200_000
+      2020: 200_000
+  output:
+    mi_fip_resources_eligible:
+      2016-12: true
+      2017-01: false
+      2019-12: false
+      2020-01: true

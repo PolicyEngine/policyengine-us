@@ -1,0 +1,17 @@
+description: Michigan allows real property at the exact limit under the Family Independence Program when this is true.
+
+values:
+  2017-01-01: false
+  2020-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Michigan FIP real property limit includes the exact limit
+  reference:
+    - title: Michigan Temporary Assistance for Needy Families State Plan effective January 1, 2017
+      href: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+    - title: Michigan Temporary Assistance for Needy Families State Plan assets page effective January 1, 2020
+      href: https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/State-Plans-and-Federal-Regulations/TANF_State_Plan_2023.pdf#page=6
+    - title: Michigan Temporary Assistance for Needy Families State Plan revised July 1, 2025
+      href: https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/State-Plans-and-Federal-Regulations/TANF_State_Plan_Effective_01-01-23_Rev-07-01-25.pdf#page=7
