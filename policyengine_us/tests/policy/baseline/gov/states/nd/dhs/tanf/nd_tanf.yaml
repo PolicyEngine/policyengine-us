@@ -1,9 +1,6 @@
 # North Dakota TANF Benefit Amount Unit Tests
 #
-# Benefit = max(Standard of Need - Countable Income, 0)
-#
-# NOTE: Tests must include people and proper entity structure for
-# defined_for = StateCode.ND to work correctly.
+# Round the calculated benefit down and issue it if it is at least $10.
 
 - name: Case 1, not eligible receives zero.
   period: 2024-01
@@ -43,8 +40,8 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $1,035.83 - $0 = $1,035.83
-    nd_tanf: 1_035.83
+    # $1,035.83 - $0 = $1,035.83, rounded down to $1,035.
+    nd_tanf: 1_035
 
 - name: Case 3, eligible with partial income receives reduced benefit.
   period: 2024-01
@@ -109,7 +106,7 @@
     # Benefit = max($850 - $900, 0) = $0
     nd_tanf: 0
 
-- name: Case 6, small benefit is issued.
+- name: Case 6, eligible but below the issuance minimum.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
@@ -127,5 +124,77 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $850 - $845 = $5
-    nd_tanf: 5
+    # $850 - $845 = $5, below the $10 issuance minimum.
+    nd_tanf: 0
+
+- name: Eligible family receives zero below the minimum and a rounded payment at the minimum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        nd_tanf_gross_unearned_income:
+          2026-01: 730
+          2026-04: 728.50
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_countable_income:
+      2026-01: 730
+      2026-04: 728.50
+    nd_tanf_income_eligible:
+      2026-01: true
+      2026-04: true
+    nd_tanf_eligible:
+      2026-01: true
+      2026-04: true
+    nd_tanf:
+      # $739 - $730 = $9, below the $10 issuance minimum.
+      2026-01: 0
+      # $739 - $728.50 = $10.50, rounded down to $10 and issued.
+      2026-04: 10
+
+- name: Work-related child care reduces income for the payment calculation.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+        employment_income_before_lsr:
+          "2026": 12_000
+      child:
+        age:
+          "2026": 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        # The parent claims unreimbursed care needed for paid work.
+        childcare_expenses:
+          "2026": 1_440
+        # CCAP pays the provider in May, so the remaining cost is excluded.
+        nd_ccap:
+          2026-05: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+  output:
+    # ($1,000 - $270 work expense disregard) x 50% = $365.
+    nd_tanf_countable_earned_income: 365
+    nd_tanf_eligible: true
+    nd_tanf:
+      # $1,440 / 12 = $120. $739 - ($365 - $120) = $494.
+      2026-04: 494
+      # $739 - $365 = $374 when CCAP pays a share of the cost.
+      2026-05: 374

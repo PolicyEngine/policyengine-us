@@ -72,8 +72,8 @@
     # Income eligible: $547.50 < $962 = true
     nd_tanf_income_eligible: true
     nd_tanf_eligible: true
-    # Benefit = $962 - $547.50 = $414.50
-    nd_tanf: 414.50
+    # $962 - $547.50 = $414.50, rounded down to $414.
+    nd_tanf: 414
 
 - name: Case 3, family of 3 with earned and unearned income.
   period: 2026-01
@@ -362,7 +362,7 @@
     # Benefit = $739 - $0 = $739
     nd_tanf: 739
 
-- name: Case 11, small benefit with high unearned income.
+- name: Case 11, eligible with $7 in calculated need.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -390,10 +390,10 @@
     # Income eligible: $732 < $739 = true
     nd_tanf_income_eligible: true
     nd_tanf_eligible: true
-    # Benefit = $739 - $732 = $7
-    nd_tanf: 7
+    # $739 - $732 = $7, below the $10 issuance minimum.
+    nd_tanf: 0
 
-- name: Case 12, very small benefit with high unearned income.
+- name: Case 12, eligible with $4 in calculated need.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -421,8 +421,8 @@
     # Income eligible: $735 < $739 = true
     nd_tanf_income_eligible: true
     nd_tanf_eligible: true
-    # Benefit = $739 - $735 = $4
-    nd_tanf: 4
+    # $739 - $735 = $4, below the $10 issuance minimum.
+    nd_tanf: 0
 
 - name: Case 13, two working parents (multiple earners).
   period: 2026-01
@@ -746,7 +746,7 @@
     # Benefit = $962 - $730 = $232
     nd_tanf: 232
 
-- name: Case 21, benefit of exactly one dollar.
+- name: Case 21, eligible with $1 in calculated need.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -774,8 +774,8 @@
     # $738 < $739 = true
     nd_tanf_income_eligible: true
     nd_tanf_eligible: true
-    # Benefit = $739 - $738 = $1
-    nd_tanf: 1
+    # $739 - $738 = $1, below the $10 issuance minimum.
+    nd_tanf: 0
 
 - name: Case 22, child support exclusion reduces countable income.
   period: 2026-01
