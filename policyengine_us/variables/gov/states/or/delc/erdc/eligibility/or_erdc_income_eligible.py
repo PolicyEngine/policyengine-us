@@ -23,8 +23,14 @@ class or_erdc_income_eligible(Variable):
         capped_size = clip(size, 2, p.max_group_size)
         state_group = spm_unit.household("state_group_str", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
-        monthly_fpg = fpg(capped_size, state_group, period, parameters) / MONTHS_IN_YEAR
-        monthly_smi = smi(capped_size, state, period, parameters) / MONTHS_IN_YEAR
+        month = period.start.month
+        update_month = p.income.limit_update_month or month
+        months_since_update = (month - update_month) % MONTHS_IN_YEAR
+        limit_date = period.first_month.start.offset(-months_since_update, MONTH)
+        monthly_fpg = (
+            fpg(capped_size, state_group, limit_date, parameters) / MONTHS_IN_YEAR
+        )
+        monthly_smi = smi(capped_size, state, limit_date, parameters) / MONTHS_IN_YEAR
         enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
         initial_limit = np.ceil(monthly_fpg * p.income.fpl_rate.initial)
         ongoing_limit = max_(

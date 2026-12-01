@@ -1,8 +1,7 @@
-# Tested at 2026-01, where the FPG (size 2 contiguous: 21,640/yr) and Oregon SMI
-# (123,027 four-person base) are the published values, so limits are exact.
-# Initial limit (size 2) = ceil(21,640 / 12 * 2) = 3,607.
-# Ongoing limit (size 2) = max(ceil(1,803.33 * 2.5), ceil(6,971.53 * 0.85))
-#                        = max(4,509, 5,926) = 5,926, so the 85% SMI term binds.
+# January 2026 uses the March 2025 standards (OEP-PT-25-004, PDF page 7).
+# Size 2 initial limit = ceil(21,150 / 12 x 2) = 3,525.
+# Ongoing limit = max(ceil(21,150 / 12 x 2.5), ceil(117,983 x 0.68 / 12 x 0.85))
+#               = max(4,407, 5,683) = 5,683.
 
 - name: Initial applicant just below the 200% FPL limit is income eligible.
   period: 2026-01
@@ -15,7 +14,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 3_606
+        or_erdc_countable_income: 3_524
     households:
       household:
         members: [person1, person2]
@@ -34,7 +33,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 3_607
+        or_erdc_countable_income: 3_525
     households:
       household:
         members: [person1, person2]
@@ -54,7 +53,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 5_925
+        or_erdc_countable_income: 5_682
     households:
       household:
         members: [person1, person2]
@@ -74,10 +73,170 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 5_926
+        or_erdc_countable_income: 5_683
     households:
       household:
         members: [person1, person2]
         state_code: OR
   output:
     or_erdc_income_eligible: false
+
+- name: An applicant at the prior limit qualifies when the new limit starts in March.
+  # 42,300 / 12 = 3,525, the February limit. In March,
+  # ceil(21,640 / 12 x 2) = 3,607, and min(18,000 / 12, 1,563) - 10 = 1,490.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 42_300
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 4
+        childcare_hours_per_week:
+          2026: 40
+        or_erdc_provider_area:
+          2026: AREA_A
+        or_erdc_provider_type:
+          2026: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses:
+          2026: 18_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+  output:
+    or_erdc_income_eligible:
+      2026-02: false
+      2026-03: true
+    or_erdc_eligible:
+      2026-02: false
+      2026-03: true
+    or_erdc:
+      2026-02: 0
+      2026-03: 1_490
+
+- name: An enrolled family at the March SMI limit remains ineligible in October.
+  # 71,112 / 12 = 5,926. The March limit stays at
+  # max(ceil(21,640 / 12 x 2.5), ceil(123,027 x 0.68 / 12 x 0.85))
+  # = max(4,509, 5,926) = 5,926, so income at the limit yields no payment.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 71_112
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        is_enrolled_in_ccdf:
+          2026: true
+      child:
+        age:
+          2026: 4
+        childcare_hours_per_week:
+          2026: 40
+        or_erdc_provider_area:
+          2026: AREA_A
+        or_erdc_provider_type:
+          2026: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses:
+          2026: 18_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+  output:
+    or_erdc_income_eligible:
+      2026-09: false
+      2026-10: false
+    or_erdc_eligible:
+      2026-10: false
+    or_erdc:
+      2026-10: 0
+
+- name: An enrolled family stays above the prior SMI limit in January.
+  # 68,400 / 12 = 5,700, above the March 2025 limit of 5,683 and below
+  # the March 2026 limit of 5,926.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 68_400
+        is_enrolled_in_ccdf:
+          2026: true
+      child:
+        age:
+          2026: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: OR
+  output:
+    or_erdc_income_eligible:
+      2026-01: false
+      2026-03: true
+
+- name: A size-eight applicant at the March limit remains ineligible in January.
+  # 111,444 / 12 = 9,287 = ceil(55,720 / 12 x 2). The March 2026
+  # limit still applies in January 2027, and equality is ineligible.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+          2027: 30
+        employment_income:
+          2026: 111_444
+          2027: 111_444
+      child:
+        age: {2026: 4, 2027: 4}
+      sibling1:
+        age: {2026: 10, 2027: 10}
+      sibling2:
+        age: {2026: 10, 2027: 10}
+      sibling3:
+        age: {2026: 10, 2027: 10}
+      sibling4:
+        age: {2026: 10, 2027: 10}
+      sibling5:
+        age: {2026: 10, 2027: 10}
+      sibling6:
+        age: {2026: 10, 2027: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        state_code:
+          2026: OR
+          2027: OR
+  output:
+    or_erdc_countable_income:
+      2026-03: 9_287
+      2027-01: 9_287
+    or_erdc_income_eligible:
+      2026-03: false
+      2027-01: false
