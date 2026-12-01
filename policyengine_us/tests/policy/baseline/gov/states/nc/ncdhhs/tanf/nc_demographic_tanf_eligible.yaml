@@ -73,3 +73,28 @@
         state_code: NC
   output:
     nc_demographic_tanf_eligible: true
+
+- name: An enrolled 18-year-old high school student qualifies as a child.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      student:
+        age: 18
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        is_tanf_enrolled:
+          2026-10: true
+    households:
+      household:
+        members: [parent, student]
+        state_code: NC
+  output:
+    # The two-person need standard is $472 per month. With no income,
+    # the payment is $472 * 0.5 = $236 per month, or $2,832 annually.
+    nc_demographic_tanf_eligible: true
+    nc_tanf_eligible: true
+    nc_tanf: 2_832

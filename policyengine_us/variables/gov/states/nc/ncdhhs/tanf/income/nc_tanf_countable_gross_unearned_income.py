@@ -27,7 +27,7 @@ class nc_tanf_countable_gross_unearned_income(Variable):
         # dependent child, so support an SSI-recipient parent receives for a
         # child in the unit counts. Only an SSI-recipient child's own child
         # support is excluded.
-        is_child = person("age", period) < p.eligibility.age_limit
+        is_child = person("nc_tanf_is_dependent_child", period)
         child_support = person("child_support_received", period)
         countable_child_support = spm_unit.sum(
             where(is_ssi_recipient & is_child, 0, child_support)

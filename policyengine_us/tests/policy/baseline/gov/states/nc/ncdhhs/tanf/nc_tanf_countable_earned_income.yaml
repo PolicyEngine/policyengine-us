@@ -103,3 +103,27 @@
     # State Plan Financial Rules 3: the income of SSI recipients is not counted.
     # Only parent B's earnings count: 2_000 * (1 - 0.275) = 1_450
     nc_tanf_countable_earned_income: 1_450
+
+- name: An enrolled 18-year-old high school student's earnings are excluded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 2_000
+      student:
+        age: 18
+        is_in_secondary_school: true
+        employment_income: 1_000
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        is_tanf_enrolled:
+          2026-10: true
+    households:
+      household:
+        members: [parent, student]
+        state_code: NC
+  output:
+    # Exclude the student's $1,000. Count $2,000 * (1 - 0.275) = $1,450.
+    nc_tanf_countable_earned_income: 1_450

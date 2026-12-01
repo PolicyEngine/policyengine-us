@@ -1,0 +1,15 @@
+description: North Carolina limits the Work First student extension to ages below this threshold.
+values:
+  1997-01-01: 18
+  2009-08-26: 19
+metadata:
+  unit: year
+  period: year
+  label: North Carolina TANF student age limit
+  reference:
+    - title: G.S. 108A-24(15) - Definitions
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-24.pdf#page=1
+    - title: North Carolina Session Law 1997-443, section 12.2
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/1997-1998/SL1997-443.pdf#page=290
+    - title: "North Carolina Session Law 2009-489, sections 1 and 14 #page 1,17-18"
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2009-2010/SL2009-489.pdf#page=1

@@ -20,7 +20,7 @@ class nc_tanf_countable_earned_income(Variable):
         gross_earned = add(person, period, p.income.earned)
         # State Plan Financial Rules 3: all income is counted except the
         # earnings of children and the income of SSI recipients.
-        is_child = person("age", period) < p.eligibility.age_limit
+        is_child = person("nc_tanf_is_dependent_child", period)
         is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
         counted = ~is_child & ~is_ssi_recipient
         countable_earned = spm_unit.sum(where(counted, gross_earned, 0))

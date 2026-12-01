@@ -136,6 +136,31 @@
     # income, so the SSI parent's 1_000 counts. 1_200 + 500 + 1_000 = 2_700
     nc_tanf_countable_gross_unearned_income: 2_700
 
+- name: Child support for an 18-year-old high school student on SSI is excluded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        pension_income: 300
+      student:
+        age: 18
+        is_in_secondary_school: true
+        receives_ssi: true
+        child_support_received: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        is_tanf_enrolled:
+          2026-10: true
+    households:
+      household:
+        members: [parent, student]
+        state_code: NC
+  output:
+    # The student's own $1,200 of support is excluded. Only the $300 pension counts.
+    nc_tanf_countable_gross_unearned_income: 300
+
 - name: Child support an SSI-recipient child receives is not counted.
   period: 2024
   input:

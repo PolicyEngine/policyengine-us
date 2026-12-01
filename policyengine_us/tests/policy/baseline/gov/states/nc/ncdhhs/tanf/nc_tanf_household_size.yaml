@@ -98,3 +98,57 @@
         state_code: NC
   output:
     nc_tanf_household_size: 2
+
+- name: An undocumented parent is excluded from their citizen child's payment size.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 8
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # One eligible member has a $362 monthly need standard.
+    # $362 * 12 = $4,344, and $4,344 * 0.5 = $2,172.
+    nc_tanf_household_size: 1
+    nc_tanf_need_standard: 4_344
+    nc_tanf_eligible: true
+    nc_tanf: 2_172
+
+- name: An undocumented parent's income and resources remain in the budget.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        employment_income: 1_200
+        pension_income: 300
+        bank_account_assets: 500
+      child:
+        age: 8
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # Count $1,200 * (1 - 0.275) = $870 in earnings, $300 in pension
+    # income and $500 in resources. The grant is ($362 * 12 - $870 - $300) * 0.5.
+    nc_tanf_household_size: 1
+    nc_tanf_countable_earned_income: 870
+    nc_tanf_countable_gross_unearned_income: 300
+    nc_tanf_countable_resources: 500
+    nc_tanf: 1_587
