@@ -29,8 +29,15 @@ class nc_scca_employment_eligible(Variable):
         )
         gross_receipts = person("nc_scca_self_employment_gross_receipts", period)
         startup = person("nc_scca_in_self_employment_startup", period)
+        seasonal_variation = person(
+            "nc_scca_in_self_employment_seasonal_variation", period
+        )
         # Agency gross receipts replace net-income proxies for self-employment.
         has_documented_work = person("nc_scca_is_working", period) | (
             gross_receipts > 0
         )
-        return startup | where(gross_receipts >= 0, has_documented_work, has_paid_work)
+        return (
+            startup
+            | seasonal_variation
+            | where(gross_receipts >= 0, has_documented_work, has_paid_work)
+        )

@@ -1,1 +1,1 @@
-Require a qualifying caretaker or child-specific need for North Carolina child care assistance. Waive income limits and fees for qualifying in-home Child Protective Services care.
+Require a qualifying caretaker or child-specific need for North Carolina child care assistance. Apply voucher rates and fee waivers to the care each child qualifies for. Continue care through certification after in-home Child Protective Services referrals close and during qualifying seasonal work interruptions.

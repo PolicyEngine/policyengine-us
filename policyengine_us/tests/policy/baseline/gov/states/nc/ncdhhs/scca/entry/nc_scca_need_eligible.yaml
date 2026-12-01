@@ -960,17 +960,21 @@
     # $1 > $0 with all other earnings zero.
     nc_scca_need_eligible: true
 
-- name: Inability to care for oneself counts without a disability flag
+- name: Inability to care for oneself alone does not establish caretaker incapacity
   period: 2026-01
   input:
     people:
       parent: {age: 30, is_incapable_of_self_care: true}
       child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
     households:
       home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
   output:
-    # One responsible adult meets one incapacity proxy.
-    nc_scca_need_eligible: true
+    # Zero qualifying needs means $0 paid on the $12,000 / 12 bill.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
 
 - name: An idle adult beside a disabled adult with no child need does not qualify
   period: 2026-01

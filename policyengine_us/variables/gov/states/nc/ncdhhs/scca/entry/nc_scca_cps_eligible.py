@@ -17,8 +17,10 @@ class nc_scca_cps_eligible(Variable):
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.states.nc.ncdhhs.scca.age.limit.disabled
+        referral = person("nc_scca_has_cps_referral", period)
+        continuing = person("nc_scca_cps_certification_continues", period)
         return (
-            person("nc_scca_has_cps_referral", period)
+            (referral | continuing)
             & ~person("is_in_foster_care", period)
             & (person("age", period.this_year) < limit)
         )
