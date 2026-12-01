@@ -4,4 +4,4 @@ SHA256 of source: 1cf18eb5e26717051ba237fec7ca5061168893c9d5a111292f16a511f9b81d
 Extraction: D.C. Law Library HTML text
 
 (c)
-All provisions of this chapter that apply to determinations of eligibility for and payments of TANF shall apply to determinations of eligibility for and payments of GAC
+determinations of eligibility for and payments of TANF shall apply to determinations of eligibility for and payments of GAC
