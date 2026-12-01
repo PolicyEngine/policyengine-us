@@ -258,3 +258,71 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     ri_works_dependent_care_deduction: 0
+
+- name: An unused adult care cap cannot pay for childcare.
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income_before_lsr: 18_300
+      partner:
+        age: 34
+        is_incapable_of_self_care: true
+        care_expenses: 0
+      child:
+        age: 6
+    tax_units:
+      family:
+        members: [worker, partner, child]
+    spm_units:
+      family:
+        members: [worker, partner, child]
+        childcare_expenses: 4_200
+    households:
+      family:
+        members: [worker, partner, child]
+        state_code: RI
+  output:
+    # Deduct min($4,200 / 12, $175) + min($0, $175) = $175.
+    # Countable income is ($1,525 - $525) / 2 - $175 = $325.
+    # The three-person grant is $865 - $325 = $540.
+    ri_works_dependent_care_deduction: 175
+    ri_works_countable_earned_income: 325
+    ri_works_countable_income: 325
+    ri_works: 540
+
+- name: Each incapacitated adult has a separate care cap.
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: 35
+      partner:
+        age: 34
+        is_incapable_of_self_care: true
+        care_expenses: 4_200
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+        care_expenses: 0
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [worker, partner, student, child]
+    spm_units:
+      family:
+        members: [worker, partner, student, child]
+        childcare_expenses: 4_200
+    households:
+      family:
+        members: [worker, partner, student, child]
+        state_code: RI
+  output:
+    # Child, partner, and adult dependent respectively:
+    # min($350, $175) + min($350, $175) + min($0, $175) = $350.
+    ri_works_dependent_care_deduction: 350

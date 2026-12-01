@@ -1,0 +1,13 @@
+description: Rhode Island Works treats a dependent child as below this age.
+
+values:
+  2025-02-16: 18
+
+metadata:
+  unit: year
+  label: Rhode Island Works dependent child age limit
+  reference:
+    - title: R.I. Gen. Laws § 40-5.2-8(7)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-8.htm
+    - title: "Rhode Island Works Program Rules and Regulations, 218-RICR-20-00-2.2(A)(9) #page 11-12"
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=11

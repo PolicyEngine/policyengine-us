@@ -7,8 +7,10 @@ metadata:
   threshold_unit: year
   amount_unit: currency-USD
   reference:
-    - title: 218-RICR-20-00-2.15.5(B)(2) Dependent Care Deduction
-      href: https://www.law.cornell.edu/regulations/rhode-island/218-RICR-20-00-2.15
+    - title: Rhode Island Works Program Rules and Regulations, 218-RICR-20-00-2.15.5(B)(2)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=108
+    - title: Rhode Island Works Program Rules and Regulations, 218-RICR-20-00-2.15.5(B)(3)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13521_20261021084330680.pdf#page=109
     - title: R.I. Gen. Laws Chapter 40-5.2 - Rhode Island Works Act of 2008
       href: http://webserver.rilin.state.ri.us/Statutes/TITLE40/40-5.2/INDEX.htm
     - title: Rhode Island Works Program Eligibility

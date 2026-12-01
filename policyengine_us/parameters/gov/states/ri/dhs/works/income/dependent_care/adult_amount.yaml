@@ -1,0 +1,14 @@
+description: Rhode Island Works deducts up to this amount of care expenses per incapacitated adult.
+
+values:
+  2025-02-16: 175
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Rhode Island Works incapacitated adult care deduction limit
+  reference:
+    - title: Rhode Island Works Program Rules and Regulations, 218-RICR-20-00-2.15.5(B)(2)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=108
+    - title: Rhode Island Works Program Rules and Regulations, 218-RICR-20-00-2.15.5(B)(3)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13521_20261021084330680.pdf#page=109

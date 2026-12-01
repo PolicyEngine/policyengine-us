@@ -1,6 +1,6 @@
 # Unit tests for Rhode Island TANF earned income after disregard per person
 # 218-RICR-20-00-2.15: $525 flat + 50% disregard per earner
-# https://www.law.cornell.edu/regulations/rhode-island/218-RICR-20-00-2.15
+# https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=108
 
 - name: Case 1, multiple earners with various income levels.
   period: 2025-01
@@ -30,3 +30,72 @@
     # Person 4: max(526 - 525, 0) * 0.5 = 0.5
     # Person 5: max(1000 - 525, 0) * 0.5 = 237.5
     ri_works_earned_income_after_disregard_person: [0, 0, 0, 0.5, 237.5]
+
+- name: Dependent child's earnings do not reduce the grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 16
+        is_in_k12_school: true
+        employment_income_before_lsr: 12_000
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # The child's $12,000 / 12 = $1,000 monthly wages are fully excluded.
+    # The parent has no earnings, so the two-person grant is $701 - $0.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+    ri_works_countable_earned_income: 0
+    ri_works_countable_income: 0
+    ri_works: 701
+
+- name: Secondary student qualifies at 18 and a minor parent heading a unit keeps the adult disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 34
+      student:
+        age: 18
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+      nonstudent:
+        age: 18
+        employment_income_before_lsr: 12_000
+      minor_parent:
+        age: 17
+        is_parent: true
+        employment_income_before_lsr: 12_000
+      infant:
+        age: 1
+    tax_units:
+      student_family:
+        members: [parent, student, nonstudent]
+      minor_parent_family:
+        members: [minor_parent, infant]
+    spm_units:
+      student_family:
+        members: [parent, student, nonstudent]
+      minor_parent_family:
+        members: [minor_parent, infant]
+    households:
+      student_family:
+        members: [parent, student, nonstudent]
+        state_code: RI
+      minor_parent_family:
+        members: [minor_parent, infant]
+        state_code: RI
+  output:
+    # The secondary student's countable wages are $0.
+    # The nonstudent and the minor parent each count ($1,000 - $525) / 2 = $237.50.
+    ri_works_earned_income_after_disregard_person: [0, 0, 237.5, 237.5, 0]
