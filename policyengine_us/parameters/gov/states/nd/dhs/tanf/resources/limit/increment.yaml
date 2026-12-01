@@ -2,6 +2,7 @@ description: North Dakota increases the resource limit by this amount for each p
 
 values:
   1997-07-01: 25
+  2026-04-01: 500
 
 metadata:
   unit: currency-USD
@@ -10,5 +11,7 @@ metadata:
   reference:
     - title: North Dakota Policy Manual 400-19-55-05-05 Asset Limits
       href: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_05_05.htm
-    - title: N.D. Admin Code 75-02-01.2-22 Asset Limits
-      href: https://www.law.cornell.edu/regulations/north-dakota/N-D-A-C-75-02-1.2-22
+    - title: North Dakota Administrative Code § 75-02-01.2-22, Asset limits (p. 19)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=19
+    - title: North Dakota Administrative Rules Supplement 399, April 2026 (p. 234)
+      href: https://ndlegis.gov/admcode/arc202604399.pdf#page=236

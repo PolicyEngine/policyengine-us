@@ -1,0 +1,131 @@
+- name: A parent and child qualify for TANF at the April asset limit.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+        bank_account_assets:
+          "2026": 15_000
+      child:
+        age:
+          "2026": 8
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+  output:
+    # $15,000 > $6,000 in March and $15,000 <= $15,000 in April.
+    nd_tanf_resources_eligible:
+      2026-03: false
+      2026-04: true
+    nd_tanf_eligible:
+      2026-03: false
+      2026-04: true
+    # March fails the asset test. April pays $739 standard of need - $0 income.
+    nd_tanf:
+      2026-03: 0
+      2026-04: 739
+
+- name: One person qualifies at $9,000 and is over the limit at $9,001.
+  period: 2026-04
+  input:
+    people:
+      adult:
+        age:
+          "2026": 30
+    households:
+      household:
+        members: [adult]
+        state_code:
+          "2026": ND
+    axes:
+      - - name: bank_account_assets
+          period: "2026"
+          min: 9_000
+          max: 9_001
+          count: 2
+  output:
+    # $9,000 <= $9,000 < $9,001.
+    nd_tanf_resources_eligible: [true, false]
+
+- name: Two people retain the $6,000 limit through March.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+      child:
+        age:
+          "2026": 8
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+    axes:
+      - - name: bank_account_assets
+          period: "2026"
+          min: 6_000
+          max: 6_001
+          count: 2
+  output:
+    # $6,000 <= $6,000 < $6,001 in March. Both are <= $15,000 in April.
+    nd_tanf_resources_eligible:
+      2026-03: [true, false]
+      2026-04: [true, true]
+
+- name: Two people qualify up to and including $15,000 in April.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+      child:
+        age:
+          "2026": 8
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+    axes:
+      - - name: bank_account_assets
+          period: "2026"
+          min: 14_999
+          max: 15_001
+          count: 3
+  output:
+    # $14,999 < $15,000, $15,000 = $15,000, and $15,001 > $15,000.
+    nd_tanf_resources_eligible: [true, true, false]
+
+- name: Three people qualify up to and including $15,500 in April.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+      older_child:
+        age:
+          "2026": 8
+      younger_child:
+        age:
+          "2026": 7
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code:
+          "2026": ND
+    axes:
+      - - name: bank_account_assets
+          period: "2026"
+          min: 15_500
+          max: 15_501
+          count: 2
+  output:
+    # $15,000 + (3 - 2) * $500 = $15,500. $15,501 is $1 over.
+    nd_tanf_resources_eligible: [true, false]
