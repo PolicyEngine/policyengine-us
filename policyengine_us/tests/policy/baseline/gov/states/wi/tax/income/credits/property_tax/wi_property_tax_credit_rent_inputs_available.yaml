@@ -107,3 +107,33 @@
     wi_property_tax_credit_rent_inputs_available: false
     # $3,000 × 25% for the complete split + $3,000 × 20% for the fallback.
     wi_property_tax_credit_rent_constituting_property_taxes: 1_350
+
+# The only filer has both categories known: $3,000 × 20% + $0 × 25% = $600.
+# The dependent's $6,000 of unclassified rent is outside this return's credit.
+- name: A dependent's unclassified rent does not affect the filer's heat classification.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        wi_property_tax_credit_rent_with_heat: 3_000
+        wi_property_tax_credit_rent_without_heat: 0
+      dependent:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        rent: 6_000
+    tax_units:
+      return:
+        members: [filer, dependent]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer, dependent]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_inputs_available: true
+    wi_property_tax_credit_rent_constituting_property_taxes: 600

@@ -905,6 +905,21 @@ def test_candidate_fields():
     assert not problems, "\n".join(problems)
 
 
+def test_wi_school_property_credit_candidate_covers_verified_years_and_pr():
+    global_id = "us-wi:school-property-credit-lookup-tables"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["years"]["from"] <= 2021
+    assert candidate["years"]["to"] >= 2025
+    assert (
+        "https://github.com/PolicyEngine/policyengine-us/pull/11003"
+        in candidate["pe_us"]["prs"]
+    )
+
+
 def test_co_amt_duplication_candidate_requires_a_ruling():
     global_id = "us-co:dr0104amt-line-2-duplication-bar"
     _, entries = _load()

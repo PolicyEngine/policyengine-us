@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def school_credit_rent_payers(tax_unit, period):
+    person = tax_unit.members
+    filing_status = tax_unit("filing_status", period)
+    joint = filing_status == filing_status.possible_values.JOINT
+    joint_spouse = tax_unit.project(joint) & person("is_tax_unit_spouse", period)
+    return person("is_tax_unit_head", period) | joint_spouse
+
+
 class wi_property_tax_credit_rent_constituting_property_taxes(Variable):
     value_type = float
     entity = TaxUnit
@@ -23,7 +31,7 @@ class wi_property_tax_credit_rent_constituting_property_taxes(Variable):
             max_(with_heat, 0) * p.rent_fraction
             + max_(without_heat, 0) * p.rent_fraction_without_heat
         )
-        # Unclassified rent retains the existing approximation; availability is
-        # reported separately rather than interpreting missing heat facts as zero.
-        legacy = person("rent", period) * p.rent_fraction
-        return tax_unit.sum(where(complete, classified, legacy))
+        fallback = max_(person("rent", period), 0) * p.rent_fraction
+        rent_property_taxes = where(complete, classified, fallback)
+        payers = school_credit_rent_payers(tax_unit, period)
+        return tax_unit.sum(where(payers, rent_property_taxes, 0))

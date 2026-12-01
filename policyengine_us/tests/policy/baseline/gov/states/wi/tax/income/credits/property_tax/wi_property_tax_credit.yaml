@@ -11,3 +11,39 @@
   output:
     wi_property_tax_credit_potential: 180
     wi_property_tax_credit: 100
+
+# A negative generic amount represents $0 of paid rent: 20% × $0 = $0.
+# With no owner taxes, both the potential and applied credits are 12% × $0.
+- name: Negative unclassified rent yields zero potential and applied credit.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    rent: -1_000
+    wi_property_tax_credit_rent_with_heat: -1
+    wi_property_tax_credit_rent_without_heat: -1
+    wi_income_tax_before_credits: 1_000
+    wi_itemized_deduction_credit: 0
+    wi_childcare_expense_credit: 0
+    wi_married_couple_credit: 0
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+    wi_property_tax_credit_rent_constituting_property_taxes: 0
+    wi_property_tax_credit_potential: 0
+    wi_property_tax_credit: 0
+
+# Statute: $6,000 × 25% × 12% = $180. Form 1 instructions, p. 19: $182.
+- name: The applied credit follows the statute at the 2025 renter table boundary.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 6_000
+    wi_income_tax_before_credits: 1_000
+    wi_itemized_deduction_credit: 0
+    wi_childcare_expense_credit: 0
+  output:
+    wi_property_tax_credit: 180

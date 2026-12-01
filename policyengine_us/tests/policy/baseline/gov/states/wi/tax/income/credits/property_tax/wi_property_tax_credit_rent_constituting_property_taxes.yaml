@@ -58,3 +58,73 @@
     wi_property_tax_credit_rent_without_heat: 0
   output:
     wi_property_tax_credit_rent_constituting_property_taxes: 0
+
+# The filer paid $0. The dependent paid $6,000 entirely from their own funds.
+# The filer has a $0 rent base and a $0 × 12% credit.
+- name: A dependent's own rent does not count on the filer's return.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        rent: 0
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 0
+      dependent:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        rent: 0
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 6_000
+    tax_units:
+      return:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        wi_income_tax_before_credits: 1_000
+        wi_itemized_deduction_credit: 0
+        wi_childcare_expense_credit: 0
+        wi_married_couple_credit: 0
+    households:
+      home:
+        members: [filer, dependent]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: 0
+    wi_property_tax_credit: 0
+    wi_non_refundable_credits: 0
+    taxsim_state_property_tax_credit: 0
+
+# The separate filer paid $3,000 with heat, so their base is $3,000 × 20%.
+# The spouse's $6,000 without heat belongs to the spouse's separate return.
+- name: A separate filer counts only their own rent.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        wi_property_tax_credit_rent_with_heat: 3_000
+        wi_property_tax_credit_rent_without_heat: 0
+      spouse:
+        age: 44
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 6_000
+    tax_units:
+      return:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: 600
