@@ -13,15 +13,18 @@ class co_tanf(Variable):
         grant_standard = spm_unit("co_tanf_grant_standard", period)
         earned = spm_unit("co_tanf_countable_earned_income_grant_standard", period)
         unearned = spm_unit("co_tanf_countable_gross_unearned_income", period)
-        exempt_months = sum(
-            parameters(
-                month
-            ).gov.states.co.cdhs.tanf.income.child_support.exclude_from_grant
-            for month in period.get_subperiods(MONTH)
-        )
-        child_support = spm_unit("co_tanf_countable_child_support", period)
-        # Remove child support from the grant budget for each exempt month.
-        grant_unearned = unearned - child_support * (exempt_months / MONTHS_IN_YEAR)
-        grant_income = earned + grant_unearned
+        # A supplied total is also the unearned-income amount for payment.
+        if not has_input_for_period(
+            spm_unit.simulation, "co_tanf_countable_gross_unearned_income", period
+        ):
+            exempt_months = sum(
+                parameters(
+                    month
+                ).gov.states.co.cdhs.tanf.income.child_support.exclude_from_grant
+                for month in period.get_subperiods(MONTH)
+            )
+            child_support = spm_unit("co_tanf_countable_child_support", period)
+            unearned = unearned - child_support * (exempt_months / MONTHS_IN_YEAR)
+        grant_income = earned + unearned
         benefit = max_(grant_standard - grant_income, 0)
         return min_(benefit, grant_standard)

@@ -1041,3 +1041,78 @@
   output:
     co_tanf_eligible: false
     co_tanf: 0
+
+- name: Two current-support recipients reach the need standard at application.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child1: {age: 7, child_support_received: 2526}
+      child2: {age: 8, child_support_received: 2526}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child1, child2], state_code: CO}
+  output:
+    # 2 × $2,526 = $421 × 12 = $5,052. Grant: $620 × 12 = $7,440.
+    co_tanf_countable_gross_unearned_income: 5052
+    co_tanf_need_standard: 5052
+    co_tanf_income_eligible: true
+    co_tanf: 7440
+
+- name: Current support alone reaches the need standard at renewal.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child1: {age: 7}
+      child2: {age: 8}
+      child3: {age: 9}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received:
+          {2025-07: 510, 2025-08: 510, 2025-09: 510, 2025-10: 510, 2025-11: 510, 2025-12: 510}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: CO}
+  output:
+    # $510 × 12 = $6,120. With support excluded, $754 × 12 = $9,048.
+    co_tanf_countable_gross_unearned_income: 6120
+    co_tanf_need_standard: 6120
+    co_tanf_income_eligible: true
+    co_tanf: 9048
+
+- name: Annual receipt is entirely arrears and current application support is zero.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child1: {age: 7, child_support_received: 12000}
+      child2: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: {2026-01: 0}
+    households:
+      home: {members: [parent, child1, child2], state_code: CO}
+  output:
+    # $0 × 12 = $0 countable. Grant: $620 × 12 = $7,440.
+    co_tanf_countable_gross_unearned_income: 0
+    co_tanf_income_eligible: true
+    co_tanf: 7440
+
+- name: The supplied unearned-income total already excludes support.
+  period: 2026
+  input:
+    state_code: CO
+    co_tanf_eligible: true
+    co_tanf_grant_standard: 6000
+    co_tanf_countable_earned_income_grant_standard: 0
+    co_tanf_countable_gross_unearned_income: 900
+    child_support_received: 1200
+    is_tanf_enrolled: false
+  output:
+    # $6,000 - $900 = $5,100.
+    co_tanf: 5100

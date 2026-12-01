@@ -1,1 +1,1 @@
-Exclude child support from Colorado Works cash payments after determining eligibility. Count consistent child support above $500 a month at redetermination.
+Corrected how Colorado Works counts current child support for eligibility, including the six-month average above $500 at renewal, and excluded child support from cash grants.
