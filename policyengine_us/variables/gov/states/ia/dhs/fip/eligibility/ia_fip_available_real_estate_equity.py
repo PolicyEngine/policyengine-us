@@ -18,5 +18,10 @@ class ia_fip_available_real_estate_equity(Variable):
     definition_period = MONTH
     reference = "https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf#page=2"
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve cents when subtracting large exempt balances.
+        self.dtype = np.dtype(np.float64)
+
     def formula(person, period, parameters):
         return person.filled_array(0)
