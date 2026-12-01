@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class nd_ltcg_subtraction(Variable):
@@ -30,12 +33,7 @@ class nd_ltcg_subtraction(Variable):
         # 852(b)(3)(B)) and go on line 3 when there is no Schedule D. Line 2 is
         # Schedule D line 16, which adds the net short-term gain or loss. If
         # either is zero or less, no exclusion is allowed.
-        long_term = tax_unit_non_dep_add(
-            tax_unit, period, ["long_term_capital_gains"]
-        ) + tax_unit_non_dep_add(tax_unit, period, ["non_sch_d_capital_gains"])
-        short_term = tax_unit_non_dep_add(
-            tax_unit, period, ["short_term_capital_gains"]
-        )
-        net_ltcg = max_(0, min_(long_term, long_term + short_term))
+        lines = filer_schedule_d_lines(tax_unit, period)
+        net_ltcg = max_(0, min_(lines.line_15, lines.line_16))
         p = parameters(period).gov.states.nd.tax.income
         return net_ltcg * p.taxable_income.subtractions.ltcg_fraction

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.tax.income.subtractions.va_national_guard_subtraction import (
+    capped_va_national_guard_pay,
+)
 
 
 class va_national_guard_subtraction_person(Variable):
@@ -12,15 +15,14 @@ class va_national_guard_subtraction_person(Variable):
         "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/"
     )
 
-    def formula(person, period):
-        # Allocate the tax-unit subtraction by each filer's share of the pay.
-        head_or_spouse = ~person("is_tax_unit_dependent", period)
-        pay = person("military_service_income", period) * head_or_spouse
-        total_pay = person.tax_unit.sum(pay)
+    def formula(person, period, parameters):
+        capped_pay = capped_va_national_guard_pay(person, period, parameters)
+        total_capped_pay = person.tax_unit.sum(capped_pay)
+        # Allocate even a supplied return total by each filer's capped pay.
         share = np.divide(
-            pay,
-            total_pay,
-            out=np.zeros_like(pay),
-            where=total_pay > 0,
+            capped_pay,
+            total_capped_pay,
+            out=person("is_tax_unit_head", period).astype(capped_pay.dtype),
+            where=total_capped_pay > 0,
         )
         return person.tax_unit("va_national_guard_subtraction", period) * share

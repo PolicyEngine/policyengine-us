@@ -12,7 +12,7 @@ class us_govt_interest(Variable):
         # 31 U.S.C. 3124(a) exempts the interest from state income tax; states
         # subtract it from federal adjusted gross income, which includes only
         # the filer's own interest.
-        "https://www.law.cornell.edu/uscode/text/31/3124",
+        "https://www.govinfo.gov/link/uscode/31/3124",
         "https://legislature.vermont.gov/statutes/section/32/151/05811",  # (21)(B)(i)
         "https://ndlegis.gov/cencode/t57c38.pdf#nameddest=57-38-30p3",  # 2(a)
     )

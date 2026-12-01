@@ -96,3 +96,30 @@
       state_code: ND
   output:
     nd_ltcg_subtraction: 400
+
+- name: A negative distribution does not reduce the filer's long-term gain
+  period: 2025
+  input:
+    state_code: ND
+    long_term_capital_gains: 10_000
+    non_sch_d_capital_gains: -1_000
+  output:
+    # 40% of (10,000 + max(0, -1,000)) = 4,000.
+    nd_ltcg_subtraction: 4_000
+
+- name: A negative distribution does not cancel the spouse's distribution
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        long_term_capital_gains: 10_000
+        non_sch_d_capital_gains: -1_000
+      spouse:
+        is_tax_unit_spouse: true
+        non_sch_d_capital_gains: 1_000
+    household:
+      state_code: ND
+  output:
+    # 40% of (10,000 + max(0, -1,000) + 1,000) = 4,400.
+    nd_ltcg_subtraction: 4_400

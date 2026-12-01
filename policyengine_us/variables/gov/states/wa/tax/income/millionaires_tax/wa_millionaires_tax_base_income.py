@@ -42,10 +42,12 @@ class wa_millionaires_tax_base_income(Variable):
         )
         owes_washington_capital_gains_tax = tax_unit("wa_capital_gains_tax", period) > 0
 
+        lines = filer_schedule_d_lines(tax_unit, period)
+        # Section 302(1) removes the net long-term gain included in federal AGI.
+        federal_long_term_gain = max_(0, min_(lines.line_15, lines.line_16))
         # Section 302(2) adds back the long-term loss used in federal AGI.
         # The federal loss deduction offsets net short-term losses first. A net
         # long-term loss also offsets net short-term gain before the deduction.
-        lines = filer_schedule_d_lines(tax_unit, period)
         federal_loss_deduction = tax_unit("limited_capital_loss", period)
         long_term_loss_deduction = max_(
             0, federal_loss_deduction - max_(0, -lines.line_7)
@@ -56,7 +58,7 @@ class wa_millionaires_tax_base_income(Variable):
         )
         return (
             agi
-            - max_(0, long_term_capital_gains)
+            - federal_long_term_gain
             + long_term_loss_addback
             + tax_exempt_interest
             + washington_capital_gains * owes_washington_capital_gains_tax

@@ -55,3 +55,26 @@
     # The loss offsets $10,000 of gain and $3,000 of other income.
     # $1,497,000 federal AGI + $13,000 = $1,510,000.
     wa_millionaires_tax_base_income: 1_510_000
+
+- name: A capital gain distribution is deducted from federal AGI
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_200_000
+    non_sch_d_capital_gains: 20_000
+  output:
+    # 1,220,000 federal AGI - 20,000 long-term distribution = 1,200,000.
+    adjusted_gross_income: 1_220_000
+    wa_millionaires_tax_base_income: 1_200_000
+
+- name: Washington removes the long-term gain remaining after a short-term loss
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_200_000
+    long_term_capital_gains: 10_000
+    short_term_capital_gains: -5_000
+  output:
+    # 1,205,000 federal AGI - min(10,000, 5,000) = 1,200,000.
+    adjusted_gross_income: 1_205_000
+    wa_millionaires_tax_base_income: 1_200_000

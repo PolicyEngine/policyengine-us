@@ -127,3 +127,40 @@
   output:
     # The $5,000 flat exclusion is limited to 40% of $4,000, or $1,600.
     vt_capital_gains_exclusion: 1_600
+
+- name: Vermont excludes part of the section 1202 gain it adds back
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    employment_income: 80_000
+    vt_federally_excluded_section_1202_gain: 20_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 20_000
+  output:
+    # Vermont adds all 20,000 and excludes 40% of 20,000 = 8,000.
+    vt_additions: 20_000
+    vt_percentage_capital_gains_exclusion: 8_000
+    vt_capital_gains_exclusion: 8_000
+
+- name: The Vermont flat exclusion cap includes the section 1202 addition
+  period: 2026
+  input:
+    state_code: VT
+    taxable_income: 0
+    vt_federally_excluded_section_1202_gain: 10_000
+  output:
+    # min(5,000 flat exclusion, 40% of (0 + 10,000)) = 4,000.
+    vt_capital_gains_exclusion: 4_000
+
+- name: Vermont starts adding back section 1202 gains in 2026
+  period: 2025
+  input:
+    state_code: VT
+    employment_income: 80_000
+    vt_federally_excluded_section_1202_gain: 20_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 20_000
+  output:
+    # In 2025 the federal exclusion leaves zero gains for Vermont.
+    vt_additions: 0
+    vt_percentage_capital_gains_exclusion: 0
+    vt_capital_gains_exclusion: 0

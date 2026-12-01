@@ -174,3 +174,18 @@
   output:
     # Net gain = $10,000 - $4,000 = $6,000. Exclusion = 40% of $6,000.
     vt_percentage_capital_gains_exclusion: 2_400
+
+- name: The Form 4952 election does not take away gain from land used in a business
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    long_term_capital_gains: 20_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 20_000
+    qualified_dividend_income: 10_000
+    investment_income_elected_form_4952: 5_000
+    vt_form_4952_net_capital_gain: 0
+  output:
+    # Line 4e is zero, so the $5,000 election is all dividends.
+    # Vermont excludes 40% of the $20,000 eligible gain = $8,000.
+    vt_percentage_capital_gains_exclusion: 8_000

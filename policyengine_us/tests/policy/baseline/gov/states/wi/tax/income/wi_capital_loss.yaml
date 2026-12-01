@@ -56,3 +56,13 @@
       state_code: WI
   output:
     wi_capital_loss: 0
+
+- name: A capital gain distribution offsets a Wisconsin short-term loss
+  period: 2022
+  input:
+    state_code: WI
+    short_term_capital_gains: -2_500
+    non_sch_d_capital_gains: 2_200
+  output:
+    # Schedule WD line 18 is -2,500 + 2,200 = -300. Line 28 is min(300, 500).
+    wi_capital_loss: 300

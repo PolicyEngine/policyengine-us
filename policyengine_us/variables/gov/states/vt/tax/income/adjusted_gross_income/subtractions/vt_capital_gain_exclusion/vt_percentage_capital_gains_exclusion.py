@@ -34,19 +34,19 @@ class vt_percentage_capital_gains_exclusion(Variable):
             tax_unit("capital_gains_28_percent_rate_gain", period)
             + tax_unit("schedule_d_unrecaptured_section_1250_gain", period)
         )
-        eligible_gains = max_(0, min_(eligible_gains, federal_net_gain))
+        net_gain = federal_net_gain + tax_unit("vt_section_1202_addition", period)
+        eligible_gains = max_(0, min_(eligible_gains, net_gain))
         # Lines 5-7 and 16: the share of the filers' Form 4952 election that
-        # falls on net capital gain, line 4g x line 4e / (line 4b + line 4e),
-        # taking line 4e as the filers' net capital gain and line 4b as their
-        # qualified dividends. Line 16 uses this share when no investment
-        # interest is for ineligible assets.
+        # falls on investment net capital gain, line 4g x line 4e /
+        # (line 4b + line 4e). Use the filers' qualified dividends for line 4b.
+        # Line 16 uses this share when no investment interest is for ineligible assets.
         election = max_(
             0,
             tax_unit_non_dep_add(
                 tax_unit, period, ["investment_income_elected_form_4952"]
             ),
         )
-        net_capital_gain = max_(0, min_(lines.line_15, lines.line_16))
+        net_capital_gain = max_(0, tax_unit("vt_form_4952_net_capital_gain", period))
         qualified_dividends = max_(
             0, tax_unit_non_dep_add(tax_unit, period, ["qualified_dividend_income"])
         )

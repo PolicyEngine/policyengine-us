@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def capped_va_national_guard_pay(person, period, parameters):
+    cap = parameters(
+        period
+    ).gov.states.va.tax.income.subtractions.national_guard_pay.cap
+    qualifying_pay = person("va_qualified_national_guard_pay", period)
+    return min_(max_(0, qualifying_pay), cap) * ~person("is_tax_unit_dependent", period)
+
+
 class va_national_guard_subtraction(Variable):
     value_type = float
     entity = TaxUnit
@@ -13,6 +21,6 @@ class va_national_guard_subtraction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.va.tax.income.subtractions.national_guard_pay
-        pay = tax_unit_non_dep_add(tax_unit, period, ["military_service_income"])
-        return min_(pay, p.cap)
+        return tax_unit.sum(
+            capped_va_national_guard_pay(tax_unit.members, period, parameters)
+        )

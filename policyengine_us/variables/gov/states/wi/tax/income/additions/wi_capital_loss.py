@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class wi_capital_loss(Variable):
@@ -14,11 +17,9 @@ class wi_capital_loss(Variable):
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        # calculate Schedule WD, Line 18
-        GAIN_SOURCES = ["short_term_capital_gains", "long_term_capital_gains"]
-        # Only the head's and spouse's gains and losses are on this return; a
-        # tax unit dependent reports theirs on their own return.
-        netcg = tax_unit_non_dep_add(tax_unit, period, GAIN_SOURCES)
+        # Schedule WD line 18 combines the filers' gains and losses, including
+        # capital gain distributions on line 14.
+        netcg = filer_schedule_d_lines(tax_unit, period).line_16
         # return Schedule WD, Line 28, as a positive amount as on form
         p = parameters(period).gov.states.wi.tax.income.additions
         filing_status = tax_unit("filing_status", period)
