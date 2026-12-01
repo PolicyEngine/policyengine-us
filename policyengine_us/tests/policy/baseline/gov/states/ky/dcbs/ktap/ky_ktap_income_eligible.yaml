@@ -156,3 +156,32 @@
     ky_ktap_income_eligible: true
     ky_ktap_eligible: true
     ky_ktap: 76.725
+
+- name: Stable monthly wages round to the published gross limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income:
+          2026-01: 1_021.10
+          2026-02: 1_021.50
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $1,021.10 rounds to $1,021; $1,021.50 rounds to $1,022.
+    # The two-person gross limit is $1,021.
+    ky_ktap_income_eligible:
+      2026-01: true
+      2026-02: false
+    # January: ($1,021 - $175) * 0.5 = $423; ($552 - $423) * 0.55 = $70.95.
+    ky_ktap:
+      2026-01: 70.95
+      2026-02: 0

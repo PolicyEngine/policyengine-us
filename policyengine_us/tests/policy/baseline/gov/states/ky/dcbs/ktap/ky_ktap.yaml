@@ -64,3 +64,107 @@
     # With zero qualifying children in the home, the grant is $0.
     ky_ktap_eligible: false
     ky_ktap: 0
+
+- name: A seventeen-year-old student's wages are excluded
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 17
+        is_in_secondary_school: true
+        employment_income_before_lsr: 13_200
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $13,200 / 12 = $1,100. Exclude it all in both income tests.
+    # With $0 countable income, the two-person payment maximum applies.
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 0
+    ky_ktap: 293
+
+- name: A child receiving SSI qualifies the parent but stays out of the benefit group
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income:
+          2024-01: 0
+          2024-02: 950
+      child:
+        age: 5
+        receives_ssi:
+          2024-01: true
+          2024-02: true
+        ssi:
+          2024-01: 600
+          2024-02: 600
+        tanf_gross_unearned_income:
+          2024-01: 600
+          2024-02: 600
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # One eligible person gives $481 need, $372 maximum and an $890 gross limit.
+    # Exclude the child's $600. January counts $0; February gross is $950 > $890.
+    ky_ktap_standard_of_need: 481
+    ky_ktap_payment_maximum: 372
+    ky_ktap_countable_income:
+      2024-01: 0
+      2024-02: 387.50
+    ky_ktap_income_eligible:
+      2024-01: true
+      2024-02: false
+    ky_ktap_eligible:
+      2024-01: true
+      2024-02: false
+    ky_ktap:
+      2024-01: 372
+      2024-02: 0
+
+- name: Child eligibility can change during the school year
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        monthly_age:
+          2026-08: 40
+      child:
+        age: 18
+        is_in_secondary_school: true
+        ky_ktap_is_full_time_secondary_student:
+          2026-07: false
+        monthly_age:
+          2026-08: 19
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # The 18-year-old qualifies in June and leaves school in July.
+    # At age 19 the child cannot qualify, even with school attendance.
+    # The $0-income family receives the $293 maximum only in June.
+    ky_ktap_eligible:
+      2026-06: true
+      2026-07: false
+      2026-08: false
+    ky_ktap:
+      2026-06: 293
+      2026-07: 0
+      2026-08: 0
