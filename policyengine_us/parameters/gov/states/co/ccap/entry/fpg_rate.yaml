@@ -1,4 +1,4 @@
-description: Colorado limits its Child Care Assistance Program application to applicants with adjusted gross income lower than these rates of household size federal poverty guidelines by county.
+description: Colorado limits its Child Care Assistance Program application using these county-specific multiples of the household-size federal poverty guideline.
 metadata:
   propagate_metadata_to_children: true
   unit: /1

@@ -1,1 +1,1 @@
-Use Colorado's program-year poverty guidelines and the 225% entry limits for Arapahoe and Denver counties. Include income at the 85% state median income ceiling and deduct qualifying child support paid in Colorado's Child Care Assistance Program.
+Correct Colorado CCAP income eligibility at county and state income limits, and deduct verified current child support paid during the month for children outside the household.

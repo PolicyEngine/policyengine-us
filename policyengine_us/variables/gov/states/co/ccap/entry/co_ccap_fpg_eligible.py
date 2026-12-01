@@ -9,12 +9,9 @@ class co_ccap_fpg_eligible(Variable):
     entity = SPMUnit
     label = "Meets Colorado Child Care Assistance Program poverty-based income eligibility test"
     reference = (
-        # PDF pages 19-20
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=19",
-        # PDF pages 21-22
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=21",
-        # PDF pages 41-42
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=41",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=6",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=6",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=10",
     )
     definition_period = MONTH
     # defined_for = StateCode.CO
@@ -36,7 +33,7 @@ class co_ccap_fpg_eligible(Variable):
         # county limit to cents. Half cents round up in the county tables.
         annual_fpg = np.rint(fpg * MONTHS_IN_YEAR)
         limit_cents = np.floor(annual_fpg * (rate * 100) / MONTHS_IN_YEAR + 0.5)
-        return in_colorado & (np.rint(income * 100) < limit_cents)
+        return in_colorado & (np.rint(income * 100) <= limit_cents)
 
 
 def _county_entry_rate(spm_unit, period, rates):

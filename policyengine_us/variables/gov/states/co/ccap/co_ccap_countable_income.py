@@ -6,10 +6,6 @@ class co_ccap_countable_income(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Colorado Child Care Assistance Program countable income"
-    documentation = (
-        "Child support expense represents verified current court-ordered "
-        "support paid for children outside the household."
-    )
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=22",
         # PDF pages 54-55
@@ -18,5 +14,9 @@ class co_ccap_countable_income(Variable):
     unit = USD
     defined_for = StateCode.CO
 
-    adds = "gov.states.co.ccap.income.countable_income.sources"
-    subtracts = "gov.states.co.ccap.income.countable_income.deductions"
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.co.ccap.income.countable_income
+        income = add(spm_unit, period, p.sources)
+        paid = spm_unit.members("co_ccap_qualifying_child_support_paid", period)
+        deduction = spm_unit.sum(max_(paid, 0))
+        return income - p.deduct_qualifying_child_support * deduction

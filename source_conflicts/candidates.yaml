@@ -1896,6 +1896,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Counts both spouses' income under the express rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-co:ccap-arapahoe-entry-income-ceiling
+  program: child-care-assistance
+  question: Does a household at exactly the Arapahoe County CCAP entry income limit meet the county income test?
+  years:
+    from: 2025
+    type: calendar
+  sources:
+  - kind: regulation
+    citation: 8 CCR 1403-1 section 3.103(VV), December 2025 edition (PDF page 6)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=6
+  - kind: regulation
+    citation: 8 CCR 1403-1 section 3.103(YY), August 2026 edition (PDF page 10)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=10
+  - kind: guidance
+    citation: Arapahoe County CCAP Income Guide, effective October 1, 2025
+    url: https://files.arapahoeco.gov/your_county/county_departments/human_services/food_financial_and_medical_benefits/child_care_assistance.php
+  readings:
+    regulation: The entry level is the amount above which a household fails the county income test. Income at that amount passes.
+    other: Arapahoe County's guide says income at intake must be below 225% of the federal poverty guideline.
+  example: A two-person Arapahoe household at the published limit of $3,965.63 in January 2026 passes under the state rule and fails under the county guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/ccap/entry/co_ccap_fpg_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11444
+  state: ruled
 - id: us-co:ccap-parent-fee-income-share
   program: child-care-assistance
   years:

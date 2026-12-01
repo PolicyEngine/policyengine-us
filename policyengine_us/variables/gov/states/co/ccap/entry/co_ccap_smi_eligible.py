@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_smi import (
+    co_ccap_smi_limit,
+)
 
 
 class co_ccap_smi_eligible(Variable):
@@ -23,9 +26,7 @@ class co_ccap_smi_eligible(Variable):
         )
         instant_str = co_ccap_parameter_instant(period)
         p = parameters(instant_str).gov.states.co.ccap
-        # Calculate monthly smi limit
-        smi = spm_unit("co_ccap_smi", period)
-        income_limit = np.round(smi * p.entry.smi_rate, 2)
+        income_limit = co_ccap_smi_limit(spm_unit, period, parameters, p.entry.smi_rate)
         return where(
             p.smi_limit_inclusive,
             monthly_gross_income <= income_limit,

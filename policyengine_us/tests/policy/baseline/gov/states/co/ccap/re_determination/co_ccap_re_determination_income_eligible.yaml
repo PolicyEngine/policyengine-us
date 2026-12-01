@@ -46,3 +46,33 @@
     # Drop the cents under 3.124(A), so $1,000 - $796 = $204.
     co_ccap_parent_fee: 796
     co_ccap_subsidy: 204
+
+- name: The October 2022 four-person ceiling follows the rule in effect
+  period: 2022-10
+  input:
+    state_code: {2022: [CO, CO, CO]}
+    spm_unit_size: {2022: [4, 4, 4]}
+    co_ccap_countable_income: [7_848.33, 7_848.34, 7_848.35]
+  output:
+    # The October 2022 rule lists $7,848.34. Only $7,848.35 exceeds it.
+    co_ccap_re_determination_income_eligible: [true, true, false]
+
+- name: The January 2023 edition uses the lower four-person ceiling
+  period: 2023-02
+  input:
+    state_code: {2023: [CO, CO]}
+    spm_unit_size: {2023: [4, 4]}
+    co_ccap_countable_income: [7_847.34, 7_847.35]
+  output:
+    # The January 14 edition lists $7,847.34. $7,847.35 is one cent above it.
+    co_ccap_re_determination_income_eligible: [true, false]
+
+- name: The October 2025 one-person ceiling follows the published table
+  period: 2025-10
+  input:
+    state_code: {2025: [CO, CO, CO]}
+    spm_unit_size: {2025: [1, 1, 1]}
+    co_ccap_countable_income: [5_100.98, 5_100.99, 5_101.00]
+  output:
+    # The rule lists $5,100.99. $5,101.00 is one cent above it.
+    co_ccap_re_determination_income_eligible: [true, true, false]
