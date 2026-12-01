@@ -160,3 +160,33 @@
     msp_cost: [349.40, 629.05]
     msp_federal_cost: [229.17, 475.89]
     msp_state_cost: [120.23, 153.16]
+
+- name: Arizona SLMB all year uses the applicable 2023 quarterly increases
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: SLMB
+  output:
+    # Total = 12 × $164.90. Federal = 3 × $164.90 ×
+    # ((69.56% + 6.2%) + (69.56% + 5%) + (69.56% + 2.5%) + (66.29% + 1.5%)).
+    # State = $1,978.80 minus the federal share.
+    msp_cost: 1_978.80
+    msp_federal_cost: 1_435.47
+    msp_state_cost: 543.33
+
+- name: California SLMB in January 2020 uses the first quarter FFCRA increase
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: {2020-01: SLMB, 2020-02: NONE, 2020: NONE}
+  output:
+    # Federal = $144.60 × (50% + 6.2%). State = $144.60 minus the federal share.
+    msp_cost: 144.60
+    msp_federal_cost: 81.27
+    msp_state_cost: 63.33

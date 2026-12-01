@@ -1,0 +1,21 @@
+description: The Families First Coronavirus Response Act temporarily increases the regular Medicaid FMAP by these percentage points for qualifying states.
+values:
+  2015-01-01: 0
+  2020-01-01: 0.062
+  2023-04-01: 0.05
+  2023-07-01: 0.025
+  2023-10-01: 0.015
+  2024-01-01: 0
+metadata:
+  unit: /1
+  period: month
+  label: Temporary FFCRA increase to regular Medicaid FMAP
+  reference:
+    - title: Families First Coronavirus Response Act, section 6008
+      href: https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=32
+    - title: Consolidated Appropriations Act, 2023, section 5131
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ328/pdf/PLAW-117publ328.pdf#page=1491
+    - title: CMS State Health Official Letter 23-002, Table 1
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho23002.pdf#page=4
+    - title: MACPAC, Exhibit 6, footnote 2 (January 2020 effective date)
+      href: https://www.macpac.gov/wp-content/uploads/2026/01/EXHIBIT-6.-Federal-Medical-Assistance-Percentages-and-Enhanced-Federal-Medical-Assistance-Percentages-by-State-FYs-2023%E2%80%932026.pdf#page=3

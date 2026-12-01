@@ -17,8 +17,9 @@ class msp_federal_cost(Variable):
     )
     documentation = (
         "Federal share of limited-benefit Medicare Savings Program cost. "
-        "QMB and SLMB use the state's regular FMAP; QI uses the 100% federal "
-        "share within the state allocation."
+        "QMB and SLMB use the monthly regular FMAP plus the statutory FFCRA "
+        "increase, assuming states qualify. QI uses the 100% federal share "
+        "within the state allocation."
     )
 
     def formula(person, period, parameters):
@@ -27,7 +28,8 @@ class msp_federal_cost(Variable):
         federal_cost = 0
         for month in period.get_subperiods(MONTH):
             p = parameters(month).gov.hhs
-            regular_fmap = p.medicaid.cost_share.fmap[state]
+            cost_share = p.medicaid.cost_share
+            msp_fmap = cost_share.fmap[state] + cost_share.ffcra_fmap_increase
             category = person("msp_category", month)
             monthly_cost = person("msp_benefit_value", month) + person(
                 "qmb_cost_sharing", month
@@ -39,8 +41,8 @@ class msp_federal_cost(Variable):
                     category == MSPCategory.QI,
                 ],
                 [
-                    regular_fmap,
-                    regular_fmap,
+                    msp_fmap,
+                    msp_fmap,
                     p.medicare.savings_programs.qi.federal_share,
                 ],
                 default=0,
