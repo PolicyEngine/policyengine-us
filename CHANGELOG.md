@@ -1,3 +1,10 @@
+## [2.159.0] - 2026-12-01
+
+### Added
+
+- Add a Rhode Island LIHEAP electricity provider input (`ri_liheap_electricity_provider`) and exclude Block Island and Clear River electric accounts from the utility enhancement.
+
+
 ## [2.158.1] - 2026-12-01
 
 ### Changed
