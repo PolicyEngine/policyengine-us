@@ -1,0 +1,12 @@
+description: Oklahoma applies the temporary TANF earned income disregard for this many consecutive months.
+values:
+  1996-10-01: 0
+  2020-07-01: 3
+metadata:
+  unit: month
+  label: Oklahoma TANF temporary earned income disregard duration
+  reference:
+    - title: "HHS TANF 13th Report to Congress, Figure 6-C #page 63,65"
+      href: https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=63
+    - title: Oklahoma TANF State Plan
+      href: https://www.oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=15

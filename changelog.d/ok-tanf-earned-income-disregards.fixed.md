@@ -1,0 +1,1 @@
+Correct Oklahoma TANF earnings calculations for minors attending school and recipients caring for a child under six. Apply the ordinary 50% disregard and the separate three-month disregard for qualifying recipients who start work.
