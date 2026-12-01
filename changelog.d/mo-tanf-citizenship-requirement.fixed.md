@@ -1,1 +1,1 @@
-Require Missouri Temporary Assistance households to have a dependent child and an assistance-unit member who each meet the citizenship or qualified noncitizen requirement.
+Applied Missouri Temporary Assistance citizenship and immigration rules to dependent-child eligibility and grant size, while continuing to budget an excluded parent's income.

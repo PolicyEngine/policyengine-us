@@ -143,3 +143,226 @@
     # payable members and receives $0.
     mo_tanf_eligible: false
     mo_tanf: 0
+
+- name: Pay only the citizen child of an undocumented parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 5, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # One payable member uses the $393 need standard. $136 - $0 = $136.
+  output:
+    mo_tanf_assistance_unit_size: 1
+    mo_tanf_standard_of_need: 393
+    mo_tanf_eligible: true
+    mo_tanf: 136
+
+- name: A refugee child can qualify on arrival without paying the parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 5, immigration_status: REFUGEE, years_since_us_entry: 0}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # No refugee wait. One payable member: $136 - $0 = $136.
+  output: {mo_tanf_eligible: true, mo_tanf: 136}
+
+- name: Exclude an undocumented sibling when another child qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+      sibling: {age: 5, immigration_status: UNDOCUMENTED}
+    households:
+      home: {members: [parent, child, sibling], state_code: MO}
+  # Two payable members: $234 - $0 = $234.
+  output: {mo_tanf_eligible: true, mo_tanf: 234}
+
+- name: Sole child on SSI can establish a grant for the citizen parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child: {age: 5, immigration_status: CITIZEN, receives_ssi: true}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # The SSI child establishes the case. The parent alone receives $136.
+  output: {mo_tanf_eligible: true, mo_tanf: 136}
+
+- name: A nonexempt LPR child is barred just before five years
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: REFUGEE}
+      child:
+        age: 8
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 4.99
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # 4.99 < 5. No eligible dependent child, so the grant is $0.
+  output: {mo_tanf_eligible: false, mo_tanf: 0}
+
+- name: A nonexempt LPR child meets the wait at exactly five years
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: REFUGEE}
+      child:
+        age: 8
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 5
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # 5 meets the wait. Two payable members: $234 - $0 = $234.
+  output: {mo_tanf_eligible: true, mo_tanf: 234}
+
+- name: The new model gate starts in August 2003, with finances held fixed
+  period: 2003-08
+  input:
+    people:
+      parent:
+        age: {"2003": 30}
+        immigration_status: {"2003": UNDOCUMENTED}
+        mo_tanf_is_assistance_unit_member: {"2003-07": true, "2003-08": true}
+      child:
+        age: {"2003": 5}
+        immigration_status: {"2003": UNDOCUMENTED}
+        mo_tanf_dependent_child: {"2003-07": true, "2003-08": true}
+        mo_tanf_is_assistance_unit_member: {"2003-07": true, "2003-08": true}
+    households:
+      home: {members: [parent, child], state_code: {"2003": MO}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mo_tanf_income_eligible: {"2003-07": true, "2003-08": true}
+        mo_tanf_resources_eligible: {"2003-07": true, "2003-08": true}
+        mo_tanf_countable_income: {"2003-07": 0, "2003-08": 0}
+  # In July, two members receive $234. In August, neither qualifies ($0).
+  output:
+    mo_tanf_eligible: {"2003-07": true, "2003-08": false}
+    mo_tanf: {"2003-07": 234, "2003-08": 0}
+
+- name: Budget the undocumented parent's income but exclude the parent's needs
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        workers_compensation: {"2026": 600}
+      child: {age: 5, immigration_status: CITIZEN}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # $600 / 12 = $50 countable income. One payable member: $136 - $50 = $86.
+  output:
+    mo_tanf_gross_unearned_income: 50
+    mo_tanf_eligible: true
+    mo_tanf: 86
+
+- name: A qualified child can use a military exception to the five-year wait
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child:
+        age: 5
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 0
+        mo_tanf_five_year_bar_exempt: true
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # The exception admits the LPR child at entry. Two members receive $234.
+  output: {mo_tanf_eligible: true, mo_tanf: 234}
+
+- name: A waiting-period exception does not confer qualified status
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+        mo_tanf_five_year_bar_exempt: true
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # No qualified child establishes the case, so the grant is $0.
+  output: {mo_tanf_eligible: false, mo_tanf: 0}
+
+- name: COFA eligibility starts in March 2024
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2024": 30, "2026": 32}
+        immigration_status: {"2024": UNDOCUMENTED, "2026": UNDOCUMENTED}
+      child:
+        age: {"2024": 5, "2026": 7}
+        years_since_us_entry: {"2024": 0, "2026": 2}
+        mo_tanf_additional_immigration_status:
+          "2024-02": COFA_CITIZEN
+          "2024-03": COFA_CITIZEN
+          "2026-01": COFA_CITIZEN
+    households:
+      home: {members: [parent, child], state_code: {"2024": MO, "2026": MO}}
+  # No eligible child in February ($0). One payable member in March and
+  # January 2026: $136 - $0 = $136.
+  output:
+    mo_tanf_eligible: {"2024-02": false, "2024-03": true, "2026-01": true}
+    mo_tanf: {"2024-02": 0, "2024-03": 136, "2026-01": 136}
+
+- name: An Amerasian immigrant and a trafficking victim can qualify at entry
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        years_since_us_entry: 0
+        mo_tanf_additional_immigration_status: AMERASIAN_IMMIGRANT
+      sibling:
+        age: 5
+        immigration_status: UNDOCUMENTED
+        years_since_us_entry: 0
+        mo_tanf_additional_immigration_status: TRAFFICKING_VICTIM
+    households:
+      home: {members: [parent, child, sibling], state_code: MO}
+  # Both children qualify at entry. Two payable members: $234 - $0 = $234.
+  output: {mo_tanf_eligible: true, mo_tanf: 234}
+
+- name: A battered immigrant must meet the waiting period
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child:
+        age: 5
+        years_since_us_entry: 4.99
+        mo_tanf_additional_immigration_status: BATTERED_IMMIGRANT
+    households:
+      home: {members: [parent, child], state_code: MO}
+  # 4.99 < 5 without an exception. No eligible child, so the grant is $0.
+  output: {mo_tanf_eligible: false, mo_tanf: 0}
+
+- name: An undocumented sibling's own income is excluded
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+      sibling:
+        age: 5
+        immigration_status: UNDOCUMENTED
+        workers_compensation: {"2026": 600}
+    households:
+      home: {members: [parent, child, sibling], state_code: MO}
+  # Budget parent and eligible child income. Exclude $600 / 12 = $50
+  # from the sibling. Two payable members: $234 - $0 = $234.
+  output:
+    mo_tanf_gross_unearned_income: 0
+    mo_tanf: 234

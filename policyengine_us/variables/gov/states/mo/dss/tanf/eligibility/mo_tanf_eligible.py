@@ -8,7 +8,6 @@ class mo_tanf_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://revisor.mo.gov/main/OneSection.aspx?section=208.040",
-        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-325",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-00/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-05/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-10/",
@@ -42,7 +41,7 @@ class mo_tanf_eligible(Variable):
 
     def formula_2003_08_01(spm_unit, period, parameters):
         person = spm_unit.members
-        citizen_or_qualified = person("is_citizen_or_legal_immigrant", period.this_year)
+        citizen_or_qualified = person("mo_tanf_immigration_status_eligible", period)
         dependent_child = person("mo_tanf_dependent_child", period)
         member = person("mo_tanf_is_assistance_unit_member", period)
         # A dependent child on SSI can establish the case. At least one
