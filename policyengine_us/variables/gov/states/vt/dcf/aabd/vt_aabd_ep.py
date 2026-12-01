@@ -11,8 +11,11 @@ class vt_aabd_ep(Variable):
     label = "Vermont state-administered Essential Person grant"
     definition_period = MONTH
     unit = USD
-    # PDF pages 36, 43-45, 49-50
-    reference = "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2700-AABD.pdf#page=36"
+    reference = (
+        # PDF pages 36, 43-45, 49-50
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2700-AABD.pdf#page=36",
+        "https://legislature.vermont.gov/statutes/section/33/013/01301",
+    )
     defined_for = StateCode.VT
 
     def formula(person, period, parameters):
@@ -51,13 +54,15 @@ class vt_aabd_ep(Variable):
             couple_standard_applies, couple_combined, individual_base
         )
         countable_income = person("vt_aabd_ep_countable_income", period)
+        income_cents = np.rint(countable_income.astype(float) * 100)
         # Rule 2780(B)(1) waives the SSA application above the SSI/AABD level.
-        # Compare in cents so equal income still requires an application.
-        above_level = np.round(countable_income.astype(float), 2) > np.round(
-            ssi_aabd_level, 2
-        )
-        abd_eligible &= (
-            person("takes_up_ssi_if_eligible", period.this_year) | above_level
+        above_level = income_cents > np.rint(ssi_aabd_level * 100)
+        takes_up_ssi = person("takes_up_ssi_if_eligible", period.this_year)
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # 33 V.S.A. § 1301(3) requires receipt whenever federal SSI is payable.
+        eligible_for_ssi = person("ssi_if_takes_up", period) > 0
+        abd_eligible &= receives_ssi | (
+            (takes_up_ssi | above_level) & ~eligible_for_ssi
         )
         # Rules 2780(A), 2783.1 and 2784(C): an eligible couple receives one
         # grant for a shared essential person. The rules do not address
@@ -82,9 +87,10 @@ class vt_aabd_ep(Variable):
             couple_combined + couple * p.ep.couple_increment,
         )
         base = where(couple, couple_combined, individual_base)
-        # Derive the partial levels from rule 2784(A) and round to cents.
-        standard = np.round(base + rate * (maximum - base), 2)
-        amount = max_(standard - countable_income, 0)
+        # Derive the partial levels from rule 2784(A). Subtract in cents
+        # before dropping cents from the grant under the Rule 2786 memo.
+        standard_cents = np.rint((base + rate * (maximum - base)) * 100)
+        grant = max_(standard_cents - income_cents, 0) // 100
         # NOTE: The rule 2784 application-month proration is not modeled.
         eligible = person_eligible & (independent | ~couple)
-        return eligible * np.floor(amount) / max_(count, 1)
+        return eligible * grant / max_(count, 1)
