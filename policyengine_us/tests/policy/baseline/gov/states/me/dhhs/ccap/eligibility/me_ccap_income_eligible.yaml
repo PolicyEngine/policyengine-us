@@ -245,3 +245,147 @@
   output:
     # $15,833.33 <= $17,709.75 => eligible.
     me_ccap_income_eligible: true
+
+- name: Size two at the inclusive October 2026 income limit
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 103_718.70}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output:
+    # Monthly wages = $103,718.70 / 12 = $8,643.225.
+    me_ccap_countable_income: 8_643.225
+    # The four-person SMI rises from $118,065 to $122,022 in October.
+    # The size-two share is 68% of each amount, divided by 12.
+    me_ccap_smi:
+      2026-09: 6_690.35
+      2026-10: 6_914.58
+    # At 125% of SMI the monthly limits are $8,362.9375 and $8,643.225.
+    me_ccap_income_eligible:
+      2026-09: false
+      2026-10: true
+    me_ccap_eligible: true
+    me_ccap:
+      2026-09: 0
+
+- name: Size two at the first whole dollar above the October 2026 income limit
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 103_719}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output:
+    # $103,719 / 12 = $8,643.25, above $122,022 * 0.68 * 1.25 / 12.
+    me_ccap_countable_income: 8_643.25
+    me_ccap_income_eligible: false
+    me_ccap: 0
+
+- name: Size eight at the inclusive October 2026 income limit
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 210_487.95}
+      child1: &preschooler
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+      child2: *preschooler
+      child3: *preschooler
+      child4: *preschooler
+      child5: *preschooler
+      child6: *preschooler
+      child7: *preschooler
+    spm_units:
+      spm_unit:
+        members: &size_eight [parent, child1, child2, child3, child4, child5, child6, child7]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000}
+    tax_units:
+      tax_unit:
+        members: *size_eight
+    households:
+      household:
+        members: *size_eight
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output:
+    # Monthly wages = $210,487.95 / 12 = $17,540.6625.
+    me_ccap_countable_income: 17_540.6625
+    # The size-eight share is 132% + 2 * 3% = 138% of the four-person SMI.
+    # Monthly SMI is $118,065 * 1.38 / 12 in September and $122,022 * 1.38 / 12 in October.
+    me_ccap_smi:
+      2026-09: 13_577.475
+      2026-10: 14_032.53
+    # At 125% of SMI the monthly limits are $16,971.84375 and $17,540.6625.
+    me_ccap_income_eligible:
+      2026-09: false
+      2026-10: true
+    me_ccap_eligible: true
+
+- name: Size two at the January 2026 income limit rounded to cents
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 28}
+      child: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        # $118,065 * 0.68 * 1.25 / 12 = $8,362.9375, or $8,362.94 to cents.
+        me_ccap_countable_income: 8_362.94
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    me_ccap_income_eligible: true
