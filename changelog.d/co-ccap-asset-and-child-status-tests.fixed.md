@@ -1,1 +1,1 @@
-Apply the $1 million asset limit at application and redetermination for the Colorado Child Care Assistance Program. Require eligible children to be citizens or legal residents.
+Applied Colorado’s child care asset and child status rules in the applicable years, preserved authorizations between reviews, and limited subsidies to eligible children’s charges.

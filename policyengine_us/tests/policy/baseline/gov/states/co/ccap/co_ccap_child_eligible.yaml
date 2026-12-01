@@ -101,11 +101,34 @@
         <<: *home
         members: [adult_3, child_3]
   output:
-    # All children are age 4 and dependents. From September, only the
-    # citizen and permanent resident qualify. The adults' status has no effect.
+    # All children are age 4 and dependents. The citizen and permanent
+    # resident qualify. The adults' status has no effect.
     co_ccap_child_eligible:
-      2026-08: [false, true, false, true, false, true]
+      2026-08: [false, false, false, true, false, true]
       2026-10: [false, false, false, true, false, true]
     # Monthly wages and care each equal $12,000 / 12 = $1,000.
     # Eligible families receive $1,000 − ($1,000 × 1%) = $990.
     co_ccap_subsidy: [0, 990, 990]
+
+- name: Colorado already checks child status in the first modeled year and in 2023.
+  period: 2023-10
+  input:
+    state_code: {"2015": CO, "2023": CO}
+    age: {"2015": 4, "2023": 4}
+    is_tax_unit_dependent: {"2015": true, "2023": true}
+    immigration_status: {"2015": UNDOCUMENTED, "2023": UNDOCUMENTED}
+  output:
+    # Age 4 is below 13. The child fails the status requirement in both months.
+    co_ccap_child_eligible: {"2015-01": false, "2023-10": false}
+
+- name: A child who qualifies under the battered-child provisions passes the status check.
+  period: 2026-10
+  input:
+    state_code: {"2026": [CO, CO]}
+    age: {"2026": [4, 4]}
+    is_tax_unit_dependent: {"2026": [true, true]}
+    immigration_status: {"2026": [UNDOCUMENTED, UNDOCUMENTED]}
+    co_ccap_child_has_qualified_noncitizen_status: {"2026": [true, false]}
+  output:
+    # Both ages are below 13. Only the first child has a qualifying status.
+    co_ccap_child_eligible: [true, false]

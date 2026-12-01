@@ -15,10 +15,5 @@ class co_ccap_re_determination_eligible(Variable):
     def formula(spm_unit, period, parameters):
         income_eligible = spm_unit("co_ccap_re_determination_income_eligible", period)
         has_eligible_children = spm_unit("co_ccap_eligible_children", period) > 0
-        p = parameters(period).gov.states.co.ccap
-        asset_eligible = where(
-            p.asset_test_in_effect,
-            spm_unit("is_ccdf_asset_eligible", period.this_year),
-            True,
-        )
+        asset_eligible = spm_unit("co_ccap_asset_eligible", period)
         return income_eligible & has_eligible_children & asset_eligible

@@ -33,7 +33,8 @@ class co_ccap_child_eligible(Variable):
         dependent = person("is_tax_unit_dependent", period.this_year)
         status_eligible = where(
             parameters(period).gov.states.co.ccap.child_status_test_in_effect,
-            person("is_ccdf_immigration_eligible_child", period.this_year),
+            person("is_ccdf_immigration_eligible_child", period.this_year)
+            | person("co_ccap_child_has_qualified_noncitizen_status", period.this_year),
             True,
         )
         return age_eligible & dependent & status_eligible

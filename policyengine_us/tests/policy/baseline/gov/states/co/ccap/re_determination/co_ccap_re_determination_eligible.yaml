@@ -46,8 +46,8 @@
       family_above_limit: &family
         members: [adult_above_limit, child_above_limit]
         spm_unit_assets: {"2026": 1_000_001}
-        co_ccap_is_in_entry_process: {"2026": false}
-        co_ccap_is_in_re_determination_process: {"2026": true}
+        co_ccap_eligible: {"2025-10": true}
+        co_ccap_is_in_re_determination_process: {"2026-10": true}
       family_at_limit:
         <<: *family
         members: [adult_at_limit, child_at_limit]
@@ -69,6 +69,7 @@
     # The eligible family pays a $1,000 × 1% = $10 fee and receives
     # $7,200 / 12 − $10 = $590. The ineligible family receives $0.
     co_ccap_subsidy: [0, 590]
-    # The asset test applies from September. 8 × $590 = $4,720 and
-    # 12 × $590 = $7,080, respectively.
-    co_child_care_subsidies: {"2026": [4_720, 7_080]}
+    # The prior authorization covers January through September. October
+    # denies the first family and renews the second: 9 × $590 = $5,310
+    # and 12 × $590 = $7,080, respectively.
+    co_child_care_subsidies: {"2026": [5_310, 7_080]}
