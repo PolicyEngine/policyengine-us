@@ -39,7 +39,7 @@ values:
     - ut_non_refundable_credits  # Utah.
     - va_non_refundable_credits  # Virginia.
     - vt_non_refundable_credits  # Vermont.
-    - wi_non_refundable_credits  # Wisconsin.
+    - wi_non_refundable_credits_claimed  # Wisconsin.
     - wv_non_refundable_credits  # West Virginia.
 
 metadata:

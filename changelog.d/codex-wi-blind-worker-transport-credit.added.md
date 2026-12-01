@@ -1,1 +1,1 @@
-Added Wisconsin’s qualifying transportation services credit for blind workers from 2024, including claimant limits and nonrefundable credit ordering.
+Added Wisconsin’s qualifying transportation services credit for blind workers from 2024, with per-claimant limits, statutory credit ordering, and state credit totals that reflect the retirement subtraction election.

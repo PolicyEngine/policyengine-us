@@ -51,6 +51,7 @@
   output:
     wi_blind_worker_transportation_credit: 500
     wi_non_refundable_credits: 500
+    state_non_refundable_credits: 500
 
 - name: "Case 3, earlier credits consume liability before transportation."
   period: 2025
@@ -234,6 +235,7 @@
     wi_blind_worker_transportation_credit_potential: 1500
     wi_blind_worker_transportation_credit: 1500
     wi_non_refundable_credits: 1500
+    state_non_refundable_credits: 1500
     wi_income_tax: 9735.21
   absolute_error_margin: 0.01
 
@@ -312,3 +314,75 @@
         state_code: "WI"
   output:
     wi_retirement_income_exclusion_elected: true
+
+# The exemption is $700 + $250 = $950. The $1,000 commute yields $500.
+# Standard tax is (224000 - 950) * 0.053 - 586.44 - 500 = $10,735.21.
+# Retirement tax is (224000 - 24000 - 950) * 0.053 - 586.44 = $9,963.21.
+# The lower-tax retirement return forfeits the $500, so the public total is $0.
+- name: Retirement election forfeits transportation in the state credit total
+  period: 2025
+  input:
+    state_code: WI
+    tax_unit_role_input: HEAD
+    is_blind: true
+    age: 67
+    employment_income: 200000
+    taxable_ira_distributions: 24000
+    wi_blind_worker_qualifying_transportation_expenses: 1000
+  output:
+    wi_retirement_income_exclusion_elected: true
+    wi_blind_worker_transportation_credit: 500
+    wi_income_tax: 9963.21
+    state_income_tax: 9963.21
+    state_non_refundable_credits: 0
+  absolute_error_margin: 0.01
+
+# Each comparison unit has $800 - $40 - $60 = $700 available and gets
+# 50% of $1,000 = $500. They use $200 and $30 of school property credit,
+# for totals of $40 + $60 + $500 + $200 = $800 and $40 + $60 + $500 + $30 = $630.
+# The neighbor's 50% of $5,000 is capped at $1,500, and $0 liability allows $0.
+- name: Positive transportation credits are independent of neighbors and later credits
+  period: 2025
+  input:
+    people:
+      left:
+        age: 40
+        is_blind: true
+        tax_unit_role_input: HEAD
+        wi_blind_worker_qualifying_transportation_expenses: 1000
+      neighbor:
+        age: 40
+        is_blind: true
+        tax_unit_role_input: HEAD
+        wi_blind_worker_qualifying_transportation_expenses: 5000
+      right:
+        age: 40
+        is_blind: true
+        tax_unit_role_input: HEAD
+        wi_blind_worker_qualifying_transportation_expenses: 1000
+    tax_units:
+      left:
+        members: [left]
+        wi_income_tax_before_credits: 800
+        wi_itemized_deduction_credit_potential: 40
+        wi_childcare_expense_credit_potential: 60
+        wi_property_tax_credit_potential: 300
+        wi_married_couple_credit_potential: 200
+      neighbor:
+        members: [neighbor]
+        wi_income_tax_before_credits: 0
+      right:
+        members: [right]
+        wi_income_tax_before_credits: 800
+        wi_itemized_deduction_credit_potential: 40
+        wi_childcare_expense_credit_potential: 60
+        wi_property_tax_credit_potential: 30
+    households:
+      home:
+        members: [left, neighbor, right]
+        state_code: WI
+  output:
+    wi_blind_worker_transportation_credit_potential: [500, 1500, 500]
+    wi_blind_worker_transportation_credit: [500, 0, 500]
+    wi_property_tax_credit: [200, 0, 30]
+    wi_non_refundable_credits: [800, 0, 630]

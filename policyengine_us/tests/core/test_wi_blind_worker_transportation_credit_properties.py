@@ -123,6 +123,13 @@ def _situation(units, year):
 def test_transportation_credit_is_local_and_conserves_ordered_liability(
     year, anchor, left_neighbors, right_neighbors, changed_later
 ):
+    # Give both comparison units an eligible head and remaining liability.
+    anchor = {
+        **anchor,
+        "payments": (max(2, anchor["payments"][0]), *anchor["payments"][1:]),
+        "blind": (True, *anchor["blind"][1:]),
+        "liability": sum(anchor["prior"]) + max(1, anchor["liability"]),
+    }
     # Twin claimant units have the same payments, roles, blindness, liability
     # and preceding credits; only later credits and their neighbors change.
     twin = {**anchor, "later": changed_later}
@@ -148,6 +155,8 @@ def test_transportation_credit_is_local_and_conserves_ordered_liability(
     assert np.all(person_credit >= -TOLERANCE)
     assert np.all(person_credit <= 1_500 + TOLERANCE)
     np.testing.assert_array_equal(person_credit[nonclaimant_indices], 0)
+    assert np.all(potential[[0, 3]] > 0)
+    assert np.all(applied[[0, 3], 2] > 0)
     np.testing.assert_allclose(potential[0], potential[3], atol=TOLERANCE, rtol=0)
     np.testing.assert_allclose(applied[0, 2], applied[3, 2], atol=TOLERANCE, rtol=0)
 
