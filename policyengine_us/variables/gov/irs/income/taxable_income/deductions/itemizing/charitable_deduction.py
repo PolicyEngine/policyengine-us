@@ -16,6 +16,7 @@ def compute_charitable_deduction(
     ceiling_cg_non_50,
     non_50_pct_cash_add_back=0.0,
     qualified_cash_election=False,
+    qualified_conservation_contributions=None,
 ):
     agi = positive_agi
     limit_50 = ceiling_non_cash * agi
@@ -42,6 +43,7 @@ def compute_charitable_deduction(
             ceiling_cg_non_50=ceiling_cg_non_50,
             non_50_pct_cash_add_back=non_50_pct_cash_add_back,
             qualified_cash_election=False,
+            qualified_conservation_contributions=qualified_conservation_contributions,
         )
         deductible_cash_50 = min_(
             cash_50, max_(0, ceiling_all * positive_agi - other_allowed)
@@ -108,14 +110,25 @@ def compute_charitable_deduction(
         ),
     )
 
-    # Total deductible contributions before floor (Worksheet 2 line 52):
-    return (
+    # Ordinary deductible contributions before separately limited gifts.
+    total_allowed = (
         deductible_cash_50
         + deductible_ord_50
         + deductible_non_50_ordinary
         + deductible_cg_50
         + deductible_cg_non_50
     )
+    if qualified_conservation_contributions is not None:
+        # IRC § 170(b)(1)(E) and Publication 526, Worksheet 2, lines 42–50.
+        conservation_50, conservation_100 = qualified_conservation_contributions
+        total_allowed = total_allowed + min_(
+            conservation_50, max_(0, 0.5 * positive_agi - total_allowed)
+        )
+        total_allowed = total_allowed + min_(
+            conservation_100, max_(0, positive_agi - total_allowed)
+        )
+
+    return total_allowed
 
 
 def charitable_deduction_before_floor_given_contribution_base(
@@ -125,6 +138,9 @@ def charitable_deduction_before_floor_given_contribution_base(
     positive_agi,
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
+    *,
+    cash_50_carryover=0,
+    qualified_conservation_contributions=None,
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
@@ -138,7 +154,10 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
-    cash_50 = add(tax_unit, period, ["resolved_charitable_cash_donations_50_pct"])
+    cash_50 = (
+        add(tax_unit, period, ["resolved_charitable_cash_donations_50_pct"])
+        + cash_50_carryover
+    )
     cash_non_50 = add(
         tax_unit, period, ["resolved_charitable_cash_donations_non_50_pct"]
     )
@@ -182,16 +201,28 @@ def charitable_deduction_before_floor_given_contribution_base(
         ceiling_cg_non_50=p.ceiling.capital_gain_to_non_50_pct_org,
         non_50_pct_cash_add_back=non_50_pct_cash_add_back,
         qualified_cash_election=p.qualified_cash_election,
+        qualified_conservation_contributions=qualified_conservation_contributions,
     )
 
 
 def charitable_deduction_given_contribution_base(
-    tax_unit, period, parameters, positive_agi
+    tax_unit,
+    period,
+    parameters,
+    positive_agi,
+    *,
+    cash_50_carryover=0,
+    qualified_conservation_contributions=None,
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
-        tax_unit, period, parameters, positive_agi
+        tax_unit,
+        period,
+        parameters,
+        positive_agi,
+        cash_50_carryover=cash_50_carryover,
+        qualified_conservation_contributions=qualified_conservation_contributions,
     )
     p = parameters(period).gov.irs.deductions.itemized.charity
 
@@ -211,7 +242,7 @@ class charitable_deduction(Variable):
     unit = USD
     documentation = "Deduction from taxable income for charitable donations."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/170"
+    reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec170.htm"
 
     def formula(tax_unit, period, parameters):
         positive_agi = tax_unit("positive_agi", period)

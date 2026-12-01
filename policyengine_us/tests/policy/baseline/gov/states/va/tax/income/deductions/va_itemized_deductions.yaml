@@ -312,3 +312,90 @@
     va_casualty_loss_deduction: [10_500, 10_500]
     va_reduced_itemized_deductions: [211_431, 10_510]
     va_itemized_deductions: [211_431, 10_510]
+
+- name: Virginia applies one cash ceiling to current gifts and a same-category carryover
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: [VA, VA]
+    age: [40, 40]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [100_000, 100_000]
+    va_conformity_subtractions: [10_000, 0]
+    va_conformity_additions: [0, 10_000]
+    tax_unit_itemizes: [true, true]
+    state_and_local_sales_or_income_tax: [0, 0]
+    charitable_cash_donations: [55_000, 55_000]
+    va_charitable_cash_carryover: [10_000, 10_000]
+    charitable_deduction: [60_000, 60_000]
+  output:
+    # Federal: min($55,000 + $10,000, 60% x $100,000) = $60,000.
+    # Virginia: 60% x $90,000 = $54,000, all used by current gifts.
+    # At $110,000, the $66,000 ceiling leaves room for all $65,000.
+    va_charitable_deduction: [54_000, 65_000]
+    va_itemized_deductions: [54_000, 65_000]
+    va_reduced_itemized_deductions: [54_000, 65_000]
+
+- name: Virginia preserves a filed conservation deduction without separate gift categories
+  period: 2025
+  input:
+    state_code: VA
+    age: 40
+    filing_status: SINGLE
+    farm_operations_income: 110_000
+    adjusted_gross_income: 100_000
+    va_conformity_subtractions: 10_000
+    tax_unit_itemizes: true
+    state_and_local_sales_or_income_tax: 0
+    charitable_non_cash_donations: 60_000
+    charitable_deduction: 60_000
+  output:
+    # The filed gift qualifies for the 100% limit. $60,000 is below both AGIs.
+    va_charitable_deduction: 60_000
+    va_itemized_deductions: 60_000
+    va_reduced_itemized_deductions: 60_000
+
+- name: Virginia deducts qualified conservation gifts in both percentage categories
+  period: 2025
+  input:
+    state_code: VA
+    age: 40
+    filing_status: SINGLE
+    farm_operations_income: 360_000
+    adjusted_gross_income: 345_000
+    va_conformity_subtractions: 10_000
+    tax_unit_itemizes: true
+    state_and_local_sales_or_income_tax: 0
+    charitable_cash_donations: 30_000
+    va_qualified_conservation_contributions: 140_000
+    va_qualified_farmer_conservation_contributions: 170_000
+    charitable_deduction: 340_000
+  output:
+    # Allow $30,000 cash and $137,500 at the 50% limit
+    # ($335,000 x 50% - $30,000). The 100% category then has
+    # $335,000 - $167,500 = $167,500 of room, for $335,000 in gifts.
+    # Line 9 reduces the total by 3% x ($335,000 - $332,700) = $69.
+    va_charitable_deduction: 335_000
+    va_itemized_deductions: 334_931
+    va_reduced_itemized_deductions: 334_931
+
+- name: Virginia applies the conservation limit before elected qualified cash gifts in 2021
+  period: 2021
+  input:
+    state_code: VA
+    age: 40
+    filing_status: SINGLE
+    employment_income: 100_000
+    va_conformity_subtractions: 10_000
+    tax_unit_itemizes: true
+    state_and_local_sales_or_income_tax: 0
+    charitable_cash_donations: 40_000
+    va_qualified_conservation_contributions: 60_000
+    charitable_deduction: 90_000
+  output:
+    # Federal: $50,000 conservation plus $40,000 elected cash.
+    # Virginia: 50% x $90,000 = $45,000 conservation, then all $40,000
+    # elected cash fits under the remaining 100% ceiling of $45,000.
+    va_charitable_deduction: 85_000
+    va_itemized_deductions: 85_000
+    va_reduced_itemized_deductions: 85_000
