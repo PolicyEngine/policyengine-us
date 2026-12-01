@@ -1,1 +1,1 @@
-Use supplied qualifying-year residence and immigration status, and a supplied birth year, to determine eligibility for Alaska’s Permanent Fund Dividend and energy relief starting in 2026.
+Used each applicant’s supplied qualifying-year residence and immigration history, birth year, and linked-parent eligibility to determine Alaska Permanent Fund Dividend and energy relief eligibility starting in 2026.

@@ -141,3 +141,152 @@
     ak_permanent_fund_dividend_eligible: [true, false]
     ak_permanent_fund_dividend: [1_000, 0]
     ak_energy_relief: [200, 0]
+
+- name: Omitted history uses the dividend-year state for that household
+  period: 2026
+  # AS 43.23.005(a)(3). Washington fails the residency check. The omitted
+  # history falls back to Alaska. The payments are 0 + 0 and 1,000 + 200.
+  input:
+    people: {mover: {age: 40}, no_history: {age: 40}}
+    households:
+      moved: {members: [mover], state_code: {2025: WA, 2026: AK}}
+      omitted: {members: [no_history], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [false, true]
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: Different state fields preserve each household's supplied history
+  period: 2026
+  # AS 43.23.005(a)(3). Each Alaska history pays 1,000 + 200.
+  # Explicit California fails the check and pays 0 + 0.
+  input:
+    people:
+      enum_input: {age: 40}
+      string_input: {age: 40}
+      name_input: {age: 40}
+      fips_input: {age: 40}
+      california: {age: 40}
+    households:
+      enum_home: {members: [enum_input], state_code: {2025: AK, 2026: AK}}
+      string_home:
+        members: [string_input]
+        state_code: AK
+        state_code_str: {2025: AK}
+      name_home: {members: [name_input], state_name: {2025: AK, 2026: AK}}
+      fips_home: {members: [fips_input], state_fips: {2025: 2, 2026: 2}}
+      california_home: {members: [california], state_code: {2025: CA, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true, false]
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 200, 200, 0]
+
+- name: Different status fields preserve each person's supplied history
+  period: 2026
+  # 15 AAC 23.154(c). Refugee status passes and pays 1,000 + 200.
+  # Fixed-term parole in 2025 fails and pays 0 + 0.
+  input:
+    people:
+      long_term: {immigration_status: {2025: REFUGEE, 2026: REFUGEE}}
+      new_asylee:
+        immigration_status: {2026: ASYLEE}
+        immigration_status_str: {2025: PAROLED_ONE_YEAR}
+    households:
+      household: {members: [long_term, new_asylee], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false]
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: Foreign-born child adopted in 2025 by an eligible resident qualifies
+  period: 2026
+  # AS 43.23.005(c) and 15 AAC 23.154(f). The eligible parent and the children
+  # adopted in 2024 and 2025 each receive 1,000 + 200. A 2023 adoption falls
+  # outside the two-year window. Prior-year parole then reduces both payments to 0.
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      child:
+        age: 1
+        person_id: 2
+        parent_1_id: 1
+        birth_year: 2024
+        adopted_this_year: {2025: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+      adopted_2024:
+        age: 3
+        person_id: 3
+        parent_1_id: 1
+        adopted_this_year: {2024: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+      adopted_2023:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        adopted_this_year: {2023: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+    households:
+      household: {members: [parent, child, adopted_2024, adopted_2023], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, false]
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 200, 0]
+
+- name: Child born in the qualifying year with no eligible parent
+  period: 2026
+  # AS 43.23.005(a)(3) and (c). The parent on fixed-term parole and the
+  # child who depends on that parent's eligibility both receive 0 + 0.
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      child:
+        age: 0
+        person_id: 2
+        parent_1_id: 1
+        birth_year: 2025
+        immigration_status: CITIZEN
+    households:
+      household: {members: [parent, child], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [false, false]
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: Eligible parent with children before, at, and after the birth cutoff
+  period: 2026
+  # AS 43.23.005(c) and the Division's Applying for a Child guidance.
+  # The 2024 child, linked 2025 child and age-only child each receive the
+  # same 1,000 + 200 as the parent. The 2026 child receives 0 + 0.
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      earlier: {age: 1, birth_year: 2024}
+      boundary: {age: 0, birth_year: 2025, person_id: 2, parent_2_id: 1}
+      age_only: {age: 0}
+      later: {age: 0, birth_year: 2026}
+    households:
+      household:
+        members: [parent, earlier, boundary, age_only, later]
+        state_code_str: {2025: AK, 2026: AK}
+        state_code: {2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true, false]
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 200, 200, 0]
+
+- name: Sparse state strings and FIPS preserve qualifying-year histories
+  period: 2026
+  # AS 43.23.005(a)(3) and 15 AAC 23.154(c). The mover and the applicant
+  # with prior fixed-term parole get 0 + 0. The refugee in Alaska gets 1,000 + 200.
+  input:
+    people:
+      mover: {age: 40}
+      long_term: {immigration_status_str: {2025: REFUGEE, 2026: REFUGEE}}
+      new_asylee: {immigration_status_str: {2025: PAROLED_ONE_YEAR, 2026: ASYLEE}}
+    households:
+      string_home: {members: [mover], state_code_str: {2025: WA, 2026: AK}}
+      fips_home: {members: [long_term, new_asylee], state_fips: {2025: 2, 2026: 2}}
+  output:
+    ak_permanent_fund_dividend_eligible: [false, true, false]
+    ak_permanent_fund_dividend: [0, 1_000, 0]
+    ak_energy_relief: [0, 200, 0]
