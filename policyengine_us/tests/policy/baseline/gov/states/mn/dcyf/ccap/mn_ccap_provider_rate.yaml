@@ -351,3 +351,18 @@
   output:
     # Hennepin's family infant weekly rate: $250 x 52 / 12 = $1,083.33.
     mn_ccap_provider_rate: 1_083.33
+
+- name: Minnesota keeps a supplied Becker county when the county string is malformed
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    county: BECKER_COUNTY_MN
+    county_str: NOT_A_COUNTY_MN
+    age: 0
+    mn_ccap_eligible_child: true
+    mn_ccap_provider_type: FAMILY_CHILD_CARE
+    childcare_hours_per_week: 45
+  output:
+    # $205 weekly x 52 / 12 = $888.33 monthly.
+    mn_ccap_provider_rate: 888.33

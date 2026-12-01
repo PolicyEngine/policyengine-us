@@ -22,7 +22,8 @@
     rent: 5_000
     state_code: VT
   output:
-    vt_renter_credit: 433
+    # $5,000 x 10% = $500 at any eligible income.
+    vt_renter_credit: 500
 
 - name: test 3, have subsidized, share rent
   period: 2022
@@ -35,7 +36,8 @@
     rent: 5_000
     state_code: VT
   output:
-    vt_renter_credit: 217
+    # $5,000 x 10% x 50% = $250.
+    vt_renter_credit: 250
 
 - name: test 4, income higher than partial credit limit. 
   period: 2022
@@ -90,7 +92,7 @@
     vt_renter_credit: 874
     
 
-- name: test 8, Act 169 - claim year 2026 baseline 10% rate (full credit)
+- name: test 8, Act 169 - taxable year 2026 uses the temporary 12.5% rate (full credit)
   period: 2026
   input:
     vt_renter_credit_income: 5_000
@@ -101,9 +103,10 @@
     rent: 12_000
     state_code: VT
   output:
-    vt_renter_credit: 1_692
+    # $1,410 x 12 x 12.5% = $2,115.
+    vt_renter_credit: 2_115
 
-- name: test 9, Act 169 - claim year 2027 expansion to 12.5% rate (full credit)
+- name: test 9, Act 169 - taxable year 2027 returns to the 10% rate (full credit)
   period: 2027
   input:
     vt_renter_credit_income: 5_000
@@ -114,12 +117,10 @@
     rent: 12_000
     state_code: VT
   output:
-    vt_renter_credit: 2_115
+    # $1,410 x 12 x 10% = $1,692.
+    vt_renter_credit: 1_692
 
-# Cap-binding case: a subsidized renter with very high rent drives the
-# rate-based amount (rent * 12.5%) well above the statutory maximum, so the
-# 2027 $3,250 cap binds. This exercises the min_(credit, max_credit) path.
-- name: test 9b, Act 169 - claim year 2027 cap binds for high subsidized rent
+- name: test 9b, Act 169 - taxable year 2027 regular cap binds for high subsidized rent
   period: 2027
   input:
     vt_renter_credit_income: 5_000
@@ -130,10 +131,10 @@
     rent: 100_000
     state_code: VT
   output:
-    # rent * 12.5% = 12,500, capped at the 2027 maximum of 3,250
-    vt_renter_credit: 3_250
+    # $100,000 x 10% = $10,000, capped at $2,500.
+    vt_renter_credit: 2_500
 
-- name: test 10, Act 169 - claim year 2028 reverts to 10% rate (full credit)
+- name: test 10, Act 169 - taxable year 2028 keeps the 10% rate (full credit)
   period: 2028
   input:
     vt_renter_credit_income: 5_000
@@ -271,15 +272,17 @@
         state_code: VT
         county: CHITTENDEN_COUNTY_VT
   output:
-    # Size 8 keeps the published midpoint: ($111,410 - $82,780) /
-    # ($111,410 - $54,150) x $2,500 = $1,250.
+    # Size 8 uses the published income midpoint and HUD's eight-bedroom rent.
+    # ($111,410 - $82,780) /
+    # ($111,410 - $54,150) x round($2,567 x 1.60 x 12 x 10%) = $2,464.50.
     # Sizes 9 and 12: $64,900 x 1.40 and x 1.64 give HUD very-low limits
-    # of $90,860 and $106,436; x 1.3 gives $118,118 and $138,366.80.
+    # of $90,900 and $106,450 after upward $50 rounding. Vermont's 1.3
+    # multiplier gives $118,170 and $138,385.
     # The HHS poverty floors are $59,650 and $76,150. The respective
     # bases are round($2,567 x 1.75 x 12 x 10%) = $5,391 and
     # round($2,567 x 2.20 x 12 x 10%) = $6,777. At $82,780 the phase-out
-    # leaves $3,258 and $6,055 before the $2,500 credit cap.
-    vt_renter_credit: [1_250, 2_500, 2_500]
+    # exceeds $2,500 at both sizes.
+    vt_renter_credit: [2_465, 2_500, 2_500]
 
 - name: "2025 single filer who can be claimed as a dependent: Vermont renter credit needs a claimant who is not claimed as a dependent and sizes rent by personal exemptions"
   period: 2025
@@ -508,7 +511,7 @@
     # 10% x 12 x 1,687.17 = 2,024.60; the whole-dollar 1,688 gave 2,026.
     vt_renter_credit: 2_025
 
-- name: Franklin, 6 people, 2025, full credit with the credit amount rounded half up
+- name: Franklin, 6 people, 2025, maximum applies after the HUD bedroom adjustment
   period: 2025
   input:
     vt_renter_credit_income: 5_000
@@ -519,8 +522,9 @@
     rent: 12_000
     state_code: VT
   output:
-    # 10% x 12 x 1,828.75 = 2,194.50 exactly, which the department rounds up.
-    vt_renter_credit: 2_195
+    # Six bedrooms: round($21,945 / 12 x 1.30 x 12 x 10%) = $2,853.
+    # The $2,500 cap applies.
+    vt_renter_credit: 2_500
 
 - name: Franklin, 1 person, 2025, partial credit from the whole-dollar credit amount
   period: 2025
@@ -575,8 +579,9 @@
     rent: 12_000
     state_code: VT
   output:
-    # (47,990 - 37,560) / (47,990 - 32,660) x 1,773 = 1,206.29.
-    vt_renter_credit: 1_206
+    # Five bedrooms: round($17,772 / 12 x 1.15 x 12 x 10%) = $2,044.
+    # (47,990 - 37,560) / (47,990 - 32,660) x $2,044 rounds to $1,391.
+    vt_renter_credit: 1_391
 
 - name: Addison, 1 person, 2025, partial credit from the whole-dollar credit amount
   period: 2025
@@ -625,8 +630,8 @@
     # (47,190 - 34,495) / (47,190 - 21,800) x 1,169 = 584.50.
     vt_renter_credit: 585
 
-- name: Addison, 1 person, 2027, full-credit base tie rounds half up
-  period: 2027
+- name: Addison, 1 person, 2026, full-credit base tie rounds half up
+  period: 2026
   input:
     vt_renter_credit_income: 5_000
     county: ADDISON_COUNTY_VT
@@ -658,8 +663,8 @@
 # Income limit corrections. Each case puts income where the corrected limits
 # and PE's earlier values give different credits. Base credit = ROUND(fair market
 # rent x 12 x 10%, 0), before the income phase-out; final credits round half up.
-# The 2023-2025 expectations match the department's Renter Credit Website
-# Calculator for the same household.
+# Income limits use the corrected tables. Above four bedrooms the base
+# uses HUD's bedroom adjustment.
 - name: Washington, 7 people, 2025, midpoint of the corrected income limits
   period: 2025
   input:
@@ -673,9 +678,9 @@
   output:
     # Partial limit 88,990 = 1.3 x HUD FY2025 very low-income limit 68,450,
     # rounded to $10 (the booklet prints 88,880). Full limit 48,650.
-    # Base: ROUND(1,977 x 12 x 0.1, 0) = ROUND(2,372.4, 0) = 2,372.
-    # (88,990 - 68,820) / (88,990 - 48,650) = 0.5; 0.5 x 2,372 = 1,186.
-    vt_renter_credit: 1_186
+    # Seven bedrooms: ROUND($1,977 x 1.45 x 12 x 10%) = $3,440.
+    # (88,990 - 68,820) / (88,990 - 48,650) x $3,440 = $1,720.
+    vt_renter_credit: 1_720
 
 - name: Washington, 7 people, 2025, income between the booklet and corrected limits
   period: 2025
@@ -689,9 +694,9 @@
     state_code: VT
   output:
     # Above the booklet's 88,880 but below 88,990.
-    # Base: ROUND(1,977 x 12 x 0.1, 0) = 2,372.
-    # (88,990 - 88,950) / 40,340 x 2,372 = 2.352... -> 2.
-    vt_renter_credit: 2
+    # Seven bedrooms: ROUND($1,977 x 1.45 x 12 x 10%) = $3,440.
+    # (88,990 - 88,950) / 40,340 x $3,440 rounds to $3.
+    vt_renter_credit: 3
 
 - name: Chittenden, 8 people, 2024, income above the corrected partial limit
   period: 2024
@@ -748,9 +753,9 @@
     state_code: VT
   output:
     # Partial limit 58,320 (PE had Lamoille's 56,250). Full limit 45,420.
-    # Base: ROUND(1,586.94 x 12 x 0.1, 0) = ROUND(1,904.328, 0) = 1,904.
-    # (58,320 - 51,870) / (58,320 - 45,420) = 0.5; 0.5 x 1,904 = 952.
-    vt_renter_credit: 952
+    # Seven bedrooms: ROUND($19,130 / 12 x 1.45 x 12 x 10%) = $2,774.
+    # (58,320 - 51,870) / (58,320 - 45,420) x $2,774 = $1,387.
+    vt_renter_credit: 1_387
 
 - name: Lamoille, 7 people, 2023, midpoint of the corrected income limits
   period: 2023
@@ -764,9 +769,9 @@
     state_code: VT
   output:
     # Partial limit 56,250 (PE had Franklin's 58,320). Full limit 45,420.
-    # Base: ROUND(1,556 x 12 x 0.1, 0) = ROUND(1,867.2, 0) = 1,867.
-    # (56,250 - 50,835) / (56,250 - 45,420) = 0.5; 0.5 x 1,867 = 933.5 -> 934.
-    vt_renter_credit: 934
+    # Seven bedrooms: ROUND($1,556 x 1.45 x 12 x 10%) = $2,707.
+    # (56,250 - 50,835) / (56,250 - 45,420) x $2,707 = $1,353.50.
+    vt_renter_credit: 1_354
 
 - name: Windsor, 2 people, 2021, midpoint of the corrected income limits
   period: 2021
@@ -796,7 +801,7 @@
     state_code: VT
   output:
     # Full limit 31,050 = HUD FY2021 extremely low-income limit (PE had 31,040).
-    # Full credit: ROUND(2,083 x 12 x 0.1, 0) = ROUND(2,499.6, 0) = 2,500.
+    # Five bedrooms: ROUND($2,208 x 1.15 x 12 x 10%) = $3,047, capped at $2,500.
     vt_renter_credit: 2_500
 
 - name: Vermont household with a New Hampshire county uses Addison in a mixed simulation
@@ -1391,11 +1396,11 @@
     spm_units:
       s: {members: *nine, housing_assistance: 0}
   output:
-    # HUD very low: $59,450 x 1.40 = $83,230; VT ceiling: x 1.3 = $108,199.
+    # HUD very low: $59,450 x 1.40 rounds up to $83,250. Vermont uses $108,225.
     # HUD extremely low: $52,720 + $5,380 = $58,100.
     # Nine bedrooms: $2,513 x 1.75 = $4,397.75; round(x 12 x 10%) = $5,277.
-    # round(($108,199 - $105,000) x $5,277 / ($108,199 - $58,100)) = $337.
-    vt_renter_credit: 337
+    # round(($108,225 - $105,000) x $5,277 / ($108,225 - $58,100)) = $340.
+    vt_renter_credit: 340
 
 - name: Vermont sizes fair market rent for nine exemptions
   period: 2025
@@ -1411,8 +1416,8 @@
   output:
     # Nine bedrooms: $2,567 x (1 + 5 x 15%) = $4,492.25 per month.
     # Base: round($4,492.25 x 12 x 10%) = $5,391. The two income limits
-    # are $59,650 and $118,118. Round($5,391 x $18,118 / $58,468) = $1,671.
-    vt_renter_credit: 1_671
+    # are $59,650 and $118,170. Round($5,391 x $18,170 / $58,520) = $1,674.
+    vt_renter_credit: 1_674
 
 - name: Vermont applies no multiplier to the nine-person income limit before 2024
   period: 2023
@@ -1426,7 +1431,7 @@
     housing_assistance: 0
     rent: 12_000
   output:
-    # Nine-person limit: $56,800 x 1.40 = $79,520, below $90,000.
+    # Nine-person limit: $56,800 x 1.40 rounds up to $79,550, below $90,000.
     vt_renter_credit: 0
 
 - name: Franklin County averages each HUD area once for nine people
@@ -1444,8 +1449,10 @@
     # The twelve areas' four-person limits sum to $650,400: $54,200 x 1.40 x
     # 1.3 = $98,644. The poverty floor, $59,650, is the lower limit.
     # Four-bedroom rents sum to $21,945: $1,828.75 x 1.75 x 12 x 10% = $3,840.
-    # ($98,644 - $95,000) x $3,840 / ($98,644 - $59,650) = $358.85.
-    vt_renter_credit: 359
+    # The rounded area limits average to $1,183,975 / 12 after the multiplier.
+    # ($1,183,975 / 12 - $95,000) x $3,840 / ($1,183,975 / 12 - $59,650)
+    # rounds to $361.
+    vt_renter_credit: 361
 
 - name: Franklin County income above the nine-person average limit earns no credit
   period: 2025
@@ -1459,6 +1466,5 @@
     housing_assistance: 0
     rent: 12_000
   output:
-    # $100,000 exceeds the $98,644 limit. Counting Burlington's area three
-    # times would give $101,426 and a credit.
+    # $100,000 exceeds the 12-area average limit of $98,664.58.
     vt_renter_credit: 0

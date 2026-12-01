@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.geography.county_helpers import county_is_in_state
+from policyengine_us.tools.geography.county_helpers import county_key_for_lookup
 from policyengine_us.variables.gov.states.wi.dcf.shares.rates.wi_shares_provider_type import (
     WISharesProviderType,
 )
@@ -17,23 +17,15 @@ class wi_shares_monthly_max_rate(Variable):
     defined_for = "wi_shares_eligible_child"
     reference = (
         "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=156",
-        "https://dcf.wisconsin.gov/files/wishares/pdf/max-rates-statewide.pdf#page=26",
+        "https://dcf.wisconsin.gov/files/wishares/pdf/max-rates-statewide.pdf#page=33",
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/III/155/6",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wi.dcf.shares
         age_group = person("wi_shares_age_group", period)
-        county = person.household("county_str", period)
-        # defined_for does not short-circuit vectorized execution, so only
-        # Wisconsin households with a Wisconsin county can index the
-        # county-keyed rate tables. Unknown and mismatched-state counties
-        # fall back to Adams along with non-Wisconsin households.
-        in_wi = person.household("state_code_str", period) == "WI"
-        safe_county = where(
-            in_wi & county_is_in_state(county, "WI"),
-            county,
-            "ADAMS_COUNTY_WI",
+        safe_county = county_key_for_lookup(
+            person.household, period.this_year, "WI", "ADAMS_COUNTY_WI"
         )
         # The published part-time monthly maximum equals the hourly maximum
         # times the 131 part-time monthly hours (verified for every county),

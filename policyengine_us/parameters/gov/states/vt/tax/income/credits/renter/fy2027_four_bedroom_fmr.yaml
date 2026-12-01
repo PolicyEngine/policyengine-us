@@ -1,0 +1,36 @@
+description: HUD FY2027 monthly four-bedroom rents for Vermont areas, used to size rents above four bedrooms.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  reference:
+  - title: "HUD FY2027 Fair Market Rent Schedule, Vermont #page 48-50"
+    href: https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf#page=48
+ADDISON_COUNTY_VT:
+  2027-01-01: 2_734
+BENNINGTON_COUNTY_VT:
+  2027-01-01: 2_512
+CALEDONIA_COUNTY_VT:
+  2027-01-01: 2_218
+CHITTENDEN_COUNTY_VT:
+  2027-01-01: 2_845
+ESSEX_COUNTY_VT:
+  2027-01-01: 1_834
+FRANKLIN_COUNTY_VT:
+  2027-01-01: 2_845
+GRAND_ISLE_COUNTY_VT:
+  2027-01-01: 2_845
+LAMOILLE_COUNTY_VT:
+  2027-01-01: 2_127
+ORANGE_COUNTY_VT:
+  2027-01-01: 2_140
+ORLEANS_COUNTY_VT:
+  2027-01-01: 1_909
+RUTLAND_COUNTY_VT:
+  2027-01-01: 2_149
+WASHINGTON_COUNTY_VT:
+  2027-01-01: 2_343
+WINDHAM_COUNTY_VT:
+  2027-01-01: 2_425
+WINDSOR_COUNTY_VT:
+  2027-01-01: 2_128

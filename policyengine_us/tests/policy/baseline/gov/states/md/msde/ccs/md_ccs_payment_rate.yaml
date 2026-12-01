@@ -437,3 +437,18 @@
   output:
     # One unit is one-third of the model's $83 Allegany base: $27.67.
     md_ccs_payment_rate: 27.67
+
+- name: Maryland keeps a supplied Montgomery county when the county string is malformed
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county: MONTGOMERY_COUNTY_MD
+    county_str: NOT_A_COUNTY_MD
+    age: 3
+    md_ccs_eligible_child: true
+    md_ccs_provider_type: INFORMAL
+    childcare_hours_per_day: 2
+  output:
+    # One unit is one-third of the model's $177 Montgomery base: $59.
+    md_ccs_payment_rate: 59

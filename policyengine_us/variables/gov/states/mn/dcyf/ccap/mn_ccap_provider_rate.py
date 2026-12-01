@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.geography.county_helpers import county_is_in_state
+from policyengine_us.tools.geography.county_helpers import county_key_for_lookup
 from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_provider_type import (
     MNCCAPProviderType,
 )
@@ -27,16 +27,8 @@ class mn_ccap_provider_rate(Variable):
         provider_type = person("mn_ccap_provider_type", period)
         age_group = person("mn_ccap_age_group", period)
         rate_unit = person("mn_ccap_rate_unit", period)
-        # defined_for filters output but does not short-circuit vectorized
-        # execution, so only Minnesota households with a Minnesota county can
-        # index the county-keyed tables. Unknown and mismatched-state counties
-        # fall back to Hennepin along with non-Minnesota households.
-        county = person.household("county_str", period.this_year)
-        in_mn = person.household("state_code_str", period.this_year) == "MN"
-        county_key = where(
-            in_mn & county_is_in_state(county, "MN"),
-            county,
-            "HENNEPIN_COUNTY_MN",
+        county_key = county_key_for_lookup(
+            person.household, period.this_year, "MN", "HENNEPIN_COUNTY_MN"
         )
 
         # Centers and license-exempt programs (paid at the center rate per

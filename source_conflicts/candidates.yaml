@@ -15010,8 +15010,8 @@ candidates:
   years:
     from: 2021
     type: tax
-  question: Should statutory HUD-based limits extend to larger households or follow the calculator's size and bedroom
-    caps?
+  question: Should income limits above eight people and rent above four bedrooms use the HUD extensions or the
+    Department of Taxes calculator's caps?
   sources:
   - kind: statute
     citation: 32 V.S.A. § 6061(7)(C), (19)-(20)
@@ -15019,6 +15019,16 @@ candidates:
   - kind: statute
     citation: 32 V.S.A. § 6066(b)
     url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: statute
+    citation: 32 V.S.A. § 5811(21)(C)(i)
+    url: https://legislature.vermont.gov/statutes/section/32/151/05811
+  - kind: statute
+    citation: 2024 Act 144, sections 5 and 21(c), PDF pages 3-4 and 16
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT144/ACT144%20As%20Enacted.pdf#page=3
+    capture: source_conflicts/sources/us-vt-act-144-renter-credit.txt
+  - kind: statute
+    citation: 2026 Act 169, sections 8-11 and 16(b), (e), PDF pages 9-15 and 18
+    url: https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT169/ACT169%20As%20Enacted.pdf#page=9
   - kind: calculator
     citation: TY2021 Renter Credit Website Calculator, Calculator sheet cells G10-G12
     url: https://tax.vermont.gov/sites/tax/files/documents/2021%20Renter%20Credit%20Website%20Calculator_8.xlsx
@@ -15037,16 +15047,31 @@ candidates:
   - kind: guidance
     citation: FY 2024 HUD Income Limits Methodology, PDF pages 6-7
     url: https://www.huduser.gov/portal/datasets/il/il24/IncomeLimitsMethodology-FY24.pdf#page=7
+    capture: source_conflicts/sources/us-hud-fy2024-income-limits-rounding.txt
+  - kind: calculator
+    citation: FY2021 HUD Caledonia County ELI calculator, detailed steps for 13 people
+    url: https://www.huduser.gov/portal/datasets/il/il2021/2021ILCalc3080.odn?inputname=Barnet+town&area_id=NCNTY50005N50005&fips=5000502875&type=county&year=2021&yy=21&stname=Vermont&stusps=VT&statefp=50&selection_type=county&level=30&user_size=13
+  - kind: guidance
+    citation: HHS historical poverty guidelines, contiguous states and DC table for 2021-2026
+    url: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
+    capture: source_conflicts/sources/us-hhs-2021-2026-poverty-guidelines.txt
   - kind: guidance
     citation: HUD FY 2025 Burlington fair market rent, bedroom schedule and note
     url: https://www.huduser.gov/portal/datasets/fmr/fmrs/FY2025_code/2025summary.odn?year=2025&fmrtype=Final&cbsasub=METRO15540M15540
   - kind: guidance
     citation: HUD FY 2026 Fair Market Rent Schedule, Vermont, pages 49-50
     url: https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY2026_FMR_Schedule.pdf#page=49
+  - kind: guidance
+    citation: HUD FY 2027 Fair Market Rent Schedule, Vermont, PDF pages 48-50
+    url: https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf#page=48
   readings:
-    statute: Sections 6061 and 6066 incorporate HUD limits and bedroom rents, including HUD's extensions beyond the printed table.
-    other: The calculator caps household lookup at eight and bedrooms at four.
-  example: 'Chittenden, nine people and nine exemptions in 2024, $105,000 income and no subsidy: $0 with the eight-person limits and $337 using the HUD extensions.'
+    statute: Sections 6061 and 6066 use HUD's schedules in effect on June 30 of the taxable year. Use the HUD
+      family-size extension above eight people and the HUD rent extension above four bedrooms, using state
+      personal exemptions to size bedrooms.
+    other: The calculator caps the income-limit lookup at eight people and uses rent estimates up to four
+      bedrooms. The historical model repeats the four-bedroom table amounts through eight bedrooms.
+  example: 'Chittenden, nine people and nine exemptions in 2024, $105,000 income and no subsidy: $0 with the
+    eight-person limits and $340 using the HUD extensions.'
   pe_us:
     follows: statute
     code:
@@ -15054,8 +15079,16 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10116
   state: unreviewed
-  note: 'The existing Vermont tables remain in use through eight people and eight exemptions. The model uses HUD estimates
-    for larger families and more bedrooms, with inputs through FY2026. It carries forward the latest available HUD inputs.'
+  note: 'Vermont tables supply household sizes one through eight and bedrooms zero through four. Above eight people,
+    the model follows the HUD calculator: round the size-adjusted limits up to $50, preserve the HHS poverty floor,
+    and cap the extremely low limit at the rounded HUD very low limit before applying Vermont''s multiplier.
+    HUD allows local agencies to use unrounded limits, and the Vermont calculators stop at eight. The model uses
+    the HUD calculator''s rounded convention. The inferred statewide average counts each of the twelve HUD areas
+    once. The HUD rent extension starts at five bedrooms and uses published rents through FY2027. The large-family
+    inputs use HUD income limits and HHS poverty guidelines through FY2026. Each series carries its latest inputs
+    forward when no later schedule is available. The Axiom corpus locks record sections 6061 and 6066 and Act 169
+    in 2026-10-06-w6-income-tax-statute-vt and chapter 151, including section 5811, in
+    2026-07-16-pit-central-us-vt-title-32-chapter-151. The HHS 2024 and 2025 notices have a separate corpus lock.'
 - id: us-vt:renter-credit-income-limit-household-size
   program: renter-credit
   years:
@@ -15085,8 +15118,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10044
   state: open
-  note: 'PE-US sizes income limits by tax_unit_size and fair market rent by exemptions_count (vt_renter_credit.py).
-    Axiom issue 1678 in rulespec-us pursues exemption-sized limits.'
+  note: 'PE-US sizes income limits by tax_unit_size and fair market rent by Vermont personal exemptions,
+    including the surviving spouse''s exemption for a deceased spouse. Axiom issue 1678 covers this distinction.'
 - id: us-vt:renter-credit-loss-add-back-netting
   program: renter-credit
   years:
