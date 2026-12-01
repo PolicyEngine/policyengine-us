@@ -23,9 +23,14 @@ class ne_child_care_subsidy_income_eligible(Variable):
         )
         initial_limit = np.ceil(fpg * p.fpg_fraction.initial_eligibility)
         redetermination_limit = np.ceil(fpg * p.fpg_fraction.redetermination)
-        # Nebraska rounds the published 85% SMI column to the nearest
-        # dollar, unlike the FPL columns, which round up.
-        current_period_limit = np.round(smi * p.smi_fraction.current_period_exit)
+        current_period_smi = smi * p.smi_fraction.current_period_exit
+        # The October 2026 SMI standard rounds up to whole dollars.
+        # Round to cents first to remove floating-point noise.
+        current_period_limit = where(
+            p.smi_fraction.round_current_period_exit_up,
+            np.ceil(np.round(current_period_smi, 2)),
+            np.round(current_period_smi),
+        )
         initial_eligible = income <= initial_limit
         redetermination_eligible = income < redetermination_limit
         current_period_eligible = income <= current_period_limit

@@ -181,3 +181,101 @@
     ne_child_care_subsidy_smi:
       2026-09: 6_695.85
       2026-10: 6_904.49
+
+- name: Case 16, a verified unborn child counts toward both income limits.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        employment_income: {2026: 43_200}
+        is_tax_unit_head_or_spouse: {2026: true}
+      infant:
+        age: {2026: 0}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+        is_tax_unit_head_or_spouse: {2026: false}
+        ne_child_care_subsidy_provider_type: CENTER
+        ne_child_care_subsidy_quality_tier: BASE
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_assets: {2026: 0}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: NE}
+        county_str: {2026: DOUGLAS_COUNTY_NE}
+  output:
+    # A family of three has $27,320 / 12 in monthly FPG and
+    # $121,844 * 0.84 / 12 in monthly SMI.
+    ne_child_care_subsidy_fpg: 2_276.67
+    ne_child_care_subsidy_smi: 8_529.08
+    # $43,200 / 12 = $3,600, below the $4,212 initial income limit.
+    ne_child_care_subsidy_income_eligible: true
+    # min($24,000 / 12, $66.35 * 20) - 7% * $3,600 = $1,075.
+    ne_child_care_subsidy: 1_075
+
+- name: Case 17, an enrolled family of eight qualifies at the October SMI ceiling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        is_tax_unit_head_or_spouse: {2026: true}
+      infant:
+        age: {2026: 0}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+        is_tax_unit_head_or_spouse: {2026: false}
+        ne_child_care_subsidy_provider_type: CENTER
+        ne_child_care_subsidy_quality_tier: BASE
+      sibling1:
+        age: {2026: 8}
+      sibling2:
+        age: {2026: 8}
+      sibling3:
+        age: {2026: 8}
+      sibling4:
+        age: {2026: 8}
+      sibling5:
+        age: {2026: 8}
+      sibling6:
+        age: {2026: 8}
+    spm_units:
+      family:
+        members: [parent, infant, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_assets: {2026: 0}
+    households:
+      household:
+        members: [parent, infant, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        state_code: {2026: NE}
+        county_str: {2026: DOUGLAS_COUNTY_NE}
+    axes:
+      - - name: child_support_received
+          index: 0
+          min: 110_532
+          max: 110_544
+          count: 2
+          period: 2026
+  output:
+    # $3,000 * 0.90 + $9,211 or $9,212 in support is $11,911 or $11,912.
+    ne_child_care_subsidy_countable_income: [11_911, 11_912]
+    # The October 85% SMI ceiling is $11,911 and includes equality.
+    ne_child_care_subsidy_income_eligible: [true, false]
+    # min($24,000 / 12, $66.35 * 20) - $0 = $1,327 at the ceiling.
+    ne_child_care_subsidy: [1_327, 0]
