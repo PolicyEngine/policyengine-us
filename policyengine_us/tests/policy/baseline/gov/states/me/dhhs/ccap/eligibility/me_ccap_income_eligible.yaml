@@ -107,7 +107,7 @@
 # === Edge cases: income boundary tests ===
 # SMI for ME (2025-10-01) 4-person = $118,065.
 
-- name: Case 5, income exactly at 125% SMI for size 2, eligible.
+- name: Case 5, income just below 125% SMI for size 2, eligible.
   period: 2026-01
   input:
     people:
@@ -120,7 +120,7 @@
         members: [person1, person2]
         # Size 2 annual SMI = 118,065 * 0.68 = $80,284.20.
         # 125% SMI = $100,355.25/yr.
-        # Monthly limit = $8,362.94.
+        # Monthly limit = $8,362.9375.
         me_ccap_countable_income: 8_362.92
     tax_units:
       tax_unit:
@@ -130,7 +130,7 @@
         members: [person1, person2]
         state_code: ME
   output:
-    # 8362.92 <= 8362.94 => eligible.
+    # 8362.92 <= 8362.9375 => eligible.
     me_ccap_income_eligible: true
 
 - name: Case 6, income just above 125% SMI for size 2, ineligible.
@@ -144,7 +144,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        # Monthly limit = $8,362.94.
+        # Monthly limit = $8,362.9375.
         me_ccap_countable_income: 8_363
     tax_units:
       tax_unit:
@@ -154,10 +154,10 @@
         members: [person1, person2]
         state_code: ME
   output:
-    # 8363 > 8362.94 => ineligible.
+    # 8363 > 8362.9375 => ineligible.
     me_ccap_income_eligible: false
 
-- name: Case 7, zero income, eligible.
+- name: Case 7, zero and negative income, eligible.
   period: 2026-01
   input:
     people:
@@ -168,7 +168,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        me_ccap_countable_income: 0
+        # Both 0 and -1 are below the $8,362.9375 monthly limit.
+        me_ccap_countable_income: {2026-01: 0, 2026-02: -1}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -177,7 +178,7 @@
         members: [person1, person2]
         state_code: ME
   output:
-    me_ccap_income_eligible: true
+    me_ccap_income_eligible: {2026-01: true, 2026-02: true}
 
 - name: Case 8, family size 1, income at boundary.
   period: 2026-01
@@ -249,13 +250,13 @@
 - name: Size two at the inclusive October 2026 income limit
   period: 2026-10
   absolute_error_margin: 0.001
-  input:
+  input: &two_person_family
     people:
-      parent:
+      parent: &working_parent
         age: {2026: 28}
         weekly_hours_worked_before_lsr: {2026: 40}
         employment_income: {2026: 103_718.70}
-      child:
+      child: &preschool_child
         age: {2026: 4}
         is_tax_unit_dependent: {2026: true}
         immigration_status: {2026: CITIZEN}
@@ -263,7 +264,7 @@
         childcare_days_per_week: {2026: 5}
     spm_units:
       spm_unit:
-        members: [parent, child]
+        members: &two_people [parent, child]
         spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000}
     tax_units:
       tax_unit:
@@ -288,6 +289,8 @@
     me_ccap_eligible: true
     me_ccap:
       2026-09: 0
+      # min($15,000 / 12, $300 * 52 / 12) - ($199 * 52 / 12).
+      2026-10: 387.6667
 
 - name: Size two at the first whole dollar above the October 2026 income limit
   period: 2026-10
@@ -369,7 +372,7 @@
       2026-10: true
     me_ccap_eligible: true
 
-- name: Size two at the January 2026 income limit rounded to cents
+- name: Size two one cent above the last eligible January 2026 whole-cent income
   period: 2026-01
   input:
     people:
@@ -378,7 +381,7 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        # $118,065 * 0.68 * 1.25 / 12 = $8,362.9375, or $8,362.94 to cents.
+        # $8,362.94 exceeds $118,065 * 0.68 * 1.25 / 12 = $8,362.9375.
         me_ccap_countable_income: 8_362.94
     tax_units:
       tax_unit:
@@ -388,4 +391,131 @@
         members: [parent, child]
         state_code: ME
   output:
+    me_ccap_income_eligible: false
+
+- name: Size two January wages above the exact annual limit
+  period: 2026-01
+  input:
+    <<: *two_person_family
+    people:
+      parent: {<<: *working_parent, employment_income: {2026: 100_355.28}}
+      child: *preschool_child
+  output:
+    # $118,065 * 0.68 * 1.25 = $100,355.25 per year.
+    me_ccap_income_eligible: false
+    me_ccap_eligible: false
+    me_ccap: 0
+
+- name: Size two whole-cent incomes around the October half-cent limit
+  period: 2026-10
+  input:
+    <<: *two_person_family
+    spm_units:
+      spm_unit:
+        members: *two_people
+        # $122,022 * 0.68 * 1.25 / 12 = $8,643.225 in both months.
+        me_ccap_countable_income: {2026-10: 8_643.22, 2026-11: 8_643.23}
+  output:
+    me_ccap_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Size one whole-cent incomes around the October half-cent limit
+  period: 2026-10
+  input:
+    people:
+      person: {age: 30}
+    spm_units:
+      spm_unit:
+        members: [person]
+        # $122,022 * 0.52 * 1.25 / 12 = $6,609.525 in both months.
+        me_ccap_countable_income: {2026-10: 6_609.52, 2026-11: 6_609.53}
+    tax_units:
+      tax_unit: {members: [person]}
+    households:
+      household: {members: [person], state_code: {2026: ME}}
+  output:
+    me_ccap_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Size fifteen October wages exceed the exact limit
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *working_parent, employment_income: {2026: 242_518.80}}
+      c1: *preschool_child
+      c2: *preschool_child
+      c3: *preschool_child
+      c4: *preschool_child
+      c5: *preschool_child
+      c6: *preschool_child
+      c7: *preschool_child
+      c8: *preschool_child
+      c9: *preschool_child
+      c10: *preschool_child
+      c11: *preschool_child
+      c12: *preschool_child
+      c13: *preschool_child
+      c14: *preschool_child
+    spm_units:
+      spm_unit:
+        members: &fifteen [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 90_000}
+    tax_units:
+      tax_unit: {members: *fifteen}
+    households:
+      household:
+        members: *fifteen
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output:
+    # $122,022 * (1.32 + 9 * 0.03) / 12 = $16,167.915.
+    me_ccap_smi: 16_167.915
+    # $242,518.80 / 12 = $20,209.90, above $16,167.915 * 1.25 = $20,209.89375.
+    me_ccap_countable_income: 20_209.90
+    me_ccap_income_eligible: false
+    me_ccap_eligible: false
+    me_ccap: 0
+
+- name: Size twelve October income is above the limit by less than one cent
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 28}
+      c1: &child {age: 4}
+      c2: *child
+      c3: *child
+      c4: *child
+      c5: *child
+      c6: *child
+      c7: *child
+      c8: *child
+      c9: *child
+      c10: *child
+      c11: *child
+    spm_units:
+      spm_unit:
+        members: &twelve [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11]
+        # $122,022 * (1.32 + 6 * 0.03) * 1.25 / 12 = $19,065.9375.
+        me_ccap_countable_income: {2026-10: 19_065.9375, 2026-11: 19_065.94}
+    tax_units:
+      tax_unit: {members: *twelve}
+    households:
+      household: {members: *twelve, state_code: {2026: ME}}
+  output:
+    me_ccap_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Size three October wages from two earners equal the income limit
+  period: 2026-10
+  input:
+    people:
+      adult1: {employment_income: {2026: 80_000}}
+      adult2: {employment_income: {2026: 48_123.10}}
+      child: {age: {2026: 4}}
+    spm_units:
+      spm_unit: {members: &three [adult1, adult2, child]}
+    tax_units:
+      tax_unit: {members: *three, filing_status: {2026: JOINT}}
+    households:
+      household: {members: *three, state_code: {2026: ME}}
+  output:
+    # $80,000 + $48,123.10 = $122,022 * 0.84 * 1.25 = $128,123.10.
     me_ccap_income_eligible: true
