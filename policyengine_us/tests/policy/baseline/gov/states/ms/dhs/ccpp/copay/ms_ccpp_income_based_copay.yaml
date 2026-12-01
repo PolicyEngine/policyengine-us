@@ -59,3 +59,27 @@
         state_code: MS
   output:
     ms_ccpp_income_based_copay: 0
+
+- name: Case 4, October 2026 SMI moves a family of two to the lower tier.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 30_000}
+      child:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MS}
+  output:
+    # September half-SMI: 85,708 * 0.68 / 2 = 29,140.72.
+    # October half-SMI: 90,025 * 0.68 / 2 = 30,608.50.
+    ms_ccpp_income_based_copay:
+      2026-09: 162.50  # 30,000 / 12 * 6.5%
+      2026-10: 137.50  # 30,000 / 12 * 5.5%

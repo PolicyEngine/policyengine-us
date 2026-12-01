@@ -12,6 +12,5 @@ class ms_ccpp_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.income
         countable_income = spm_unit("ms_ccpp_countable_income", period)
-        # hhs_smi is annual; reading it with the monthly period auto-converts.
-        monthly_smi = spm_unit("hhs_smi", period)
+        monthly_smi = spm_unit("ms_ccpp_smi", period)
         return countable_income <= monthly_smi * p.smi_rate

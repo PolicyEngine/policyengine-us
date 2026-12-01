@@ -19,7 +19,7 @@ class ms_ccpp_income_based_copay(Variable):
         fee_scale_size = min_(
             spm_unit("spm_unit_size", period.this_year), p.max_family_size
         )
-        monthly_smi = spm_unit("hhs_smi", period)
+        monthly_smi = spm_unit("ms_ccpp_smi", period)
         very_low_income = (
             monthly_income <= monthly_smi * p_income.very_low_income_smi_rate
         )

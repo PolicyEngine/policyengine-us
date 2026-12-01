@@ -449,3 +449,45 @@
     # Income 1,000/mo <= FPL (size 2) -> copay 0 (so the $10 min-fee cap does not bind)
     # Benefit = min(1,000, 628.33) - 0 = 628.33
     ms_ccpp: 628.33
+
+- name: Case 13, a family of ten qualifies at the October 2026 income limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 110_190.60}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026: CENTER}
+      sibling1: {age: {2026: 15}}
+      sibling2: {age: {2026: 15}}
+      sibling3: {age: {2026: 15}}
+      sibling4: {age: {2026: 15}}
+      sibling5: {age: {2026: 15}}
+      sibling6: {age: {2026: 15}}
+      sibling7: {age: {2026: 15}}
+      sibling8: {age: {2026: 15}}
+    tax_units:
+      tax_unit:
+        members: &family [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7, sibling8]
+    spm_units:
+      spm_unit:
+        members: *family
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: *family
+        state_code: {2026: MS}
+        county: {2026: HINDS_COUNTY_MS}
+  output:
+    # Annual maximum: 90,025 * 1.44 * 0.85 = 110,190.60.
+    ms_ccpp_income_eligible: true
+    ms_ccpp_eligible: true
+    # Monthly benefit at the exact-income fee: 150 * 52 / 12 - 110,190.60 / 12 * 4.5%.
+    ms_ccpp: 236.79
