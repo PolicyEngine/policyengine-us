@@ -276,3 +276,40 @@
   output:
     # $60,000.02 > $40,000.01 × 1.50 = $60,000.015.
     marketplace_csr_category: AV_87
+
+- name: A CHIP-enrolled dependent counts toward the joint Marketplace tax family
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 39_975}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+      child: {age: 12, is_tax_unit_dependent: true, is_chip_eligible: true}
+    tax_units:
+      family:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        selected_marketplace_plan_category: SILVER
+    households:
+      home: {members: [head, spouse, child], state_code: TX}
+  output:
+    # The child counts in the three-person guideline of $26,650.
+    # $26,650 × 1.50 = $39,975, the inclusive 94% cutoff.
+    aca_tax_family_size: 3
+    aca_fpg: 26_650
+    aca_magi: 39_975
+    is_aca_marketplace_enrollee: [true, true, false]
+    marketplace_csr_category: AV_94
+
+- name: CSR uses dollar inputs with a supplied PTC worksheet fraction
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 18_780
+    aca_fpg: 15_650
+    aca_magi_fraction: 2.75
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $18,780 / $15,650 = 1.20. The 94% tier includes 120% of FPL.
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_94

@@ -14,3 +14,35 @@
     marketplace_csr_category: AV_94
     marketplace_effective_actuarial_value: 0.94
     marketplace_net_premium: 2_000
+
+- name: Texas wage income at the ceiling keeps the 73 percent variation
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 39_125
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $15,650 × 2.50 = $39,125, the inclusive 73% cutoff.
+    aca_fpg: 15_650
+    aca_magi: 39_125
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_73
+    marketplace_effective_actuarial_value: 0.73
+  absolute_error_margin: 0.00001
+
+- name: Texas wage income one cent over the ceiling keeps standard silver
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 39_125.01
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $39,125.01 > $15,650 × 2.50 = $39,125. Standard silver has 70% AV.
+    person_receives_aca: true
+    aca_magi_fraction: 2.50
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+    marketplace_effective_actuarial_value: 0.70
+  absolute_error_margin: 0.00001

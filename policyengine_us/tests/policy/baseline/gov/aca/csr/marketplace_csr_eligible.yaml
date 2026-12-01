@@ -294,9 +294,8 @@
 - name: A premium payer supplied as ineligible for the credit blocks shared-policy CSR
   # Both spouses pay a premium, so each one's supplied is_aca_ptc_eligible
   # applies, and the spouse's false blocks CSR for the shared policy
-  # (45 CFR 155.305(g)(3)). Tested instead with
-  # is_aca_ptc_eligible_before_premium, both would pass (joint return, 125%
-  # FPL, both in the tax family), and the silver policy would get CSR.
+  # (45 CFR 155.305(g)(3)). Both meet the pre-premium PTC conditions.
+  # They file jointly, both are in the tax family and $26,437.50 / $21,150 = 1.25.
   period: 2026
   input:
     people:
@@ -304,6 +303,7 @@
         age: 40
         is_tax_unit_head: true
         is_tax_unit_spouse: false
+        employment_income: 26_437.50
         pays_aca_premium: true
         is_aca_ptc_eligible: true
       spouse:
@@ -316,17 +316,20 @@
       tax_unit:
         members: [head, spouse]
         filing_status: JOINT
-        aca_magi_fraction: 1.25
         selected_marketplace_plan_category: SILVER
     households:
       household:
         members: [head, spouse]
         state_code: TX
   output:
+    aca_fpg: 21_150
+    aca_magi: 26_437.50
+    aca_magi_fraction: 1.25
     is_aca_marketplace_enrollee: [true, true]
     is_aca_ptc_eligible_before_premium: [true, true]
     person_receives_aca: [true, false]
     marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
 
 - name: 2026 Alaska silver enrollee is eligible at 250% of Alaska's guideline.
   period: 2026
@@ -367,3 +370,65 @@
   output:
     # $50,000.13 > $20,000.05 × 2.50 = $50,000.125.
     marketplace_csr_eligible: false
+
+- name: Negative MAGI qualifies for AV 94 through the 2025 exception
+  period: 2025
+  input:
+    age: 40
+    state_code: TX
+    immigration_status: TPS
+    aca_magi: -100
+    selected_marketplace_plan_category: SILVER
+  output:
+    # The income test floors MAGI to $0, so $0 / $15,060 = 0.
+    # The exception admits income below 100%.
+    aca_fpg: 15_060
+    aca_magi_fraction: 0
+    aca_ptc_below_fpl_immigration_exception: true
+    person_receives_aca: true
+    marketplace_csr_category: AV_94
+
+- name: Zero MAGI with a valid guideline gives no ordinary CSR after repeal
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    immigration_status: TPS
+    aca_magi: 0
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $0 / $15,650 = 0, below 100% of FPL. The exception ended after 2025.
+    aca_fpg: 15_650
+    aca_ptc_below_fpl_immigration_exception: false
+    person_receives_aca: false
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+
+- name: Filing status gates CSR through PTC eligibility
+  period: 2026
+  input:
+    people:
+      a: {age: 40, pays_aca_premium: true}
+      b: {age: 40, pays_aca_premium: true}
+      c: {age: 40, pays_aca_premium: true}
+      d: {age: 40, pays_aca_premium: true}
+      e: {age: 40, pays_aca_premium: true, is_tax_unit_head: true}
+      f: {age: 40, pays_aca_premium: true, is_tax_unit_spouse: true}
+    tax_units:
+      single: &unit
+        members: [a]
+        filing_status: SINGLE
+        aca_magi: 15_000
+        aca_fpg: 10_000
+        selected_marketplace_plan_category: SILVER
+      separate: {<<: *unit, members: [b], filing_status: SEPARATE}
+      surviving: {<<: *unit, members: [c], filing_status: SURVIVING_SPOUSE}
+      head: {<<: *unit, members: [d], filing_status: HEAD_OF_HOUSEHOLD}
+      joint: {<<: *unit, members: [e, f], filing_status: JOINT}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: TX}
+  output:
+    # $10,000 × 1.50 = $15,000. The income test admits all five units at 94%.
+    # The separate filer fails the PTC gate.
+    is_aca_ptc_eligible: [true, false, true, true, true, true]
+    marketplace_csr_category: [AV_94, NONE, AV_94, AV_94, AV_94]

@@ -1,1 +1,1 @@
-Compare ACA household income with unrounded Marketplace cost-sharing reduction limits using the prior year's poverty guideline for the coverage year's tax family and residence, and require a defined guideline.
+Apply inclusive dollar limits for ordinary Marketplace cost-sharing reductions to stored ACA household income. Use the prior year's poverty guideline for the coverage-year tax family and residence and require a positive guideline.
