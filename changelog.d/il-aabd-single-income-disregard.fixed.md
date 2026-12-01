@@ -1,1 +1,1 @@
-Illinois AABD now applies one $25 monthly income disregard across earned and unearned income.
+Corrected Illinois AABD Cash disregard allocation and deduction order and separated the HBWD and HBIS medical income calculations from AABD Cash.

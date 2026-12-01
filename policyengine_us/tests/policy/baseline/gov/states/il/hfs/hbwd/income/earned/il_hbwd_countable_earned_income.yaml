@@ -329,3 +329,39 @@
     # 2,100 - 222.39 - 25 (flat) - 50 (20 + 0.5 x 60) = 1,802.61
     il_hbwd_countable_earned_income: [1_802.61, 1_802.61]
     il_hbwd_countable_income: 3_605.21
+
+- name: HBWD preserves the wage disregard when SSI is excluded.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 45 }
+    is_disabled: { "2025": true }
+    ssi: 20
+    il_aabd_gross_earned_income: 345
+    il_aabd_expense_exemption_person: 25
+    il_hbwd_eligible: true
+  output:
+    # $345 - $25 expenses - $25 flat - ($20 + $30 earned) = $245.
+    # SSI is excluded for eligibility. $245 and $20 are each at or below
+    # $250, so the WAG 06-24-07 premium table gives $0.
+    il_hbwd_countable_earned_income: 245
+    il_hbwd_countable_unearned_income: 0
+    il_hbwd_premium: 0
+
+- name: HBWD applies the full wage disregard when dividends count.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 45 }
+    is_disabled: { "2025": true }
+    ssi: 0
+    dividend_income: { "2025": 240 }
+    il_aabd_gross_earned_income: 5000
+    il_aabd_expense_exemption_person: 390
+  output:
+    # $5,000 - $390 expenses - $25 flat - ($20 + $30 earned) = $4,535.
+    # Add $240 / 12 = $20 dividends. $4,555 is below $15,650 x 3.5 / 12.
+    il_hbwd_countable_income: 4555
+    il_hbwd_income_eligible: true

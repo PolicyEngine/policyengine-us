@@ -12,4 +12,7 @@ class il_aabd_flat_exemption_excess_over_unearned_income(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.dhs.aabd.income.exemption
         gross_unearned_income = person("il_aabd_gross_unearned_income", period)
-        return max_(p.flat - max_(gross_unearned_income, 0), 0)
+        # Outside-spouse support is a contribution and uses no disregard.
+        contributions = add(person, period, ["alimony_income"])
+        disregard_eligible_income = max_(gross_unearned_income - contributions, 0)
+        return max_(p.flat - disregard_eligible_income, 0)

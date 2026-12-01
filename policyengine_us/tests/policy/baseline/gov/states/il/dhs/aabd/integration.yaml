@@ -37,12 +37,12 @@
     il_aabd_expense_exemption_person: [77.75, 0] # own withholding 28.15 + own Social Security tax 49.6
     il_aabd_gross_earned_income: [800, 0]
     il_aabd_countable_unearned_income: [560.5, 0] # computed by PE US (ssi)
-    il_aabd_earned_income_after_exemption_person: [318.625, 0] 
-    # 800 - 77.75 - 85 = 637.25, 637.25*0.5 = 318.625
+    # (800 - 85) x 0.5 - 77.75 = 279.75.
+    il_aabd_earned_income_after_exemption_person: [279.75, 0]
     il_aabd_personal_allowance: [57.25, 57.25]
     il_aabd_grant_amount: [764.9, 764.9]
     il_aabd_need_standard_person: [822.15, 0] # 764.9 + 57.25
-    il_aabd_countable_income: [879.125, 0] # 318.625 + 560.5
+    il_aabd_countable_income: [840.25, 0] # 279.75 + 560.50
     il_aabd_non_financial_eligible_person: [true, false]
     il_aabd_financial_eligible_person: [false, true] # unearned income too high 
     il_aabd_eligible_person: [false, false]
@@ -91,12 +91,12 @@
     social_security: [0, 0]
     ssi: [585.5, 943] # computed by PE US
     il_aabd_countable_unearned_income: [560.5, 918] # ssi - 25
-    il_aabd_earned_income_after_exemption_person: [318.625, 0] 
-    # 800 - 77.75 - 85 = 637.25, 637.25*0.5 = 318.625
+    # (800 - 85) x 0.5 - 77.75 = 279.75.
+    il_aabd_earned_income_after_exemption_person: [279.75, 0]
     il_aabd_personal_allowance: [57.25, 57.25]
     il_aabd_grant_amount: [764.9, 764.9]
     il_aabd_need_standard_person: [822.15, 822.15] # 764.9 + 57.25
-    il_aabd_countable_income: [879.12, 918]
+    il_aabd_countable_income: [840.25, 918] # 279.75 + 560.50 for person1
     il_aabd_non_financial_eligible_person: [true, true]
     il_aabd_financial_eligible_person: [false, false] 
     # unearned income too high, both people already received ssi that covered their needs
@@ -140,11 +140,11 @@
     il_aabd_gross_earned_income: [100, 0]
     ssi: [935.5, 0] # computed by PE US
     il_aabd_countable_unearned_income: [910.5, 0] # 935.5 - 25
-    il_aabd_earned_income_after_exemption_person: [4.4, 0] 
+    il_aabd_earned_income_after_exemption_person: [1.30, 0] # (100 - 85) x 0.5 - 6.20
     il_aabd_personal_allowance: [57.25, 57.25]
     il_aabd_grant_amount: [764.9, 764.9]
     il_aabd_need_standard_person: [822.15, 0] # 764.9 + 57.25
-    il_aabd_countable_income: [914.9, 0] # 910.5 + 4.4 
+    il_aabd_countable_income: [911.80, 0] # 910.50 + 1.30
     il_aabd_non_financial_eligible_person: [true, false]
     il_aabd_financial_eligible_person: [false, true] # unearned income too high 
     il_aabd_eligible_person: [false, false]
@@ -179,11 +179,11 @@
     il_aabd_gross_earned_income: 100
     ssi: 935.5 # computed by PE US
     il_aabd_countable_unearned_income: 910.5 # 935.5 - 25
-    il_aabd_earned_income_after_exemption_person: 4.4 
+    il_aabd_earned_income_after_exemption_person: 1.30 # (100 - 85) x 0.5 - 6.20
     il_aabd_personal_allowance: 62.43
     il_aabd_grant_amount: 764.9
     il_aabd_need_standard_person: 827.33 # 764.9 + 62.43
-    il_aabd_countable_income: 914.9 # 910.5 + 4.4 
+    il_aabd_countable_income: 911.80 # 910.50 + 1.30
     il_aabd_non_financial_eligible_person: true
     il_aabd_financial_eligible_person: false 
     il_aabd_eligible_person: false
@@ -218,16 +218,17 @@
     il_aabd_gross_earned_income: 2_000
     ssi: 0 # computed by PE US
     il_aabd_countable_unearned_income: 0 
-    il_aabd_earned_income_after_exemption_person: 839.22
+    # (2,000 - 25 - 85) x 0.5 - (87.55 withholding + 124 payroll tax).
+    il_aabd_earned_income_after_exemption_person: 733.45
     il_aabd_personal_allowance: 62.43
     il_aabd_grant_amount: 764.9
     il_aabd_need_standard_person: 827.33 # 764.9 + 62.43
-    il_aabd_countable_income: 839.22
+    il_aabd_countable_income: 733.45
     il_aabd_non_financial_eligible_person: true
-    il_aabd_financial_eligible_person: false 
-    il_aabd_eligible_person: false
-    il_aabd_person: 0
-    il_aabd: 0
+    il_aabd_financial_eligible_person: true
+    il_aabd_eligible_person: true
+    il_aabd_person: 93.88 # 827.33 - 733.45
+    il_aabd: 93.88
 
 - name: Integration 5, an eligible person, $800 monthly income.
   period: 2024-01
@@ -257,16 +258,16 @@
     il_aabd_child_care_expense_exemption: 0
     il_aabd_gross_earned_income: 800
     il_aabd_countable_unearned_income: 0
-    il_aabd_earned_income_after_exemption_person: 306.12
+    il_aabd_earned_income_after_exemption_person: 267.25 # (800 - 25 - 85) x 0.5 - 77.75
     il_aabd_personal_allowance: 62.43
     il_aabd_grant_amount: 764.9
     il_aabd_need_standard_person: 827.33 # 764.9 + 62.43
-    il_aabd_countable_income: 306.12
+    il_aabd_countable_income: 267.25
     il_aabd_non_financial_eligible_person: true
     il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: true
-    il_aabd_person: 521.21
-    il_aabd: 521.21
+    il_aabd_person: 560.08 # 827.33 - 267.25
+    il_aabd: 560.08
 
 - name: API partner use case - show both SSI entitlement and IL AABD eligibility
   period: 2024-01
@@ -297,11 +298,11 @@
     ssi_if_takes_up: 585.5  # Entitlement if they took the program up
     ssi: 0  # Not taken up, so no SSI is counted downstream
     il_aabd_countable_unearned_income: 0  # No SSI counted
-    il_aabd_countable_income: 306.12  # Only earned income
+    il_aabd_countable_income: 267.25  # (800 - 25 - 85) x 0.5 - 77.75
     il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: true
-    il_aabd_person: 521.21
-    il_aabd: 521.21  # Person eligible for AABD
+    il_aabd_person: 560.08 # 827.33 - 267.25
+    il_aabd: 560.08  # Person eligible for AABD
 
 - name: SSI and wages share one flat income disregard.
   period: 2025-12
@@ -327,7 +328,7 @@
     il_aabd_gross_earned_income: 200 # 2,400 / 12
     il_withheld_income_tax: 0
     employee_social_security_tax: 12.40 # 200 x 6.2%
-    # 200 - 12.40 - 5 - (20 + 0.5 x 60) = 132.60.
+    # 200 - 5 - (20 + 0.5 x 60) - 12.40 = 132.60.
     il_aabd_earned_income_after_exemption_person: 132.60
     il_aabd_countable_income: 132.60 # 132.60 + 0
     il_aabd_need_standard_person: 851.33 # 788.90 + 62.43
@@ -362,11 +363,12 @@
     ssi_if_takes_up: 585.5  # Calculated - what they could get
     # IL AABD counts the reported $300/month ssi input
     il_aabd_countable_unearned_income: 275  # 300 - 25 flat exemption
-    il_aabd_countable_income: 593.62  # earned (318.62) + unearned (275)
-    il_aabd_financial_eligible_person: true  # 593.62 < 827.33
+    # (800 - 85) x 0.5 - 77.75 = 279.75 in earnings. Add $275 unearned.
+    il_aabd_countable_income: 554.75
+    il_aabd_financial_eligible_person: true  # 554.75 < 827.33
     il_aabd_eligible_person: true
-    il_aabd_person: 233.71  # 827.33 - 593.62
-    il_aabd: 233.71
+    il_aabd_person: 272.58  # 827.33 - 554.75
+    il_aabd: 272.58
 
 - name: API partner use case 3 - eligible parent with child
   period: 2024-01
@@ -407,8 +409,9 @@
     il_aabd_countable_unearned_income: [0, 0]
     il_aabd_non_financial_eligible_person: [true, false]  # Parent eligible, child not
     il_aabd_eligible_person: [true, false]
-    il_aabd_person: [516.03, 0]  # Only parent gets AABD
-    il_aabd: 516.03
+    # The parent has $267.25 in countable earnings and a need of $822.15.
+    il_aabd_person: [554.90, 0]
+    il_aabd: 554.90
 
 - name: API partner use case 4 - two eligible adults (couple)
   period: 2024-01
