@@ -111,6 +111,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # Verified North Dakota TANF care costs belong to the service month.
+    "nd_tanf_work_child_care_expenses",
 }
 
 

@@ -21,16 +21,20 @@ class is_head_start_categorically_eligible(Variable):
             "was_in_foster_care", period
         )
 
-        # Family-level: family eligible for public assistance (aggregated at spm_unit)
+        spm_unit = person.spm_unit
+        # Family-level eligibility includes documented TANF in any month.
+        certified_tanf = (
+            spm_unit("nd_tanf_certified_eligible", period, options=[ADD]) > 0
+        )
         family_eligible = (
-            add(person.spm_unit, period, ["tanf", "ssi", "snap"]) > 0
-        ) | (
-            add(
-                person.spm_unit,
-                period,
-                ["receives_tanf", "receives_ssi", "receives_snap"],
+            (add(spm_unit, period, ["tanf", "ssi", "snap"]) > 0)
+            | (
+                add(
+                    spm_unit, period, ["receives_tanf", "receives_ssi", "receives_snap"]
+                )
+                > 0
             )
-            > 0
+            | certified_tanf
         )
 
         return family_eligible | person_eligible

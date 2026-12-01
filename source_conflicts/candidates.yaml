@@ -9345,6 +9345,33 @@ candidates:
   state: ruled
   note: PE-US counts tax_unit_stillborn_children without a dependency test, following section 57-38-30.3(2)(p).
     The 2021 to 2024 schedules carry the same condition on page 2 (line 5 in 2021 and 2022, line 8 from 2023).
+- id: us-nd:tanf-child-care-cap
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Dakota cap the TANF deduction for qualifying child care at the CCAP maximum from April 1, 2026?
+  sources:
+  - kind: regulation
+    citation: N.D. Admin. Code 75-02-01.2-53(4), PDF page 39
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=39
+  - kind: manual
+    citation: North Dakota TANF Policy Manual 400-19-55-30-10, Child Care
+    url: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_30_10.htm
+  - kind: guidance
+    citation: North Dakota TANF Release 26.1, April 1, 2026, PDF pages 1 and 51
+    url: https://www.nd.gov/dhs/policymanuals/40019/MLs/2026/TANF%20Release%2026.1%20Effective%204.1.2026.pdf
+  readings:
+    statute: Deduct the actual qualifying out-of-pocket cost when CCAP does not pay for the care.
+    other: Limit the deduction to the CCAP maximum under the sentence retained in the live manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/dhs/tanf/nd_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11473
+  state: ruled
+  note: The amended regulation and Release 26.1 remove the cap effective April 1, 2026. The TANF case "April qualifying child care above the former CCAP cap" pins the regulation's reading. The manual excerpt is in source_conflicts/sources/us-nd/tanf-manual-400-19-55-30-10.txt.
 - id: us-ne:claim-of-right-obsolete-revenue-ruling
   program: income-tax
   years:

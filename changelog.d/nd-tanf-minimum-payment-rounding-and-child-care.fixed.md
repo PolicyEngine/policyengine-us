@@ -1,1 +1,1 @@
-Round North Dakota TANF payments down to whole dollars and issue payments of at least $10. Deduct qualifying out-of-pocket child care from income in the payment calculation from April 2026.
+Round North Dakota TANF grants down, including exact $10 grants, and withhold smaller payments. From April 2026, deduct verified monthly child care claimed for TANF when CCAP does not pay for it. Preserve Head Start and WIC categorical eligibility for families with documented North Dakota TANF eligibility and no cash grant.
