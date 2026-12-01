@@ -6013,6 +6013,36 @@ candidates:
   state: unreviewed
   note: PE-US follows the regulation; the October 2016-September 2024 span is approximate and needs contemporaneous-source
     verification.
+- id: us-md:ccdf-new-applicant-limit-sources-differ
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: federal-fiscal
+  question: Which federal fiscal year's state median income applies to Maryland Child Care Scholarship income tests in 2026?
+  sources:
+  - kind: guidance
+    citation: MSDE Child Care Scholarship Program Briefing, February 4, 2026, pages 4, 20 and 21
+    url: https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=4
+  - kind: guidance
+    citation: ACF FY 2025 LIHEAP state median income, Attachment 4, page 2
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM%202024-02_Att4SMITable.pdf#page=2
+  - kind: guidance
+    citation: ACF FY 2026 LIHEAP state median income, Attachment 4, page 2
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=2
+  readings:
+    other: MSDE page 20 names the FY 2025 base of $149,249. Page 4 uses the FY 2026 base of $154,117.
+      Page 21 labels a four-person initial limit of $115,588 as 75% of FY 2025 SMI.
+  example: In January 2026, two initial applicants with $77,000 qualify on the FY 2026 basis ($78,599.67)
+    and exceed the FY 2025 formula limit ($76,116.99).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/income/smi_freeze_in_effect.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+    - https://github.com/PolicyEngine/policyengine-us/pull/11483
+  state: open
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:
@@ -6054,6 +6084,35 @@ candidates:
     2022 to May 2024 no statute is supplied. The bulletin''s amounts are maximums and some families pay $0, while
     the model charges the maximum, subject to the 7 percent federal cap. The parameter starts 2022-05-01; the bulletin
     dates the change May 23, 2022.'
+- id: us-md:ccs-income-scale-regulation
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: state-fiscal
+  question: Does the COMAR income scale or MSDE's 75% of state median income apply to new applicants?
+  sources:
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-111(d)(2) and (3)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-111
+  - kind: regulation
+    citation: COMAR 13A.14.06.03F(1) and H
+    url: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.03
+  - kind: guidance
+    citation: MSDE Child Care Scholarship Program Briefing, February 4, 2026, pages 20 and 21
+    url: https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=20
+  readings:
+    statute: The statute generally bars reductions from the income requirements in effect on January 1, 2023.
+    other: COMAR's scale ends at $60,081 for three people. MSDE reports applying 75% of SMI from state FY 2023.
+  example: Three January 2026 initial applicants with $70,000 pass the modeled income test and exceed COMAR's printed scale.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/income/smi_rate/initial.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+    - https://github.com/PolicyEngine/policyengine-us/pull/11483
+  state: open
 - id: us-md:dependent-exemption-chart-10a
   program: income-tax
   years:

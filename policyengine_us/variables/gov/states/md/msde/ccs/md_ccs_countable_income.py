@@ -20,7 +20,11 @@ class md_ccs_countable_income(Variable):
             period,
             p.countable_income.sources,
         )
-        self_employment_income = add(spm_unit, period, ["self_employment_income"])
+        self_employment_income = add(
+            spm_unit,
+            period,
+            ["self_employment_income", "md_ccs_business_property_sale_proceeds"],
+        )
         return sources_income + self_employment_income * (
             1 - p.self_employment_deduction_rate
         )

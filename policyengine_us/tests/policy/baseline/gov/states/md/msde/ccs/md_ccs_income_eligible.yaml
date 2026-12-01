@@ -8,6 +8,81 @@
 #   75% SMI = 149,249 * 0.75 = 111,936.75 annual
 #   85% SMI = 149,249 * 0.85 = 126,861.65 annual
 
+- name: Enrolled families qualify at the exact CCS continuation income limit.
+  period: 2026-01
+  input:
+    people:
+      six_exact_parent:
+        age: 28
+        employment_income: 172_919.274
+      six_exact_child: {age: 3}
+      six_exact_teen1: {age: 15}
+      six_exact_teen2: {age: 15}
+      six_exact_teen3: {age: 15}
+      six_exact_teen4: {age: 15}
+      eight_exact_parent:
+        age: 28
+        employment_income: 180_779.241
+      eight_exact_child: {age: 3}
+      eight_exact_teen1: {age: 15}
+      eight_exact_teen2: {age: 15}
+      eight_exact_teen3: {age: 15}
+      eight_exact_teen4: {age: 15}
+      eight_exact_teen5: {age: 15}
+      eight_exact_teen6: {age: 15}
+      six_below_parent:
+        age: 28
+        employment_income: 172_919
+      six_below_child: {age: 3}
+      six_below_teen1: {age: 15}
+      six_below_teen2: {age: 15}
+      six_below_teen3: {age: 15}
+      six_below_teen4: {age: 15}
+      six_above_parent:
+        age: 28
+        employment_income: 172_920
+      six_above_child: {age: 3}
+      six_above_teen1: {age: 15}
+      six_above_teen2: {age: 15}
+      six_above_teen3: {age: 15}
+      six_above_teen4: {age: 15}
+    spm_units:
+      six_exact:
+        members: &six_exact
+          [six_exact_parent, six_exact_child, six_exact_teen1, six_exact_teen2, six_exact_teen3, six_exact_teen4]
+        md_ccs_enrolled: true
+      eight_exact:
+        members: &eight_exact
+          [eight_exact_parent, eight_exact_child, eight_exact_teen1, eight_exact_teen2, eight_exact_teen3, eight_exact_teen4, eight_exact_teen5, eight_exact_teen6]
+        md_ccs_enrolled: true
+      six_below:
+        members: &six_below
+          [six_below_parent, six_below_child, six_below_teen1, six_below_teen2, six_below_teen3, six_below_teen4]
+        md_ccs_enrolled: true
+      six_above:
+        members: &six_above
+          [six_above_parent, six_above_child, six_above_teen1, six_above_teen2, six_above_teen3, six_above_teen4]
+        md_ccs_enrolled: true
+    households:
+      six_exact:
+        members: *six_exact
+        state_code: MD
+      eight_exact:
+        members: *eight_exact
+        state_code: MD
+      six_below:
+        members: *six_below
+        state_code: MD
+      six_above:
+        members: *six_above
+        state_code: MD
+  output:
+    # The model uses the federal FY 2026 four-person SMI of $154,117.
+    # Six people: $154,117 * 1.32 * 0.85 = $172,919.274 per year.
+    # Eight people: $154,117 * 1.38 * 0.85 = $180,779.241 per year.
+    # For six, $172,919 is below the annual limit and $172,920 is above it.
+    md_ccs_income_eligible: [true, true, true, false]
+
 - name: Case 1, family of 4 with income below 75 percent SMI is eligible.
   period: 2025-01
   input:
@@ -140,3 +215,50 @@
     # Monthly 75% SMI threshold: 124,807 * 0.75 / 12 = 7,800.44
     # 8,333.33 > 7,800.44 -> not eligible
     md_ccs_income_eligible: false
+
+- name: Six enrolled people just over the continuation ceiling are ineligible.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 167_457.40}
+      child: {age: 3}
+      teen1: {age: 15}
+      teen2: {age: 15}
+      teen3: {age: 15}
+      teen4: {age: 15}
+    spm_units:
+      family: {members: &six_over_limit [parent, child, teen1, teen2, teen3, teen4], md_ccs_enrolled: true}
+    households:
+      home: {members: *six_over_limit, state_code: MD}
+  output:
+    # The annual continuation limit is $149,249 × 1.32 × 0.85 = $167,457.378.
+    md_ccs_income_eligible: false
+
+- name: Two new applicants just over the initial ceiling are ineligible.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 76_117.01}
+      child: {age: 3}
+    spm_units:
+      family: {members: &two_over_limit [parent, child], md_ccs_enrolled: false}
+    households:
+      home: {members: *two_over_limit, state_code: MD}
+  output:
+    # The annual initial limit is $149,249 × 0.68 × 0.75 = $76,116.99.
+    md_ccs_income_eligible: false
+
+- name: Three new applicants at the frozen SMI limit are eligible.
+  period: 2023-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 78_628.41}
+      child: {age: 3}
+      teen: {age: 15}
+    spm_units:
+      family: {members: &three_at_limit [parent, child, teen], md_ccs_enrolled: false}
+    households:
+      home: {members: *three_at_limit, state_code: MD}
+  output:
+    # The annual initial limit is $124,807 × 0.84 × 0.75 = $78,628.41.
+    md_ccs_income_eligible: true
