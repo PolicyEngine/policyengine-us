@@ -77,3 +77,96 @@
     id_iccp_maximum_monthly_benefit: [0, 600]
     # capped expenses = min(10, 600) = 10; max(10 - 20, 0) floors to 0
     id_iccp: 0
+
+- name: ICCP caps each foster child's provider bill at that child's market rate.
+  period: 2026-10
+  input:
+    people:
+      guardian:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      first_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        pre_subsidy_childcare_expenses: {2026: 1_200}
+        id_iccp_maximum_monthly_benefit: 500
+      second_child:
+        age: {2026: 4}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+        id_iccp_maximum_monthly_benefit: 500
+    tax_units:
+      tax_unit:
+        members: [guardian, first_child, second_child]
+    households:
+      household:
+        members: [guardian, first_child, second_child]
+        state_code: {2026: ID}
+    spm_units:
+      spm_unit:
+        members: [guardian, first_child, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 13_200}
+  output:
+    id_iccp_eligible: true
+    id_iccp_copay: 0
+    # min(1,200 / 12, 500) + min(12,000 / 12, 500) - 0 = 600.
+    id_iccp: 600
+
+- name: ICCP splits a shared bill between two children with care hours before capping it.
+  period: 2026-10
+  input:
+    people:
+      first_child:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        id_iccp_maximum_monthly_benefit: 300
+      second_child:
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 40}
+        id_iccp_maximum_monthly_benefit: 1_000
+    households:
+      household:
+        members: [first_child, second_child]
+        state_code: {2026: ID}
+    spm_units:
+      spm_unit:
+        members: [first_child, second_child]
+        id_iccp_eligible: true
+        id_iccp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+  output:
+    # Each monthly share is 12,000 / 12 / 2 = 500.
+    # min(500, 300) + min(500, 1,000) - 0 = 800.
+    id_iccp: 800
+
+- name: A sibling who attends but is ineligible keeps their share of the bill.
+  period: 2026-10
+  input:
+    people:
+      eligible_child:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        id_iccp_maximum_monthly_benefit: 500
+      sibling:
+        age: {2026: 13}
+        childcare_hours_per_week: {2026: 40}
+    households:
+      household:
+        members: [eligible_child, sibling]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+    spm_units:
+      spm_unit:
+        members: [eligible_child, sibling]
+        id_iccp_eligible: true
+        id_iccp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_600}
+  output:
+    id_iccp_eligible_child: [true, false]
+    # Each monthly share is 9,600 / 12 / 2 = 400.
+    # min(400, 500) + 0 - 0 = 400.
+    id_iccp: 400
