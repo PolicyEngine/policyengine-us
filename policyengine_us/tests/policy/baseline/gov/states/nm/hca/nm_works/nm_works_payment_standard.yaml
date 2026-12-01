@@ -73,3 +73,34 @@
   output:
     nm_works_maximum_benefit: 1_246 # $1,134 + (9 - 8) × $112 = $1,246
     nm_works: 1_246 # $1,246 - $0 = $1,246
+
+- name: Eight-person standard at the October 2025 transition
+  period: 2025-10
+  input:
+    state_code: {2025: NM}
+    spm_unit_size: {2025: 8}
+  output:
+    # $1,134 + 0 additional-person increments = $1,134 in both months.
+    nm_works_maximum_benefit: {2025-09: 1134, 2025-10: 1134}
+
+- name: Ten-person standard includes two increments after the October 2025 increase
+  period: 2025-10
+  input:
+    state_code: {2025: NM, 2026: NM}
+    spm_unit_size: {2025: 10, 2026: 10}
+  output:
+    nm_works_maximum_benefit:
+      2025-09: 1356 # $1,134 + 2 × $111 = $1,356
+      2025-10: 1358 # $1,134 + 2 × $112 = $1,358
+      2026-03: 1358
+      2026-04: 1358
+
+- name: Three-person standard reverts in the first month after emergency expiry
+  period: 2027-04
+  input:
+    state_code: {2027: NM}
+    spm_unit_size: {2027: 3}
+  output:
+    # October 1 plus 180 days is March 30. The $1 increase ends for April.
+    # The April standard is $550 - $1 = $549 if no permanent rule replaces it.
+    nm_works_maximum_benefit: {2027-03: 550, 2027-04: 549}
