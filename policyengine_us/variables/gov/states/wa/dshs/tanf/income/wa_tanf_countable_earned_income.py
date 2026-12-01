@@ -11,7 +11,7 @@ class wa_tanf_countable_earned_income(Variable):
     defined_for = StateCode.WA
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = spm_unit("wa_tanf_gross_earned_income", period)
         p = parameters(
             period
         ).gov.states.wa.dshs.tanf.income.deductions.earned_income_disregard

@@ -1,0 +1,85 @@
+- name: SFA excludes the wages of a minor in secondary school
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+      child:
+        age: 16
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_in_secondary_school: true
+        employment_income_before_lsr:
+          2026: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+  output:
+    # Exclude the child's $12,000 / 12 = $1,000 monthly wages.
+    wa_tanf_countable_earned_income: 0
+    wa_sfa_eligible: true
+    # Two-person payment standard minus countable income: $570 - $0 = $570.
+    wa_sfa: 570
+
+- name: TANF excludes the wages of a minor in secondary school
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+        immigration_status: CITIZEN
+      child:
+        age: 16
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        employment_income_before_lsr:
+          2026: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+  output:
+    # Exclude the child's $12,000 / 12 = $1,000 monthly wages.
+    wa_tanf_countable_earned_income: 0
+    wa_tanf_eligible: true
+    # Two-person payment standard minus countable income: $570 - $0 = $570.
+    wa_tanf: 570
+
+- name: TANF excludes student wages before applying the gross earnings limit
+  period: 2025-11
+  input:
+    people:
+      parent:
+        age: {2025: 38}
+        immigration_status: {2025: CITIZEN}
+        employment_income_before_lsr:
+          2025: 12_000
+      child:
+        age: {2025: 16}
+        immigration_status: {2025: CITIZEN}
+        is_in_secondary_school: {2025: true}
+        employment_income_before_lsr:
+          2025: 24_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: WA}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+  output:
+    # Exclude $24,000 / 12 = $2,000. The parent's $12,000 / 12 = $1,000
+    # is below the two-person gross earnings limit of $1,640.
+    wa_tanf_income_eligible: true
+    # ($1,000 - $500) × 50% = $250. The grant is $570 - $250 = $320.
+    wa_tanf_countable_earned_income: 250
+    wa_tanf: 320
