@@ -1,5 +1,6 @@
 # GA CAPS benefit
-# Subsidy = max(min(expenses, sum_of_max_rates) - fee, 0) * (1 + weighted_quality_bonus_rate)
+# The base payment includes published-rate charges for qualifying children in DFCS custody.
+# It caps the remaining charges at the sum of the other children's schedule rates.
 #
 # 2026 FPG (Contiguous US):
 #   first_person = 15,960, additional = 5,680
@@ -530,3 +531,95 @@
     # base = min(5,000, 151.67) = $151.67 (capped at max, not expenses)
     # net_base = max(151.67 - 203.67, 0) = $0 (fee exceeds the capped base)
     ga_caps: 0
+
+- name: Case 13, published rates apply to eligible children in DFCS custody at licensed providers.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      custody_center: &custody_center
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        is_in_foster_care: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+      custody_informal:
+        <<: *custody_center
+        ga_caps_provider_type: INFORMAL
+      ordinary_center: &ordinary_center
+        <<: *custody_center
+        is_in_foster_care: false
+      mixed_parent: {age: {2026: 35}, immigration_status: {2026: CITIZEN}}
+      mixed_custody: *custody_center
+      mixed_ordinary: *ordinary_center
+      custody_family:
+        <<: *custody_center
+        ga_caps_provider_type: FAMILY
+      ineligible_parent: {age: {2026: 35}, immigration_status: {2026: CITIZEN}}
+      ineligible_custody:
+        <<: *custody_center
+        immigration_status: {2026: UNDOCUMENTED}
+      eligible_sibling: *ordinary_center
+    tax_units:
+      center: {members: &center_members [custody_center]}
+      informal: {members: &informal_members [custody_informal]}
+      ordinary: {members: &ordinary_members [ordinary_center]}
+      mixed: {members: &mixed_members [mixed_parent, mixed_custody, mixed_ordinary]}
+      family: {members: &family_members [custody_family]}
+      ineligible: {members: &ineligible_members [ineligible_parent, ineligible_custody, eligible_sibling]}
+    spm_units:
+      center:
+        <<: &one_child_expense
+          meets_ccdf_activity_test: {2026: true}
+          spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}
+        members: *center_members
+      informal:
+        <<: *one_child_expense
+        members: *informal_members
+      ordinary:
+        <<: *one_child_expense
+        members: *ordinary_members
+      mixed:
+        <<: &two_child_expense
+          meets_ccdf_activity_test: {2026: true}
+          spm_unit_pre_subsidy_childcare_expenses: {2026: 31_200}
+        members: *mixed_members
+      family:
+        <<: *one_child_expense
+        members: *family_members
+      ineligible:
+        <<: *two_child_expense
+        members: *ineligible_members
+    households:
+      center:
+        <<: &fulton
+          state_code: {2026: GA}
+          county_str: {2026: FULTON_COUNTY_GA}
+        members: *center_members
+      informal:
+        <<: *fulton
+        members: *informal_members
+      ordinary:
+        <<: *fulton
+        members: *ordinary_members
+      mixed:
+        <<: *fulton
+        members: *mixed_members
+      family:
+        <<: *fulton
+        members: *family_members
+      ineligible:
+        <<: *fulton
+        members: *ineligible_members
+  output:
+    ga_caps_eligible: [true, true, true, true, true, true]
+    ga_caps_family_fee: [0, 0, 0, 0, 0, 0]
+    # One star adds 0%. Licensed care in custody pays $300 * 52 / 12 = $1,300.
+    # Informal care is capped at $180 * 52 / 12 = $780.
+    # A center outside custody is capped at $221 * 52 / 12 = $957.67.
+    # The mixed unit divides $600/week equally. It receives
+    # ($300 + $221) * 52 / 12 = $2,257.67.
+    # The ineligible custody child receives $0. The eligible sibling's
+    # center rate is $221 * 52 / 12 = $957.67.
+    ga_caps: [1_300, 780, 957.67, 2_257.67, 1_300, 957.67]
