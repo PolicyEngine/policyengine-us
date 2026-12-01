@@ -4,8 +4,9 @@
   input:
     state_code: MT
     age: 40
-    mt_income_tax_indiv: 99.991
-    mt_income_tax_joint: 100
+    filing_status: SINGLE
+    mt_income_tax_before_refundable_credits_indiv: 99.991
+    mt_income_tax_before_refundable_credits_joint: 100
   output:
     mt_files_separately: false
     mt_income_tax: 100
@@ -53,13 +54,13 @@
   input:
     people: 
       person1:
-        mt_income_tax_indiv: 300
+        mt_income_tax_before_refundable_credits_indiv: 300
       person2:
-        mt_income_tax_indiv: 500
+        mt_income_tax_before_refundable_credits_indiv: 500
     tax_units:
       tax_unit:
         members: [person1, person2]
-        mt_income_tax_joint: 1_000
+        mt_income_tax_before_refundable_credits_joint: 1_000
     households:
       household:
         members: [person1, person2]
@@ -70,20 +71,46 @@
 - name: Spouses file jointly when both paths have the same tax
   period: 2022
   input:
-    state_code: MT
-    mt_income_tax_indiv: 100
-    mt_income_tax_joint: 100
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 50
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 100
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
   output:
+    tax_unit_married: true
     mt_files_separately: false
     mt_income_tax: 100
 
 - name: Spouses keep joint filing when separate filing saves less than one cent
   period: 2022
   input:
-    state_code: MT
-    mt_income_tax_indiv: 99.991
-    mt_income_tax_joint: 100
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 49.991
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 100
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
   output:
+    tax_unit_married: true
     # 100 - 99.991 = 0.009, within the one-cent election tolerance.
     mt_files_separately: false
     mt_income_tax: 100
@@ -91,10 +118,23 @@
 - name: Spouses keep joint filing when separate filing saves one cent
   period: 2022
   input:
-    state_code: MT
-    mt_income_tax_indiv: 99.99
-    mt_income_tax_joint: 100
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 49.99
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 100
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
   output:
+    tax_unit_married: true
     # The one-cent boundary follows the same joint-filing tie preference.
     mt_files_separately: false
     mt_income_tax: 100
@@ -102,10 +142,23 @@
 - name: Spouses file separately when the saving exceeds one cent
   period: 2022
   input:
-    state_code: MT
-    mt_income_tax_indiv: 99.989
-    mt_income_tax_joint: 100
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 49.989
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 100
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
   output:
+    tax_unit_married: true
     # 100 - 99.989 = 0.011, beyond the one-cent election tolerance.
     mt_files_separately: true
     mt_income_tax: 99.989
@@ -113,10 +166,23 @@
 - name: Spouses file jointly when the joint path saves less than one cent
   period: 2022
   input:
-    state_code: MT
-    mt_income_tax_indiv: 100.009
-    mt_income_tax_joint: 100
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 50.009
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 100
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
   output:
+    tax_unit_married: true
     mt_files_separately: false
     mt_income_tax: 100
 
@@ -125,13 +191,13 @@
   input:
     people:
       head:
-        mt_income_tax_indiv: 0.375
+        mt_income_tax_before_refundable_credits_indiv: 0.375
       spouse:
-        mt_income_tax_indiv: 0.115
+        mt_income_tax_before_refundable_credits_indiv: 0.115
     tax_units:
       tax_unit:
         members: [head, spouse]
-        mt_income_tax_joint: 0.5
+        mt_income_tax_before_refundable_credits_joint: 0.5
     households:
       household:
         members: [head, spouse]
@@ -146,13 +212,13 @@
   input:
     people:
       head:
-        mt_income_tax_indiv: 69.96
+        mt_income_tax_before_refundable_credits_indiv: 69.96
       spouse:
-        mt_income_tax_indiv: 81.77
+        mt_income_tax_before_refundable_credits_indiv: 81.77
     tax_units:
       tax_unit:
         members: [head, spouse]
-        mt_income_tax_joint: 151.74
+        mt_income_tax_before_refundable_credits_joint: 151.74
     households:
       household:
         members: [head, spouse]
@@ -167,13 +233,13 @@
   input:
     people:
       head:
-        mt_income_tax_indiv: 0.375
+        mt_income_tax_before_refundable_credits_indiv: 0.375
       spouse:
-        mt_income_tax_indiv: 0.114
+        mt_income_tax_before_refundable_credits_indiv: 0.114
     tax_units:
       tax_unit:
         members: [head, spouse]
-        mt_income_tax_joint: 0.5
+        mt_income_tax_before_refundable_credits_joint: 0.5
     households:
       household:
         members: [head, spouse]
@@ -188,18 +254,75 @@
   input:
     people:
       head:
-        mt_income_tax_indiv: 69.95
+        mt_income_tax_before_refundable_credits_indiv: 69.95
       spouse:
-        mt_income_tax_indiv: -69.96
+        mt_income_tax_before_refundable_credits_indiv: 69.96
+        mt_refundable_credits: 139.92
     tax_units:
       tax_unit:
         members: [head, spouse]
-        mt_income_tax_joint: 0
+        mt_income_tax_before_refundable_credits_joint: 139.92
     households:
       household:
         members: [head, spouse]
         state_code: MT
   output:
-    # 0 - (69.95 - 69.96) = 0.01; count both columns' rounding exposure.
+    # Line 20 saves 139.92 - (69.95 + 69.96) = 0.01.
+    # The joint path stays selected and owes 139.92 - 139.92 = 0.
     mt_files_separately: false
     mt_income_tax: 0
+
+- name: Montana and state totals use the same joint election after refunds
+  period: 2022
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 1500
+        mt_refundable_credits: 500
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 1000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 2500.01025
+    households:
+      household: {members: [head, spouse], state_code: MT}
+  output:
+    # Line 20 saves 2500.01025390625 - (1500 + 1000) = 0.01025390625.
+    # This is below 0.01 + 2^-23 * 2500.01025390625 = 0.0102980244.
+    # Joint tax after the $500 credit is 2000.01025390625 in all three totals.
+    mt_files_separately: false
+    mt_income_tax_before_refundable_credits_unit: 2500.01025390625
+    mt_income_tax: 2000.01025390625
+    state_income_tax: 2000.01025390625
+    household_state_income_tax: 2000.01025390625
+
+- name: Montana and state totals subtract refunds from the same separate liability
+  period: 2023
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        mt_income_tax_before_refundable_credits_indiv: 8192
+        mt_refundable_credits: 8192
+      spouse:
+        is_tax_unit_spouse: true
+        mt_income_tax_before_refundable_credits_indiv: 0.01
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_income_tax_before_refundable_credits_joint: 9000
+    households:
+      household: {members: [head, spouse], state_code: MT}
+  output:
+    # Separate line 20 is 8192 + 0.01, stored as 8192.009765625 in float32.
+    # All three totals subtract 8192 from that value and get 0.009765625.
+    mt_files_separately: true
+    mt_income_tax_before_refundable_credits_unit: 8192.009765625
+    mt_income_tax: 0.009765625
+    state_income_tax: 0.009765625
+    household_state_income_tax: 0.009765625

@@ -16,7 +16,7 @@ def mt_separate_filing_is_cheaper(separate_tax, joint_tax, separate_tax_magnitud
     )
     # Core stores each column and the joint tax in float32, then sums the
     # separate columns in float64. Allow their float32 input rounding before
-    # comparing the savings in float64. After refundable credits, pass the
-    # sum of absolute columns so offsetting taxes do not hide rounding.
+    # comparing the savings in float64. For signed columns, the sum of
+    # absolute columns accounts for rounding even when the amounts offset.
     roundoff = np.finfo(np.float32).eps * np.maximum(magnitude, np.abs(joint))
     return joint - separate > TAX_TOLERANCE + roundoff

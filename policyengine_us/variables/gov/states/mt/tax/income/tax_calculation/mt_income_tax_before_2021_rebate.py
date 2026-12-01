@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.mt_filing_choice import mt_separate_filing_is_cheaper
 
 
 class mt_income_tax_before_2021_rebate(Variable):
@@ -33,8 +32,8 @@ class mt_income_tax_before_2021_rebate(Variable):
     #
     # Models the 2021 return as originally filed (the MCA 15-30-2191(6)
     # default). Couples who amended from status 2a to joint by May 1, 2023
-    # could receive up to $2,500. The modeled rebate uses the same line 20
-    # comparison as the filing election when the rebate applies.
+    # could receive up to $2,500. The modeled rebate uses the filing election
+    # made before refundable credits.
     #
     # Line 20 comes from mt_income_tax_before_refundable_credits_indiv and
     # _joint, which subtract gov.states.mt.tax.income.credits.non_refundable.
@@ -55,13 +54,5 @@ class mt_income_tax_before_2021_rebate(Variable):
             out=np.zeros_like(joint),
             where=claimants > 0,
         )
-        # The couple files separately when doing so lowers the rebate-free
-        # line 20 by more than one cent plus float32 roundoff, mirroring
-        # mt_income_tax_before_refundable_credits_unit.
-        p = parameters(period).gov.states.mt.tax.income
-        separate_allowed = p.married_filing_separately_on_same_return_allowed
-        cheaper_separately = mt_separate_filing_is_cheaper(
-            person.tax_unit.sum(indiv), joint
-        )
-        files_separately = separate_allowed & cheaper_separately
+        files_separately = person.tax_unit("mt_files_separately", period)
         return head_or_spouse * where(files_separately, indiv, joint_share)

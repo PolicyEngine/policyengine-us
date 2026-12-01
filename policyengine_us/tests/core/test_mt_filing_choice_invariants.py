@@ -2,8 +2,7 @@
 
 Spouses may choose a joint return or separate returns on the same form.
 PolicyEngine keeps the joint path within one cent plus float32 roundoff.
-The rebate base repeats this election before refundable credits, so both
-comparisons must make the same choice when credits are zero.
+The tax before refundable credits and the rebate base use the same election.
 """
 
 import numpy as np
@@ -42,17 +41,16 @@ def test_filing_ties_and_rebate_base_agree(columns, year):
                 )
                 people[head] = {
                     "is_tax_unit_head": {year: True},
-                    "mt_income_tax_indiv": {year: first},
                     "mt_income_tax_before_refundable_credits_indiv": {year: first},
+                    "mt_refundable_credits": {year: 0},
                 }
                 people[spouse] = {
                     "is_tax_unit_spouse": {year: True},
-                    "mt_income_tax_indiv": {year: second},
                     "mt_income_tax_before_refundable_credits_indiv": {year: second},
+                    "mt_refundable_credits": {year: 0},
                 }
                 tax_units[key] = {
                     "members": [head, spouse],
-                    "mt_income_tax_joint": {year: joint_tax},
                     "mt_income_tax_before_refundable_credits_joint": {year: joint_tax},
                 }
                 households[key] = {

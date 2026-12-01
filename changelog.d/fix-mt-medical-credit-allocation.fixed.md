@@ -1,1 +1,1 @@
-Minimized Montana's separate-column tax when a capital gain credit exhausts one column's liability, kept joint filing on near ties, and used the same tax before refundable credits for the 2021 filing election and rebate.
+Improved Montana's separate-column medical expense allocation when a capital gain credit exhausts one column's liability. Kept joint filing on near ties and used one filing election before refundable credits for Montana tax totals and the 2021 rebate.

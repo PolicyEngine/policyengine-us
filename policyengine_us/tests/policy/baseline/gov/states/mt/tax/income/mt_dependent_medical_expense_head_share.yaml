@@ -311,3 +311,70 @@
   output:
     mt_dependent_medical_expense_head_share: 0.496
     mt_income_tax_before_refundable_credits_indiv: [0, 15.80, 0]
+
+- name: A credit exhausts exactly at the start of the 4 percent bracket
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        mt_agi_indiv: 20000
+        long_term_capital_gains: 8800
+        mt_non_medical_itemized_deductions_indiv: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        mt_agi_indiv: 20000
+        long_term_capital_gains: 2000
+        mt_non_medical_itemized_deductions_indiv: 0
+      child1: {age: 10, is_tax_unit_dependent: true, other_medical_expenses: 10000}
+      child2: {age: 8, is_tax_unit_dependent: true, other_medical_expenses: 9000}
+    tax_units:
+      tax_unit: {members: [head, spouse, child1, child2], mt_tax_unit_itemizes: true}
+    households:
+      household: {members: [head, spouse, child1, child2], state_code: MT}
+  output:
+    # Each column has a 1,500 floor and a 2,710 personal exemption.
+    # Assign both dependent exemptions to the head. Its 176 credit exhausts
+    # at 8,900 of taxable income: 33 + 50 + 93 = 176.
+    # Its share is (20,000 + 1,500 - 3 * 2,710 - 8,900) / 19,000 = 4,470 / 19,000.
+    # Spouse taxable income is 20,000 - 2,710 - (14,530 - 1,500) = 4,260.
+    # Spouse tax is 33 + 0.02 * (4,260 - 3,300) - 0.02 * 2,000 = 12.20.
+    mt_dependent_medical_expense_head_share: 0.23526315789473684
+    mt_capital_gain_credit: [176, 40, 0, 0]
+    mt_taxable_income_indiv: [8900, 4260, 0, 0]
+    mt_income_tax_before_refundable_credits_indiv: [0, 12.2, 0, 0]
+
+- name: A historical couple exhausts a 2017 capital gain credit
+  period: 2017
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        mt_agi_indiv: 20000
+        long_term_capital_gains: 10000
+        mt_non_medical_itemized_deductions_indiv: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        mt_agi_indiv: 20000
+        mt_non_medical_itemized_deductions_indiv: 0
+      child: {age: 10, is_tax_unit_dependent: true, other_medical_expenses: 25000}
+    tax_units:
+      tax_unit: {members: [head, spouse, child], mt_tax_unit_itemizes: true}
+    households:
+      household: {members: [head, spouse, child], state_code: MT}
+  output:
+    # Each column has a 1,500 floor and a 2,400 personal exemption.
+    # Assign the dependent exemption to the head. Its 200 credit exhausts
+    # at 9,000 of taxable income: 29 + 46 + 81 + 44 = 200.
+    # Its share is (20,000 + 1,500 - 2 * 2,400 - 9,000) / 25,000 = 0.308.
+    # Spouse taxable income is 20,000 - 2,400 - (17,300 - 1,500) = 1,800.
+    # Spouse tax is 0.01 * 1,800 = 18.
+    mt_dependent_medical_expense_head_share: 0.308
+    mt_taxable_income_indiv: [9000, 1800, 0]
+    mt_income_tax_before_refundable_credits_indiv: [0, 18, 0]
