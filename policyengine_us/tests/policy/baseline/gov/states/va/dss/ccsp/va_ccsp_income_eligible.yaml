@@ -185,12 +185,12 @@
     # 48,000 <= 69,913.14 -> eligible
     va_ccsp_income_eligible: true
 
-- name: Case 7, TANF recipient auto income-eligible.
+- name: Case 7, TANF permits income above the locality limit.
   period: 2024-01
   input:
     people:
       person1:
-        employment_income: 120_000
+        employment_income: 48_000
       person2:
         age: 8
         is_tax_unit_dependent: true
@@ -208,5 +208,115 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # TANF enrolled -> auto income-eligible regardless of income
+    # 37,814 (185% FPG) < 48,000 <= 70,013.14 (85% SMI).
     va_ccsp_income_eligible: true
+
+- name: Enrolled family qualifies when the October SMI takes effect.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 82_000
+        immigration_status: CITIZEN
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 5
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        va_ccsp_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # January: $82,000 exceeds the prior size-two 85% SMI.
+    # October: $143,516 x 68% x 85% = $82,952.25 annually.
+    va_ccsp_income_eligible:
+      2026-01: false
+      2026-10: true
+    # October monthly SMI: $143,516 x 68% / 12 = $8,132.57.
+    va_ccsp_smi:
+      2026-10: 8_132.57
+    # October: min($12,000 / 12, $30 x 23) - $82,000 x 5% / 12.
+    va_ccsp:
+      2026-01: 0
+      2026-10: 348.33
+
+- name: Medicaid family above 85% SMI does not qualify.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 120_000
+        immigration_status: CITIZEN
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 5
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+        receives_medicaid: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # Medicaid waives the locality test. $120,000 exceeds 85% SMI.
+    va_ccsp_income_test_waived: true
+    va_ccsp_income_eligible: false
+    va_ccsp: 0
+
+- name: A five-year-old in kindergarten leaves the family on the locality limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 55_000
+        immigration_status: CITIZEN
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 5
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # Group I annual limit: $21,640 x 150% = $32,460, below $55,000.
+    va_ccsp_income_eligible: false
+    va_ccsp: 0
