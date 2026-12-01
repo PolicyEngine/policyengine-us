@@ -6,13 +6,13 @@
   output:
     ma_ccfa_child_age_category: INFANT
 
-- name: Infant - 15 month old at threshold
+- name: Toddler - 15 month old at threshold
   period: 2024-01
   input:
     age: 1.25
     state_code: MA
   output:
-    ma_ccfa_child_age_category: INFANT
+    ma_ccfa_child_age_category: TODDLER
 
 - name: Toddler - 16 month old
   period: 2024-01
@@ -30,13 +30,13 @@
   output:
     ma_ccfa_child_age_category: TODDLER
 
-- name: Toddler - 33 month old at threshold
+- name: Preschool - 33 month old at threshold
   period: 2024-01
   input:
     age: 2.75
     state_code: MA
   output:
-    ma_ccfa_child_age_category: TODDLER
+    ma_ccfa_child_age_category: PRESCHOOL
 
 - name: Preschool - 34 month old
   period: 2024-01
@@ -85,3 +85,33 @@
     state_code: MA
   output:
     ma_ccfa_child_age_category: SCHOOL_AGE
+
+- name: Berkshire center care uses toddler and preschool rates at 15 and 33 months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      toddler:
+        age: 1.25
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+      preschooler:
+        age: 2.75
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+    households:
+      household:
+        members: [parent, toddler, preschooler]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    # 1.25 × 12 = 15 and 2.75 × 12 = 33. Both ages start a new band.
+    ma_ccfa_child_age_category:
+      2026-10: [SCHOOL_AGE, TODDLER, PRESCHOOL]
+    ma_ccfa_uncapped_daily_payment:
+      2026-10: [49.94, 82.91, 58.78]
+    # FY2026 rate chart, p. 1. $82.91 × 10 = $829.10 and $58.78 × 10 = $587.80.
+    ma_ccfa_maximum_reimbursement:
+      2026-10: [0, 829.10, 587.80]

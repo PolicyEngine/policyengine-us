@@ -176,3 +176,75 @@
     ma_ccfa_reimbursement_ratio: 0.6
     # 49.64 * 0.6 * 20; the schedule and short hours share one 60% multiplier.
     ma_ccfa_maximum_reimbursement: 595.68
+
+- name: Part-day informal care uses daily cents in FY2024 and FY2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child_home:
+        age: 2
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+      relative_home:
+        age: 4
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        ma_ccfa_is_in_relatives_home_care: true
+    households:
+      household:
+        members: [child_home, relative_home]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_maximum_reimbursement:
+      # FY2024 rate chart, p. 2. $10.30 × 20 = $206 and $14.60 × 20 = $292.
+      2024-06: [206, 292]
+      # FY2025 rate chart, p. 2. $10.40 × 20 = $208 and $14.74 × 20 = $294.80.
+      2024-07: [208, 294.80]
+
+- name: Part-day informal care uses daily cents before and after the July 2026 rate increase.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_student: true
+      child_home:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+      relative_home:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        ma_ccfa_is_in_relatives_home_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_home, relative_home]
+    spm_units:
+      spm_unit:
+        members: [parent, child_home, relative_home]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child_home, relative_home]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_maximum_reimbursement:
+      # Original FY2026 chart, p. 2. $10.40 × 20 = $208 and $14.74 × 20 = $294.80.
+      2026-06: [0, 208, 294.80]
+      # July 2026 rates. $16.68 × 20 = $333.60 in either home.
+      2026-07: [0, 333.60, 333.60]
+    ma_ccfa:
+      # $1,000 monthly expenses and $0 copay. Sum the two children's caps.
+      2026-06: 502.80
+      2026-07: 667.20

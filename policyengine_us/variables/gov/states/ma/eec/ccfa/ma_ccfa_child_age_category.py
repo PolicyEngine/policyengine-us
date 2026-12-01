@@ -17,7 +17,8 @@ class ma_ccfa_child_age_category(Variable):
     defined_for = StateCode.MA
     label = "Massachusetts Child Care Financial Assistance (CCFA) child age category"
     reference = (
-        "https://www.law.cornell.edu/regulations/massachusetts/606-CMR-7-10",
+        # 606 CMR 7.02, PDF pages 3–5.
+        "https://www.mass.gov/doc/family-group-school-age-child-care-programs-606-cmr-7-0/download#page=3",
         "https://www.mass.gov/doc/fiscal-year-2025-child-care-financial-assistance-daily-reimbursement-rates/download",
     )
 
@@ -29,11 +30,10 @@ class ma_ccfa_child_age_category(Variable):
         # Get age threshold parameters
         p = parameters(period).gov.states.ma.eec.ccfa.age_threshold
 
-        # Determine age category based on Massachusetts 606 CMR 7.10
         return select(
             [
-                age_months <= p.infant,
-                age_months <= p.toddler,
+                age_months < p.infant,
+                age_months < p.toddler,
                 age_years < p.school_age,
             ],
             [
