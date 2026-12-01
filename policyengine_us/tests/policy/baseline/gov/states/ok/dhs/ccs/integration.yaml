@@ -313,3 +313,164 @@
   output:
     ok_ccs_eligible: false
     ok_ccs: 0
+
+- name: Case 12, a working family of two qualifies from October under the new income limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 55_200}
+      child:
+        age: {2026: 3}
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $55,200 / 12 = $4,600, above September's $4,525 limit and
+    # below October's $4,649 limit (Appendix C-4).
+    ok_ccs_countable_income: 4_600
+    ok_ccs_income_eligible:
+      2026-09: false
+      2026-10: true
+    ok_ccs_eligible:
+      2026-09: false
+      2026-10: true
+    # $31.50 * 12 days - $223 copay = $155, with $1,000 in monthly expenses.
+    ok_ccs:
+      2026-09: 0
+      2026-10: 155
+    # October through December: $155 * 3 = $465.
+    ok_child_care_subsidies:
+      2026: 465
+
+- name: Case 13, a family of ten qualifies at the October income limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 118_152}
+      infant:
+        age: {2026: 0}
+        ok_ccs_star_level: STAR_5
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+      child2:
+        age: {2026: 3}
+      child3:
+        age: {2026: 4}
+      child4:
+        age: {2026: 5}
+      child5:
+        age: {2026: 6}
+      child6:
+        age: {2026: 7}
+      child7:
+        age: {2026: 8}
+      child8:
+        age: {2026: 9}
+      child9:
+        age: {2026: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, infant, child2, child3, child4, child5, child6, child7, child8, child9]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, infant, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: {2026: OK}
+  output:
+    # $118,152 / 12 = $9,846, the size-ten limit. The copay is $473.
+    ok_ccs_gross_income: 9_846
+    ok_ccs_copay: 473
+    ok_ccs_income_eligible: true
+    ok_ccs_eligible: true
+    # $50.60 * 12 days - $473 = $134.20.
+    ok_ccs: 134.20
+
+- name: Case 14, four hours of care for an 18-month-old uses the part-time rate.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_full_time_college_student: {2026: true}
+      child:
+        age: {2026: 1.5}
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 4}
+        childcare_attending_days_per_month: {2026: 12}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    people:
+      parent:
+        ok_ccs_countable_earned_income: 0
+      child:
+        ok_ccs_daily_rate: 20.20
+    # Parent, child. 1.5 * 12 = 18 months. Four hours qualifies as part-time.
+    ok_ccs_center_age_group: [MONTHS_73_PLUS, MONTHS_13_TO_24]
+    ok_ccs_home_age_group: [MONTHS_73_PLUS, MONTHS_0_TO_24]
+    ok_ccs_time_category: [FULL_TIME, PART_TIME]
+    # $0 income gives a $0 copay. $20.20 * 12 days = $242.40.
+    ok_ccs_gross_income: 0
+    ok_ccs_copay: 0
+    ok_ccs: 242.40
+
+- name: Case 15, 19 hours of work qualifies after the weekly hours floor expires.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 19}
+        employment_income: {2026: 12_000}
+      child:
+        age: {2026: 3}
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $12,000 / 12 = $1,000 in monthly wages and gross income.
+    people:
+      parent:
+        ok_ccs_countable_earned_income: 1_000
+    ok_ccs_gross_income: 1_000
+    # 19 hours falls below September's 20-hour floor. In November,
+    # $12,000 / (19 * 52) = $12.15/hour, above the $7.25 minimum wage.
+    ok_ccs_activity_eligible:
+      2026-09: false
+      2026-11: true
+    # $31.50 * 12 days - $0 copay = $378 when eligible.
+    ok_ccs:
+      2026-09: 0
+      2026-11: 378
