@@ -162,3 +162,30 @@
     # Disregard (married): $1,200
     # Countable: $2,500 - $1,200 = $1,300
     wy_power_countable_earned_income: 1_300
+
+- name: Dependent full-time student's earnings are excluded.
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+        employment_income_before_lsr:
+          "2026": 8_400
+      child:
+        age: {"2026": 16}
+        is_full_time_student: {"2026": true}
+        employment_income_before_lsr:
+          "2026": 7_200
+    spm_units:
+      unit:
+        members: [adult, child]
+        wy_power_shelter_qualified: {"2026-07": true}
+    households:
+      household:
+        members: [adult, child]
+        state_code: {"2026": WY}
+  output:
+    # Exclude the child's $7,200 / 12 = $600 under W.S. 42-2-202(d)(iii).
+    # The caretaker's $8,400 / 12 - $600 leaves $100. Unearned income is $0.
+    wy_power_countable_earned_income: 100
+    wy_power_countable_income: 100

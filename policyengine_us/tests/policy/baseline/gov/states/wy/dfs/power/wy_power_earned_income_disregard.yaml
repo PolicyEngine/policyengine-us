@@ -178,3 +178,66 @@
     # Large household (12 people), single parent (1 head/spouse) -> $600 disregard
     # Disregard is based on marital status, not household size
     wy_power_earned_income_disregard: 600
+
+- name: Unmarried parents in one assistance unit receive the individual disregard.
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+        employment_income_before_lsr:
+          "2026": 12_000
+      child:
+        age: {"2026": 10}
+      adult2:
+        age: {"2026": 30}
+    tax_units:
+      first:
+        members: [adult, child]
+      second:
+        members: [adult2]
+    spm_units:
+      unit:
+        members: [adult, child, adult2]
+        wy_power_shelter_qualified: {"2026-07": true}
+    households:
+      household:
+        members: [adult, child, adult2]
+        state_code: {"2026": WY}
+  output:
+    # W.S. 42-2-103(e)(iv) allows one $600 disregard.
+    # Countable income is $12,000 / 12 - $600 = $400.
+    wy_power_earned_income_disregard: 600
+    wy_power_countable_income: 400
+
+- name: Two working unmarried parents share one individual disregard.
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+        employment_income_before_lsr:
+          "2026": 12_000
+      child:
+        age: {"2026": 10}
+      adult2:
+        age: {"2026": 30}
+        employment_income_before_lsr:
+          "2026": 6_000
+    tax_units:
+      first:
+        members: [adult, child]
+      second:
+        members: [adult2]
+    spm_units:
+      unit:
+        members: [adult, child, adult2]
+    households:
+      household:
+        members: [adult, child, adult2]
+        state_code: {"2026": WY}
+  output:
+    # W.S. 42-2-103(e)(iv) allows one $600 disregard.
+    # Countable income is ($12,000 + $6,000) / 12 - $600 = $900.
+    wy_power_earned_income_disregard: 600
+    wy_power_countable_income: 900

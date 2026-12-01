@@ -9,13 +9,17 @@ class wy_power_earned_income_disregard(Variable):
     definition_period = MONTH
     reference = (
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=10",
-        "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/",
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
     )
     defined_for = StateCode.WY
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.income.disregard
-        # Per W.S. 42-2-103(a)(iv): $600 for any one recipient,
-        # $1,200 for married couples
-        is_married = add(spm_unit, period, ["is_tax_unit_head_or_spouse"]) > 1
-        return where(is_married, p.married_couple, p.individual)
+        # W.S. 42-2-103(e)(iv) reserves the larger disregard for married couples.
+        marital_unit = spm_unit.members.marital_unit
+        unit_ids = spm_unit.members_entity_id
+        both_spouses_in_unit = (marital_unit.nb_persons() == 2) & (
+            marital_unit.min(unit_ids) == marital_unit.max(unit_ids)
+        )
+        has_married_couple = spm_unit.any(both_spouses_in_unit)
+        return where(has_married_couple, p.married_couple, p.individual)

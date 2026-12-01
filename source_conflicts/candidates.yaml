@@ -16193,6 +16193,31 @@ candidates:
     disregard and child support paid, and the copay schedules'' comment records the chart''s "Monthly Gross Income"
     header (wy_ccap_income_eligible.py, wy_ccap_countable_income.py, wy_ccap_copay.py, copay/full_day.yaml, copay/part_day.yaml).
     Establish whether the chart header denotes a different calculation.'
+- id: us-wy:power-unmarried-earners-disregard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming POWER allow one individual earned income disregard or one per working unmarried parent?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv)
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.1
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Allow one $600 disregard for an unmarried assistance unit and one $1,200 disregard for a married couple.
+    other: Allow $600 from the gross earned income of each working recipient in a two-parent assistance unit.
+  example: Two unmarried parents in one assistance unit earn $1,000 and $500 per month. The statute leaves $900
+    in countable earnings. The manual's per-worker disregard leaves $400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_earned_income_disregard.py
+    prs: []
+  state: unreviewed
+  note: The statute and manual excerpts are in source_conflicts/sources/us-wy/.
 - id: us-wy:lieap-income-floor-vs-smi-limit
   program: liheap
   years:
