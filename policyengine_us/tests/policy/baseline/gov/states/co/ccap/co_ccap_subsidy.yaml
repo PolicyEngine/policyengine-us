@@ -227,7 +227,11 @@
   period: 2026
   input:
     people:
-      parent: {age: 30}
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
       young:
         age: 3
         pre_subsidy_childcare_expenses: 12_000
@@ -303,3 +307,39 @@
       # October: with no attribution, the eligible child gets half of $1,000.
       2026-09: 1_000
       2026-10: 500
+
+- name: An authorization selects continuation when the entry flag is omitted
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+      young:
+        age: 3
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      older:
+        age: 13
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_is_in_entry_process: {2026-11: true}
+        co_ccap_is_in_re_determination_process: {2026-10: true}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September continuation pays $1,000 per child.
+      # October redetermination and November application each pay $1,000
+      # for the three-year-old and $0 for the thirteen-year-old.
+      2026-09: 2_000
+      2026-10: 1_000
+      2026-11: 1_000
+      # No review is reported in December. Both authorizations pay again.
+      2026-12: 2_000

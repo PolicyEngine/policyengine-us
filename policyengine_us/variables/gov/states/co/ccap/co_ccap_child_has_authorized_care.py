@@ -7,7 +7,9 @@ class co_ccap_child_has_authorized_care(Variable):
     label = "Child has a current Colorado CCAP care authorization"
     documentation = (
         "Supply this for each child and month with an active authorization "
-        "between application and redetermination."
+        "between application and redetermination. An authorization selects "
+        "continuation unless the unit reports an application or redetermination "
+        "for that month."
     )
     reference = (
         # 8 CCR 1403-1 3.114(B)(1) and 3.132(A), PDF pages 61, 125

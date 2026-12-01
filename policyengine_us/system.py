@@ -40,6 +40,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
+from .tools.childcare_inputs import install_childcare_input_tracking
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
@@ -64,6 +65,7 @@ from policyengine_us.spm import (
 )
 
 install_social_security_input_compatibility()
+install_childcare_input_tracking()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -106,6 +108,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
+    _track_childcare_inputs = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",

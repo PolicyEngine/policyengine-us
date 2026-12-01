@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.entry.co_ccap_is_in_entry_process import (
+    co_ccap_review_flags,
+)
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
@@ -33,12 +36,13 @@ class co_ccap_child_eligible(Variable):
             person("is_tax_unit_dependent", period.this_year),
             custody == custody.possible_values.IN_CUSTODY,
         )
-        spm_unit = person.spm_unit
-        under_review = spm_unit("co_ccap_is_in_entry_process", period) | spm_unit(
-            "co_ccap_is_in_re_determination_process", period
-        )
+        spm_unit = person.spm_unit.reference_entity
         authorized = person("co_ccap_child_has_authorized_care", period)
-        ongoing = ~under_review & spm_unit.any(authorized)
+        has_authorization = spm_unit.any(authorized)
+        entry, redetermination = co_ccap_review_flags(
+            spm_unit, period, has_authorization
+        )
+        ongoing = spm_unit.project(~(entry | redetermination) & has_authorization)
         # Counties check age-outs at redetermination. The model uses the
         # supplied annual age at application or review.
         return where(ongoing, authorized, age_eligible & in_custody)
