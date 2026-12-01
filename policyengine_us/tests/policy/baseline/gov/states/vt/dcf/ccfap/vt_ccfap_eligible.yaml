@@ -291,3 +291,47 @@
     # age 18 < 19 (special needs), dependent => eligible child
     # Zero income, zero assets => eligible
     vt_ccfap_eligible: true
+
+- name: Protective Services Authorization waives the income and asset tests
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 28
+        employment_income:
+          "2026": 180_000
+      infant:
+        age:
+          "2026": 1
+        is_tax_unit_dependent:
+          "2026": true
+        receives_or_needs_protective_services:
+          "2026": true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week:
+          "2026": 5
+        childcare_hours_per_day:
+          "2026": 8
+        pre_subsidy_childcare_expenses:
+          "2026": 25_000
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_assets:
+          "2026": 1_000_001
+    households:
+      home:
+        members: [parent, infant]
+        state_code:
+          "2026": VT
+  output:
+    # $1,000,001 exceeds $1,000,000. Authorization waives the limit.
+    # Full-time infant care is $495/week. $495 * 52 / 12 - $0 = $2,145.
+    is_ccdf_asset_eligible:
+      "2026": false
+    vt_ccfap_income_eligible: false
+    vt_ccfap_categorically_exempt: true
+    vt_ccfap_family_share: 0
+    vt_ccfap_eligible: true
+    vt_ccfap: 2_145

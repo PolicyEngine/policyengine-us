@@ -203,3 +203,55 @@
         state_code: VT
   output:
     vt_ccfap_eligible_child: [false]
+
+- name: Only the child with Protective Services Authorization receives the asset waiver
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          "2026": 28
+        employment_income:
+          "2026": 36_000
+      infant:
+        age:
+          "2026": 1
+        is_tax_unit_dependent:
+          "2026": true
+        receives_or_needs_protective_services:
+          "2026": true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week:
+          "2026": 5
+        childcare_hours_per_day:
+          "2026": 8
+        pre_subsidy_childcare_expenses:
+          "2026": 25_000
+      sibling:
+        age:
+          "2026": 8
+        is_tax_unit_dependent:
+          "2026": true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week:
+          "2026": 5
+        childcare_hours_per_day:
+          "2026": 8
+        pre_subsidy_childcare_expenses:
+          "2026": 18_000
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+        spm_unit_assets:
+          "2026": 1_000_001
+    households:
+      home:
+        members: [parent, infant, sibling]
+        state_code:
+          "2026": VT
+  output:
+    # The sibling's family assets exceed $1,000,000 by $1. Only the infant
+    # qualifies. Full-time infant care gives $495 * 52 / 12 - $0 = $2,145.
+    vt_ccfap_eligible_child: [false, true, false]
+    vt_ccfap_eligible: true
+    vt_ccfap: 2_145
