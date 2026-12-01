@@ -13,6 +13,7 @@ class fl_sr(Variable):
         "https://www.flsenate.gov/laws/statutes/2025/1002.84",
         "https://www.flsenate.gov/Laws/Statutes/2025/1002.87",
         "https://flrules.elaws.us/fac/6m-4.500",
+        "https://www.fldoe.org/file/20628/2025-2027CCDFStatePlan.pdf#page=68",
     )
 
     def formula(spm_unit, period, parameters):
@@ -20,8 +21,10 @@ class fl_sr(Variable):
         daily_rate = person("fl_sr_max_daily_rate", period)
         attending_days = person("childcare_attending_days_per_month", period.this_year)
         is_eligible_child = person("is_fl_sr_child_eligible", period)
-        monthly_expenses = person("pre_subsidy_childcare_expenses", period)
-        capped_expenses = min_(monthly_expenses, daily_rate * attending_days)
-        eligible_expenses = spm_unit.sum(where(is_eligible_child, capped_expenses, 0))
+        # The CCDF State Plan pays the established rate for eligible care.
+        scheduled_reimbursement = daily_rate * attending_days
+        reimbursement = spm_unit.sum(
+            where(is_eligible_child, scheduled_reimbursement, 0)
+        )
         copay = spm_unit("fl_sr_copay", period)
-        return max_(eligible_expenses - copay, 0)
+        return max_(reimbursement - copay, 0)
