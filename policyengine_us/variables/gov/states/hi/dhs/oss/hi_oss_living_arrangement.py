@@ -31,12 +31,15 @@ class hi_oss_living_arrangement(Variable):
             federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         )
         care_type = person("hi_oss_care_facility_type", period)
+        p = parameters(period).gov.states.hi.dhs.oss
+        age = person("age", period.this_year)
+        meets_community_care_age = age >= p.community_care_minimum_age
         LA = HIOSSLivingArrangement
         CFT = HIOSSCareFacilityType
         return select(
             [
                 in_medical_facility,
-                care_type == CFT.COMMUNITY_CARE,
+                (care_type == CFT.COMMUNITY_CARE) & meets_community_care_age,
                 care_type == CFT.DOMICILIARY_CARE_I,
                 care_type == CFT.DOMICILIARY_CARE_II,
             ],
