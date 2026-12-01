@@ -1,4 +1,5 @@
-description: Ohio uses the continuing Ohio Works First income test when an assistance group reapplies within this many months of its last receipt.
+description: Ohio uses the continuing Ohio Works First income test when an assistance group reapplies within this many months of ceasing to participate.
+# Zero is the model fallback before the earliest sourced effective date.
 values:
   0000-01-01: 0
   2013-09-29: 4

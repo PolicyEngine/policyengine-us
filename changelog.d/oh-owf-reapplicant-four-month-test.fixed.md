@@ -1,1 +1,1 @@
-Use the continuing Ohio Works First income test for families that reapply within four months of their last benefit receipt.
+Applied the continuing Ohio Works First income test when the same assistance group reapplied within four months of ceasing participation.
