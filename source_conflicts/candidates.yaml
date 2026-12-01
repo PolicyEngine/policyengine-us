@@ -18686,3 +18686,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-mt:tanf-income-standard-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Montana TANF allow gross or countable income equal to the applicable income eligibility standard?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420(3), page 1
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: manual
+    citation: Montana TANF 604-1, pages 1–2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF604-1Jan012018.pdf
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section E, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  readings:
+    statute: ARM 37.78.420(3) disqualifies a unit when its gross or countable income exceeds the applicable standard. TANF 604-1 expressly allows equality at both tests.
+    other: State Plan No. 25 disqualifies a unit when income equals or exceeds either standard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_gmi_eligible.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_benefit_standard_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: ruled

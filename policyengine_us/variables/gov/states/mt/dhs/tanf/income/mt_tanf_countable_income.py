@@ -8,7 +8,8 @@ class mt_tanf_countable_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=2"
+        "https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.406",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=2",
     )
     defined_for = StateCode.MT
 
@@ -19,8 +20,16 @@ class mt_tanf_countable_income(Variable):
         gross_unearned = spm_unit("mt_tanf_gross_unearned_income", period)
         return earned_after_deductions + gross_unearned
 
-    def formula_2018_01_01(spm_unit, period, parameters):
+    def formula_2003_07_01(spm_unit, period, parameters):
         combined_income = mt_tanf_countable_income.formula(spm_unit, period, parameters)
-        # Deduct legally obligated child support paid to non-household members.
-        child_support_paid = add(spm_unit, period, ["child_support_expense"])
-        return max_(combined_income - child_support_paid, 0)
+        person = spm_unit.members
+        in_assistance_unit = person("mt_tanf_payment_eligible_parent", period) | person(
+            "mt_tanf_payment_eligible_child", period
+        )
+        # Treat annual expenses as recurring payments of qualifying support
+        # to people outside the household.
+        annual_support = max_(person("child_support_expense", period.this_year), 0)
+        monthly_support = (
+            spm_unit.sum(in_assistance_unit * annual_support) / MONTHS_IN_YEAR
+        )
+        return max_(combined_income - monthly_support, 0)

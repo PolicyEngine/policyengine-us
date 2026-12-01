@@ -1,1 +1,1 @@
-Montana TANF now deducts legally obligated child support paid for a child outside the household after combining earned income after disregards with unearned income.
+Deduct qualifying child support paid by Montana TANF assistance-unit members from combined income after earned income disregards. Apply the published gross income and payment standards and allow income equal to the gross or benefit eligibility limit.
