@@ -1078,3 +1078,82 @@
     eitc_marital_eligible: true
     nm_eitc_eligible: true
     nm_eitc: 200
+
+- name: Mixed 2017 tax units use their own filer identification
+  period: 2017
+  input:
+    people:
+      citizen: {age: 30, ssn_card_type: CITIZEN}
+      no_card: {age: 30, ssn_card_type: NONE}
+      resident:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssn_card_type: OTHER_NON_CITIZEN
+        nm_eitc_has_unrestricted_ssn: true
+    tax_units:
+      citizen_return: &credit_base
+        members: [citizen]
+        filing_status: SINGLE
+        eitc_maximum: 300
+        eitc_phased_in: 300
+        eitc_reduction: 0
+      no_card_return:
+        <<: *credit_base
+        members: [no_card]
+        filer_meets_eitc_identification_requirements: false
+      resident_return:
+        <<: *credit_base
+        members: [resident]
+    households:
+      home: {members: [citizen, no_card, resident], state_code: NM}
+  # A valid card yields 10% * min(300, 300 - 0) = $30; a failed check yields $0.
+  output:
+    nm_eitc_eligible: [true, false, true]
+    nm_eitc: [30, 0, 30]
+
+- name: Mixed 2017 tax units keep supplied results and ignore a dependent's unrestricted card
+  period: 2017
+  input:
+    people:
+      filer: {age: 30, ssn_card_type: NONE}
+      dependent:
+        age: 10
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssn_card_type: OTHER_NON_CITIZEN
+        nm_eitc_has_unrestricted_ssn: true
+      citizen_with_override: {age: 30, ssn_card_type: CITIZEN}
+      omitted: {age: 30, ssn_card_type: CITIZEN}
+      noncitizen_omitted: {age: 30, ssn_card_type: OTHER_NON_CITIZEN}
+    tax_units:
+      supplied_true: &companion_credit_base
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        filer_meets_eitc_identification_requirements: true
+        eitc_maximum: 300
+        eitc_phased_in: 300
+        eitc_reduction: 0
+      supplied_false:
+        <<: *companion_credit_base
+        members: [citizen_with_override]
+        filing_status: SINGLE
+        filer_meets_eitc_identification_requirements: false
+      omitted_citizen:
+        members: [omitted]
+        filing_status: SINGLE
+        eitc_maximum: 300
+        eitc_phased_in: 300
+        eitc_reduction: 0
+      omitted_nonwork_card:
+        members: [noncitizen_omitted]
+        filing_status: SINGLE
+        eitc_maximum: 300
+        eitc_phased_in: 300
+        eitc_reduction: 0
+    households:
+      home:
+        members: [filer, dependent, citizen_with_override, omitted, noncitizen_omitted]
+        state_code: NM
+  # A passing result yields 10% * min(300, 300 - 0) = $30; a failed check yields $0.
+  output:
+    nm_eitc_eligible: [true, false, true, false]
+    nm_eitc: [30, 0, 30, 0]

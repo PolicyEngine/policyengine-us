@@ -44,6 +44,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.default_uprating import add_default_uprating
+from .tools.eitc_identification import preserve_partial_filer_identification
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.period_branch import delete_input_values
@@ -163,6 +164,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        preserve_partial_filer_identification(
+            situation,
+            default_period,
+            self.variables["filer_meets_eitc_identification_requirements"],
+        )
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(
