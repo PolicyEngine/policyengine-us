@@ -6,6 +6,7 @@ class AKCCAPProviderType(Enum):
     LICENSED_GROUP_HOME = "Licensed group home"
     LICENSED_HOME = "Licensed or military family home"
     APPROVED_RELATIVE_IN_HOME = "Approved relative or in-home care"
+    APPROVED_IN_HOME = "Approved in-home care"
 
 
 class ak_ccap_provider_type(Variable):
@@ -15,5 +16,10 @@ class ak_ccap_provider_type(Variable):
     default_value = AKCCAPProviderType.LICENSED_CENTER
     definition_period = MONTH
     label = "Alaska CCAP child care provider type"
+    documentation = (
+        "Use APPROVED_IN_HOME for approved care provided in the child's own home "
+        "so the family cap applies. Use APPROVED_RELATIVE_IN_HOME for approved "
+        "relative care provided outside the child's own home."
+    )
     defined_for = StateCode.AK
     reference = "https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1"

@@ -1,5 +1,6 @@
 # ak_ccap: SPMUnit, float (USD), MONTH
-# Top-level monthly benefit = max(0, sum(benefit_per_child) - copay).
+# Approved in-home care triggers a cap on the family's regular eligible cost.
+# Limit regular care to the bill, subtract the copay, and add Alaska IN!.
 # Restricted to ak_ccap_eligible families (PASS II or PASS III).
 
 - name: Case 1, eligible single parent with one preschooler in Anchorage.
@@ -288,3 +289,277 @@
     # SMI ratio = 2_000 / 7_285 = 0.2745 -> 4% band (>= 0.26, < 0.35); copay = 80
     # Benefit = min(10_000, 1_019) - 80 = 939
     ak_ccap: 939
+
+- name: In-home family cap follows the July minimum wage increase.
+  period: "2026"
+  input:
+    people: &nine_children_in_home
+      parent: &student_parent
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 0
+        weekly_hours_worked: 0
+        is_full_time_student: true
+      infant_1: &infant_in_home
+        age: 0
+        immigration_status: CITIZEN
+        ak_ccap_provider_type:
+          2026-06: APPROVED_IN_HOME
+          2026-07: APPROVED_IN_HOME
+      infant_2: *infant_in_home
+      toddler_1: &toddler_in_home
+        <<: *infant_in_home
+        age: 2
+      toddler_2: *toddler_in_home
+      preschooler_1: &preschooler_in_home
+        <<: *infant_in_home
+        age: 4
+      preschooler_2: *preschooler_in_home
+      school_ager_1: &school_ager_in_home
+        <<: *infant_in_home
+        age: 8
+      school_ager_2: *school_ager_in_home
+      school_ager_3: *school_ager_in_home
+    tax_units: &large_family_tax_unit
+      family:
+        members: &large_family
+          - parent
+          - infant_1
+          - infant_2
+          - toddler_1
+          - toddler_2
+          - preschooler_1
+          - preschooler_2
+          - school_ager_1
+          - school_ager_2
+          - school_ager_3
+    spm_units: &large_family_spm_unit
+      family:
+        members: *large_family
+        spm_unit_pre_subsidy_childcare_expenses: 72_000
+    households: &large_family_household
+      household:
+        members: *large_family
+        state_code: AK
+        county_str: ALEUTIANS_EAST_BOROUGH_AK
+  output:
+    # The base rates sum to 2 x 673 + 2 x 608 + 5 x 575 = 5,437.
+    # The bill is 72,000 / 12 = 6,000 per month and the copay is zero.
+    ak_ccap:
+      2026-06: 4_420  # 2 x 13 x 170
+      2026-07: 4_760  # 2 x 14 x 170
+
+- name: Legacy approved relative care retains the shared rates.
+  period: "2026"
+  input:
+    people:
+      parent: *student_parent
+      infant_1: &infant_relative
+        <<: *infant_in_home
+        ak_ccap_provider_type: &relative
+          2026-06: APPROVED_RELATIVE_IN_HOME
+          2026-07: APPROVED_RELATIVE_IN_HOME
+      infant_2: *infant_relative
+      toddler_1: &toddler_relative
+        <<: *toddler_in_home
+        ak_ccap_provider_type: *relative
+      toddler_2: *toddler_relative
+      preschooler_1: &preschooler_relative
+        <<: *preschooler_in_home
+        ak_ccap_provider_type: *relative
+      preschooler_2: *preschooler_relative
+      school_ager_1: &school_ager_relative
+        <<: *school_ager_in_home
+        ak_ccap_provider_type: *relative
+      school_ager_2: *school_ager_relative
+      school_ager_3: *school_ager_relative
+    tax_units: *large_family_tax_unit
+    spm_units: *large_family_spm_unit
+    households: *large_family_household
+  output:
+    # min(72,000 / 12, 2 x 673 + 2 x 608 + 5 x 575) - 0 = 5,437.
+    ak_ccap:
+      2026-06: 5_437
+      2026-07: 5_437
+
+- name: Mixed care keeps both rates when regular family costs are below the cap.
+  period: "2026"
+  input:
+    people:
+      parent: *student_parent
+      infant: *infant_in_home
+      preschooler: &preschooler_center
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type:
+          2026-06: LICENSED_CENTER
+    tax_units:
+      family:
+        members: [parent, infant, preschooler]
+    spm_units:
+      family:
+        members: [parent, infant, preschooler]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, infant, preschooler]
+        state_code: AK
+        county_str: ALEUTIANS_EAST_BOROUGH_AK
+  output:
+    # min(24,000 / 12, 673 + 886, 2 x 13 x 170) - 0 = 1,559.
+    ak_ccap:
+      2026-06: 1_559
+
+- name: The in-home family cap includes licensed care and preserves Alaska IN!
+  period: "2026"
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *nine_children_in_home
+      infant_1:
+        <<: *infant_in_home
+        is_disabled: true
+        ssi: 0
+      preschooler_1: *preschooler_center
+    tax_units: *large_family_tax_unit
+    spm_units: *large_family_spm_unit
+    households: *large_family_household
+  output:
+    # In-home base = 5,437 - 575 = 4,862. The Alaska IN! supplement is 673.
+    # min(6,000, 4,862 + 886, 2 x 13 x 170) - 0 + 673 = 5,093.
+    ak_ccap:
+      2026-06: 5_093
+
+- name: Licensed care can bring regular family costs above the in-home cap.
+  period: "2026"
+  input:
+    people:
+      <<: *nine_children_in_home
+      preschooler_1: *preschooler_center
+      preschooler_2: *preschooler_center
+    tax_units: *large_family_tax_unit
+    spm_units: *large_family_spm_unit
+    households: *large_family_household
+  output:
+    # In-home care is 2 x 673 + 2 x 608 + 3 x 575 = 4,287.
+    # min(6,000, 4,287 + 2 x 886, 2 x 13 x 170) - 0 = 4,420.
+    ak_ccap:
+      2026-06: 4_420
+
+- name: The regular bill limit and copay leave Alaska IN! payable.
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      infant:
+        age: {2026: 0}
+        immigration_status: {2026: CITIZEN}
+        is_disabled: {2026: true}
+        ak_ccap_provider_type: APPROVED_IN_HOME
+        childcare_attending_days_per_month: {2026: 17}
+    spm_units:
+      family:
+        members: &parent_and_infant [parent, infant]
+        ak_ccap_eligible: true
+        ak_ccap_copay: 100
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 8_400}
+    households:
+      household:
+        members: *parent_and_infant
+        state_code: {2026: AK}
+        county_str: {2026: ALEUTIANS_EAST_BOROUGH_AK}
+  output:
+    # min(8,400 / 12, 673, 4,420) - 100 + 673 = 1,246.
+    ak_ccap: 1_246
+    ak_child_care_subsidies: {2026: 1_246}
+
+- name: January and February 2017 use the cap in force at the start of the month.
+  period: "2017"
+  input:
+    people:
+      parent:
+        age: 30
+      infant: &early_in_home
+        age: 0
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: {2017-01: APPROVED_IN_HOME, 2017-02: APPROVED_IN_HOME}
+        ak_ccap_authorized_rate_per_child: {2017-01: 500, 2017-02: 500}
+      child_2: *early_in_home
+      child_3: *early_in_home
+      child_4: *early_in_home
+      child_5: *early_in_home
+      child_6: *early_in_home
+      child_7: *early_in_home
+      child_8: *early_in_home
+      child_9: *early_in_home
+    spm_units:
+      family:
+        members: &early_family [parent, infant, child_2, child_3, child_4, child_5, child_6, child_7, child_8, child_9]
+        ak_ccap_eligible: {2017-01: true, 2017-02: true}
+        ak_ccap_copay: {2017-01: 0, 2017-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: 72_000
+    households:
+      household:
+        members: *early_family
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # The nine approved rates total 9 x 500 = 4,500.
+    # The hours changed on January 5, between the two monthly snapshots.
+    ak_ccap:
+      2017-01: 4_116  # 2 x 9.80 x 210
+      2017-02: 3_332  # 2 x 9.80 x 170
+
+- name: June 2020 approved in-home care uses the historical wage.
+  period: 2020-06
+  absolute_error_margin: 0.01
+  input:
+    people: &anchorage_2020_children
+      parent: {age: {2020: 30}}
+      infant: &anchorage_2020_infant
+        age: {2020: 0}
+        immigration_status: {2020: CITIZEN}
+        ak_ccap_provider_type: APPROVED_IN_HOME
+      toddler_1: &anchorage_2020_toddler
+        <<: *anchorage_2020_infant
+        age: {2020: 2}
+      toddler_2: *anchorage_2020_toddler
+      preschooler_1: &anchorage_2020_preschooler
+        <<: *anchorage_2020_infant
+        age: {2020: 4}
+      preschooler_2: *anchorage_2020_preschooler
+      school_ager_1: &anchorage_2020_school_ager
+        <<: *anchorage_2020_infant
+        age: {2020: 8}
+      school_ager_2: *anchorage_2020_school_ager
+      school_ager_3: *anchorage_2020_school_ager
+      school_ager_4: *anchorage_2020_school_ager
+    spm_units:
+      family: &anchorage_2020_family
+        members: &anchorage_2020_members [parent, infant, toddler_1, toddler_2, preschooler_1, preschooler_2, school_ager_1, school_ager_2, school_ager_3, school_ager_4]
+        ak_ccap_eligible: true
+        ak_ccap_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2020: 72_000}
+    households: &anchorage_2020_households
+      household:
+        members: *anchorage_2020_members
+        state_code: {2020: AK}
+        county_str: {2020: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # min(6,000, 521 + 2 x 492 + 2 x 440 + 4 x 430, 2 x 10.19 x 170) = 3,464.60.
+    ak_ccap: 3_464.60
+
+- name: Alaska subtracts the copay after capping regular approved in-home costs.
+  period: 2020-06
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_2020_children
+    spm_units:
+      family:
+        <<: *anchorage_2020_family
+        ak_ccap_copay: 100
+    households: *anchorage_2020_households
+  output:
+    # min(6,000, 4,105, 2 x 10.19 x 170) - 100 = 3,364.60.
+    ak_ccap: 3_364.60
