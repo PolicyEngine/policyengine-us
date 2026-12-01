@@ -230,3 +230,133 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     va_tanf_childcare_deduction: 0
+
+- name: Arlington parent working 12 or 40 hours with a five-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: 2_100
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+    axes:
+      - - name: weekly_hours_worked_before_lsr
+          period: 2026
+          count: 2
+          min: 12
+          max: 40
+          index: 0
+  output:
+    # Monthly care costs are $2,100 / 12 = $175. The 12-hour cap is $120
+    # and the 40-hour cap is $175 (TANF Manual 305.3 B.5.a and B.5.c).
+    va_tanf_childcare_deduction: [120, 175]
+    # After the SNAP standard deduction and 20% disregard,
+    # ($9,600 / 12 - $209) * 0.8 = $472.80. Subtract each care deduction.
+    va_tanf_countable_earned_income: [352.80, 297.80]
+    # Round $489 - $352.80 and $489 - $297.80 down to whole dollars.
+    va_tanf: [136, 191]
+
+- name: Arlington part-time parent with a child under two
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 12
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: 2_400
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # The part-time cap is $120 per child at any age: min($2,400 / 12, $120).
+    va_tanf_childcare_deduction: 120
+    # ($9,600 / 12 - $209) * 0.8 - $120 = $352.80.
+    va_tanf_countable_earned_income: 352.80
+    # Round $489 - $352.80 = $136.20 down to $136.
+    va_tanf: 136
+
+- name: Two Virginia caretakers with part-time, full-time, or missing hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr:
+          2026: 18
+      second_parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [first_parent, second_parent, child]
+        childcare_expenses: 2_100
+    households:
+      household:
+        members: [first_parent, second_parent, child]
+        state_code: VA
+    axes:
+      - - name: weekly_hours_worked_before_lsr
+          period: 2026
+          count: 3
+          min: 0
+          max: 30
+          index: 1
+  output:
+    # Monthly expenses are $2,100 / 12 = $175. The second caretaker's
+    # 0, 15, and 30 hours yield caps of $175, $120, and $175. Earnings
+    # with missing hours use the full-time cap. Hours are per caretaker.
+    va_tanf_childcare_deduction: [175, 120, 175]
+
+- name: Virginia weekly care cap with November and December 2022 hours
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 12
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: 2_400
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+  output:
+    va_tanf_childcare_deduction:
+      # November keeps the full-time cap: min($2,400 / 12, $200) = $200.
+      2022-11: 200
+      # The documented weekly rule applies in December: min($200, $120) = $120.
+      2022-12: 120

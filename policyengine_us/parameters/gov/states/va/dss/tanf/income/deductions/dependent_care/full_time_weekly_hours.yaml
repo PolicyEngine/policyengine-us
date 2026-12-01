@@ -1,0 +1,13 @@
+description: Virginia sets this minimum number of weekly hours for ongoing employment to qualify for the full-time dependent care disregard under the Temporary Assistance for Needy Families program.
+values:
+  # Keep the full-time schedule in earlier modeled months.
+  2015-01-01: 0
+  2022-12-01: 30
+
+metadata:
+  unit: hour
+  period: year
+  label: Virginia TANF minimum weekly hours for full-time dependent care disregard
+  reference:
+    - title: Virginia TANF Manual, Chapter 300, Section 305.3 B.5.a, PDF page 53
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=53

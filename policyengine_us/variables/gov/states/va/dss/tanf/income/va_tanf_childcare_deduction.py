@@ -8,7 +8,10 @@ class va_tanf_childcare_deduction(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.VA
-    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Combined-Full-Manual-07-24_1.pdf#page=175"
+    reference = (
+        "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=53",
+        "https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-233/section-233.20",
+    )
 
     def formula(spm_unit, period, parameters):
         # Per VA TANF Manual section 305.3 item 5, the disregard covers care
@@ -26,5 +29,24 @@ class va_tanf_childcare_deduction(Variable):
         care_recipient = dependent | incapacitated_adult
         childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
-        max_deduction = spm_unit.sum(p.full_time.calc(age) * care_recipient)
+        caretaker = person("is_adult", period) & ~care_recipient
+        hours = person("weekly_hours_worked_before_lsr", period.this_year)
+        earnings = person("tanf_gross_earned_income", period)
+        # The weekly threshold is documented from December 2022. A zero
+        # threshold keeps the full-time schedule for earlier months.
+        full_time_hours = getattr(p, "full_time_weekly_hours", 0)
+        # Count positive earnings with zero reported hours as full-time.
+        # One full-time caretaker qualifies the unit for the full-time cap.
+        full_time = (hours >= full_time_hours) | ((hours == 0) & (earnings > 0))
+        part_time = (hours > 0) & ~full_time
+        use_part_time_cap = spm_unit.any(caretaker & part_time) & ~spm_unit.any(
+            caretaker & full_time
+        )
+        full_time_cap = p.full_time.calc(age)
+        cap = where(
+            spm_unit.project(use_part_time_cap),
+            getattr(p, "part_time", full_time_cap),
+            full_time_cap,
+        )
+        max_deduction = spm_unit.sum(cap * care_recipient)
         return min_(childcare_expenses + adult_care_expenses, max_deduction)
