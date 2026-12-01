@@ -164,3 +164,102 @@
     # 17-year-old is a parent (own child in household), so earnings count even
     # under the age-18 threshold: 1,000 + 500 = 1,500
     id_iccp_countable_income: 1_500
+
+- name: Case 9, foster-only applications exclude the foster parent's wages.
+  period: 2026-10
+  input:
+    people:
+      foster_parent:
+        age: {2026: 30}
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+      other_parent:
+        age: {2026: 30}
+        employment_income: {2026: 60_000}
+      other_child:
+        age: {2026: 3}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    households:
+      foster_household:
+        members: [foster_parent, foster_child]
+        state_code: {2026: ID}
+      other_household:
+        members: [other_parent, other_child]
+        state_code: {2026: ID}
+    spm_units:
+      foster_family:
+        members: [foster_parent, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+      other_family:
+        members: [other_parent, other_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+  output:
+    # The foster child qualifies with $0 income and a $0 copay.
+    # Payment is min($1,200 / 12, $500) - $0 = $100.
+    # The other family counts $60,000 / 12 = $5,000 and exceeds the applicant limit.
+    id_iccp_countable_income: [0, 5_000]
+    id_iccp_income_eligible: [true, false]
+    id_iccp_eligible: [true, false]
+    id_iccp: [100, 0]
+    spm_units:
+      foster_family:
+        id_iccp_copay: 0
+
+- name: Case 10, foster-only applications exclude both foster parents' income.
+  period: 2026-10
+  input:
+    people:
+      foster_parent:
+        age: {2026: 35}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 60_000}
+      foster_spouse:
+        age: {2026: 34}
+        is_tax_unit_spouse: {2026: true}
+        self_employment_income: {2026: 24_000}
+        social_security: {2026: 12_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        social_security: {2026: 1_200}
+      older_child:
+        age: {2026: 14}
+      mixed_parent:
+        age: {2026: 35}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 60_000}
+      mixed_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+      mixed_own_child:
+        age: {2026: 3}
+    tax_units:
+      foster_tax_unit:
+        members: [foster_parent, foster_spouse, foster_child, older_child]
+      mixed_tax_unit:
+        members: [mixed_parent, mixed_foster_child, mixed_own_child]
+    spm_units:
+      foster_family:
+        members: [foster_parent, foster_spouse, foster_child, older_child]
+      mixed_family:
+        members: [mixed_parent, mixed_foster_child, mixed_own_child]
+    households:
+      foster_household:
+        members: [foster_parent, foster_spouse, foster_child, older_child]
+        state_code: {2026: ID}
+      mixed_household:
+        members: [mixed_parent, mixed_foster_child, mixed_own_child]
+        state_code: {2026: ID}
+  output:
+    # The child age 14 is ineligible. Exclude $5,000 in wages, $2,000
+    # less the $1,000 self-employment deduction, and $1,000 in Social Security.
+    # Count the foster child's $1,200 / 12 = $100 of Social Security.
+    # The mixed family counts $60,000 / 12 = $5,000.
+    id_iccp_countable_income: [100, 5_000]
