@@ -1,1 +1,1 @@
-Update Delaware Purchase of Care income limits and provider reimbursement rates effective October 2026. Use the applicable month’s state median income when assessing income eligibility.
+Updated Delaware Purchase of Care for October 2026 with separate income limits for each eligibility stage and higher weekly rates for younger children and children with DSS-approved special needs.

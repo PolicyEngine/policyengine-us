@@ -313,6 +313,7 @@
         is_tax_unit_dependent: {'2026': true}
         immigration_status: {'2026': CITIZEN}
         is_disabled: {'2026': true}
+        de_poc_special_needs_approved: {2026-10: true}
         childcare_hours_per_day: {'2026': 8}
         de_poc_provider_type: {'2026': CENTER}
       toddler:
