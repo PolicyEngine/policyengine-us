@@ -1,0 +1,14 @@
+description: Maine increases the Temporary Assistance for Needy Families standard of need and maximum grant by this amount for families that qualify for the Special Need Housing Allowance.
+
+values:
+  2024-10-01: 300
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine TANF Special Need Housing Allowance amount
+  reference:
+    - title: 22 M.R.S. § 3762(3)(B)(6)
+      href: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A, Appendix Charts
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2

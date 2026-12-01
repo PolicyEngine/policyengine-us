@@ -60,5 +60,5 @@
     me_tanf_standard_of_need: 489
     me_tanf_maximum_benefit: 425
   output:
-    # min($425, $489 - $488.5) = min($425, $0.5) = $0.5
-    me_tanf: 0.5
+    # Rule 120A, Chapter IV G(5)-(6): floor(min($425, $489 - $488.50)) = $0.
+    me_tanf: 0

@@ -1,0 +1,121 @@
+- name: Maine TANF issues no grant when the calculated amount is below one dollar.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+        employment_income_before_lsr: 19_740
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Rule 125A, PDF p. 2 and Rule 120A, Chapter IV B(2) and G(5)-(6).
+    # ($19,740 / 12 - $108) * 50% = $768.50, within the $769 standard.
+    # floor(min($669, $769 - $768.50)) = $0.
+    me_tanf_countable_earned_income:
+      2025-09: 768.50
+    me_tanf_income_eligible:
+      2025-09: true
+    me_tanf:
+      2025-09: 0
+
+- name: Maine TANF adds the housing allowance for a family paying rent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+        rent: 7_200
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Rule 120A, Chapter IV G(4), with the modeled basic grant.
+    # $7,200 / 12 = $600, above 50% of $669. $669 + $300 = $969.
+    me_tanf:
+      2026-01: 969
+
+- name: Maine TANF compares the tenant share with half of income including child support.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        pre_subsidy_rent: 7_200
+        child_support_received: 1_200
+    spm_units:
+      family:
+        members: [parent]
+        receives_housing_assistance: true
+        housing_assistance: 2_586
+        me_tanf_eligible:
+          2025-08: true
+          2025-09: true
+        me_tanf_maximum_benefit:
+          2025-08: 669
+          2025-09: 669
+        me_tanf_standard_of_need:
+          2025-08: 769
+          2025-09: 769
+        me_tanf_countable_income:
+          2025-08: 50
+          2025-09: 51.50
+    households:
+      family:
+        members: [parent]
+        state_code: ME
+  output:
+    # Rule 120A, Chapter IV G(4). Tenant rent is ($7,200 - $2,586) / 12 = $384.50.
+    # August: 50% * ($669 + $50 + ($1,200 / 12 - $50)) = $384.50; add $300.
+    # September: 50% * ($669 + $51.50 + $50) = $385.25; issue the $669 basic grant.
+    me_tanf:
+      2025-08: 969
+      2025-09: 669
+
+- name: Maine TANF can issue a housing allowance when the basic grant is zero.
+  period: 2025
+  input:
+    state_code: ME
+    me_tanf_eligible:
+      2025-09: true
+    me_tanf_countable_income:
+      2025-09: 769
+    me_tanf_standard_of_need:
+      2025-09: 769
+    me_tanf_maximum_benefit:
+      2025-09: 669
+    mortgage_payments: 3_600
+    real_estate_taxes: 600
+    homeowners_insurance: 414
+  output:
+    # Rule 120A, Chapter IV G(4), and Rule 125A, PDF p. 2.
+    # ($3,600 + $600 + $414) / 12 = $384.50, exactly half of $769.
+    # min($669 + $300, $769 + $300 - $769) = $300.
+    me_tanf:
+      2025-09: 300
