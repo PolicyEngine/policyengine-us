@@ -17,6 +17,7 @@ class il_tanf_income_eligible(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=15867",
         "https://www.dhs.state.il.us/page.aspx?item=15869",
         "https://www.dhs.state.il.us/page.aspx?item=19815",
+        "https://www.dhs.state.il.us/page.aspx?item=15864",
     )
     defined_for = StateCode.IL
 
@@ -43,5 +44,9 @@ class il_tanf_income_eligible(Variable):
         )
         payment_level = spm_unit("il_tanf_payment_level_for_grant_calculation", period)
         minimum_payment = parameters(period).gov.states.il.dhs.tanf.minimum_payment
-        active_case_eligible = (payment_level - countable_income) >= minimum_payment
-        return where(is_enrolled, active_case_eligible, applicant_eligible)
+        grant_eligible = (payment_level - countable_income) >= minimum_payment
+        # The published applicant standards apply to the first test. For monthly
+        # eligibility, an applicant must also qualify for a regular-roll grant.
+        if period.start >= (2026, 10, 1):
+            return grant_eligible & (is_enrolled | applicant_eligible)
+        return where(is_enrolled, grant_eligible, applicant_eligible)

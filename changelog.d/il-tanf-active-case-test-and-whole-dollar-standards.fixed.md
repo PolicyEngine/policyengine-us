@@ -1,1 +1,1 @@
-Use grant countable income and payment levels to screen active Illinois TANF cases. Use the published October 2026 payment levels and initial employment deductions for applicant screening.
+Corrected Illinois TANF active-case budgeting and applicant screening, including whole-dollar amounts, per-person deductions, and the regular-roll grant test.
