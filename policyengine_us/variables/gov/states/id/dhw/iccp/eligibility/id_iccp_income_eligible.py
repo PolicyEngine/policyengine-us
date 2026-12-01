@@ -20,9 +20,13 @@ class id_iccp_income_eligible(Variable):
         size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         continuing_rate = p.smi_rate.continuing
+        benefit_month_limit = (
+            smi(size, state, period, parameters) * continuing_rate / MONTHS_IN_YEAR
+        )
+        # Match countable income's precision so income at the limit remains eligible.
         continuing_limit = where(
             p.use_benefit_month_smi,
-            smi(size, state, period, parameters) * continuing_rate / MONTHS_IN_YEAR,
+            benefit_month_limit.astype(countable_income.dtype),
             spm_unit("hhs_smi", period) * continuing_rate,
         )
         return countable_income <= where(enrolled, continuing_limit, initial_limit)

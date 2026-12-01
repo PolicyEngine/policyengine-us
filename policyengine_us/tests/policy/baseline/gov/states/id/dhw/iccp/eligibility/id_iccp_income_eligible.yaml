@@ -75,6 +75,62 @@
       2026-09: 0
       2026-10: 425  # min(1,000, 500) - 75 = 425.
 
+- name: FY 2027 stays in effect across January at the two-person cutoff.
+  period: 2027
+  input:
+    state_code: ID
+    spm_unit_size: 2
+    id_iccp_enrolled: {2027-01: true, 2027-09: true}
+    # 109,072 x 0.68 x 0.85 / 12 = 5,253.6347, between these two incomes.
+    id_iccp_countable_income: {2027-01: 5_253.63, 2027-09: 5_253.64}
+  output:
+    id_iccp_income_eligible: {2027-01: true, 2027-09: false}
+
+- name: A twelve-person enrolled family at exactly 85 percent remains eligible.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 12
+    id_iccp_enrolled: {2026-10: true}
+    # 1.32 + 6 x 0.03 = 1.50. 109,072 x 1.50 x 0.85 / 12 = 11,588.90.
+    id_iccp_countable_income: {2026-10: 11_588.90}
+  output:
+    id_iccp_income_eligible: {2026-10: true}
+
+- name: A twelve-person enrolled family one cent over the cap is ineligible.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 12
+    id_iccp_enrolled: {2026-10: true}
+    # 109,072 x 1.50 x 0.85 / 12 + 0.01 = 11,588.91.
+    id_iccp_countable_income: {2026-10: 11_588.91}
+  output:
+    id_iccp_income_eligible: {2026-10: false}
+
+- name: The October SMI switch leaves the applicant calculation intact.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 2
+    id_iccp_enrolled: {2026-10: false}
+    spm_unit_fpg: 24_000
+    # 24,000 x 1.75 / 12 = 3,500.00.
+    id_iccp_countable_income: {2026-10: 3_500.01}
+  output:
+    id_iccp_income_eligible: {2026-10: false}
+
+- name: Both zero and negative countable inputs are below the continuing limit.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 2
+    id_iccp_enrolled: {2026-10: true, 2026-11: true}
+    # Both inputs are below 109,072 x 0.68 x 0.85 / 12 = 5,253.6347.
+    id_iccp_countable_income: {2026-10: 0, 2026-11: -1}
+  output:
+    id_iccp_income_eligible: {2026-10: true, 2026-11: true}
+
 - name: Case 3, continuing eligibility uses 85 percent of state median income.
   period: 2026-01
   input:
