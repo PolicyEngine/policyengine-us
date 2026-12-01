@@ -18,7 +18,8 @@ class mo_tanf_gross_unearned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("mo_tanf_is_assistance_unit_member", period)
+        disregard = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
         p = parameters(period).gov.states.mo.dss.tanf.income.sources
         unearned = add(person, period, p.unearned)
         deemed = spm_unit("mo_tanf_deemed_stepparent_income", period)
-        return spm_unit.sum(unearned * member) + deemed
+        return spm_unit.sum(unearned * member * ~disregard) + deemed

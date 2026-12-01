@@ -500,8 +500,7 @@
         mo_tanf_is_parent_of_dependent_child: false
         employment_income_before_lsr: 11_280
         workers_compensation: 960
-        child_support_expense: 480
-        alimony_expense: 240
+        mo_tanf_stepparent_out_of_home_court_ordered_support: 60
       child:
         age: 5
         parent_1_id: 11
@@ -522,9 +521,283 @@
         members: [parent, stepparent, child, adult_dependent]
         state_code: MO
   output:
-    # $940 - $90 + $80 - $678 - $40 - $20 = $192. The grant is $234 - $192.
+    # $940 - $90 + $80 - $678 - $60 = $192. The grant is $234 - $192.
     mo_tanf_gross_unearned_income: 192
     mo_tanf_deemed_stepparent_income: 192
     mo_tanf_countable_income: 192
     mo_tanf_assistance_unit_size: 2
     mo_tanf: 42
+
+- name: Qualifying new spouse with an in-common child retains needs but contributes no income or assets
+  period: 2026-01
+  input: &new_spouse_home
+    people: &new_spouse_people
+      parent: &case_parent {age: 34, person_id: 11}
+      spouse: &new_spouse
+        age: 35
+        person_id: 22
+        employment_income_before_lsr: {2026: 7_200}
+        workers_compensation: {2026: 960}
+        bank_account_assets: {2026: 2_000}
+        mo_tanf_new_spouse_disregard_applies: true
+      child: &case_child {age: 5, parent_1_id: 11, parent_2_id: 22, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      joint: {members: [parent, spouse, child], filing_status: JOINT}
+    spm_units:
+      unit: {members: [parent, spouse, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, spouse, child], state_code: MO}
+  output:
+    # Disregard $600 wages, $80 workers' compensation and $2,000 in assets.
+    # Count no earnings deductions on the spouse's wages. The three-person grant is $292.
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf_gross_earned_income: 0
+    mo_tanf_gross_unearned_income: 0
+    mo_tanf_earned_income_deductions: 0
+    mo_tanf_countable_resources: 0
+    mo_tanf: 292
+
+- name: Qualifying excluded stepparent contributes neither deemed income nor assets
+  period: 2026-01
+  input:
+    <<: *new_spouse_home
+    people:
+      <<: *new_spouse_people
+      child: {<<: *case_child, parent_2_id: 0}
+  output:
+    # The disregard removes $600 - $90 + $80 - $393 = $197 of deemed income
+    # and $2,000 in assets. The two-person grant is $234 - $0 = $234.
+    mo_tanf_deemed_stepparent_income: 0
+    mo_tanf_countable_resources: 0
+    mo_tanf: 234
+
+- name: July 2015 budget predates the new-spouse income and asset disregard
+  period: 2015-07
+  input:
+    <<: *new_spouse_home
+    people: &historical_spouse_people
+      parent: {age: {2015: 34}, person_id: {2015: 11}}
+      spouse:
+        <<: *new_spouse
+        age: {2015: 35}
+        person_id: {2015: 22}
+        employment_income_before_lsr: {2015: 7_200}
+        workers_compensation: {2015: 960}
+        bank_account_assets: {2015: 2_000}
+      child:
+        age: {2015: 5}
+        parent_1_id: {2015: 11}
+        parent_2_id: {2015: 22}
+        is_tax_unit_dependent: {2015: true}
+    tax_units:
+      joint: {members: [parent, spouse, child], filing_status: {2015: JOINT}}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2015: MO}}
+  output:
+    # July counts $7,200 / 12 = $600, $960 / 12 = $80, and all $2,000 in assets.
+    mo_tanf_gross_earned_income: 600
+    mo_tanf_gross_unearned_income: 80
+    mo_tanf_countable_resources: 2_000
+
+- name: September 2015 qualifying month disregards new-spouse income and assets
+  period: 2015-09
+  input:
+    <<: *new_spouse_home
+    people: *historical_spouse_people
+    tax_units:
+      joint: {members: [parent, spouse, child], filing_status: {2015: JOINT}}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2015: MO}}
+  output:
+    # September disregards all $600 wages, $80 workers' compensation and $2,000 in assets.
+    mo_tanf_gross_earned_income: 0
+    mo_tanf_gross_unearned_income: 0
+    mo_tanf_countable_resources: 0
+
+- name: Separately filing linked biological parent has no stepparent deeming
+  period: 2026-01
+  input:
+    <<: *new_spouse_home
+    people:
+      <<: *new_spouse_people
+      spouse: &wage_spouse {age: 35, person_id: 22, employment_income_before_lsr: 7_200}
+    tax_units: &separate_returns
+      first: {members: [parent, child], filing_status: SEPARATE}
+      second: {members: [spouse], filing_status: SEPARATE}
+  output:
+    # The child's named parent contributes $0 of the $600 wages as deemed income.
+    mo_tanf_deemed_stepparent_income: 0
+
+- name: Separately filing stepparent still contributes deemed income
+  period: 2026-01
+  input: &stepparent_home
+    <<: *new_spouse_home
+    people: &stepparent_people
+      parent: *case_parent
+      spouse: *wage_spouse
+      child: &stepchild {<<: *case_child, parent_2_id: 0}
+    spm_units:
+      unit: {members: [parent, spouse, child]}
+    tax_units: *separate_returns
+  output:
+    # $600 - $90 - $393 = $117. The grant is $234 - $117 = $117.
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf: 117
+
+- name: Reported parent flags correct a separate return's shared stepparent link
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      parent: {<<: *case_parent, mo_tanf_is_parent_of_dependent_child: true}
+      spouse: {<<: *wage_spouse, mo_tanf_is_parent_of_dependent_child: false}
+      child: *case_child
+  output:
+    # The reported flag identifies the stepparent who deems $600 - $90 - $393 = $117.
+    mo_tanf_deemed_stepparent_income: 117
+
+- name: Supplemental Aid to the Blind excludes a stepparent's other income
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      spouse: {<<: *wage_spouse, mo_ssp: 100, mo_ssp_living_arrangement: SAB}
+  output:
+    # SAB excludes all $600 of wages. The grant is $234 - $0.
+    mo_tanf_deemed_stepparent_income: 0
+    mo_tanf: 234
+
+- name: Supplemental Payment excludes a stepparent's other income
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      spouse: {<<: *wage_spouse, mo_ssp: 100, mo_ssp_living_arrangement: RCF_LEVEL_I}
+  output:
+    # SP excludes all $600 of wages. The grant is $234 - $0.
+    mo_tanf_deemed_stepparent_income: 0
+    mo_tanf: 234
+
+- name: Double stepparents deem into each spouse's case
+  period: 2026-01
+  input:
+    people:
+      parent: *case_parent
+      child: *stepchild
+      spouse: &higher_wage_spouse {<<: *wage_spouse, employment_income_before_lsr: 10_800}
+      own_child: {age: 8, parent_1_id: 22, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      first_child: {members: [child]}
+      second_child: {members: [own_child]}
+    tax_units:
+      first: {members: [parent, child], filing_status: SEPARATE}
+      second: {members: [spouse, own_child], filing_status: SEPARATE}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [spouse, own_child]}
+    households:
+      home: {members: [parent, child, spouse, own_child], state_code: MO}
+  output:
+    # First case deems $900 - $90 - $678 = $132 and pays $234 - $132 = $102.
+    # Second case deems $0 from the other parent and pays $0 with its own $900 wages.
+    mo_tanf_assistance_unit_size: [2, 2]
+    mo_tanf_gross_earned_income: [0, 900]
+    mo_tanf_deemed_stepparent_income: [132, 0]
+    mo_tanf: [102, 0]
+
+- name: Child's case deems the income of an SSI payee's spouse
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      parent: {<<: *case_parent, receives_ssi: true}
+  output:
+    # $600 - $90 - $393 = $117. The child-only grant is $136 - $117 = $19.
+    mo_tanf_assistance_unit_size: 1
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf: 19
+
+- name: Needs allowance includes a co-resident claimable adult student in another tax unit
+  period: 2026-01
+  input: &student_home
+    people: &student_people
+      <<: *stepparent_people
+      spouse: *higher_wage_spouse
+      student: &adult_student
+        age: 20
+        parent_1_id: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      joint: {members: [parent, spouse, child], filing_status: JOINT}
+      student: {members: [student], filing_status: SINGLE}
+    spm_units:
+      unit: {members: [parent, spouse, child, student]}
+    households:
+      home: {members: [parent, spouse, child, student], state_code: MO}
+  output:
+    # The student adds one person to the needs allowance. $900 - $90 - $678 = $132.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf: 102
+
+- name: Needs allowance accepts a reported claimable adult without a parent link
+  period: 2026-01
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      spouse: {<<: *higher_wage_spouse, mo_tanf_stepparent_dependent_count: 1}
+      student: {<<: *adult_student, parent_1_id: 0, is_tax_unit_dependent: false}
+  output:
+    # One reported dependent gives a two-person allowance. $900 - $90 - $678 = $132.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf: 102
+
+- name: Court-ordered support for a co-resident student is outside the deduction
+  period: 2026-01
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      spouse: {<<: *higher_wage_spouse, child_support_expense: 720}
+    tax_units:
+      joint: {members: [parent, spouse, child, student], filing_status: JOINT}
+  output:
+    # The student lives at home. Deduct $0 in support. $900 - $90 - $678 = $132.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf: 102
+
+- name: Actual payments to an out-of-home claimable dependent reduce deemed income
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      spouse: {<<: *wage_spouse, mo_tanf_stepparent_out_of_home_dependent_payments: 60}
+  output:
+    # Deduct $60 in actual payments. $600 - $90 - $393 - $60 = $57.
+    mo_tanf_deemed_stepparent_income: 57
+    mo_tanf: 177
+
+- name: Court-ordered support for a nonresident reduces deemed income
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      spouse: {<<: *wage_spouse, mo_tanf_stepparent_out_of_home_court_ordered_support: 40}
+  output:
+    # Deduct $40 in paid court-ordered support. $600 - $90 - $393 - $40 = $77.
+    mo_tanf_deemed_stepparent_income: 77
+    mo_tanf: 157

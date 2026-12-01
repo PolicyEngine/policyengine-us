@@ -1,1 +1,1 @@
-Count deemed stepparent income in Missouri Temporary Assistance eligibility and grant calculations. Apply the new-spouse income disregard in qualifying months.
+Corrected Missouri Temporary Assistance budgets for stepparent income and the qualifying new-spouse income and asset disregard.
