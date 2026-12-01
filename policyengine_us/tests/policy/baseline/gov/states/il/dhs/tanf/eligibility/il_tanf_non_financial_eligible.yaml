@@ -58,3 +58,51 @@
     # No qualifying child or pregnancy (PM 04-01-04, 06 and 07): $0 grant.
     il_tanf_non_financial_eligible: false
     il_tanf: 0
+
+- name: A child receiving SSI and a parent in the LPR wait have no TANF member
+  period: 2026-10
+  input: &ssi_case
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+      child: &ssi_child
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+        ssi: 400
+    households:
+      household:
+        members: &members [parent, child]
+        state_code: {2026: IL}
+    spm_units:
+      unit:
+        members: *members
+    tax_units:
+      unit:
+        members: *members
+  output:
+    # The parent has 1 < 5 years. The child receives SSI. 0 + 0 = 0 members.
+    il_tanf_assistance_unit_size: 0
+    il_tanf_non_financial_eligible: false
+    il_tanf_eligible: false
+    il_tanf: 0
+
+- name: A child receiving SSI can qualify an otherwise eligible adult for TANF
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+      child: *ssi_child
+  output:
+    # 1 payable adult + 0 payable children = 1. Floor($466 x 25%) = $116.
+    il_tanf_assistance_unit_size: 1
+    il_tanf_non_financial_eligible: true
+    il_tanf_eligible: true
+    il_tanf: 116

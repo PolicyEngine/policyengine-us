@@ -33,5 +33,9 @@ class il_tanf_non_financial_eligible(Variable):
         immigration_eligible = members(
             "il_tanf_immigration_status_eligible_person", period
         )
-        # A child receiving SSI can qualify an adult for the case.
-        return spm_unit.any(demographic_eligible & immigration_eligible)
+        # An otherwise eligible child receiving SSI can qualify an adult
+        # for the case only if the adult can receive a TANF payment.
+        has_payment_member = spm_unit("il_tanf_assistance_unit_size", period) > 0
+        return spm_unit.any(demographic_eligible & immigration_eligible) & (
+            has_payment_member
+        )
