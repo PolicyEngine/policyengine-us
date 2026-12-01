@@ -1,6 +1,5 @@
 # Edge case tests for il_isbe_was_teen_parent_at_first_birth
 # Tests if parent was under age 20 when their oldest child was born
-# Formula: has_children & (head_age - oldest_child_age < 20)
 # Threshold: teen_parent_age_threshold = 20
 
 - name: Case 1, parent was teen at birth.
@@ -308,3 +307,38 @@
     # Age at first birth: 38 - 17 = 21
     # 21 < 20 = FALSE
     il_isbe_was_teen_parent_at_first_birth: false
+
+- name: G, tax spouse was 17 at the first birth.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 100_000
+        is_tax_unit_head: true
+        is_parent: true
+      spouse:
+        age: 25
+        is_tax_unit_spouse: true
+        is_parent: true
+      toddler:
+        age: 1
+      firstborn:
+        age: 8
+    households:
+      household:
+        members: [parent, spouse, toddler, firstborn]
+        state_code: IL
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, toddler, firstborn]
+        il_tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, toddler, firstborn]
+  output:
+    # At the first birth, the parents were 35 - 8 = 27 and 25 - 8 = 17.
+    # One parent was under 20, which earns the toddler 10 points.
+    il_isbe_was_teen_parent_at_first_birth: true
+    il_pi_lower_priority_score: [0, 0, 10, 0]
+    il_pi_priority_score: [0, 0, 10, 0]

@@ -73,3 +73,43 @@
         members: [person1, person2]
   output:
     il_pi_has_developmental_delay: true
+
+- name: H, disabled grandmother in a separate SPM unit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 75_000
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+      toddler:
+        age: 1
+      grandmother:
+        age: 66
+        is_disabled: true
+    households:
+      household:
+        members: [parent, spouse, toddler, grandmother]
+        state_code: IL
+        parent_has_less_than_high_school_education: true
+    spm_units:
+      applicants:
+        members: [parent, spouse, toddler]
+        il_tanf: 0
+      grandmother:
+        members: [grandmother]
+    tax_units:
+      applicants:
+        members: [parent, spouse, toddler]
+      grandmother:
+        members: [grandmother]
+  output:
+    # Caregiver education (25) + household disability (25) = 50 points.
+    il_pi_other_priority_score: [0, 0, 50, 0]
+    il_pi_priority_score: [0, 0, 50, 0]
+    il_pi_risk_eligible: [false, false, true, false]
+    il_pi_eligible: [false, false, true, false]
+    il_pi_has_developmental_delay: [true, true]
