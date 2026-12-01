@@ -150,9 +150,10 @@
     il_tanf_countable_income_for_initial_eligibility: 119.83
     il_tanf_eligible: true
     il_tanf_assistance_unit_fpg: 1_525.83
-    il_tanf_payment_level_for_grant_calculation: 343.31
+    # WAG 25-06-02, October 2022 schedule: round($458 x 75%) = $344.
+    il_tanf_payment_level_for_grant_calculation: 344
     il_tanf_countable_income_for_grant_calculation: 106.25
-    # Benefit = 343.31 - 106.25 = 237.06, rounded down to the nearest dollar.
+    # Benefit = $344 - $106.25 = $237.75, rounded down to $237.
     il_tanf: 237
 
 - name: Integration test 3, only parent eligible for payment.
