@@ -1,20 +1,36 @@
-- name: Is demographic eligible and income eligible.
+- name: A child living alone has no qualifying caretaker.
   period: 2023
   input:
     state_code: VA
+    county_str: ARLINGTON_COUNTY_VA
     age: 5
     immigration_status: CITIZEN
     va_tanf_income_eligibility: true
   output:
+    # No caretaker or authorized placement means no eligibility and a $0 grant.
+    va_tanf_eligibility: false
+    va_tanf: 0
+
+- name: Citizen child with a caretaker meets the income test
+  period: 2023
+  input: &caretaker_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [parent, child], va_tanf_income_eligibility: true}
+    households:
+      home: {members: [parent, child], state_code: VA}
+  output:
+    # One qualifying child and a passing income check establish eligibility.
     va_tanf_eligibility: true
 
 - name: Is demographic eligible but not income eligible.
   period: 2023
   input:
-    state_code: VA
-    age: 5
-    immigration_status: CITIZEN
-    va_tanf_income_eligibility: false
+    <<: *caretaker_family
+    spm_units:
+      unit: {members: [parent, child], va_tanf_income_eligibility: false}
   output:
     va_tanf_eligibility: false
 
@@ -58,6 +74,7 @@
         immigration_status: CITIZEN
       person2:
         age: 30
+        is_mother: true
         immigration_status: UNDOCUMENTED
     spm_units:
       spm_unit:
@@ -70,7 +87,7 @@
   output:
     va_tanf_eligibility: true
 
-- name: Virginia TANF requires a qualifying child or pregnant member.
+- name: Virginia TANF requires a qualifying child.
   period: 2026-01
   input:
     people:
@@ -87,7 +104,7 @@
       child_only_qualifies: {members: [undocumented_parent, citizen_child]}
       one_of_two_children_qualifies:
         members: [mixed_parent, mixed_citizen_child, mixed_undocumented_child]
-      pregnancy_qualifies: {members: [pregnant_member]}
+      pregnancy_alone: {members: [pregnant_member]}
     households:
       citizen_parent_home:
         members: [citizen_parent, undocumented_child]
@@ -106,9 +123,167 @@
         state_code: VA
         county_str: ARLINGTON_COUNTY_VA
   output:
-    # At zero income, the numbers of qualifying members are 0, 1, 1, and 1.
-    va_tanf_eligibility: [false, true, true, true]
+    # At zero income, the numbers of qualifying children are 0, 1, 1, and 0.
+    va_tanf_eligibility: [false, true, true, false]
     spm_units:
       no_qualifying_child:
-        # Zero qualifying members means no grant under 22VAC40-295-30 B 2.
+        # Zero qualifying children means a $0 grant under 22VAC40-295-30 B 2.
         va_tanf: 0
+      pregnancy_alone:
+        # Zero qualifying children means a $0 grant even when an adult is pregnant.
+        va_tanf: 0
+
+- name: Permanent resident child at 4.99 years since entry
+  period: 2026-01
+  input: &arlington_family
+    people:
+      parent: {age: 30, is_mother: true, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # 4.99 < 5 years. No qualifying child means a $0 grant.
+    va_tanf_eligibility: false
+    va_tanf: 0
+
+- name: Permanent resident child at five years since entry
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+  output:
+    # 5 >= 5 years. The two-person Arlington grant is $489 - $0 = $489.
+    va_tanf_eligibility: true
+    va_tanf: 489
+
+- name: Refugee child qualifies on arrival
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: REFUGEE, years_since_us_entry: 0}
+  output:
+    # The waiting period is waived. The two-person grant is $489 - $0 = $489.
+    va_tanf_eligibility: true
+    va_tanf: 489
+
+- name: Lawfully residing child of a qualified active-duty parent
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent:
+        age: 30
+        is_mother: true
+        is_military: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 10
+      child: {age: 8, immigration_status: TPS}
+  output:
+    # The military-family exception gives one qualifying child.
+    # The two-person Arlington grant is $489 - $0 = $489.
+    va_tanf_eligibility: true
+    va_tanf: 489
+
+- name: Temporary protected status without the military-family exception
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      child: {age: 8, immigration_status: TPS}
+  output:
+    # No qualifying child means a $0 grant.
+    va_tanf_eligibility: false
+    va_tanf: 0
+
+- name: Age 18 with part-time secondary school
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+  output:
+    # 18 is outside the under-18 limit. With no qualifying child the grant is $0.
+    va_tanf_eligibility: false
+    va_tanf: 0
+
+- name: Age 18 with full-time secondary school
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+  output:
+    # 18 < 19 for a full-time secondary student. The grant is $489 - $0 = $489.
+    va_tanf_eligibility: true
+    va_tanf: 489
+
+- name: Age at the start of each month determines eligibility
+  period: 2026
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, monthly_age: {2026-01: 30, 2026-02: 30}}
+      child: {age: 17, monthly_age: {2026-01: 17, 2026-02: 18}}
+  output:
+    # 17 < 18 in January. In February there is no qualifying child.
+    va_tanf_eligibility: {2026-01: true, 2026-02: false}
+    va_tanf: {2026-01: 489, 2026-02: 0}
+
+- name: Immigration eligibility can change during the year
+  period: 2026
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        va_tanf_child_immigration_eligible: {2026-02: true}
+  output:
+    # The child first qualifies in February. The February grant is $489 - $0.
+    va_tanf_eligibility: {2026-01: false, 2026-02: true}
+    va_tanf: {2026-01: 0, 2026-02: 489}
+
+- name: August 2004 retains the earlier family rule
+  period: 2004-08
+  input: &historical
+    people:
+      parent: {age: {2004: 30}, immigration_status: {2004: CITIZEN}}
+      child: {age: {2004: 8}, immigration_status: {2004: UNDOCUMENTED}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_demographic_tanf_eligible: true
+        va_tanf_income_eligibility: true
+    households:
+      home: {members: [parent, child], state_code: {2004: VA}}
+  output:
+    # The earlier rule finds one citizen in the unit.
+    va_tanf_eligibility: true
+
+- name: September 2004 applies the child immigration rule
+  period: 2004-09
+  input: *historical
+  output:
+    # The child fails the new screen even though one adult is a citizen.
+    va_tanf_eligibility: false
+
+- name: September 2004 evaluates the age of a citizen child
+  period: 2004-09
+  input:
+    <<: *historical
+    people:
+      parent: {age: {2004: 30}, immigration_status: {2004: CITIZEN}}
+      child: {age: {2004: 8}, immigration_status: {2004: CITIZEN}}
+  output:
+    # 8 < 18. With a caretaker and the income screen supplied, one child qualifies.
+    va_tanf_eligibility: true

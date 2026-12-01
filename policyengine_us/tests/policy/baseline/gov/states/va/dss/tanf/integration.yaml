@@ -682,8 +682,9 @@
     #   Step 2: countable $106.40 <= grant $316? YES
     va_tanf_income_eligibility: true
     #
-    # Benefit: $316 - $106.40 = $209.60, rounded down to $209
-    va_tanf: 209
+    # No dependent child means no categorical eligibility and a $0 grant.
+    va_tanf_eligibility: false
+    va_tanf: 0
 
 - name: Step 1 passes but Step 2 fails (high unearned income)
   period: 2021-01

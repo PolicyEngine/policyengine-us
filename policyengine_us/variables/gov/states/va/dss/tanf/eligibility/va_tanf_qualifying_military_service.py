@@ -1,0 +1,18 @@
+from policyengine_us.model_api import *
+
+
+class va_tanf_qualifying_military_service(Variable):
+    value_type = bool
+    entity = Person
+    label = "Meets the military service requirement for Virginia TANF alienage"
+    definition_period = MONTH
+    defined_for = StateCode.VA
+    documentation = (
+        "Active duty other than for training or qualifying service and "
+        "honorable discharge. The model uses is_military for active duty. "
+        "Supply this value when service or discharge details are known."
+    )
+    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30"
+
+    def formula(person, period, parameters):
+        return person("is_military", period.this_year)

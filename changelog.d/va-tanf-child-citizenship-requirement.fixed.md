@@ -1,1 +1,1 @@
-Require a child or pregnant member who is a U.S. citizen or qualified noncitizen for Virginia TANF eligibility.
+Required a qualifying child for Virginia TANF and applied the child's immigration waiting period and military-family exception.

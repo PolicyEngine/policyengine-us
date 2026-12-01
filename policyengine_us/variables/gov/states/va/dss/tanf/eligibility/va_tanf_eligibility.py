@@ -24,9 +24,8 @@ class va_tanf_eligibility(Variable):
 
     def formula_2004_09_01(spm_unit, period, parameters):
         person = spm_unit.members
-        demographic_eligible = person("is_person_demographic_tanf_eligible", period)
-        immigration_eligible = person("is_citizen_or_legal_immigrant", period.this_year)
-        # This rule gates eligibility. Grant sizing uses the full SPM unit.
-        has_eligible_member = spm_unit.any(demographic_eligible & immigration_eligible)
+        dependent_child = person("va_tanf_is_dependent_child", period)
+        immigration_eligible = person("va_tanf_child_immigration_eligible", period)
+        has_eligible_child = spm_unit.any(dependent_child & immigration_eligible)
         income_eligible = spm_unit("va_tanf_income_eligibility", period)
-        return has_eligible_member & income_eligible
+        return has_eligible_child & income_eligible
