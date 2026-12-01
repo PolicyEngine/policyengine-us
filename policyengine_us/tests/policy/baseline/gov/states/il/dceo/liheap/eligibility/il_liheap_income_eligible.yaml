@@ -84,10 +84,13 @@
   output:
     il_liheap_income_eligible: [true, false, true, false, true, false, true, false]
 
-# An unreported company counts as one of the five state-funded utilities, so
-# only a household reporting OTHER for both companies uses the federal limit.
-# PY2027 size-one limits: state 3 * 15,960 = 47,880; federal 41,292.
-- name: Case 8, unreported companies use the state-funded limit unless both are reported as other.
+# An unreported electricity company counts as one of the five state-funded
+# utilities, because every household has an electricity account. An unreported
+# gas company does not: the household may have no gas account. The third
+# household reports another electricity company and no gas company, so it uses
+# the federal limit. PY2027 size-one limits: state 3 * 15,960 = 47,880; federal
+# 41,292.
+- name: Case 8, an unreported electricity company uses the state-funded limit and an unreported gas company does not.
   period: 2027
   input:
     state_code: [IL, IL, IL, IL, IL]
@@ -96,7 +99,7 @@
     il_liheap_natural_gas_provider: [UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, OTHER, OTHER]
     irs_gross_income: [47_880, 47_881, 47_880, 47_880, 47_880]
   output:
-    il_liheap_income_eligible: [true, false, true, true, false]
+    il_liheap_income_eligible: [true, false, false, true, false]
 
 # The PY2027 chart prints no cash row in its "60% SMI to 300% FPL" block, so a
 # household with heat included in rent keeps the federal limit even when no

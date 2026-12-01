@@ -30,12 +30,17 @@ class il_liheap_income_eligible(Variable):
             electricity = spm_unit("il_liheap_electricity_provider", period)
             gas = spm_unit("il_liheap_natural_gas_provider", period)
             # Every listed company is one of the five DCEO names for state
-            # funds. A company that was not reported counts as one of them,
-            # so a household is outside the five only when both are reported
-            # as OTHER.
-            utility_customer = (electricity != electricity.possible_values.OTHER) | (
-                gas != gas.possible_values.OTHER
+            # funds. Every household has an electricity account, so an
+            # electricity company that was not reported counts as one of
+            # them. A household can have no gas account, so only a reported
+            # gas company counts.
+            gas_companies = gas.possible_values
+            named_gas_company = (gas != gas_companies.OTHER) & (
+                gas != gas_companies.UNSPECIFIED
             )
+            utility_customer = (
+                electricity != electricity.possible_values.OTHER
+            ) | named_gas_company
             # The PY2027 chart prints no cash row above 60% SMI, so households
             # with heat included in rent keep the federal limit.
             fuel_type = spm_unit("il_liheap_heating_type", period)

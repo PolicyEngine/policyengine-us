@@ -13,9 +13,9 @@ class ILLIHEAPNaturalGasProvider(Enum):
     PEOPLES_GAS = "Peoples Gas"
     # A reported company outside the listed choices.
     OTHER = "Other natural gas provider"
-    # The company was not reported. It counts as a state-funded company for
-    # the income limit, with the same cash-route exception, and uses the
-    # general payment matrix.
+    # The company was not reported, or the household has no gas account. It
+    # does not count as a state-funded company for the income limit, and it
+    # uses the general payment matrix.
     UNSPECIFIED = "Unspecified"
 
 
