@@ -346,3 +346,39 @@
   output:
     # 15 < 20 hours, but the minimum applies at application and redetermination.
     mn_ccap_activity_eligible: true
+
+- name: The 20-hour work requirement applies again at redetermination.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 15}}
+      infant: {age: {2026: 0}}
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: {2026-01: true, 2026-02: true}
+        mn_ccap_at_redetermination: {2026-02: true}
+    households:
+      home: {members: [parent, infant], state_code: {2026: MN}}
+  output:
+    # 15 < 20. The enrolled parent qualifies in January, then fails the
+    # renewed work test in February.
+    mn_ccap_activity_eligible: {2026-01: true, 2026-02: false}
+
+- name: A permanent end to all authorized activity ends protection after three months.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      infant: {age: {2026: 0}}
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true}
+        mn_ccap_activity_end_date: {2026-09: "2026-07-15", 2026-10: "2026-07-15", 2026-11: "2026-07-15"}
+    households:
+      home: {members: [parent, infant], state_code: {2026: MN}}
+  output:
+    # July 15 + 3 months = October 15. October has covered days. In November
+    # the parent no longer has protection and 0 < 20 hours.
+    mn_ccap_activity_eligible: {2026-09: true, 2026-10: true, 2026-11: false}

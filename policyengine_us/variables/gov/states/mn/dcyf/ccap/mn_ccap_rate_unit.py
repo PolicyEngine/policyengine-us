@@ -31,7 +31,7 @@ class mn_ccap_rate_unit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap.rate_unit
-        hours_per_week = person("childcare_hours_per_week", period.this_year)
+        hours_per_week = person("mn_ccap_provider_hours_per_week", period)
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         provider_type = person("mn_ccap_provider_type", period)
         # Section 9.9: weekly rate when authorized care exceeds 35 hours per
@@ -39,14 +39,25 @@ class mn_ccap_rate_unit(Variable):
         # hours per day; hourly otherwise.
         quality_rating = person("mn_ccap_quality_rating", period)
         age = person("age", period.this_year)
-        in_school = person("is_in_k12_school", period.this_year)
-        # Section 9.1.12: qualifying high-quality care has a lower weekly
-        # threshold for children through age five who have yet to start school.
-        weekly_quality_care = (
+        in_school = person("mn_ccap_has_started_kindergarten", period)
+        qualifying_hours = person("mn_ccap_qualifying_hours_per_week", period)
+        expedited = person.spm_unit("mn_ccap_expedited_homeless_eligible", period)
+        new_weekly_authorization = (
             (quality_rating != MNCCAPQualityRating.NONE)
+            & (age >= 0)
             & (age < p.quality_weekly_age_limit)
+            & ((qualifying_hours >= p.quality_weekly_hours_threshold) | expedited)
+        )
+        # An existing authorization can survive a birthday or loss of rating.
+        continuing_weekly_authorization = (
+            person("mn_ccap_has_weekly_authorization", period)
+            & person.spm_unit("mn_ccap_enrolled", period)
+            & ~person.spm_unit("mn_ccap_at_redetermination", period)
+        )
+        weekly_quality_care = (
+            person("mn_ccap_weekly_schedule", period)
             & ~in_school
-            & (hours_per_week >= p.quality_weekly_hours_threshold)
+            & (new_weekly_authorization | continuing_weekly_authorization)
         )
         weekly = (hours_per_week > p.weekly_hours_threshold) | weekly_quality_care
         full_day = hours_per_day > p.daily_hours_threshold

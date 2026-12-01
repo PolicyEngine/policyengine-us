@@ -13,6 +13,7 @@ class mn_ccap_activity_eligible(Variable):
         "https://www.revisor.mn.gov/statutes/cite/142E.12",
         # Minn. Rules 3400.0040, subp. 8(E) — continuing eligibility.
         "https://www.revisor.mn.gov/rules/3400.0040/#rule.3400.0040.8.E",
+        "https://www.revisor.mn.gov/rules/3400.0175/#rule.3400.0175.2",
     )
 
     def formula(spm_unit, period, parameters):
@@ -55,10 +56,19 @@ class mn_ccap_activity_eligible(Variable):
         # household flagged as homeless is treated as meeting the requirement for
         # the full period.
         is_homeless = spm_unit.household("is_homeless", period.this_year)
-        # Enrollment represents a family within its certification period.
         enrolled = spm_unit("mn_ccap_enrolled", period)
+        at_redetermination = spm_unit("mn_ccap_at_redetermination", period)
+        activity_end = spm_unit("mn_ccap_activity_end_date", period)
+        # Include the last month with any covered day. An end on the first
+        # day of a month leaves that month and the next two covered.
+        day_before_end = activity_end - np.timedelta64(1, "D")
+        first_uncovered_month = (
+            day_before_end.astype("datetime64[M]") + p.extended_eligibility_months + 1
+        )
+        month = np.datetime64(period.start.date, "M")
+        continuing = enrolled & ~at_redetermination & (month < first_uncovered_month)
         return (
-            enrolled
+            continuing
             | on_mfip_or_dwp
             | fallback
             | is_homeless
