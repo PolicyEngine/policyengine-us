@@ -176,3 +176,35 @@
   output:
     # (500 - 90) - 1_200 / 12 = 410 - 100 = 310
     ms_tanf_countable_earned_income: 310
+
+- name: A full-time dependent student's earnings are excluded from countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child1:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      unit:
+        members: [parent, child1]
+        spm_unit_cash_assets: 500
+    tax_units:
+      unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MS
+  output:
+    # The 16-year-old student's $2,400 / 12 = $200 in earnings is disregarded.
+    ms_tanf_countable_earned_income: 0
+    ms_tanf_countable_income: 0
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+    people:
+      child1:
+        ms_tanf_gross_earned_income: 0

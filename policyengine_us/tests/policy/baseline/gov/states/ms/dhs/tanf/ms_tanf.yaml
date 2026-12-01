@@ -1,147 +1,175 @@
-# Mississippi TANF benefit calculation tests
-# Benefit = Maximum Payment Standard - Countable Income
-# If countable income exceeds payment standard, benefit = $0
-# No benefit is issued when the monthly benefit is less than $10
-# Must be eligible (ms_tanf_eligible) to receive any benefit
-#
-# These cases test PolicyEngine's current formula. MDHS pays 60% of the
-# deficit (need standard less net income), up to the maximum (Title 18,
-# Part 13, Chapter 6, Computing Benefit; Chapter 15, Table II). That change
-# is tracked in PolicyEngine/policyengine-us#10269 and will change these
-# expectations.
+# Multiply unmet need by 60%, round down, and cap at the payment standard.
+# No benefit is issued below $10 or to an ineligible unit.
 
 - name: Case 1, ineligible household receives zero benefit.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: false
     ms_tanf_maximum_benefit: 260
     ms_tanf_countable_income: 0
   output:
+    # An ineligible unit receives $0.
     ms_tanf: 0
 
 - name: Case 2, eligible household with no income receives maximum benefit.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 260
     ms_tanf_countable_income: 0
   output:
-    # $260 - $0 = $260
+    # min(floor(0.60 * $581), $260) = $260.
     ms_tanf: 260
 
-- name: Case 3, eligible household with countable income receives reduced benefit.
+- name: Case 3, eligible household with countable income receives the maximum benefit.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 260
     ms_tanf_countable_income: 100
   output:
-    # $260 - $100 = $160
-    ms_tanf: 160
+    # min(floor(0.60 * ($581 - $100)), $260) = $260.
+    ms_tanf: 260
 
 - name: Case 4, eligible family of 2 with no income.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 2
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 236
     ms_tanf_countable_income: 0
   output:
-    # $236 - $0 = $236
+    # min(floor(0.60 * $460), $236) = $236.
     ms_tanf: 236
 
 - name: Case 5, eligible family of 2 with some income.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 2
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 236
     ms_tanf_countable_income: 150
   output:
-    # $236 - $150 = $86
-    ms_tanf: 86
+    # floor(0.60 * ($460 - $150)) = $186.
+    ms_tanf: 186
 
 - name: Case 6, eligible family of 4 with no income.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 4
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 284
     ms_tanf_countable_income: 0
   output:
-    # $284 - $0 = $284
+    # min(floor(0.60 * $702), $284) = $284.
     ms_tanf: 284
 
 - name: Case 7, eligible family of 4 with income.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 4
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 284
     ms_tanf_countable_income: 200
   output:
-    # $284 - $200 = $84
-    ms_tanf: 84
+    # min(floor(0.60 * ($702 - $200)), $284) = $284.
+    ms_tanf: 284
 
 - name: Case 8, countable income equals maximum benefit.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 260
     ms_tanf_countable_income: 260
   output:
-    # $260 - $260 = $0
-    ms_tanf: 0
+    # floor(0.60 * ($581 - $260)) = $192.
+    ms_tanf: 192
 
 - name: Case 9, countable income exceeds maximum benefit.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 260
     ms_tanf_countable_income: 300
   output:
-    # $260 - $300 = -$40, capped at $0
-    ms_tanf: 0
+    # floor(0.60 * ($581 - $300)) = $168.
+    ms_tanf: 168
 
 - name: Case 10, single person eligible with small income.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 1
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 200
     ms_tanf_countable_income: 50
   output:
-    # $200 - $50 = $150
-    ms_tanf: 150
+    # floor(0.60 * ($339 - $50)) = $173.
+    ms_tanf: 173
 
 - name: Case 11, benefit under the $10 minimum payment is not issued.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 260
-    ms_tanf_countable_income: 255
+    ms_tanf_countable_income: 570
   output:
-    # $260 - $255 = $5 < $10 minimum payment
-    # Under the 60% rule (#10269), countable income of 255 for a family of 3
-    # gives floor(0.6 * (581 - 255)) = 195; this case would then need
-    # countable income of 570: floor(0.6 * 11) = 6 < 10.
+    # floor(0.60 * ($581 - $570)) = $6, below the $10 minimum.
     ms_tanf: 0
 
 - name: Case 12, benefit equal to the $10 minimum payment is issued.
   period: 2026-01
   input:
     state_code: MS
+    spm_unit_size: 3
     ms_tanf_eligible: true
     ms_tanf_maximum_benefit: 260
-    ms_tanf_countable_income: 250
+    ms_tanf_countable_income: 564
   output:
-    # $260 - $250 = $10 >= $10 minimum payment
-    # Under the 60% rule (#10269), this case would need countable income of
-    # 564: floor(0.6 * 17) = 10.
+    # floor(0.60 * ($581 - $564)) = $10, at the minimum.
     ms_tanf: 10
+
+- name: The pre-increase grant uses the older need standard.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 500
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MS
+  output:
+    ms_tanf_countable_income:
+      2021-03: 110
+    # Net income is $200 - $90 = $110, and the legal maximum is $146.
+    # min(floor(0.60 * ($293 - $110)), $146) = $109.
+    ms_tanf:
+      2021-03: 109

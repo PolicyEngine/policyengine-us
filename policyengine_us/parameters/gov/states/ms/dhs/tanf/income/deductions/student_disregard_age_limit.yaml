@@ -1,0 +1,14 @@
+description: Mississippi disregards earnings of dependent full-time students below this age under the Temporary Assistance for Needy Families program.
+
+values:
+  2017-01-01: 18
+
+metadata:
+  unit: year
+  period: month
+  label: Mississippi TANF student earnings disregard age limit
+  reference:
+    - title: MDHS TANF Policy Manual, Volume III (July 2019), Chapter 4, Earned Income of Students Under Age 18
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=377
+    - title: Miss. Admin. Code tit. 18, pt. 13, TANF Policy Manual, Chapter 6, Special Student Disregard
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=469

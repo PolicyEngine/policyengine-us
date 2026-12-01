@@ -21,7 +21,7 @@ class ms_tanf_countable_earned_income(Variable):
         # incapacitated adult in the budget.
         p = parameters(period).gov.states.ms.dhs.tanf.income.deductions
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("ms_tanf_gross_earned_income", period)
         earned_after_work_expense = spm_unit.sum(max_(gross_earned - p.work_expense, 0))
         # The manual deducts dependent care from the earnings of the
         # individual who pays it. PolicyEngine does not record which earner

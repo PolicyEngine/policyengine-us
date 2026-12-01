@@ -15,7 +15,6 @@ class ms_tanf_countable_income(Variable):
     )
     # NOTE: Mississippi has 6-month and 3-month total earned income disregards
     # that cannot be tracked in PolicyEngine. This simplified implementation
-    # does not apply those time-limited disregards. It also does not apply
-    # the special student disregard (PolicyEngine/policyengine-us#10490).
+    # does not apply those time-limited disregards.
 
     adds = ["ms_tanf_countable_earned_income", "tanf_gross_unearned_income"]

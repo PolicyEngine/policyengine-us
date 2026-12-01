@@ -1,7 +1,5 @@
-# Mississippi TANF income eligibility tests
-# Gross income limit = Need Standard x 1.85 (185%)
-# Need standards by size: 1=$339, 2=$460, 3=$581, 4=$702
-# Income limits by size: 1=$627, 2=$851, 3=$1,074, 4=$1,298
+# Gross income must be at or below floor(185% of need).
+# Net income must be at or below the need standard.
 
 - name: Case 1, single person with zero income.
   period: 2026-01
@@ -11,7 +9,7 @@
     tanf_gross_earned_income: 0
     tanf_gross_unearned_income: 0
   output:
-    # Limit: $339 * 1.85 = $627.15
+    # Gross income is $0 against floor($339 * 1.85) = $627.
     ms_tanf_income_eligible: true
 
 - name: Case 2, single person with income at limit.
@@ -21,9 +19,10 @@
     spm_unit_size: 1
     tanf_gross_earned_income: 627
     tanf_gross_unearned_income: 0
+    ms_tanf_countable_income: 339
   output:
-    # Limit: $339 * 1.85 = $627.15
-    # Income: $627 <= $627.15 = true
+    # Gross income is $627 against floor($339 * 1.85) = $627.
+    # Net income is $339 against $339.
     ms_tanf_income_eligible: true
 
 - name: Case 3, single person with income above limit.
@@ -34,8 +33,7 @@
     tanf_gross_earned_income: 628
     tanf_gross_unearned_income: 0
   output:
-    # Limit: $339 * 1.85 = $627.15
-    # Income: $628 > $627.15 = false
+    # Gross income is $628 against floor($339 * 1.85) = $627.
     ms_tanf_income_eligible: false
 
 - name: Case 4, family of 2 with income below limit.
@@ -45,9 +43,10 @@
     spm_unit_size: 2
     tanf_gross_earned_income: 500
     tanf_gross_unearned_income: 200
+    ms_tanf_countable_income: 410
   output:
-    # Limit: $460 * 1.85 = $851
-    # Income: $700 <= $851 = true
+    # Gross income is $700 against floor($460 * 1.85) = $851.
+    # Net income is $410 against $460.
     ms_tanf_income_eligible: true
 
 - name: Case 5, family of 2 with income at limit.
@@ -57,9 +56,10 @@
     spm_unit_size: 2
     tanf_gross_earned_income: 600
     tanf_gross_unearned_income: 251
+    ms_tanf_countable_income: 460
   output:
-    # Limit: $460 * 1.85 = $851
-    # Income: $851 <= $851 = true
+    # Gross income is $851 against floor($460 * 1.85) = $851.
+    # Net income is $460 against $460.
     ms_tanf_income_eligible: true
 
 - name: Case 6, family of 2 with income above limit.
@@ -70,8 +70,7 @@
     tanf_gross_earned_income: 600
     tanf_gross_unearned_income: 252
   output:
-    # Limit: $460 * 1.85 = $851
-    # Income: $852 > $851 = false
+    # Gross income is $852 against floor($460 * 1.85) = $851.
     ms_tanf_income_eligible: false
 
 - name: Case 7, family of 3 with income below limit.
@@ -81,9 +80,10 @@
     spm_unit_size: 3
     tanf_gross_earned_income: 800
     tanf_gross_unearned_income: 0
+    ms_tanf_countable_income: 560
   output:
-    # Limit: $581 * 1.85 = $1,074.85
-    # Income: $800 <= $1,074.85 = true
+    # Gross income is $800 against floor($581 * 1.85) = $1,074.
+    # Net income is $560 against $581.
     ms_tanf_income_eligible: true
 
 - name: Case 8, family of 3 with income at limit.
@@ -93,9 +93,10 @@
     spm_unit_size: 3
     tanf_gross_earned_income: 1_074
     tanf_gross_unearned_income: 0
+    ms_tanf_countable_income: 581
   output:
-    # Limit: $581 * 1.85 = $1,074.85
-    # Income: $1,074 <= $1,074.85 = true
+    # Gross income is $1,074 against floor($581 * 1.85) = $1,074.
+    # Net income is $581 against $581.
     ms_tanf_income_eligible: true
 
 - name: Case 9, family of 3 with income above limit.
@@ -106,8 +107,7 @@
     tanf_gross_earned_income: 1_075
     tanf_gross_unearned_income: 0
   output:
-    # Limit: $581 * 1.85 = $1,074.85
-    # Income: $1,075 > $1,074.85 = false
+    # Gross income is $1,075 against floor($581 * 1.85) = $1,074.
     ms_tanf_income_eligible: false
 
 - name: Case 10, family of 4 with income below limit.
@@ -117,9 +117,10 @@
     spm_unit_size: 4
     tanf_gross_earned_income: 1_000
     tanf_gross_unearned_income: 200
+    ms_tanf_countable_income: 700
   output:
-    # Limit: $702 * 1.85 = $1,298.7
-    # Income: $1,200 <= $1,298.7 = true
+    # Gross income is $1,200 against floor($702 * 1.85) = $1,298.
+    # Net income is $700 against $702.
     ms_tanf_income_eligible: true
 
 - name: Case 11, family of 4 with income above limit.
@@ -130,21 +131,23 @@
     tanf_gross_earned_income: 1_000
     tanf_gross_unearned_income: 300
   output:
-    # Limit: $702 * 1.85 = $1,298.7
-    # Income: $1,300 > $1,298.7 = false
+    # Gross income is $1,300 against floor($702 * 1.85) = $1,298.
     ms_tanf_income_eligible: false
 
-- name: Case 12, family of 11 need standard capped at size 10.
+- name: Case 12, family of 11 at both income limits.
   period: 2026-01
   input:
     state_code: MS
     spm_unit_size: 11
-    tanf_gross_earned_income: 2_641
+    tanf_gross_earned_income: 2_865
     tanf_gross_unearned_income: 0
+    ms_tanf_countable_income: 1_549
   output:
-    # Limit: $1,428 * 1.85 = $2,641.80 (uses size 10 need standard)
-    # Income: $2,641 <= $2,641.80 = true
+    # The need standard is $1,186 + 3 * $121 = $1,549.
+    # Gross income is $2,865 against floor($1,549 * 1.85) = $2,865.
+    # Net income is $1,549 against $1,549.
     ms_tanf_income_eligible: true
+    ms_tanf_need_standard: 1_549
 
 - name: Case 13, single person at 2017 income limit.
   absolute_error_margin: 0.01
@@ -154,10 +157,10 @@
     spm_unit_size: 1
     tanf_gross_earned_income: 403
     tanf_gross_unearned_income: 0
+    ms_tanf_countable_income: 218
   output:
-    # Need standard size 1 = $218
-    # Limit: $218 * 1.85 = $403.30
-    # Income: $403 <= $403.30 = true
+    # Gross income is $403 against floor($218 * 1.85) = $403.
+    # Net income is $218 against $218.
     ms_tanf_income_eligible: true
 
 - name: Case 14, single person above 2017 income limit.
@@ -169,9 +172,7 @@
     tanf_gross_earned_income: 404
     tanf_gross_unearned_income: 0
   output:
-    # Need standard size 1 = $218
-    # Limit: $218 * 1.85 = $403.30
-    # Income: $404 > $403.30 = false
+    # Gross income is $404 against floor($218 * 1.85) = $403.
     ms_tanf_income_eligible: false
 
 - name: Case 15, family of 3 below 2017 income limit.
@@ -182,10 +183,10 @@
     spm_unit_size: 3
     tanf_gross_earned_income: 500
     tanf_gross_unearned_income: 0
+    ms_tanf_countable_income: 368
   output:
-    # Need standard size 3 = $368
-    # Limit: $368 * 1.85 = $680.80
-    # Income: $500 <= $680.80 = true
+    # Gross income is $500 against floor($368 * 1.85) = $680.
+    # Net income is $368 against $368.
     ms_tanf_income_eligible: true
 
 - name: Case 16, family of 3 above 2017 income limit.
@@ -197,9 +198,7 @@
     tanf_gross_earned_income: 681
     tanf_gross_unearned_income: 0
   output:
-    # Need standard size 3 = $368
-    # Limit: $368 * 1.85 = $680.80
-    # Income: $681 > $680.80 = false
+    # Gross income is $681 against floor($368 * 1.85) = $680.
     ms_tanf_income_eligible: false
 
 - name: Case 17, not in Mississippi.
@@ -212,3 +211,37 @@
   output:
     # Not in MS, returns false (defined_for = MS)
     ms_tanf_income_eligible: false
+
+- name: The older need standard grows by $75 per additional person.
+  period: 2021
+  input:
+    state_code: MS
+    spm_unit_size: 11
+    tanf_gross_earned_income:
+      2021-04: 1_700
+    ms_tanf_countable_income:
+      2021-04: 960
+  output:
+    # Need is $743 + 3 * $75 = $968. The gross limit is floor($968 * 1.85) = $1,790.
+    # Gross income of $1,700 and net income of $960 both pass.
+    ms_tanf_income_eligible:
+      2021-04: true
+    ms_tanf_need_standard:
+      2021-04: 968
+
+- name: The December 2024 need standard raises both income limits.
+  period: 2024
+  input:
+    state_code: MS
+    spm_unit_size: 3
+    tanf_gross_earned_income: 10_800
+    ms_tanf_countable_income: 6_000
+  output:
+    # Monthly gross income of $900 and net income of $500 exceed
+    # November's limits ($680 and $368) and pass December's ($1,074 and $581).
+    ms_tanf_income_eligible:
+      2024-11: false
+      2024-12: true
+    ms_tanf_need_standard:
+      2024-11: 368
+      2024-12: 581

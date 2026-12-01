@@ -1,20 +1,7 @@
-# Mississippi TANF Integration Tests
-#
-# Program Rules:
-# - Income eligibility: Gross income <= 185% of need standard
-# - Need standards by size: 1=$339, 2=$460, 3=$581, 4=$702, 5=$823
-# - Income limits by size: 1=$627, 2=$851, 3=$1,074, 4=$1,298, 5=$1,523
-# - Payment standards: First person $200, second $36, each additional $24
-# - Resource limit: $2,000
-# - Countable earned income: each earner's earnings less $90, then less
-#   actual dependent care costs
-# - Benefit: Maximum Payment Standard - Countable Income; no benefit under $10
-#
-# The benefit formula is PolicyEngine's current one. MDHS pays 60% of the
-# deficit (need standard less net income), up to the maximum (Title 18,
-# Part 13, Chapter 6, Computing Benefit; Chapter 15, Table II). That change
-# is tracked in PolicyEngine/policyengine-us#10269; the Case 9 and Case 10
-# comments give the amounts under the 60% rule.
+# Mississippi TANF integration tests. Gross income is limited to
+# floor(185% of need) and net income is limited to 100% of need.
+# The grant is 60% of unmet need, rounded down and capped at the
+# payment standard, with a $10 minimum.
 
 - name: Case 1, single parent with one child, no income, receives maximum benefit.
   period: 2026-01
@@ -45,7 +32,7 @@
     ms_tanf_resources_eligible: true
     # Income: $0 <= $851 (185% of $460)
     ms_tanf_income_eligible: true
-    # Final benefit: $236 - $0 = $236
+    # Grant: min(floor(0.60 * $460), $236) = $236
     ms_tanf_eligible: true
     ms_tanf: 236
 
@@ -82,13 +69,12 @@
     # Resources: $800 <= $2,000
     ms_tanf_resources_eligible: true
     # Gross income: $500/month
-    # Limit: $581 * 1.85 = $1,074.85
-    # $500 <= $1,074.85
+    # Gross income of $500 and net income of $410 pass the $1,074 and $581 limits.
     ms_tanf_income_eligible: true
     # Final eligibility
     ms_tanf_eligible: true
 
-- name: Case 3, family of 3 with income at 185% threshold.
+- name: Case 3, family of 3 passes the gross test and fails the net test.
   period: 2026-01
   input:
     people:
@@ -118,12 +104,10 @@
     spm_unit_size: 3
     # Payment standard: $200 + $36 + $24 = $260
     ms_tanf_maximum_benefit: 260
-    # Gross income: $1,074/month
-    # Limit: $581 * 1.85 = $1,074.85
-    # $1,074 <= $1,074.85 = true (exactly at threshold)
-    ms_tanf_income_eligible: true
+    # Gross income equals $1,074. Net income is $1,074 - $90 = $984 > $581.
+    ms_tanf_income_eligible: false
     ms_tanf_resources_eligible: true
-    ms_tanf_eligible: true
+    ms_tanf_eligible: false
 
 - name: Case 4, family of 3 with income above 185% threshold.
   period: 2026-01
@@ -154,8 +138,7 @@
     # Household size: 3
     spm_unit_size: 3
     # Gross income: $1,250/month
-    # Limit: $581 * 1.85 = $1,074.85
-    # $1,250 > $1,074.85 = false
+    # Gross income exceeds floor($581 * 1.85) = $1,074.
     ms_tanf_income_eligible: false
     ms_tanf_resources_eligible: true
     ms_tanf_eligible: false
@@ -193,10 +176,10 @@
     ms_tanf_maximum_benefit: 284
     # Resources: $2,000 <= $2,000
     ms_tanf_resources_eligible: true
-    # Income: $0/month <= $1,298.7
+    # Gross and net income of $0 pass the $1,298 and $702 limits.
     ms_tanf_income_eligible: true
     ms_tanf_eligible: true
-    # Benefit: $284 - $0 = $284
+    # Grant: min(floor(0.60 * $702), $284) = $284.
     ms_tanf: 284
 
 - name: Case 6, family with resources exceeding limit.
@@ -262,11 +245,10 @@
     # Resources: $500 <= $2,000
     ms_tanf_resources_eligible: true
     # Need standard size 3 = $368
-    # Limit: $368 * 1.85 = $680.80
-    # $0 <= $680.80
+    # Gross and net income of $0 pass the $680 and $368 limits.
     ms_tanf_income_eligible: true
     ms_tanf_eligible: true
-    # Benefit: $170 - $0 = $170
+    # Grant: min(floor(0.60 * $368), $170) = $170.
     ms_tanf: 170
 
 - name: Case 8, large family of 5 with mixed income.
@@ -308,8 +290,7 @@
     # Resources: $200 <= $2,000
     ms_tanf_resources_eligible: true
     # Gross income: $500/month
-    # Limit: $823 * 1.85 = $1,522.55
-    # $500 <= $1,522.55 = true
+    # Gross income of $500 and net income of $410 pass the $1,522 and $823 limits.
     ms_tanf_income_eligible: true
     ms_tanf_eligible: true
 
@@ -340,10 +321,8 @@
   output:
     # Monthly countable income: 200 - 90 = 110
     ms_tanf_countable_income: 110 * 12
-    # PolicyEngine's current formula: (260 - 110) * 12 = 1_800
-    # 60% of the deficit (#10269): min(floor(0.6 * (581 - 110)), 260) * 12
-    # = min(282, 260) * 12 = 3_120
-    ms_tanf: 1_800
+    # min(floor(0.60 * ($581 - $110)), $260) * 12 = $3,120.
+    ms_tanf: 3_120
 
 - name: Case 10, parent of two with $200 a month of earnings and $50 a month of child care.
   period: 2026
@@ -373,7 +352,191 @@
   output:
     # Monthly countable income: 200 - 90 - 50 = 60
     ms_tanf_countable_income: 60 * 12
-    # PolicyEngine's current formula: (260 - 60) * 12 = 2_400
-    # 60% of the deficit (#10269): min(floor(0.6 * (581 - 60)), 260) * 12
-    # = min(312, 260) * 12 = 3_120
-    ms_tanf: 2_400
+    # min(floor(0.60 * ($581 - $60)), $260) * 12 = $3,120.
+    ms_tanf: 3_120
+
+- name: A parent earning $200 monthly receives 60% of unmet need.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_400
+      child1: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1]
+        spm_unit_cash_assets: 2_000
+    tax_units:
+      unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MS
+  output:
+    # Net income is $200 - $90 = $110.
+    ms_tanf_countable_income: 110
+    # min(floor(0.60 * ($460 - $110)), $236) = $210.
+    ms_tanf: 210
+
+- name: A parent at the gross limit qualifies after deducting childcare.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 10_212
+      child1: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1]
+        spm_unit_cash_assets: 500
+        childcare_expenses: 4_800
+    tax_units:
+      unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MS
+  output:
+    # Gross income equals $851. Net income is $851 - $90 - $400 = $361 <= $460.
+    ms_tanf_countable_income: 361
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    # floor(0.60 * ($460 - $361)) = $59.
+    ms_tanf: 59
+
+- name: A family with net income one dollar over need is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 6_612
+      child1: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1]
+        spm_unit_cash_assets: 500
+    tax_units:
+      unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MS
+  output:
+    # Gross income of $551 passes $851, but $551 - $90 = $461 > $460.
+    ms_tanf_countable_income: 461
+    ms_tanf_income_eligible: false
+    ms_tanf_eligible: false
+    ms_tanf: 0
+
+- name: A family of ten with gross income fifty cents over the limit is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 31_698
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 5, is_tax_unit_dependent: true}
+      child3: {age: 5, is_tax_unit_dependent: true}
+      child4: {age: 5, is_tax_unit_dependent: true}
+      child5: {age: 5, is_tax_unit_dependent: true}
+      child6: {age: 5, is_tax_unit_dependent: true}
+      child7: {age: 5, is_tax_unit_dependent: true}
+      child8: {age: 5, is_tax_unit_dependent: true}
+      child9: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        spm_unit_cash_assets: 500
+        childcare_expenses: 26_400
+    tax_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: MS
+  output:
+    # Net income is $2,641.50 - $90 - $2,200 = $351.50 <= $1,428.
+    ms_tanf_countable_income: 351.5
+    # Gross income of $2,641.50 exceeds floor($1,428 * 1.85) = $2,641.
+    ms_tanf_income_eligible: false
+    ms_tanf_eligible: false
+    ms_tanf: 0
+
+- name: A family of eleven qualifies using its own need standard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 32_400
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 5, is_tax_unit_dependent: true}
+      child3: {age: 5, is_tax_unit_dependent: true}
+      child4: {age: 5, is_tax_unit_dependent: true}
+      child5: {age: 5, is_tax_unit_dependent: true}
+      child6: {age: 5, is_tax_unit_dependent: true}
+      child7: {age: 5, is_tax_unit_dependent: true}
+      child8: {age: 5, is_tax_unit_dependent: true}
+      child9: {age: 5, is_tax_unit_dependent: true}
+      child10: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        spm_unit_cash_assets: 500
+        childcare_expenses: 16_800
+    tax_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        state_code: MS
+  output:
+    # Need is $1,186 + 3 * $121 = $1,549, so the gross limit is $2,865.
+    # Gross income of $2,700 and net income of $2,700 - $90 - $1,400 both pass.
+    ms_tanf_countable_income: 1_210
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    ms_tanf_need_standard: 1_549
+    # The $452 maximum exceeds floor(0.60 * ($1,549 - $1,210)) = $203.
+    ms_tanf_maximum_benefit: 452
+    ms_tanf: 203
+
+- name: A full-time dependent student's earnings do not count toward the gross limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child1:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 12_000
+    spm_units:
+      unit:
+        members: [parent, child1]
+        spm_unit_cash_assets: 500
+    tax_units:
+      unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MS
+  output:
+    # The student's $1,000 gross monthly wages are excluded from both tests.
+    # The resulting $0 passes the $851 gross and $460 net limits.
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    ms_tanf_countable_income: 0
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236

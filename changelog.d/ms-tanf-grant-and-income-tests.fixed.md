@@ -1,0 +1,1 @@
+Correct Mississippi TANF grants and income tests using unmet need, whole-dollar gross limits, and the student earnings disregard. Use the revised need standard from December 2024 and apply the payment increase from April 2021.

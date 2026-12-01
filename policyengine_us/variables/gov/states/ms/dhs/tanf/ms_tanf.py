@@ -1,3 +1,5 @@
+import numpy as np
+
 from policyengine_us.model_api import *
 
 
@@ -9,26 +11,28 @@ class ms_tanf(Variable):
     definition_period = MONTH
     defined_for = "ms_tanf_eligible"
     reference = (
-        "https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf",
-        "https://www.law.cornell.edu/regulations/mississippi/Miss-Code-tit-18-pt-19",
         # PDF pages 459, 888
         "https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=459",
         # PDF pages 459, 970
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=459",
+        "https://www.mdhs.ms.gov/post/historic-tanf-increase-delivered-to-mississippi-tanf-recipients-beginning-today/",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.tanf
         maximum_benefit = spm_unit("ms_tanf_maximum_benefit", period)
         countable_income = spm_unit("ms_tanf_countable_income", period)
-        # This pays the maximum benefit less countable income. Title 18,
-        # Part 13, Chapter 6 (Computing Benefit) and Chapter 15, Table II
-        # pay 60% of the deficit (need standard less net income), up to the
-        # maximum benefit. PolicyEngine/policyengine-us#10269 tracks that
-        # change.
-        benefit = max_(maximum_benefit - countable_income, 0)
-        benefit = min_(benefit, maximum_benefit)
-        # MDHS TANF Policy Manual, Volume III, Chapter 6, Minimum Benefit,
-        # and Chapter 15, Table II: no benefit is issued when the monthly
-        # benefit is less than $10.
+        need = spm_unit("ms_tanf_need_standard", period)
+        unmet_need = max_(need - countable_income, 0)
+        benefit = min_(np.floor(unmet_need * p.unmet_need_rate), maximum_benefit)
         return where(benefit >= p.minimum_payment, benefit, 0)
+
+    def formula_2021_04_01(spm_unit, period, parameters):
+        # Retain the historical calculation with the April 2021 payment standard.
+        p = parameters(period).gov.states.ms.dhs.tanf
+        maximum_benefit = spm_unit("ms_tanf_maximum_benefit", period)
+        countable_income = spm_unit("ms_tanf_countable_income", period)
+        benefit = min_(max_(maximum_benefit - countable_income, 0), maximum_benefit)
+        return where(benefit >= p.minimum_payment, benefit, 0)
+
+    formula_2024_12_01 = formula
