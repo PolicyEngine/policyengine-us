@@ -16,10 +16,6 @@ class mi_fip_countable_income_for_benefit(Variable):
     )
     defined_for = StateCode.MI
 
-    # BEM 520 Section D Line 9: "Enter the sum of line 7 and line 8"
-    # Line 7: Countable earned income (after per-person deductions)
-    # Line 8: Countable unearned income
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mi.mdhhs.fip.income
         earned = spm_unit("mi_fip_countable_earned_income_for_benefit", period)
-        return earned + countable_unearned_income(spm_unit, period, p)
+        return earned + countable_unearned_income(spm_unit, period, parameters(period))

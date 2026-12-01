@@ -37,7 +37,7 @@
     # $640 > $363 → NOT ELIGIBLE
     mi_fip_income_eligible: false
 
-- name: New applicant family of 3 at initial eligibility threshold
+- name: New applicant family of 3 with a 91 dollar qualifying deficit
   period: 2025-01
   input:
     people:
@@ -61,7 +61,7 @@
     # Payment standard (size 3) = $583, giving a qualifying deficit of $91.
     mi_fip_income_eligible: true
 
-- name: New applicant family of 3 just above initial threshold
+- name: New applicant family of 3 with an 83 dollar qualifying deficit
   period: 2025-01
   input:
     people:
@@ -165,3 +165,29 @@
     # Qualifying deficit = $478 - $477.60 = $0.40, below $1.
     # Issuance deficit = $478 - $299 = $179, above $10.
     mi_fip_income_eligible: false
+
+- name: Applicants in January 2017 and June 2023 need a one dollar qualifying deficit
+  period: 2023-06
+  input:
+    state_code: {2017: MI, 2023: MI}
+    is_tanf_enrolled: {2017-01: false, 2023-06: false}
+    mi_fip_payment_standard: {2017-01: 403, 2023-06: 403}
+    mi_fip_countable_income_for_eligibility: {2017-01: 402.60, 2023-06: 402.60}
+    mi_fip_countable_income_for_benefit: {2017-01: 250, 2023-06: 250}
+  output:
+    # The qualifying deficit ($403 - $402.60 = $0.40) fails even though
+    # the issuance deficit ($403 - $250 = $153) passes.
+    mi_fip_income_eligible: {2017-01: false, 2023-06: false}
+
+- name: Three-person applicant boundary with one wage earner
+  period: 2025-01
+  input:
+    state_code: {2025: MI}
+    is_tanf_enrolled: {2025-01: false, 2025-02: false}
+    mi_fip_payment_standard: {2025-01: 583, 2025-02: 583}
+    tanf_gross_earned_income: {2025-01: 927, 2025-02: 928}
+  output:
+    # After $200, subtract $145 (rounded down from 20% of $727 or $728).
+    # $582 leaves $1 and qualifies. $583 leaves $0 and fails.
+    mi_fip_countable_income_for_eligibility: {2025-01: 582, 2025-02: 583}
+    mi_fip_income_eligible: {2025-01: true, 2025-02: false}

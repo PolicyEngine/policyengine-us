@@ -1,1 +1,1 @@
-Correct Michigan Family Independence Program income budgets to exclude qualifying students’ earnings and court-ordered direct child support, drop cents from worksheet income and deductions, and require a qualifying deficit of at least $1 for applicants.
+Correct Michigan FIP student earnings and child support exclusions, use whole-dollar group worksheet entries, and apply the $1 applicant deficit minimum from 2017.
