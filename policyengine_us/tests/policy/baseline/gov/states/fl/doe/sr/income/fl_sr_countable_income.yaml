@@ -135,7 +135,8 @@
         childcare_attending_days_per_month: 20
       student:
         age: 18
-        is_in_secondary_school: true
+        fl_sr_school_enrollment: {"2026-01": HIGH_SCHOOL}
+        fl_sr_student_history_qualifies: {"2026-01": true}
         employment_income: 15_000
     tax_units:
       tax_unit:
@@ -152,7 +153,7 @@
         county_str: MIAMI_DADE_COUNTY_FL
   output:
     # Countable income is 35_000 / 12 = 2_916.67. The entry limit is
-    # 103_063 * 0.84 * 0.55 / 12 = 3_967.93.
+    # 103_063 * 0.84 * 0.55 / 12 = 3_967.9255.
     fl_sr_countable_income: 2_916.67
     is_fl_sr_income_eligible: true
     is_fl_sr_eligible: true
@@ -172,7 +173,8 @@
         age: 4
       student:
         age: 18
-        is_in_secondary_school: true
+        fl_sr_school_enrollment: {"2026-01": HIGH_SCHOOL}
+        fl_sr_student_history_qualifies: {"2026-01": true}
         employment_income: 9_000
         self_employment_income: 2_000
         sstb_self_employment_income: 1_500
@@ -190,3 +192,83 @@
     # The student's five earned sources total 15_000 and are excluded.
     # Countable income is (35_000 + 600) / 12 = 2_966.67.
     fl_sr_countable_income: 2_966.67
+
+- name: Secondary-level training after a high school diploma keeps earnings countable
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 35_000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      student:
+        age: 19
+        is_in_secondary_school: true
+        technical_institution_student: true
+        fl_sr_school_enrollment: {"2026-01": OTHER_SCHOOL}
+        fl_sr_student_history_qualifies: {"2026-01": false} # Diploma after age 18.
+        employment_income: 15_000
+    tax_units:
+      family: {members: [parent, child, student]}
+    spm_units:
+      family: {members: [parent, child, student], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, student], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # (35_000 + 15_000) / 12 = 4_166.67 > 3_967.9255 entry and 3_415 waiver.
+    fl_sr_countable_income: 4_166.67
+    fl_sr_copay_waived: false
+    is_fl_sr_income_eligible: false
+    is_fl_sr_eligible: false
+    fl_sr: 0
+
+- name: October excludes a qualifying student's loss while counting interest and other adult earnings
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: {"2025": 18}
+        fl_sr_school_enrollment: {"2025-10": HIGH_SCHOOL}
+        fl_sr_student_history_qualifies: {"2025-10": true}
+        self_employment_income: {"2025": -1_200}
+        interest_income: {"2025": 600}
+      nonstudent: {age: {"2025": 18}, employment_income: {"2025": 24_000}}
+      parent: {age: {"2025": 40}, employment_income: {"2025": 12_000}}
+      child: {age: {"2025": 4}}
+    tax_units:
+      first: {members: [parent, child, student]}
+      second: {members: [nonstudent]}
+    spm_units:
+      family: {members: [parent, child, student, nonstudent]}
+    households:
+      home: {members: [parent, child, student, nonstudent], state_code: {"2025": FL}}
+  output:
+    # (600 + 24_000 + 12_000) / 12 = 3_050 < 103_063 * 0.55 / 12.
+    fl_sr_countable_income: 3_050
+    is_fl_sr_income_eligible: true
+
+- name: A student with a disability qualifies until school enrollment is interrupted after age 22
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      student:
+        age: 23
+        is_disabled: true
+        employment_income: 12_000
+        fl_sr_school_enrollment: {"2026-01": OTHER_SCHOOL, "2026-02": OTHER_SCHOOL}
+        fl_sr_student_history_qualifies: {"2026-01": true, "2026-02": false}
+      other_student:
+        age: 19
+        employment_income: 6_000
+        fl_sr_school_enrollment: {"2026-01": OTHER_SCHOOL, "2026-02": OTHER_SCHOOL}
+        fl_sr_student_history_qualifies: {"2026-01": true, "2026-02": true}
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, student, other_student, child]}
+    households:
+      home: {members: [parent, student, other_student, child], state_code: FL}
+  output:
+    fl_sr_countable_income:
+      "2026-01": 3_500 # (36_000 + 6_000) / 12
+      "2026-02": 4_500 # (36_000 + 12_000 + 6_000) / 12

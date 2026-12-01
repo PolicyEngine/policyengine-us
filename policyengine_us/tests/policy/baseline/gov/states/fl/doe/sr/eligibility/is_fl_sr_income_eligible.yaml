@@ -338,9 +338,85 @@
           count: 3
   output:
     # The annual entry limit is 103_063 * (1.32 + 2 * 0.03) * 0.55 = 78_224.817.
-    # Monthly incomes round to 6_518.65, 6_518.73 and 6_518.82. The limit is 6_518.73.
+    # The exact monthly limit is 78_224.817 / 12 = 6_518.73475.
     is_fl_sr_income_eligible: [true, true, false]
     is_fl_sr_eligible: [true, true, false]
     # The copay is waived at these incomes (55_720 * 1.5 / 12 = 6_965).
     # Eligible families receive min(12_000 / 12, 28 * 20) = 560.
     fl_sr: [560, 560, 0]
+
+- name: A three-person applicant above the exact 55% SMI limit
+  period: 2026-01
+  input: &three_person_applicant
+    people:
+      parent: {age: 35, employment_income: 47_615.16, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      sibling: {age: 8}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 47_615.16 / 12 = 3_967.93 > 103_063 * 0.84 * 0.55 / 12 = 3_967.9255.
+    is_fl_sr_income_eligible: false
+    is_fl_sr_eligible: false
+    fl_sr: 0
+
+- name: A three-person redetermination above the exact 85% SMI limit
+  period: 2026-01
+  input:
+    <<: *three_person_applicant
+    people:
+      parent: {age: 35, employment_income: 73_587}
+      child: {age: 4}
+      sibling: {age: 8}
+    spm_units:
+      family: {members: [parent, child, sibling], fl_sr_enrolled: true}
+  output:
+    # 73_587 / 12 = 6_132.25 > 103_063 * 0.84 * 0.85 / 12 = 6_132.2485.
+    is_fl_sr_income_eligible: false
+
+- name: A two-person redetermination at the exact 85% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 59_570.414}
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, child], fl_sr_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # 103_063 * 0.68 * 0.85 = 59_570.414 annually.
+    is_fl_sr_income_eligible: true
+
+- name: A ten-person applicant at or just above the exact 55% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 4}
+      child2: {age: 8}
+      child3: {age: 8}
+      child4: {age: 8}
+      child5: {age: 8}
+      child6: {age: 8}
+      child7: {age: 8}
+      child8: {age: 8}
+      child9: {age: 8}
+    spm_units:
+      family: {members: &family_ten [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]}
+    households:
+      home: {members: *family_ten, state_code: FL}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 81_625.896
+          max: 81_625.92
+          count: 2
+  output:
+    # 103_063 * (1.32 + 4 * 0.03) * 0.55 / 12 = 6_802.158.
+    # 81_625.92 / 12 = 6_802.16, above the limit.
+    is_fl_sr_income_eligible: [true, false]

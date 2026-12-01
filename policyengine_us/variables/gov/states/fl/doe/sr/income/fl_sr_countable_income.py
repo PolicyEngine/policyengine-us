@@ -19,13 +19,21 @@ class fl_sr_countable_income(Variable):
         sources = p.sources
         person = spm_unit.members
         # Fla. Stat. 1002.81(7) counts gross income from adults and excludes
-        # income earned by currently enrolled high school students.
+        # earnings of students who meet both enrollment requirements.
         is_adult = ~person("is_child", period.this_year)
-        in_secondary_school = person("is_in_secondary_school", period.this_year)
+        enrollment = person("fl_sr_school_enrollment", period)
+        school = enrollment.possible_values
+        is_disabled = person("is_disabled", period.this_year)
+        qualifying_enrollment = (enrollment == school.HIGH_SCHOOL) | (
+            is_disabled & (enrollment == school.OTHER_SCHOOL)
+        )
+        qualifying_student = qualifying_enrollment & person(
+            "fl_sr_student_history_qualifies", period
+        )
         earned_sources = p.student_earned_income_sources
         income_per_person = 0
         for source in sources:
-            exclude_for_student = in_secondary_school & (source in earned_sources)
+            exclude_for_student = qualifying_student & (source in earned_sources)
             income_per_person = income_per_person + where(
                 is_adult & ~exclude_for_student, person(source, period), 0
             )
