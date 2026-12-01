@@ -90,7 +90,7 @@
     or_tanf_eligible: true
 
 - name: First pregnancy qualifies starting the month before the due month
-  # With July as month 9, June is month 8 and is the first eligible month.
+  # June is the calendar month before the July due month.
   # January and May are too early. In June and July, the grant is $339 - $0.
   period: 2024-01
   input:
@@ -103,6 +103,11 @@
       2024-05: 7
       2024-06: 8
       2024-07: 9
+    or_tanf_pregnancy_due_date:
+      2024-01: "2024-07-20"
+      2024-05: "2024-07-20"
+      2024-06: "2024-07-20"
+      2024-07: "2024-07-20"
   output:
     or_tanf_eligible:
       2024-01: false
@@ -117,7 +122,7 @@
 
 - name: Pregnancy timing applies from September 2023 to units without a child
   # August starts before the August 31 effective date, so the childless unit
-  # still receives $339 - $0. With no stage supplied, its September grant is $0.
+  # still receives $339 - $0. With no due date supplied, its September grant is $0.
   # The unit with a dependent child receives $432 - $0 in both months.
   period: 2023
   input:
@@ -164,3 +169,150 @@
         or_tanf:
           2023-08: 432
           2023-09: 432
+
+- name: July 1 due date opens eligibility in June
+  # May is two calendar months before July, even at pregnancy month eight.
+  # May pays $0. June and July each pay $339 - $0 = $339.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month: {2024-05: 8, 2024-06: 9}
+    or_tanf_pregnancy_due_date:
+      2024-05: "2024-07-01"
+      2024-06: "2024-07-01"
+      2024-07: "2024-07-01"
+  output:
+    or_tanf_eligible: {2024-05: false, 2024-06: true, 2024-07: true}
+    or_tanf: {2024-05: 0, 2024-06: 339, 2024-07: 339}
+
+- name: January due date opens eligibility the previous December
+  # December is one month before January. November pays $0, and December
+  # and January each pay $339 - $0 = $339.
+  period: 2024-01
+  input:
+    state_code: {2024: OR, 2025: OR}
+    age: {2024: 30, 2025: 31}
+    immigration_status: {2024: CITIZEN, 2025: CITIZEN}
+    is_pregnant: {2024: true, 2025: true}
+    current_pregnancy_month: {2024-11: 7, 2024-12: 8, 2025-01: 9}
+    or_tanf_pregnancy_due_date:
+      2024-11: "2025-01-15"
+      2024-12: "2025-01-15"
+      2025-01: "2025-01-15"
+  output:
+    or_tanf_eligible: {2024-11: false, 2024-12: true, 2025-01: true}
+    or_tanf: {2024-11: 0, 2024-12: 339, 2025-01: 339}
+
+- name: Pregnancy-only eligibility ends when pregnancy ends
+  # The pregnancy ends in June with no dependent child in the filing group.
+  # May and June each pay $339 - $0. July pays $0, so annual TANF is 2 x $339.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month: {2024-05: 8, 2024-06: 9}
+    or_tanf_pregnancy_due_date:
+      2024-05: "2024-06-20"
+      2024-06: "2024-06-20"
+    takes_up_tanf_if_eligible: true
+  output:
+    or_tanf_eligible: {2024-05: true, 2024-06: true, 2024-07: false}
+    or_tanf: {2024-05: 339, 2024-06: 339, 2024-07: 0}
+    tanf_if_takes_up: {2024: 678}
+    tanf: {2024: 678}
+    or_liheap_countable_income: {2024: 678}
+
+- name: Domestic violence waiver opens the pregnancy route at month three
+  # January pays $339 - $0 with the waiver. February pays $0 without it.
+  period: 2024-01
+  input:
+    state_code: OR
+    age: 30
+    immigration_status: CITIZEN
+    is_pregnant: true
+    current_pregnancy_month: {2024-01: 3}
+    or_tanf_late_pregnancy_waiver: {2024-01: true}
+  output:
+    or_tanf_eligible: {2024-01: true, 2024-02: false}
+    or_tanf: {2024-01: 339, 2024-02: 0}
+
+- name: Married pregnant minor living with spouse needs the pregnancy route
+  # The minor supplies no dependent-child route. May pays $0. June is one
+  # month before the July due month, so the two-person grant is $432 - $0.
+  period: 2024-01
+  input:
+    people:
+      pregnant:
+        age: 17
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: {2024-05: 4}
+        or_tanf_pregnancy_due_date:
+          2024-05: "2024-07-20"
+          2024-06: "2024-07-20"
+        is_tax_unit_spouse: true
+      spouse: {age: 20, immigration_status: CITIZEN, is_tax_unit_head: true}
+    tax_units:
+      tax_unit: {members: [spouse, pregnant]}
+    spm_units:
+      spm_unit: {members: [spouse, pregnant]}
+    households:
+      household: {members: [spouse, pregnant], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: false, 2024-06: true}
+    or_tanf: {2024-05: 0, 2024-06: 432}
+
+- name: Nonpregnant partner cannot supply the due date or waiver
+  # No member qualifies on pregnancy or supplies a dependent child, so $0.
+  period: 2024-01
+  input:
+    people:
+      pregnant:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: {2024-05: -1}
+      partner:
+        age: 30
+        immigration_status: CITIZEN
+        is_pregnant: false
+        current_pregnancy_month: {2024-05: 9}
+        or_tanf_pregnancy_due_date: {2024-05: "2024-06-20"}
+        or_tanf_late_pregnancy_waiver: {2024-05: true}
+    spm_units:
+      spm_unit: {members: [pregnant, partner]}
+    households:
+      household: {members: [pregnant, partner], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: false}
+    or_tanf: {2024-05: 0}
+
+- name: At age 18 only the secondary student supplies the dependent-child route
+  # The unit with a student gets $432 - $0. In the other unit, the parent
+  # is too early for the pregnancy route and the grant is $0.
+  period: 2024-01
+  input:
+    people:
+      parent_a: &parent
+        age: 35
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: {2024-05: 3}
+        or_tanf_pregnancy_due_date: {2024-05: "2024-11-20"}
+      parent_b: *parent
+      student: {age: 18, is_in_secondary_school: true, immigration_status: CITIZEN}
+      nonstudent: {age: 18, is_in_secondary_school: false, immigration_status: CITIZEN}
+    spm_units:
+      with_student: {members: [parent_a, student]}
+      without_student: {members: [parent_b, nonstudent]}
+    households:
+      household_a: {members: [parent_a, student], state_code: OR}
+      household_b: {members: [parent_b, nonstudent], state_code: OR}
+  output:
+    or_tanf_eligible: {2024-05: [true, false]}
+    or_tanf: {2024-05: [432, 0]}

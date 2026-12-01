@@ -1,1 +1,1 @@
-Start Oregon TANF eligibility based solely on pregnancy one month before the modeled due month.
+Corrected Oregon TANF pregnancy-only eligibility to use the expected due month and account for pregnancy ending, domestic violence waivers, and married minors living with their spouses.

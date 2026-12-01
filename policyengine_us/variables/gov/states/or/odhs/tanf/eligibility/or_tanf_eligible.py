@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._spouses import state_is_married
 
 
 class or_tanf_eligible(Variable):
@@ -23,24 +24,35 @@ class or_tanf_eligible(Variable):
 
     def formula_2023_08_31(spm_unit, period, parameters):
         person = spm_unit.members
-        p = parameters(period)
-        is_pregnant = person("is_pregnant", period)
-        pregnancy_month = person("current_pregnancy_month", period)
-        or_eligibility = p.gov.states["or"].odhs.tanf.eligibility
-        has_late_pregnancy = spm_unit.any(
-            is_pregnant & (pregnancy_month >= or_eligibility.minimum_pregnancy_month)
+        year = period.this_year
+        is_pregnant = person("is_pregnant", year)
+        due_date = person("or_tanf_pregnancy_due_date", period)
+        due_month = due_date.astype("datetime64[M]")
+        month = np.datetime64(period.start.date, "M")
+        has_reached_late_pregnancy = (due_date != np.datetime64(date.max)) & (
+            month >= due_month - 1
+        )
+        has_waiver = person("or_tanf_late_pregnancy_waiver", period)
+        has_eligible_pregnancy = spm_unit.any(
+            is_pregnant & (has_reached_late_pregnancy | has_waiver)
         )
 
-        # Use the existing TANF age test for the dependent-child pathway.
-        age = person("age", period.this_year)
+        age = person("age", year)
         is_student = person("is_in_secondary_school", period)
-        age_limit = p.gov.hhs.tanf.cash.eligibility.age_limit
-        has_dependent_child = spm_unit.any(
-            age < where(is_student, age_limit.student, age_limit.non_student)
+        age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        meets_child_age_test = age < where(
+            is_student, age_limit.student, age_limit.non_student
         )
-        relies_on_pregnancy = spm_unit.any(is_pregnant) & ~has_dependent_child
-        meets_pregnancy_timing = ~relies_on_pregnancy | has_late_pregnancy
+        married_and_not_separated = state_is_married(person, year) & ~person(
+            "is_separated", year
+        )
+        has_dependent_child = spm_unit.any(
+            meets_child_age_test & ~married_and_not_separated
+        )
+        meets_pregnancy_requirement = (
+            ~spm_unit.any(is_pregnant) | has_dependent_child | has_eligible_pregnancy
+        )
         return (
             or_tanf_eligible.formula(spm_unit, period, parameters)
-            & meets_pregnancy_timing
+            & meets_pregnancy_requirement
         )
