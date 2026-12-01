@@ -9,19 +9,19 @@ def uprate_ca_income_tax_parameters(parameters: ParameterNode) -> None:
     ca = parameters.gov.states.ca
     income = ca.tax.income
     indexing = income.indexing
-    published_rates = {
-        value.instant_str: Decimal(str(value.value)) for value in indexing.values_list
+    factors = {
+        value.instant_str: 1 + Decimal(str(value.value))
+        for value in indexing.values_list
+        if value.value is not None
     }
     rate_precision = Decimal(str(indexing.metadata["rate_rounding"]))
     cpi = ca.cpi.values_list[::-1]
-    factors = {}
     for prior, current in zip(cpi, cpi[1:]):
         date = current.instant_str
-        rate = published_rates.get(date)
-        if rate is None:
+        if date not in factors:
             growth = Decimal(str(current.value)) / Decimal(str(prior.value)) - 1
-            rate = growth.quantize(rate_precision, rounding=ROUND_HALF_UP)
-        factors[date] = 1 + rate
+            factors[date] = 1 + growth.quantize(rate_precision, rounding=ROUND_HALF_UP)
+    annual_factors = sorted(factors.items())
 
     for parameter in income.get_descendants():
         if not isinstance(parameter, Parameter):
@@ -32,7 +32,7 @@ def uprate_ca_income_tax_parameters(parameters: ParameterNode) -> None:
         latest = parameter.values_list[0]
         amount = Decimal(str(latest.value))
         projections = []
-        for date, factor in factors.items():
+        for date, factor in annual_factors:
             if date <= latest.instant_str:
                 continue
             # Joint and surviving spouse brackets round half the threshold

@@ -529,3 +529,59 @@
     # 185.881 / 181.654 - 1, or 2.3% after rounding, for 2028.
     # 163 x 1.023 = 166.749, rounded to 167.
     ca_exemptions: 167
+
+- name: Published exemption indexing takes precedence and works without CPI
+  period: 2027
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.tax.income.income_tax_indexing_fixtures.use_ca_indexing_with_sparse_cpi
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    adjusted_gross_income: 0
+    aged_blind_count: 0
+  output:
+    ca_exemptions:
+      # Synthetic 2026 credit is $1,000 * 1.034 = $1,034, even though CPI grew 3%.
+      2026: 1_034
+      # No 2027 CPI entry. $1,034 * 1.030 = $1,065.02, rounded to $1,065.
+      2027: 1_065
+
+- name: 2026 separate AGI exactly one increment above the start
+  period: 2026
+  input: {state_code: CA, filing_status: SEPARATE, adjusted_gross_income: 262028, aged_blind_count: 0}
+  # $252,203 * 1.034 rounds to $260,778. The $1,250 excess reduces $158 by $6.
+  output: {ca_exemptions: 152}
+
+- name: 2026 separate AGI one dollar into the second increment
+  period: 2026
+  input: {state_code: CA, filing_status: SEPARATE, adjusted_gross_income: 262029, aged_blind_count: 0}
+  # Round $1,251 / $1,250 up to 2 increments. $158 - 2 * $6 = $146.
+  output: {ca_exemptions: 146}
+
+- name: 2026 joint return phases out credits for both filers and both dependents
+  period: 2026
+  input:
+    people:
+      head: {age: 67, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      spouse: {age: 45, is_blind: true, is_tax_unit_head: false, is_tax_unit_spouse: true}
+      child_a: {age: 8}
+      child_b: {age: 12}
+    tax_units:
+      joint: {members: [head, spouse, child_a, child_b], filing_status: JOINT, adjusted_gross_income: 521562}
+    households:
+      home: {members: [head, spouse, child_a, child_b], state_code: CA}
+  # AGI is $1 above the projected $521,561 start ($504,411 * 1.034, rounded).
+  # 4 * ($158 - $6) + 2 * ($491 - $6) = $1,578.
+  output: {ca_exemptions: 1578}
+
+- name: 2026 phase-out floors personal and dependent amounts separately
+  period: 2026
+  input: {state_code: CA, filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 458674, aged_blind_count: 0, tax_unit_dependents: 1}
+  # The $67,501 excess over $391,173 gives 28 increments of $2,500.
+  # 28 * $6 = $168. Floor $158 - $168 at zero and add $491 - $168 = $323.
+  output: {ca_exemptions: 323}
+
+- name: Negative AGI and zero California taxable income
+  period: 2026
+  input: {state_code: CA, filing_status: SINGLE, adjusted_gross_income: -100, ca_taxable_income: 0, aged_blind_count: 0}
+  # No phase-out reduces the $158 personal credit, and no bracket has taxable income.
+  output: {ca_exemptions: 158, ca_income_tax_before_credits: 0, ca_mental_health_services_tax: 0}

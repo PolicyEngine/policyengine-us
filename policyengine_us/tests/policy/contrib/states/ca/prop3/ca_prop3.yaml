@@ -156,3 +156,15 @@
     # 859,846 gives 223,821.552. Behavioral Health Services Tax adds 10,000.
     ca_income_tax_before_credits: 223_821.55
     ca_income_tax_before_refundable_credits: 233_821.55
+
+- name: 2033 joint Prop 3 brackets double the rounded half-dollar tie
+  period: 2033
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.ca.prop3.ca_prop3
+  input: {state_code: CA, filing_status: JOINT, ca_taxable_income: 2000000}
+  # The 2032 half-threshold $438,525 * 1.020 = $447,295.50.
+  # Round up to $447,296, then double to $894,592 for the joint 10.3% bracket.
+  # Tax through $175,132 is $7,710.90. Add 9.3% of ($894,592 - $175,132),
+  # 10.3% of ($1,073,496 - $894,592), 11.3% of ($1,789,168 - $1,073,496),
+  # and 12.3% of ($2,000,000 - $1,789,168), for $199,851.064.
+  output: {ca_income_tax_before_credits: 199851.06}

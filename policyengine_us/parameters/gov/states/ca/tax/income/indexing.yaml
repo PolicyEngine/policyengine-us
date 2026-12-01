@@ -1,7 +1,11 @@
-description: The Franchise Tax Board publishes these inflation rates for California income tax indexing.
+description: The Franchise Tax Board publishes these California income tax inflation adjustments for the listed tax years.
 values:
+  # Leave years outside the published series undefined.
+  2023-01-01: null
+  2024-01-01: 0.033
   2025-01-01: 0.030
   2026-01-01: 0.034
+  2027-01-01: null
 
 metadata:
   unit: /1
@@ -9,6 +13,8 @@ metadata:
   label: California income tax inflation adjustment
   rate_rounding: 0.001
   reference:
+    - title: FTB Tax News, October 2024, 2024 Indexing
+      href: https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2024/10.html#article1
     - title: FTB Tax News, October 2025, 2025 Indexing
       href: https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html#article2
     - title: FTB Tax News, October 2026, 2026 Indexing

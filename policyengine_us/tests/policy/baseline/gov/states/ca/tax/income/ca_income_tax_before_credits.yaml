@@ -267,3 +267,10 @@
     # 4,103.44 + .093 x (1,500,000 - 112,319), plus .01 each on income
     # above 573,231, 687,879 and 1,146,463.
     ca_income_tax_before_credits: 154_082.04
+
+- name: Schedule X at the 2026 10.3 percent cutoff
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {state_code: CA, filing_status: SINGLE, ca_taxable_income: 384109}
+  # Schedule X: $3,310.88 + 0.093 * ($384,109 - $75,197) = $32,039.696.
+  output: {ca_income_tax_before_credits: 32039.70}
