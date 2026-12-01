@@ -34,6 +34,32 @@ programs:
     verified_start_year: 2021
     notes: Validated against NBER TAXSIM for 2021+
 
+  - id: co_dac
+    name: Colorado DAC
+    full_name: Colorado Disability Assistance Credit
+    category: Taxes
+    agency: Colorado Department of Revenue
+    status: partial
+    coverage: Colorado
+    variable: co_dac
+    parameter_prefix: gov.states.co.tax.income.credits.disability_assistance
+    verified_years: "2025-2026"
+    notes: >-
+      Uses reported disability, residence, and rebate election facts.
+      Years after 2026 use the last verified schedule pending annual indexing.
+
+  - id: mn_special_refund
+    name: Minnesota Special Property Tax Refund
+    full_name: Minnesota Special Property Tax Refund for Homeowners
+    category: Taxes
+    agency: Minnesota Department of Revenue
+    status: complete
+    coverage: Minnesota
+    variable: mn_special_refund
+    parameter_prefix: gov.states.mn.tax.property.special_refund
+    verified_years: "2025"
+    notes: Uses reported tax bills and homestead facts to calculate Minnesota Schedule M1PR-SR.
+
   - id: payroll_taxes
     name: Payroll taxes
     full_name: Payroll taxes

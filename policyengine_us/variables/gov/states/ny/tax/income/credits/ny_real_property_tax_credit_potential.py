@@ -103,8 +103,32 @@ class ny_real_property_tax_credit_potential(Variable):
         # only gross rent, so the cap is applied to gross rent. 606(e)(7)(D)
         # tests "the adjusted rent for the residence", so through 2024 it is
         # the household's rent.
-        assessed_value = add(tax_unit, period, ["assessed_property_value"])
-        meets_value_conditions = (assessed_value <= rptc.max_property_value) & (
+        property_claimant = person("is_tax_unit_head", period) | (
+            person("is_tax_unit_spouse", period)
+            & person.tax_unit("tax_unit_is_joint", period)
+        )
+        primary_residence_values = where(
+            property_claimant, max_(person("primary_residence_value", period), 0), 0
+        )
+        reported_market_value = tax_unit(
+            "ny_real_property_tax_credit_property_market_value", period
+        )
+        largest_home_value = max_(tax_unit.max(primary_residence_values), 0)
+        # Treat matching reports as one home and add unequal positive reports.
+        has_smaller_home_value = tax_unit.any(
+            (primary_residence_values > 0)
+            & (primary_residence_values < tax_unit.project(largest_home_value))
+        )
+        property_market_value = where(
+            reported_market_value >= 0,
+            max_(reported_market_value, largest_home_value),
+            where(
+                has_smaller_home_value,
+                tax_unit.sum(primary_residence_values),
+                largest_home_value,
+            ),
+        )
+        meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
             rent_paid <= rptc.max_rent
         )
 

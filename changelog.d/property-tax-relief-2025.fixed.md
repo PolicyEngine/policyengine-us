@@ -1,0 +1,3 @@
+Correct Minnesota's 2025 homeowner refund table and one-time increase, add the special homeowner refund with its regular-refund interaction, use market value for New York's real property tax credit asset test, and require source-specific household income and property facts for DC's senior and disabled property tax relief.
+
+Round Minnesota's homeowner refund worksheet products to the nearest dollar using the full precision of the contribution and refund rates, with exact half dollars rounded up. Round exact half-percent improvement shares up in its special refund and list the special refund in the program registry. Count DC's senior and disabled property tax reduction once per household, including when an eligible owner's tax unit has no head.
