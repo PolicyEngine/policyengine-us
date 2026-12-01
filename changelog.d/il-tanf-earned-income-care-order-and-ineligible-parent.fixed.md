@@ -1,1 +1,1 @@
-Apply the Illinois TANF care disregard after the three-quarter earned income deduction when calculating grants. Exclude an ineligible parent's earnings from the three-quarter deduction.
+Corrected Illinois TANF grant calculations for per-worker earnings deductions, qualifying care costs, excluded-parent income diversion, and whole-dollar payment levels.

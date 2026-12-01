@@ -27,26 +27,33 @@
         employment_income: 9_600 # $800 per month
         is_tax_unit_head_or_spouse: true
       person2:
-        age: 3
+        age: 13
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
       person3: 
-        age: 1
+        age: 14
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
+      adult:
+        age: 35
+        is_tax_unit_head_or_spouse: false
+        is_incapable_of_self_care: true
+        care_expenses: 300 # $25 per month
+        ssi: 0
     spm_units:
       spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_size: 3
-        childcare_expenses: 4_800 # $400 per month
+        members: [person1, person2, person3, adult]
     tax_units:
       tax_unit:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
         state_code: IL
   output:
+    # Two teens at min($200, $175) each plus $25 of adult care = $375.
     il_tanf_childcare_deduction: 375
     # max($800 - 0.75 * $800 - $375, 0) = $0.
     il_tanf_countable_earned_income_for_grant_calculation: 0
@@ -66,3 +73,47 @@
     # disregard = 0.6667 * 900 = 600.03
     # countable = 900 - 600.03 = 299.97
     il_tanf_countable_earned_income_for_grant_calculation: 299.97
+
+- name: June 2010 care follows the two-thirds deduction
+  period: 2010-06
+  absolute_error_margin: 0.05
+  input: &rate_transition
+    state_code: {"2010": IL}
+    il_tanf_countable_gross_earned_income: {"2010-06": 900, "2010-07": 900}
+    il_tanf_childcare_deduction: {"2010-06": 100, "2010-07": 100}
+  output:
+    # $900 - (2/3 x $900) - $100 = $200.
+    il_tanf_countable_earned_income_for_grant_calculation: 200
+
+- name: July 2010 care follows the three-quarter deduction
+  period: 2010-07
+  input: *rate_transition
+  output:
+    # $900 - (3/4 x $900) - $100 = $125.
+    il_tanf_countable_earned_income_for_grant_calculation: 125
+
+- name: Zero gross earnings stay at zero
+  period: 2026-10
+  input:
+    state_code: {"2026": IL}
+    il_tanf_countable_gross_earned_income: 0
+  output:
+    il_tanf_countable_earned_income_for_grant_calculation: 0
+
+- name: Negative gross earnings alone stay at zero
+  period: 2026-10
+  input:
+    state_code: {"2026": IL}
+    il_tanf_countable_gross_earned_income: -100
+  output:
+    il_tanf_countable_earned_income_for_grant_calculation: 0
+
+- name: Eligible earnings exactly offset by qualifying care
+  period: 2026-10
+  input:
+    state_code: {"2026": IL}
+    il_tanf_countable_gross_earned_income: 400
+    il_tanf_childcare_deduction: 100
+  output:
+    # $400 - 0.75 x $400 - $100 = $0.
+    il_tanf_countable_earned_income_for_grant_calculation: 0
