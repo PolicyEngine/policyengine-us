@@ -2,7 +2,7 @@
 # Reference: Ala. Admin. Code r. 660-2-2 (Income r. .30, effective 05/15/2022;
 # Payment Standard r. .31; Grant Computation r. .32)
 # https://admincode.legislature.state.al.us/api/chapter/660-2-2
-# Income eligible if countable income <= payment standard
+# Income eligible if countable income is below the payment standard
 # Work expense deduction: the first 30% of gross earnings
 # Payment standards: $264 (1 person), $304 (2), $344 (3), $392 (4), $440 (5)
 
@@ -25,7 +25,7 @@
   output:
     # Family of 2: payment standard = $304
     # Countable income: $0
-    # $0 <= $304, eligible
+    # $0 < $304, eligible
     al_tanf_income_eligible: true
 
 - name: Case 2, income below payment standard - eligible.
@@ -49,10 +49,10 @@
     # Work expense deduction (30%): $250 * 0.30 = $75
     # Countable earned: $250 - $75 = $175
     # Payment standard (2 persons): $304
-    # $175 <= $304, eligible
+    # $175 < $304, eligible
     al_tanf_income_eligible: true
 
-- name: Case 3, unearned income at payment standard - eligible.
+- name: Case 3, unearned income at payment standard - ineligible.
   period: 2024-01
   input:
     people:
@@ -72,8 +72,8 @@
     # Monthly unearned income: $304 (no deductions on unearned)
     # Countable income: $304
     # Payment standard (2 persons): $304
-    # $304 <= $304, eligible (tests <= boundary)
-    al_tanf_income_eligible: true
+    # $304 equals the payment standard, so the income test fails.
+    al_tanf_income_eligible: false
 
 - name: Case 4, income exceeds payment standard - ineligible.
   period: 2024-01
@@ -122,7 +122,7 @@
     # Work expense deduction (30%): $350 * 0.30 = $105
     # Countable earned: $350 - $105 = $245
     # Payment standard (3 persons): $344
-    # $245 <= $344, eligible
+    # $245 < $344, eligible
     al_tanf_income_eligible: true
 
 - name: Case 6, family of 4 with childcare expenses - eligible.
@@ -153,7 +153,7 @@
     # Childcare deduction: $300
     # Countable earned: max($350 - $300, 0) = $50
     # Payment standard (4 persons): $392
-    # $50 <= $392, eligible
+    # $50 < $392, eligible
     al_tanf_income_eligible: true
 
 - name: Case 7, family of 5 with unearned income - ineligible.
@@ -209,7 +209,7 @@
     # Work expense deduction (30%): $200 * 0.30 = $60
     # Countable earned: $200 - $60 = $140
     # Payment standard (1 person): $264
-    # $140 <= $264, eligible
+    # $140 < $264, eligible
     al_tanf_income_eligible: true
 
 # ============================================================================
@@ -238,3 +238,30 @@
     # Countable income: $305
     # $305 > $304, ineligible (tests > boundary, one dollar over)
     al_tanf_income_eligible: false
+
+- name: Pension income equal to the payment standard
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_648}
+      child:
+        age: {2026: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: AL}
+  output:
+    # $3,648 / 12 = $304, which equals the two-person standard.
+    # The income test requires income below the standard.
+    al_tanf_countable_income: 304
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0

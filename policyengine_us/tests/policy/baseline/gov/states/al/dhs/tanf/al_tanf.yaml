@@ -2,7 +2,7 @@
 # Reference: Ala. Admin. Code r. 660-2-2 (Income r. .30, effective 05/15/2022;
 # Payment Standard r. .31; Grant Computation r. .32)
 # https://admincode.legislature.state.al.us/api/chapter/660-2-2
-# Benefit = max(payment_standard - countable_income, 0)
+# Subtract rounded countable income and apply the $10 minimum.
 # Work expense deduction: the first 30% of gross earnings
 # Payment standards: $264 (1), $304 (2), $344 (3), $392 (4), $440 (5), $488 (6), etc.
 
@@ -304,6 +304,80 @@
     # Family of 2: payment standard = $304
     # Monthly unearned income: $304 (no deductions on unearned)
     # Countable income: $304
-    # $304 <= $304, eligible (tests <= boundary)
+    # Income equals the payment standard, so the unit is ineligible.
     # Benefit: $304 - $304 = $0
     al_tanf: 0
+
+- name: Full-month grants at and below the $10 minimum
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_528}
+      child: &five_year_old
+        age: {2026: 5}
+    spm_units: &two_person_spm
+      unit:
+        members: [parent, child]
+    tax_units: &two_person_tax
+      unit:
+        members: [parent, child]
+    households: &two_person_household
+      household:
+        members: [parent, child]
+        state_code: {2026: AL}
+    axes:
+      - - name: pension_income
+          period: 2026
+          count: 2
+          min: 3_528
+          max: 3_540
+  output:
+    # Annual pensions / 12 = $294 and $295. $304 minus those amounts
+    # gives $10 and $9. The regular monthly minimum is $10.
+    al_tanf_countable_income: [294, 295]
+    al_tanf: [10, 0]
+
+- name: Round the countable wage budget to whole dollars
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 1_212}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # At an established job, $1,212 / 12 = $101. After the 30% work
+    # deduction, $70.70 rounds to $71. The grant is $304 - $71 = $233.
+    al_tanf_countable_earned_income: 70.70
+    al_tanf_countable_income: 70.70
+    al_tanf: 233
+
+- name: Round to whole dollars before applying the minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_533.88}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+    axes:
+      - - name: pension_income
+          period: 2026
+          count: 2
+          min: 3_533.88
+          max: 3_534
+  output:
+    # Annual pensions / 12 = $294.49 and $294.50. Round to $294
+    # and $295. $304 minus those amounts gives $10 and $9.
+    al_tanf_countable_income: [294.49, 294.50]
+    al_tanf: [10, 0]
