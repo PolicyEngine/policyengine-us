@@ -24,6 +24,7 @@ class dc_tanf_countable_income(Variable):
         earned_income = spm_unit("dc_tanf_countable_earned_income", period)
         unearned_income = spm_unit("dc_tanf_countable_unearned_income", period)
         childcare_deduction = spm_unit("dc_tanf_childcare_deduction", period)
-        return max_(
-            earned_income - gac_earned_income + unearned_income - childcare_deduction, 0
+        tanf_earnings_after_care = max_(
+            earned_income - gac_earned_income - childcare_deduction, 0
         )
+        return tanf_earnings_after_care + unearned_income

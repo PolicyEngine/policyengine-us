@@ -28,12 +28,12 @@
     state_code: DC
     dc_gac_assistance_unit_size: 17
   output:
-    dc_gac_standard_payment: 2_500 * 12  # 30000
+    dc_gac_standard_payment: 2_500 * 9 + 2_617 * 3  # 30351
 
-- name: 17 people in january of 2024, should be capped at 19
+- name: 17 people in January 2024 use the published FY2023 payment level
   period: 2024-01
   input:
     state_code: DC
     dc_gac_assistance_unit_size: 17
   output:
-    dc_gac_standard_payment: 2_668
+    dc_gac_standard_payment: 2_617 # The $2,668 need standard is separate.

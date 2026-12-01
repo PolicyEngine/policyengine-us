@@ -16,11 +16,18 @@ class dc_gac_countable_unearned_income_person(Variable):
     def formula(person, period, parameters):
         return person("dc_tanf_gross_unearned_income", period)
 
+    def formula_1999_04_20(person, period, parameters):
+        compensation = person("workers_compensation", period)
+        lump_sum = person("dc_gac_workers_compensation_lump_sum", period)
+        return max_(compensation - lump_sum, 0)
+
     def formula_2001_01_01(person, period, parameters):
-        p = parameters(period).gov.states.dc.dhs.gac.income.sources
-        unearned_income = add(
-            person,
-            period,
-            ["dc_tanf_gross_unearned_income", *p.additional_unearned],
+        shared_income = person("dc_tanf_gross_unearned_income", period)
+        rental_income = person("rental_income", period)
+        income_excluding_rental_losses = shared_income - min_(rental_income, 0)
+        recurring_compensation = (
+            dc_gac_countable_unearned_income_person.formula_1999_04_20(
+                person, period, parameters
+            )
         )
-        return max_(unearned_income, 0)
+        return max_(income_excluding_rental_losses, 0) + recurring_compensation

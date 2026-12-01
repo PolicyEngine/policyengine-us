@@ -57,3 +57,13 @@
     # The GAC child's wages and compensation are outside the TANF unit.
     # The caretaker's pension is $1,200 / 12 = $100.
     dc_tanf_countable_income: 100
+
+- name: Dependent care does not offset a TANF member's pension
+  period: 2026-01
+  input:
+    state_code: DC
+    pension_income: 1_200
+    dc_tanf_childcare_deduction: 100
+  output:
+    # max($0 earnings - $100 dependent care, $0) + $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100

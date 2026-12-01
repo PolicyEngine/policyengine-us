@@ -3,7 +3,6 @@
   input:
     dc_tanf_gross_earned_income: 100
     is_full_time_student: true
-    monthly_hours_worked: 120
     dc_gac_eligible_child: true
     state_code: DC
   output:
@@ -14,7 +13,6 @@
   input:
     dc_tanf_gross_earned_income: 100
     is_full_time_student: false
-    monthly_hours_worked: 120
     dc_gac_eligible_child: false
     state_code: DC
   output:
@@ -25,7 +23,9 @@
   input:
     dc_tanf_gross_earned_income: 100
     is_full_time_student: false
-    monthly_hours_worked: 120
+    is_in_secondary_school: true
+    dc_gac_is_full_time_employed: true
+    dc_gac_mandatory_payroll_deductions: 0
     dc_gac_eligible_child: true
     state_code: DC
   output:
@@ -44,7 +44,7 @@
         is_related_to_head_or_spouse: false
         is_in_secondary_school: true
         employment_income: 6_048
-        monthly_hours_worked: 160
+        dc_gac_is_full_time_employed: true
         is_full_time_student: false
     spm_units:
       unit:
@@ -61,9 +61,9 @@
     dc_gac_income_eligible: true
     dc_gac_earned_income_after_disregard_person: [0, 457.94]
     dc_gac_countable_income: 457.94
-    dc_gac: 46.06 # $504 - $457.944, to the cent.
+    dc_gac: 46 # $504 - $457.944 = $46.056, rounded down.
 
-- name: The earnings disregard changes at 120 average monthly hours
+- name: Part-time jobs qualify for the student disregard at 40 and 120 hours
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -84,6 +84,7 @@
         is_related_to_head_or_spouse: false
         is_in_secondary_school: true
         employment_income: 3_600
+        dc_gac_is_full_time_employed: false
         monthly_hours_worked: 120
         is_full_time_student: false
     spm_units:
@@ -97,7 +98,93 @@
         members: [caretaker, child, second_child]
         state_code: DC
   output:
-    # The 40-hour child's $300 is fully disregarded. At 120 hours,
-    # $300 - $7.50 - ($300 × 7.65%) = $269.55.
-    dc_gac_earned_income_after_disregard_person: [0, 0, 269.55]
-    dc_gac_countable_income: 269.55
+    # Both jobs are part-time, so both students' $3,600 / 12 = $300 is disregarded.
+    dc_gac_earned_income_after_disregard_person: [0, 0, 0]
+    dc_gac_countable_income: 0
+
+- name: A nonstudent gets the work deduction regardless of work schedule
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: false
+    is_in_secondary_school: false
+    monthly_hours_worked: 40
+    employment_income: 4_800
+  output:
+    # $4,800 / 12 - $160 = $240.
+    dc_gac_earned_income_after_disregard_person: 240
+
+- name: Full-time employment does not give a nonstudent the student payroll disregard
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    dc_gac_is_full_time_employed: true
+    is_full_time_student: false
+    is_in_secondary_school: false
+    monthly_hours_worked: 160
+    employment_income: 4_800
+  output:
+    # $4,800 / 12 - $160 = $240.
+    dc_gac_earned_income_after_disregard_person: 240
+
+- name: FICA follows January wages when pay varies
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: false
+    is_in_secondary_school: true
+    dc_gac_is_full_time_employed: true
+    employment_income: 3_600
+    dc_tanf_gross_earned_income: 400
+  output:
+    # $400 - $7.50 - ($400 × 7.65%) = $361.90.
+    dc_gac_earned_income_after_disregard_person: 361.90
+
+- name: Actual mandatory withholding can include more than FICA
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: false
+    dc_gac_is_part_time_student: true
+    dc_gac_is_full_time_employed: true
+    employment_income: 3_600
+    dc_gac_mandatory_payroll_deductions: 32.95
+  output:
+    # $300 - $7.50 - ($22.95 FICA + $10 other withholding) = $259.55.
+    dc_gac_earned_income_after_disregard_person: 259.55
+
+- name: A full-time job can have an allowable cost of producing income
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: false
+    dc_gac_is_part_time_student: true
+    dc_gac_is_full_time_employed: true
+    employment_income: 3_600
+    dc_gac_cost_of_producing_income: 15
+  output:
+    # $300 - $7.50 - ($300 × 7.65%) - $15 = $254.55.
+    dc_gac_earned_income_after_disregard_person: 254.55
+
+- name: The student payroll disregard predates the TANF work transition
+  period: 1998-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: false
+    dc_gac_is_part_time_student: true
+    dc_gac_is_full_time_employed: true
+    employment_income: 3_600
+    dc_gac_mandatory_payroll_deductions: 22.95
+  output:
+    # $300 - $7.50 - $22.95 = $269.55.
+    dc_gac_earned_income_after_disregard_person: 269.55

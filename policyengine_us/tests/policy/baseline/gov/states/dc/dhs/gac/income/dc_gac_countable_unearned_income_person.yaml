@@ -1,6 +1,5 @@
 - name: Recurring workers' compensation counts for the child
   period: 2026-01
-  absolute_error_margin: 3.75
   input:
     people:
       caretaker:
@@ -23,11 +22,10 @@
         members: [caretaker, child]
         state_code: DC
   output:
-    # The caretaker's $600 pension is excluded. The child's $100 may
-    # receive up to a $7.50 disregard, so countable income is $92.50–$100.
-    dc_gac_countable_unearned_income_person: [0, 96.25]
-    dc_gac_countable_income: 96.25
-    dc_gac: 407.75 # $504 - $96.25, the midpoint of the allowed range.
+    # The caretaker's $600 pension is excluded. The child's $1,200 / 12 is $100.
+    dc_gac_countable_unearned_income_person: [0, 100]
+    dc_gac_countable_income: 100
+    dc_gac: 404 # $504 - $100.
 
 - name: A child's rental loss cannot raise the grant
   period: 2026-01
@@ -56,3 +54,71 @@
     dc_gac_countable_unearned_income_person: [0, 0]
     dc_gac_countable_income: 0
     dc_gac: 504 # $504 - $0.
+
+- name: Rental expenses cannot offset recurring workers' compensation
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    workers_compensation: 1_200
+    rental_income: -1_200
+  output:
+    # max(-$1,200 / 12, $0) + $1,200 / 12 = $100.
+    dc_gac_countable_unearned_income_person: 100
+
+- name: A nonrecurring workers' compensation settlement is excluded from income
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    workers_compensation: 12_000
+    dc_gac_workers_compensation_lump_sum: 12_000
+    spm_unit_cash_assets: 12_000
+  output:
+    # ($12,000 total - $12,000 nonrecurring) / 12 = $0.
+    dc_gac_countable_unearned_income_person: 0
+    # The retained $12,000 exceeds either resource limit.
+    dc_gac_eligible: false
+
+- name: A workers' compensation settlement can coexist with recurring payments
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    workers_compensation: 13_200
+    dc_gac_workers_compensation_lump_sum: 12_000
+  output:
+    # ($13,200 total - $12,000 nonrecurring) / 12 = $100.
+    dc_gac_countable_unearned_income_person: 100
+
+- name: Recurring workers' compensation counted by December 2000
+  period: 2000-12
+  input:
+    people:
+      child:
+        dc_gac_eligible_child:
+          2000-12: true
+        workers_compensation:
+          2000: 1_200
+    spm_units:
+      unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code:
+          2000: DC
+  output:
+    # $1,200 / 12 = $100.
+    dc_gac_countable_unearned_income_person: 100
+
+- name: Rental losses cannot offset pensions either
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    pension_income: 2_400
+    rental_income: -1_200
+  output:
+    # $2,400 / 12 + max(-$1,200 / 12, $0) = $200.
+    dc_gac_countable_unearned_income_person: 200

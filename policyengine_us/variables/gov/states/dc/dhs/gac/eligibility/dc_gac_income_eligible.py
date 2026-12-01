@@ -19,14 +19,13 @@ class dc_gac_income_eligible(Variable):
         standard_payment = spm_unit("dc_gac_standard_payment", period)
         return countable_income <= standard_payment
 
-    def formula_2001_01_01(spm_unit, period, parameters):
-        person = spm_unit.members
-        gac_child = person("dc_gac_eligible_child", period)
-        gross_earnings = person("dc_tanf_gross_earned_income", period)
-        gross_income = spm_unit.sum(where(gac_child, gross_earnings, 0))
-
-        countable_income = spm_unit("dc_gac_countable_income", period)
-        standard_payment = spm_unit("dc_gac_standard_payment", period)
-        return (gross_income <= standard_payment) & (
-            countable_income <= standard_payment
+    def formula_1999_04_20(spm_unit, period, parameters):
+        gross_income = add(
+            spm_unit,
+            period,
+            ["dc_gac_monthly_wages", "dc_gac_gross_self_employment_receipts"],
+        )
+        need_standard = spm_unit("dc_gac_need_standard", period)
+        return (gross_income <= need_standard) & dc_gac_income_eligible.formula(
+            spm_unit, period, parameters
         )

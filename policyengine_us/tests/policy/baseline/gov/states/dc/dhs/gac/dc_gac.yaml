@@ -48,10 +48,10 @@
   output:
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
-    dc_gac_standard_payment: 450
+    dc_gac_standard_payment: 437
     dc_gac_countable_income: 0
     dc_gac_eligible: true
-    dc_gac: 450
+    dc_gac: 437 # $437 - $0.
 
 - name: Integration test 3
   period: 2024-01
@@ -64,7 +64,8 @@
         age: 17
         employment_income: 3_600 # $300 monthly 
         is_tax_unit_dependent: true
-        monthly_hours_worked: 120
+        is_in_secondary_school: true
+        dc_gac_is_full_time_employed: true
         is_full_time_student: false
         is_related_to_head_or_spouse: false
     spm_units:
@@ -80,8 +81,8 @@
   output:
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
-    dc_gac_standard_payment: 450
+    dc_gac_standard_payment: 437
     # $300 - $7.50 - ($300 × 7.65%) = $269.55.
     dc_gac_countable_income: 269.55
     dc_gac_eligible: true
-    dc_gac: 180.45 # $450 - $269.55.
+    dc_gac: 167 # $437 - $269.55 = $167.45, rounded down.
