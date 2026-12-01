@@ -93,3 +93,99 @@
     # Confirms 2025 coverage (parameter values may differ; the test pins
     # the calculation, not a specific payment-standard amount).
     wa_sfa: 750
+
+- name: October 2026 SFA minimum issuance
+  period: 2026-10
+  input:
+    people:
+      parent_at_minimum: &parent
+        age:
+          2026: 30
+        immigration_status:
+          2026: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2026: 2
+        employment_income_before_lsr:
+          2026: 19_440
+      child_at_minimum: &child
+        age:
+          2026: 5
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2026: 2
+      parent_below_minimum:
+        <<: *parent
+        employment_income_before_lsr:
+          2026: 19_452
+      child_below_minimum:
+        <<: *child
+      parent_at_income_limit:
+        <<: *parent
+        employment_income_before_lsr:
+          2026: 19_680
+      child_at_income_limit:
+        <<: *child
+    spm_units:
+      at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+      below_minimum:
+        members: [parent_below_minimum, child_below_minimum]
+      at_income_limit:
+        members: [parent_at_income_limit, child_at_income_limit]
+    households:
+      at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+        state_code:
+          2026: WA
+      below_minimum:
+        members: [parent_below_minimum, child_below_minimum]
+        state_code:
+          2026: WA
+      at_income_limit:
+        members: [parent_at_income_limit, child_at_income_limit]
+        state_code:
+          2026: WA
+  output:
+    # Subtract $500 from each monthly wage ($1,620, $1,621, $1,640).
+    # Count half the remainder: $560, $560.50, and $570.
+    wa_tanf_countable_income: [560, 560.50, 570]
+    wa_sfa_eligible: [true, true, false]
+    # $570 less countable income gives $10, $9.50, $0. Issue $10 only.
+    wa_sfa: [10, 0, 0]
+
+- name: October 2026 SFA rounds down to whole dollars
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        immigration_status:
+          2026: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2026: 2
+        employment_income_before_lsr:
+          2026: 9_852
+      child:
+        age:
+          2026: 5
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2026: 2
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code:
+          2026: WA
+  output:
+    # ($821 - $500) / 2 = $160.50. Round $570 - $160.50 down to $409.
+    wa_sfa: 409
