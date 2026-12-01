@@ -49,6 +49,7 @@
 
 - name: Eligible 4-year-old in working-day model receives the working-day per-slot value.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -119,3 +120,33 @@
         state_code: OR
   output:
     wa_eceap: [0, 0]
+
+- name: A four-year-old in foster care qualifies for the school-day slot value.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 150_000
+        is_single_parent_household: false
+      child:
+        age: 4
+        is_in_foster_care: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $0 is below $139,313 × 52% × 36% = $26,079.39.
+    # The school-day slot is $15,638 / 12 = $1,303.17 per month.
+    wa_eceap:
+      2026-01: [0, 1_303.17]
+      2026: [0, 15_638]

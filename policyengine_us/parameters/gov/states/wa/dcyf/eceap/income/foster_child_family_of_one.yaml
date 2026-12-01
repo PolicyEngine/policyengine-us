@@ -1,0 +1,15 @@
+description: Washington evaluates an ECEAP child in foster care as a family of one with no countable caregiver income.
+
+values:
+  2021-07-25: false
+  2025-07-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Washington ECEAP foster child family-of-one income rule
+  reference:
+    - title: DCYF 2025-26 ECEAP Performance Standards, PAO-43(2) and PAO-44(2)(a)
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    - title: DCYF 2026-27 ECEAP Performance Standards, PAO-43(2) and PAO-44(2)(a)
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48

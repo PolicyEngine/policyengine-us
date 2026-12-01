@@ -45,3 +45,34 @@
     state_code: OR
   output:
     wa_birth_to_three_eceap_age_eligible: false
+
+- name: The July Birth to Three expansion applies to the two-year-old.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 40_000
+        is_single_parent_household: false
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        is_snap_eligible: false
+        snap: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # Age two is below three. In July, $40,000 is below $139,313 × 68% × 50% = $47,366.42.
+    wa_birth_to_three_eceap_age_eligible:
+      2026-07: [false, true]
+    wa_birth_to_three_eceap_eligible:
+      2026-06: [false, false]
+      2026-07: [false, true]

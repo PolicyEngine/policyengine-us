@@ -5,7 +5,7 @@ class wa_eceap_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Eligible for Washington ECEAP"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",

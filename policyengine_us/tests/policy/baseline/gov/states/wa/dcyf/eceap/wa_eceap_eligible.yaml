@@ -25,7 +25,8 @@
   output:
     # Family of 3 at 130% FPL (2025) = $34,645 -> $28,000 < $34,645, income-eligible.
     # Child age 4 within ECEAP age range (3-5).
-    wa_eceap_eligible: [false, true, false]
+    wa_eceap_eligible:
+      2025-06: [false, true, false]
 
 - name: Family of 3 in 2026 at $42,000, ECEAP eligible under 36% SMI era.
   period: 2026
@@ -54,7 +55,8 @@
   output:
     # 36% SMI family of 3 = $42,128 -> $42,000 < $42,128, income-eligible.
     # Child age 3 within ECEAP age range.
-    wa_eceap_eligible: [false, true, false]
+    wa_eceap_eligible:
+      2026-01: [false, true, false]
 
 - name: Family of 3 in 2026 at $45,000, not ECEAP eligible (above 36% SMI, no categorical).
   period: 2026
@@ -86,7 +88,8 @@
         state_code: WA
   output:
     # $45,000 > 36% SMI ($42,128). No categorical path, no risk factor. Not eligible.
-    wa_eceap_eligible: [false, false, false]
+    wa_eceap_eligible:
+      2026-01: [false, false, false]
 
 - name: Family of 3 in 2031 at $55,000, ECEAP eligible under 50% SMI era.
   period: 2031
@@ -140,7 +143,8 @@
         is_homeless: true
   output:
     # Homelessness is a categorical path: eligible regardless of income.
-    wa_eceap_eligible: [false, true]
+    wa_eceap_eligible:
+      2026-01: [false, true]
 
 - name: 6-year-old above ECEAP age range, not eligible.
   period: 2026
@@ -165,7 +169,8 @@
         state_code: WA
   output:
     # Age 6 is above the generous ECEAP age range (3-5).
-    wa_eceap_eligible: [false, false]
+    wa_eceap_eligible:
+      2026-01: [false, false]
 
 - name: Oregon family with 4-year-old and low income, not eligible due to residency.
   period: 2026
@@ -189,7 +194,8 @@
         members: [parent, child]
         state_code: OR
   output:
-    wa_eceap_eligible: [false, false]
+    wa_eceap_eligible:
+      2026-01: [false, false]
 
 # ---- Edge cases ----
 
@@ -219,7 +225,8 @@
         state_code: WA
   output:
     # Only the 4-year-old qualifies for ECEAP (age 3-5 range; 2-year-old too young).
-    wa_eceap_eligible: [false, false, true]
+    wa_eceap_eligible:
+      2026-01: [false, false, true]
 
 - name: High-income family with IEP child, ECEAP eligible via categorical path.
   period: 2026
@@ -245,7 +252,8 @@
         state_code: WA
   output:
     # Income above any threshold but IEP is categorical path.
-    wa_eceap_eligible: [false, true]
+    wa_eceap_eligible:
+      2026-01: [false, true]
 
 - name: Idaho family with 4-year-old and low income, not eligible due to residency.
   period: 2026
@@ -269,7 +277,8 @@
         members: [parent, child]
         state_code: ID
   output:
-    wa_eceap_eligible: [false, false]
+    wa_eceap_eligible:
+      2026-01: [false, false]
 
 - name: 2025 FPL era at zero income, ECEAP eligible.
   period: 2025
@@ -293,9 +302,10 @@
         members: [parent, child]
         state_code: WA
   output:
-    wa_eceap_eligible: [false, true]
+    wa_eceap_eligible:
+      2025-06: [false, true]
 
-- name: 2026 married kinship caregiver family in 36-50% SMI band, foster preschooler ECEAP eligible via risk pathway.
+- name: 2026 married kinship caregiver family in 36-50% SMI band, foster preschooler meets standard ECEAP income eligibility.
   period: 2026
   input:
     people:
@@ -328,6 +338,40 @@
         members: [parent1, parent2, child]
         state_code: WA
   output:
-    # $50,000 is above the standard 36% SMI path and within the 36-50% SMI
-    # risk-factor band. Only the foster child is also age-eligible.
-    wa_eceap_eligible: [false, false, true]
+    # The foster child has $0 in countable income and a family size of one.
+    # $50,000 is above $139,313 × 84% × 36% = $42,128.25 for the caregivers.
+    wa_eceap_income_eligible:
+      2026-01: [false, false, true]
+    wa_eceap_eligible:
+      2026-01: [false, false, true]
+
+- name: ECEAP eligibility follows the month of foster placement.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 150_000
+        is_single_parent_household: false
+      child:
+        age: 4
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # In January, $0 < $139,313 × 52% × 36% = $26,079.39.
+    # In February, $150,000 exceeds the two-person limit of $34,103.82.
+    wa_eceap_eligible:
+      2026-01: [false, true]
+      2026-02: [false, false]

@@ -1,0 +1,1 @@
+Evaluate Washington ECEAP and Birth to Three income limits and slot values monthly, and use the application month’s SNAP status for Birth to Three. Count each ECEAP child in foster care as a family of one with zero countable income.
