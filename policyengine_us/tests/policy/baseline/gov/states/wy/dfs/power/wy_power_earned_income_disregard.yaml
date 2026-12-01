@@ -27,10 +27,14 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
       person2:
+        person_id: 2
         age: 28
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
     spm_units:
       spm_unit:
@@ -61,7 +65,7 @@
     # Single individual (1 head/spouse) -> $600 disregard
     wy_power_earned_income_disregard: 600
 
-- name: Case 4, married couple expecting child receives $1,200 disregard.
+- name: Case 4, married couple expecting their first child receives $600 disregard.
   period: 2026-01
   input:
     people:
@@ -78,8 +82,8 @@
         members: [person1, person2]
         state_code: WY
   output:
-    # Married couple (2 heads/spouses) -> $1,200 disregard
-    wy_power_earned_income_disregard: 1_200
+    # No common child in the unit, so the individual disregard is $600.
+    wy_power_earned_income_disregard: 600
 
 # =============================================================================
 # EDGE CASES
@@ -116,10 +120,14 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
       person2:
+        person_id: 2
         age: 33
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 15
       person4:
         age: 12
@@ -184,12 +192,16 @@
   input:
     people:
       adult:
+        person_id: {"2026": 1}
         age: {"2026": 30}
         employment_income_before_lsr:
           "2026": 12_000
       child:
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 2}
         age: {"2026": 10}
       adult2:
+        person_id: {"2026": 2}
         age: {"2026": 30}
     tax_units:
       first:
@@ -205,7 +217,7 @@
         members: [adult, child, adult2]
         state_code: {"2026": WY}
   output:
-    # W.S. 42-2-103(e)(iv) allows one $600 disregard.
+    # Apply the $600 individual disregard once under the unit budget reading.
     # Countable income is $12,000 / 12 - $600 = $400.
     wy_power_earned_income_disregard: 600
     wy_power_countable_income: 400
@@ -215,12 +227,16 @@
   input:
     people:
       adult:
+        person_id: {"2026": 1}
         age: {"2026": 30}
         employment_income_before_lsr:
           "2026": 12_000
       child:
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 2}
         age: {"2026": 10}
       adult2:
+        person_id: {"2026": 2}
         age: {"2026": 30}
         employment_income_before_lsr:
           "2026": 6_000
@@ -237,7 +253,31 @@
         members: [adult, child, adult2]
         state_code: {"2026": WY}
   output:
-    # W.S. 42-2-103(e)(iv) allows one $600 disregard.
+    # Apply the $600 individual disregard once under the unit budget reading.
     # Countable income is ($12,000 + $6,000) / 12 - $600 = $900.
     wy_power_earned_income_disregard: 600
     wy_power_countable_income: 900
+
+- name: A married blended family without a common child uses the individual disregard.
+  period: 2026-07
+  input:
+    people:
+      first: {age: {"2026": 35}, person_id: {"2026": 1}, tanf_gross_earned_income: 1600}
+      second: {age: {"2026": 33}, person_id: {"2026": 2}}
+      first_child: {age: {"2026": 8}, parent_1_id: {"2026": 1}}
+      second_child: {age: {"2026": 10}, parent_1_id: {"2026": 2}}
+    marital_units:
+      spouses: {members: [first, second]}
+      first_child: {members: [first_child]}
+      second_child: {members: [second_child]}
+    spm_units:
+      home:
+        members: [first, second, first_child, second_child]
+        wy_power_shelter_qualified: true
+    households:
+      home: {members: [first, second, first_child, second_child], state_code: {"2026": WY}}
+  output:
+    # $1,600 - $600 = $1,000, above the pinned $902 standard.
+    wy_power_earned_income_disregard: 600
+    wy_power_countable_income: 1000
+    wy_power_income_eligible: false

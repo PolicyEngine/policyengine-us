@@ -1,0 +1,45 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+class wy_power_has_qualifying_married_couple(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Wyoming POWER unit includes spouses with a child in common"
+    definition_period = MONTH
+    reference = (
+        "https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715",
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
+    )
+    documentation = (
+        "Both spouses and their common dependent child must be in the "
+        "assistance unit. The default uses parent IDs and marital units and "
+        "uses school enrollment to infer dependency at age 18. Set this flag "
+        "explicitly when the parent IDs are missing or include a stepparent "
+        "who is not an adoptive parent."
+    )
+    defined_for = StateCode.WY
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        year = period.this_year
+        first, second = co_resident_parent_indices(person, year)
+        marital_unit = person.marital_unit
+        marriage = marital_unit.reference_entity.members_entity_id
+        unit = spm_unit.members_entity_id
+        age = person("monthly_age", period)
+        dependent_child = (age < 18) | (
+            (age < 19) & person("is_in_secondary_school", year)
+        )
+        child_in_common = (
+            dependent_child
+            & (first >= 0)
+            & (second >= 0)
+            & (unit[first] == unit)
+            & (unit[second] == unit)
+            & (marriage[first] == marriage[second])
+            & (marital_unit.nb_persons()[first] == 2)
+        )
+        return spm_unit.any(child_in_common)

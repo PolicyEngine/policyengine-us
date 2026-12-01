@@ -30,11 +30,15 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 24_000  # $2,000/month
       person2:
+        person_id: 2
         age: 28
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
     spm_units:
       spm_unit:
@@ -119,11 +123,15 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 6_000  # $500/month < $1,200 disregard
       person2:
+        person_id: 2
         age: 28
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
     spm_units:
       spm_unit:
@@ -143,12 +151,16 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 18_000  # $1,500/month
       person2:
+        person_id: 2
         age: 28
         employment_income_before_lsr: 12_000  # $1,000/month
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
     spm_units:
       spm_unit:
@@ -169,10 +181,13 @@
     people:
       adult:
         age: {"2026": 30}
+        person_id: {"2026": 1}
         employment_income_before_lsr:
           "2026": 8_400
       child:
         age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
         is_full_time_student: {"2026": true}
         employment_income_before_lsr:
           "2026": 7_200
@@ -189,3 +204,132 @@
     # The caretaker's $8,400 / 12 - $600 leaves $100. Unearned income is $0.
     wy_power_countable_earned_income: 100
     wy_power_countable_income: 100
+
+- name: A dependent student qualifies even when nobody claims them for taxes.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: 700
+      student:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": false}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 600
+    tax_units:
+      mother: {members: [mother]}
+      student: {members: [student]}
+    spm_units:
+      home:
+        members: [mother, student]
+        wy_power_shelter_qualified: true
+    households:
+      home: {members: [mother, student], state_code: {"2026": WY}}
+  output:
+    # Exclude the student's $600, leaving $700 - $600 = $100.
+    # The pinned shelter-qualified standard leaves $847 - $100 = $747.
+    wy_power_countable_earned_income: 100
+    wy_power: 747
+
+- name: A sibling who starts providing caretaker care in August.
+  period: 2026-07
+  input:
+    people:
+      sibling:
+        age: {"2026": 21}
+        tanf_gross_earned_income: {"2026-07": 700, "2026-08": 700}
+      student:
+        age: {"2026": 16}
+        is_tax_unit_dependent: {"2026": true}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        wy_power_student_earnings_exempt: {"2026-08": true}
+        tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
+    families:
+      siblings: {members: [sibling, student]}
+    households:
+      home: {members: [sibling, student], state_code: {"2026": WY}}
+  output:
+    # July: $700 + $600 - $600 = $700. August: $700 - $600 = $100.
+    wy_power_countable_earned_income: {"2026-07": 700, "2026-08": 100}
+
+- name: A parent in a different household cannot establish caretaker residence.
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {"2026": 30}, person_id: {"2026": 1}}
+      student:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 900
+    households:
+      adult: {members: [adult], state_code: {"2026": WY}}
+      student: {members: [student], state_code: {"2026": WY}}
+    spm_units:
+      adult: {members: [adult]}
+      student: {members: [student]}
+  output:
+    # The adult has no wages. The student's unit counts $900 - $600 = $300.
+    wy_power_countable_earned_income: [0, 300]
+
+- name: The student turns 18 in August.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {"2026": 35}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: {"2026-07": 700, "2026-08": 700}
+      student:
+        age: {"2026": 17}
+        monthly_age: {"2026-07": 17, "2026-08": 18}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
+    households:
+      home: {members: [mother, student], state_code: {"2026": WY}}
+  output:
+    # At 17: $700 - $600 = $100. At 18: $700 + $600 - $600 = $700.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 700}
+
+- name: College-only, part-time high school and minor-parent earnings count.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {"2026": 42}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: 700
+      college:
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_k12_school: {"2026": false}
+        is_full_time_college_student: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 200
+      part_time:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": false}
+        tanf_gross_earned_income: 200
+      minor_parent:
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        is_parent: {"2026": true}
+        tanf_gross_earned_income: 200
+    households:
+      home: {members: [mother, college, part_time, minor_parent], state_code: {"2026": WY}}
+  output:
+    # All four earnings amounts count: $700 + 3 × $200 - $600 = $700.
+    wy_power_countable_earned_income: 700

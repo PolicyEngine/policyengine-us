@@ -15,11 +15,6 @@ class wy_power_earned_income_disregard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.income.disregard
-        # W.S. 42-2-103(e)(iv) reserves the larger disregard for married couples.
-        marital_unit = spm_unit.members.marital_unit
-        unit_ids = spm_unit.members_entity_id
-        both_spouses_in_unit = (marital_unit.nb_persons() == 2) & (
-            marital_unit.min(unit_ids) == marital_unit.max(unit_ids)
-        )
-        has_married_couple = spm_unit.any(both_spouses_in_unit)
+        # Wyoming POWER rules, Ch. 1 §9(a)(v)(B), require a child in common.
+        has_married_couple = spm_unit("wy_power_has_qualifying_married_couple", period)
         return where(has_married_couple, p.married_couple, p.individual)

@@ -15,17 +15,7 @@ class wy_power_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        year = period.this_year
-        is_child = person("is_child", year)
-        # A co-resident adult relative represents the student's caretaker.
-        lives_with_caretaker = person.family.any(~is_child)
-        exclude_earnings = (
-            is_child
-            & person("is_tax_unit_dependent", year)
-            & person("is_full_time_student", year)
-            & ~person("is_parent", year)
-            & lives_with_caretaker
-        )
+        exclude_earnings = person("wy_power_student_earnings_exempt", period)
         earnings = person("tanf_gross_earned_income", period)
         gross_earned = spm_unit.sum(where(exclude_earnings, 0, earnings))
         disregard = spm_unit("wy_power_earned_income_disregard", period)

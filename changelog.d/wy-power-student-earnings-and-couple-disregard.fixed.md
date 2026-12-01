@@ -1,1 +1,1 @@
-Exclude earnings from Wyoming POWER countable income for dependent full-time students under 18 who live with a caretaker relative and have no children. Reserve the $1,200 earned income disregard for married couples.
+Corrected Wyoming POWER’s student earnings exclusion and limited the married-couple earnings disregard to spouses with a child in common.
