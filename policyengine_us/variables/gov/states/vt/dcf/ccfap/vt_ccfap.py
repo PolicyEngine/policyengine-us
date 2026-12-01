@@ -10,9 +10,10 @@ class vt_ccfap(Variable):
     defined_for = "vt_ccfap_eligible"
     label = "Vermont Child Care Financial Assistance Program benefit"
     reference = (
-        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf",  # PDF pages 13, 17
-        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=6",
-        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=11",
+        # PDF pages 13, 17
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=13",
+        # PDF pages 1, 6, 11
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=1",
         "https://legislature.vermont.gov/statutes/section/33/035/03512",
         "https://legislature.vermont.gov/statutes/section/33/035/03514",
     )
@@ -27,11 +28,12 @@ class vt_ccfap(Variable):
         # Source: CCFAP Understanding Payments (Q3 and "Jane Smith" example)
         # https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Understanding-Payments.pdf
         # Section V pays from the first through the last week of submitted
-        # attendance under the June 30, 2024 revision. The 2009 rule uses the
-        # first and last days of actual attendance. Annual care hours proxy
-        # for attendance. They cannot capture payable coded days on an active
-        # certificate. When no child has positive hours, use positive bill
-        # shares instead.
+        # attendance under the revision issued June 28, 2024 and effective
+        # June 30, 2024. The 2009 rule uses the first and last days of actual
+        # attendance. Use positive child care hours to estimate attendance
+        # when a child in the unit has them. Hours cannot capture payable
+        # coded days on an active certificate. Use positive bill shares
+        # when no child has positive hours.
         p = parameters(period).gov.states.vt.dcf.ccfap.rates
         person = spm_unit.members
         year = period.this_year
