@@ -6,7 +6,7 @@ class ar_homestead_property_tax_credit_eligible(Variable):
     entity = TaxUnit
     definition_period = YEAR
     default_value = False
-    defined_for = "ar_homestead_property_tax_credit_inputs_available"
+    defined_for = "ar_homestead_property_tax_credit_facts_available"
     label = "Eligible for the Arkansas Homestead Property Tax Credit"
     reference = (
         "https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT541.pdf#page=1",

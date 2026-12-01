@@ -39,3 +39,40 @@
     is_disabled: true
   output:
     ar_homestead_property_tax_credit_eligible: true
+
+# Act 541 of 2023, p. 1, requires proof of eligibility for registration.
+# The $1,280 full bill cannot supply the missing qualified amount, so the
+# credit and both balances default to $0 even though the claim is eligible.
+- name: Verified legal eligibility survives an unknown qualified tax amount
+  period: 2025
+  input: &verified_parcel
+    state_code: AR
+    ar_homestead_property_tax_credit_facts_available: true
+    ar_homestead_property_tax_credit_property_in_arkansas: true
+    ar_homestead_property_tax_credit_homestead_qualified: true
+    ar_homestead_property_tax_credit_registered: true
+    ar_homestead_property_tax_credit_claimant: true
+    ar_homestead_property_tax_credit_claims_disabled_veteran_exemption: false
+    ar_homestead_property_tax_credit_bill_before_credit: 1_280
+  output:
+    ar_homestead_property_tax_credit_inputs_available: false
+    ar_homestead_property_tax_credit_bill_available: false
+    ar_homestead_property_tax_credit: 0
+    ar_homestead_property_tax_credit_qualified_tax_after_credit: 0
+    ar_homestead_property_tax_credit_bill_after_credit: 0
+    ar_homestead_property_tax_credit_eligible: true
+
+# -$0.01 < $0, so the credit and both balances default to $0.
+# The same verified claim facts still establish eligibility.
+- name: A negative qualified amount suppresses monetary outputs
+  period: 2025
+  input:
+    <<: *verified_parcel
+    ar_homestead_property_tax_credit_qualified_property_taxes: -0.01
+  output:
+    ar_homestead_property_tax_credit_inputs_available: false
+    ar_homestead_property_tax_credit_bill_available: false
+    ar_homestead_property_tax_credit: 0
+    ar_homestead_property_tax_credit_qualified_tax_after_credit: 0
+    ar_homestead_property_tax_credit_bill_after_credit: 0
+    ar_homestead_property_tax_credit_eligible: true

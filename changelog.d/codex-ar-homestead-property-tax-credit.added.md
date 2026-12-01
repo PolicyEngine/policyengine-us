@@ -1,1 +1,1 @@
-Added Arkansas's homestead property tax credit from assessment year 2025, with separate balances for qualified property taxes and the full county tax bill.
+Added Arkansas's homestead property tax credit from assessment year 2025, with eligibility based on verified claim facts and separate balances for qualified taxes and the full county bill when the amounts are available.
