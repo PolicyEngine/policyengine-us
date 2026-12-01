@@ -388,3 +388,31 @@
     # DELC 7492i (01/24) page 4: 3.95 * 10 = 39.5 (the hourly rate rises to
     # 4.31 on 2026-01-01), below the 472 monthly rate.
     or_erdc_maximum_monthly_rate: 39.5
+
+- name: Hourly rates use billed hours up to the authorized limit.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_limit:
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 100
+        childcare_hours_per_week: {2026: 10.1}
+      above_limit:
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 60
+        childcare_hours_per_week: {2026: 40}
+    households:
+      household:
+        members: [below_limit, above_limit]
+        state_code: {2026: OR}
+  output:
+    # Area A certified center preschool is 11 per hour. Round 10.1 * 4.3 =
+    # 43.43 up to 44, yielding 484. Cap 40 * 4.3 = 172 at 60, yielding 660.
+    or_erdc_maximum_monthly_rate: [484, 660]

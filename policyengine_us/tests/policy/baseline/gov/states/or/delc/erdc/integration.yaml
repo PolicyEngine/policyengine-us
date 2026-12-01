@@ -67,7 +67,7 @@
     or_erdc_eligible: false
     or_erdc: 0
 
-- name: Case 3, continuing family uses the ongoing income limit and monthly rate.
+- name: Case 3, continuing family uses the ongoing income limit and billed hours.
   period: 2027-01
   absolute_error_margin: 0.1
   input:
@@ -93,16 +93,15 @@
         members: [parent, child, sibling]
         state_code: OR
   output:
-    # Banded from the caretaker's 40 work hours: 40 -> 40 weekly, +25% travel,
-    # x4.3, capped at 215 monthly, so both children bill monthly.
     or_erdc_countable_income: 6_666.67
     or_erdc_income_eligible: true
-    # Child: Area B enhanced family toddler monthly 831.
-    # Sibling (age 10, default certified center Area C school): monthly 800.
-    or_erdc_maximum_monthly_rate: [0, 831, 800]
+    # Area B enhanced family toddler: 30 * 4.3 = 129 hours at 4.99 = 643.71.
+    # The sibling uses authorized hours and the Area C school monthly rate.
+    or_erdc_maximum_monthly_rate: [0, 643.71, 800]
     or_erdc_copay: 110
-    # Allowable = min(800 expenses, 831) + min(0, 800) = 800; 800 - 110 = 690.
-    or_erdc: 690
+    # Allowable = min(800, 643.71) + min(0, 800) = 643.71.
+    # Payment = 643.71 - 110 = 533.71.
+    or_erdc: 533.71
 
 - name: Case 4, Expanded Child Welfare bypasses income and activity tests.
   period: 2027-01
@@ -132,11 +131,11 @@
     or_erdc_activity_eligible: true
     or_erdc_income_eligible: true
     or_erdc_copay: 0
-    # Categorical 20-hour floor: 20 weekly, +25% travel, x4.3 = 107.5,
-    # rounded up to 108 monthly hours.
-    # Standard family infant hourly: min(4.95 * 108, 855) = 534.6.
-    or_erdc_maximum_monthly_rate: [0, 534.6]
-    or_erdc: 534.6
+    # Billed hours are 20 * 4.3 = 86, below 108 authorized hours.
+    # Area C standard family infant: 86 * 4.95 = 425.70.
+    # The 600 bill and zero copay give a payment of 425.70.
+    or_erdc_maximum_monthly_rate: [0, 425.70]
+    or_erdc: 425.70
 
 - name: Case 5, assets above the CCDF limit make the family ineligible.
   period: 2027-01
@@ -223,10 +222,10 @@
     # wages: countable = 24,000 employment / 12 = 2,000.
     or_erdc_countable_income: 2_000
     or_erdc_copay: 5
-    # 40 work hours band to 215 monthly hours, so the standard center bills
-    # monthly: rate 782. Allowable = min(500 expenses, 782) = 500; 500 - 5 = 495.
-    or_erdc_maximum_monthly_rate: [0, 782]
-    or_erdc: 495
+    # Area B standard center preschool: 10 * 4.3 = 43 hours at 7.13 = 306.59.
+    # Allowable = min(500, 306.59) = 306.59. Payment = 306.59 - 5 = 301.59.
+    or_erdc_maximum_monthly_rate: [0, 306.59]
+    or_erdc: 301.59
 
 - name: Case 8, annual state and federal aggregators include ERDC.
   period: 2027
@@ -449,3 +448,59 @@
     or_erdc_activity_eligible: false
     or_erdc_eligible: false
     or_erdc: 0
+
+- name: Billed hours set the rate and payment for two continuing families.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_hourly:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_enrolled_in_ccdf: {2026: true}
+      child_hourly:
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 10}
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses: {2026: 18_000}
+      parent_monthly:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_enrolled_in_ccdf: {2026: true}
+      child_monthly:
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 40}
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses: {2026: 18_000}
+    tax_units:
+      hourly:
+        members: [parent_hourly, child_hourly]
+      monthly:
+        members: [parent_monthly, child_monthly]
+    spm_units:
+      hourly:
+        members: [parent_hourly, child_hourly]
+      monthly:
+        members: [parent_monthly, child_monthly]
+    households:
+      hourly:
+        members: [parent_hourly, child_hourly]
+        state_code: {2026: OR}
+      monthly:
+        members: [parent_monthly, child_monthly]
+        state_code: {2026: OR}
+  output:
+    # Both parents need 40 weekly hours, allowing 40 * 1.25 * 4.3 = 215.
+    or_erdc_caretaker_weekly_need_hours: [40, 40]
+    or_erdc_monthly_care_hours: [0, 215, 0, 215]
+    # DELC Provider Guide Insert, page 3. 10 * 4.3 = 43 hours at 11 = 473.
+    # 40 * 4.3 = 172 hours, at or above 136, qualifies for the 1,563 rate.
+    or_erdc_maximum_monthly_rate: [0, 473, 0, 1_563]
+    # Each bill is 18,000 / 12 = 1,500, and each copay is 10.
+    or_erdc_allowable_child_care_cost: [473, 1_500]
+    or_erdc_copay: [10, 10]
+    or_erdc: [463, 1_490]
