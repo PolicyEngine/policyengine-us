@@ -7,7 +7,7 @@ metadata:
   period: month
   label: Virginia TANF part-time dependent care disregard cap
   reference:
-    - title: Virginia TANF Manual, Chapter 300, Section 305.3 B.5.c.2, PDF page 55
+    - title: Virginia TANF Manual, Chapter 300, Section 305.3 B.5.c.2
       href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=55
     - title: 45 CFR 233.20(a)(11)(i)(D)
       href: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-233/section-233.20

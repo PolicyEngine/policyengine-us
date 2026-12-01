@@ -1,1 +1,1 @@
-Apply Virginia TANF's $120 monthly dependent care disregard cap per child or incapacitated adult for part-time employment.
+Apply Virginia TANF's $120 part-time dependent care cap using the payer's employment schedule and each dependent's qualifying care costs.
