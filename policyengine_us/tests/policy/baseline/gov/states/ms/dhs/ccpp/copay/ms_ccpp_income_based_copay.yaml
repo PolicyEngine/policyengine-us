@@ -83,3 +83,31 @@
     ms_ccpp_income_based_copay:
       2026-09: 162.50  # 30,000 / 12 * 6.5%
       2026-10: 137.50  # 30,000 / 12 * 5.5%
+
+- name: The FY 2027 fee row spans the two-person half-SMI cutoff.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: &two_person_fee_input
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 30_609}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: MS}}
+  output:
+    # 30,609 falls in the published 30,000 row: 30,000 * 5.5% / 12 = 137.50.
+    ms_ccpp_income_based_copay: 137.50
+    ms_ccpp_copay: 137.50
+
+- name: Zero and negative countable income have no fee under the FY 2027 scale.
+  period: 2026-10
+  input:
+    <<: *two_person_fee_input
+    spm_units:
+      family:
+        members: [parent, child]
+        ms_ccpp_countable_income: {2026-10: 0, 2026-11: -100}
+  output:
+    # Both annualized amounts are below the first paid row at 22,000.
+    ms_ccpp_income_based_copay: {2026-10: 0, 2026-11: 0}

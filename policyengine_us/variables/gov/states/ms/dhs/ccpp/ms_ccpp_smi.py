@@ -15,6 +15,11 @@ class ms_ccpp_smi(Variable):
         "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=2",
     )
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep the annual SMI precise when it is stored as a monthly value.
+        self.dtype = np.dtype(np.float64)
+
     def formula(spm_unit, period, parameters):
         return spm_unit("hhs_smi", period)
 

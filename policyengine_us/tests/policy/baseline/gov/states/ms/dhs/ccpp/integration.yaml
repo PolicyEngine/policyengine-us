@@ -489,5 +489,52 @@
     # Annual maximum: 90,025 * 1.44 * 0.85 = 110,190.60.
     ms_ccpp_income_eligible: true
     ms_ccpp_eligible: true
-    # Monthly benefit at the exact-income fee: 150 * 52 / 12 - 110,190.60 / 12 * 4.5%.
-    ms_ccpp: 236.79
+    # FY 2027 fee: 110,000 * 4.5% / 12 = 412.50.
+    # Monthly benefit: 150 * 52 / 12 - 412.50 = 237.50.
+    ms_ccpp: 237.50
+
+- name: Case 14, a family of two pays the published fee at the October ceiling.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: &two_person_fy2027
+    people: &two_person_people
+      parent: &two_person_parent
+        age: {2026: 30}
+        employment_income: {2026: 52_034.45}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026: CENTER}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MS}
+        county: {2026: HINDS_COUNTY_MS}
+  output:
+    # 52,034.45 is eligible. The fee is 52,000 * 6.5% / 12 = 281.67.
+    ms_ccpp_copay: 281.67
+    # Monthly benefit: 150 * 52 / 12 - 281.67 = 368.33.
+    ms_ccpp: 368.33
+
+- name: Case 15, a November award uses the published 40,000 income row.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_person_fy2027
+    people:
+      <<: *two_person_people
+      parent: {<<: *two_person_parent, employment_income: {2026: 40_999}}
+  output:
+    # 40,999 is in the 40,000 row: 40,000 * 6.5% / 12 = 216.67.
+    ms_ccpp_copay: 216.67
+    # Monthly benefit: 150 * 52 / 12 - 216.67 = 433.33.
+    ms_ccpp: 433.33
