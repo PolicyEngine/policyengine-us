@@ -218,3 +218,28 @@
     # person2 age 14 > 13 and not disabled => ineligible child
     # person3 age 5 < 13 => eligible child => family eligible
     ct_c4k_eligible: true
+
+- name: An available other parent also disqualifies the only child in a TFA family
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 30
+      other_parent:
+        age: 31
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        ct_c4k_has_available_second_parent: true
+    spm_units:
+      family:
+        members: [applicant, other_parent, child]
+        ct_tfa_eligible: true
+    households:
+      home:
+        members: [applicant, other_parent, child]
+        state_code: CT
+  output:
+    # RCSA 17b-749-04(e)(5): zero eligible children even with TFA eligibility.
+    ct_c4k_eligible: false

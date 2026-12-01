@@ -19,4 +19,8 @@ class ct_c4k_eligible(Variable):
             has_eligible_child & income_eligible & asset_eligible & activity_eligible
         )
         tfa_eligible = spm_unit("ct_tfa_eligible", period)
-        return regular_eligible | tfa_eligible
+        has_available_second_parent = spm_unit.any(
+            spm_unit.members("ct_c4k_has_available_second_parent", period)
+        )
+        second_parent_blocks_care = has_available_second_parent & ~has_eligible_child
+        return (regular_eligible | tfa_eligible) & ~second_parent_blocks_care

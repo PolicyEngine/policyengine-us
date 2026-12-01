@@ -143,3 +143,45 @@
   output:
     # age 13 < 13 is false => ineligible (at threshold)
     ct_c4k_eligible_child: false
+
+- name: C8 Child has an available and capable second parent
+  period: 2026-01
+  input:
+    people:
+      working_parent:
+        age: 31
+        employment_income: 42_000
+      spouse:
+        age: 30
+        is_tax_unit_spouse: true
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 40
+        ct_c4k_has_available_second_parent: true
+    marital_units:
+      parents:
+        members: [working_parent, spouse]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [working_parent, spouse, child]
+    spm_units:
+      family:
+        members: [working_parent, spouse, child]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      home:
+        members: [working_parent, spouse, child]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    # RCSA 17b-749-04(e)(5): the available spouse makes the child ineligible.
+    # Zero eligible children and no TFA eligibility give a $0 monthly subsidy.
+    ct_c4k_eligible_child: [false, false, false]
+    ct_c4k_meets_activity_test: true
+    ct_c4k_eligible: false
+    ct_c4k: 0
