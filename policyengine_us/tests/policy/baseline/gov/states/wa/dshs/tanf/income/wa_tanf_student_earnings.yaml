@@ -11,6 +11,7 @@
         immigration_status: LEGAL_PERMANENT_RESIDENT
         years_since_us_entry: 2
         is_in_secondary_school: true
+        is_full_time_student: true
         employment_income_before_lsr:
           2026: 12_000
     households:
@@ -38,6 +39,7 @@
         age: 16
         immigration_status: CITIZEN
         is_in_secondary_school: true
+        is_full_time_student: true
         employment_income_before_lsr:
           2026: 12_000
     households:
@@ -67,6 +69,7 @@
         age: {2025: 16}
         immigration_status: {2025: CITIZEN}
         is_in_secondary_school: {2025: true}
+        is_full_time_student: {2025: true}
         employment_income_before_lsr:
           2025: 24_000
     households:
@@ -83,3 +86,207 @@
     # ($1,000 - $500) × 50% = $250. The grant is $570 - $250 = $320.
     wa_tanf_countable_earned_income: 250
     wa_tanf: 320
+
+- name: The school exclusion predates the October 2025 educational trust rule
+  period: 2025-10
+  input:
+    state_code: {2017: WA, 2024: WA, 2025: WA}
+    age: {2017: 16, 2024: 16, 2025: 17}
+    is_in_secondary_school: {2017: true, 2024: true, 2025: true}
+    is_full_time_student: {2017: true, 2024: true, 2025: true}
+    tanf_gross_earned_income: {2017-03: 1000, 2024-08: 1000, 2025-10: 1000, 2025-11: 1000}
+  output:
+    # In every month all $1,000 is excluded before the general disregard.
+    wa_tanf_gross_earned_income: {2017-03: 0, 2024-08: 0, 2025-10: 0, 2025-11: 0}
+    wa_tanf_countable_earned_income: {2017-03: 0, 2024-08: 0, 2025-10: 0, 2025-11: 0}
+
+- name: A half-time secondary student age 17 qualifies at 34 work hours
+  period: 2026-01
+  input: &part_time
+    state_code: WA
+    age: 17
+    is_in_secondary_school: true
+    is_full_time_student: false
+    weekly_hours_worked_before_lsr: 34
+    employment_income_before_lsr: 12_000
+  output: &excluded
+    # Exclude all $12,000 / 12 = $1,000 before the general disregard.
+    wa_tanf_gross_earned_income: 0
+    wa_tanf_countable_earned_income: 0
+
+- name: A secondary student age 17 qualifies at 35 work hours
+  period: 2026-01
+  input:
+    <<: *part_time
+    weekly_hours_worked_before_lsr: 35
+  output: *excluded
+
+- name: A full-time college student age 17 qualifies
+  period: 2026-01
+  input:
+    <<: *part_time
+    is_in_secondary_school: false
+    is_full_time_student: true
+    is_full_time_college_student: true
+  output: *excluded
+
+- name: A full-time secondary student age 18 making acceptable progress qualifies
+  period: 2026-01
+  input:
+    <<: *part_time
+    age: 18
+    is_full_time_student: true
+  output: *excluded
+
+- name: SFA excludes a qualifying 20-year-old student's wages
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, immigration_status: CITIZEN}
+      student:
+        age: 20
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+    households:
+      household: {members: [parent, student], state_code: WA}
+    spm_units:
+      spm_unit: {members: [parent, student]}
+  output:
+    # TANF and RCA count $1,000, with ($1,000 - $500) / 2 = $250 countable.
+    wa_tanf_gross_earned_income: 1000
+    wa_tanf_countable_earned_income: 250
+    # SFA excludes all $1,000 and pays $570 - $0 = $570.
+    wa_sfa_gross_earned_income: 0
+    wa_sfa_countable_income: 0
+    wa_sfa_eligible: true
+    wa_sfa: 570
+
+- name: SFA applies its additional student exclusion before both income tests
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, immigration_status: CITIZEN, employment_income_before_lsr: 12_000}
+      student:
+        age: 20
+        immigration_status: CITIZEN
+        wa_cash_assistance_school_status: QUALIFYING_SECONDARY
+        employment_income_before_lsr: 24_000
+    households:
+      household: {members: [parent, student], state_code: WA}
+    spm_units:
+      spm_unit: {members: [parent, student]}
+  output:
+    # $1,000 + $2,000 = $3,000 exceeds the $1,640 TANF and RCA limit.
+    wa_tanf_gross_earned_income: 3000
+    wa_tanf_income_eligible: false
+    # SFA excludes $2,000. $1,000 < $1,640 and ($1,000 - $500) / 2 = $250 < $570.
+    wa_sfa_gross_earned_income: 1000
+    wa_sfa_countable_income: 250
+    wa_sfa_eligible: true
+    wa_sfa: 320
+
+- name: A 20-year-old in secondary school who attends part time has countable wages
+  period: 2026-01
+  input:
+    state_code: WA
+    age: 20
+    is_in_secondary_school: true
+    is_full_time_student: false
+    employment_income_before_lsr: 12_000
+  output:
+    # $12,000 / 12 = $1,000 gross and ($1,000 - $500) / 2 = $250 countable.
+    wa_sfa_gross_earned_income: 1000
+    wa_sfa_countable_income: 250
+
+- name: A student who leaves school in June has countable wages in July
+  period: 2026-07
+  input:
+    state_code: {2026: WA}
+    age: {2026: 17}
+    is_in_secondary_school: {2026: true}
+    is_full_time_student: {2026: true}
+    wa_cash_assistance_school_status: {2026-06: QUALIFYING_SECONDARY, 2026-07: NOT_ENROLLED}
+    tanf_gross_earned_income: {2026-06: 1000, 2026-07: 1000}
+  output:
+    # June excludes $1,000. July counts $1,000 gross and ($1,000 - $500) / 2 = $250.
+    wa_tanf_gross_earned_income: {2026-06: 0, 2026-07: 1000}
+    wa_tanf_countable_earned_income: {2026-06: 0, 2026-07: 250}
+
+- name: Age on the first of the month controls the exclusion during a school break
+  period: 2026-07
+  input:
+    state_code: {2026: WA}
+    age: {2026: 17}
+    # The part-time student was enrolled before the break and plans to return.
+    # They turn 18 on July 6, so their age on July 1 is still 17.
+    wa_cash_assistance_school_status: {2026-07: ENROLLED, 2026-08: ENROLLED}
+    wa_cash_assistance_age: {2026-07: 17, 2026-08: 18}
+    tanf_gross_earned_income: {2026-07: 1000, 2026-08: 1000}
+  output:
+    # July excludes $1,000. August counts $1,000 gross and ($1,000 - $500) / 2 = $250.
+    wa_tanf_gross_earned_income: {2026-07: 0, 2026-08: 1000}
+    wa_tanf_countable_earned_income: {2026-07: 0, 2026-08: 250}
+
+- name: Age alone does not establish school attendance
+  period: 2026-01
+  input:
+    state_code: WA
+    age: 16
+    tanf_gross_earned_income: 1000
+  output:
+    # The $1,000 is gross and ($1,000 - $500) / 2 = $250 is countable.
+    wa_tanf_gross_earned_income: 1000
+    wa_tanf_countable_earned_income: 250
+
+- name: SFA excludes wages from a student in qualifying special education
+  period: 2026-01
+  input:
+    state_code: WA
+    age: 19
+    immigration_status: CITIZEN
+    wa_cash_assistance_school_status: SFA_SPECIAL_EDUCATION
+    tanf_gross_earned_income: 1000
+  output:
+    # SFA excludes $1,000 and pays the one-person standard of $450.
+    wa_sfa_gross_earned_income: 0
+    wa_sfa_countable_income: 0
+    wa_sfa: 450
+
+- name: RCA uses the student exclusion shared with TANF
+  period: 2026-01
+  input:
+    state_code: WA
+    age: 17
+    immigration_status: REFUGEE
+    years_since_us_entry: 0.2
+    is_in_secondary_school: true
+    is_full_time_student: false
+    tanf_gross_earned_income: 1000
+    wa_tanf_eligible: false
+    wa_sfa_eligible: false
+  output:
+    # Exclude $1,000. The one-person payment standard minus $0 is $450.
+    wa_tanf_gross_earned_income: 0
+    wa_tanf_countable_earned_income: 0
+    wa_rca_eligible: true
+    wa_rca: 450
+
+- name: Exclude each student before one family earned-income disregard
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 12_000}
+      student1: {age: 16, is_in_secondary_school: true, employment_income_before_lsr: 12_000}
+      student2: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 24_000}
+      nonstudent: {age: 16, employment_income_before_lsr: 2_400}
+    households:
+      household: {members: [parent, student1, student2, nonstudent], state_code: WA}
+    spm_units:
+      spm_unit: {members: [parent, student1, student2, nonstudent]}
+  output:
+    # Exclude the students' $1,000 and $2,000. Count $1,000 + $200 = $1,200 gross.
+    # Apply the family disregard once: ($1,200 - $500) / 2 = $350.
+    wa_tanf_gross_earned_income: 1200
+    wa_tanf_countable_earned_income: 350
