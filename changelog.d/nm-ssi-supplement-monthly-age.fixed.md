@@ -1,1 +1,1 @@
-Use each month's age to determine eligibility for New Mexico's SSI state supplement at age 18.
+Used each person's age in the payment month for New Mexico's SSI supplement, with annual age as a fallback when monthly age was omitted.
