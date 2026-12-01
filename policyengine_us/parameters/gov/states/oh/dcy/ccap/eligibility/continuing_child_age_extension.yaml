@@ -1,0 +1,14 @@
+description: Ohio increases the exclusive age limit by this amount for children continuing Publicly Funded Child Care.
+
+# The November 2, 2025 effective date falls in the November monthly period.
+values:
+  2000-01-01: 0
+  2025-11-01: 1
+
+metadata:
+  unit: year
+  period: year
+  label: Ohio PFCC continuing child age extension
+  reference:
+    - title: OAC 5180:6-1-02(B)(3)(a)-(b) — Application and qualification process for receipt of publicly funded child care benefits
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-02_20251102.pdf#page=5
