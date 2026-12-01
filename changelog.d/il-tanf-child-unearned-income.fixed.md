@@ -1,1 +1,1 @@
-Illinois TANF now counts a dependent child's unearned income when determining eligibility and calculating the grant.
+Counted participating children's nonexempt unearned income in both Illinois TANF budget steps and applied the investment profit, petty income, and whole-dollar budgeting rules.

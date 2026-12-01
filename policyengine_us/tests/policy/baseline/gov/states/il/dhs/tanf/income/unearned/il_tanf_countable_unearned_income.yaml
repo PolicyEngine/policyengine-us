@@ -7,12 +7,24 @@
   output:
     il_tanf_countable_unearned_income: 100
 
-- name: Case 2, unearned income counts regardless of tax-unit role.
-  period: 2023
+- name: Case 2, a participating dependent child's interest counts.
+  period: 2023-10
   input:
-    il_tanf_gross_unearned_income: 100
-    is_tax_unit_head_or_spouse: false
-    state_code: IL
+    people:
+      parent: {age: {2023: 30}}
+      child:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        taxable_interest_income: {2023: 1_200}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2023: IL}}
   output:
-    # The unit counts all $100 of gross unearned income.
+    il_tanf_payment_eligible_child: [false, true]
+    # The child's $1,200 of annual interest / 12 = $100 in both monthly budgets.
     il_tanf_countable_unearned_income: 100
+    il_tanf_countable_income_for_initial_eligibility: 100
+    il_tanf_countable_income_for_grant_calculation: 100
