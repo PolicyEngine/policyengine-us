@@ -1,0 +1,1 @@
+Exclude earnings of enrolled high school students from Florida School Readiness family income. Compare monthly income and the inclusive eligibility limit to the cent so families at the limit can qualify.

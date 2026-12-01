@@ -113,8 +113,7 @@
   output:
     is_fl_sr_income_eligible: false
 
-# Edge cases: boundaries set with a small dollar margin (not the round-trip
-# boundary) to avoid float32 drift. Family of 2 unless noted.
+# The next cases check income on either side of the limit. Family of 2 unless noted.
 #   entry (55% SMI) monthly = 3_212.13; exit (85% SMI) monthly = 4_964.20.
 
 - name: Case 6, applicant just below the 55% SMI entry limit is income eligible.
@@ -292,3 +291,56 @@
         state_code: FL
   output:
     is_fl_sr_income_eligible: true
+
+- name: Case 13, an eight-person family qualifies at exactly 55% of SMI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      sibling1:
+        age: 8
+      sibling2:
+        age: 8
+      sibling3:
+        age: 8
+      sibling4:
+        age: 8
+      sibling5:
+        age: 8
+      sibling6:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 78_223.817
+          max: 78_225.817
+          count: 3
+  output:
+    # The annual entry limit is 103_063 * (1.32 + 2 * 0.03) * 0.55 = 78_224.817.
+    # Monthly incomes round to 6_518.65, 6_518.73 and 6_518.82. The limit is 6_518.73.
+    is_fl_sr_income_eligible: [true, true, false]
+    is_fl_sr_eligible: [true, true, false]
+    # The copay is waived at these incomes (55_720 * 1.5 / 12 = 6_965).
+    # Eligible families receive min(12_000 / 12, 28 * 20) = 560.
+    fl_sr: [560, 560, 0]

@@ -8,6 +8,7 @@ class is_fl_sr_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.FL
     reference = (
+        "https://www.flsenate.gov/laws/statutes/2025/1002.81",
         "https://www.elclc.org/wp-content/uploads/2025/10/2025-2026-Sliding-Fee-Schedule-for-10012025-4-and-6-Percent.pdf#page=2",
         "https://flrules.elaws.us/fac/6m-4.200",
     )
@@ -20,4 +21,7 @@ class is_fl_sr_income_eligible(Variable):
         # New applicants enter at 55% SMI; enrolled families remain eligible
         # through 85% SMI at redetermination.
         income_limit = monthly_smi * where(enrolled, p.exit_smi_rate, p.entry_smi_rate)
-        return countable_income <= income_limit
+        # Compare monthly amounts to the cent at the inclusive limit.
+        rounded_income = np.round(countable_income.astype(np.float64), 2)
+        rounded_limit = np.round(income_limit, 2)
+        return rounded_income <= rounded_limit

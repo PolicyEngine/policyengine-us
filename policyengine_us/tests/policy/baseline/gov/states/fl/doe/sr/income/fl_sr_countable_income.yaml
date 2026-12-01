@@ -1,7 +1,6 @@
-# Florida School Readiness countable income = gross family income (no School
-# Readiness disregards; 6M-4.400 FAQ Q6). It sums the gross-income sources in
-# gov.states.fl.doe.sr.income.sources across the SPM unit. The variable is
-# MONTH-defined; YEAR income inputs auto-divide to a monthly value.
+# Florida School Readiness countable income applies the family income definition
+# in Fla. Stat. 1002.81(7) to the SPM unit. Annual income inputs are divided by
+# 12 to give monthly income.
 
 - name: Case 1, single earner gross monthly income.
   period: 2026-01
@@ -96,7 +95,7 @@
     # 16-year-old's wages and survivor benefits are excluded.
     fl_sr_countable_income: 2_500
 
-- name: Case 5, an 18-year-old's income IS counted (family income is members 18 or older).
+- name: Case 5, an 18-year-old outside secondary school has countable income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -119,3 +118,75 @@
   output:
     # Both adults (40 and 18) count: (24_000 + 12_000) / 12 = 3_000.
     fl_sr_countable_income: 3_000
+
+- name: Case 6, an enrolled high school student's wages are excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 35_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      student:
+        age: 18
+        is_in_secondary_school: true
+        employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [parent, child, student]
+    spm_units:
+      spm_unit:
+        members: [parent, child, student]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child, student]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    # Countable income is 35_000 / 12 = 2_916.67. The entry limit is
+    # 103_063 * 0.84 * 0.55 / 12 = 3_967.93.
+    fl_sr_countable_income: 2_916.67
+    is_fl_sr_income_eligible: true
+    is_fl_sr_eligible: true
+    # The copay is waived at 2_916.67 <= 27_320 * 1.5 / 12 = 3_415.
+    # min(12_000 / 12, 28 * 20) = 560.
+    fl_sr: 560
+
+- name: Case 7, an enrolled high school student's unearned income counts.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 35_000
+      child:
+        age: 4
+      student:
+        age: 18
+        is_in_secondary_school: true
+        employment_income: 9_000
+        self_employment_income: 2_000
+        sstb_self_employment_income: 1_500
+        farm_income: 500
+        tip_income: 2_000
+        interest_income: 600
+    spm_units:
+      spm_unit:
+        members: [parent, child, student]
+    households:
+      household:
+        members: [parent, child, student]
+        state_code: FL
+  output:
+    # The student's five earned sources total 15_000 and are excluded.
+    # Countable income is (35_000 + 600) / 12 = 2_966.67.
+    fl_sr_countable_income: 2_966.67
