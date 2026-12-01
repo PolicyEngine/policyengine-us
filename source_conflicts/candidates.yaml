@@ -6123,6 +6123,42 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
+- id: us-md:famli-wages-401k-deferrals
+  program: md-famli
+  years:
+    from: 2027
+    type: calendar
+  question: Do an employee's elective 401(k) deferrals count as wages for Maryland Family and Medical Leave Insurance
+    contributions?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. s. 8-101(aa)(1), (aa)(3)(iv)1, adopted by s. 8.3-101(r)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.01.14A(2)(a)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.01.14
+  - kind: guidance
+    citation: Maryland Labor, Employer's Quick Reference Guide, Taxable Contributions under IRS Section 125 Cafeteria
+      Plans and 401K plans
+    url: https://labor.maryland.gov/employment/empguide/empguide.pdf#page=19
+  readings:
+    statute: A deferral the employer pays into a qualified trust on the employee's behalf is a payment to such a trust,
+      so it falls outside wages.
+    other: A deferral taken from salary stays in wages. The regulation leaves out only deferred compensation not deducted
+      from salary, and the guide calls elective 401(k) deferrals taxable.
+  example: $60,000 of salary with a $4,000 deferral gives a $270 employee contribution under the regulation and guide,
+    versus $252 if the deferral comes out.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/payroll/famli/md_famli_taxable_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10674
+  state: ruled
+  note: Section 8-101(aa)(3)(iv)1 expressly excludes payments to qualifying trusts made on the employee's behalf.
+    The exclusion turns on the recipient and purpose of the payment. It does not distinguish a salary reduction from
+    another payment to the trust. The regulation addresses deferred compensation generally. The guide's instruction
+    to include elective deferrals reaches payments that the statute specifically excludes.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:

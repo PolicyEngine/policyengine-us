@@ -8,4 +8,16 @@ class taxsim_tfica(Variable):
     unit = USD
     definition_period = YEAR
 
-    adds = ["self_employment_tax", "employee_payroll_tax"]
+    def formula(tax_unit, period, parameters):
+        seca = add(tax_unit, period, ["self_employment_tax"])
+        if parameters(period).gov.contrib.ubi_center.flat_tax.abolish_payroll_tax:
+            return seca
+        return seca + add(
+            tax_unit,
+            period,
+            [
+                "employee_social_security_tax",
+                "employee_medicare_tax",
+                "additional_medicare_tax",
+            ],
+        )

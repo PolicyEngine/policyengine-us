@@ -13,6 +13,9 @@ class employer_cost_of_employment(Variable):
     unit = USD
 
     def formula(person, period, parameters):
-        return person("payroll_tax_gross_wages", period) + person(
-            "employer_payroll_tax", period
+        # Maryland FAMLI pickup is already part of payroll-tax wages.
+        return (
+            person("payroll_tax_gross_wages", period)
+            + person("employer_payroll_tax", period)
+            - person("md_famli_employer_pickup", period)
         )

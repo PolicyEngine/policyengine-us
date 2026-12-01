@@ -2248,6 +2248,18 @@ programs:
     variable: dc_gac
     parameter_prefix: gov.states.dc.dhc.gac
 
+  - id: md_famli
+    name: Maryland FAMLI
+    full_name: Maryland Family and Medical Leave Insurance
+    category: Taxes
+    agency: State
+    status: partial
+    coverage: MD
+    variable: md_employee_famli_contribution
+    parameter_prefix: gov.states.md.tax.payroll.famli
+    verified_years: "2027"
+    notes: Models employee and employer payroll contributions.
+
   - id: md_premium_assistance
     name: Maryland Premium Assistance
     full_name: Maryland State-Based Health Insurance Subsidies Program
