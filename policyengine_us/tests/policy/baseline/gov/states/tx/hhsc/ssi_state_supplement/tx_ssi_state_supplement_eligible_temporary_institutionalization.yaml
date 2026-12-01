@@ -1,0 +1,21 @@
+- name: Texas facility resident with full federal SSI during temporary institutionalization
+  # In the first full month of a certified stay of 90 days or less, prior SSI
+  # and documented home expenses allow the $994 federal rate to continue.
+  # Texas pays $45 ($75 - $30) only under the reduced facility standard.
+  period: 2026-03
+  input:
+    age:
+      2026: 70
+    state_code:
+      2026: TX
+    is_in_medicaid_facility: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    receives_ssi: true
+    ssi: 994
+  output:
+    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    ssi_countable_income_monthly: 0
+    meets_ssi_resource_test: true
+    tx_ssi_state_supplement_eligible: false
+    tx_ssi_state_supplement: 0

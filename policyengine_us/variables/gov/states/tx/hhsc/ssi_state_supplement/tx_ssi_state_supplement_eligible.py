@@ -16,17 +16,19 @@ class tx_ssi_state_supplement_eligible(Variable):
         "https://www.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/h-6000-co-payment-ssi-cases",
         "https://www.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/h-1500-personal-needs-allowance",
         "https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(f)(5)",
+        "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-B/section-416.212#p-416.212(b)(1)",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500520140",
+        "https://www.govinfo.gov/content/pkg/STATUTE-101/pdf/STATUTE-101-Pg1330.pdf#page=306",
     )
 
     def formula(person, period, parameters):
         # 1 TAC 358.381(c)(2): "For a person receiving the reduced SSI federal
         # benefit rate, HHSC issues a supplement to give the person a PNA at
         # the minimum level set by the HHSC executive commissioner." The
-        # reduced rate is SSI's medical treatment facility rate (20 CFR
-        # 416.414), so a facility resident still on the full rate, as in the
-        # month of entry (H-6000), receives no supplement.
+        # reduced standard is SSI's medical treatment facility rate (20 CFR
+        # 416.414).
         arrangement = person("ssi_federal_living_arrangement", period)
-        on_reduced_rate = (
+        has_facility_arrangement = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )
         # H-6000: the resident "remains eligible for SSI if their countable
@@ -52,4 +54,13 @@ class tx_ssi_state_supplement_eligible(Variable):
         )
         receives_ssi = person("receives_ssi", period)
         in_facility = person("is_in_medicaid_facility", period)
-        return (eligible_for_ssi | receives_ssi) & on_reduced_rate & in_facility
+        return (
+            (eligible_for_ssi | receives_ssi) & has_facility_arrangement & in_facility
+        )
+
+    def formula_1988_07_01(person, period, parameters):
+        eligible = tx_ssi_state_supplement_eligible.formula(person, period, parameters)
+        # SSI can continue at the full rate during temporary institutionalization.
+        # A payment above the reduced standard rules out the Texas supplement.
+        facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
+        return eligible & (person("ssi", period) <= facility_rate)
