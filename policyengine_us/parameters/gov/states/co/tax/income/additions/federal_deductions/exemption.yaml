@@ -7,9 +7,12 @@ metadata:
   reference:
   # 2022: C.R.S. 39-22-104(3)(p)(I)-(II) ($30,000 single / $60,000 joint)
   # 2023-2025: C.R.S. 39-22-104(3)(p.5)(I)(A)-(B) ($12,000 single / $16,000 joint)
-  # 2026+: C.R.S. 39-22-104(3)(p.7)(I)(A)-(B) ($1,000 single / $2,000 joint),
-  # added by section 18 of HB25-1274 after voters passed Proposition MM in
-  # November 2025.
+  # 2026+: C.R.S. 39-22-104(3)(p.7)(I)(A)-(B) ($1,000 single / $2,000 joint).
+  # Section 18 of HB25-1274 provided for these limits. Section 20(6) made
+  # section 18 effective on the date of the governor's official declaration
+  # of the vote if voters approved Proposition MM. Voters approved it on
+  # November 4, 2025. The limits apply to tax years beginning on or after
+  # January 1, 2026.
   - title: "C.R.S. 39-22-104(3)(p), (3)(p.5)(I), and (3)(p.7)(I), Colorado Revised Statutes 2025 #page 382,384-385"
     href: https://olls.info/crs/crs2025-title-39.pdf#page=382
   - title: HB25-1274 SECTION 18 (Session Laws of Colorado 2025, Chapter 402)
