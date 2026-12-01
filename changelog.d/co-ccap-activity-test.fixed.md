@@ -1,1 +1,1 @@
-Require an eligible activity for Colorado child care assistance. Count reported basic education and technical training, assess co-resident caretakers, and use monthly verified work, approved activities, and waivers when available.
+Require an eligible activity for Colorado child care assistance. Count reported basic education and technical training, include co-resident caretaker spouses when a parent link is missing, and evaluate monthly wage and business work separately. When only some eligible children meet the activity requirement, pay only for those children.

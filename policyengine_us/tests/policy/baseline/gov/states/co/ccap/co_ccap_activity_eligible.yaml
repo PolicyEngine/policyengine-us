@@ -977,7 +977,7 @@
     spm_units: *activity_single
     tax_units: *activity_single
     households: *activity_home
-  # Annual wages: $7,800 / 520 hours = $15. January: $600 / 40 = $15.
+  # January wages: $600 / 40 hours = $15 per hour.
   # The 120 January hours in the separate loss-making business do not count.
   output: {co_ccap_activity_eligible: true}
 
@@ -996,7 +996,7 @@
     spm_units: *activity_single
     tax_units: *activity_single
     households: *activity_home
-  # Annual: $12,000 tax profit + $6,000 equipment depreciation = $18,000.
+  # The verified CCCAP profit is separate from the $12,000 annual tax profit.
   # January CCCAP profit: $1,500 / 160 hours = $9.375, above $7.25.
   output: {co_ccap_activity_eligible: true}
 
@@ -1096,3 +1096,109 @@
   # June precedes July 1. In July one qualifying treatment activity counts.
   output:
     co_ccap_activity_eligible: {"2026-06": false, "2026-07": true}
+
+- name: Denver teen parent with reported K-12 enrollment receives care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_k12_school: true}
+      child: &activity_one_parent_child {<<: *activity_child, person_id: 2, parent_1_id: 1}
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # One enrolled caretaker. $12,000 / 12 - $0 fee = $1,000.
+  output:
+    co_ccap_in_eligible_education: {2026: [true, false]}
+    co_ccap_activity_eligible: true
+    co_ccap_eligible: true
+    co_ccap_subsidy: 1000
+
+- name: Denver parent with reported full-time enrollment receives care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_student: true}
+      child: *activity_one_parent_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # One enrolled caretaker. $12,000 / 12 - $0 fee = $1,000.
+  output:
+    co_ccap_in_eligible_education: {2026: [true, false]}
+    co_ccap_activity_eligible: true
+    co_ccap_eligible: true
+    co_ccap_subsidy: 1000
+
+- name: The inactive stepfather counts alongside the linked mother
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2, tax_unit_role_input: SPOUSE}
+      child: {<<: *activity_child, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    tax_units: *activity_three
+    households: *activity_three_home
+  # Both share custody and support the child. Only 1 of 2 caretakers qualifies.
+  output: {co_ccap_activity_eligible: false, co_ccap_eligible: false, co_ccap_subsidy: 0}
+
+- name: Zero business hours leave ongoing wage work eligible
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, co_ccap_business_hours: 0}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $30,000 / (40 × 52) > $7.25. $12,000 / 12 - $128 fee = $872.
+  output: {co_ccap_activity_eligible: true, co_ccap_eligible: true, co_ccap_subsidy: 872}
+
+- name: Zero wage hours leave ongoing business work eligible
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52, co_ccap_work_hours: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The business earns $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_activity_eligible: true}
+
+- name: A verified wage month takes precedence over annual wage earnings
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, co_ccap_work_hours: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # Zero wage hours in January and $0 in business earnings give no qualifying work.
+  output: {co_ccap_activity_eligible: false}
+
+- name: A protected break counts only in the reported month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-01": PROTECTED_BREAK}}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # One covered activity in January and zero in February.
+  output: {co_ccap_activity_eligible: {"2026-01": true, "2026-02": false}}
+
+- name: A business launch counts only in the approved month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-01": BUSINESS_LAUNCH}}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # One approved activity in January and zero in February.
+  output: {co_ccap_activity_eligible: {"2026-01": true, "2026-02": false}}

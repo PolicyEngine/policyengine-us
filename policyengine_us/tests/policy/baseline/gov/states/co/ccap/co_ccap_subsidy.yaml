@@ -19,3 +19,25 @@
   output:
     co_ccap_subsidy:
       2022-12: 1_400
+
+- name: A qualifying caretaker releases only their child's care charges
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      child: {age: 3, person_id: 2, parent_1_id: 1, pre_subsidy_childcare_expenses: 4800}
+      other: {age: 30, person_id: 3}
+      other_child: {age: 3, person_id: 4, parent_1_id: 3, pre_subsidy_childcare_expenses: 7200}
+    tax_units:
+      family: {members: [parent, child]}
+      other_family: {members: [other, other_child]}
+    spm_units: {family: {members: [parent, child, other, other_child]}}
+    households: {home: {members: [parent, child, other, other_child], state_code: CO, county: DENVER_COUNTY_CO}}
+  # Both children pass the age and dependency screen. Only the first child's
+  # caretaker qualifies, so pay $4,800 / 12 - $0 = $400 of the $1,000 bill.
+  output:
+    co_ccap_child_eligible: [false, true, false, true]
+    co_ccap_activity_eligible: true
+    co_ccap_parent_fee: 0
+    co_ccap_eligible: true
+    co_ccap_subsidy: 400

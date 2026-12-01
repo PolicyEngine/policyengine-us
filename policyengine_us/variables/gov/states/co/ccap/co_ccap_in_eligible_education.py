@@ -6,8 +6,9 @@ class co_ccap_in_eligible_education(Variable):
     entity = Person
     label = "Enrolled in education or training that counts as a Colorado Child Care Assistance Program activity"
     documentation = (
-        "Defaults to reported secondary school or equivalent, technical "
-        "training, or full- or part-time college enrollment. Set to true "
+        "Defaults to reported K-12, secondary school or equivalent, technical "
+        "training, full-time student, or full- or part-time college enrollment. "
+        "Set to true "
         "for other qualifying basic education or training and to false "
         "for graduate school or a second bachelor's degree. Use "
         "co_ccap_education_weeks_remaining to report when the county "
@@ -23,9 +24,18 @@ class co_ccap_in_eligible_education(Variable):
     )
 
     def formula(person, period, parameters):
-        return (
+        enrollment = (
             person("is_full_time_college_student", period)
             | person("is_part_time_college_student", period)
             | person("is_in_secondary_school", period)
             | person("technical_institution_student", period)
         )
+
+        # These legacy inputs also have age-based defaults. Count only
+        # the values supplied for this year.
+        branch = person.simulation.branch_name
+        for name in ("is_in_k12_school", "is_full_time_student"):
+            value = person(name, period)
+            if period in person.get_holder(name).get_input_periods(branch):
+                enrollment |= value
+        return enrollment
