@@ -135,3 +135,71 @@
     # The child and the unborn child count once each ($421 x 12).
     co_tanf_need_standard: [3_972, 5_052]
     co_tanf_count_children: [1, 2]
+
+- name: An 18-year-old secondary student living with only their own child is the caretaker.
+  period: 2026
+  input:
+    people:
+      parent: {age: 18, is_parent: true, is_in_secondary_school: true, is_full_time_student: true}
+      child: {age: 2}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    # One caretaker and one child give $331 x 12 in need and $488 x 12 in cash at zero income.
+    co_tanf_count_caretakers: 1
+    co_tanf_count_children: 1
+    co_tanf_need_standard: 3_972
+    co_tanf_grant_standard: 5_856
+    co_tanf: 5_856
+
+- name: An 18-year-old parent with a resident parent can also qualify as a dependent student.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 35, person_id: 1}
+      student: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+      child: {age: 2, person_id: 3, parent_1_id: 2}
+    spm_units:
+      family: {members: [grandparent, student, child]}
+    households:
+      home: {members: [grandparent, student, child], state_code: CO}
+  output:
+    # The student and their child count once each; disregard the student's $100 x 12 wages.
+    co_tanf_count_children: 2
+    co_tanf_countable_gross_earned_income: 0
+
+- name: The older student count applies in calendar year 2018.
+  period: 2018
+  input:
+    people:
+      parent: {age: 35}
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # Count one child and one caretaker, so annual need is $331 x 12.
+    co_tanf_count_children: 1
+    co_tanf_need_standard: 3_972
+
+- name: An 18-year-old expected to finish at 19 is outside the student age exception.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        co_tanf_expected_to_finish_school_before_19: false
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # Zero children and two adults give a need standard of $357 x 12.
+    co_tanf_count_children: 0
+    co_tanf_need_standard: 4_284

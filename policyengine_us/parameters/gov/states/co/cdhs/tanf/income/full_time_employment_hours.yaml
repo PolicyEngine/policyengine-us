@@ -1,6 +1,6 @@
 description: Colorado Works uses this usual weekly hours threshold as a proxy for full-time employment when applying the student earnings disregard.
 values:
-  2018-09-01: 35
+  2018-01-01: 35
 metadata:
   unit: hour
   period: week

@@ -1,6 +1,6 @@
 description: Colorado Works counts qualifying full-time secondary students as dependent children below this age.
 values:
-  2018-09-01: 19
+  2018-01-01: 19
 metadata:
   unit: year
   period: year

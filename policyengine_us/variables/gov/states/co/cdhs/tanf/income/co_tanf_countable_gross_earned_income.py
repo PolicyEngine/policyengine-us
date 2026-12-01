@@ -18,21 +18,24 @@ class co_tanf_countable_gross_earned_income(Variable):
         sources = parameters(period).gov.states.co.cdhs.tanf.income.earned
         return add(spm_unit, period, sources)
 
-    def formula_2018_09_01(spm_unit, period, parameters):
+    def formula_2018(spm_unit, period, parameters):
         p = parameters(period).gov.states.co.cdhs.tanf.income
         person = spm_unit.members
         earnings = add(person, period, p.earned)
         dependent_child = person("is_child", period) | person(
             "co_tanf_is_older_dependent_student", period
         )
-        in_school = (
-            person("is_in_secondary_school", period)
-            | person("is_full_time_college_student", period)
-            | person("is_part_time_college_student", period)
+        secondary = person("is_in_secondary_school", period)
+        full_time_college = person("is_full_time_college_student", period)
+        part_time_college = person("is_part_time_college_student", period)
+        in_school = secondary | full_time_college | part_time_college
+        full_time_student = full_time_college | (
+            secondary & person("is_full_time_student", period)
         )
-        full_time_student = person("is_full_time_student", period)
-        part_time_worker = (
-            person("weekly_hours_worked", period) < p.full_time_employment_hours
-        )
+
+        # Zero is the default for missing hours and cannot establish
+        # part-time employment for a student reporting earnings.
+        hours = person("weekly_hours_worked", period)
+        part_time_worker = (hours > 0) & (hours < p.full_time_employment_hours)
         exempt = dependent_child & in_school & (full_time_student | part_time_worker)
         return spm_unit.sum(where(exempt, 0, earnings))

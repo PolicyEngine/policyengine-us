@@ -1,1 +1,1 @@
-Count qualifying 18-year-old secondary students as children when setting Colorado Works need and grant standards. Disregard qualifying dependent students’ earnings.
+Corrected how Colorado Works counts dependent students for its need and grant standards and disregards their earnings.
