@@ -81,3 +81,65 @@
     # The SSI child establishes the case but is not a payable member, and
     # no caretaker is present, so the unit is empty and nothing is paid.
     mo_tanf_eligible: false
+
+- name: A unit with an undocumented parent and child receives no grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [parent, child]
+        state_code: MO
+  output:
+    # Under DSS Manual 0210.005.10(3)(e), 0 members meet the status rule.
+    # The unit is ineligible and the grant is $0.
+    mo_tanf_eligible: false
+    mo_tanf: 0
+
+- name: A citizen parent cannot qualify through an undocumented only child
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+      child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [parent, child]
+        state_code: MO
+  output:
+    # Under RSMo 208.040(1) and DSS Manual 0210.005.10(3)(e), 0 children
+    # meet the status rule. The unit is ineligible and the grant is $0.
+    mo_tanf_eligible: false
+    mo_tanf: 0
+
+- name: A citizen child on SSI cannot qualify an undocumented caretaker
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 5
+        immigration_status: CITIZEN
+        receives_ssi: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: MO
+  output:
+    # Under DSS Manual 0210.005.10(1) and (3)(e), SSI excludes the child
+    # from cash and the parent fails the status rule. The unit has 0
+    # payable members and receives $0.
+    mo_tanf_eligible: false
+    mo_tanf: 0
