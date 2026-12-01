@@ -1,0 +1,19 @@
+description: Michigan floors these income sources at zero for each member of the Child Development and Care program group.
+values:
+  2015-01-01: []
+  2024-06-01:
+    - rental_income
+  2026-10-01:
+    - rental_income
+    - self_employment_income
+    - sstb_self_employment_income
+
+metadata:
+  unit: list
+  period: year
+  label: Michigan CDC income sources subject to a zero floor
+  reference:
+    - title: Michigan Bridges Eligibility Manual 502, Income from Self-Employment, p. 3
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/502.pdf#page=3
+    - title: Michigan Bridges Eligibility Manual 504, Income from Rental/Room and Board, p. 4
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/504.pdf#page=4
