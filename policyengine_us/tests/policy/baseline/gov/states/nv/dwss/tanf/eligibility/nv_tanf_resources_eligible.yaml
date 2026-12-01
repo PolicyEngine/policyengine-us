@@ -86,6 +86,132 @@
     # The eligible unit receives $320 - $0. The ineligible unit receives $0.
     nv_tanf: [320, 0]
 
+- name: Countable land under the state plan effective December 31 2020
+  period: 2021-01
+  input:
+    state_code: {"2021": NV}
+    spm_unit_cash_assets: {"2021": 0}
+    household_other_real_estate_equity: {"2021": 10_001}
+  output:
+    # $0 + $10,001 > $10,000 in the first full month of the plan.
+    nv_tanf_resources_eligible: false
+
+- name: Countable land before and after the November 2024 manual reissue
+  period: 2024-11
+  input:
+    people:
+      parent: {age: {"2024": 30}}
+      child: {age: {"2024": 10}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: {"2024": 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2024": NV}
+        household_other_real_estate_equity: {"2024": 10_001}
+  output:
+    # $0 + $10,001 > $10,000 in both months, so the grant is $0.
+    nv_tanf_resources_eligible: {2024-11: false, 2024-12: false}
+    nv_tanf: {2024-11: 0, 2024-12: 0}
+
+- name: Underwater land cannot offset cash above the limit
+  period: 2026-01
+  input:
+    state_code: NV
+    spm_unit_cash_assets: 11_000
+    household_other_real_estate_equity: -1_000
+  output:
+    # $11,000 + max($0, -$1,000) = $11,000 > $10,000.
+    nv_tanf_resources_eligible: false
+
+- name: Underwater land cannot offset positive rental equity
+  period: 2026-01
+  input:
+    state_code: NV
+    spm_unit_cash_assets: 4_000
+    household_other_real_estate_equity: -1_000
+    household_rental_property_equity: 6_001
+  output:
+    # $4,000 + max($0, -$1,000) + $6,001 = $10,001 > $10,000.
+    nv_tanf_resources_eligible: false
+
+- name: The usual Nevada home is exempt at the cash limit
+  period: 2026-01
+  input:
+    state_code: NV
+    spm_unit_cash_assets: 10_000
+    home_equity: 100_000
+  output:
+    # $10,000 cash + $0 countable home equity = $10,000.
+    nv_tanf_resources_eligible: true
+
+- name: Saleable rental property without an exemption counts
+  period: 2026-01
+  input:
+    state_code: NV
+    household_rental_property_equity: 10_001
+  output:
+    # $0 cash + $10,001 rental equity > $10,000.
+    nv_tanf_resources_eligible: false
+
+- name: A lodger's property counts only for the unit that owns it
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 10}
+      lodger: {age: 40}
+      neighbor: {age: 35}
+    spm_units:
+      family: {members: [parent, child]}
+      lodger_unit:
+        members: [lodger]
+        nv_tanf_real_property_equity: 10_001
+      neighbor_unit: {members: [neighbor]}
+    households:
+      shared_home:
+        members: [parent, child, lodger]
+        state_code: NV
+        household_other_real_estate_equity: 10_001
+      neighbor_home:
+        members: [neighbor]
+        state_code: NV
+        household_other_real_estate_equity: 10_001
+  output:
+    # The family has $0 + $0. The lodger and neighbor each have $0 + $10,001 > $10,000.
+    nv_tanf_resources_eligible: [true, false, false]
+
+- name: Approved good-faith sale equity counts again in the seventh month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {"2026": 30}}
+      child: {age: {"2026": 10}}
+    spm_units:
+      family:
+        members: [parent, child]
+        # The family signed Form 2651 and the property is still unsold in July.
+        nv_tanf_exempt_real_property_equity:
+          2026-01: 10_001
+          2026-02: 10_001
+          2026-03: 10_001
+          2026-04: 10_001
+          2026-05: 10_001
+          2026-06: 10_001
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": NV}
+        household_other_real_estate_equity: {"2026": 10_001}
+  output:
+    # Months 1–6: $0 cash + $10,001 equity - $10,001 exempt = $0.
+    # Month 7: $0 cash + $10,001 equity - $0 exempt > $10,000.
+    nv_tanf_resources_eligible: {2026-01: true, 2026-06: true, 2026-07: false}
+    # January pays $320 - $0 income. July pays $0 after the resource test.
+    nv_tanf: {2026-01: 320, 2026-07: 0}
+
 - name: No assets (eligible)
   period: 2025-01
   input:
