@@ -492,3 +492,40 @@
     mt_tanf_eligible: true
     # TANF = 575.17
     mt_tanf: 575.17
+
+- name: A parent with three children receives wages and alimony
+  period: 2023-07
+  input:
+    people:
+      parent:
+        age: {2023: 40}
+        employment_income_before_lsr: {2023: 7_200}
+        alimony_income: {2023: 1_200}
+        weekly_hours_worked: {2023: 35}
+        is_tax_unit_head_or_spouse: {2023: true}
+      child1:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+      child2:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+      child3:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2023: MT}
+  output:
+    # Monthly wages are 7,200 / 12 = 600 and alimony is 1,200 / 12 = 100.
+    mt_tanf_gross_earned_income_person: [600, 0, 0, 0]
+    mt_tanf_gross_unearned_income_person: [100, 0, 0, 0]
+    # (600 - 200) * 0.75 + 100 = 400.
+    mt_tanf_countable_income: 400
+    # The four-person standard is 30,000 * 0.35 / 12 = 875.
+    mt_tanf_payment_standard: 875
+    # 875 - 400 = 475.
+    mt_tanf: 475

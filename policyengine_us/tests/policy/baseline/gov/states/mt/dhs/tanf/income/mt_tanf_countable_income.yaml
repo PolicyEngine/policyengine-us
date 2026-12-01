@@ -31,7 +31,7 @@
   output:
     mt_tanf_countable_income: 0
 
-- name: Case 4, child support expense deducted from unearned income.
+- name: Case 4, child support expense is deducted from combined earned and unearned income.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
@@ -49,7 +49,48 @@
         members: [person1]
         state_code: MT
   output:
-    # max(600 - 0, 0) + 100 = 700
-    # Note: child_support_expense is deducted in mt_tanf_gross_unearned_income,
-    # but here mt_tanf_gross_unearned_income is mocked directly as 100.
-    mt_tanf_countable_income: 700
+    # 600 + 100 - (1,200 / 12) = 600.
+    mt_tanf_countable_income: 600
+
+- name: An earnings-only household deducts support paid for a child outside the household
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        child_support_expense: {2026: 2_400}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # Monthly wages are 9,600 / 12 = 800, below the two-person gross limit of 1,162.
+    mt_tanf_gross_earned_income_person: [800, 0]
+    mt_tanf_gmi_eligible: true
+    # (800 - 200) * 0.75 = 450. Then 450 - (2,400 / 12) = 250.
+    mt_tanf_countable_income: 250
+
+- name: Child support paid above combined income leaves zero countable income
+  period: 2023-01
+  input:
+    people:
+      parent:
+        employment_income_before_lsr: 4_800
+        alimony_income: 1_200
+        child_support_expense: 3_600
+    households:
+      household:
+        members: [parent]
+        state_code: MT
+  output:
+    # (400 - 200) * 0.75 + 100 - 300 = -50, floored at zero.
+    mt_tanf_countable_income: 0

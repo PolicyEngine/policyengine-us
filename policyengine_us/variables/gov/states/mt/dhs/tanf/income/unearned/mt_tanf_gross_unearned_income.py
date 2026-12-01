@@ -18,3 +18,7 @@ class mt_tanf_gross_unearned_income(Variable):
         gross_unearned = add(spm_unit, period, ["mt_tanf_gross_unearned_income_person"])
         child_support_expense = add(spm_unit, period, ["child_support_expense"])
         return max_(gross_unearned - child_support_expense, 0)
+
+    def formula_2018_01_01(spm_unit, period, parameters):
+        gross_unearned = add(spm_unit, period, ["mt_tanf_gross_unearned_income_person"])
+        return max_(gross_unearned, 0)
