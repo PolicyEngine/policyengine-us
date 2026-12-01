@@ -175,18 +175,12 @@ def joint_itemization(tax_unit, period, parameters):
             inherit_calculated=False,
         )
         try:
-            if (allowable & (state == "HI")).any():
-                eligibility = branch.calculate(
-                    "hi_itemized_deductions_eligible"
-                    if trial == "itemized"
-                    else "hi_required_to_itemize",
-                    period,
-                )
-                allowable &= (state != "HI") | (
-                    eligibility
-                    if trial == "itemized"
-                    else (keep_automatic | ~eligibility)
-                )
+            hawaii = (state == "HI") & allowable
+            hi_itemizes = (
+                branch.calculate("hi_itemizes_effective", period)
+                if hawaii.any()
+                else False
+            )
             ny_items = (state == "NY") & (
                 (methods == ITEMIZED) | (keep_automatic & (native_supplied == ITEMIZED))
             )
@@ -228,6 +222,10 @@ def joint_itemization(tax_unit, period, parameters):
             keep_automatic
             | (native_supplied == AUTOMATIC)
             | (native_supplied == methods)
+        )
+        # Match filed elections before applying Hawaii's mandatory itemization.
+        methods = np.where(
+            hawaii & ~keep_automatic, np.where(hi_itemizes, ITEMIZED, STANDARD), methods
         )
         methods = np.where(ny_recomputed & ~keep_automatic, STANDARD, methods)
         choices.append(
