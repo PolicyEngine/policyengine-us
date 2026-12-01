@@ -13,10 +13,11 @@ class ky_ssp(Variable):
         "https://apps.legislature.ky.gov/law/kar/titles/921/002/015/",
         "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=7671",
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5",
+        "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ky.pdf#page=1",
     )
 
     def formula(person, period, parameters):
-        # §8(2): supplement = max(0, standard_of_need − countable_income).
+        # Deduct federal SSI and other countable income from the standard.
         # ky_ssp_countable_income mirrors federal SSI countable income but
         # omits the $20 general exclusion per §8(8).
         #
@@ -34,5 +35,6 @@ class ky_ssp(Variable):
         # differs.
         payment_standard = person("ky_ssp_payment_standard", period)
         countable_income = person("ky_ssp_countable_income", period)
+        federal_ssi = person("ssi", period)
         eligible = person("ky_ssp_eligible", period)
-        return max_(0, payment_standard - countable_income) * eligible
+        return max_(0, payment_standard - countable_income - federal_ssi) * eligible

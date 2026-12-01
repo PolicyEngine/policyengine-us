@@ -186,7 +186,9 @@
     # eligible" — here only person1 is SSP-eligible.
     ky_ssp: [1_610, 0]
 
-# 921 KAR 2:015 Section 9(1)(c): the caretaker standard is $1,606 for an eligible couple both receiving care, or $803 per spouse, and $1,056 for an individual. No countable income reduces these standards.
+# 921 KAR 2:015 Section 9(1)(c): the caretaker standard is $1,606 for
+# an eligible couple both receiving care, or $803 per spouse, and
+# $1,056 for an individual.
 # https://apps.legislature.ky.gov/law/kar/titles/921/002/015/
 - name: Kentucky recognizes a caretaker couple alongside another aged adult
   period: 2026-01
@@ -225,4 +227,18 @@
   output:
     ky_ssp_claim_type: [COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE, INDIVIDUAL]
     ky_ssp_payment_standard: [803, 803, 1056]
-    ky_ssp: [803, 803, 1056]
+    # Each spouse: $803 − $745.50 = $57.50. Third adult: $1,056 − $994 = $62.
+    ky_ssp: [57.50, 57.50, 62]
+
+- name: Federal SSI and countable income together can exhaust the standard.
+  period: 2026-01
+  input:
+    state_code: KY
+    ky_ssp_eligible: true
+    ky_ssp_payment_standard: 1_610
+    ky_ssp_countable_income: 1_500
+    ssi: 200
+  output:
+    # SSA Kentucky, p. 49: max(0, $1,610 − $1,500 − $200) = $0/mo.
+    # https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ky.pdf#page=1
+    ky_ssp: 0
