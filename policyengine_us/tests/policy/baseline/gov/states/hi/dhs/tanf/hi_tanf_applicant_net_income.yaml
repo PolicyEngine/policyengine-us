@@ -1,0 +1,84 @@
+- name: Unearned amounts round separately before the initial test.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        child_support_received: 7209
+        alimony_income: 2217
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, child]
+  output:
+    # Floor each separate source: floor(600.75) + floor(184.75) = 784.
+    # This meets the 784 two-person standard and leaves a zero payment.
+    hi_tanf_gross_income: 784
+    hi_tanf_countable_income: 784
+    hi_tanf_applicant_net_income: 784
+    hi_tanf_eligible: true
+    hi_tanf: 0
+  absolute_error_margin: 0.001
+
+- name: Applicant net screen applies in February 2010.
+  period: 2010-02
+  input:
+    people:
+      parent:
+        age: {2010: 35}
+        is_citizen_or_legal_immigrant: {2010: true}
+        employment_income_before_lsr:
+          2010: 20160
+      child:
+        age: {2010: 8}
+        is_citizen_or_legal_immigrant: {2010: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2010: HI}
+    spm_units:
+      unit:
+        members: [parent, child]
+  output:
+    # Income rules amended January 13, 2010. In February, 1680 - 336 - 200
+    # - floor(1144 × .36) = 733, above floor(1265 × .48) = 607.
+    hi_tanf_gross_income: 1680
+    hi_tanf_applicant_net_income: 733
+    hi_tanf_eligible: false
+  absolute_error_margin: 0.001
+
+- name: Applicant cannot deduct care for an excluded SSI adult.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 32
+        employment_income_before_lsr:
+          2026: 18000
+      child:
+        age: 8
+      disabled_adult:
+        age: 40
+        is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        ssi: 900
+        receives_ssi: true
+        care_expenses: 2100
+    households:
+      household:
+        members: [parent, child, disabled_adult]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, child, disabled_adult]
+  output:
+    # The SSI recipient's 175 care is excluded. 1500 - 300 - 200 - 360 = 640.
+    hi_tanf_dependent_care_deduction: 0
+    hi_tanf_applicant_net_income: 640
+  absolute_error_margin: 0.001

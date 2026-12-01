@@ -117,4 +117,58 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_applicant_net_income: 0
     hi_tanf_eligible: true
-    hi_tanf: 627.44
+    # Full two-person standard: floor(1,265 x 0.62) = 784.
+    hi_tanf: 784
+
+- name: Part-time college student under 18 and working 20 hours.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 17
+        is_part_time_college_student: true
+        is_full_time_student: false
+        weekly_hours_worked_before_lsr: 20
+        employment_income_before_lsr:
+          2026: 30000
+    households:
+      household:
+        members: [parent, student]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, student]
+  output:
+    # At 17, part-time college and 20 work hours exempt all $2,500.
+    # The applicant has $0 countable income and receives floor(1,265 × .62) = 784.
+    hi_tanf_gross_income: 0
+    hi_tanf_applicant_net_income: 0
+    hi_tanf_countable_income: 0
+    hi_tanf_gross_income_eligible: true
+    hi_tanf: 784
+  absolute_error_margin: 0.001
+
+- name: Gross wages round down before comparison.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr:
+          2026: 28086.0
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, child]
+  output:
+    # One wage source rounds from 2,340.50 to 2,340, below 1,265 × 1.85.
+    hi_tanf_gross_income: 2340
+    hi_tanf_gross_income_eligible: true
+  absolute_error_margin: 0.001

@@ -1,0 +1,12 @@
+description: Hawaii counts this many weekly hours as full-time employment for financial assistance.
+
+values:
+  2007-07-01: 32
+
+metadata:
+  unit: hour
+  period: month
+  label: Hawaii TANF full-time weekly hours
+  reference:
+    - title: HAR § 17-676-2
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=6

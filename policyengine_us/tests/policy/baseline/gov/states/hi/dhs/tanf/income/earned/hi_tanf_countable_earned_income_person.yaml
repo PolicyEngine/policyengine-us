@@ -132,5 +132,83 @@
     hi_tanf_countable_earned_income_person: [0, 0]
     hi_tanf_gross_earned_income_person: [0, 0]
     hi_tanf_countable_earned_income: 0
-    # The grant is $1,265 x 0.62 x 0.80 - $0 = $627.44.
-    hi_tanf: 627.44
+    # The grant is floor($1,265 x 0.62 x 0.80) - $0 = $627.
+    hi_tanf: 627
+
+- name: Adult earned income in employed benefit month 24.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr:
+          2026: 19200
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        hi_tanf_employed_receipt_month: 24
+  output:
+    # 1600 - 320 - 200 = 1080.
+    # 1080 - floor(1080 × 0.55) = 486. Compare with 627.
+    hi_tanf_countable_earned_income_person: [486, 0]
+    hi_tanf_eligible: true
+    hi_tanf: 141
+  absolute_error_margin: 0.001
+
+- name: Adult earned income in employed benefit month 25.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr:
+          2026: 19200
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        hi_tanf_employed_receipt_month: 25
+  output:
+    # 1600 - 320 - 200 = 1080.
+    # 1080 - floor(1080 × 0.36) = 692. Compare with 627.
+    hi_tanf_countable_earned_income_person: [692, 0]
+    hi_tanf_eligible: false
+    hi_tanf: 0
+  absolute_error_margin: 0.001
+
+- name: Nonexempt dependent child uses the 36 percent disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 8
+        is_full_time_student: false
+        employment_income_before_lsr:
+          2026: 9000
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+  output:
+    # 750 - 150 - 200 = 400; 400 - floor(400 × .36) = 256.
+    hi_tanf_countable_earned_income_person: [0, 256]
+  absolute_error_margin: 0.001

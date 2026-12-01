@@ -25,42 +25,32 @@ class hi_tanf_eligible(Variable):
         # NOTE: Hawaii disregards assets since April 18, 2013
         return demographic_eligible & immigration_eligible & gross_income_eligible
 
-    def formula_2010_07_01(spm_unit, period, parameters):
-        p = parameters(period)
-        tanf = p.gov.states.hi.dhs.tanf
-        person = spm_unit.members
+    def formula_2009_07_01(spm_unit, period, parameters):
+        return passes_demographics_and_gross_income(spm_unit, period)
 
-        age = person("age", period.this_year)
-        secondary_student = person("is_in_secondary_school", period.this_year)
-        age_limit = p.gov.hhs.tanf.cash.eligibility.age_limit
-        child_eligible = age < where(
-            secondary_student, age_limit.student, age_limit.non_student
-        )
-        pregnancy_eligible = person("is_pregnant", period) & (
-            person("current_pregnancy_month", period)
-            >= tanf.eligibility.pregnancy_month
-        )
-        demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
-        immigration_eligible = spm_unit.any(
-            person("is_citizen_or_legal_immigrant", period.this_year)
-        )
-        gross_income_eligible = spm_unit("hi_tanf_gross_income_eligible", period)
-
+    def formula_2010_02_01(spm_unit, period, parameters):
         enrolled = spm_unit("is_tanf_enrolled", period)
-        unit_size = min_(spm_unit("spm_unit_size", period), tanf.max_unit_size)
-        standard_of_need = tanf.standard_of_need.amount[unit_size]
-        full_standard = np.floor(standard_of_need * tanf.standard_of_assistance.rate)
-        continuing_standard = spm_unit("hi_tanf_maximum_benefit", period)
-        initial_net_income = spm_unit("hi_tanf_applicant_net_income", period)
-        continuing_net_income = spm_unit("hi_tanf_countable_income", period)
-        net_income_eligible = where(
+        net = where(
             enrolled,
-            continuing_net_income <= continuing_standard,
-            initial_net_income <= full_standard,
+            spm_unit("hi_tanf_countable_income", period),
+            spm_unit("hi_tanf_applicant_net_income", period),
         )
-        return (
-            demographic_eligible
-            & immigration_eligible
-            & gross_income_eligible
-            & net_income_eligible
+        standard = spm_unit("hi_tanf_payment_standard", period)
+        return passes_demographics_and_gross_income(spm_unit, period) & (
+            net <= standard
         )
+
+
+def passes_demographics_and_gross_income(spm_unit, period):
+    person = spm_unit.members
+    child = person("hi_tanf_child_eligible", period)
+    pregnant = person("hi_tanf_pregnant_applicant", period)
+    immigrant_eligible = person("is_citizen_or_legal_immigrant", period.this_year)
+    pregnancy_only = spm_unit("hi_tanf_pregnancy_only", period)
+    demographics = spm_unit.any(child | pregnant)
+    immigration = spm_unit.any(
+        immigrant_eligible & (~spm_unit.project(pregnancy_only) | pregnant)
+    )
+    return (
+        demographics & immigration & spm_unit("hi_tanf_gross_income_eligible", period)
+    )

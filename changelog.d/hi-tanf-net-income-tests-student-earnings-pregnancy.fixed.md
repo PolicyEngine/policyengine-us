@@ -1,1 +1,1 @@
-Apply Hawaii TANF net income tests for applicants and continuing recipients. Exempt full-time student children's earnings and start pregnancy-only eligibility in the ninth month.
+Corrected Hawaii TANF income tests, student earnings exclusions, pregnancy-only eligibility, and monthly payments.

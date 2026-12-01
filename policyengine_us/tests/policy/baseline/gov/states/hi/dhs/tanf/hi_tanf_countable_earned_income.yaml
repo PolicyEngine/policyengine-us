@@ -48,6 +48,8 @@
       person2:
         age: 40
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         # $1,200/year = $100/month disabled adult care
         care_expenses: 1_200
     spm_units:
@@ -77,6 +79,8 @@
       person2:
         age: 40
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         # $6,000/year = $500/month disabled adult care, exceeds $175 cap
         care_expenses: 6_000
     spm_units:
@@ -107,6 +111,8 @@
       person2:
         age: 40
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 2_400
     spm_units:
       spm_unit:
