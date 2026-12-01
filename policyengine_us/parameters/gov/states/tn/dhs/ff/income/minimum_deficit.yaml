@@ -1,0 +1,12 @@
+description: Tennessee requires at least this deficit between the need standard and net income for Families First income eligibility.
+
+values:
+  1997-02-15: 1
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Tennessee Families First minimum deficit for income eligibility
+  reference:
+    - title: Tennessee Financial Eligibility Requirements Families First Program, Rule 1240-01-50-.09(1)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20210701.pdf#page=9
