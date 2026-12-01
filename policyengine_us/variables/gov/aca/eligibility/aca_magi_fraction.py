@@ -1,6 +1,43 @@
 from policyengine_us.model_api import *
 
 
+def _poverty_fraction(tax_unit, period, *, round_2014=False):
+    magi = max_(0, tax_unit("aca_magi", period))
+    guideline = tax_unit("aca_fpg", period).astype(np.float64)
+    has_guideline = guideline > 0
+    safe_guideline = where(has_guideline, guideline, 1)
+
+    # Compare dollar amounts at the next whole percent. This avoids dropping
+    # an exact boundary when the percentage calculation rounds slightly down.
+    magi_cents = 100 * magi
+    next_percent = np.ceil(magi_cents / safe_guideline)
+    boundary_cents = next_percent * safe_guideline
+    boundary = boundary_cents / 100
+    # A calculated MAGI can still inherit float32 amounts from other income
+    # variables. Keep the boundary when that value rounds to its exact cent.
+    at_stored_boundary = (magi == boundary.astype(np.float32)) & (
+        np.rint(magi_cents) == boundary_cents
+    )
+    whole_percent = next_percent - ((magi < boundary) & ~at_stored_boundary)
+
+    if round_2014:
+        # In the 100%–399% range, ties round up. Compare the half-point
+        # threshold in dollars, as with the whole-point threshold above.
+        nearest = whole_percent + (magi >= (whole_percent + 0.5) * safe_guideline / 100)
+        rounded_up = whole_percent + (magi > whole_percent * safe_guideline / 100)
+        whole_percent = np.select(
+            [
+                (magi >= safe_guideline) & (magi <= 399 * safe_guideline / 100),
+                magi > 4 * safe_guideline,
+            ],
+            [nearest, min_(rounded_up, 999)],
+            default=whole_percent,
+        )
+
+    # HHS has no poverty guideline for Guam, Puerto Rico or the Virgin Islands.
+    return where(has_guideline, whole_percent / 100, np.inf)
+
+
 class aca_magi_fraction(Variable):
     value_type = float
     entity = TaxUnit
@@ -8,10 +45,13 @@ class aca_magi_fraction(Variable):
     documentation = (
         "Household income as a fraction of the prior-year federal poverty "
         "line for the premium tax credit tax family and the state of "
-        "residence in the coverage year (Form 8962 line 5). From 2015, "
-        "Worksheet 2 truncates the ratio to whole percentage points."
+        "residence in the coverage year. In 2014 the percentage follows "
+        "the Form 8962 line 5 rounding rules. From 2015 the ratio is "
+        "truncated to whole percentage points, including above 400%."
     )
     reference = (
+        # PDF page 6: line 5 rounding rules for 2014.
+        "https://www.irs.gov/pub/irs-prior/i8962--2014.pdf#page=6",
         # PDF page 8: Worksheet 2 truncation starts in 2015.
         "https://www.irs.gov/pub/irs-prior/i8962--2015.pdf#page=8",
         # PDF pages 8-9: line 4 (prior-year poverty line for the line 1
@@ -24,37 +64,9 @@ class aca_magi_fraction(Variable):
     definition_period = YEAR
 
     def formula(tax_unit, period, parameters):
-        magi = max_(0, tax_unit("aca_magi", period))
-        guideline = tax_unit("aca_fpg", period)
-        # HHS defines no guideline for Puerto Rico, Guam or the Virgin
-        # Islands, whose placeholder is 0, and no Exchange operates there
-        # (26 U.S.C. 36B(c)(2)(A); 42 U.S.C. 18024(d)). Their fraction is
-        # infinite rather than 0 / 0 (NaN at $0 of income): the eligibility
-        # scale's out-of-range cell is false, and the required contribution
-        # percentage is capped out to 0. is_aca_marketplace_enrollee excludes
-        # them by state group.
-        has_guideline = guideline > 0
-        # Multiply before dividing, so income exactly on a whole percentage
-        # (100 x 36,621 / 15,650 = 234) isn't floored one point low by a
-        # quotient that isn't exactly representable.
-        percent = 100 * magi / where(has_guideline, guideline, 1)
-        return where(has_guideline, np.floor(percent) / 100, np.inf)
+        return _poverty_fraction(tax_unit, period)
 
-    def formula_2015(tax_unit, period, parameters):
-        magi = max_(0, tax_unit("aca_magi", period))
-        guideline = tax_unit("aca_fpg", period).astype(np.float64)
-        has_guideline = guideline > 0
-        safe_guideline = where(has_guideline, guideline, 1)
-        magi_cents = 100 * magi.astype(np.float64)
-        next_percent = np.ceil(magi_cents / safe_guideline)
-        boundary_cents = next_percent * safe_guideline
-        # Recover a boundary rounded down by float32 only if the stored
-        # amount also rounds to the boundary in cents. If cent inputs
-        # share a float32 value, they still share a band: $131,305.59 and
-        # $131,305.60 both store as 131305.59375 and stay below $131,305.60.
-        stored_boundary = (boundary_cents / 100).astype(magi.dtype)
-        at_boundary = (magi == stored_boundary) & (
-            np.rint(magi_cents) == boundary_cents
-        )
-        percent = next_percent - ((magi_cents < boundary_cents) & ~at_boundary)
-        return where(has_guideline, percent / 100, np.inf)
+    def formula_2014(tax_unit, period, parameters):
+        return _poverty_fraction(tax_unit, period, round_2014=True)
+
+    formula_2015 = formula

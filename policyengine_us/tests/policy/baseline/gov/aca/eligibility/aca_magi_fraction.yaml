@@ -545,9 +545,8 @@
     aca_magi_fraction: [2.38, 2.39, 2.39]
 
 - name: 2027 Texas family of six near 296 percent of the guideline
-  # 44,360 x 2.96 = 131,305.60. Float32 stores both .59 and .60 as
-  # 131,305.59375, which rounds to 131,305.59. Both stay at 295%.
-  # The stored .61 input exceeds 131,305.60 and reaches 296%.
+  # 44,360 x 2.96 = 131,305.60. Truncation gives 295% one cent below
+  # the boundary and 296% at the boundary and one cent above it.
   period: 2027
   absolute_error_margin: 0.000001
   input:
@@ -555,4 +554,78 @@
     aca_tax_family_size: [6, 6, 6]
     aca_magi: [131_305.59, 131_305.60, 131_305.61]
   output:
-    aca_magi_fraction: [2.95, 2.95, 2.96]
+    aca_magi_fraction: [2.95, 2.96, 2.96]
+
+- name: Texas wages at 239 percent of the guideline reach the whole percentage
+  # With wages as the only income, MAGI is 15,960 x 2.39 = 38,144.40.
+  # Income one cent below reaches 238%. The other two amounts reach 239%.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    state_code: [TX, TX, TX]
+    age: [40, 40, 40]
+    employment_income: [38_144.39, 38_144.40, 38_144.41]
+  output:
+    aca_magi_fraction: [2.38, 2.39, 2.39]
+
+- name: 2027 Hawaii family of seven near 294 percent of the guideline
+  # 57,540 x 2.94 = 169,167.60. Only the first income falls below 294%.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    state_code: [HI, HI, HI]
+    aca_tax_family_size: [7, 7, 7]
+    aca_magi: [169_167.59, 169_167.60, 169_167.61]
+  output:
+    aca_magi_fraction: [2.93, 2.94, 2.94]
+
+- name: 2027 Hawaii family of five near 296 percent of the guideline
+  # 44,480 x 2.96 = 131,660.80. Only the first income falls below 296%.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    state_code: [HI, HI, HI]
+    aca_tax_family_size: [5, 5, 5]
+    aca_magi: [131_660.79, 131_660.80, 131_660.81]
+  output:
+    aca_magi_fraction: [2.95, 2.96, 2.96]
+
+- name: 2027 Maryland family of ten at 252 percent of the guideline
+  # [55,720 + (2 x 5,680)] x 2.52 = 169,041.60.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    state_code: MD
+    aca_tax_family_size: 10
+    aca_magi: 169_041.60
+  output:
+    aca_magi_fraction: 2.52
+
+- name: The 2014 and 2015 instructions round 185.6 percent differently
+  # 21,325.44 / 11,490 = 1.856, which rounds to 1.86 in 2014.
+  # 21,659.52 / 11,670 = 1.856, which truncates to 1.85 in 2015.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    state_code: TX
+    age: 40
+    aca_magi:
+      2014: 21_325.44
+      2015: 21_659.52
+  output:
+    aca_magi_fraction:
+      2014: 1.86
+      2015: 1.85
+
+- name: The 2014 instructions apply special rounding outside 100 to 399 percent
+  # Divide each income by 11,490. The ratios are 0.996, 3.998, 4,
+  # 4.004 and 10.456. Round down below 1 and between 3.99 and 4,
+  # round up above 4, and cap the result at 9.99.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    state_code: [TX, TX, TX, TX, TX]
+    aca_tax_family_size: [1, 1, 1, 1, 1]
+    aca_magi: [11_444.04, 45_937.02, 45_960, 46_005.96, 120_139.44]
+  output:
+    aca_magi_fraction: [0.99, 3.99, 4, 4.01, 9.99]
