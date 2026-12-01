@@ -87,11 +87,61 @@
     s_corp_income: 1_000
     partnership_income: -500
     passive_partnership_s_corp_income: -500
+    # Passive rental income allows the full $500 loss under section 469.
+    rental_income: 500
+    rental_income_would_be_qualified: false
   output:
+    # AGI: $60,000 wages + $1,000 S-corp - $500 partnership + $500 rent.
+    adjusted_gross_income: 61_000
     # Ordinary deduction: 20% x ($1,000 - $500) = $100.
     qbid_amount: 100
     # Active QBI: $500 - (-$500) = $1,000, qualifying for the $400 minimum.
     qualified_business_income_deduction: 400
+
+- name: Passive partnership income with cents preserves the exact active QBI threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    taxable_income_less_qbid: [40_000, 40_000]
+    s_corp_income: [1_000, 999.99]
+    partnership_income: [24.07, 24.07]
+    passive_partnership_s_corp_income: [24.07, 24.07]
+  output:
+    # Active QBI is the S-corporation amount alone. $1,000 qualifies.
+    # $999.99 is below the threshold, so 20% x ($999.99 + $24.07) = $204.812.
+    qualified_business_income_deduction: [400, 204.812]
+
+- name: The SE tax deduction from a passive partnership stays with that partnership
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    s_corp_income: 1_000
+    partnership_income: 1_000
+    partnership_self_employment_net_earnings: 1_000
+    passive_partnership_s_corp_income: 1_000
+  output:
+    # Half SE tax: $1,000 x 92.35% x (12.4% + 2.9%) x 50% = $70.65.
+    self_employment_tax_ald_person: 70.65
+    # Ordinary deduction: 20% x ($2,000 - $70.65) = $385.87.
+    qbid_amount: 385.87
+    # The partnership accounts for all SE tax. Active S-corp QBI is $1,000.
+    qualified_business_income_deduction: 400
+
+- name: An explicit zero overlap keeps active partnership SE tax in active QBI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    s_corp_income: 1_000
+    partnership_income: 1_000
+    partnership_self_employment_net_earnings: 1_000
+    passive_partnership_s_corp_income: 1_000
+    eitc_passive_income_also_in_earned_income: 0
+  output:
+    # Here the S-corp is passive. Active QBI is $1,000 - $70.65 = $929.35.
+    # It misses the minimum. Ordinary deduction: 20% x $1,929.35 = $385.87.
+    qualified_business_income_deduction: 385.87
 
 - name: QBID above floor
   absolute_error_margin: 0.01

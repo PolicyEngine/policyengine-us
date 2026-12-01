@@ -1,1 +1,1 @@
-Fixed the federal qualified business income minimum deduction to exclude reported passive partnership and S-corporation income starting in 2026.
+Fixed the federal qualified business income minimum deduction to exclude reported passive partnership and S-corporation income starting in 2026, including the deductible share of self-employment tax attributable to passive partnerships. Filers with active income exactly at the threshold qualify even when passive income includes cents.
