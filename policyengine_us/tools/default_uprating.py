@@ -111,6 +111,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # Keep each Oklahoma CCS certification at its reported nominal amount.
+    "ok_ccs_certified_assets",
 }
 
 

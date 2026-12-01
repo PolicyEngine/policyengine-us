@@ -1,1 +1,1 @@
-Apply Oklahoma's $1 million family asset limit for child care subsidies from October 2024 and exempt foster families.
+Applied Oklahoma's child care subsidy asset limit at application and renewal, honored financial exemptions, and limited LIHEAP copay deductions to subsidized months.
