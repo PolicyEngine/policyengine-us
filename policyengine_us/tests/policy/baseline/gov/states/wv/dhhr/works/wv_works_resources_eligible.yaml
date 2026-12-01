@@ -2,6 +2,76 @@
 # Tests resource/asset eligibility against $2,000 limit
 # Source: WV Income Maintenance Manual Chapter 11
 
+# WV Income Maintenance Manual Chapter 5, Sections 5.4 and 5.5.39.B.
+# $0 + $3,000 = $3,000, above $2,000, so the grant is $0.
+# $2,000 in cash alone meets the limit. With no income, $480 - $0 = $480.
+- name: Available land equity can exceed the limit even without cash
+  period: 2026-01
+  input:
+    people:
+      land_parent:
+        age: 25
+      land_child:
+        age: 5
+      cash_parent:
+        age: 25
+      cash_child:
+        age: 5
+    spm_units:
+      land_family:
+        members: [land_parent, land_child]
+        spm_unit_cash_assets: 0
+      cash_family:
+        members: [cash_parent, cash_child]
+        spm_unit_cash_assets: 2_000
+    households:
+      land_household:
+        members: [land_parent, land_child]
+        state_code: WV
+        household_other_real_estate_equity: 3_000
+      cash_household:
+        members: [cash_parent, cash_child]
+        state_code: WV
+  output:
+    wv_works_resources_eligible: [false, true]
+    wv_works_eligible: [false, true]
+    wv_works: [0, 480]
+
+# $1,500 + $500 = $2,000. With no income, $480 - $0 = $480.
+# $1,500 + $501 = $2,001, above $2,000, so the grant is $0.
+- name: Cash and land equity pass at the limit and fail above it
+  period: 2026-01
+  input:
+    people:
+      at_limit_parent:
+        age: 25
+      at_limit_child:
+        age: 5
+      over_limit_parent:
+        age: 25
+      over_limit_child:
+        age: 5
+    spm_units:
+      at_limit_family:
+        members: [at_limit_parent, at_limit_child]
+        spm_unit_cash_assets: 1_500
+      over_limit_family:
+        members: [over_limit_parent, over_limit_child]
+        spm_unit_cash_assets: 1_500
+    households:
+      at_limit_household:
+        members: [at_limit_parent, at_limit_child]
+        state_code: WV
+        household_other_real_estate_equity: 500
+      over_limit_household:
+        members: [over_limit_parent, over_limit_child]
+        state_code: WV
+        household_other_real_estate_equity: 501
+  output:
+    wv_works_resources_eligible: [true, false]
+    wv_works_eligible: [true, false]
+    wv_works: [480, 0]
+
 - name: Case 1, no assets is eligible.
   period: 2025-01
   input:
