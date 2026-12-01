@@ -179,3 +179,39 @@
     md_paa_countable_income: 457.50
     # Federal: $994 − ($923.50 − $85)/2 = $574.75.
     md_paa_imputed_federal_ssi: 574.75
+
+- name: Maryland imputes SSI from own earnings when a spouse has a separate facility budget.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 20
+        receives_ssi: true
+        employment_income: 12_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_C
+        md_paa_total_cost_of_care: 1_500
+      spouse:
+        age: 70
+        farm_operations_income: -8_400
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MD
+  output:
+    people:
+      applicant:
+        # Both budgets count ($12,000/12 − $85)/2 = $457.50.
+        ssi_countable_income_monthly: 457.50
+        md_paa_countable_income: 457.50
+        # Federal: $994 − $457.50 = $536.50.
+        md_paa_imputed_federal_ssi: 536.50
+        # PAA: $1,500 − $457.50 − $536.50 = $506.
+        md_paa: 506

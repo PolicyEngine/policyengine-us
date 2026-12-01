@@ -4,12 +4,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
-    supplied_budget_value,
-)
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
-    ssi_monthly_student_exclusion,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -26,27 +20,9 @@ def ssi_countable_income(
         "ssi_blind_or_disabled_working_student_exclusion_monthly", period
     )
     if np.any(both_eligible & (student_exclusion > 0)):
-        year = period.this_year
-        supplied = supplied_budget_value(
-            person,
-            period,
-            "ssi_blind_or_disabled_working_student_exclusion_monthly",
-            "ssi_blind_or_disabled_working_student_exclusion",
+        couple_exclusion = _ssi_couple_total(
+            person, period.this_year, student_exclusion
         )
-        if supplied is not None:
-            couple_exclusion = _ssi_couple_total(person, year, student_exclusion)
-        else:
-            student = person(
-                "is_ssi_blind_or_disabled_working_student_exclusion_eligible", year
-            )
-            student_earnings = student * max_(
-                person("ssi_earned_income_after_spousal_loss", period), 0
-            )
-            couple_earnings = _ssi_couple_total(person, year, student_earnings)
-            # POMS SI 00820.510 D.2 uses one cap for the couple's student earnings.
-            couple_exclusion = ssi_monthly_student_exclusion(
-                couple_earnings, period, parameters
-            )
         student_exclusion = where(both_eligible, couple_exclusion, student_exclusion)
     earned_income = max_(
         earned - student_exclusion,

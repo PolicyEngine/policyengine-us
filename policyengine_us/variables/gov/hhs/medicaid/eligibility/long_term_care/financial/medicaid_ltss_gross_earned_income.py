@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
-    ssi_earned_income_before_nese_deduction,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_earnings_precision import (
+    exact_earned_sources,
+    wage_limited_pretax_premiums,
 )
 
 
@@ -29,8 +33,16 @@ class medicaid_ltss_gross_earned_income(Variable):
         use_annual = reported == -1
         if not use_annual.any():
             return max_(reported, 0)
-        annual_earnings = ssi_earned_income_before_nese_deduction(
-            person, period.this_year, parameters
-        )
+        year = period.this_year
+        annual_earnings = annual_input(person, year, "ssi_earned_income")
+        if annual_earnings is None:
+            # Sum the source amounts before any SSI self-employment deduction
+            # or monthly conversion. A float32 annual sum can cross the limit.
+            sources = parameters(year).gov.ssa.ssi.income.sources.earned
+            annual_earnings = exact_earned_sources(person, year, sources)
+            if "employment_income" in sources:
+                annual_earnings -= wage_limited_pretax_premiums(person, year)
         annual_default = max_(annual_earnings / MONTHS_IN_YEAR, 0)
-        return where(use_annual, annual_default, max_(reported, 0))
+        return where(
+            use_annual, np.asarray(annual_default, dtype=float), max_(reported, 0)
+        )

@@ -2179,3 +2179,47 @@
     # ($5,100 − $20 − $65)/2 = $2,507.50, above $2,485.
     medicaid_ltss_countable_income: 2_507.50
     is_medicaid_ltss_income_eligible: false
+
+- name: Delaware passes at its exact LTSS limit and distinguishes an annual cent on either side.
+  period: 2026-07
+  absolute_error_margin: 0.00025
+  input:
+    people:
+      below: &delaware_applicant
+        age: {2026: 70}
+        employment_income: {2026: 9_174.73}
+        self_employment_income: {2026: 46_241.85}
+        farm_operations_income: {2026: 5_243.41}
+        medicaid_ltss_setting: INSTITUTIONAL
+      exact:
+        <<: *delaware_applicant
+        employment_income: {2026: 9_174.74}
+      above:
+        <<: *delaware_applicant
+        employment_income: {2026: 9_174.75}
+    marital_units:
+      below:
+        members: [below]
+      exact:
+        members: [exact]
+      above:
+        members: [above]
+    households:
+      below:
+        members: [below]
+        state_code: {2026: DE}
+      exact:
+        members: [exact]
+        state_code: {2026: DE}
+      above:
+        members: [above]
+        state_code: {2026: DE}
+  output:
+    # ($9,174.74 + $46,241.85 + $5,243.41)/12 = $5,055.
+    # An annual cent changes monthly gross by $0.01/12.
+    medicaid_ltss_gross_earned_income: [5_054.999167, 5_055, 5_055.000833]
+    medicaid_ltss_special_income_limit: [2_485, 2_485, 2_485]
+    # ($5,055 − $20 − $65)/2 = $2,485. An annual cent changes
+    # monthly countable income by $0.01/24.
+    medicaid_ltss_countable_income: [2_484.999583, 2_485, 2_485.000417]
+    is_medicaid_ltss_income_eligible: [true, true, false]

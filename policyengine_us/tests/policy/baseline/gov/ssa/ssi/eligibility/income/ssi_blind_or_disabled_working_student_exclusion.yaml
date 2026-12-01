@@ -195,3 +195,51 @@
     # $1,491/2 = $745.50 per spouse.
     ssi:
       2026-12: [745.50, 745.50]
+
+- name: Separate facility budgets can exhaust the student exclusion before a joint budget resumes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 19
+        meets_ssi_disability_criteria: true
+        takes_up_ssi_if_eligible: true
+        is_full_time_student: true
+        employment_income: 12_000
+      spouse:
+        age: 23
+        meets_ssi_disability_criteria: true
+        takes_up_ssi_if_eligible: true
+        farm_operations_income: -8_400
+        ssi_lives_in_medical_treatment_facility: &facility_months
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: false
+        ssi_medicaid_pays_majority_of_care: *facility_months
+    marital_units:
+      couple:
+        members: [student, spouse]
+  output:
+    # Nine months of $12,000/12 use $9,000. October uses the last
+    # $730 of $9,730. December pools ($12,000 − $8,400)/12 = $300.
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-01: [1_000, 0]
+      2026-10: [730, 0]
+      2026-11: [0, 0]
+      2026-12: [0, 0]
+    # December counts ($300 − $85)/2/2 = $53.75 per spouse.
+    ssi_countable_income_monthly:
+      2026-12: [53.75, 53.75]
+    # $1,491/2 − $53.75 = $691.75 per spouse.
+    ssi:
+      2026-12: [691.75, 691.75]

@@ -194,3 +194,22 @@
     # = $791.74925. $994 − $791.74925 = $202.25075.
     ssi:
       2026-01: 202.25075
+
+- name: Three earnings sources total one monthly cent below, exactly at, and one cent above SGA.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    meets_ssi_disability_criteria: [true, true, true]
+    takes_up_ssi_if_eligible: [true, true, true]
+    employment_income: [2_273.19, 2_273.31, 2_273.43]
+    self_employment_income: [8_642.49, 8_642.49, 8_642.49]
+    farm_operations_income: [9_364.20, 9_364.20, 9_364.20]
+  output:
+    # ($2,273.31 + $8,642.49 + $9,364.20)/12 = $1,690.
+    # A $0.12 change to annual wages changes monthly earnings by $0.01.
+    ssi_engaged_in_sga: [false, false, true]
+    # $994 − (($2,273.31 + $18,006.69 × 0.9235)/12 − $85)/2
+    # = $248.896324375. Lower wages by $0.01/month add $0.005 to SSI.
+    ssi:
+      2026-01: [248.901324375, 248.896324375, 0]

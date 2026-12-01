@@ -6,6 +6,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living
     SSIFederalLivingArrangement,
 )
 
+from policyengine_us.variables.gov.ssa.ssi.ssi_couple_computation_applies import (
+    ssi_facility_separates_spouses,
+)
+
 
 class md_paa_imputed_federal_ssi(Variable):
     value_type = float
@@ -28,7 +32,14 @@ class md_paa_imputed_federal_ssi(Variable):
         imputed_ssi = person("ssi_if_takes_up", period)
         # The fallbacks start with the applicant's own federal earnings,
         # including the SSI self-employment deduction and student exclusion.
-        earned = person("ssi_earned_income_after_spousal_loss", period)
+        separate = person("ssi_claim_is_joint", period.this_year) & (
+            ssi_facility_separates_spouses(person, period)
+        )
+        earned = where(
+            separate,
+            person("ssi_earned_income", period),
+            person("ssi_earned_income_after_spousal_loss", period),
+        )
         student_exclusion = person(
             "ssi_blind_or_disabled_working_student_exclusion_monthly", period
         )
