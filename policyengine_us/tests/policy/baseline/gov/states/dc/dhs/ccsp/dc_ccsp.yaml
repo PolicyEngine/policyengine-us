@@ -98,3 +98,104 @@
     # capped expense = min(1000, 986.5) = 986.5
     # benefit = max(986.5 - 18.5, 0) = 968
     dc_ccsp: 968
+
+- name: A parent receiving DC unemployment insurance qualifies for subsidized toddler care.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_tax_unit_head_or_spouse:
+          2026: true
+        employment_income:
+          2026: 0
+        is_full_time_student:
+          2026: false
+        unemployment_compensation:
+          2026: 12_000
+        interest_income:
+          2026: 2_400
+        child_support_received:
+          2026: 6_000
+      child:
+        age:
+          2026: 1
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        childcare_attending_days_per_month:
+          2026: 10
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 36_000
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: DC
+  output:
+    # Interest contributes $2,400 / 12 = $200. Unemployment compensation
+    # and child support are exempt. The family's copay is $0.
+    dc_ccsp_countable_income: 200
+    dc_ccsp_qualified_activity_eligible: true
+    dc_ccsp_eligible: true
+    dc_ccsp_copay: 0
+    # 10 days x $98.65 = $986.50, below the $36,000 / 12 bill of $3,000.
+    dc_ccsp: 986.50
+
+- name: An enrolled child who turns 13 keeps subsidized out-of-school care.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 24_000
+        is_full_time_student:
+          2026: false
+        is_tax_unit_head_or_spouse:
+          2026: true
+      child:
+        age:
+          2026: 13
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        childcare_attending_days_per_month:
+          2026: 10
+    spm_units:
+      family:
+        members: [parent, child]
+        dc_ccsp_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 36_000
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: DC
+  output:
+    dc_ccsp_eligible_child: [false, true]
+    dc_ccsp_eligible: true
+    # $24,000 / 12 = $2,000 countable income, with no copay.
+    dc_ccsp_copay: 0
+    # 10 days x $36.74 = $367.40, below the $36,000 / 12 bill of $3,000.
+    dc_ccsp: 367.40

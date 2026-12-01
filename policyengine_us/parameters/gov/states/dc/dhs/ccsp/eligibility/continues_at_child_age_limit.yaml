@@ -1,0 +1,15 @@
+description: The District of Columbia continues Child Care Subsidy Program eligibility for enrolled children who reach the initial child age limit during their approved eligibility period.
+values:
+  0000-01-01: false
+  2024-10-01: true
+metadata:
+  unit: bool
+  period: month
+  label: DC CCSP continued eligibility at the child age limit
+  reference:
+    - title: "DC Child Care Subsidy Program Policy Manual #page 30,37"
+      href: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=30
+    - title: "DC CCDF State Plan for FFY 2025–2027, Section 2.5.2 #page 1,44"
+      href: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/CCDF%20FFY%202025-2027%20For%20District%20of%20Columbia.pdf#page=1
+    - title: 45 CFR 98.21(a)(1)(ii)(F)
+      href: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21#p-98.21(a)(1)(ii)(F)

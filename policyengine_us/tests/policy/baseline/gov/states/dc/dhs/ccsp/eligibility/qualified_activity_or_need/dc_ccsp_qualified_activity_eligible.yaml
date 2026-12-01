@@ -97,3 +97,21 @@
         state_code: DC
   output:
     dc_ccsp_qualified_activity_eligible: false
+
+- name: DC unemployment insurance qualifies as job search from October 2024.
+  period: 2024-10
+  input:
+    state_code:
+      2024: DC
+    is_tax_unit_head_or_spouse:
+      2024: true
+    unemployment_compensation:
+      2024: 12_000
+    weeks_unemployed:
+      2024: 0
+  output:
+    # With $12,000 of unemployment compensation and no reported weeks, the
+    # model treats the parent as receiving it for all 12 months.
+    dc_ccsp_qualified_activity_eligible:
+      2024-09: false
+      2024-10: true

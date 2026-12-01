@@ -52,3 +52,25 @@
     state_code: DC
   output:
     dc_ccsp_eligible_child: false
+
+- name: A child who turns 13 stays eligible during enrollment from October 2024.
+  period: 2024-10
+  input:
+    state_code:
+      2024: DC
+    age:
+      2024: 13.5
+    is_tax_unit_dependent:
+      2024: true
+    dc_ccsp_immigration_status_eligible_person:
+      2024-09: true
+      2024-10: true
+    dc_ccsp_enrolled:
+      2024-09: true
+      2024-10: true
+  output:
+    # An enrolled child aged 13.5 is above the initial limit of 13
+    # and below the continued eligibility limit of 14.
+    dc_ccsp_eligible_child:
+      2024-09: false
+      2024-10: true

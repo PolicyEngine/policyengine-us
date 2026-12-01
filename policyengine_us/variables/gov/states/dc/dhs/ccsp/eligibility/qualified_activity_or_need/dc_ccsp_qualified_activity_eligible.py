@@ -9,7 +9,7 @@ class dc_ccsp_qualified_activity_eligible(Variable):
     )
     definition_period = MONTH
     defined_for = StateCode.DC
-    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=8"
+    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=9"
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
@@ -27,5 +27,11 @@ class dc_ccsp_qualified_activity_eligible(Variable):
             > 0
         )
         is_full_time_student = person("is_full_time_student", period)
-        ineligible_parent = head_or_spouse & ~(is_working | is_full_time_student)
+        p = parameters(period).gov.states.dc.dhs.ccsp.eligibility
+        qualified_job_search = p.unemployment_compensation_qualifies & person(
+            "is_receiving_unemployment_compensation", period
+        )
+        ineligible_parent = head_or_spouse & ~(
+            is_working | is_full_time_student | qualified_job_search
+        )
         return spm_unit.sum(ineligible_parent) == 0
