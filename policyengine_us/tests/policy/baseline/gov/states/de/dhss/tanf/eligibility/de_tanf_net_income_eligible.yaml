@@ -70,8 +70,8 @@
   output:
     # Family size: 2
     # Payment standard: $270/month
-    # Net income: $270 = $270
-    de_tanf_net_income_eligible: true
+    # Net income: $270 = $270, so the applicant fails the strict limit.
+    de_tanf_net_income_eligible: false
 
 - name: Case 4, no income.
   period: 2025-01
@@ -114,8 +114,8 @@
   output:
     # Family size: 3
     # Payment standard: $338/month
-    # Net income: $338 = $338
-    de_tanf_net_income_eligible: true
+    # Net income: $338 = $338, so the applicant fails the strict limit.
+    de_tanf_net_income_eligible: false
 
 - name: Case 6, family of 3 net income $1 above payment standard.
   period: 2025-01
@@ -198,7 +198,6 @@
 
 - name: Case 9, countable income exactly at Standard of Need.
   period: 2025-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -217,8 +216,8 @@
         members: [person1, person2, person3]
         state_code: DE
   output:
-    # Countable income = Standard of Need, should be eligible (<=)
-    de_tanf_net_income_eligible: true
+    # $1,665.625 = $1,665.625, so the recipient fails the strict limit.
+    de_tanf_net_income_eligible: false
 
 - name: Case 10, eligible but applicant would be ineligible.
   period: 2025-01
@@ -244,3 +243,14 @@
     # As recipient: $300 < $1,665.625 (Standard of Need) = eligible
     # As applicant: $500 > $338 (Payment Standard) = would be ineligible
     de_tanf_net_income_eligible: true
+
+- name: Recipient countable income equals a 1000 dollar standard of need
+  period: 2026-01
+  input:
+    state_code: DE
+    is_tanf_enrolled: true
+    de_tanf_standard_of_need: 1_000
+    de_tanf_countable_income: 1_000
+  output:
+    # $1,000 = $1,000. Eligibility requires countable income below the standard.
+    de_tanf_net_income_eligible: false

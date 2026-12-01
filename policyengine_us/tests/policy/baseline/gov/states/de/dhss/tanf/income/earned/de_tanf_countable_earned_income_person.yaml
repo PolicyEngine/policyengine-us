@@ -93,7 +93,7 @@
     # ($18,018 / 12 - $90 - $30) * 2/3 = $921 for the parent.
     de_tanf_countable_earned_income_person: [921, 0]
 
-- name: Full-time dependent secondary student wages are excluded at age 18
+- name: Secondary students and nonstudents both count wages at age 18
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -118,5 +118,137 @@
         members: [parent, student, non_student]
         state_code: DE
   output:
-    # The student's $500 is excluded. The non-student counts ($500 - $90 - $30) * 2/3.
-    de_tanf_countable_earned_income_person: [0, 0, 253.33]
+    # Both 18-year-olds count ($500 - $90 - $30) * 2/3 = $253.33.
+    de_tanf_countable_earned_income_person: [0, 253.33, 253.33]
+
+- name: Fifth qualifying month applies only the flat earnings disregard
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: DE
+    age:
+      2026: 35
+    employment_income_before_lsr:
+      2026: 6_000
+    is_tanf_enrolled:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+  output:
+    # Months one through four: ($500 - $90 - $30) * 2/3 = $253.33.
+    # Month five: $500 - $90 - $30 = $380.
+    de_tanf_countable_earned_income_person:
+      2026-04: 253.33
+      2026-05: 380
+
+- name: The flat disregard stops after eight months and resets after twelve months without TANF
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: DE
+      2025: DE
+      2026: DE
+    employment_income_before_lsr:
+      2024: 6_000
+      2025: 6_000
+      2026: 6_000
+    is_tanf_enrolled:
+      2024-01: true
+      2024-02: true
+      2024-03: true
+      2024-04: true
+      2024-12: true
+      2025-01: true
+      2026-02: true
+  output:
+    # December is flat month eight: $500 - $90 - $30 = $380.
+    # January 2025 is exhausted: $500 - $90 = $410.
+    # After February 2025 through January 2026 without receipt, the full
+    # disregard restarts: ($500 - $90 - $30) * 2/3 = $253.33.
+    de_tanf_countable_earned_income_person:
+      2024-12: 380
+      2025-01: 410
+      2026-02: 253.33
+
+- name: Delaware TANF keeps fractional dollars in the one-third disregard
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: DE
+    age: 35
+    employment_income_before_lsr: 4_800
+  output:
+    # The exact fraction gives ($400 - $90 - $30) * 2/3 = $186.666...
+    de_tanf_countable_earned_income_person: 186.667
+
+- name: An extra-paycheck suspension pauses the percentage disregard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    employment_income_before_lsr: 6_000
+    is_tanf_enrolled:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+      2026-04: true
+      2026-05: true
+      2026-06: true
+    de_tanf_earned_income_disregard_suspended:
+      2026-03: true
+  output:
+    # March pauses the count. May is month four, ($500 - $90 - $30) * 2/3.
+    # June is month five, $500 - $90 - $30.
+    de_tanf_countable_earned_income_person:
+      2026-05: 253.33
+      2026-06: 380
+
+- name: Wages at the work allowance restart the consecutive month count
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    employment_income_before_lsr: 6_000
+    de_tanf_gross_earned_income:
+      2026-03: 90
+    is_tanf_enrolled:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+  output:
+    # March uses only the $90 work allowance. May is month two of the
+    # restarted cycle, so ($500 - $90 - $30) * 2/3 = $253.33.
+    de_tanf_earned_income_disregard_month:
+      2026-05: 2
+    de_tanf_countable_earned_income_person:
+      2026-03: 0
+      2026-05: 253.33
+
+- name: A denied disregard still consumes a qualifying month
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    employment_income_before_lsr: 6_000
+    de_tanf_gross_earned_income:
+      2026-04: 400
+    is_tanf_enrolled:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+    de_tanf_earned_income_disregard_denied:
+      2026-04: true
+  output:
+    # April counts all $400. It consumes month four, so May counts
+    # $500 - $90 - $30 = $380 with the flat-only disregard.
+    de_tanf_countable_earned_income_person:
+      2026-04: 400
+      2026-05: 380
