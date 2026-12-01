@@ -770,7 +770,7 @@
   input:
     people:
       head:
-        age: 43
+        age: 47
       retiree:
         age: 45
         employment_income: 20_000
@@ -787,6 +787,8 @@
   output:
     # Federal: $25,000 > $0 after losing the joint-return exception.
     # Idaho: $20,000 < $32,200, so none of the $5,000 qualifies.
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, true]
     tax_unit_is_required_to_file: true
     id_retirement_benefits_deduction_military_employment_eligible: [false, false]
     id_retirement_benefits_deduction: 0

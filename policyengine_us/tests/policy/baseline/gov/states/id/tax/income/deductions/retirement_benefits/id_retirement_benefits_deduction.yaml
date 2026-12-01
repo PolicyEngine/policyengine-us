@@ -656,7 +656,7 @@
     military_retirement_pay: 40_000
     railroad_benefits: -5_000
   output:
-    # No benefits were received from the railroad. The separate cap is $0.
+    # Line 8b is max(-$5,000, $0) = $0, leaving a separate cap of $0 - $0.
     id_retirement_benefits_deduction: 0
 
 - name: Railroad repayments reduce the line 8b offset only in the year reported.
@@ -702,7 +702,7 @@
     age: 62
     military_retirement_pay: -1_000
   output:
-    # No positive benefits qualify, so line 8f is $0.
+    # Line 8f takes the smaller of $48,216 and max(-$1,000, $0) = $0.
     id_retirement_benefits_deduction: 0
     id_subtractions: 0
 
