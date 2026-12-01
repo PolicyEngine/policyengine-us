@@ -1,0 +1,9 @@
+Source: https://realfile.tax.newmexico.gov/FYI-109.pdf#page=3
+Retrieved: 2026-11-30
+Source PDF SHA-256: 84c9691199a0739352f7cefd493fb373a456efc0187edb7d758980dbd5c76451
+Page 3, PIT-1 instruction and the two relevant rows from the child credit table.
+
+Use the Adjusted Gross Income (AGI) from PIT-1, line 9, to determine the amount of credit.
+
+50,001 75,000 218
+75,001 100,000 109

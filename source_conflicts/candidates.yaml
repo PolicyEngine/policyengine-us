@@ -10257,7 +10257,7 @@ candidates:
   program: income-tax
   years:
     from: 2023
-    to: 2025
+    to: 2026
     type: tax
   question: Does the child income tax credit use federal adjusted gross income at cent precision or the rounded
     whole-dollar amount entered on PIT-1, line 9?
@@ -10271,6 +10271,9 @@ candidates:
   - kind: instructions
     citation: 2025 PIT-RC instructions, pp. RC-10 and RC-11, line 25 worksheet and Table 4
     url: https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=10
+  - kind: instructions
+    citation: FYI-109, 2026 Inflation Adjustments, p. 3, PIT-1 line 9 and child credit table
+    url: https://realfile.tax.newmexico.gov/FYI-109.pdf#page=3
   readings:
     statute: Compare federal adjusted gross income at cent precision against the statutory endpoints.
       In 2025, $75,000.25 is over $75,000 and gives $106 per qualifying child.
@@ -10284,8 +10287,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11321
   state: ruled
-  note: The 2023 through 2025 filing packets give the same rounding instruction and use PIT-1, line 9
-    in the credit worksheet.
+  note: The 2023 through 2025 filing packets round PIT-1 to whole dollars and use line 9 in the credit
+    worksheet. The 2026 bulletin also uses PIT-1 line 9 and gives whole-dollar ranges.
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:

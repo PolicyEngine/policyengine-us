@@ -266,8 +266,20 @@
     adjusted_gross_income: [75_000.25, 75_000]
     nm_ctc_qualifying_children: [1, 1]
   output:
-    # RC-11: $75,000.25 gives 1 x $106. Rounded PIT-1 AGI of $75,000 gives 1 x $212.
+    # NMSA 7-2-18.34(B): $75,000.25 exceeds $75,000, giving 1 x $106 at
+    # the RC-11 rate. PIT-1 rounds to $75,000, where RC-11 gives 1 x $212.
     nm_ctc: [106, 212]
+
+- name: 2026 statutory cutoff and rounded PIT-1 income use different tiers
+  period: 2026
+  input:
+    state_code: [NM, NM]
+    adjusted_gross_income: [75_000.25, 75_000]
+    nm_ctc_qualifying_children: [1, 1]
+  output:
+    # NMSA 7-2-18.34(B) puts $75,000.25 in the 1 x $109 tier.
+    # FYI-109, p. 3, uses PIT-1 line 9, where rounded $75,000 gives 1 x $218.
+    nm_ctc: [109, 218]
 
 - name: 2024 New Mexico child credit at and around both middle-tier limits
   period: 2024
@@ -290,6 +302,45 @@
   output:
     # RC-11: 2 x $106 = $212. For the separate return, $212 / 2 = $106.
     nm_ctc: [212, 212, 106, 212, 212]
+
+- name: 2025 separate filer uses the spouse's reported AGI for the joint tier
+  period: 2025
+  input:
+    state_code: NM
+    filing_status: SEPARATE
+    adjusted_gross_income: 75_001
+    spouse_separate_adjusted_gross_income: -1
+    nm_ctc_qualifying_children: 1
+  output:
+    # $75,001 - $1 = $75,000. Under NMSA 7-2-18.34(G) and RC-11,
+    # half the joint credit is (1 x $212) / 2 = $106.
+    nm_ctc: 106
+
+- name: 2025 spouses filing separately share the joint tier and child count
+  period: 2025
+  input:
+    people:
+      first: {age: 38}
+      second: {age: 36}
+      child: {age: 8}
+    tax_units:
+      first_return:
+        members: [first, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 75_001
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        adjusted_gross_income: -1
+    marital_units:
+      couple: {members: [first, second]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [first, second, child], state_code: NM}
+  output:
+    # $75,001 - $1 = $75,000. The joint return has one qualifying child.
+    # NMSA 7-2-18.34(G) and RC-11 give each spouse (1 x $212) / 2 = $106.
+    nm_ctc: [106, 106]
 
 - name: 2023 New Mexico child credit with negative or zero AGI or no children
   period: 2023
@@ -344,6 +395,18 @@
   output:
     # The credit starts in 2023, so the 2022 amount is $0.
     nm_ctc: 0
+
+- name: New Mexico child credit in its last year and after the sunset
+  period: 2031
+  input:
+    gov.states.nm.tax.income.credits.ctc.amount[3].amount: 109
+    state_code: {2031: NM, 2032: NM}
+    adjusted_gross_income: {2031: 75_001, 2032: 75_001}
+    nm_ctc_qualifying_children: {2031: 1, 2032: 1}
+  output:
+    # With the rate fixed, 1 x $109 = $109 in 2031. NMSA 7-2-18.34(A)
+    # ends the credit before tax year 2032, so the 2032 amount is $0.
+    nm_ctc: {2031: 109, 2032: 0}
 
 - name: New Mexico child credit after its statutory sunset
   period: 2032
