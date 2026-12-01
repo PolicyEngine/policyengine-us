@@ -8,7 +8,8 @@ class ks_tanf(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/kansas/K-A-R-30-4-100",
+        "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29",
+        "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=40",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm6220.htm",
     )
     defined_for = "ks_tanf_eligible"
@@ -34,5 +35,20 @@ class ks_tanf(Variable):
         )
         benefit_countable_income = countable_income - assigned_child_support
         benefit = max_(maximum_benefit - benefit_countable_income, 0)
+        application_date = spm_unit("ks_tanf_application_date", period)
+        first_day = np.datetime64(period.start.date)
+        last_day = np.datetime64(period.stop.date)
+        is_application_month = (first_day <= application_date) & (
+            application_date <= last_day
+        )
+        days_remaining = (last_day - application_date).astype(int) + 1
+        days_in_month = period.size_in_days
+        days_payable = where(is_application_month, days_remaining, days_in_month)
+        payment = np.floor(benefit * days_payable / days_in_month)
+
+        # Revision 84 extended the ongoing minimum to initial payments.
+        minimum_applies = ~is_application_month | (
+            application_date >= np.datetime64("2017-08-18")
+        )
         minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
-        return where(np.round(benefit, 2) < minimum_payment, 0, benefit)
+        return where(minimum_applies & (payment < minimum_payment), 0, payment)

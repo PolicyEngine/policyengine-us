@@ -1,1 +1,1 @@
-Withhold Kansas TANF payments when the net monthly benefit is below $10.
+Prorate initial Kansas TANF grants, round grants down to whole dollars, and apply the $10 payment minimum to ongoing grants and to initial grants from August 18, 2017. Preserve SNAP and Head Start categorical eligibility for families authorized for Kansas TANF when the cash payment is withheld.

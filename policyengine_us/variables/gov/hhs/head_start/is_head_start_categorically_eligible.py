@@ -33,4 +33,8 @@ class is_head_start_categorically_eligible(Variable):
             > 0
         )
 
-        return family_eligible | person_eligible
+        in_kansas = person.household("state_code", period) == StateCode.KS
+        authorized_for_ks_tanf = in_kansas & (
+            person.spm_unit("is_tanf_enrolled", period, options=[ADD]) > 0
+        )
+        return family_eligible | person_eligible | authorized_for_ks_tanf

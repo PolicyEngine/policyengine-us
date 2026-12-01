@@ -1,6 +1,6 @@
 # Kansas TANF benefit calculation test
-# Benefit = max(payment_standard - countable_income, 0)
-# Source: KEESM 7110, K.A.R. 30-4-100
+# The payment starts with the deficit between the standard and countable income.
+# Source: KEESM 7110, K.A.R. 30-4-100 and 30-4-140(a)
 
 - name: Case 1, eligible with no income, full benefit.
   period: 2025-01
@@ -67,7 +67,7 @@
     # Benefit: 386 - 386 = 0
     ks_tanf: 0
 
-- name: Case 7, benefit with decimal.
+- name: Case 7, round a fractional deficit down to a whole-dollar payment.
   period: 2025-01
   input:
     state_code: KS
@@ -75,8 +75,8 @@
     ks_tanf_maximum_benefit: 386
     ks_tanf_countable_income: 100.50
   output:
-    # Benefit: 386 - 100.50 = 285.50
-    ks_tanf: 285.5
+    # $386 - $100.50 = $285.50. Drop cents and pay $285.
+    ks_tanf: 285
 
 # Per KEESM 6220 (Assigned Support Retained by CSS, TANF only): assigned
 # child support is counted for income
@@ -141,7 +141,7 @@
     # 309 - countable income = 11, 10, and 9. The $9 payment is withheld.
     ks_tanf: [11, 10, 0]
 
-- name: Case 11, the monthly minimum starts after the August 2017 effective date.
+- name: Case 11, the ongoing minimum applies before and after Revision 84.
   period: 2017-08
   input:
     state_code:
@@ -156,7 +156,115 @@
       2017-08: 300
       2017-09: 300
   output:
-    # 309 - 300 = 9. September is the first full month under the rule.
+    # 309 - 300 = 9. Both ongoing payments are below the $10 minimum.
     ks_tanf:
-      2017-08: 9
+      2017-08: 0
       2017-09: 0
+
+- name: Ongoing Kansas TANF below ten dollars before Revision 84
+  period: 2017-07
+  input:
+    state_code: KS
+    receives_tanf: true
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 300
+  output:
+    # $309 - $300 = $9, below the ongoing $10 minimum.
+    ks_tanf: 0
+
+- name: Kansas TANF drops cents from a payable ongoing grant
+  period: 2026-02
+  absolute_error_margin: 0.0001
+  input:
+    state_code: KS
+    receives_tanf: true
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 298.01
+  output:
+    # Drop the cents from $309 - $298.01 = $10.99. $10 is payable.
+    ks_tanf: 10
+
+- name: Earned-income disregard leaves a sub-cent deficit below ten dollars
+  period: 2026-02
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        pension_income: {2026: 3588}
+        employment_income_before_lsr: {2026: 1080.12}
+      child: {age: {2026: 8}}
+    spm_units:
+      family:
+        members: [adult, child]
+        receives_tanf: {2026-02: true}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2026: KS}
+        county_str: {2026: ALLEN_COUNTY_KS}
+  output:
+    # $299 pension + ($90.01 - $90) * 0.4 = $299.004.
+    # Drop cents from $309 - $299.004 = $9.996. $9 is below $10.
+    ks_tanf_countable_income: 299.004
+    ks_tanf_eligible: true
+    ks_tanf: 0
+
+- name: January 31 application falls below ten dollars after proration
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family:
+        members: [adult, child]
+        ks_tanf_application_date: {2026-01: "2026-01-31"}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2026: KS}
+        county_str: {2026: ALLEN_COUNTY_KS}
+  output:
+    # $309 * 1 / 31 = $9.97 before dropping cents. $9 is below $10.
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_eligible: true
+    ks_tanf: 0
+
+- name: Kansas TANF prorates a payable initial grant and pays the next month in full
+  period: 2026-01
+  input:
+    state_code: {2026: KS}
+    ks_tanf_application_date: {2026-01: "2026-01-30"}
+    ks_tanf_eligible: {2026-01: true, 2026-02: true}
+    ks_tanf_maximum_benefit: {2026-01: 309, 2026-02: 309}
+  output:
+    # January: $309 * 2 / 31 = $19.94 before dropping cents.
+    # February: the full $309 is payable.
+    ks_tanf: {2026-01: 19, 2026-02: 309}
+
+- name: Kansas TANF pays a prorated grant below ten dollars on August 17, 2017
+  period: 2017-08
+  input:
+    state_code: KS
+    ks_tanf_application_date: "2017-08-17"
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 290
+  output:
+    # ($309 - $290) * 15 / 31 = $9.19. Drop cents and pay $9.
+    ks_tanf: 9
+
+- name: Kansas TANF withholds a prorated grant below ten dollars on August 18, 2017
+  period: 2017-08
+  input:
+    state_code: KS
+    ks_tanf_application_date: "2017-08-18"
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 290
+  output:
+    # ($309 - $290) * 14 / 31 = $8.58. $8 is below the new initial minimum.
+    ks_tanf: 0

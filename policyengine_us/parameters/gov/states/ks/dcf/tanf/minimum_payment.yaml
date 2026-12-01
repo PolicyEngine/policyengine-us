@@ -2,9 +2,9 @@ description: Kansas issues a Temporary Assistance for Needy Families payment onl
 
 values:
   0000-01-01: 0
-  # The minimum for all payment months took effect August 18, 2017.
-  # September 2017 is the first month that starts on or after that date.
-  2017-08-18: 10
+  # The April 21, 2000 letter describes an existing cash minimum.
+  # May is the first full month after that documented clarification.
+  2000-05-01: 10
 
 metadata:
   unit: currency-USD
@@ -13,5 +13,7 @@ metadata:
   reference:
     - title: Kansas Economic and Employment Services Manual, Section 1512.5(1)
       href: https://content.dcf.ks.gov/EES/KEESM/Robo10-26/keesm1512.htm#1512.5
+    - title: Kansas State Commissioner’s Letter 1027, KEESM Section 1512.5
+      href: https://content.dcf.ks.gov/ees/keesm/scl_10_500.htm
     - title: Kansas Economic and Employment Services Manual, Revision 84 Summary of Changes
       href: https://content.dcf.ks.gov/ees/keesm/soc_rev_84_08-17.html
