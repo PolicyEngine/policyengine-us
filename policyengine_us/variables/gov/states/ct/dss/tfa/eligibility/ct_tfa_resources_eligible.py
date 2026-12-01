@@ -22,10 +22,7 @@ class ct_tfa_resources_eligible(Variable):
     def formula_2017_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.tfa.resource
         cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
-        cash_assets = np.round(cash_assets.astype(np.float64), 2)
-        vehicle_equity = spm_unit.household(
-            "household_vehicles_equity", period.this_year
-        )
-        countable_vehicle_equity = max_(vehicle_equity - p.vehicle_equity_exclusion, 0)
+        cash_assets = np.round(max_(cash_assets, 0).astype(np.float64), 2)
+        countable_vehicle_equity = spm_unit("ct_tfa_countable_vehicle_equity", period)
         assets = cash_assets + countable_vehicle_equity
         return np.round(assets, 2) <= p.limit

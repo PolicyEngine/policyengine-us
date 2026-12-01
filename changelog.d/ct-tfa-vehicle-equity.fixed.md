@@ -1,1 +1,1 @@
-Count vehicle equity above Connecticut's $9,500 exclusion toward the Temporary Family Assistance asset limit.
+Applied Connecticut Temporary Family Assistance's vehicle equity exclusion to one vehicle per assistance unit and fully excluded a selected vehicle needed for disability transport.
