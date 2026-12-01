@@ -45,4 +45,13 @@ class oh_ccap_countable_income(Variable):
         excluded_earned_income = spm_unit.sum(
             person_earned_income * (receives_ssi | is_excluded_minor_student)
         )
-        return sources - spm_unit.sum(losses) - excluded_earned_income
+        # OAC 5180:6-1-03(F)(2) and former 5180:2-16-03(F)(2) exclude
+        # child support paid up to the amount ordered.
+        child_support_paid = add(spm_unit, period, ["child_support_expense"])
+        return max_(
+            sources
+            - spm_unit.sum(losses)
+            - excluded_earned_income
+            - child_support_paid,
+            0,
+        )
