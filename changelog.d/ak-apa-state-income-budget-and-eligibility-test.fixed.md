@@ -1,0 +1,1 @@
+Calculate Alaska Adult Public Assistance with a separate countable-income budget that includes available spousal income, excludes in-kind support, and rounds to whole dollars. Apply the program’s monthly income eligibility limits.
