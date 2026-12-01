@@ -1,1 +1,1 @@
-Use the state median income in effect each month to determine Texas Child Care Services income eligibility beginning October 1, 2026.
+Used monthly state median income and published limits to determine Texas Child Care Services income eligibility starting October 1, 2026.

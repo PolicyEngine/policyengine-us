@@ -28,5 +28,8 @@ class tx_ccs_income_eligible(Variable):
         size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period)
         monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
-        # Apply the 85% limit to the unrounded monthly SMI.
-        return monthly_income <= monthly_smi * p.smi_rate
+        published_limit = p.published_monthly_income_limit.calc(size)
+        income_limit = where(
+            published_limit > 0, published_limit, monthly_smi * p.smi_rate
+        )
+        return monthly_income <= income_limit
