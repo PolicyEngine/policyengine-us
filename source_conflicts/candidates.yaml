@@ -16032,6 +16032,37 @@ candidates:
   note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
     M lines 35-46, and the list holds lines 36, 38 and 39 (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
     Verify the stale range and resulting amount difference.'
+- id: us-wv:works-minor-earnings-school-enrollment
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does WV WORKS exclude earnings of a dependent minor who is out of school?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-3(j)(2)
+    url: https://code.wvlegislature.gov/9-9-3/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual, Chapter 4, § 4.5.2.A, p. 119
+    url: https://bfa.wv.gov/media/40020/download?inline#page=583
+  - kind: plan
+    citation: West Virginia FFY 2024 TANF State Plan, p. 6
+    url: https://bfa.wv.gov/media/39875/download?inline#page=6
+  readings:
+    statute: Exclude earnings of dependent minor children regardless of school enrollment.
+    other: Exclude earnings of children and parents under age 18 enrolled in secondary school or its equivalent.
+  example: A dependent 17-year-old out of school earns $800 a month. The parent has no income.
+    The statute excludes $800 and the two-person unit passes the $786 gross screen.
+    Under the manual's enrollment condition the unit counts $800 and fails the screen.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_earned_income_exempt.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_income_eligible.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_countable_earned_income.py
+  state: ruled
+  note: The 1999 WV Works Act amendment removed the school condition for dependent children.
+    The manual provides the exclusion for enrolled minor parents.
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
   years:

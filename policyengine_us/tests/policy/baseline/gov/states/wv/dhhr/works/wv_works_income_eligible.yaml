@@ -82,3 +82,60 @@
     # Limit for size 4: $1,196
     # 1,196 <= 1,196 = eligible
     wv_works_income_eligible: true
+
+- name: West Virginia WORKS excludes a dependent secondary-school student's wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      student:
+        age: 17
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 9_600
+    spm_units:
+      family:
+        members: [parent, student]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      family:
+        members: [parent, student]
+        state_code: WV
+  output:
+    # Exclude $9,600 / 12 = $800. $0 <= $786 and $480 - $0 = $480.
+    wv_works_income_eligible: true
+    wv_works_countable_earned_income: 0
+    wv_works_eligible: true
+    wv_works: 480
+
+- name: West Virginia WORKS excludes a dependent minor's wages when out of school.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+        employment_income_before_lsr: 9_600
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # Exclude $9,600 / 12 = $800 under W. Va. Code § 9-9-3(j)(2).
+    # $0 <= $786 and $480 - $0 = $480.
+    wv_works_income_eligible: true
+    wv_works_countable_earned_income: 0
+    wv_works_eligible: true
+    wv_works: 480
