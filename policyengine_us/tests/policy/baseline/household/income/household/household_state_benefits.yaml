@@ -54,6 +54,54 @@
   output:
     household_state_benefits: 500
 
+- name: DC POWER cash reaches household state benefits once in 2023
+  period: 2023
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2023-01: 100
+      2023-12: 200
+  output:
+    # January and December POWER payments sum to 100 + 200 = 300.
+    household_state_benefits: 300
+
+- name: DC POWER cash reaches household state benefits once in 2024
+  period: 2024
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2024-01: 100
+      2024-12: 200
+  output:
+    # January and December POWER payments sum to 100 + 200 = 300.
+    household_state_benefits: 300
+
+- name: DC POWER cash reaches household state benefits once in 2025
+  period: 2025
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2025-01: 100
+      2025-12: 200
+  output:
+    # January and December POWER payments sum to 100 + 200 = 300.
+    household_state_benefits: 300
+
+- name: DC POWER cash reaches household state benefits once in 2026
+  period: 2026
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2026-01: 100
+      2026-12: 200
+  output:
+    # January and December POWER payments sum to 100 + 200 = 300.
+    household_state_benefits: 300
+
 # MA TAFDC is one of the state TANF programs summed into `tanf`, and `tanf` is
 # already part of `household_benefits`. Listing it here as well counted the
 # grant twice in household net income.

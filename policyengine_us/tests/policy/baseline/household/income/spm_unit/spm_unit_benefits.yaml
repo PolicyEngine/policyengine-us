@@ -44,6 +44,20 @@
   output:
     spm_unit_benefits: 0
 
+- name: DC POWER cash reaches annual spm unit benefits once
+  period: 2026
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2026-01: 100
+      2026-12: 200
+    snap: 0
+  output:
+    tanf: 0
+    # January and December POWER payments sum to 100 + 200 = 300.
+    spm_unit_benefits: 300
+
 - name: Benefits include Missouri State Supplementary Payments.
   period: 2026
   input:
