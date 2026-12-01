@@ -31,13 +31,12 @@ For every SPM unit:
    and never exceeds the subsidy.
 4. A subsidy of zero leaves the expense at min(W + max(E, 0), C), the formula
    before this rule, in every state.
-5. No program is counted twice. From 2024, no *_child_care_subsidies variable,
-   and no program one of them adds, appears in spm_unit_benefits or in a
-   reform's copy of that list, and all of them reach child_care_subsidies.
-   household_state_benefits counts them only through
-   household_child_care_subsidies. Before 2024 the expense has no formula, so Colorado's, Washington's and West
-   Virginia's subsidies stay resources and count once, as on main. The Tlaib
-   reform copies carry only Colorado's in those years, also as on main.
+5. No program is counted twice. From 2024, the shared spm_unit_benefits
+   formula excludes every child care subsidy, and all of them reach
+   child_care_subsidies. household_state_benefits counts them only through
+   household_child_care_subsidies. Before 2024 the expense has no formula,
+   so Colorado's, Washington's and West Virginia's subsidies stay resources
+   and count once, including under reforms that extend the shared list.
 6. Differential. With real programs turned on and off, the expense falls by
    the amount the reference gives for the subsidy the program paid, and the
    SPM and household measures agree on what else changed: the change in SPM
@@ -72,9 +71,9 @@ pays and S1 the subsidy the simulated policy pays:
    price, give a dataset the amount the household rule says a unit pays at
    baseline policy. Then the two rules give the same expense under any
    policy. A larger subsidy leaves the unit paying nothing, which hides the
-   price from the dataset rule. With the same input and real programs,
-   repealing a subsidy moves SPM net income by the same amount under both
-   rules, unless the earnings cap binds under either.
+   price from the dataset rule. With the same numeric input and real programs,
+   repeal has the same direct effect on SPM net income when neither cap binds.
+   The different out-of-pocket amounts can also change taxes and other benefits.
 """
 
 from functools import cache
@@ -83,16 +82,11 @@ import numpy as np
 import pytest
 import yaml
 
+from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
 from policyengine_us import Simulation
-from policyengine_us.system import CountryTaxBenefitSystem
-from test_aggregate_list_integrity import (
-    BASELINE_SPM_BENEFITS_SOURCE,
-    PACKAGE,
-    REFORM_AGGREGATE_OVERRIDES,
-    benefits_lists_in,
-    members_of,
-)
+from policyengine_us.system import CountryTaxBenefitSystem, system
+from test_aggregate_list_integrity import PACKAGE, members_of
 
 hypothesis = pytest.importorskip("hypothesis")
 st = pytest.importorskip("hypothesis.strategies")
@@ -223,8 +217,6 @@ def test_expense_nets_subsidies_exactly_once(units):
 
 def state_subsidy_adds():
     """{*_child_care_subsidies: the programs it adds}, from the model."""
-    from policyengine_us.system import system
-
     return {name: list(system.variables[name].adds) for name in STATE_SUBSIDIES}
 
 
@@ -239,26 +231,26 @@ def all_subsidy_variables():
     return variables
 
 
-def test_no_subsidy_is_a_spm_resource():
+def test_no_subsidy_is_a_spm_resource(monkeypatch):
     subsidy_variables = all_subsidy_variables()
-    lists = {
-        "baseline spm_unit_benefits": benefits_lists_in(BASELINE_SPM_BENEFITS_SOURCE)[
-            0
-        ][1]
-    }
-    for path, variable, members in REFORM_AGGREGATE_OVERRIDES:
-        if variable == "spm_unit_benefits":
-            lists[path] = members
-    assert len(lists) >= 5, f"expected the reform copies, found {sorted(lists)}"
-    counted_twice = {
-        name: sorted(subsidy_variables & set(members))
-        for name, members in lists.items()
-        if subsidy_variables & set(members)
-    }
-    assert not counted_twice, (
-        "Child care subsidies reach the SPM by lowering "
-        f"spm_unit_capped_work_childcare_expenses, not as resources: {counted_twice}"
-    )
+    historical_subsidies = [
+        "co_ccap_subsidy",
+        "wa_child_care_subsidies",
+        "wv_child_care_subsidies",
+    ]
+    # Observe the formula's list after it applies the deduction start date.
+    variable = system.variables["spm_unit_benefits"]
+    for year in (2023, 2024, YEAR):
+        tax_year = period(year)
+        formula = variable.get_formula(tax_year)
+        monkeypatch.setitem(
+            formula.__globals__, "add", lambda unit, period, names: names
+        )
+        members = formula(None, tax_year, system.parameters)
+        subsidies_in_resources = sorted(
+            name for name in members if name in subsidy_variables
+        )
+        assert subsidies_in_resources == (historical_subsidies if year == 2023 else [])
 
 
 def test_household_measure_counts_each_subsidy_once():
@@ -606,15 +598,16 @@ def test_dataset_and_household_rules_agree_on_the_expense(units):
 
 
 @pytest.mark.parametrize("state, county_fips", [("NY", "36061"), ("TX", None)])
-def test_repeal_moves_dataset_and_household_income_by_the_same_amount(
+def test_repeal_has_the_same_direct_spm_effect_over_a_dataset_and_household(
     state, county_fips
 ):
     # 9. Real programs and a real reform. The dataset reads $14,000 as what
     # parents paid and the household calculation as the price. Neither rule's
-    # cap binds and both expenses rise by the subsidy, so SPM income falls by
-    # the same amount. The parent's earnings and hours stay raw inputs, which
-    # the simulation moves to their pre-response variables: the baseline arm
-    # has to read the moved values, or New York's arm sees no hours worked.
+    # cap binds and both expenses rise by the subsidy. SNAP and other programs
+    # can respond differently because the two families pay different amounts.
+    # The parent's earnings and hours stay raw inputs, which the simulation
+    # moves to their pre-response variables: the baseline arm has to read the
+    # moved values, or New York's arm sees no hours worked.
     situation = family(state, 30_000, 14_000)
     del situation["people"]["parent"]["weeks_worked"]
     if county_fips:
@@ -641,7 +634,10 @@ def test_repeal_moves_dataset_and_household_income_by_the_same_amount(
     assert household_change("spm_unit_capped_work_childcare_expenses") == pytest.approx(
         -subsidy, abs=TOLERANCE
     )
-    assert household_change("spm_unit_net_income") != 0
-    assert dataset_change("spm_unit_net_income") == pytest.approx(
-        household_change("spm_unit_net_income"), abs=INCOME_TOLERANCE
-    )
+    for change in (household_change, dataset_change):
+        net_income_change = change("spm_unit_net_income")
+        assert net_income_change != 0
+        assert net_income_change == pytest.approx(
+            subsidy + change("spm_unit_benefits") - change("spm_unit_taxes"),
+            abs=INCOME_TOLERANCE,
+        )
