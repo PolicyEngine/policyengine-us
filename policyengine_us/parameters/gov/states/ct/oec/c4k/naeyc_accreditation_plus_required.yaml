@@ -1,0 +1,12 @@
+description: Connecticut requires NAEYC Accreditation+ to receive the Care 4 Kids NAEYC accreditation incentives.
+values:
+  2015-01-01: false
+  2026-02-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Connecticut Care 4 Kids NAEYC Accreditation+ requirement
+  reference:
+    - title: Office of Early Childhood NAEYC Accreditation+, C4K-POL-25-04, p. 1
+      href: https://www.ctoec.org/forms-documents/naeyc-accreditation-and-transmittal-12-2025.pdf#page=1

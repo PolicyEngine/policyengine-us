@@ -1,1 +1,1 @@
-Correct Connecticut Care 4 Kids to use 4.3 weeks per month and apply the published accreditation and special needs payment rates.
+Correct Connecticut Care 4 Kids monthly rate and bill conversion, per-child payment caps, family fee eligibility, and the timing and eligibility of provider incentives.

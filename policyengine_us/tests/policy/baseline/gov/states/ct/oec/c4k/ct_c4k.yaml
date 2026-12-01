@@ -239,3 +239,80 @@
     ct_c4k_payment_rate: [0, 268]
     # The monthly bill is $2,000 and the fee is $0. 268 * 4.3 = 1,152.40.
     ct_c4k: 1_152.40
+
+- name: Center incentives are added after capping approved care
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_c4k_region: {2025-01: EASTERN, 2025-02: EASTERN, 2025-03: EASTERN}
+    ct_c4k_eligible: {2025-01: true, 2025-02: true, 2025-03: true}
+    ct_c4k_eligible_child: {2025-01: true, 2025-02: true, 2025-03: true}
+    ct_c4k_family_fee: 0
+    age: 4
+    childcare_hours_per_week: 40
+    ct_c4k_provider_accreditation: {2025-01: NAEYC, 2025-02: NAEYC, 2025-03: NAEYC}
+    spm_unit_pre_subsidy_childcare_expenses: 18_000
+    ct_c4k_provider_charge: {2025-01: 1_000, 2025-02: 900, 2025-03: 0}
+  output:
+    # Ceiling: 228 * 4.3 = 980.40. Add 5% of approved cost and 20% of 980.40.
+    # January: 980.40 * 1.05 + 196.08. February: 900 * 1.05 + 196.08.
+    # March: a zero bill yields zero approved cost and no bonus.
+    ct_c4k: {2025-01: 1_225.50, 2025-02: 1_141.08, 2025-03: 0}
+
+- name: Fee greater than approved care makes an accredited payment ineligible
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 70_000, is_enrolled_in_ccdf: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 10
+        ct_c4k_provider_accreditation: NAEYC
+        ct_c4k_provider_charge: 500
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 70,000 / 99,180 is in the 7% fee band. 70,000 * 0.07 / 12 = 408.33.
+    ct_c4k_family_fee: 408.33
+    # The $408.33 fee exceeds min(78 * 4.3, 500) = $335.40.
+    ct_c4k: 0
+
+- name: A child's excess bill cannot cover another child's unused rate
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {ct_c4k_eligible_child: true, ct_c4k_payment_rate: 200, ct_c4k_provider_charge: 100}
+      second: {ct_c4k_eligible_child: true, ct_c4k_payment_rate: 200, ct_c4k_provider_charge: 1_000}
+    spm_units:
+      family:
+        members: [first, second]
+        ct_c4k_eligible: true
+        ct_c4k_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+    households:
+      home: {members: [first, second], state_code: CT}
+  output:
+    # min(200 * 4.3, 100) + min(200 * 4.3, 1,000) = 100 + 860.
+    ct_c4k: 960
+
+- name: Weekly provider charges use the 4.3 conversion
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_c4k_eligible: true
+    ct_c4k_eligible_child: true
+    ct_c4k_family_fee: 0
+    ct_c4k_payment_rate: 300
+    spm_unit_pre_subsidy_childcare_expenses: 10_400
+    ct_c4k_provider_charge: 200
+    ct_c4k_provider_charge_is_weekly: true
+  output:
+    # min(300 * 4.3, 200 * 4.3) = min(1,290, 860) = 860.
+    ct_c4k: 860

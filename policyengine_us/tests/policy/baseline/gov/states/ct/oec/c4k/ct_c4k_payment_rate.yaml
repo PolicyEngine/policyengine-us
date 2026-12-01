@@ -85,6 +85,7 @@
     ct_c4k_age_group: INFANT_TODDLER
     ct_c4k_region: NORTH_CENTRAL
     is_disabled: true
+    ct_c4k_special_needs_supplement_approved: true
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
@@ -101,7 +102,7 @@
     ct_c4k_age_group: PRE_SCHOOL
     ct_c4k_region: SOUTH_CENTRAL
     is_disabled: false
-    ct_c4k_provider_accredited: true
+    ct_c4k_provider_accreditation: NAEYC
     state_code: CT
   output:
     # 259 * 1.25 = 323.75
@@ -117,7 +118,8 @@
     ct_c4k_age_group: INFANT_TODDLER
     ct_c4k_region: EASTERN
     is_disabled: true
-    ct_c4k_provider_accredited: true
+    ct_c4k_special_needs_supplement_approved: true
+    ct_c4k_provider_accreditation: NAEYC
     state_code: CT
   output:
     # The center incentive applies to the rate with the special needs supplement.
@@ -239,7 +241,8 @@
     ct_c4k_age_group: INFANT_TODDLER
     ct_c4k_region: NORTHWEST
     is_disabled: true
-    ct_c4k_provider_accredited: true
+    ct_c4k_special_needs_supplement_approved: true
+    ct_c4k_provider_accreditation: NAFCC
     state_code: CT
   output:
     # 291 * (1 + 0.25 + 0.125) = 400.125
@@ -255,6 +258,7 @@
     ct_c4k_age_group: INFANT_TODDLER
     ct_c4k_region: EASTERN
     is_disabled: true
+    ct_c4k_special_needs_supplement_approved: true
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
@@ -366,19 +370,23 @@
         is_tax_unit_dependent: true
         ct_c4k_provider_type: CENTER
         childcare_hours_per_week: 40
-        ct_c4k_provider_accredited: true
+        ct_c4k_provider_charge: 1_500
+        ct_c4k_provider_accreditation: NAEYC
       accredited_family_home_child:
         age: 4
         is_tax_unit_dependent: true
         ct_c4k_provider_type: FAMILY
         childcare_hours_per_week: 40
-        ct_c4k_provider_accredited: true
+        ct_c4k_provider_charge: 1_500
+        ct_c4k_provider_accreditation: NAFCC
       child_with_special_needs:
         age: 5
         is_tax_unit_dependent: true
         ct_c4k_provider_type: CENTER
         childcare_hours_per_week: 40
+        ct_c4k_provider_charge: 2_000
         is_disabled: true
+        ct_c4k_special_needs_supplement_approved: true
     spm_units:
       family:
         members:
@@ -403,5 +411,112 @@
     # Accredited licensed family home: 216 * 1.125 = 243.
     # Center with approved special needs care: 253 * 1.25 = 316.25.
     ct_c4k_payment_rate: [0, 316.25, 243, 316.25]
-    # (316.25 + 243 + 316.25) * 4.3 = 3,764.65, below the $5,000 bill.
+    # (316.25 + 243 + 316.25) * 4.3 = 3,764.65, with each child's invoice covering their approved cost.
     ct_c4k: 3_764.65
+
+- name: Approved special needs before and after July 2016
+  period: 2016-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2016: CT}
+    ct_c4k_region: {2016-06: EASTERN, 2016-07: EASTERN}
+    ct_c4k_care_level: {2016-06: FULL_TIME, 2016-07: FULL_TIME}
+    ct_c4k_age_group: {2016-06: INFANT_TODDLER, 2016-07: INFANT_TODDLER}
+    ct_c4k_eligible_child: {2016-06: true, 2016-07: true}
+    ct_c4k_special_needs_supplement_approved: {2016-06: true, 2016-07: true}
+  output:
+    # Hold the modeled $256 tariff fixed. 256 * 1.15 and 256 * 1.25.
+    ct_c4k_payment_rate: {2016-06: 294.40, 2016-07: 320}
+
+- name: Center accreditation before and after June 2021
+  period: 2021-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2021: CT}
+    ct_c4k_region: {2021-05: EASTERN, 2021-06: EASTERN}
+    ct_c4k_care_level: {2021-05: FULL_TIME, 2021-06: FULL_TIME}
+    ct_c4k_age_group: {2021-05: INFANT_TODDLER, 2021-06: INFANT_TODDLER}
+    ct_c4k_eligible_child: {2021-05: true, 2021-06: true}
+    ct_c4k_provider_accredited: {2021-05: true, 2021-06: true}
+  output:
+    # Hold the modeled $256 tariff fixed. 256 * 1.05 and 256 * 1.25.
+    ct_c4k_payment_rate: {2021-05: 268.80, 2021-06: 320}
+
+- name: NAFCC family home before and after July 2023
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: CT}
+    ct_c4k_region: {2023-06: EASTERN, 2023-07: EASTERN}
+    ct_c4k_care_level: {2023-06: FULL_TIME, 2023-07: FULL_TIME}
+    ct_c4k_age_group: {2023-06: INFANT_TODDLER, 2023-07: INFANT_TODDLER}
+    ct_c4k_eligible_child: {2023-06: true, 2023-07: true}
+    ct_c4k_provider_type: {2023-06: FAMILY, 2023-07: FAMILY}
+    ct_c4k_provider_accreditation: {2023-06: NAFCC, 2023-07: NAFCC}
+  output:
+    # Hold the modeled $229 tariff fixed. 229 * 1.07 and 229 * 1.125.
+    ct_c4k_payment_rate: {2023-06: 245.03, 2023-07: 257.625}
+
+- name: Disability without special needs supplement approval
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_c4k_region: EASTERN
+    ct_c4k_care_level: FULL_TIME
+    ct_c4k_age_group: INFANT_TODDLER
+    ct_c4k_eligible_child: true
+    is_disabled: {2025: true}
+  output:
+    # Standard Eastern infant center tariff of $284 with no approved supplement.
+    ct_c4k_payment_rate: 284
+
+- name: Ordinary NAEYC accreditation ends at the February 2026 cutoff
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: CT}
+    ct_c4k_region: {2026-01: EASTERN, 2026-02: EASTERN}
+    ct_c4k_care_level: {2026-01: FULL_TIME, 2026-02: FULL_TIME}
+    ct_c4k_age_group: {2026-01: PRE_SCHOOL, 2026-02: PRE_SCHOOL}
+    ct_c4k_eligible_child: {2026-01: true, 2026-02: true}
+    ct_c4k_provider_accreditation: {2026-01: NAEYC, 2026-02: NAEYC}
+  output:
+    # 253 * 1.25 in January, then the $253 base in February.
+    ct_c4k_payment_rate: {2026-01: 316.25, 2026-02: 253}
+
+- name: Accreditation tiers and accrediting bodies in February 2026
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      plus: {childcare_hours_per_week: {2026: 40}, age: {2026: 4}, ct_c4k_eligible_child: true, ct_c4k_provider_accreditation: NAEYC_PLUS}
+      recognition: {childcare_hours_per_week: {2026: 40}, age: {2026: 4}, ct_c4k_eligible_child: true, ct_c4k_provider_accreditation: NAEYC_RECOGNITION}
+      coa: {childcare_hours_per_week: {2026: 40}, age: {2026: 4}, ct_c4k_eligible_child: true, ct_c4k_provider_accreditation: COA}
+      neasc: {childcare_hours_per_week: {2026: 40}, age: {2026: 4}, ct_c4k_eligible_child: true, ct_c4k_provider_accreditation: NEASC}
+      legacy_center: {childcare_hours_per_week: {2026: 40}, age: {2026: 4}, ct_c4k_eligible_child: true, ct_c4k_provider_accredited: true}
+      legacy_family: {childcare_hours_per_week: {2026: 40}, age: {2026: 4}, ct_c4k_eligible_child: true, ct_c4k_provider_type: FAMILY, ct_c4k_provider_accredited: true}
+    households:
+      home:
+        members: [plus, recognition, coa, neasc, legacy_center, legacy_family]
+        state_code: {2026: CT}
+        county_str: {2026: NEW_LONDON_COUNTY_CT}
+  output:
+    # Accreditation+, COA and NEASC earn 253 * 1.25. Recognition and the
+    # untyped flags earn the $253 center or $216 family home base.
+    ct_c4k_payment_rate: [316.25, 253, 316.25, 316.25, 253, 216]
+
+- name: Unlicensed relative cannot earn an accreditation incentive
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_c4k_region: EASTERN
+    ct_c4k_care_level: FULL_TIME
+    ct_c4k_age_group: INFANT_TODDLER
+    ct_c4k_eligible_child: true
+    ct_c4k_provider_type: RELATIVE
+    ct_c4k_provider_accredited: true
+  output:
+    # The full-time January 2025 relative tariff is $245, without accreditation.
+    ct_c4k_payment_rate: 245

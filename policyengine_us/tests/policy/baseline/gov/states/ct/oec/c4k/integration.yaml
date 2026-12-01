@@ -104,13 +104,16 @@
         age: 2
         is_tax_unit_dependent: true
         is_disabled: true
+        ct_c4k_special_needs_supplement_approved: true
         childcare_hours_per_week: 50
+        ct_c4k_provider_charge: 1_700
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
       person3:
         age: 7
         is_tax_unit_dependent: true
         childcare_hours_per_week: 20
+        ct_c4k_provider_charge: 383.33333
         ct_c4k_provider_type: CENTER
         ct_c4k_provider_accredited: false
     spm_units:
@@ -139,9 +142,7 @@
     # SMI ratio: 3,000 / 10,210 = 0.294 => 20%-40% => 3%
     # Monthly fee: 3,000 * 0.03 = 90
     ct_c4k_family_fee: 90
-    # Monthly approved: (470 + 117) * 4.3 = 2,524.10
-    # Monthly expenses: 25,000/12 = 2,083.33
-    # Capped: min(2,524.10, 2,083.33) = 2,083.33
+    # Approved: min(470 * 4.3, 1,700) + min(117 * 4.3, 383.33333) = 2,083.33
     # Subsidy: max(2,083.33 - 90, 0) = 1,993.33
     ct_c4k: 1_993.33
 
@@ -240,7 +241,7 @@
         is_tax_unit_dependent: true
         childcare_hours_per_week: 55
         ct_c4k_provider_type: CENTER
-        ct_c4k_provider_accredited: true
+        ct_c4k_provider_accreditation: NAEYC
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
@@ -267,11 +268,9 @@
     # SMI ratio: 4,166.67 / 10,210 = 0.408 => 40%-60% => 5%
     # Monthly fee: 4,166.67 * 0.05 = 208.33
     ct_c4k_family_fee: 208.33
-    # Monthly approved: 618.75 * 4.3 = 2,660.625
-    # Monthly expenses: 30,000/12 = 2,500
-    # Capped: min(2,660.625, 2,500) = 2,500
-    # Subsidy: 2,500 - 208.33 = 2,291.67
-    ct_c4k: 2_291.67
+    # Approved: min(495 * 4.3, 2,500) = 2,128.50.
+    # Subsidy: 2,128.50 + 106.425 + 425.70 - (50,000 / 12 * 0.05).
+    ct_c4k: 2_452.29
 
 - name: Case 7, continuing recipient between initial and continuing thresholds.
   period: 2025-01
@@ -286,12 +285,14 @@
         age: 4
         is_tax_unit_dependent: true
         childcare_hours_per_week: 40
+        ct_c4k_provider_charge: 1_250
         ct_c4k_provider_type: FAMILY
         ct_c4k_provider_accredited: false
       person3:
         age: 8
         is_tax_unit_dependent: true
         childcare_hours_per_week: 15
+        ct_c4k_provider_charge: 416.66667
         ct_c4k_provider_type: FAMILY
         ct_c4k_provider_accredited: false
     spm_units:
@@ -322,9 +323,7 @@
     # SMI ratio: 6,000 / 10,210 = 0.588 => 40%-60% => 5%
     # Monthly fee: 6,000 * 0.05 = 300
     ct_c4k_family_fee: 300
-    # Monthly approved: (228 + 68) * 4.3 = 1,272.80
-    # Monthly expenses: 20,000/12 = 1,666.67
-    # Capped: min(1,272.80, 1,666.67) = 1,272.80
+    # Approved: min(228 * 4.3, 1,250) + min(68 * 4.3, 416.66667) = 1,272.80
     # Subsidy: 1,272.80 - 300 = 972.80
     ct_c4k: 972.80
 
@@ -341,9 +340,10 @@
         age: 1
         is_tax_unit_dependent: true
         is_disabled: true
+        ct_c4k_special_needs_supplement_approved: true
         childcare_hours_per_week: 55
         ct_c4k_provider_type: CENTER
-        ct_c4k_provider_accredited: true
+        ct_c4k_provider_accreditation: NAEYC
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -370,11 +370,9 @@
     # SMI ratio: 2,000 / 8,265 = 0.242 => 20%-40% => 3%
     # Monthly fee: 2,000 * 0.03 = 60
     ct_c4k_family_fee: 60
-    # Monthly approved: 979.6875 * 4.3 = 4,212.65625
-    # Monthly expenses: 50,000/12 = 4,166.67
-    # Capped: min(4,212.65625, 4,166.67) = 4,166.67
-    # Subsidy: 4,166.67 - 60 = 4,106.67
-    ct_c4k: 4_106.67
+    # Approved: min(627 * 1.25 * 4.3, 50,000 / 12) = 3,370.125.
+    # Subsidy: 3,370.125 + 168.50625 + 674.025 - 60 = 4,152.65625.
+    ct_c4k: 4_152.66
 
 - name: Case 9, zero income family, fee waived, full subsidy.
   period: 2025-01
@@ -526,6 +524,7 @@
         age: 16
         is_tax_unit_dependent: true
         is_disabled: true
+        ct_c4k_special_needs_supplement_approved: true
         childcare_hours_per_week: 35
         ct_c4k_provider_type: FAMILY
         ct_c4k_provider_accredited: false
