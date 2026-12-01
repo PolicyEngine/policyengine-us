@@ -454,3 +454,18 @@
   output:
     charitable_deduction_for_non_itemizers: 0
     hi_deductions: 2_200
+
+- name: Hawaii uses its own 2026 contribution base
+  period: 2026
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000
+    hi_agi: 20_000
+    hi_itemized_deductions: 0
+    charitable_cash_donations: 1_000
+  output:
+    # Federal: min(1,000 gift, 1,000 cap, 60% x 1,000) = 600.
+    charitable_deduction_for_non_itemizers: 600
+    # Hawaii: 8,000 + min(1,000 gift, 1,000 cap, 60% x 20,000) = 9,000.
+    hi_deductions: 9_000

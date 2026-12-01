@@ -189,7 +189,7 @@
   output:
     # Federal itemized deductions are 3,912.375 of Oregon withholding plus 500.
     # That total of 4,412.375 falls below 12,550 + min(300, 500) = 12,850.
-    # max(500, 2,350 + 300) = 2,650.
+    # 2,350 > 500, so claim the standard deduction and code 363: 2,350 + 300 = 2,650.
     or_deductions: 2_650
 
 - name: H6 Joint Oregon filers keep the 2021 non-itemizer deduction
@@ -216,7 +216,7 @@
   output:
     # Federal itemized deductions are 8,287.375 of Oregon withholding plus 1,000.
     # That total of 9,287.375 falls below 25,100 + min(600, 1,000) = 25,700.
-    # max(1,000, 4,700 + 600) = 5,300.
+    # 4,700 > 1,000, so claim the standard deduction and code 363: 4,700 + 600 = 5,300.
     or_deductions: 5_300
 
 - name: H7 Oregon standard deduction with a cash gift in 2025
@@ -270,7 +270,7 @@
     or_deductions: 3_510
     or_taxable_income: 6_490
 
-- name: 2021 Oregon spouses filing separately both itemize when itemizing is larger
+- name: 2021 Oregon spouses filing separately both itemize when one spouse itemizes
   period: 2021
   input:
     people:
@@ -284,10 +284,10 @@
     households:
       household: {members: [donor, borrower], state_code: OR}
   output:
-    # 300 + 7,000 > 2,350 + 300 + 2,350. Each spouse claims their own itemized amount.
+    # The borrower has 7,000 > 2,350, so both itemize: 300 and 7,000.
     or_deductions: [300, 7_000]
 
-- name: 2021 Oregon spouses filing separately both take the larger combined standard option
+- name: 2021 Oregon spouses filing separately both itemize when code 363 would favor the standard option
   period: 2021
   input:
     people:
@@ -301,7 +301,24 @@
     households:
       household: {members: [donor, borrower], state_code: OR}
   output:
-    # 2,350 + 300 + 2,350 = 5,000 > 300 + 3,000.
+    # The borrower has 3,000 > 2,350, so both itemize: 300 and 3,000.
+    or_deductions: [300, 3_000]
+
+- name: 2021 Oregon spouses filing separately both use the standard deduction when each qualifies
+  period: 2021
+  input:
+    people:
+      donor: {age: 40, employment_income: 30_000, charitable_cash_donations: 300}
+      borrower: {age: 40, employment_income: 30_000, deductible_mortgage_interest: 2_000}
+    tax_units:
+      donor: {members: [donor], filing_status: SEPARATE, tax_unit_itemizes: false}
+      borrower: {members: [borrower], filing_status: SEPARATE, tax_unit_itemizes: false}
+    marital_units:
+      couple: {members: [donor, borrower]}
+    households:
+      household: {members: [donor, borrower], state_code: OR}
+  output:
+    # 2,350 exceeds both 300 and 2,000. The donor also claims code 363: 2,350 + 300 = 2,650.
     or_deductions: [2_650, 2_350]
 
 - name: 2021 separate filer with no Oregon standard deduction gets no code 363 subtraction
@@ -432,3 +449,44 @@
     charitable_deduction_for_non_itemizers: 0
     or_deductions: 2_315
     or_taxable_income: 47_385
+
+- name: 2021 Oregon compares deduction lines before code 363
+  period: 2021
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    tax_unit_itemizes: false
+    or_agi: 20_000
+    or_standard_deduction: 2_350
+    or_itemized_deductions: 2_500
+    charitable_deduction_for_non_itemizers: 300
+  output:
+    # 2,500 > 2,350, so itemize and leave code 363 off the return.
+    or_deductions: 2_500
+
+- name: 2020 Oregon ignores a below-the-line charitable deduction override
+  period: 2020
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    employment_income: 50_000
+    charitable_cash_donations: 400
+    or_federal_tax_liability_subtraction: 0
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 300
+  output:
+    # 50,000 - min(400 gift, 300 above-the-line cap) = 49,700.
+    or_agi: 49_700
+    # 49,700 - 2,315 Oregon standard deduction = 47,385.
+    or_taxable_income: 47_385
+
+- name: 2025 Oregon ignores a non-itemizer charitable deduction override
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 300
+  output:
+    # 2,835 Oregon standard deduction + 0 section 170(p) deduction = 2,835.
+    or_deductions: 2_835

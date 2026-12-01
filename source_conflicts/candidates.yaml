@@ -16528,6 +16528,31 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10186
   state: ruled
+- id: us:2021-non-itemizer-charity-cash-ceiling
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Does the 2021 federal non-itemizer charitable deduction apply a contribution-base ceiling?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 170(b)(1)(G) and (p), and the temporary-limits note for CARES Act section 2205
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+  - kind: instructions
+    citation: 2021 Instructions for Form 1040, line 12b, PDF page 32
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2021.pdf#page=32
+  readings:
+    statute: Section 170(p) retains the cash contribution-base ceiling and excludes carryovers. The 2021 temporary election for qualified cash gifts permits a ceiling of 100 percent of the contribution base.
+    other: The line 12b instructions direct non-itemizers to enter qualifying cash gifts subject to the dollar cap and omit the contribution-base ceiling.
+  example: A single non-itemizer with a zero contribution base and a qualifying $300 cash gift deducts zero under the statute. The instructions' calculation gives $300.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/itemizing/charitable_deduction_for_non_itemizers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11313
+  state: ruled
 - id: us:non-itemizer-charity-cash-ceiling
   program: income-tax
   years:

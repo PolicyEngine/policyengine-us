@@ -1,1 +1,1 @@
-Applied the federal non-itemizer charitable deduction to eligible Oregon returns and corrected federal gift attribution, the cash contribution ceiling, and Oregon’s separate-filer deduction election.
+Apply the federal non-itemizer charitable deduction to eligible Oregon returns, count minor filers' own gifts, limit qualifying cash by federal or Hawaii income as applicable, and compare Oregon deduction amounts before the 2021 charity subtraction.

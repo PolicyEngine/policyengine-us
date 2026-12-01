@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction_for_non_itemizers import (
+    non_itemizer_charitable_deduction,
+)
 
 
 class hi_deductions(Variable):
@@ -8,11 +11,13 @@ class hi_deductions(Variable):
     unit = USD
     reference = (
         "https://data.capitol.hawaii.gov/sessions/session2026/bills/HB2329_CD1_.pdf#page=1",
+        # PDF pages 2-3: section 170 conformity from tax year 2026.
         "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf#page=2",
+        "https://files.hawaii.gov/tax/forms/2021/n11ins.pdf#page=20",
         "https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf#page=11",
         # PDF pages 15 (itemized deduction), 20 (standard deduction)
         "https://files.hawaii.gov/tax/forms/2022/n11ins.pdf#page=15",
-        # PDF pages 15, 20
+        # PDF pages 15, 17-18 (Hawaii AGI limit), 20
         "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=15",
     )
     definition_period = YEAR
@@ -57,14 +62,14 @@ class hi_deductions(Variable):
         itemized_deduction = where(
             itemized_deductions_eligible, total_itemized_deduction, 0
         )
-        non_itemizer_charitable_deduction = tax_unit(
-            "charitable_deduction_for_non_itemizers", period
+        charitable_deduction = non_itemizer_charitable_deduction(
+            tax_unit, period, parameters, "hi_agi"
         )
         tip_income_deduction = tax_unit("hi_tip_income_deduction", period)
         return (
             max_(
                 itemized_deduction,
-                applicable_standard_deduction + non_itemizer_charitable_deduction,
+                applicable_standard_deduction + charitable_deduction,
             )
             + tip_income_deduction
         )
