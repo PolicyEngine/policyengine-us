@@ -1,13 +1,14 @@
-description: Massachusetts calculates the part-day informal child care reimbursement in whole cents per day before multiplying by the number of days attended.
+description: Massachusetts reimburses part-day informal child care in a relative's home at these daily rates.
 values:
-  1900-01-01: false
-  # The FY2025 and original FY2026 charts set the relative-home part-day rate at $14.74.
-  2023-07-01: true
+  2023-07-01: 14.60
+  2024-07-01: 14.74
+  2025-07-01: 14.74
+  2026-07-01: 16.68
 
 metadata:
-  unit: bool
-  period: month
-  label: Massachusetts CCFA whole-cent part-day informal rates
+  unit: currency-USD
+  period: day
+  label: Massachusetts CCFA part-day informal care in a relative's home
   reference:
     - title: Fiscal Year 2024 Child Care Financial Assistance Daily Reimbursement Rates
       href: https://www.mass.gov/doc/fiscal-year-2024-child-care-financial-assistance-daily-reimbursement-rates/download#page=2

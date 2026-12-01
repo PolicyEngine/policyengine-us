@@ -17,14 +17,22 @@ class ma_ccfa_maximum_reimbursement(Variable):
         is_informal_care = (
             provider_type == provider_type.possible_values.INFORMAL_CHILD_CARE
         )
-        rates = parameters(period).gov.states.ma.eec.ccfa.reimbursement_rates
-        round_part_day_rate = (
-            rates.informal_child_care.round_part_day_rate
-            & is_informal_care
-            & (reimbursement_multiplier < 1)
-        )
+        rates = parameters(
+            period
+        ).gov.states.ma.eec.ccfa.reimbursement_rates.informal_child_care
         daily_rate = daily_payment * reimbursement_multiplier
-        daily_rate = where(round_part_day_rate, round_(daily_rate, 2), daily_rate)
+        relative_home = person("ma_ccfa_is_in_relatives_home_care", period)
+        # Before the first published schedule, use the hours-based rate.
+        informal_part_day_rate = where(
+            relative_home,
+            getattr(rates, "relative_home_part_day", daily_rate),
+            getattr(rates, "child_home_part_day", daily_rate),
+        )
+        daily_rate = where(
+            is_informal_care & (reimbursement_multiplier < 1),
+            informal_part_day_rate,
+            daily_rate,
+        )
         attending_days_per_month = person(
             "childcare_attending_days_per_month", period.this_year
         )

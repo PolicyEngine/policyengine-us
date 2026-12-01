@@ -1,1 +1,1 @@
-Start Massachusetts CCFA toddler and preschool reimbursement rates at 15 and 33 months, respectively. Use whole-cent daily rates for part-day informal care before calculating monthly reimbursement.
+Corrected Massachusetts CCFA infant and toddler age bands, preserved center-based rates through the last day of an existing placement, and used published part-day informal rates.
