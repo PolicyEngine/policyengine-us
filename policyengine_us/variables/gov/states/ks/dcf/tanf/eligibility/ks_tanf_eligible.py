@@ -21,7 +21,7 @@ class ks_tanf_eligible(Variable):
         # At least one person must remain in the assistance unit after SSI
         # recipients are excluded (KEESM 4113).
         has_assistance_unit_member = (
-            spm_unit("ks_tanf_assistance_unit_size", period.this_year) >= 1
+            spm_unit("ks_tanf_monthly_assistance_unit_size", period) >= 1
         )
         gross_income_eligible = spm_unit("ks_tanf_gross_income_eligible", period)
         net_income_eligible = spm_unit("ks_tanf_income_eligible", period)

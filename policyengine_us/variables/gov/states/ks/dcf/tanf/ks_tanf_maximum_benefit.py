@@ -20,7 +20,7 @@ class ks_tanf_maximum_benefit(Variable):
         # recipients (KEESM 4113); the shelter portion is reduced for shared
         # living arrangements.
         p = parameters(period).gov.states.ks.dcf.tanf
-        size = spm_unit("ks_tanf_assistance_unit_size", period.this_year)
+        size = spm_unit("ks_tanf_monthly_assistance_unit_size", period)
         capped_size = min_(size, p.max_family_size_in_table)
         additional_people = max_(size - p.max_family_size_in_table, 0)
         county_group = spm_unit("ks_tanf_county_group", period.this_year)

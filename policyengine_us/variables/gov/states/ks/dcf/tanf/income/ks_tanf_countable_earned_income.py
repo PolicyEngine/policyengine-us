@@ -26,7 +26,7 @@ class ks_tanf_countable_earned_income(Variable):
         # Per KEESM 6410: a child's earned income is exempt as income in the
         # month received, so it is excluded from countable earned income.
         person = spm_unit.members
-        is_member = person("ks_tanf_is_assistance_unit_member", period.this_year)
+        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
         child_income_exempt = person("ks_tanf_child_earned_income_exempt", period)
         earned_after_deductions = person(
             "ks_tanf_earned_income_after_deductions", period

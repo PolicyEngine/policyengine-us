@@ -106,3 +106,89 @@
     # Only the non-child-support income reduces the benefit:
     # 386 - (250 - 150) = 286
     ks_tanf: 286
+
+- name: December SSI leaves the child in the January assistance unit
+  period: 2026-01
+  input:
+    people:
+      parent: &parent
+        age: 30
+      c1:
+        age: 8
+        ssi:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 100
+      c2: &c2
+        age: 7
+      c3: &c3
+        age: 6
+      c4: &c4
+        age: 5
+    spm_units: &spm_units
+      spm_unit:
+        members: [parent, c1, c2, c3, c4]
+    households: &households
+      household:
+        members: [parent, c1, c2, c3, c4]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+        is_shared_living: false
+  output:
+    # January: 1 adult + 4 children = 5. KEESM F-4, p. 1: $515 - $0 = $515.
+    ks_tanf: 515
+    ks_tanf_monthly_assistance_unit_size: 5
+
+- name: Year-round SSI keeps the child out of the January assistance unit
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      c1:
+        age: 8
+        ssi:
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+      c2: *c2
+      c3: *c3
+      c4: *c4
+    spm_units: *spm_units
+    households: *households
+  output:
+    # January: 5 - 1 SSI recipient = 4. KEESM F-4, p. 1: $454 - $0 = $454.
+    ks_tanf: 454
+    ks_tanf_monthly_assistance_unit_size: 4
+
+- name: January assigned child support for a child who later receives SSI
+  period: 2026-01
+  input:
+    age: 8
+    state_code: KS
+    ssi:
+      2026-12: 100
+    child_support_received: 1_200
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 386
+    ks_tanf_countable_income: 100
+  output:
+    # January support is $1,200 / 12 = $100. KEESM 6220: $386 - ($100 - $100) = $386.
+    ks_tanf: 386

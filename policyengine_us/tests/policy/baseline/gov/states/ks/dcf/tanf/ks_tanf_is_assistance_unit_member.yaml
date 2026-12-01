@@ -42,3 +42,24 @@
         state_code: KS
   output:
     ks_tanf_is_assistance_unit_member: false
+
+- name: December SSI does not exclude a person from January membership
+  period: 2026-01
+  input:
+    state_code: KS
+    ssi:
+      2026-01: 0
+      2026-12: 100
+  output:
+    # KEESM 4113: $0 SSI and no reported receipt in January, so the person is included.
+    ks_tanf_is_monthly_assistance_unit_member: true
+
+- name: Reported January SSI excludes a person even when the computed amount is zero
+  period: 2026-01
+  input:
+    state_code: KS
+    ssi: 0
+    receives_ssi: true
+  output:
+    # KEESM 4113: one reported SSI recipient is excluded.
+    ks_tanf_is_monthly_assistance_unit_member: false

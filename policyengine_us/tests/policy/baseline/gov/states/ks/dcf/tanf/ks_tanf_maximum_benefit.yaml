@@ -356,3 +356,26 @@
   output:
     # Shared living, Group I: 421 + 61 = 482
     ks_tanf_maximum_benefit: 482
+
+- name: January payment standard includes a child with later reported SSI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        receives_ssi:
+          2026-12: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+        is_shared_living: false
+  output:
+    # 2 people - 0 January SSI recipients = 2. KEESM F-4, p. 1: $309.
+    ks_tanf_maximum_benefit: 309

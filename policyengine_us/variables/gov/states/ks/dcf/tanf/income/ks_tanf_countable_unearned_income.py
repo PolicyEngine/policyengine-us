@@ -17,6 +17,6 @@ class ks_tanf_countable_unearned_income(Variable):
         # SSI recipients are excluded from the assistance unit (KEESM 4113), so
         # their unearned income is not counted.
         person = spm_unit.members
-        is_member = person("ks_tanf_is_assistance_unit_member", period.this_year)
+        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
         unearned = person("tanf_gross_unearned_income", period)
         return spm_unit.sum(unearned * is_member)

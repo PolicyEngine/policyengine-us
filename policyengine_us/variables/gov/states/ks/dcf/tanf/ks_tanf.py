@@ -28,7 +28,7 @@ class ks_tanf(Variable):
         # Subtract only assistance-unit members' child support, matching the
         # SSI exclusion applied to countable income (KEESM 4113).
         person = spm_unit.members
-        is_member = person("ks_tanf_is_assistance_unit_member", period.this_year)
+        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
         assigned_child_support = spm_unit.sum(
             person("child_support_received", period) * is_member
         )

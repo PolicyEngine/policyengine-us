@@ -80,3 +80,14 @@
         state_code: KS
   output:
     ks_tanf_assistance_unit_size: 1
+
+- name: January unit includes a person with SSI beginning in December
+  period: 2026-01
+  input:
+    state_code: KS
+    ssi:
+      2026-01: 0
+      2026-12: 100
+  output:
+    # KEESM 4113: 1 person - 0 January SSI recipients = 1.
+    ks_tanf_monthly_assistance_unit_size: 1

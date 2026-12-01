@@ -192,3 +192,15 @@
     # $400 counts, less the $100 care expense for person3
     # (K.A.R. 30-4-111(b)(3)) = $300.
     ks_tanf_countable_earned_income: 300
+
+- name: Count January earnings before reported SSI begins
+  period: 2026-01
+  input:
+    age: 30
+    state_code: KS
+    receives_ssi:
+      2026-12: true
+    ks_tanf_earned_income_after_deductions: 100
+  output:
+    # One January member has $100 after deductions and $0 care expenses.
+    ks_tanf_countable_earned_income: 100
