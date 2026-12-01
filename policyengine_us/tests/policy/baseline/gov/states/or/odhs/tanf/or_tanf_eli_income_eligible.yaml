@@ -1,5 +1,5 @@
 # Oregon TANF ELI Income Eligibility (OAR 461-155-0030(3))
-# Tests countable income < (payment standard × 2)
+# Compare countable income strictly below the ELI chart limit.
 
 - name: Zero countable income passes ELI test
   # 3-person ELI limit = $506 × 2 = $1,012
@@ -97,3 +97,38 @@
   output:
     or_tanf_eli_income_eligible: true
     or_tanf_payment_standard: 228
+
+- name: Child-only need group fails ELI at 456
+  # One benefit-group child and 2 household members give $456. $456 < $456 is false.
+  period: 2026-01
+  input:
+    people: &ssi_home_people
+      parent: {age: 35, immigration_status: CITIZEN, ssi: 994}
+      child: {age: 17, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child], or_tanf_countable_income: 456}
+    households: &ssi_home_households
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf_eli_income_eligible: false}
+
+- name: Child-only need group passes ELI one dollar below the limit
+  # The same chart cell gives $456. $455 < $456 is true.
+  period: 2026-01
+  input:
+    people: *ssi_home_people
+    spm_units:
+      family: {members: [parent, child], or_tanf_countable_income: 455}
+    households: *ssi_home_households
+  output: {or_tanf_eli_income_eligible: true}
+
+- name: Synthetic empty need group has no ELI eligibility
+  # Zero need-group members gives no threshold or eligibility.
+  period: 2024-01
+  input: {state_code: OR, spm_unit_size: 0, or_tanf_countable_income: 0}
+  output: {or_tanf_eli_income_eligible: false}
+
+- name: Synthetic negative need group has no ELI eligibility
+  # A negative size gives no threshold or eligibility.
+  period: 2024-01
+  input: {state_code: OR, spm_unit_size: -1, or_tanf_countable_income: 0}
+  output: {or_tanf_eli_income_eligible: false}

@@ -1,1 +1,1 @@
-Size Oregon TANF payment standards by benefit-group membership. Apply the child-only payment table when the benefit group has no adult.
+Corrected Oregon TANF payment standards, Exit Limit Increase income thresholds, and grant calculations for households with members excluded from benefits.

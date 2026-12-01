@@ -1,5 +1,5 @@
 # Oregon TANF Benefit Amount (OAR 461-155-0030, OAR 461-165-0060)
-# Benefit = Payment Standard - Adjusted Income
+# Benefit = payment standard minus adjusted income after applicable proration.
 # Minimum benefit is $10; amounts below $10 are not issued
 
 - name: Ineligible household receives zero benefit
@@ -121,3 +121,30 @@
     or_tanf: 228
     or_tanf_adjusted_income: 0
     or_tanf_eligible: true
+
+- name: Prorate the excluded parent's adjusted earnings
+  # $4,800 / 12 × 0.50 × (1 / 2) = $100. Grant: $228 - $100 = $128.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 4800}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 128}
+
+- name: Grant prorates only the ineligible noncitizen's income
+  # $400 wages leave $200 after the deduction. Prorate that to $100 (1 / 2).
+  # The child's $60 of unearned income counts in full. $228 - $100 - $60 = $68.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 4800}
+      child: {age: 5, immigration_status: CITIZEN, tanf_gross_unearned_income: 60}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf: 68}

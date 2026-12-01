@@ -45,8 +45,9 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
+from .tools.or_tanf_groups import mark_missing_citizenship_overrides
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
+from .tools.period_branch import delete_input_values, has_input
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
@@ -163,6 +164,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        mark_missing_citizenship_overrides(situation, default_period)
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(
@@ -611,6 +613,15 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+
+    def set_input(self, variable_name, period, value):
+        result = super().set_input(variable_name, period, value)
+        if variable_name == "is_citizen_or_legal_immigrant":
+            missing = "or_tanf_citizenship_override_missing"
+            if has_input(self, missing, period):
+                # A replacement array explicitly supplies every person.
+                super().set_input(missing, period, [False] * self.persons.count)
+        return result
 
 
 def _download_or_explain(dataset_str, download):

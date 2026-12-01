@@ -142,3 +142,67 @@
     spm_units:
       family:
         or_tanf_payment_standard: 322
+
+- name: SSI parent stays in the household but is excluded from the benefit group
+  # Benefit group: 2 - 1 = 1 child. Household size: 2. Chart: $228.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, ssi: 994}
+      child: {age: 17, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf_payment_standard: 228}
+
+- name: Parent-only citizenship override preserves the citizen child's inclusion
+  # Both members qualify. The 2-person adult chart amount is $432.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, is_citizen_or_legal_immigrant: true}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf_payment_standard: 432}
+
+- name: July uses the child-only standard for a case subject to the July 6 rule
+  # One child in a 2-person household gives $228 under the July 6 rule.
+  period: 2020-07
+  input: &child_only_2020
+    people:
+      parent: {age: {2020: 30}, immigration_status: {2020: UNDOCUMENTED}}
+      child: {age: {2020: 5}, immigration_status: {2020: CITIZEN}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2020: OR}}
+  output: {or_tanf_payment_standard: 228}
+
+- name: August uses the child-only standard
+  # One child in a 2-person household gives $228.
+  period: 2020-08
+  input: *child_only_2020
+  output: {or_tanf_payment_standard: 228}
+
+- name: June uses the legacy payment standard
+  # Before the July change, the 2-person SPM unit gives $432.
+  period: 2020-06
+  input: *child_only_2020
+  output: {or_tanf_payment_standard: 432}
+
+- name: Explicit false citizenship override excludes the parent
+  # Only the citizen child qualifies. One child in a 2-person household gives $228.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_citizen_or_legal_immigrant: false}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf_payment_standard: 228}
