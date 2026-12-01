@@ -22,6 +22,6 @@ class wa_sfa_student_pathway_eligible(Variable):
         age = person("age", period.this_year)
         p = parameters(period).gov.states.wa.dshs.sfa.student_pathway
         in_age_range = p.age_eligible.calc(age)
+        # This input includes secondary-level vocational training.
         in_secondary = person("is_in_secondary_school", period.this_year)
-        in_vocational = person("technical_institution_student", period.this_year)
-        return in_age_range & (in_secondary | in_vocational)
+        return in_age_range & in_secondary

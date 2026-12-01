@@ -16,12 +16,12 @@
   output:
     wa_sfa_student_pathway_eligible: true
 
-- name: Case 3, age 20 vocational student - eligible.
+- name: Case 3, age 20 in secondary-level vocational training - eligible.
   period: 2024-01
   input:
     state_code: WA
     age: 20
-    technical_institution_student: true
+    is_in_secondary_school: true
   output:
     wa_sfa_student_pathway_eligible: true
 
@@ -42,7 +42,7 @@
   output:
     wa_sfa_student_pathway_eligible: false
 
-- name: Case 6, age 20 secondary and vocational - eligible (either qualifies).
+- name: Case 6, age 20 technical student in secondary-level training - eligible.
   period: 2024-01
   input:
     state_code: WA
@@ -51,3 +51,42 @@
     technical_institution_student: true
   output:
     wa_sfa_student_pathway_eligible: true
+
+- name: Postsecondary technical study does not qualify for SFA.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          "2026": 38
+        immigration_status:
+          "2026": CITIZEN
+        employment_income_before_lsr:
+          "2026": 0
+      student:
+        age:
+          "2026": 19
+        immigration_status:
+          "2026": CITIZEN
+        employment_income_before_lsr:
+          "2026": 0
+        is_tax_unit_dependent:
+          "2026": true
+        technical_institution_student:
+          "2026": true
+        is_in_secondary_school:
+          "2026": false
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          "2026": WA
+  output:
+    # Age 19 is in range, but the degree program is above the secondary level.
+    wa_sfa_student_pathway_eligible: [false, false]
+    wa_sfa_eligible: false
+    # The household is ineligible, so its award is $0.
+    wa_sfa: 0

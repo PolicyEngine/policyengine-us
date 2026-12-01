@@ -13,7 +13,7 @@ class wa_sfa_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Pathway A: qualified alien in 5-year bar, per WAC 388-400-0010(2)(a).
+        # Pathway A: immigration eligibility under WAC 388-400-0010(2)(a)-(b).
         # Per WAC 388-400-0010, SFA is for families federally ineligible for
         # TANF. Exclude at SPM-unit level to prevent mixed-status households
         # from receiving both.

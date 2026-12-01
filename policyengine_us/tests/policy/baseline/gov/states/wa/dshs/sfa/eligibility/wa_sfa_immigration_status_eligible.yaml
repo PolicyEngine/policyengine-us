@@ -66,3 +66,38 @@
     immigration_status: DACA
   output:
     wa_sfa_immigration_status_eligible: false
+
+- name: Washington parent and child with temporary protected status qualify for SFA.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+        immigration_status:
+          "2026": TPS
+        employment_income_before_lsr:
+          "2026": 0
+      child:
+        age:
+          "2026": 5
+        immigration_status:
+          "2026": TPS
+        employment_income_before_lsr:
+          "2026": 0
+        is_tax_unit_dependent:
+          "2026": true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": WA
+  output:
+    # TPS qualifies both Washington residents under WAC 388-424-0015(1)(b).
+    wa_sfa_immigration_status_eligible: [true, true]
+    wa_sfa_eligible: true
+    # Two-person payment standard minus countable income = $570 - $0 = $570.
+    wa_sfa: 570
