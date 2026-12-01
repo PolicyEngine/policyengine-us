@@ -389,3 +389,79 @@
           2026: MINNEHAHA_COUNTY_SD
   output:
     sd_cca_weekly_rate: 185
+
+- name: School-age center rates for limited-time and part-time care in all three regions.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      urban_parent:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      urban_limited:
+        age: {2026: 7}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 10}
+      urban_part:
+        age: {2026: 8}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 20}
+      suburban_parent:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      suburban_limited:
+        age: {2026: 7}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 10}
+      suburban_part:
+        age: {2026: 8}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 20}
+      rural_parent:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      rural_limited:
+        age: {2026: 7}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 10}
+      rural_part:
+        age: {2026: 8}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 20}
+    tax_units:
+      urban:
+        members: [urban_parent, urban_limited, urban_part]
+      suburban:
+        members: [suburban_parent, suburban_limited, suburban_part]
+      rural:
+        members: [rural_parent, rural_limited, rural_part]
+    spm_units:
+      urban:
+        members: [urban_parent, urban_limited, urban_part]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+      suburban:
+        members: [suburban_parent, suburban_limited, suburban_part]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+      rural:
+        members: [rural_parent, rural_limited, rural_part]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      urban:
+        members: [urban_parent, urban_limited, urban_part]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      suburban:
+        members: [suburban_parent, suburban_limited, suburban_part]
+        state_code: {2026: SD}
+        county_str: {2026: BROOKINGS_COUNTY_SD}
+      rural:
+        members: [rural_parent, rural_limited, rural_part]
+        state_code: {2026: SD}
+        county_str: {2026: AURORA_COUNTY_SD}
+  output:
+    # 10 hours is limited time and 20 hours is part time. The weekly schedule
+    # (PDF p. 1) sets both school-age center rates at $101.25, $85, or $75 by region.
+    sd_cca_weekly_rate: [0, 101.25, 101.25, 0, 85, 85, 0, 75, 75]
+    # With no copay and bills of $2,000/month, each benefit is
+    # 2 × its weekly rate × 52/12 = $877.50, $736.67, or $650.00.
+    sd_cca: [877.50, 736.67, 650.00]

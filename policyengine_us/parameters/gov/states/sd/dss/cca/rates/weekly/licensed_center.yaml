@@ -39,9 +39,9 @@ URBAN:
     FULL_TIME:
       2026-08-01: 185
     PART_TIME:
-      2026-08-01: 92.5
+      2026-08-01: 101.25
     LIMITED_TIME:
-      2026-08-01: 46.25
+      2026-08-01: 101.25
 SUBURBAN:
   INFANT:
     FULL_TIME:
@@ -70,7 +70,7 @@ SUBURBAN:
     PART_TIME:
       2026-08-01: 85
     LIMITED_TIME:
-      2026-08-01: 42.5
+      2026-08-01: 85
 RURAL:
   INFANT:
     FULL_TIME:
@@ -99,4 +99,4 @@ RURAL:
     PART_TIME:
       2026-08-01: 75
     LIMITED_TIME:
-      2026-08-01: 37.5
+      2026-08-01: 75
