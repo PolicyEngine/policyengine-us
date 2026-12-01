@@ -101,3 +101,37 @@
     hi_claim_of_right_deduction: 10_000
     hi_claim_of_right_credit: 0
     hi_income_tax: 4_124.26
+
+# The filer earns $100,000, gives $20,000 to charity, and repays $10,000.
+# The filer itemizes federally and takes a $2,000 Hawaii credit.
+# Hawaii AGI equals $100,000 of federal AGI plus $0 of additions
+# minus $0 of subtractions.
+- name: Case 10, a repayment deducted on federal Schedule A leaves Hawaii AGI unchanged when Hawaii uses the credit.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 20_000
+        claim_of_right_repayment: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        hi_claim_of_right_prior_year_tax_decrease: 2_000
+    households:
+      household:
+        members: [head]
+        state_code: HI
+  output:
+    claim_of_right_section_1341_eligible: true
+    claim_of_right_credit_applies: false
+    claim_of_right_deduction: 10_000
+    tax_unit_itemizes: true
+    claim_of_right_relief_claimed: true
+    hi_claim_of_right_credit_applies: true
+    hi_claim_of_right_credit: 2_000
+    adjusted_gross_income: 100_000
+    hi_additions: 0
+    hi_subtractions: 0
+    hi_agi: 100_000
