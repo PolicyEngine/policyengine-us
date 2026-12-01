@@ -88,3 +88,27 @@
     ga_tanf_countable_income: 0
     ga_tanf_income_eligible: true
     ga_tanf: 235
+
+- name: Work deduction drops fractions of a cent
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        ga_tanf_gross_earned_income: {2026-03: 250.009}
+      child1:
+        age: {2026: 6}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, child1, child2]
+        state_code: {2026: GA}
+  output:
+    # $250.009 - $250 leaves $0.009, which drops to $0.00.
+    ga_tanf_earned_income_after_disregard: [0, 0, 0]

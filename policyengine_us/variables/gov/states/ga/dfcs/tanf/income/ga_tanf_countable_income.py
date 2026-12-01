@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._spouse_allocation import (
+    spousal_allocation,
+)
 
 
 class ga_tanf_countable_income(Variable):
@@ -12,13 +15,16 @@ class ga_tanf_countable_income(Variable):
     defined_for = StateCode.GA
 
     def formula(spm_unit, period, parameters):
-        earned_after_disregard = add(
-            spm_unit, period, ["ga_tanf_earned_income_after_disregard"]
+        person = spm_unit.members
+        earned = person("ga_tanf_earned_income_after_disregard", period)
+        unearned = person("ga_tanf_gross_unearned_income", period)
+        care = spm_unit("ga_tanf_childcare_deduction", period)
+        net_earned = max_(spm_unit.sum(earned) - care, 0)
+        allocation = spousal_allocation(
+            spm_unit, period, parameters, earned, unearned, care
         )
-        childcare_deduction = spm_unit("ga_tanf_childcare_deduction", period)
-        net_earned = max_(earned_after_disregard - childcare_deduction, 0)
-        unearned = add(spm_unit, period, ["ga_tanf_gross_unearned_income"])
-        net_income = net_earned + unearned
+        net_income = net_earned + spm_unit.sum(unearned) - allocation
 
         p = parameters(period).gov.states.ga.dfcs.tanf.income
-        return where(p.round_net_income, np.floor(net_income + 0.5), net_income)
+        net_cents = np.rint(net_income * 100)
+        return where(p.round_net_income, np.floor((net_cents + 50) / 100), net_income)

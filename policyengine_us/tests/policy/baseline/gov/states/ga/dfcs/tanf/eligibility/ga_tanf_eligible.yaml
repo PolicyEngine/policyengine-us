@@ -41,3 +41,58 @@
     ga_tanf_resources_eligible: false
   output:
     ga_tanf_eligible: false
+
+- name: Opted-in K-12 dependent age 18 qualifies
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6000}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # The 18-year-old full-time high school student's $500 is excluded.
+    # The two-person grant is min($356 - $0, $235) = $235.
+    ga_tanf_gross_earned_income: [0, 0]
+    ga_tanf_eligible: true
+    ga_tanf: 235
+
+- name: Only child turns 19 in March
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child:
+        age: {2026: 18}
+        monthly_age: {2026-03: 19}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6000}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # At monthly age 19, $6,000 / 12 = $500 is no longer excluded.
+    # The unit has no eligible child and receives $0.
+    ga_tanf_gross_earned_income: [0, 500]
+    ga_tanf_eligible: false
+    ga_tanf: 0

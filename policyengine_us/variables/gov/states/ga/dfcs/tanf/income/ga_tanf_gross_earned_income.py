@@ -1,4 +1,37 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility.is_ga_tanf_dependent_child import (
+    dependent_child_role,
+    in_high_school,
+)
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rental import (
+    active_rental_income,
+)
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    drop_fractional_cents,
+    sum_converted_income,
+)
+
+
+def exclude_student_earnings(
+    person, period, parameters, earned, include_part_time=False
+):
+    age = person("monthly_age", period)
+    p = parameters(period).gov.states.ga.dfcs.tanf.income
+    school = in_high_school(person, period)
+    full_time = person("is_full_time_student", period.this_year)
+    student = (full_time & ((age < 18) | school)) | (include_part_time & school)
+    excluded = (
+        student & (age < p.student_age_limit) & dependent_child_role(person, period)
+    )
+    return where(excluded, 0, earned)
+
+
+def converted_earnings(person, period, parameters):
+    p = parameters(period).gov.hhs.tanf.cash.income.sources
+    earned = person("tanf_gross_earned_income", period)
+    if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
+        return drop_fractional_cents(earned)
+    return sum_converted_income(person, period, p.earned)
 
 
 class ga_tanf_gross_earned_income(Variable):
@@ -18,15 +51,16 @@ class ga_tanf_gross_earned_income(Variable):
         return person("tanf_gross_earned_income", period)
 
     def formula_1997_07_01(person, period, parameters):
-        year = period.this_year
-        p = parameters(period).gov.states.ga.dfcs.tanf.income
-        minor = person("is_child", year)
-        in_school = person("is_in_k12_school", year) | person(
-            "is_in_secondary_school", year
-        )
-        older_school_child = in_school & (person("age", year) < p.student_age_limit)
-        student_child = (minor | older_school_child) & person(
-            "is_full_time_student", year
-        )
         earned = person("tanf_gross_earned_income", period)
-        return where(student_child, 0, earned)
+        return exclude_student_earnings(person, period, parameters, earned)
+
+    def formula_2023_05_01(person, period, parameters):
+        earned = converted_earnings(person, period, parameters)
+        return exclude_student_earnings(person, period, parameters, earned)
+
+    def formula_2025_02_01(person, period, parameters):
+        earned = converted_earnings(person, period, parameters)
+        rental = drop_fractional_cents(active_rental_income(person, period, parameters))
+        return exclude_student_earnings(
+            person, period, parameters, earned + rental, True
+        )

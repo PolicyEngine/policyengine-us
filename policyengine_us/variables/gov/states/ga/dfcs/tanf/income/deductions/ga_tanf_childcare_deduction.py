@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    drop_fractional_cents,
+)
 
 
 def _deduct_care_expenses(spm_unit, period, cap):
@@ -7,11 +10,11 @@ def _deduct_care_expenses(spm_unit, period, cap):
     incapacitated_adult = person("is_adult", period.this_year) & person(
         "is_incapable_of_self_care", period.this_year
     )
-    care_recipient = dependent | incapacitated_adult
-    total_cap = spm_unit.sum(cap * care_recipient)
+    child_cap = spm_unit.sum(cap * (dependent & (person("monthly_age", period) < 18)))
     childcare_expenses = spm_unit("childcare_expenses", period)
-    adult_care_expenses = add(spm_unit, period, ["care_expenses"])
-    return min_(childcare_expenses + adult_care_expenses, total_cap)
+    adult_care_expenses = person("care_expenses", period)
+    adult_care = spm_unit.sum(min_(adult_care_expenses, cap) * incapacitated_adult)
+    return min_(childcare_expenses, child_cap) + adult_care
 
 
 class ga_tanf_childcare_deduction(Variable):
@@ -37,12 +40,12 @@ class ga_tanf_childcare_deduction(Variable):
         within_birthday_month = (age >= older_tier_age) & (
             age < older_tier_age + 1 / MONTHS_IN_YEAR
         )
-        # The prior month's annual-age fallback can predate the age report.
-        # An age decrease at the boundary is treated as a missing prior age.
-        just_reached_tier = (previous_age < older_tier_age) | (previous_age > age)
+        just_reached_tier = previous_age < older_tier_age
         cap = where(
             within_birthday_month & just_reached_tier,
             p.childcare.amounts[0],
             p.childcare.calc(age),
         )
-        return _deduct_care_expenses(spm_unit, period, cap)
+        deduction = _deduct_care_expenses(spm_unit, period, cap)
+        round_net = parameters(period).gov.states.ga.dfcs.tanf.income.round_net_income
+        return where(round_net, drop_fractional_cents(deduction), deduction)

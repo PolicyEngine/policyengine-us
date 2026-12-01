@@ -297,9 +297,10 @@
   output:
     # Gross Income Ceiling for 3: $784.4 (185% × $424)
     # 750 < 784.4, passes gross income test
-    # The applicant fails the trial budget ($750 >= $424).
-    # No $250 work expense deduction applies.
-    ga_tanf_countable_income: 750
+    # $750 >= $424, so the applicant fails the trial budget.
+    # The $250 work deduction is unavailable. The final budget stops here.
+    ga_tanf_passes_trial_budget: false
+    ga_tanf_earned_income_after_disregard: [750, 0, 0]
     ga_tanf_standard_of_need: 424
     ga_tanf_income_eligible: false
     ga_tanf_resources_eligible: true

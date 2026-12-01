@@ -264,3 +264,124 @@
     ga_tanf_income_eligible: false
     ga_tanf_countable_income: 424
     ga_tanf: 0
+
+- name: Applicant allocates income to ineligible spouse
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6000}
+      spouse:
+        age: {2026: 31}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+    households:
+      home:
+        members: [parent, spouse, child]
+        state_code: {2026: GA}
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      minor:
+        members: [child]
+  output:
+    # $500 - $235 = $265 gross. Trial and net: $265 - $250 = $15.
+    # $15 < $356 and min($356 - $15, $235) = $235.
+    ga_tanf_passes_trial_budget: true
+    ga_tanf_standard_of_need: 356
+    ga_tanf_income_eligible: true
+    ga_tanf_countable_income: 15
+    ga_tanf: 235
+
+- name: Three-person gross ceiling equality denies an enrolled unit
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-03: 392.2}
+      adult:
+        age: {2026: 31}
+        tanf_gross_earned_income: {2026-03: 392.2}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, adult, child]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, adult, child]
+        state_code: {2026: GA}
+  output:
+    # $392.20 + $392.20 = $784.40 = $424 × 1.85.
+    # The $284 rounded net would pass, but equality fails the gross test.
+    ga_tanf_income_eligible: false
+    ga_tanf_countable_income: 284
+    ga_tanf: 0
+    ga_tanf_gross_income_ceiling: 784.4
+
+- name: Three-person gross income one cent below the regulatory ceiling passes
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-03: 392.20}
+      adult:
+        age: {2026: 31}
+        tanf_gross_earned_income: {2026-03: 392.19}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, adult, child]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, adult, child]
+        state_code: {2026: GA}
+  output:
+    # $392.20 + $392.19 = $784.39 < $424 × 1.85 = $784.40.
+    # $784.39 - 2 × $250 = $284.39 rounds to $284, leaving a $140 grant.
+    ga_tanf_income_eligible: true
+    ga_tanf: 140
+
+- name: Ineligible spouse allocation applies before each income test
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 8_400}
+      spouse:
+        age: {2026: 31}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+    households:
+      home:
+        members: [parent, spouse, child]
+        state_code: {2026: GA}
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      minor:
+        members: [child]
+  output:
+    # $700 - $235 = $465 gross, below $356 × 1.85 = $658.60.
+    # $465 - $250 = $215 trial and net. The grant is $356 - $215 = $141.
+    ga_tanf_passes_trial_budget: true
+    ga_tanf_income_eligible: true
+    ga_tanf_countable_income: 215
+    ga_tanf: 141

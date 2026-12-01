@@ -1,0 +1,12 @@
+description: Georgia TANF counts net rental income as earned at or above this many hours of active property management per week.
+
+values:
+  2025-02-01: 20
+
+metadata:
+  unit: hour
+  period: week
+  label: Georgia TANF active rental management hours
+  reference:
+    - title: Georgia DFCS TANF Policy Manual, Chart 1540.1
+      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=273

@@ -397,3 +397,61 @@
       2026-01: 50
       2026-02: 75
     ga_tanf: 235
+
+- name: December birthday stays at lower care cap in February
+  period: 2026-02
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6000}
+      child:
+        age: {2026: 3}
+        monthly_age:
+          2025-12: 2
+          2026-02: 2
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: {2026: 2400}
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # February follows the December second birthday. Cap $200 at $175.
+    # $500 - $250 - $175 = $75. The grant is min($356 - $75, $235) = $235.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf_countable_income: 75
+    ga_tanf: 235
+
+- name: Adult care cannot use a child's cap
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 7800}
+      adult:
+        age: {2026: 35}
+        is_incapable_of_self_care: {2026: true}
+        care_expenses: {2026: 3000}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, adult, child]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, adult, child]
+        state_code: {2026: GA}
+  output:
+    # Adult care: min($250, $175) = $175. Childcare: $0.
+    # $650 - $250 - $175 = $225. The grant is $424 - $225 = $199.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf_countable_income: 225
+    ga_tanf: 199
