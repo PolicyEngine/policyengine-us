@@ -3686,6 +3686,37 @@ candidates:
   state: ruled
   note: Ruled in October 2026 under the statute-first rule; N-364 first exists for 2025, so earlier claiming procedures
     need separate verification.
+- id: us-hi:resident-itemization-election
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Can a Hawaii resident elect itemization when allowable itemized deductions are at or below the applicable
+    standard deduction?
+  sources:
+  - kind: statute
+    citation: HRS §235-2.4(a), PDF p. 10
+    url: https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf#page=10
+  - kind: statute
+    citation: IRC §63(e), PDF p. 2
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec63.pdf#page=2
+  - kind: instructions
+    citation: 2025 Form N-11 instructions, You Choose to Itemize, PDF p. 15
+    url: https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=15
+  readings:
+    statute: HRS §235-2.4(a) incorporates IRC §63(e), which permits the election on the return without a dollar minimum.
+    other: The instructions condition voluntary itemization on allowable itemized deductions exceeding the applicable
+      standard deduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/tax/income/deductions/hi_itemizes_effective.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11149
+  state: ruled
+  note: Use the applicable standard deduction in the default comparison. An explicit election controls where the
+    standard deduction is available. The instruction excerpt is in source_conflicts/sources/us-hi/n11-instructions-2025-p15.txt.
 - id: us-hi:joint-return-claimable-spouse-exemption
   program: income-tax
   years:
@@ -8043,6 +8074,37 @@ candidates:
     comment records the 2023 form''s "equal to or greater than" wording and says the 2024 and 2025 forms use "greater
     than" (mo_wftc_eligible.py, wftc/investment_income_limit.yaml). Confirm the documented maintainer choice''s
     date.'
+- id: us-ms:salt-cap-state-income-tax
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: When the federal limit on state and local taxes binds, how much of the limited deduction does Mississippi remove as the deduction for state income taxes?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-17(3)(a)(i), as reprinted in 2023 House Bill 1125, section 6
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/HB/1100-1199/HB1125SG.htm
+  - kind: regulation
+    citation: 35 Miss. Admin. Code Pt. III, 2.11.100, 101 and 103 (PDF page 20)
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000158c.pdf#page=20
+  - kind: form
+    citation: 2025 Form 80-108, Schedule A, lines 3a-3c (PDF page 1)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf#page=1
+  - kind: instructions
+    citation: 2025 Form 80-100 instructions, lines 3a through 3c (PDF page 15)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=15
+  readings:
+    statute: Mississippi starts from the amount allowable for federal purposes and excepts the deduction for state income taxes paid. Neither the statute nor the rule says how the federal limit divides between state income tax and other taxes. Rule 2.11.103 reduces Mississippi deductions "correspondingly" when federal deductions are limited by federal adjusted gross income, which could support a proportional share.
+    other: Form 80-108 subtracts line 3b (state income taxes) from line 3a ("Total taxes paid") to reach line 3c ("Total taxes paid deduction"), and the instructions state a $40,000 limitation "on this deduction". They name no federal line for 3a and give no zero floor for 3c. If 3a holds taxes paid, the limit applies to what remains after state income tax. If 3a holds the limited federal total, line 3b comes off the limited amount.
+  example: A 2025 single filer with $550,000 of wages, $20,000 of state income tax and $30,000 of real estate tax has a $25,000 federal limit. The limit on what remains gives $25,000. Subtracting state income tax from the limited total gives $5,000. A proportional share gives $15,000.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ms/tax/income/deductions/itemized/ms_itemized_deductions_unit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11293
+  state: unreviewed
+  note: PE-US applies the federal limit, after its phase-down, to the real estate taxes that remain once state income tax is removed. The 2018 and 2022-2024 instructions carry the same $10,000 sentence without a line number, and the code before this pull request also limited real estate tax alone.
 - id: us-ms:liheap-110-percent-poverty-floor
   program: liheap
   years:
@@ -18784,3 +18846,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+
+- id: us-ca:renter-credit-2016-joint-income-limit
+  program: income-tax
+  years:
+    from: 2016
+    to: 2016
+    type: tax
+  question: Does the 2016 joint, head-of-household and surviving-spouse renter-credit
+    income limit follow the statutory twice-single rule at $78,124 or the FTB booklet at $78,125?
+  sources:
+  - kind: statute
+    citation: RTC 17053.5(j)(4), existing prior-law text in SB 1005 as introduced February 10, 2016, section 74, PDF pp.103-104
+    url: https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_1001-1050/sb_1005_bill_20160210_introduced.pdf#page=104
+  - kind: form
+    citation: 2016 Form 540 booklet, Nonrefundable Renter's Credit Qualification Record, question 2, PDF p.21
+    url: https://www.ftb.ca.gov/forms/2016/16_540bk.pdf#page=21
+  readings:
+    statute: RTC 17053.5(j)(4) doubles the single amount. Twice $39,062 equals $78,124.
+    other: The FTB booklet gives $78,125 for joint, head-of-household and qualifying widow(er) returns.
+  example: An otherwise qualified joint renter with $78,125 California AGI and enough
+    tax gets $0 under the statutory threshold or $120 under the booklet threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/renter/income_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11041
+  state: ruled
+  note: The introduced bill leaves paragraph (j)(4) unchanged in its existing-law markup.
+    Chaptered SB 1005 section 125 expressly describes the act as technical and nonsubstantive.
+    This entry records the 2016 threshold only; the existing 2025 choice remains unchanged.
