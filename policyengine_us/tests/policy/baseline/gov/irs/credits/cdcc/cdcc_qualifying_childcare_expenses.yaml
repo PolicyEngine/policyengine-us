@@ -1,0 +1,199 @@
+- name: Fully reimbursed preschool care leaves no qualifying expenses
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      young: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      tax_unit: {members: [parent, young, teen]}
+    spm_units:
+      family:
+        members: [parent, young, teen]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, young, teen], state_code: CO}
+  output:
+    co_ccap_subsidy: 12_000
+    childcare_expenses: 12_000
+    # The preschooler's $12,000 is fully reimbursed. The remaining $12,000
+    # belongs to the 15-year-old, who does not qualify for the federal credit.
+    cdcc_qualifying_childcare_expenses: 0
+    cdcc: 0
+
+- name: A shared parent fee leaves part of the qualifying child's bill unpaid
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      young: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+      teen:
+        age: 15
+        is_under_court_supervision: true
+        pre_subsidy_childcare_expenses: 12_000
+    tax_units:
+      tax_unit: {members: [parent, young, teen]}
+    spm_units:
+      family:
+        members: [parent, young, teen]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 2_400
+    households:
+      home: {members: [parent, young, teen], state_code: CO}
+  output:
+    co_ccap_subsidy: 21_600
+    # Both $12,000 bills get a $10,800 reimbursement. Only the younger
+    # child's $12,000 - $10,800 = $1,200 qualifies for the federal credit.
+    cdcc_qualifying_childcare_expenses: 1_200
+
+- name: Reported reimbursement covers care for a child claimed elsewhere
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      young:
+        age: 3
+        is_tax_unit_dependent: false
+        pre_subsidy_childcare_expenses: 12_000
+    tax_units:
+      tax_unit: {members: [parent, young]}
+    spm_units:
+      family:
+        members: [parent, young]
+        co_ccap_subsidy:
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+          2026-08: 1_000
+          2026-09: 1_000
+          2026-10: 1_000
+          2026-11: 1_000
+          2026-12: 1_000
+    households:
+      home: {members: [parent, young], state_code: CO}
+  output:
+    co_ccap_subsidy: 12_000
+    childcare_expenses: 0
+    # The reported payments cover $1,000 per month for all 12 months.
+    # Net qualifying expenses are $12,000 - $12,000 = $0.
+    cdcc_qualifying_childcare_expenses: 0
+    cdcc: 0
+    co_cdcc: 0
+
+- name: Fees incurred before a child's July 1 thirteenth birthday qualify
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      young: {age: 3}
+      birthday_child:
+        age: 13
+        monthly_age: {2026-01: 12, 2026-02: 12, 2026-03: 12, 2026-04: 12, 2026-05: 12, 2026-06: 12}
+        is_under_court_supervision: true
+        pre_subsidy_childcare_expenses: 12_000
+    tax_units:
+      tax_unit: {members: [parent, young, birthday_child]}
+    spm_units:
+      family:
+        members: [parent, young, birthday_child]
+        co_ccap_eligible: true
+        co_ccap_parent_fee:
+          2026-01: 200
+          2026-02: 200
+          2026-03: 200
+          2026-04: 200
+          2026-05: 200
+          2026-06: 200
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    households:
+      home: {members: [parent, young, birthday_child], state_code: CO}
+  output:
+    co_ccap_subsidy: 10_800
+    # Six qualifying months at $1,000 - $800 leave $1,200.
+    # The federal credit is $1,200 x 37% = $444. Colorado pays 70% = $310.80.
+    cdcc_qualifying_childcare_expenses: 1_200
+    cdcc: 444
+    co_cdcc: 310.80
+
+- name: Only the months before the sole qualifying child's birthday count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      birthday_child:
+        age: 13
+        monthly_age: {2026-01: 12, 2026-02: 12, 2026-03: 12, 2026-04: 12, 2026-05: 12, 2026-06: 12}
+        is_under_court_supervision: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family:
+        members: [parent, birthday_child]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 2_400
+    households:
+      home: {members: [parent, birthday_child], state_code: CO}
+  output:
+    co_ccap_subsidy: 9_600
+    childcare_expenses: 2_400
+    count_cdcc_eligible: 1
+    # Of $2,400 in fees only six months x $200 = $1,200 qualify.
+    cdcc_qualifying_childcare_expenses: 1_200
+    cdcc: 444
+
+- name: Aggregate childcare inputs apply only to their own household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      young: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 12_000}
+      ca_parent: {age: 35}
+      override_parent: {age: 30, employment_income: 40_000}
+      override_young: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+      override_teen: {age: 15, pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      tax_unit: {members: [parent, young, teen]}
+      ca_tax: {members: [ca_parent]}
+      override_tax: {members: [override_parent, override_young, override_teen]}
+    spm_units:
+      family:
+        members: [parent, young, teen]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+      ca_family: {members: [ca_parent], child_care_subsidies: 321}
+      override_family:
+        members: [override_parent, override_young, override_teen]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+        child_care_subsidies: 0
+    households:
+      home: {members: [parent, young, teen], state_code: CO}
+      ca_home: {members: [ca_parent], state_code: CA}
+      override_home: {members: [override_parent, override_young, override_teen], state_code: CO}
+  output:
+    spm_units:
+      family: {co_ccap_subsidy: 12_000}
+    tax_units:
+      tax_unit:
+        # The modeled $12,000 covers the preschooler's entire $12,000 bill.
+        cdcc_qualifying_childcare_expenses: 0
+        cdcc: 0
+        co_cdcc: 0
+      override_tax:
+        # The supplied $0 payment leaves the full $24,000 aggregate bill.
+        # With one qualifying child, $3,000 x 37% = $1,110.
+        cdcc_qualifying_childcare_expenses: 24_000
+        cdcc: 1_110

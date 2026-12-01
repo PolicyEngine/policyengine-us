@@ -1,0 +1,1 @@
+Limit Colorado child care payments to covered charges and recognize active authorizations between eligibility reviews. Use documented bill attribution where available. Calculate federal child and dependent care credit expenses from qualifying months of unreimbursed Colorado care where payments can be attributed, and preserve net totals for unallocated reimbursements.
