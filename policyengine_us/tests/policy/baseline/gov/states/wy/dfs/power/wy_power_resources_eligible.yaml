@@ -54,27 +54,26 @@
       at_limit:
         members: [adult_at_limit, child_at_limit]
         wy_power_shelter_qualified: true
+        wy_power_countable_real_estate_equity: 5_000
       over_limit:
         members: [adult_over_limit, child_over_limit]
         wy_power_shelter_qualified: true
+        wy_power_countable_real_estate_equity: 5_001
     households:
       at_limit:
         members: [adult_at_limit, child_at_limit]
         state_code:
           2026: WY
-        household_other_real_estate_equity:
-          2026: 5_000
       over_limit:
         members: [adult_over_limit, child_over_limit]
         state_code:
           2026: WY
-        household_other_real_estate_equity:
-          2026: 5_001
   output:
     spm_units:
       at_limit:
         # $0 cash + $5,000 equity = $5,000, which passes.
         wy_power_resources_eligible: true
+        wy_power_eligible: true
       over_limit:
         # $0 cash + $5,001 equity = $5,001, which fails and pays $0.
         wy_power_resources_eligible: false
@@ -94,28 +93,131 @@
     spm_units:
       owner_unit:
         members: [owner]
+        wy_power_countable_real_estate_equity:
+          2016-06: 5_000
+          2016-07: 5_000
       borrower_unit:
         members: [borrower]
+        wy_power_countable_real_estate_equity: -1
     households:
       owner_household:
         members: [owner]
         state_code:
           2016: WY
-        household_other_real_estate_equity:
-          2016: 5_000
       borrower_household:
         members: [borrower]
         state_code:
           2016: WY
-        household_other_real_estate_equity:
-          2016: -1
   output:
     spm_units:
       owner_unit:
-        # June counts $1 of cash. From July, $1 + $5,000 = $5,001.
+        # $1 + $5,000 = $5,001, above June's $2,500 and July's $5,000 limits.
         wy_power_resources_eligible:
-          2016-06: true
+          2016-06: false
           2016-07: false
       borrower_unit:
         # Underwater property adds $0 to $5,001 of cash.
         wy_power_resources_eligible: false
+
+- name: The Wyoming POWER resource limit increases in July 2016.
+  period: 2016-06
+  input:
+    state_code: {2016: WY}
+    spm_unit_cash_assets: {2016: 3_000}
+  output:
+    wy_power_resources_eligible:
+      2016-06: false  # $3,000 > $2,500.
+      2016-07: true  # $3,000 <= $5,000.
+
+- name: A roommate's separately owned property counts only for the roommate.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 10}}
+      roommate: {age: {2026: 32}}
+    spm_units:
+      family:
+        members: [parent, child]
+        wy_power_countable_real_estate_equity: 0
+      roommate_unit:
+        members: [roommate]
+        wy_power_countable_real_estate_equity: 6_000
+    households:
+      shared:
+        members: [parent, child, roommate]
+        state_code: {2026: WY}
+        household_other_real_estate_equity: {2026: 6_000}
+  output:
+    spm_units:
+      family:
+        wy_power_resources_eligible: true  # $0 cash + $0 available equity <= $5,000.
+      roommate_unit:
+        wy_power_resources_eligible: false  # $0 cash + $6,000 equity > $5,000.
+
+- name: An underwater parcel cannot offset another parcel's positive equity.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    # Household net equity is $6,000 - $2,000 = $4,000.
+    household_other_real_estate_equity: {2026: 4_000}
+    # The parcel equities count as $6,000 + max(-$2,000, $0) = $6,000.
+    wy_power_countable_real_estate_equity: 6_000
+  output:
+    wy_power_resources_eligible: false  # $0 cash + $6,000 equity > $5,000.
+
+- name: Equity acquired during July first counts in August.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    wy_power_countable_real_estate_equity:
+      2026-07: 0
+      2026-08: 6_000
+  output:
+    wy_power_resources_eligible:
+      2026-07: true  # $0 cash + $0 equity <= $5,000.
+      2026-08: false  # $0 cash + $6,000 equity > $5,000.
+
+- name: Cash and equity totaling exactly $5,000.00 pass.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    bank_account_assets: {2026: 4_211.74}
+    stock_assets: {2026: 788.16}
+    wy_power_countable_real_estate_equity: 0.10
+  output:
+    # $4,211.74 + $788.16 + $0.10 = $5,000.00.
+    wy_power_resources_eligible: true
+
+- name: Cash and equity totaling $5,000.01 fail.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    bank_account_assets: {2026: 4_211.74}
+    stock_assets: {2026: 788.16}
+    wy_power_countable_real_estate_equity: 0.11
+  output:
+    # $4,211.74 + $788.16 + $0.11 = $5,000.01.
+    wy_power_resources_eligible: false
+
+- name: Three cash assets totaling exactly $5,000.00 pass.
+  period: 2025-01
+  input:
+    state_code: WY
+    bank_account_assets: 4_211.74
+    stock_assets: 769.20
+    bond_assets: 19.06
+  output:
+    # $4,211.74 + $769.20 + $19.06 = $5,000.00.
+    wy_power_resources_eligible: true
+
+- name: Three cash assets totaling $5,000.01 fail.
+  period: 2025-01
+  input:
+    state_code: WY
+    bank_account_assets: 4_211.74
+    stock_assets: 769.20
+    bond_assets: 19.07
+  output:
+    # $4,211.74 + $769.20 + $19.07 = $5,000.01.
+    wy_power_resources_eligible: false

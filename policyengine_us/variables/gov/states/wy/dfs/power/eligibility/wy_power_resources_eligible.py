@@ -7,19 +7,16 @@ class wy_power_resources_eligible(Variable):
     label = "Wyoming POWER resources eligible"
     definition_period = MONTH
     reference = (
+        "https://wyoleg.gov/statutes/compress/title42.pdf#page=26",  # W.S. 42-2-202(d)(v)
         "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/",
-        "https://dfs.wyo.gov/assistance-programs/cash-assistance/cash-assistance-income-and-resource-requirements/",
     )
     defined_for = StateCode.WY
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.resources
-        year = period.this_year
-        cash_assets = spm_unit("spm_unit_cash_assets", year)
-        real_estate_equity = spm_unit.household(
-            "household_other_real_estate_equity", year
-        )
-        countable_equity = where(
-            p.count_other_real_estate_equity, max_(real_estate_equity, 0), 0
-        )
-        return cash_assets + countable_equity <= p.limit
+        cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
+        real_estate_equity = spm_unit("wy_power_countable_real_estate_equity", period)
+        countable_equity = max_(real_estate_equity, 0)
+        # Round the combined balance to cents to absorb floating-point error.
+        resources = np.round(cash_assets.astype(np.float64) + countable_equity, 2)
+        return resources <= p.limit

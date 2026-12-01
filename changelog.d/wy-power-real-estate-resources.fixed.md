@@ -1,1 +1,1 @@
-Count non-home real estate equity toward Wyoming POWER's $5,000 resource limit.
+Counted monthly nonexempt real estate equity toward Wyoming POWER’s assistance-unit resource limit and corrected the historical cap.
