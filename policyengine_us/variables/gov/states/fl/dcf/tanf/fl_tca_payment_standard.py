@@ -9,29 +9,30 @@ class fl_tca_payment_standard(Variable):
     definition_period = MONTH
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
-        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-4-220",
+        "https://ffic.myflfamilies.com/manual/2400.pdf#page=29",
     )
     defined_for = StateCode.FL
 
     def formula(spm_unit, period, parameters):
-        # Per Florida Statutes 414.095(10): Payment based on shelter tier
-        # Per FAC 65A-4.220(2)(b): Shelter obligation = responsibility to pay for cost of housing
         # Uses pre-subsidy rent to avoid circular dependency:
         # tanf -> fl_tca -> housing_cost -> rent -> housing_assistance -> hud_annual_income -> tanf
         p = parameters(period).gov.states.fl.dcf.tanf
 
-        pre_subsidy_rent = add(spm_unit, period, ["pre_subsidy_rent"])
-        other_housing = add(
+        purchased_shelter = add(
+            spm_unit, period, ["pre_subsidy_rent", "mortgage_payments"]
+        )
+        related_housing_costs = add(
             spm_unit,
             period,
             [
                 "real_estate_taxes",
                 "homeowners_association_fees",
-                "mortgage_payments",
                 "homeowners_insurance",
             ],
         )
-        monthly_shelter = pre_subsidy_rent + other_housing
+        monthly_shelter = where(
+            purchased_shelter > 0, purchased_shelter + related_housing_costs, 0
+        )
 
         # Determine unit size, capped at max in parameter table
         size = spm_unit("spm_unit_size", period.this_year)
@@ -39,8 +40,9 @@ class fl_tca_payment_standard(Variable):
 
         # Determine payment standard based on shelter tier
         threshold = p.shelter_cost_threshold
-        zero_shelter = monthly_shelter == 0
-        low_shelter = (monthly_shelter > 0) & (monthly_shelter <= threshold)
+        housed = ~spm_unit.household("is_homeless", period.this_year)
+        zero_shelter = housed & (monthly_shelter == 0)
+        low_shelter = housed & (monthly_shelter > 0) & (monthly_shelter <= threshold)
 
         return select(
             [zero_shelter, low_shelter],

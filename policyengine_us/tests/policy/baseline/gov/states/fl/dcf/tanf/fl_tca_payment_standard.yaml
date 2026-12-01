@@ -1,6 +1,6 @@
-# Tests Florida TCA payment standard based on shelter tier and family size
-# Three shelter tiers: $0, $1-$50, >$50
-# Source: Florida Statutes 414.095(10), FAC 65A-4.220
+# Tests the Florida TCA payment standard by shelter tier and family size.
+# Florida Statutes 414.095(10) and DCF ESS Program Policy Manual
+# section 2420.0340 and Appendix A-5.
 
 - name: Case 1, size 1 zero shelter.
   period: 2024-01
@@ -144,3 +144,91 @@
   output:
     fl_tca_payment_standard: 726
     # Appendix A-5 size 14 Tier III (0 shelter) = $726.
+
+- name: Homeless parent and child with no rent receive Tier I.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # Appendix A-5 size 2 Tier I: $241 standard - $0 income = $241 grant.
+    fl_tca_payment_standard:
+      2026-04: 241
+    fl_tca:
+      2026-04: 241
+
+- name: Homeless parent and child with $50 of rent receive Tier I.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+        pre_subsidy_rent: 600
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # $600 / 12 = $50 rent. Homelessness qualifies for Tier I at any rent.
+    # Appendix A-5 size 2 Tier I: $241 standard - $0 income = $241 grant.
+    fl_tca_payment_standard:
+      2026-04: 241
+    fl_tca:
+      2026-04: 241
+
+- name: Parent and child paying only property tax receive Tier III.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+        real_estate_taxes: 1_200
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # $1,200 / 12 = $100 in property tax and $0 in purchased shelter.
+    # Appendix A-5 size 2 Tier III: $158 standard - $0 income = $158 grant.
+    fl_tca_payment_standard:
+      2026-04: 158
+    fl_tca:
+      2026-04: 158
+
+- name: Parent and child paying only association fees and insurance receive Tier III.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        homeowners_association_fees: 360
+        homeowners_insurance: 360
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # ($360 + $360) / 12 = $60 in related costs and $0 in purchased shelter.
+    # Appendix A-5 size 2 Tier III: $158 standard - $0 income = $158 grant.
+    fl_tca_payment_standard:
+      2026-04: 158
+    fl_tca:
+      2026-04: 158
