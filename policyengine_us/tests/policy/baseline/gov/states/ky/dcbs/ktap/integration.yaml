@@ -272,3 +272,48 @@
     ky_ktap_eligible: true
     # Benefit: min(0.55 x (552 - 464.50), 450) = 48.125
     ky_ktap: 48.125
+
+- name: SSI adult care exclusion triggers child care at the standard of need.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: 400
+        tanf_gross_unearned_income: 518.5
+        weekly_hours_worked: 40
+      child:
+        age: 5
+      adult:
+        age: 50
+        is_incapable_of_self_care: true
+        receives_ssi: true
+        ssi: 0
+        care_expenses: 3_600
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        childcare_expenses: 1_200
+        ky_ktap_standard_of_need: 631
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: KY
+  output:
+    # Reported SSI receipt excludes all $3,600 / 12 = $300 in adult care.
+    ky_ktap_incapacitated_adult_care_disregard: 0
+    # Without child care, (400 - 175) x 0.5 + 518.50 = 631.
+    # Under 921 KAR 2:016 Section 9(5), the resulting $0 payment makes the
+    # case ineligible, so min(1,200 / 12, 175) = 100 in child care applies.
+    ky_ktap_ineligible_without_child_care_disregard: true
+    ky_ktap_dependent_care_disregard: 100
+    # With child care, (400 - 175 - 100) x 0.5 + 518.50 = 581.
+    ky_ktap_countable_income: 581
+    people:
+      # The only earner gets the full $100.
+      parent:
+        ky_ktap_dependent_care_disregard_person: 100
+      child:
+        ky_ktap_dependent_care_disregard_person: 0
+      adult:
+        ky_ktap_dependent_care_disregard_person: 0

@@ -7,9 +7,16 @@ metadata:
   reference:
     - title: 921 KAR 2:006 Technical requirements for the Kentucky Transitional Assistance Program, Section 8(1)
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/13743/document.engrossed.pdf#page=5
-    - title: "921 KAR 2:006 Technical requirements for the Kentucky Transitional Assistance Program, Section 8(1) (2015 version) #page 11,18"
+    - title: "921 KAR 2:006 Technical requirements for the Kentucky Transitional Assistance Program, Section 13(1) (2015 version) #page 11,18"
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10140/document.engrossed.pdf#page=11
+    - title: 35 Ky.R. 1337, 921 KAR 2:016 Section 5(3)(b)1.b
+      href: https://apps.legislature.ky.gov/law/kar/registers/35KyR_2008-09/05_Nov.pdf#page=215
+    - title: 35 Ky.R. 2067, 921 KAR 2:006 Section 13(1)
+      href: https://apps.legislature.ky.gov/law/kar/registers/35KyR_2008-09/09_Mar.pdf#page=101
+    - title: 35 Ky.R. Locator Index, effective date for 921 KAR 2:016
+      href: https://apps.legislature.ky.gov/law/kar/registers/35KyR_2008-09/10_Apr.pdf#page=200
 
 values:
+  # Model fallback before the verified coverage period.
   1997-07-01: false
-  2015-11-18: true
+  2009-03-11: true
