@@ -15,7 +15,8 @@ class medicaid_adjusted_gross_income_person(Variable):
         "as loss_ald_person divides it (see that variable), so it can lower "
         "both spouses' amounts. Medicaid counts a lump-sum Alaska dividend "
         "paid with taxable energy relief only in the receipt month when "
-        "timing is supplied. "
+        "timing is known or estimated from the distribution schedule. "
+        "Use annual taxable receipts when timing is unknown. "
         "A tax unit dependent's amount is "
         "their own income less their own person-level deductions, alimony "
         "paid included; the dependent's own business and capital losses are "
@@ -35,28 +36,32 @@ class medicaid_adjusted_gross_income_person(Variable):
         if "taxable_ak_energy_relief" in sources:
             relief = max_(0, person("taxable_ak_energy_relief", period))
             timing = person("medicaid_ak_pfd_payment_timing", period)
-            known_combined_receipt = (relief > 0) & (
-                timing != timing.possible_values.UNKNOWN
-            )
-            dividend = 0
+            known_timing = timing != timing.possible_values.UNKNOWN
+            in_receipt_month = timing == timing.possible_values.INCOME_MONTH
+            dividend = dividend_received = 0
             if "ak_permanent_fund_dividend" in sources:
-                dividend = where(
-                    known_combined_receipt,
-                    max_(0, person("ak_permanent_fund_dividend", period)),
-                    0,
+                dividend = max_(0, person("ak_permanent_fund_dividend", period))
+                reported = person("medicaid_ak_pfd_dividend_received", period)
+                dor = parameters(period).gov.states.ak.dor
+                # Only the regular portion of the scheduled combined payment
+                # belongs in its receipt month by default.
+                combined_dividend = where(
+                    dor.combined_pfd_payment_month > 0,
+                    min_(dividend, dor.permanent_fund_dividend),
+                    dividend,
                 )
-            payment = relief + dividend
-            # The filing check uses annual gross income. Eligibility compares
-            # annualized monthly income, so count the lump sum at twelve times
-            # its value only when the assessed month includes the receipt.
-            gross_income = (
-                gross_income
-                - payment
-                + where(
-                    timing == timing.possible_values.INCOME_MONTH,
-                    payment * MONTHS_IN_YEAR,
-                    0,
+                dividend_received = where(
+                    reported >= 0,
+                    min_(reported, dividend),
+                    where(in_receipt_month, combined_dividend, 0),
                 )
+            # Replace annual receipts with annualized receipts in the assessed
+            # month. The filing check continues to use the annual amounts.
+            monthly_receipts = dividend_received + where(in_receipt_month, relief, 0)
+            gross_income = gross_income + where(
+                (relief > 0) & known_timing,
+                monthly_receipts * MONTHS_IN_YEAR - dividend - relief,
+                0,
             )
 
         deductions = person("above_the_line_deductions_person", period)

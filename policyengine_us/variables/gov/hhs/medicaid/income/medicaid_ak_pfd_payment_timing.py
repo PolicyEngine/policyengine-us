@@ -16,12 +16,27 @@ class medicaid_ak_pfd_payment_timing(Variable):
     documentation = (
         "For a dividend paid with taxable Alaska energy relief, indicate "
         "whether the person received the combined payment in the month "
-        "Medicaid assesses. The annual model assumes the energy relief "
-        "arrived in another month when receipt timing is unknown, and "
-        "keeps its annual estimate of the regular dividend."
+        "Medicaid assesses. When omitted, compare the assessment month with "
+        "Alaska's scheduled distribution month if both are available. "
+        "Use UNKNOWN when the receipt month cannot be estimated."
     )
     definition_period = YEAR
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(e)(1)",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-509-0375",
     )
+
+    def formula(person, period, parameters):
+        income_month = person("medicaid_ak_pfd_income_month", period)
+        payment_month = parameters(period).gov.states.ak.dor.combined_pfd_payment_month
+        known_months = (
+            (income_month >= 1) & (income_month <= MONTHS_IN_YEAR) & (payment_month > 0)
+        )
+        return select(
+            [known_months & (income_month == payment_month), known_months],
+            [
+                MedicaidAKPFDPaymentTiming.INCOME_MONTH,
+                MedicaidAKPFDPaymentTiming.OTHER_MONTH,
+            ],
+            default=MedicaidAKPFDPaymentTiming.UNKNOWN,
+        )

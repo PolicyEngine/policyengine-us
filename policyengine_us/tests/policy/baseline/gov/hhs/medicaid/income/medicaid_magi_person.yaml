@@ -55,3 +55,64 @@
     # required to file and counts: 40,000 + 16,000 + 500.
     medicaid_magi_person: [40_000, 16_500]
     medicaid_household_income: [56_500, 56_500]
+
+- name: A child lives with only one joint filer receiving Social Security
+  period: 2026
+  input: &joint_household
+    people:
+      parent: &parent
+        person_id: 1
+        age: 40
+        employment_income: 26_000
+        social_security: 10_000
+        is_tax_unit_head: true
+      spouse: &spouse
+        person_id: 2
+        age: 40
+        is_tax_unit_spouse: true
+      child: &child
+        person_id: 3
+        parent_1_id: 1
+        age: 17
+    tax_units:
+      joint:
+        members: [parent, spouse]
+        cohabitating_spouses: false
+        tax_unit_is_filer: true
+      child: {members: [child], tax_unit_is_filer: false}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+      away: {members: [spouse], state_code: WA}
+  output:
+    # The joint return has $26,000 + $10,000 / 2 = $31,000 of combined
+    # income, below the $32,000 taxable Social Security threshold.
+    taxable_social_security: [0, 0, 0]
+    # The model divides the joint benefit equally: $26,000 + $5,000
+    # for the parent, $5,000 for the spouse, and $0 for the child.
+    medicaid_magi_person: [31_000, 5_000, 0]
+    medicaid_household_income: [36_000, 36_000, 31_000]
+
+- name: Out-of-month Alaska relief changes federal taxability without changing the child's Medicaid income
+  period: 2026
+  input:
+    <<: *joint_household
+    people:
+      parent:
+        <<: *parent
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+        medicaid_ak_pfd_payment_timing: OTHER_MONTH
+      spouse: *spouse
+      child: *child
+  output:
+    # Half of $26,000 + $1,200 + $5,000 - $32,000 is $100.
+    # Federal gross income includes this and the payment: $26,000 + $1,200 + $100.
+    irs_gross_income: [27_300, 0, 0]
+    taxable_social_security: [100, 0, 0]
+    # Medicaid divides the full $10,000 benefit equally. The Alaska
+    # payment adds $0 for this month, so the child still counts $31,000.
+    medicaid_magi_person: [31_000, 5_000, 0]
+    medicaid_household_income: [36_000, 36_000, 31_000]

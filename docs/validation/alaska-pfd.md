@@ -237,11 +237,28 @@ stays in federal gross income.
 
 ## Medicaid income in the receipt month
 
-A taxable dividend paid with energy relief counts as a lump sum in the month of
-receipt for Medicaid eligibility. Set `medicaid_ak_pfd_payment_timing` to
-`INCOME_MONTH` if the person received the combined payment in the assessed
-month, or `OTHER_MONTH` if they received it in another month. With unknown
-timing, the annual model leaves the energy relief out of the eligibility
-estimate and retains its annual estimate of the regular dividend. The
-dependent filing test uses the full annual taxable amount.
+Medicaid counts a dividend paid with taxable energy relief in the month of
+receipt. Supply `medicaid_ak_pfd_income_month` as a month number from 1 to 12.
+PolicyEngine assumes the scheduled October distribution for the combined
+2024 and 2026 payments. Set `medicaid_ak_pfd_payment_timing` to `INCOME_MONTH`
+or `OTHER_MONTH` when the actual timing is known. Set it to `UNKNOWN` to use
+an annual estimate when the actual receipt month is uncertain. If the
+model has neither reported timing nor a month it can infer, the estimate
+uses both annual taxable amounts.
+
+When the annual total includes dividends paid separately, supply
+`medicaid_ak_pfd_dividend_received` as the total regular dividend dollars
+received in the assessed month. Include the regular portion of the
+combined payment and any separate regular dividend received that month.
+If the amount is omitted and timing is known, the model counts up to the
+scheduled regular dividend in the combined payment's receipt month. For a
+receipt year with no scheduled combined payment, it uses the reported
+annual regular amount as the default. Federal gross income and the
+Medicaid dependent filing test use the full annual taxable amounts.
+
+Medicaid MAGI counts both taxable and nontaxable Social Security. A payment
+that changes the federal taxable share of benefits leaves the Social
+Security amount attributed to each joint filer for Medicaid unchanged.
+
 [42 CFR § 435.603(d)(2), (e)(1), and (h)(1)](https://www.ecfr.gov/current/title-42/section-435.603).
+[26 U.S.C. § 36B(d)(2)(B)](https://www.govinfo.gov/link/uscode/26/36B).

@@ -34,10 +34,9 @@
   input: *alaska_payment
   output:
     irs_gross_income: 22_200
-    # The annual estimate from wages and the regular dividend is $22,000.
-    # $22,000 / 12 = $1,833.33, below $1,835.
-    medicaid_household_income: 22_000
-    is_medicaid_eligible: true
+    # With no assessment month, ($21,000 + $1,200) / 12 = $1,850.
+    medicaid_household_income: 22_200
+    is_medicaid_eligible: false
 
 - name: A dependent's annual filing test includes energy relief from another month
   period: 2026
@@ -59,3 +58,81 @@
     medicaid_person_is_required_to_file: [true, true]
     # Neither part arrived in the assessed month, so the child adds $0.
     medicaid_household_income: [21_000, 21_000]
+
+- name: October Washington assessment uses the scheduled October Alaska payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: 10
+  output:
+    irs_gross_income: 22_200
+    medicaid_irs_gross_income: 22_200
+    # $21,000 / 12 + $1,200 = $2,950, above $1,835.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: November Washington assessment omits the scheduled October Alaska payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    employment_income: 21_500
+    medicaid_ak_pfd_income_month: 11
+  output:
+    # Annual gross income is $21,500 + $1,200 = $22,700.
+    irs_gross_income: 22_700
+    medicaid_irs_gross_income: 22_700
+    # $21,500 / 12 = $1,791.67, below $1,835.
+    medicaid_household_income: 21_500
+    is_medicaid_eligible: true
+
+- name: An actual November receipt takes precedence over the scheduled October payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: 11
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $21,000 / 12 + $1,200 = $2,950 in the actual receipt month.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: October Washington assessment counts the combined Alaska payment and excludes a prior-year dividend
+  period: 2026
+  input:
+    <<: &split_payment
+      <<: *alaska_payment
+      employment_income: 6_000
+      ak_permanent_fund_dividend: 2_000
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $6,000 + $2,000 + $200 = $8,200 for annual filing.
+    irs_gross_income: 8_200
+    medicaid_irs_gross_income: 8_200
+    # $6,000 / 12 + $1,000 scheduled dividend + $200 relief = $1,700.
+    medicaid_household_income: 20_400
+    is_medicaid_eligible: true
+
+- name: March Washington assessment counts only the separately paid prior-year dividend
+  period: 2026
+  input:
+    <<: *split_payment
+    medicaid_ak_pfd_payment_timing: OTHER_MONTH
+    medicaid_ak_pfd_dividend_received: 1_000
+  output:
+    irs_gross_income: 8_200
+    medicaid_irs_gross_income: 8_200
+    # $6,000 / 12 + $1,000 prior-year dividend = $1,500.
+    medicaid_household_income: 18_000
+    is_medicaid_eligible: true
+
+- name: Late 2024 Alaska relief received in 2027 has no scheduled receipt month
+  period: 2027
+  input:
+    <<: *alaska_payment
+    ak_permanent_fund_dividend: 1_403.83
+    ak_energy_relief: 298.17
+    medicaid_ak_pfd_income_month: 10
+  output:
+    # The known annual total is $21,000 + $1,702 = $22,702.
+    irs_gross_income: 22_702
+    medicaid_household_income: 22_702
