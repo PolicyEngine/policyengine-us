@@ -15,6 +15,24 @@ values:
     - ssi
     - total_unemployment_compensation
     - workers_compensation
+  # EEC counts lottery earnings. Treat all gambling_winnings as lottery
+  # earnings because the input combines winnings from different sources.
+  2022-02-01:
+    - farm_rent_income
+    - estate_income
+    - dividend_income
+    - interest_income
+    - rental_income
+    - pension_income
+    - veterans_benefits
+    - military_retirement_income
+    - alimony_income
+    - child_support_received
+    - social_security
+    - ssi
+    - total_unemployment_compensation
+    - workers_compensation
+    - gambling_winnings
   # Effective October 1, 2023, the interim policies exclude Social Security
   # (all types), SSI, child support, and veterans disability benefits, and
   # the countable list becomes exclusive; interest income is not on it.
@@ -29,6 +47,7 @@ values:
     - alimony_income
     - total_unemployment_compensation
     - workers_compensation
+    - gambling_winnings
   2025-04-01:
     - farm_rent_income
     - estate_income
@@ -40,12 +59,13 @@ values:
     - total_unemployment_compensation
     - workers_compensation
     - pfml_benefits
+    - gambling_winnings
 metadata:
   unit: list
   period: year
   label: Massachusetts CCFA unearned income sources
   reference:
-    - title: EEC Financial Assistance Policy Guide, section 4.2.C.3, income from other sources
+    - title: "EEC Financial Assistance Policy Guide, section 4.2.C.3, income from other sources #page 38-39"
       href: https://www.mass.gov/doc/eecs-financial-assistance-policy-guide-february-1-2022/download#page=38
     - title: EEC Interim Income Eligible Child Care Financial Assistance Program Policies, effective October 1, 2023, countable and excluded income
       href: https://web.archive.org/web/20231018152139/https://www.mass.gov/doc/interim-income-eligible-child-care-financial-assistance-program-policies-october-1-2023/download#page=12
@@ -59,3 +79,5 @@ metadata:
       href: https://archives.lib.state.ma.us/server/api/core/bitstreams/5c538ae6-69c2-43df-bf85-10d2f5e5bfc2/content#page=6
     - title: EEC Child Care Financial Assistance Program Income Eligible Policies, May 6, 2026, Income
       href: https://www.mass.gov/doc/eec-ccfa-2026-04-income-eligible-consolidated-policies-may-6-2026/download#page=21
+    - title: "CCFA FY25 Regulatory Changes Policy and Procedure Information Sessions, December 2025 #page 5,7"
+      href: https://www.mass.gov/doc/december-2025-ccfa-policy-and-procedure-slides/download#page=5

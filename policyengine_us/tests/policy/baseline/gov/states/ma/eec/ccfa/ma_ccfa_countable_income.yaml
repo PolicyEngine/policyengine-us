@@ -599,3 +599,60 @@
   output:
     ma_ccfa_is_parent: [true, true, false]
     ma_ccfa_countable_income: 5_300
+
+- name: A parent's lottery earnings count toward CCFA income.
+  period: 2026-10
+  # January 2022 counts $36,000 / 12 = $3,000 in parent wages.
+  # From February 2022, ($36,000 + $12,000) / 12 = $4,000.
+  # In October 2026, the parent's child support and the minor's wages add $0.
+  input:
+    people:
+      parent:
+        age:
+          2022: 31
+          2026: 35
+        employment_income_before_lsr:
+          2022: 36_000
+          2026: 36_000
+        gambling_winnings:
+          2022: 12_000
+          2026: 12_000
+        child_support_received:
+          2026: 12_000
+      older_child:
+        age:
+          2022: 8
+          2026: 12
+        is_tax_unit_dependent:
+          2022: true
+          2026: true
+        employment_income_before_lsr:
+          2026: 6_000
+      younger_child:
+        age:
+          2022: 0
+          2026: 4
+        is_tax_unit_dependent:
+          2022: true
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code:
+          2022: MA
+          2026: MA
+  output:
+    ma_ccfa_countable_income_person:
+      2022-01: [3_000, 0, 0]
+      2022-02: [4_000, 0, 0]
+      2026-10: [4_000, 0, 0]
+    ma_ccfa_countable_income:
+      2022-01: 3_000
+      2022-02: 4_000
+      2026-10: 4_000
