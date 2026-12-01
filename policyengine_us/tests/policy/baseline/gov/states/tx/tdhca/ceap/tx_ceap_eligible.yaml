@@ -187,6 +187,7 @@
           tx_ceap_countable_income: 50_000
           meets_snap_categorical_eligibility: {2025-12: true}
           snap_net_income: {2025-12: 2_900}
+          takes_up_snap_if_eligible: false
         receives_snap: {2025-12: true}
   output:
     snap_allotment_before_eligibility: {2025-12: 0}
@@ -207,9 +208,10 @@
     is_snap_eligible: {2025-12: false}
     tx_ceap_eligible: false
 
-# June receipt ended by December. The December allotment is $0 and
-# $50,000 still exceeds the $39,975 income limit.
-- name: Texas household whose SNAP receipt ended before December fails CEAP
+# $50,000 exceeds $26,650 x 1.50 = $39,975. December SNAP is $0
+# because $785 - ceil(0.30 x $2,900) is negative. Reported June receipt
+# qualifies the household and CEAP pays min($1,200, $600) = $600.
+- name: Texas household receiving SNAP when it applies for CEAP in June
   period: 2025
   input:
     people: *ceap_receipt_people
@@ -218,5 +220,44 @@
       unit:
         <<: *ceap_receipt_unit
         receives_snap: {2025-06: true, 2025-12: false}
+        electricity_expense: 600
   output:
+    snap: {2025-12: 0}
+    tx_ceap_eligible: true
+    tx_ceap: 600
+    liheap: 600
+
+# $50,000 exceeds $26,650 x 1.50 = $39,975. With no take-up, modeled
+# SNAP pays $0 even though the household is SNAP-eligible in December.
+- name: Texas SNAP eligibility without receipt does not confer CEAP
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        tx_ceap_countable_income: 50_000
+        is_snap_eligible: {2025-12: true}
+        receives_snap: false
+        takes_up_snap_if_eligible: false
+  output:
+    snap: 0
     tx_ceap_eligible: false
+
+# $50,000 exceeds $39,975. November pays $785 - ceil(0.30 x $2,613)
+# = $1. December pays $0. The November payment qualifies the household.
+- name: Texas household with a modeled SNAP payment before December qualifies for CEAP
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        takes_up_snap_if_eligible: true
+        meets_snap_categorical_eligibility: {2025-11: true, 2025-12: true}
+        snap_net_income: {2025-11: 2_613, 2025-12: 2_900}
+  output:
+    snap: {2025-11: 1, 2025-12: 0}
+    tx_ceap_eligible: true

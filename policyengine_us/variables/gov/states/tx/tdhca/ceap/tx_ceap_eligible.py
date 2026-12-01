@@ -38,10 +38,14 @@ class tx_ceap_eligible(Variable):
         # Categorical eligibility per 42 USC 8624(b)(2)(A)
         # and FY 2024 State Plan Section 1.4
         tanf = spm_unit("is_tanf_enrolled", period.first_month)
-        # Match reported receipt to December, the modeled SNAP eligibility month.
-        december = period.get_subperiods(MONTH)[-1]
-        snap = spm_unit("is_snap_eligible", period) | spm_unit(
-            "receives_snap", december
+        # Annual CEAP counts SNAP payments or reported receipt during the year.
+        snap_payment = spm_unit("snap", period, options=[ADD]) > 0
+        snap_reported = np.any(
+            [
+                spm_unit("receives_snap", month)
+                for month in period.get_subperiods(MONTH)
+            ],
+            axis=0,
         )
         # SSI categorical eligibility means receipt of SSI payments, so use
         # the computed benefit or the reported-receipt flag. is_ssi_eligible
@@ -59,6 +63,6 @@ class tx_ceap_eligible(Variable):
         reported_any_month = np.any(monthly_receipt, axis=0)
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_any_month
         ssi = spm_unit.any(receives_ssi)
-        categorically_eligible = tanf | snap | ssi
+        categorically_eligible = tanf | snap_payment | snap_reported | ssi
 
         return income_eligible | categorically_eligible

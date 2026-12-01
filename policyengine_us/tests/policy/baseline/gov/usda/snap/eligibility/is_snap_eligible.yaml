@@ -1090,3 +1090,39 @@
       2026-06: true
       2026-07: false
       2026-12: false
+
+# With no deductions, round $2,613.49 down to $2,613 and $2,613.50 up to
+# $2,614. Round 30% up to $784 and $785. Subtract from $785 for $1 and $0.
+- name: Texas SNAP rounds net income at fifty cents
+  period: 2026-01
+  input:
+    people: *tx_snap_three_people
+    households: *tx_snap_three_household
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        meets_snap_categorical_eligibility: true
+        snap_deductions: 0
+    axes:
+      - - {name: snap_gross_income, min: 2613.49, max: 2613.50, count: 2, period: 2026-01}
+  output:
+    snap_net_income: [2_613, 2_614]
+    snap_allotment_before_eligibility: [1, 0]
+    is_snap_eligible: [true, false]
+
+# $100 - $209 = -$109, floored at $0. The allotment is $785 - $0 = $785.
+- name: Texas SNAP floors a negative pre-floor net income at zero
+  period: 2026-01
+  input:
+    people: *tx_snap_three_people
+    households: *tx_snap_three_household
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        meets_snap_categorical_eligibility: true
+        snap_gross_income: 100
+        snap_deductions: 209
+  output:
+    snap_net_income: 0
+    snap_allotment_before_eligibility: 785
+    is_snap_eligible: true
