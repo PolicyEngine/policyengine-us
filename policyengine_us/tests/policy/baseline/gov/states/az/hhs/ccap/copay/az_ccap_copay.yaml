@@ -115,3 +115,38 @@
   output:
     az_ccap_fee_level: 7
     az_ccap_copay: 50
+
+- name: A family with seven eligible children pays six copays.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 12_000
+      child1: &center_age_3
+        age: 3
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      child2: *center_age_3
+      child3: *center_age_3
+      child4: &center_age_4
+        <<: *center_age_3
+        age: 4
+      child5: *center_age_4
+      child6: &center_age_5
+        <<: *center_age_3
+        age: 5
+      child7: *center_age_5
+    spm_units:
+      family:
+        members: &family_members
+          [parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      home:
+        members: *family_members
+        state_code: AZ
+  output:
+    # 6 x 20 days x $0.50 = $60.
+    az_ccap_copay: 60

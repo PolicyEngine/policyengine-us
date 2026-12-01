@@ -17,16 +17,14 @@ class az_ccap_copay(Variable):
         p = parameters(period).gov.states.az.hhs.ccap.copay
         person = spm_unit.members
         fee_level = spm_unit("az_ccap_fee_level", period)
-        eligible_child = person("az_ccap_eligible_child", period)
+        assisted_child = person("az_ccap_assisted_child", period)
         attending_days = person("childcare_attending_days_per_month", period.this_year)
-        # We don't model the Transitional Child Care (TCC) rule that waives the
-        # copay beyond the third child at the moment, since TCC enrollment is not
-        # separately tracked; the copay applies per eligible child for all families.
+        # The model uses the standard per-child copay for Transitional Child Care.
         # `fee_level` is SPMUnit-level, so project it to persons before multiplying
         # by the person-level attendance/eligibility arrays (avoids a NumPy
         # broadcasting error when SPM units and persons differ in count).
         per_child_copay = (
-            spm_unit.project(p.daily[fee_level]) * attending_days * eligible_child
+            spm_unit.project(p.daily[fee_level]) * attending_days * assisted_child
         )
         return where(
             spm_unit("az_ccap_copay_exempt", period),

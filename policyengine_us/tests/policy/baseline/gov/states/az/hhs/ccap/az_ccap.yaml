@@ -129,3 +129,115 @@
     is_ccdf_asset_eligible: false
     az_ccap_eligible: false
     az_ccap: 0
+
+- name: Six-child limit applies to employment-based care and exempts foster care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      work_parent: &working_parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 12_000
+      work_child1: &center_age_3
+        age: 3
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      work_child2: *center_age_3
+      work_child3: *center_age_3
+      work_child4: &center_age_4
+        <<: *center_age_3
+        age: 4
+      work_child5: *center_age_4
+      work_child6: &center_age_5
+        <<: *center_age_3
+        age: 5
+      work_child7: *center_age_5
+      six_parent: *working_parent
+      six_child1: *center_age_3
+      six_child2: *center_age_3
+      six_child3: *center_age_3
+      six_child4: *center_age_4
+      six_child5: *center_age_4
+      six_child6: *center_age_5
+      foster_parent:
+        age: 30
+      foster_child1:
+        <<: *center_age_3
+        is_in_foster_care: true
+      foster_child2: *center_age_3
+      foster_child3: *center_age_3
+      foster_child4: *center_age_4
+      foster_child5: *center_age_4
+      foster_child6: *center_age_5
+      foster_child7: *center_age_5
+    spm_units:
+      working_with_seven:
+        members: &work_family
+          [work_parent, work_child1, work_child2, work_child3, work_child4,
+           work_child5, work_child6, work_child7]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+      working_with_six:
+        members: &six_family
+          [six_parent, six_child1, six_child2, six_child3, six_child4,
+           six_child5, six_child6]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+      foster_with_seven:
+        members: &foster_family
+          [foster_parent, foster_child1, foster_child2, foster_child3,
+           foster_child4, foster_child5, foster_child6, foster_child7]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+    tax_units:
+      working_with_seven:
+        members: *work_family
+      working_with_six:
+        members: *six_family
+      foster_with_seven:
+        members: *foster_family
+    households:
+      working_with_seven:
+        members: *work_family
+        state_code: AZ
+      working_with_six:
+        members: *six_family
+        state_code: AZ
+      foster_with_seven:
+        members: *foster_family
+        state_code: AZ
+  output:
+    # Each working family: 6 x 20 x ($42 - $0.50) = $4,980.
+    # Foster family: 7 x 20 x $42 = $5,880, with no copay.
+    az_ccap: [4_980, 4_980, 5_880]
+    az_ccap_copay: [60, 60, 0]
+
+- name: Arizona pays for the six children with the highest reimbursements.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      relative_child:
+        <<: *center_age_3
+        az_ccap_provider_type: RELATIVE
+      center_child1: *center_age_3
+      center_child2: *center_age_3
+      center_child3: *center_age_3
+      center_child4: *center_age_4
+      center_child5: *center_age_4
+      center_child6: *center_age_5
+    spm_units:
+      family:
+        members: &mixed_family
+          [parent, relative_child, center_child1, center_child2, center_child3,
+           center_child4, center_child5, center_child6]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+    households:
+      home:
+        members: *mixed_family
+        state_code: AZ
+  output:
+    # $15 x 20 = $300 for relative care. Each center child has $42 x 20 = $840.
+    # The six center children receive 6 x ($840 - $10) = $4,980.
+    az_ccap: 4_980
+    az_ccap_copay: 60
+    az_ccap_assisted_child: [false, false, true, true, true, true, true, true]

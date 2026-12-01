@@ -14,7 +14,11 @@ class az_ccap(Variable):
     )
 
     def formula(spm_unit, period):
-        max_reimbursement = add(spm_unit, period, ["az_ccap_max_reimbursement"])
+        person = spm_unit.members
+        assisted_child = person("az_ccap_assisted_child", period)
+        reimbursement = person("az_ccap_max_reimbursement", period)
+        max_reimbursement = spm_unit.sum(where(assisted_child, reimbursement, 0))
+        # The unit's child care bill still includes charges for children outside the limit.
         childcare_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         copay = spm_unit("az_ccap_copay", period)
         return max_(min_(childcare_expenses, max_reimbursement) - copay, 0)
