@@ -3,6 +3,7 @@ description: Indiana sets these weekly Child Care and Development Fund reimburse
 # Unrated providers receive the Level 1 rate. Exempt centers without
 # accreditation use that rate across levels. Accredited exempt centers use
 # the Legally Exempt Center schedule for their Paths to QUALITY level.
+# The regional schedule lists school-provider rates for two school-age groups.
 
 metadata:
   propagate_metadata_to_children: true
@@ -246,6 +247,36 @@ URBAN:
       KINDERGARTEN: {2025-10-05: 140}
       SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 56}
       SCHOOL_AGE_OTHER: {2025-10-05: 140}
+  PUBLIC_PRIVATE_SCHOOL:
+    BASE: &urban_school_base
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 47}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_1: *urban_school_base
+    PTQ_2:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 48}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_3:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 49}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_4:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 51}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
 
 MIXED:
   LICENSED_CENTER:
@@ -464,6 +495,36 @@ MIXED:
       KINDERGARTEN: {2025-10-05: 133}
       SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 53}
       SCHOOL_AGE_OTHER: {2025-10-05: 133}
+  PUBLIC_PRIVATE_SCHOOL:
+    BASE: &mixed_school_base
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 45}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_1: *mixed_school_base
+    PTQ_2:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 47}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_3:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 47}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_4:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 49}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
 
 RURAL:
   LICENSED_CENTER:
@@ -682,3 +743,33 @@ RURAL:
       KINDERGARTEN: {2025-10-05: 133}
       SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 52}
       SCHOOL_AGE_OTHER: {2025-10-05: 133}
+  PUBLIC_PRIVATE_SCHOOL:
+    BASE: &rural_school_base
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 43}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_1: *rural_school_base
+    PTQ_2:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 44}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_3:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 45}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}
+    PTQ_4:
+      INFANT: {2025-10-05: 0}
+      TODDLER: {2025-10-05: 0}
+      THREE_TO_FIVE: {2025-10-05: 0}
+      KINDERGARTEN: {2025-10-05: 0}
+      SCHOOL_AGE_BEFORE_AFTER: {2025-10-05: 47}
+      SCHOOL_AGE_OTHER: {2025-10-05: 148}

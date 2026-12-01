@@ -316,8 +316,8 @@
         state_code: {2025: IN}
         county: {2025: BENTON_COUNTY_IN}
   output:
-    # (4 days * 416/week + 27 days * 369/week) / 31 * 52/12 = 1,625.28/month.
-    in_ccdf_max_rate_per_child: 1_625.28
+    # (4 days * 387/week + 27 days * 369/week) / 31 * 52/12 = 1,609.06/month.
+    in_ccdf_max_rate_per_child: 1_609.06
 
 - name: Case 18, licensed center base infant rate by county.
   period: 2026-01
@@ -388,3 +388,33 @@
   output:
     # Both state PDFs give 315/week * 52/12 = 1,365/month in the rural region.
     in_ccdf_max_rate_per_child: [1_365, 1_365]
+
+- name: October 2025 uses the provider county under both schedules.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [IN, IN]}
+    county: {2025: [MARION_COUNTY_IN, BENTON_COUNTY_IN]}
+    in_ccdf_provider_county: [BENTON_COUNTY_IN, MARION_COUNTY_IN]
+    age: {2025: [0.5, 0.5]}
+    in_ccdf_eligible_child: [true, true]
+  output:
+    # Benton: (4 * 387 + 27 * 369) / 31 * 52/12 = 1,609.06.
+    # Marion: (4 * 416 + 27 * 411) / 31 * 52/12 = 1,783.80.
+    in_ccdf_max_rate_per_child: [1_609.06, 1_783.80]
+
+- name: Public and private schools use their own regional rates.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [8, 8, 8, 8, 2]
+    in_ccdf_eligible_child: [true, true, true, true, true]
+    in_ccdf_provider_type: [PUBLIC_PRIVATE_SCHOOL, PUBLIC_PRIVATE_SCHOOL, PUBLIC_PRIVATE_SCHOOL, PUBLIC_PRIVATE_SCHOOL, PUBLIC_PRIVATE_SCHOOL]
+    in_ccdf_ptq_level: [PTQ_1, PTQ_2, PTQ_3, PTQ_4, BASE]
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_OTHER, TODDLER]
+  output:
+    # The weekly rates are 47 (urban L1), 47 (mixed L2), 45 (rural L3),
+    # and 148 (school other), times 52/12. The PDF includes two school-age rows.
+    in_ccdf_max_rate_per_child: [203.67, 203.67, 195, 641.33, 0]

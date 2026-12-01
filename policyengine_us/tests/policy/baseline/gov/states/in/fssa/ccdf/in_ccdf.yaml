@@ -237,3 +237,113 @@
     # The copay exceeds the 40/week * 52/12 = 173.33 monthly cap.
     # 1/week * 52/12 * 28/31 = 3.91/month for the documented 28 days.
     in_ccdf: 3.91
+
+- name: October 2025 caps the charge under each schedule before prorating
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    county: {2025: MARION_COUNTY_IN}
+    age: {2025: 0.5}
+    in_ccdf_provider_type: EXEMPT_CENTER
+    in_ccdf_eligible_child: true
+    in_ccdf_eligible: true
+    in_ccdf_copay: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 23400}
+  output:
+    # (4 * min(450, 532) + 27 * min(450, 370)) / 31 * 52/12 = 1,648.06.
+    in_ccdf: 1648.06
+
+- name: A fully offset younger child keeps one dollar per week
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people: &two_children
+      younger: {age: {2026: 7}, in_ccdf_provider_type: REGISTERED_MINISTRY, in_ccdf_eligible_child: true}
+      older: {age: {2026: 8}, in_ccdf_provider_type: REGISTERED_MINISTRY, in_ccdf_eligible_child: true}
+    spm_units:
+      family:
+        members: [younger, older]
+        in_ccdf_eligible: true
+        is_in_ccdf_enrolled: true
+        in_ccdf_copay: 216.666667
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6240}
+    households: &adams_household
+      home:
+        members: [younger, older]
+        state_code: {2026: IN}
+        county: {2026: ADAMS_COUNTY_IN}
+  output:
+    # (1 + (40 - (50 - 40))) * 52/12 = 134.33. The youngest voucher keeps 1.
+    in_ccdf: 134.33
+
+- name: Every offset voucher retains one dollar per week
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people: *two_children
+    spm_units:
+      family:
+        members: [younger, older]
+        in_ccdf_eligible: true
+        is_in_ccdf_enrolled: true
+        in_ccdf_copay: 390
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6240}
+    households: *adams_household
+  output:
+    # Copay 90 exceeds the two 40/week caps. (1 + 1) * 52/12 = 8.67.
+    in_ccdf: 8.67
+
+- name: Equal copay and capped charge pay zero under all filing statuses
+  period: 2026-11
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN]}
+    filing_status: {2026: [SINGLE, SEPARATE, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD, JOINT]}
+    age: {2026: [8, 8, 8, 8, 8]}
+    in_ccdf_eligible: [true, true, true, true, true]
+    in_ccdf_eligible_child: [true, true, true, true, true]
+    is_in_ccdf_enrolled: [true, true, true, true, true]
+    in_ccdf_copay: [100, 100, 100, 100, 100]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1200, 1200, 1200, 1200, 1200]}
+  output:
+    # The 100/month copay equals 1,200/12 in capped charges, so all pay zero.
+    in_ccdf: [0, 0, 0, 0, 0]
+
+- name: An explicitly supplied October 2025 ceiling applies throughout the month.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    in_ccdf_eligible: true
+    in_ccdf_eligible_child: true
+    in_ccdf_max_rate_per_child: 150
+    in_ccdf_copay: 25
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 2400}
+  output:
+    # min(2,400/12, 150) - 25 = 125/month.
+    in_ccdf: 125
+
+- name: The younger voucher absorbs the copay even when listed second.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: {2026: 8}, in_ccdf_eligible_child: true}
+      younger: {age: {2026: 7}, in_ccdf_provider_type: REGISTERED_MINISTRY, in_ccdf_eligible_child: true}
+    spm_units:
+      family:
+        members: [older, younger]
+        in_ccdf_eligible: true
+        is_in_ccdf_enrolled: true
+        in_ccdf_copay: 195
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 4732}
+    households:
+      household:
+        members: [older, younger]
+        state_code: {2026: IN}
+        county: {2026: ADAMS_COUNTY_IN}
+  output:
+    # The 45/week copay offsets the youngest child's 40/week cap first.
+    # The older child's 51/week cap absorbs the remaining 5/week.
+    # (1 + 51 - 5) * 52/12 = 203.67.
+    in_ccdf: 203.67

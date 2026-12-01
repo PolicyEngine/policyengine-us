@@ -421,3 +421,17 @@ EXEMPT_HOME:
       2023-07-30: 80
     SCHOOL_AGE_OTHER:
       2023-07-30: 143
+
+# The FY2023 CCDF schedule has no public or private school row.
+PUBLIC_PRIVATE_SCHOOL:
+  BASE: &historical_school
+    INFANT: {2023-07-30: 0}
+    TODDLER: {2023-07-30: 0}
+    THREE_TO_FIVE: {2023-07-30: 0}
+    KINDERGARTEN: {2023-07-30: 0}
+    SCHOOL_AGE_BEFORE_AFTER: {2023-07-30: 0}
+    SCHOOL_AGE_OTHER: {2023-07-30: 0}
+  PTQ_1: *historical_school
+  PTQ_2: *historical_school
+  PTQ_3: *historical_school
+  PTQ_4: *historical_school

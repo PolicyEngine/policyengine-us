@@ -16,7 +16,9 @@ class in_ccdf_max_rate_per_child(Variable):
         "Regional rates use each child's provider county, which defaults to the "
         "household county. Unknown counties and Adams County, the existing "
         "Indiana household default, use the mixed schedule. October 2025 "
-        "weights the FY2023 and regional schedules by calendar days."
+        "weights the FY2023 and regional schedules by calendar days. It uses "
+        "the Benton FY2023 schedule for Benton providers and the Marion "
+        "schedule as the historical proxy elsewhere."
     )
 
     def formula(person, period, parameters):
@@ -26,30 +28,46 @@ class in_ccdf_max_rate_per_child(Variable):
         )
 
     def formula_2025_10_01(person, period, parameters):
-        # The regional schedule starts on October 5, within the monthly period.
-        effective_date = date(2025, 10, 5)
-        old_days = (effective_date - period.start.date).days
-        new_days = period.days - old_days
-        old = parameters(period).gov.states["in"].fssa.ccdf.rates
-        new = parameters(effective_date).gov.states["in"].fssa.ccdf.rates
-        old_rate = monthly_reimbursement(
-            person, period, old.full_time, old.special_needs_multiplier
+        old_rate, new_rate, old_share = october_2025_reimbursement(
+            person, period, parameters
         )
-        new_rate = regional_monthly_reimbursement(person, period, new)
-        return (old_days * old_rate + new_days * new_rate) / period.days
+        return old_share * old_rate + (1 - old_share) * new_rate
 
     def formula_2025_11_01(person, period, parameters):
         rates = parameters(period).gov.states["in"].fssa.ccdf.rates
         return regional_monthly_reimbursement(person, period, rates)
 
 
-def regional_monthly_reimbursement(person, period, rates):
+def reimbursement_county(person, period):
     provider_county = person("in_ccdf_provider_county", period)
-    county = where(
+    return where(
         provider_county == provider_county.possible_values.UNKNOWN,
         person.household("county_str", period.this_year),
         provider_county.decode_to_str(),
     )
+
+
+def october_2025_reimbursement(person, period, parameters):
+    effective_date = date(2025, 10, 5)
+    old_share = (effective_date - period.start.date).days / period.days
+    old = parameters(period).gov.states["in"].fssa.ccdf.rates
+    new = parameters(effective_date).gov.states["in"].fssa.ccdf.rates
+    county = reimbursement_county(person, period)
+    old_rate = where(
+        county == "BENTON_COUNTY_IN",
+        monthly_reimbursement(
+            person, period, old.full_time_benton, old.special_needs_multiplier
+        ),
+        monthly_reimbursement(
+            person, period, old.full_time, old.special_needs_multiplier
+        ),
+    )
+    new_rate = regional_monthly_reimbursement(person, period, new)
+    return old_rate, new_rate, old_share
+
+
+def regional_monthly_reimbursement(person, period, rates):
+    county = reimbursement_county(person, period)
     region = select(
         [
             np.isin(county, rates.rate_region.urban),
