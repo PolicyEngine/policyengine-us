@@ -1,1 +1,1 @@
-Use billed care hours, capped at authorized hours, to select Oregon ERDC provider rates and calculate hourly payment limits beginning in 2026.
+Used monthly billed care hours and the ordinary payable-hours limit to determine Oregon Employment Related Day Care provider rates.

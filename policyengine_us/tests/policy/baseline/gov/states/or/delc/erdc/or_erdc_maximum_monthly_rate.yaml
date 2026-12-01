@@ -389,7 +389,7 @@
     # 4.31 on 2026-01-01), below the 472 monthly rate.
     or_erdc_maximum_monthly_rate: 39.5
 
-- name: Hourly rates use billed hours up to the authorized limit.
+- name: Hourly rates round up the monthly bill and cap payable hours.
   period: 2026-11
   absolute_error_margin: 0.01
   input:
@@ -400,19 +400,91 @@
         or_erdc_provider_type: CERTIFIED_CENTER
         or_erdc_age_group: PRESCHOOL
         or_erdc_monthly_care_hours: 100
-        childcare_hours_per_week: {2026: 10.1}
+        or_erdc_monthly_billed_hours: 43.43
       above_limit:
         or_erdc_eligible_child: true
         or_erdc_provider_area: AREA_A
         or_erdc_provider_type: CERTIFIED_CENTER
         or_erdc_age_group: PRESCHOOL
         or_erdc_monthly_care_hours: 60
-        childcare_hours_per_week: {2026: 40}
+        or_erdc_monthly_billed_hours: 90
     households:
       household:
         members: [below_limit, above_limit]
         state_code: {2026: OR}
   output:
-    # Area A certified center preschool is 11 per hour. Round 10.1 * 4.3 =
-    # 43.43 up to 44, yielding 484. Cap 40 * 4.3 = 172 at 60, yielding 660.
-    or_erdc_maximum_monthly_rate: [484, 660]
+    # Round 43.43 up to 44. The Area A rate yields 44 * 11 = 484.
+    # Limit 90 billed hours to 60 * 1.25 = 75, yielding 75 * 11 = 825.
+    or_erdc_maximum_monthly_rate: [484, 825]
+
+- name: Two hours per weekday give distinct bills for October and November.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: OR}
+    or_erdc_eligible_child: {2026-10: true, 2026-11: true}
+    or_erdc_provider_area: {2026-10: AREA_A, 2026-11: AREA_A}
+    or_erdc_provider_type: {2026-10: CERTIFIED_CENTER, 2026-11: CERTIFIED_CENTER}
+    or_erdc_age_group: {2026-10: PRESCHOOL, 2026-11: PRESCHOOL}
+    or_erdc_monthly_care_hours: {2026-10: 215, 2026-11: 215}
+    childcare_days_per_week: {2026: 5}
+    childcare_hours_per_day: {2026: 2}
+    or_erdc_monthly_billed_hours: {2026-10: 44, 2026-11: 42}
+  output:
+    # October: 22 weekdays * 2 * 11 = 484. November: 21 * 2 * 11 = 462.
+    or_erdc_maximum_monthly_rate: {2026-10: 484, 2026-11: 462}
+
+- name: Only a missing bill falls back to authorized hours.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      missing: &certified_center
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 215
+      zero: {<<: *certified_center, or_erdc_monthly_billed_hours: 0}
+      negative: {<<: *certified_center, or_erdc_monthly_billed_hours: -1}
+      no_authorization:
+        <<: *certified_center
+        or_erdc_monthly_care_hours: 0
+        or_erdc_monthly_billed_hours: 43
+    households:
+      home: {members: [missing, zero, negative, no_authorization], state_code: OR}
+  output:
+    # Authorization of 215 hours qualifies for the 1,563 monthly rate.
+    # A zero-hour bill, a negative bill and a zero-hour limit each give 0 * 11.
+    or_erdc_maximum_monthly_rate: [1_563, 0, 0, 0]
+
+- name: Monthly billing begins at 136 licensed hours and 158 standard hours.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      licensed_below: {<<: *certified_center, or_erdc_monthly_billed_hours: 135}
+      licensed_at: {<<: *certified_center, or_erdc_monthly_billed_hours: 136}
+      standard_below: &standard_family
+        <<: *certified_center
+        or_erdc_provider_type: STANDARD_FAMILY
+        or_erdc_age_group: INFANT
+        or_erdc_monthly_billed_hours: 157
+      standard_at: {<<: *standard_family, or_erdc_monthly_billed_hours: 158}
+    households:
+      home: {members: [licensed_below, licensed_at, standard_below, standard_at], state_code: OR}
+  output:
+    # 135 * 11 = 1,485 and 157 * 6.50 = 1,020.50. At 136 and 158,
+    # the respective published full-time rates are 1,563 and 1,110.
+    or_erdc_maximum_monthly_rate: [1_485, 1_563, 1_020.50, 1_110]
+
+- name: The 2024 provider schedule prices the hours on the monthly bill.
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *certified_center
+    state_code: OR
+    or_erdc_monthly_billed_hours: 43
+  output:
+    # DELC Child Care Provider Guide, p. 49: 43 * 11 = 473, below 1,500.
+    or_erdc_maximum_monthly_rate: 473
