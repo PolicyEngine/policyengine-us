@@ -72,19 +72,39 @@ def _caretakers_meet_service_need(person, year, has_service_need):
         (second >= 0) & ~has_service_need[second]
     )
 
-    # With no resident parent link, use the child's co-resident filers.
     home = person.household.members_entity_id
-    row = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", year)
-    has_filer = np.zeros(person.count, dtype=bool)
+    has_filer, filer_without_need = _resident_filers(
+        person.tax_unit, home, filer, has_service_need
+    )
+    # A sole linked filer can have a second caretaker in their own tax unit.
+    linked_parent = where(first >= 0, first, second)
+    sole_linked_filer = ((first >= 0) ^ (second >= 0)) & filer[linked_parent]
+    linked_cofiler_without_need = sole_linked_filer & filer_without_need[linked_parent]
+
+    # If the child's filers live elsewhere, use adult filers in their resident family.
+    resident_filer, resident_filer_without_need = _resident_filers(
+        person.spm_unit, home, filer & person("is_adult", year), has_service_need
+    )
+    unlinked_caretakers_qualify = where(
+        has_filer, ~filer_without_need, resident_filer & ~resident_filer_without_need
+    )
+    return where(
+        has_linked_parent,
+        ~(linked_parent_without_need | linked_cofiler_without_need),
+        unlinked_caretakers_qualify,
+    )
+
+
+def _resident_filers(group, home, filer, has_service_need):
+    row = np.arange(home.size)
+    has_filer = np.zeros(home.size, dtype=bool)
     filer_without_need = np.zeros_like(has_filer)
-    for member in group_member_indices(person.tax_unit):
+    for member in group_member_indices(group):
         resident_filer = (
             (member >= 0) & (member != row) & (home[member] == home) & filer[member]
         )
         has_filer |= resident_filer
         filer_without_need |= resident_filer & ~has_service_need[member]
 
-    return where(
-        has_linked_parent, ~linked_parent_without_need, has_filer & ~filer_without_need
-    )
+    return has_filer, filer_without_need

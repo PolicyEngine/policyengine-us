@@ -218,8 +218,8 @@
           "2026": 1
         is_tax_unit_dependent:
           "2026": true
-        receives_or_needs_protective_services:
-          "2026": true
+        vt_ccfap_has_protective_services_authorization:
+          2026-04: true
         vt_ccfap_provider_type: LICENSED_CENTER
         childcare_days_per_week:
           "2026": 5
@@ -255,3 +255,56 @@
     vt_ccfap_eligible_child: [false, true, false]
     vt_ccfap_eligible: true
     vt_ccfap: 2_145
+
+- name: The asset waiver applies in the October 2024 model month
+  period: 2024-10
+  input:
+    people:
+      caretaker:
+        age: {"2024": 30}
+        employment_income: {"2024": 36_000}
+      infant:
+        age: {"2024": 1}
+        is_tax_unit_dependent: {"2024": true}
+        vt_ccfap_has_protective_services_authorization:
+          2024-09: true
+          2024-10: true
+          2024-11: true
+    spm_units:
+      family:
+        members: [caretaker, infant]
+        spm_unit_assets: {"2024": 1_000_001}
+    households:
+      home:
+        members: [caretaker, infant]
+        state_code: {"2024": VT}
+  output:
+    # $1,000,001 exceeds the cap by $1. September is ineligible.
+    # October contains the October 7 start, so October and November qualify.
+    vt_ccfap_eligible:
+      2024-09: false
+      2024-10: true
+      2024-11: true
+
+- name: Ordinary liquid assets may equal the cap
+  period: 2026-04
+  input:
+    people:
+      caretaker:
+        age: {"2026": 30}
+        employment_income: {"2026": 36_000}
+      infant:
+        age: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+    spm_units:
+      family:
+        members: [caretaker, infant]
+        spm_unit_assets: {"2026": 1_000_000}
+    households:
+      home:
+        members: [caretaker, infant]
+        state_code: {"2026": VT}
+  output:
+    # $1,000,000 <= $1,000,000 and 1 < 13, so the child qualifies.
+    vt_ccfap_eligible_child: [false, true]
+    vt_ccfap_eligible: true

@@ -14,11 +14,10 @@ class vt_ccfap_eligible(Variable):
     )
 
     def formula(spm_unit, period):
-        asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        return asset_eligible & vt_ccfap_eligible.formula_2024_10_07(spm_unit, period)
-
-    def formula_2024_10_07(spm_unit, period):
-        has_eligible_child = add(spm_unit, period, ["vt_ccfap_eligible_child"]) > 0
+        person = spm_unit.members
+        eligible_child = person("vt_ccfap_eligible_child", period)
+        asset_eligible = person("vt_ccfap_asset_eligible_child", period)
+        has_eligible_child = spm_unit.any(eligible_child & asset_eligible)
         income_eligible = spm_unit("vt_ccfap_income_eligible", period)
         activity_eligible = spm_unit("vt_ccfap_meets_activity_test", period)
         categorically_exempt = spm_unit("vt_ccfap_categorically_exempt", period)

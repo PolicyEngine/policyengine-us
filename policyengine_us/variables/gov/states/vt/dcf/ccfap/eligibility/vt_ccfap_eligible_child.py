@@ -36,10 +36,6 @@ class vt_ccfap_eligible_child(Variable):
         )
         return age_eligible & is_dependent & immigration_eligible
 
-    def formula_2024_10_07(person, period, parameters):
+    def formula_2024_10_01(person, period, parameters):
         eligible_child = vt_ccfap_eligible_child.formula(person, period, parameters)
-        year = period.this_year
-        asset_eligible = person.spm_unit("is_ccdf_asset_eligible", year)
-        # The authorization waives the asset limit for this child.
-        protective = person("receives_or_needs_protective_services", year)
-        return eligible_child & (asset_eligible | protective)
+        return eligible_child & person("vt_ccfap_asset_eligible_child", period)

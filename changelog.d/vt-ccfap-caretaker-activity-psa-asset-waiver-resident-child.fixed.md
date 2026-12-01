@@ -1,1 +1,1 @@
-Require a child care service need for each resident primary caretaker in Vermont's Child Care Financial Assistance Program. Waive the asset limit for children with Protective Services Authorizations.
+Check resident caretakers for Vermont child care service needs even when a parent link is missing or the child is claimed outside the home. Apply the asset limit per child and waive it in months with an active Vermont Protective Services Authorization, starting in October 2024.

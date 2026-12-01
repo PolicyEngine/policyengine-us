@@ -306,8 +306,8 @@
           "2026": 1
         is_tax_unit_dependent:
           "2026": true
-        receives_or_needs_protective_services:
-          "2026": true
+        vt_ccfap_has_protective_services_authorization:
+          2026-04: true
         vt_ccfap_provider_type: LICENSED_CENTER
         childcare_days_per_week:
           "2026": 5
@@ -333,5 +333,113 @@
     vt_ccfap_income_eligible: false
     vt_ccfap_categorically_exempt: true
     vt_ccfap_family_share: 0
+    vt_ccfap_eligible: true
+    vt_ccfap: 2_145
+
+- name: Supplied child eligibility still requires the family asset test
+  period: 2026-04
+  input:
+    people:
+      caretaker:
+        age: {"2026": 30}
+        employment_income: {"2026": 36_000}
+      infant:
+        age: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+        vt_ccfap_eligible_child: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {"2026": 5}
+        childcare_hours_per_day: {"2026": 8}
+        pre_subsidy_childcare_expenses: {"2026": 25_000}
+    spm_units:
+      family:
+        members: [caretaker, infant]
+        spm_unit_assets: {"2026": 1_000_001}
+    households:
+      home:
+        members: [caretaker, infant]
+        state_code: {"2026": VT}
+  output:
+    # $1,000,001 > $1,000,000 and there is no authorization. Benefit is $0.
+    vt_ccfap_eligible_child: [false, true]
+    vt_ccfap_eligible: false
+    vt_ccfap: 0
+
+- name: The asset waiver follows the months of Protective Services Authorization
+  period: 2026-04
+  input:
+    people:
+      caretaker:
+        age: {"2026": 30}
+        employment_income: {"2026": 36_000}
+      infant:
+        age: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+        receives_or_needs_protective_services: {"2026": true}
+        vt_ccfap_has_protective_services_authorization:
+          2026-05: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {"2026": 5}
+        childcare_hours_per_day: {"2026": 8}
+        pre_subsidy_childcare_expenses: {"2026": 25_000}
+    spm_units:
+      family:
+        members: [caretaker, infant]
+        spm_unit_assets: {"2026": 1_000_001}
+    households:
+      home:
+        members: [caretaker, infant]
+        state_code: {"2026": VT}
+  output:
+    # $1,000,001 > $1,000,000. Only May waives the cap. May pays
+    # $495 * 52 / 12 - $0 = $2,145. April and June pay $0.
+    vt_ccfap_eligible_child:
+      2026-04: [false, false]
+      2026-05: [false, true]
+      2026-06: [false, false]
+    vt_ccfap_eligible:
+      2026-04: false
+      2026-05: true
+      2026-06: false
+    vt_ccfap:
+      2026-04: 0
+      2026-05: 2_145
+      2026-06: 0
+
+- name: A supplied sibling eligibility flag still requires the child asset test
+  period: 2026-04
+  input:
+    people:
+      caretaker:
+        age: {"2026": 30}
+        employment_income: {"2026": 36_000}
+      infant:
+        age: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+        vt_ccfap_eligible_child: true
+        vt_ccfap_has_protective_services_authorization:
+          2026-04: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {"2026": 5}
+        childcare_hours_per_day: {"2026": 8}
+      sibling:
+        age: {"2026": 8}
+        is_tax_unit_dependent: {"2026": true}
+        vt_ccfap_eligible_child: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {"2026": 5}
+        childcare_hours_per_day: {"2026": 8}
+    spm_units:
+      family:
+        members: [caretaker, infant, sibling]
+        spm_unit_assets: {"2026": 1_000_001}
+    households:
+      home:
+        members: [caretaker, infant, sibling]
+        state_code: {"2026": VT}
+  output:
+    # $1,000,001 exceeds the cap by $1. Only the infant's authorization
+    # waives it. The benefit is $495 * 52 / 12 - $0 = $2,145.
+    vt_ccfap_eligible_child: [false, true, true]
     vt_ccfap_eligible: true
     vt_ccfap: 2_145
