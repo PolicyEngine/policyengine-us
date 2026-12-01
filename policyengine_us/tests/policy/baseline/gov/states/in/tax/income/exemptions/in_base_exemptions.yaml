@@ -174,3 +174,63 @@
         state_code: IN
   output:
     in_base_exemptions: 2_000
+
+- name: Indiana claimable separate filer keeps the exemption for a spouse with no federal AGI
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 21
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 0
+    marital_units:
+      marital_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    # 1,000 for the filer + 1,000 for the spouse with zero federal AGI.
+    in_base_exemptions: 2_000
+    in_exemptions: 2_000
+
+- name: Indiana claimable separate filer has no spouse exemption when the spouse has federal AGI
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 21
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 1
+    marital_units:
+      marital_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    # 1,000 for the filer + 0 for the spouse with nonzero federal AGI.
+    in_base_exemptions: 1_000
+    in_exemptions: 1_000

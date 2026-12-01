@@ -599,6 +599,7 @@
         claimable_as_dependent_on_another_return: true
         dependent_claimant_filing_exception: true
         is_eitc_qualifying_child_elsewhere: true
+        eitc_qualifying_child_claimant_filing_exception: true
       child:
         age: 5
         is_tax_unit_dependent: true
@@ -664,3 +665,36 @@
     # No child with a TIN counts for EITC on this return. The EITC is 0 and 0 x 40% = 0.
     il_eitc: 0
     il_ctc: 0
+
+- name: Illinois EITC Rule 10 claimant is distinct from the dependency claimant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 4_000
+        is_full_time_student: true
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+        # The parent need not file. The aunt can claim the filer and must file.
+        is_eitc_qualifying_child_elsewhere: true
+        eitc_qualifying_child_claimant_filing_exception: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    # Federal EITC: 4,000 x 34% = 1,360. Illinois EITC: 1,360 x 20% = 272.
+    # The aunt's claimability bars the exemption. The CTC is 272 x 40% = 108.80.
+    eitc: 1_360
+    il_dependent_exemption: 0
+    il_eitc: 272
+    il_ctc: 108.8

@@ -26,6 +26,7 @@ class co_eitc(Variable):
     defined_for = StateCode.CO
 
     def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.states.co.tax.income.credits.eitc
         federal_eitc = tax_unit("eitc", period)
         person = tax_unit.members
         # Both routes use completed ages at the end of the tax year.
@@ -67,8 +68,11 @@ class co_eitc(Variable):
             period,
             parameters,
             child_count_with_tin,
-            (child_count_with_tin > 0)
-            | (childless_filer_age_eligible & ~filer_is_dependent),
+            p.itin_expansion_in_effect
+            & (
+                (child_count_with_tin > 0)
+                | (childless_filer_age_eligible & ~filer_is_dependent)
+            ),
             filer_has_tin,
         )
 
@@ -79,9 +83,7 @@ class co_eitc(Variable):
         homeless_or_foster = person("was_in_foster_care", period) | person.household(
             "is_homeless", period
         )
-        p_u25 = parameters(
-            period
-        ).gov.states.co.tax.income.credits.eitc.under_25_expansion
+        p_u25 = p.under_25_expansion
         under_25_age_eligible = (
             ((age >= p_u25.min_age) & (age < p_u25.max_age) & ~specified_student)
             | (p_u25.eligible_at_max_age & (age == p_u25.max_age))
@@ -92,7 +94,8 @@ class co_eitc(Variable):
             )
         )
         under_25_demographic_eligible = (
-            tax_unit.any(is_head_or_spouse & under_25_age_eligible)
+            p_u25.in_effect
+            & tax_unit.any(is_head_or_spouse & under_25_age_eligible)
             & ~filer_is_dependent
         )
         under_25_eitc = calculate_eitc_like_amount(
@@ -103,9 +106,8 @@ class co_eitc(Variable):
             under_25_demographic_eligible,
             filer_has_federal_identification,
         )
-        p = parameters(period).gov.states.co.tax.income.credits
         state_eitc = max_(federal_eitc, max_(itin_eitc, under_25_eitc))
         filer_is_qualifying_child = eitc_filer_is_qualifying_child_elsewhere(
             tax_unit, period
         )
-        return state_eitc * p.eitc.match * ~filer_is_qualifying_child
+        return state_eitc * p.match * ~filer_is_qualifying_child

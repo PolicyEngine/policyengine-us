@@ -21,7 +21,11 @@ def create_in_dependent_exemption() -> Reform:
             filer_is_dependent = person.tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
-            is_dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
+            is_dependent = (
+                person("is_tax_unit_dependent", period)
+                & ~filer_is_dependent
+                & ~person("in_is_exempt_separate_spouse", period)
+            )
 
             # Apply age limit if in effect
             if p.age_limit.in_effect:
@@ -60,7 +64,11 @@ def create_in_dependent_exemption() -> Reform:
             filer_is_dependent = person.tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
-            is_dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
+            is_dependent = (
+                person("is_tax_unit_dependent", period)
+                & ~filer_is_dependent
+                & ~person("in_is_exempt_separate_spouse", period)
+            )
             total_dependents = tax_unit.sum(is_dependent)
             eligible_dependent_exemptions = tax_unit(
                 "in_eligible_dependents_count", period
@@ -82,7 +90,10 @@ def create_in_dependent_exemption() -> Reform:
             tax_unit_size = tax_unit("tax_unit_size", period)
             dependents = tax_unit("tax_unit_dependents", period)
             older_dependents = tax_unit("in_older_dependents_count", period)
-            personal_count = tax_unit_size - dependents + older_dependents
+            spouse_allowances = add(tax_unit, period, ["in_is_exempt_separate_spouse"])
+            personal_count = (
+                tax_unit_size - dependents + spouse_allowances + older_dependents
+            )
             personal_exemption_amount = personal_count * p_base.base.amount
 
             # Add separated dependent exemption.

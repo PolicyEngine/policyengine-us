@@ -10,7 +10,7 @@ def eitc_filer_is_qualifying_child_elsewhere(tax_unit, period):
     return tax_unit.any(
         person("is_tax_unit_head_or_spouse", period)
         & person("is_eitc_qualifying_child_elsewhere", period)
-        & ~person("dependent_claimant_filing_exception", period)
+        & ~person("eitc_qualifying_child_claimant_filing_exception", period)
     )
 
 

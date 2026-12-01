@@ -667,6 +667,7 @@
         claimable_as_dependent_on_another_return: true
         dependent_claimant_filing_exception: true
         is_eitc_qualifying_child_elsewhere: true
+        eitc_qualifying_child_claimant_filing_exception: true
         ssn_card_type: OTHER_NON_CITIZEN
         has_tin: true
       child:
@@ -756,3 +757,74 @@
   output:
     # No actual dependent claim is needed to bar 10,000 x 34% x 50% = 1,700.
     co_eitc: 0
+
+- name: 2019 Colorado younger filer before expansion
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 24.5
+    employment_income: 1_000
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+  output:
+    eitc: 0
+    # The expansion is unavailable, so the state matches $0 of federal EITC.
+    co_eitc: 0
+
+- name: 2019 Colorado ITIN filer before expansion
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 64.5
+    employment_income: 1_000
+    filing_status: SINGLE
+    ssn_card_type: OTHER_NON_CITIZEN
+    has_tin: true
+  output:
+    eitc: 0
+    # The expansion is unavailable, so the state matches $0 of federal EITC.
+    co_eitc: 0
+
+- name: 2020 Colorado ITIN filer qualifies when the SSN waiver starts
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 64.5
+    employment_income: 1_000
+    filing_status: SINGLE
+    ssn_card_type: OTHER_NON_CITIZEN
+    has_tin: true
+  output:
+    eitc: 0
+    # Completed age 64 qualifies: 1,000 x 7.65% x 10% = 7.65.
+    co_eitc: 7.65
+
+- name: 2020 Colorado younger filer still waits for the age expansion
+  period: 2020
+  input:
+    state_code: CO
+    age: 24.5
+    employment_income: 1_000
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+  output:
+    eitc: 0
+    # The SSN waiver does not change the age test. The match on $0 is $0.
+    co_eitc: 0
+
+- name: 2022 Colorado younger filer qualifies when the age expansion starts
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 24.5
+    employment_income: 1_000
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+  output:
+    eitc: 0
+    # Completed age 24 qualifies: 1,000 x 7.65% x 20% = 15.30.
+    co_eitc: 15.30

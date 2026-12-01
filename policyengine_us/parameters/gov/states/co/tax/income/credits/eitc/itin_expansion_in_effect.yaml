@@ -1,0 +1,11 @@
+description: Colorado waives the work-valid Social Security number requirement for the Earned Income Tax Credit if this is true.
+values:
+  2015-01-01: false
+  2020-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Colorado EITC identification waiver in effect
+  reference:
+    - title: C.R.S. 39-22-123.5(2.5)(a)(I)
+      href: https://leg.colorado.gov/sites/default/files/2023a_1112_signed.pdf#page=2
