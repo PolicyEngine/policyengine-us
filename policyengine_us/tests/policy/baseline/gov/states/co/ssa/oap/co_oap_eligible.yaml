@@ -210,3 +210,37 @@
         state_code: CO
   output:
     co_oap_eligible: [true, false]
+
+# Count only the applicant's 2,000 after legal separation. That equals the
+# strict unmarried limit, so neither person receives a grant.
+- name: Legally separated applicant at the strict unmarried limit fails
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 60
+        bank_account_assets: 2_000
+        is_separated_under_decree: true
+      spouse:
+        age: 55
+        bank_account_assets: 2_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      first:
+        members: [applicant]
+        filing_status: SEPARATE
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+    households:
+      first:
+        members: [applicant]
+        state_code: CO
+      second:
+        members: [spouse]
+        state_code: CO
+  output:
+    co_oap_eligible: [false, false]
+    co_oap: [0, 0]

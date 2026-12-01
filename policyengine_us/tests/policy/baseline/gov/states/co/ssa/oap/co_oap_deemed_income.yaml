@@ -682,3 +682,41 @@
         state_code: NV
   output:
     co_oap_deemed_income: [319, 0]
+
+# The applicant's own 1,500 is below 2,000. The decree excludes the spouse's
+# 2,000 of resources and 36,000 / 12 = 3,000 in monthly wages. With zero deemed
+# and own income, the applicant receives 1,032 x 12 = 12,384 for 2026.
+- name: A decree reported by the nonapplicant stops spousal income deeming
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 60
+        bank_account_assets: 1_500
+      spouse:
+        age: 55
+        bank_account_assets: 2_000
+        employment_income: 36_000
+        is_separated_under_decree: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      first:
+        members: [applicant]
+        filing_status: SEPARATE
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+    households:
+      first:
+        members: [applicant]
+        state_code: CO
+      second:
+        members: [spouse]
+        state_code: CO
+  output:
+    co_oap_eligible: [true, false]
+    co_oap_deemed_income:
+      2026-01: [0, 0]
+    co_oap: [12_384, 0]

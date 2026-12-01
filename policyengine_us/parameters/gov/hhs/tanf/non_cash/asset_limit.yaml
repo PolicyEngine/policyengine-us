@@ -141,6 +141,8 @@ metadata:
   unit: currency-USD
   period: year
   reference:
+    - title: Idaho SNAP resource limit, IDAPA 16.03.04.305
+      href: https://adminrules.idaho.gov/rules/current/16/160304.pdf#page=37
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"

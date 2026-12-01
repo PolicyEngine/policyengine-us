@@ -19,17 +19,18 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         reported_equity = household("household_vehicles_equity", period)
         equity = max_(
             0,
-            where(reported_equity != 0, round_to_cents(reported_equity), gross - debt),
+            where(
+                np.isneginf(reported_equity),
+                gross - debt,
+                round_to_cents(reported_equity),
+            ),
         )
         exempt_equity = round_to_cents(
             spm_unit("ca_oc_general_relief_exempt_vehicle_equity", period)
         )
-        # With only an aggregate, infer the net value of a single vehicle.
-        # An aggregate for multiple vehicles cannot establish an exemption.
-        vehicle_count = household("household_vehicles_owned", period)
-        exempt_equity = where(
-            exempt_equity >= 0, exempt_equity, where(vehicle_count <= 1, equity, 0)
-        )
+        # Use the aggregate as a proxy for one vehicle when individual
+        # vehicle values are unavailable.
+        exempt_equity = where(exempt_equity >= 0, exempt_equity, equity)
         exemption = where(
             exempt_equity <= p.vehicle_exclusion, min_(exempt_equity, equity), 0
         )

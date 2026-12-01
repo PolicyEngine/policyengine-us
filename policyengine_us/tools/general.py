@@ -8,6 +8,7 @@ from policyengine_us.tools.period_branch import (
     get_override_branch,
 )
 from pathlib import Path
+from fractions import Fraction
 import pandas as pd
 from policyengine_us.typing import Formula
 
@@ -57,18 +58,31 @@ def meets_limit_with_share(own, excess, divisor, limit):
     return np.where(finite, within_limit, np.isposinf(limit))
 
 
+def decimal_resource_difference(amount, deducted):
+    """Subtract decimal amounts exactly for fractional-cent resource reforms."""
+    return np.array(
+        [
+            Fraction(str(left)) - Fraction(str(right))
+            for left, right in zip(amount, deducted)
+        ],
+        dtype=object,
+    )
+
+
 def meets_limit_after_deeming(own, deemed, limit):
-    """Compare an unrounded parental share with the remaining whole-cent limit."""
+    """Compare an unrounded parental share with the remaining resource limit."""
     with np.errstate(invalid="ignore"):
-        remaining = limit - own
-        remaining = np.where(
-            has_whole_cents(limit), round_to_cents(remaining), remaining
-        )
-        return np.where(
-            np.isfinite(own) & np.isfinite(limit),
-            deemed <= remaining,
-            own + deemed <= limit,
-        )
+        own, limit = np.broadcast_arrays(own, limit)
+        finite = np.isfinite(own) & np.isfinite(limit)
+        whole_cent_limit = has_whole_cents(limit)
+        difference = limit - own
+        remaining = np.where(whole_cent_limit, round_to_cents(difference), difference)
+        fractional = finite & ~whole_cent_limit
+        if np.any(fractional):
+            remaining[fractional] = decimal_resource_difference(
+                limit[fractional], own[fractional]
+            )
+        return np.where(finite, deemed <= remaining, own + deemed <= limit)
 
 
 def float32_at_most(amount):

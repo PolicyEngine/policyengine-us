@@ -128,10 +128,24 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         # Balances are float32 inputs. Each deemor's are added together, then
         # the deemors' totals, so the sum can land a fraction of a cent off
         # the total it represents: round it to cents before the limit comes off.
-        excess = max_(0, round_to_cents(parental_resources) - allowance)
+        parental_resources = round_to_cents(parental_resources)
+        excess = max_(0, parental_resources - allowance)
         excess_cents = np.rint(excess * 100)
         whole_cent_allowance = has_whole_cents(allowance)
         whole_cent_limit = has_whole_cents(p.individual)
+        fractional = (
+            ~whole_cent_allowance
+            & np.isfinite(allowance)
+            & np.isfinite(parental_resources)
+        )
+        # Subtract and divide decimal reform amounts before converting the
+        # share to float64. Binary cancellation can put equality over the limit.
+        fractional_excess = max_(
+            0,
+            decimal_resource_difference(
+                parental_resources[fractional], allowance[fractional]
+            ),
+        )
         # Do not discard ABD parents. SI 01330.310 B-C says zero if parent(s)
         # meets resource eligibility, usual deeming if not. The Ryder example
         # (.340) has an ABD mother failing the couple limit: 3100-3000=100.
@@ -166,6 +180,10 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
             share = where(
                 whole_cent_allowance, excess_cents / (100 * divisor), excess / divisor
             )
+            if fractional_excess.size:
+                share[fractional] = fractional_excess / divisor[fractional].astype(
+                    object
+                )
             deemed = where(active, share, deemed)
             within_limit = where(
                 whole_cent_allowance & whole_cent_limit,
