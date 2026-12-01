@@ -152,7 +152,7 @@
     # Annual benefit = $923 * 12 = $11,076
     sc_ccap: 11_076
 
-- name: Case 3, family just above 85 percent SMI ineligible.
+- name: Case 3, family above the September 2025 income limit.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -194,9 +194,12 @@
     # === Eligibility ===
     sc_ccap_eligible_child: [false, false, true, true]
 
-    # Family size 4, 85% SMI = $83,446/yr
-    # 84,000 > 83,446 -> ineligible
-    sc_ccap_income_eligible: false
+    # September: $84,000 exceeds the $83,446 annual limit.
+    # October: $102,542 x 85% rounds to $87,161, above $84,000.
+    sc_ccap_income_eligible:
+      2025-09: false
+      2025-10: true
+    # The second parent does not meet the activity requirement.
     sc_ccap_eligible: false
 
     # === Benefit ===

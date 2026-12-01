@@ -56,7 +56,7 @@
     sc_ccap_income_eligible: true
     sc_ccap_eligible: true
 
-- name: Case 2, income one dollar above 85 percent SMI threshold.
+- name: Case 2, income one dollar above the September 2025 SMI limit.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -85,12 +85,16 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # Monthly countable = 56,744 / 12 = 4,728.667
-    # Monthly 85% SMI = 4,728.618
-    # 4,728.667 > 4,728.618 -> ineligible
-    sc_ccap_income_eligible: false
-    sc_ccap_eligible: false
-    sc_ccap: 0
+    # September: $56,744 / 12 = $4,728.67, above the prior $4,728.62 limit.
+    # October: $102,542 x 0.68 x 85% rounds to $59,269, above $56,744.
+    sc_ccap_income_eligible:
+      2025-09: false
+      2025-10: true
+    sc_ccap_eligible:
+      2025-09: false
+      2025-10: true
+    sc_ccap:
+      2025-09: 0
 
 - name: Case 3, zero income family.
   period: 2025

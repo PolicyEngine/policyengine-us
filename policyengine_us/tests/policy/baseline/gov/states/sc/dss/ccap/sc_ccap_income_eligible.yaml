@@ -94,7 +94,7 @@
     # 55,000 <= 56,743 -> eligible
     sc_ccap_income_eligible: true
 
-- name: Case 5, single parent family size 2 above threshold.
+- name: Case 5, single parent family size 2 at the October 2025 SMI update.
   period: 2025
   input:
     people:
@@ -111,6 +111,164 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # Family size 2, 85% SMI = $56,743/yr
-    # 57,000 > 56,743 -> ineligible
-    sc_ccap_income_eligible: false
+    # September: $57,000 exceeds the $56,743 annual limit.
+    # October: $102,542 x 0.68 x 85% rounds to $59,269, above $57,000.
+    sc_ccap_income_eligible:
+      2025-09: false
+      2025-10: true
+
+- name: October 2026 entrance limit for a family with a special-needs child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        weekly_hours_worked: 35
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_disabled: true
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 39_820
+          max: 39_821
+          count: 2
+  output:
+    # September: $102,542 x 0.68 x 85% rounds to $59,269.
+    # October: $106,470 x 0.68 x 55% rounds to $39,820, inclusive.
+    sc_ccap_income_eligible:
+      2026-09: [true, true]
+      2026-10: [true, false]
+    sc_ccap_eligible:
+      2026-09: [true, true]
+      2026-10: [true, false]
+    # No copay. min($14,400 / 12, ($213 + $20) x 52 / 12) = $1,009.67.
+    sc_ccap:
+      2026-09: [1_009.67, 1_009.67]
+      2026-10: [1_009.67, 0]
+
+- name: October 2026 exit limit for a family with continuous enrollment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        weekly_hours_worked: 35
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_disabled: true
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    spm_units:
+      family:
+        members: [parent, child]
+        sc_ccap_enrolled:
+          2026-10: true
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 60_000
+          max: 61_540
+          count: 2
+  output:
+    # $106,470 x 0.68 x 85% rounds to $61,540, inclusive.
+    sc_ccap_income_eligible:
+      2026-10: [true, true]
+    sc_ccap_eligible:
+      2026-10: [true, true]
+    # No copay. min($14,400 / 12, ($213 + $20) x 52 / 12) = $1,009.67.
+    sc_ccap:
+      2026-10: [1_009.67, 1_009.67]
+
+- name: October 2026 entrance limit for a family of 16.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        weekly_hours_worked: 35
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_disabled: true
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+      sibling1: &older_sibling
+        age: 13
+        is_tax_unit_dependent: true
+      sibling2: *older_sibling
+      sibling3: *older_sibling
+      sibling4: *older_sibling
+      sibling5: *older_sibling
+      sibling6: *older_sibling
+      sibling7: *older_sibling
+      sibling8: *older_sibling
+      sibling9: *older_sibling
+      sibling10: *older_sibling
+      sibling11: *older_sibling
+      sibling12: *older_sibling
+      sibling13: *older_sibling
+      sibling14: *older_sibling
+    spm_units:
+      family:
+        members: &large_family
+          [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5,
+           sibling6, sibling7, sibling8, sibling9, sibling10, sibling11,
+           sibling12, sibling13, sibling14]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        tanf: 0
+    households:
+      household:
+        members: *large_family
+        state_code: SC
+        sc_ccap_geography: URBAN
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 94_860
+          max: 94_866
+          count: 2
+  output:
+    # $106,470 x (0.52 + 5 x 0.16 + 10 x 0.03) x 55% rounds to $94,865.
+    sc_ccap_income_eligible:
+      2026-10: [true, false]
+    sc_ccap_eligible:
+      2026-10: [true, false]
+    sc_ccap_copay:
+      2026-10: [0, 0]
+    # No copay. min($14,400 / 12, ($213 + $20) x 52 / 12) = $1,009.67.
+    sc_ccap:
+      2026-10: [1_009.67, 0]

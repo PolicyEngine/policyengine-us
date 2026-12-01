@@ -317,3 +317,43 @@
     # Head Start path requires the SAME child to be both enrolled
     # and CCDF-eligible, so unit is ineligible.
     sc_ccap_eligible: false
+
+- name: Foster child at the January 2026 income limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        social_security: 45_324
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit:
+        members: [child]
+    spm_units:
+      family:
+        members: [child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+    households:
+      household:
+        members: [child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+  output:
+    # January: $102,542 x 0.52 x 85% rounds to $45,324 ($3,777 per month).
+    # October: $106,470 x 0.52 x 55% rounds to $30,450.
+    sc_ccap_income_eligible:
+      2026-01: true
+      2026-10: false
+    sc_ccap_eligible:
+      2026-01: true
+      2026-10: false
+    # No copay. min($12,000 / 12, ($213 + $30) x 52 / 12) = $1,000 in January.
+    sc_ccap:
+      2026-01: 1_000
+      2026-10: 0
