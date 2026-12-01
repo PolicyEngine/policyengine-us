@@ -127,3 +127,21 @@
     # $1,055 - ($994 - $20) + $497 = $578.
     mn_msa_housing_assistance: 497
     mn_msa: 578
+
+- name: June 2020 uses the July 2019 one-person SNAP maximum.
+  period: 2020-06
+  absolute_error_margin: 0.01
+  input: &approved_2020
+    state_code: {"2020": MN}
+    mn_msa_housing_assistance_eligible: true
+  output:
+    # The full one-person SNAP maximum on July 1, 2019 was $192.
+    mn_msa_housing_assistance: 192
+
+- name: July 2020 uses half the individual SSI rate under the statute.
+  period: 2020-07
+  absolute_error_margin: 0.01
+  input: *approved_2020
+  output:
+    # Minn. Stat. § 256D.44, subd. 5(g)(1): $783 / 2 = $391.50.
+    mn_msa_housing_assistance: 391.50
