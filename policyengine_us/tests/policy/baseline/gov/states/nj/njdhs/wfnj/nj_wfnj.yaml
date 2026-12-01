@@ -177,3 +177,60 @@
     # Maximum benefit for 8 people: $961
     nj_wfnj_payment_levels: 961
     nj_wfnj: 961
+
+- name: An immigration-ineligible parent applies for an eligible child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_citizen_or_legal_immigrant: false
+      child:
+        age: 5
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_wfnj_eligible: true
+    # With one eligible child, Schedule II gives $214 - $0 = $214.
+    nj_wfnj_payment_levels: 214
+    nj_wfnj: 214
+
+- name: Enrolled family receives the higher payment starting in July 2019.
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 30
+      child1:
+        age: 5
+      child2:
+        age: 7
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled:
+          2019-06: true
+          2019-07: true
+          2019-08: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: NJ
+  output:
+    # The three-person maximum rises by $559 - $466 = $93 in July.
+    nj_wfnj_payment_levels:
+      2019-06: 466
+      2019-07: 559
+      2019-08: 559
+    # With zero countable income, the family receives the maximum each month.
+    nj_wfnj:
+      2019-06: 466
+      2019-07: 559
+      2019-08: 559

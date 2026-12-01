@@ -182,8 +182,9 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # Income eligible (no income)
-    nj_wfnj_income_eligible: true
+    # With zero eligible members, $0 countable income equals the $0 payment level.
+    nj_wfnj_payment_levels: 0
+    nj_wfnj_income_eligible: false
     nj_wfnj_resources_eligible: true
     # Ineligible due to immigration status
     nj_wfnj_eligible: false

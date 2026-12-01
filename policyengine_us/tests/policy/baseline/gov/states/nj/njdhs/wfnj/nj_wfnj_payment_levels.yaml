@@ -1,14 +1,13 @@
 # Tests for NJ WFNJ payment levels across different time periods
 # Historical values:
 #   2015-01 to 2018-06: Frozen 30 years
-#   2018-07 to 2019-07: +10% increase
-#   2019-08 onwards: +20% increase (current)
+#   2018-07 to 2019-06: +10% increase
+#   2019-07 onwards: +20% increase (current)
 
 - name: Case 1, 2016 values (pre-2018 frozen rates).
   period: 2016-01
   input:
     state_code: NJ
-    spm_unit_size: 1
   output:
     # Size 1: $162 (frozen rate)
     nj_wfnj_payment_levels: 162
@@ -17,16 +16,14 @@
   period: 2019-01
   input:
     state_code: NJ
-    spm_unit_size: 1
   output:
     # Size 1: $178 (after +10%)
     nj_wfnj_payment_levels: 178
 
-- name: Case 3, 2020 values (after Aug 2019 +20% increase).
+- name: Case 3, 2020 values (after July 2019 +20% increase).
   period: 2020-01
   input:
     state_code: NJ
-    spm_unit_size: 1
   output:
     # Size 1: $214 (current)
     nj_wfnj_payment_levels: 214
@@ -34,8 +31,14 @@
 - name: Case 4, family of 3 current rate.
   period: 2024-01
   input:
-    state_code: NJ
-    spm_unit_size: 3
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NJ
   output:
     # Size 3: $559
     nj_wfnj_payment_levels: 559
@@ -43,17 +46,40 @@
 - name: Case 5, family of 8 (max table size).
   period: 2024-01
   input:
-    state_code: NJ
-    spm_unit_size: 8
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+      person4: {}
+      person5: {}
+      person6: {}
+      person7: {}
+      person8: {}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: NJ
   output:
     # Size 8: $961
     nj_wfnj_payment_levels: 961
 
 - name: Case 6, family of 9 (first additional person beyond table).
   period: 2024-01
-  input:
-    state_code: NJ
-    spm_unit_size: 9
+  input: &family_of_nine
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+      person4: {}
+      person5: {}
+      person6: {}
+      person7: {}
+      person8: {}
+      person9: {}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: NJ
   output:
     # $961 + 1 * $66 = $1,027
     nj_wfnj_payment_levels: 1_027
@@ -61,8 +87,21 @@
 - name: Case 7, family of 10 uses additional per person rate.
   period: 2024-01
   input:
-    state_code: NJ
-    spm_unit_size: 10
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+      person4: {}
+      person5: {}
+      person6: {}
+      person7: {}
+      person8: {}
+      person9: {}
+      person10: {}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: NJ
   output:
     # $961 + 2 * $66 = $1,093
     nj_wfnj_payment_levels: 1_093
@@ -70,8 +109,13 @@
 - name: Case 8, family of 2.
   period: 2024-01
   input:
-    state_code: NJ
-    spm_unit_size: 2
+    people:
+      person1: {}
+      person2: {}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
   output:
     nj_wfnj_payment_levels: 425
 
@@ -79,6 +123,14 @@
   period: 2024-01
   input:
     state_code: CO
-    spm_unit_size: 1
   output:
     nj_wfnj_payment_levels: 0
+
+- name: July 2019 increase includes each person beyond eight.
+  period: 2019
+  input: *family_of_nine
+  output:
+    # Schedule II gives $961 + (9 - 8) * $66 = $1,027.
+    nj_wfnj_payment_levels:
+      2019-07: 1_027
+      2019-08: 1_027
