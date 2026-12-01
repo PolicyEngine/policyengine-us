@@ -74,9 +74,10 @@ class wa_pte_reported_tier(Variable):
             county_enum = tax_unit.household("county", period).decode_to_str()
             reported_county = reported_county.where(fips != "", county_enum)
         county_known = reported_county.isin(counties_by_fips).to_numpy()
-        # Give the vectorized lookup a valid key for rows the result masks out.
-        county = reported_county.where(county_known, "ADAMS_COUNTY_WA").to_numpy()
-        tier = property_tax_exemption_tier(income, county, p.income.thresholds)
+        in_wa = tax_unit.household("state_code_str", period) == "WA"
+        tier = property_tax_exemption_tier(
+            income, reported_county.to_numpy(), p.income.thresholds, in_wa
+        )
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         valid_claim = (
             senior_claimant

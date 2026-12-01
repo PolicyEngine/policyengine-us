@@ -1,7 +1,14 @@
 from policyengine_us.model_api import *
 
 
-def property_tax_exemption_tier(income, county, thresholds):
+def property_tax_exemption_tier(income, county, thresholds, in_wa):
+    # The lookup runs before defined_for masks non-Washington households.
+    # Adams County is the model default when a Washington county is unavailable.
+    threshold_counties = (
+        set(thresholds.tier_1) & set(thresholds.tier_2) & set(thresholds.tier_3)
+    )
+    has_threshold = np.isin(county, list(threshold_counties))
+    county = where(in_wa & has_threshold, county, "ADAMS_COUNTY_WA")
     return select(
         [
             income <= thresholds.tier_1[county],
@@ -27,8 +34,8 @@ class wa_pte_tier(Variable):
 
     def formula(tax_unit, period, parameters):
         income = tax_unit("wa_pte_combined_disposable_income", period)
-        county = tax_unit.household("county_str", period)
         p = parameters(
             period
         ).gov.states.wa.dor.property_tax_exemption.senior_disabled.income.thresholds
-        return property_tax_exemption_tier(income, county, p)
+        in_wa = tax_unit.household("state_code_str", period) == "WA"
+        return property_tax_exemption_tier(income, county, p, in_wa)
