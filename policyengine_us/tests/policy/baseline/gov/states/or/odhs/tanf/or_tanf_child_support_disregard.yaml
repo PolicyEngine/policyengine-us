@@ -424,3 +424,153 @@
       home: {members: [parent, student], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: 0}
+
+- name: Current support paid to caretaker on behalf of a child
+  # Current support = $1,200 / 12 = $100/month. Disregard = min($100, $50) = $50.
+  # Countable and adjusted income = $100 - $50 = $50. Grant = $506 - $50 = $456.
+  period: 2026
+  input:
+    people:
+      payee: {age: 40, child_support_received: 1200}
+      caretaker: {age: 42, is_tax_unit_spouse: true}
+      child: {age: 7}
+    tax_units:
+      unit: {members: [payee, caretaker, child], filing_status: JOINT}
+    spm_units:
+      unit: {members: [payee, caretaker, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [payee, caretaker, child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 50}
+    or_tanf_countable_income: {2026-08: 50}
+    or_tanf_adjusted_income: {2026-08: 50}
+    or_tanf: {2026-08: 456}
+
+- name: Student ceases to qualify at the nineteenth birthday
+  # At age 18.92 in August, min($1,200 / 12, $50) = $50. At age 19 in September, the disregard is $0.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        monthly_age: {2026-08: 18.92, 2026-09: 19}
+        is_in_secondary_school: true
+        is_full_time_student: true
+        child_support_received: 1200
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 50, 2026-09: 0}
+
+- name: Married student lives with a spouse in a different tax unit
+  # The student receives $1,200 / 12 = $100/month. Living with a spouse makes the disregard $0.
+  period: 2026
+  input:
+    people:
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 1200}
+      spouse: {age: 20}
+    families:
+      family: {members: [student, spouse], is_married: true}
+    tax_units:
+      student_return: {members: [student], filing_status: SEPARATE}
+      spouse_unit: {members: [spouse], tax_unit_is_filer: false}
+    spm_units:
+      unit: {members: [student, spouse]}
+    households:
+      home: {members: [student, spouse], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 0}
+
+- name: Caretaker support fills unused caps without reallocating itemized support
+  # Monthly support = $10 on the caretaker, $90 on child one, and $30 on child two.
+  # Disregard = min($90, $50) + min($30 + $10, $50) = $90.
+  # The $40 above child one's cap remains countable.
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 40, child_support_received: 120}
+      child_one: {age: 7, child_support_received: 1080}
+      child_two: {age: 10, child_support_received: 360}
+    tax_units:
+      unit: {members: [caretaker, child_one, child_two]}
+    spm_units:
+      unit: {members: [caretaker, child_one, child_two]}
+    households:
+      home: {members: [caretaker, child_one, child_two], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 90}
+    or_tanf_countable_income: {2026-08: 40}
+
+- name: Secondary student who is the caretaker relative of a sibling is excluded
+  # The student receives $1,200 / 12 = $100/month for themselves but is a caretaker.
+  # The sibling receives $0. The total disregard is $0.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        or_tanf_caretaker_relative_status: {2026-08: CARETAKER}
+        child_support_received: 1200
+      sibling: {age: 7}
+    spm_units:
+      unit: {members: [student, sibling]}
+    households:
+      home: {members: [student, sibling], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 0}
+
+- name: Legally emancipated secondary student is excluded
+  # Legal emancipation bars the dependent-child route. Disregard on $1,200 / 12 = $100 is $0.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40}
+      student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        or_tanf_is_legally_emancipated: {2026-08: true}
+        child_support_received: 1200
+    spm_units:
+      unit: {members: [adult, student]}
+    households:
+      home: {members: [adult, student], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 0}
+
+- name: Known caretaker status overrides parenthood only for that person
+  # Each student receives $1,200 / 12 = $100/month for themselves.
+  # The student with no primary caretaking responsibility gets min($100, $50) = $50.
+  # For the other student, co-resident parenthood is the default and the disregard is $0.
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 40}
+      first_student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        own_children_in_household: 1
+        or_tanf_caretaker_relative_status: {2026-08: NOT_CARETAKER}
+        child_support_received: 1200
+      second_student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        own_children_in_household: 1
+        child_support_received: 1200
+      first_child: {age: 1}
+      second_child: {age: 2}
+    spm_units:
+      unit: {members: [caretaker, first_student, second_student, first_child, second_child]}
+    households:
+      home:
+        members: [caretaker, first_student, second_student, first_child, second_child]
+        state_code: OR
+  output:
+    or_tanf_child_support_disregard: {2026-08: 50}

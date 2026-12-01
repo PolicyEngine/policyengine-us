@@ -316,12 +316,12 @@
     or_tanf_income_eligible: true
 
 - name: Child support integration - reduces countable income
-  # Scenario: Two children each receive $50/month in current child support
+  # The parent receives $50/month for each of the two children.
   # 3-person household payment standard: $506/month
   # Countable income limit = $616/month
   # Gross earned income: $600/month = $7,200/year
   # Child support received: $100/month = $1,200/year
-  # 2 minor children × $50/child = $100 child support disregard
+  # Disregard = min($100 recorded on the parent, 2 × $50, $200) = $100.
   # Countable income = $600 + $100 - $100 = $600
   # Earned income disregard: 50% × $600 = $300
   # Adjusted income = $600 - $300 = $300
@@ -333,15 +333,16 @@
         age: 28
         is_adult: true
         employment_income_before_lsr: 7_200
+        child_support_received: 1_200
         is_citizen_or_legal_immigrant: true
       person2:
         age: 7
         is_child: true
-        child_support_received: 600
+        child_support_received: 0
       person3:
         age: 4
         is_child: true
-        child_support_received: 600
+        child_support_received: 0
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
