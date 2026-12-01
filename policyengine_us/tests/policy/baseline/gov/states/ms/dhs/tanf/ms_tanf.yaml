@@ -173,3 +173,39 @@
     # min(floor(0.60 * ($293 - $110)), $146) = $109.
     ms_tanf:
       2021-03: 109
+
+- name: April 2021 partial grant uses the older need standard.
+  period: 2021
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 2_400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # $200 in wages - $90 = $110. floor(0.60 * ($293 - $110)) = $109.
+    # $109 is below the $236 maximum.
+    ms_tanf_countable_income:
+      2021-04: 110
+    ms_tanf:
+      2021-04: 109
+
+- name: November 2024 partial grant rounds down to whole dollars.
+  period: 2024
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 2_406}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # $200.50 in wages - $90 = $110.50. floor(0.60 * ($293 - $110.50)) = $109.
+    # $109 is below the $236 maximum.
+    ms_tanf_countable_income:
+      2024-11: 110.50
+    ms_tanf:
+      2024-11: 109

@@ -15,7 +15,9 @@ class ms_tanf_need_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.tanf.need_standard
-        size = spm_unit("spm_unit_size", period.this_year)
-        table_size = min_(size, p.max_table_size).astype(int)
+        size = spm_unit("ms_tanf_assistance_unit_size", period)
+        table_size = min_(max_(size, 1), p.max_table_size)
         additional_people = max_(size - p.max_table_size, 0)
-        return p.amount[table_size] + additional_people * p.additional_person
+        return where(
+            size > 0, p.amount[table_size] + additional_people * p.additional_person, 0
+        )

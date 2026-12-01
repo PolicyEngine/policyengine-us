@@ -17,10 +17,12 @@ class ms_tanf_gross_earned_income(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ms.dhs.tanf.income.deductions
         year = period.this_year
+        in_case = person("ms_tanf_is_assistance_unit_member", period)
+        # Half-time enrollment qualifies even for a full-time employee.
         dependent_student = (
-            person("is_tax_unit_dependent", year)
-            & person("is_full_time_student", year)
-            & (person("age", year) < p.student_disregard_age_limit)
+            (person("age", year) < p.student_disregard_age_limit)
+            & person("ms_tanf_attends_school_at_least_half_time", period)
+            & ~person("ms_tanf_is_payee", period)
         )
         gross_earned = person("tanf_gross_earned_income", period)
-        return where(dependent_student, 0, gross_earned)
+        return where(in_case & ~dependent_student, gross_earned, 0)

@@ -28,11 +28,11 @@ class ms_tanf(Variable):
         return where(benefit >= p.minimum_payment, benefit, 0)
 
     def formula_2021_04_01(spm_unit, period, parameters):
-        # Retain the historical calculation with the April 2021 payment standard.
-        p = parameters(period).gov.states.ms.dhs.tanf
+        deficit_benefit = ms_tanf.formula(spm_unit, period, parameters)
         maximum_benefit = spm_unit("ms_tanf_maximum_benefit", period)
         countable_income = spm_unit("ms_tanf_countable_income", period)
-        benefit = min_(max_(maximum_benefit - countable_income, 0), maximum_benefit)
-        return where(benefit >= p.minimum_payment, benefit, 0)
+        # The April increase raised full grants. Use the full grant for cases
+        # with no countable income until the revised need table takes effect.
+        return where(countable_income == 0, maximum_benefit, deficit_benefit)
 
     formula_2024_12_01 = formula

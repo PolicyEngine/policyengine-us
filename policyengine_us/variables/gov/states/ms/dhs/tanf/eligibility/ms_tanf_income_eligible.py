@@ -21,9 +21,13 @@ class ms_tanf_income_eligible(Variable):
         gross_income = add(
             spm_unit,
             period,
-            ["ms_tanf_gross_earned_income", "tanf_gross_unearned_income"],
+            ["ms_tanf_gross_earned_income", "ms_tanf_gross_unearned_income"],
         )
         net_income = spm_unit("ms_tanf_countable_income", period)
         need = spm_unit("ms_tanf_need_standard", period)
         gross_limit = np.floor(need * p.income.gross_income_limit_rate)
-        return (gross_income <= gross_limit) & (net_income <= need)
+        return (
+            (need > 0)
+            & (np.round(gross_income, 2) <= gross_limit)
+            & (np.round(net_income, 2) <= need)
+        )

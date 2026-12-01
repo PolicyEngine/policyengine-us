@@ -208,3 +208,89 @@
     people:
       child1:
         ms_tanf_gross_earned_income: 0
+
+- name: A dependent attending vocational school half-time has no countable wages.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 16
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        technical_institution_student: true
+        ms_tanf_attends_school_at_least_half_time: true
+        monthly_hours_worked: 60
+        employment_income_before_lsr: 12_000
+    tax_units:
+      unit: {members: [parent, student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    people:
+      student:
+        ms_tanf_gross_earned_income: 0
+    # The disregard removes all $12,000 / 12 = $1,000 from both tests.
+    ms_tanf_countable_income: 0
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+
+- name: A full-time TANF dependent qualifies outside the parent's tax unit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 16
+        is_tax_unit_dependent: false
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+    tax_units:
+      parent_return: {members: [parent]}
+      student_return: {members: [student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    people:
+      student:
+        ms_tanf_gross_earned_income: 0
+    # The disregard removes all $12,000 / 12 = $1,000 from both tests.
+    ms_tanf_countable_income: 0
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+
+- name: A minor parent who is the TANF payee has countable wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        ms_tanf_is_payee: true
+        employment_income_before_lsr: 12_000
+      child: {age: 1}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    people:
+      parent:
+        ms_tanf_gross_earned_income: 1_000
+    # $12,000 / 12 = $1,000 gross and $1,000 - $90 = $910 net.
+    # $1,000 > $851 and $910 > $460, so neither test passes.
+    ms_tanf_countable_income: 910
+    ms_tanf_income_eligible: false
+    ms_tanf_eligible: false
+    ms_tanf: 0

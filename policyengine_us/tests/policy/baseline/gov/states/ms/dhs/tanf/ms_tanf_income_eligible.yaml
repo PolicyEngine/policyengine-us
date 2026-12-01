@@ -245,3 +245,56 @@
     ms_tanf_need_standard:
       2024-11: 368
       2024-12: 581
+
+- name: Three persons at the exact gross and net limits qualify.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, tanf_gross_unearned_income: 83.42}
+      child1: {age: 12, tanf_gross_unearned_income: 985.15}
+      child2: {age: 5, tanf_gross_unearned_income: 5.43}
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        ms_tanf_countable_income: 581
+    households:
+      home: {members: [parent, child1, child2], state_code: MS}
+  output:
+    # $83.42 + $985.15 + $5.43 = $1,074, the floor of 1.85 * $581.
+    # The supplied $581 net equals the three-person need standard.
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+
+- name: Three persons at the exact net limit qualify.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, tanf_gross_unearned_income: 7.98}
+      child1: {age: 12, tanf_gross_unearned_income: 538.03}
+      child2: {age: 5, tanf_gross_unearned_income: 34.99}
+    spm_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: MS}
+  output:
+    # $7.98 + $538.03 + $34.99 = $581, below $1,074 gross and at $581 net.
+    ms_tanf_countable_income: 581
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+
+- name: One cent over either three-person income limit disqualifies.
+  period: 2026
+  input:
+    state_code: MS
+    spm_unit_size: 3
+    tanf_gross_unearned_income:
+      2026-01: 1_074.01
+      2026-02: 581.01
+    ms_tanf_countable_income:
+      2026-01: 581
+      2026-02: 581.01
+  output:
+    # January exceeds the $1,074 gross limit. February exceeds $581 net.
+    ms_tanf_income_eligible:
+      2026-01: false
+      2026-02: false
