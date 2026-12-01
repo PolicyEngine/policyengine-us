@@ -69,3 +69,12 @@
     state_code: VA
   output:
     dc_employer_paid_leave_tax_rate: 0
+
+- name: A February-start year weights each DC rate by months in force.
+  period: "year:2024-02:1"
+  absolute_error_margin: 0.00000001
+  input:
+    state_code: DC
+  output:
+    # (5 * 0.26% + 7 * 0.75%) / 12 = 0.545833...%
+    dc_employer_paid_leave_tax_rate: 0.005458333333333333

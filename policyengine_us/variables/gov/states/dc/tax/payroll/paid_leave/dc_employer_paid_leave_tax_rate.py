@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
 
-MONTHS_IN_QUARTER = 3
-
 
 class dc_employer_paid_leave_tax_rate(Variable):
     value_type = float
@@ -9,9 +7,8 @@ class dc_employer_paid_leave_tax_rate(Variable):
     label = "District of Columbia employer paid leave tax rate"
     documentation = (
         "Annual effective rate of the District of Columbia Paid Family Leave "
-        "tax. The District applies one rate to each calendar quarter, and each "
-        "rate change so far began a quarter, so the annual rate averages the "
-        "four quarterly rates, assuming wages accrue evenly over the year."
+        "tax. The annual rate averages the rates in force in each month of "
+        "the period, assuming wages are paid evenly over the year."
     )
     definition_period = YEAR
     unit = "/1"
@@ -23,8 +20,8 @@ class dc_employer_paid_leave_tax_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+        months = period.get_subperiods(MONTH)
         return sum(
             parameters(month).gov.states.dc.tax.payroll.paid_leave.employer_rate
-            for month in quarter_starts
-        ) / len(quarter_starts)
+            for month in months
+        ) / len(months)

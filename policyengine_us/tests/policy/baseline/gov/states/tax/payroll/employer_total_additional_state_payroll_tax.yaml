@@ -120,3 +120,55 @@
     state_code: VA
   output:
     employer_total_additional_state_payroll_tax: 0
+
+- name: Both DC contributions weight a February-start year by months in force.
+  period: "year:2024-02:1"
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    employment_income: 120_000
+    employer_total_dc_paid_leave_taxable_wages: 120_000
+  output:
+    # 50,000 * 0.26% + 70,000 * 0.75% = 130 + 525 = 655.
+    dc_employer_paid_leave_tax: 655
+    employer_total_additional_state_payroll_tax: 655
+
+- name: Both DC contributions use the 0.75 percent statutory rate in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    employment_income: 100_000
+    employer_total_dc_paid_leave_taxable_wages: 100_000
+  output:
+    # D.C. Code § 32-541.03(a) sets 0.75%. 100,000 * 0.75% = 750.
+    dc_employer_paid_leave_tax: 750
+    employer_total_additional_state_payroll_tax: 750
+
+- name: The statutory 0.75 percent DC rate carries through 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    employment_income: 50_000
+    employer_total_dc_paid_leave_taxable_wages: 1_000_000
+  output:
+    # 50,000 * 0.75% = 375. 1,000,000 * 0.75% = 7,500.
+    dc_employer_paid_leave_tax: 375
+    employer_total_additional_state_payroll_tax: 7_500
+
+- name: DC and Minnesota employer aggregates stay isolated in a mixed batch.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      dc: {employment_income: 50_000, employer_total_dc_paid_leave_taxable_wages: 0}
+      mn: {employer_total_mn_paid_leave_taxable_wages: 1_000_000}
+    households:
+      dc_household: {members: [dc], state_code: DC}
+      mn_household: {members: [mn], state_code: MN}
+  output:
+    # DC worker tax is 50,000 * 0.75% = 375. The DC aggregate has zero wages.
+    # At the default headcount and employee deduction, MN pays 1,000,000 * 0.44%.
+    dc_employer_paid_leave_tax: [375, 0]
+    employer_total_additional_state_payroll_tax: [0, 4_400]

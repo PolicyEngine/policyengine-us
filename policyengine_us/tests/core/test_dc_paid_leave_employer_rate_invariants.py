@@ -10,9 +10,8 @@ Two tests read the stored parameter without a simulation:
 
 1. Schedule: in every month from 2015 through 2026, the stored rate equals the
    DOES rate for that month's quarter, and zero before 2019 Q2.
-2. Dates: every stored rate begins a calendar quarter. The annual rate reads
-   only the four quarter starts, so this keeps it equal to the average of all
-   twelve months.
+2. Dates: every stored rate begins a calendar quarter, as in the published
+   schedule.
 
 Hypothesis draws batches of workers, each with annual wages and a state; a
 seeded population of 100 workers adds breadth. Each batch runs as one vectorized
@@ -58,9 +57,8 @@ DOES_QUARTERLY_RATES = {
 NO_RATE = (0, 0, 0, 0)
 TOP_RATE = 0.0075
 
-# Each new year adds four parameter-tree snapshots to the process, so simulate
-# one year per case: before the tax, its first year, each steady rate and each
-# change. The schedule test covers every month of the other years.
+# Simulate a pre-tax year, each year with a rate change and one year at
+# each steady rate. The schedule test covers every month of the other years.
 SIMULATED_YEARS = (2018, 2019, 2021, 2022, 2023, 2024, 2025)
 
 RATE_SCHEDULE = system.parameters.gov.states.dc.tax.payroll.paid_leave.employer_rate
@@ -170,8 +168,6 @@ def test_stored_rate_matches_does_table_in_every_month():
 
 
 def test_every_stored_rate_begins_a_calendar_quarter():
-    # A rate dated inside a quarter would need the annual rate to read more
-    # than the four quarter starts.
     for entry in RATE_SCHEDULE.values_list:
         _, month, day = entry.instant_str.split("-")
         assert int(month) in (1, 4, 7, 10) and day == "01", entry.instant_str

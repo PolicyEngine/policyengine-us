@@ -144,3 +144,37 @@
   output:
     dc_employer_paid_leave_tax: [252.50, 0]
     employer_additional_state_payroll_tax: [252.50, 0]
+
+- name: DC paid leave tax excludes wages through March 2019.
+  period: "year:2018-04:1"
+  input:
+    state_code: DC
+    employment_income: 120_000
+  output:
+    # 120,000 * 0% = 0. Contributions first covered wages in April 2019.
+    dc_employer_paid_leave_tax: 0
+
+- name: DC tax is independent of filing status and uses each worker's wages.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {employment_income: 50_000}
+      separate: {employment_income: 50_000}
+      survivor: {employment_income: 50_000}
+      head: {employment_income: 50_000}
+      joint_1: {employment_income: 50_000}
+      joint_2: {employment_income: -5_000}
+    tax_units:
+      single_unit: {members: [single], filing_status: SINGLE}
+      separate_unit: {members: [separate], filing_status: SEPARATE}
+      survivor_unit: {members: [survivor], filing_status: SURVIVING_SPOUSE}
+      head_unit: {members: [head], filing_status: HEAD_OF_HOUSEHOLD}
+      joint_unit: {members: [joint_1, joint_2], filing_status: JOINT}
+    households:
+      dc:
+        members: [single, separate, survivor, head, joint_1, joint_2]
+        state_code: DC
+  output:
+    # 50,000 * (0.26% + 0.75%) / 2 = 252.50. No positive wages gives 0.
+    dc_employer_paid_leave_tax: [252.50, 252.50, 252.50, 252.50, 252.50, 0]
