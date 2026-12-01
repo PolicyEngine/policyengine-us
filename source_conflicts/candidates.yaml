@@ -3977,8 +3977,10 @@ candidates:
     citation: HRS 383-61(b), which computes the average annual wage and rounds it to the nearest hundred dollars
     url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
   - kind: agency-practice
-    citation: Hawaii DLIR Disability Compensation Division, 2026 maximum weekly wage base notice (and each notice from
-      2003 to 2025), dividing the unrounded average by 52
+    citation: Hawaii DLIR Disability Compensation Division, 2003 maximum weekly wage base notice, p. 1 (original URL unavailable)
+    url: null
+  - kind: agency-practice
+    citation: Hawaii DLIR Disability Compensation Division, 2026 maximum weekly wage base notice, dividing the unrounded average by 52
     url: https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf
   - kind: agency-practice
     citation: Hawaii DLIR Unemployment Insurance Division, taxable wage bases for 2000 to 2026 (this page from 2020,
@@ -4010,7 +4012,8 @@ candidates:
   note: Definitions control, and the text settles the reading, so the agency-breaks-ties principle doesn't reach it. The
     same reading of HRS 383-61(b) decides us-hi:ui-taxable-wage-base-2010-rounding (PolicyEngine/policyengine-us#10770).
     Within the formula the parameter rounds once to the cent, because HRS 392-43(b)(2) sets no intermediate rounding. For 2000 to 2002 the rounded averages come from the UI
-    taxable wage bases in Appendix B, which also corroborates the 2003 rounded average.
+    taxable wage bases in Appendix B, which also establishes the 2003 rounded average of $30,200. The 2003 notice
+    reportedly gives an unrounded average of $30,184.73, a $702.38 base, and a $3.51 maximum deduction.
     Short excerpts are in source_conflicts/sources/us-hi/.
 - id: us-hi:tdi-wages-salary-reductions
   program: hi-tdi

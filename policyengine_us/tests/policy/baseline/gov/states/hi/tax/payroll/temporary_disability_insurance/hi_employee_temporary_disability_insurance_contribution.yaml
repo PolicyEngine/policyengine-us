@@ -1072,7 +1072,7 @@
     hi_temporary_disability_insurance_qualified: false
     hi_employee_temporary_disability_insurance_contribution: 0
 
-- name: Hawaii ignores a calculated 2003 deferral when qualifying a short 2004.
+- name: Hawaii deducts a calculated 2003 deferral when qualifying a short 2004.
   period: 2004
   absolute_error_margin: 0.01
   input:
@@ -1099,10 +1099,37 @@
     # Calculate the 2003 deferral before testing 2004 qualification.
     traditional_401k_contributions:
       2003: 9_700
-    # No contribution was supplied for 2003, so all 10,000 counts toward the
-    # 400 minimum. For one week, 700 is under 721.35 and 0.5% * 700 = 3.50.
-    hi_temporary_disability_insurance_qualified: true
-    hi_employee_temporary_disability_insurance_contribution: 3.50
+    # 10,000 - 9,700 = 300 in 2003, below 400. One week in 2004 is below 14.
+    hi_temporary_disability_insurance_qualified: false
+    hi_employee_temporary_disability_insurance_contribution: 0
+
+- name: Hawaii deducts a calculated 1999 deferral when qualifying a short 2000.
+  period: 2000
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        employment_income_before_lsr:
+          1999: 10_000
+        traditional_401k_contributions_desired:
+          1999: 9_700
+          2000: 0
+        employment_income:
+          2000: 600
+        weeks_worked:
+          1999: 52
+          2000: 1
+        weekly_hours_worked_before_lsr:
+          1999: 40
+          2000: 40
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # 10,000 - 9,700 = 300 in 1999, below 400. One week in 2000 is below 14.
+    hi_temporary_disability_insurance_qualified: false
+    hi_employee_temporary_disability_insurance_contribution: 0
 
 - name: Hawaii leaves a provided 2003 deferral out of 2003 wages for a short 2004.
   period: 2004
@@ -1253,3 +1280,79 @@
   output:
     # The employer may withhold at most 0.5% * 78,045.24 = 390.23.
     hi_employee_temporary_disability_insurance_contribution: 390.23
+
+- name: Hawaii disregards 1999 work entirely localized in Texas.
+  period: 2000
+  input:
+    people:
+      worker:
+        employment_income_before_lsr: {1999: 10000}
+        employment_income: {2000: 600}
+        weeks_worked: {1999: 52, 2000: 1}
+        weekly_hours_worked_before_lsr: {1999: 40, 2000: 40}
+    households:
+      household:
+        members: [worker]
+        state_code: {1999: TX, 2000: HI}
+  output:
+    # Texas work supplies 0 Hawaii wages and weeks. One Hawaii week is below 14.
+    hi_temporary_disability_insurance_qualified: false
+    hi_employee_temporary_disability_insurance_contribution: 0
+
+- name: Hawaii counts covered 1999 work for a Texas resident.
+  period: 2000
+  input:
+    people:
+      worker:
+        hi_temporary_disability_insurance_covered_employment: {1999: COVERED}
+        employment_income_before_lsr: {1999: 10000}
+        employment_income: {2000: 600}
+        weeks_worked: {1999: 52, 2000: 1}
+        weekly_hours_worked_before_lsr: {1999: 40, 2000: 40}
+    households:
+      household:
+        members: [worker]
+        state_code: {1999: TX, 2000: HI}
+  output:
+    # Covered history clears 400 and 14 weeks. 600 is below 639.90.
+    hi_temporary_disability_insurance_qualified: true
+    hi_employee_temporary_disability_insurance_contribution: 3  # 600 * 0.005.
+
+- name: Supplied Roth in 2005 is retained in TDI wages
+  period: 2005
+  input:
+    state_code: HI
+    employment_income: 10000
+    roth_401k_contributions: 1000
+  output:
+    hi_temporary_disability_insurance_wages: 10000
+    hi_employee_temporary_disability_insurance_contribution: 50  # 10,000 * 0.005.
+
+- name: Supplied Roth in 2005 does not prevent qualification in 2006
+  period: 2006
+  input:
+    people:
+      worker:
+        employment_income_before_lsr: {2005: 1000}
+        employment_income: {2006: 600}
+        roth_401k_contributions: {2005: 700, 2006: 0}
+        weeks_worked: {2005: 52, 2006: 1}
+        weekly_hours_worked_before_lsr: {2005: 40, 2006: 40}
+    households:
+      household:
+        members: [worker]
+        state_code: HI
+  output:
+    # All 1,000 of 2005 pay counts. 600 is below the 2006 cap of 791.15.
+    hi_temporary_disability_insurance_qualified: true
+    hi_employee_temporary_disability_insurance_contribution: 3  # 600 * 0.005.
+
+- name: Hawaii charges 2003 wages without deducting supplied Roth amounts.
+  period: 2003
+  input:
+    state_code: HI
+    employment_income: 5000
+    roth_401k_contributions: 1000
+  output:
+    hi_temporary_disability_insurance_wages: 5000
+    hi_employee_temporary_disability_insurance_contribution: 25  # 5,000 * 0.005.

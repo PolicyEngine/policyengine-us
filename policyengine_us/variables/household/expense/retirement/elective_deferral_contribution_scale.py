@@ -10,7 +10,8 @@ class elective_deferral_contribution_scale(Variable):
         "Scale factor applied to desired 401(k) and 403(b) deferrals when "
         "they exceed the combined elective deferral limit. This preserves "
         "desired allocation shares rather than prioritizing any deferral type. "
-        "Designated Roth requests enter the shared limit in 2006."
+        "Negative requests count as zero. Designated Roth requests enter the "
+        "shared limit in 2006."
     )
     definition_period = YEAR
     reference = "https://www.govinfo.gov/content/pkg/PLAW-107publ16/pdf/PLAW-107publ16.pdf#page=69"
@@ -28,7 +29,9 @@ class elective_deferral_contribution_scale(Variable):
                 "traditional_403b_contributions_desired",
                 "roth_403b_contributions_desired",
             ]
-        total_desired = add(person, period, desired_contributions)
+        total_desired = sum(
+            max_(person(variable, period), 0) for variable in desired_contributions
+        )
         return min_(
             person("elective_deferral_limit", period) / max_(total_desired, 1),
             1,

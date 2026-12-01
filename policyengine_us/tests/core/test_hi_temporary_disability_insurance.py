@@ -20,8 +20,8 @@ state:
 4. Qualification. Previous-year history can only add workers, and exactly the
    workers whose history clears the wages, weeks and hours minimums, when the
    simulation year's pay, excluded payments, weeks and hours are on file.
-   Before the first modeled year the history comes from inputs alone,
-   whatever the simulation calculated first.
+   Before 2015 the history uses supplied values and calculates deferrals from
+   supplied requests. Calculation order leaves qualification unchanged.
 5. Net income. Removing the contribution raises household net income by exactly
    the contribution.
 
@@ -61,7 +61,7 @@ FACTOR = Decimal("1.21")  # HRS 392-43(b)(2)
 # state average annual wage, maximum weekly wage base, maximum weekly deduction.
 # The 2003 notice survives only as a scan, so its figures come from the image.
 NOTICES = {
-    2003: ("30184.73", "702.38", "3.51"),
+    2003: ("30184.73", "702.38", "3.51"),  # Reported transcription.
     2004: ("30972.13", "720.70", "3.60"),
     2005: ("32336.24", "752.44", "3.76"),
     2006: ("34023.65", "791.70", "3.96"),
@@ -217,6 +217,17 @@ def test_parameters_follow_the_statute_from_each_average(year):
     assert TDI.employee_rate(instant) == float(RATE)
 
 
+def test_2003_wage_base_references_the_ui_table_and_historical_notice():
+    urls = {
+        source["href"] for source in TDI.maximum_weekly_wage_base.metadata["reference"]
+    }
+    assert (
+        "https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29"
+        in urls
+    )
+    assert "http://dlir.state.hi.us:80/dcd/WC%20weekly%20wage%20base.pdf#page=1" in urls
+
+
 @pytest.mark.parametrize("year", sorted(set(NOTICES) & set(UI_BASES)))
 def test_unemployment_base_is_the_notice_average_rounded(year):
     assert to_hundreds(Decimal(NOTICES[year][0])) == UI_BASES[year]
@@ -293,6 +304,8 @@ def pinned_worker(wages, weeks=52, hours=40, state="HI", **amounts):
         pinned_worker(36_542),  # Just over 52 * 702.73 = 36,541.96.
         pinned_worker(200_000, weeks=14, hours=20, premiums=5_000, deferral=10_000),
         pinned_worker(399, weeks=13, hours=19),
+        pinned_worker(5_000, deferral=1_000, deferral_kind="roth_401k_contributions"),
+        pinned_worker(5_000, deferral=1_000, deferral_kind="roth_403b_contributions"),
         pinned_worker(1_000_000, state="TX"),
     ],
     bump=1,
@@ -313,7 +326,12 @@ def test_contribution_properties(year, batch, bump):
                 worker["wages"]
                 - worker["premiums"]
                 - worker["military"]
-                - worker["deferral"],
+                - (
+                    worker["deferral"]
+                    if year >= 2006
+                    or worker["deferral_kind"].startswith("traditional_")
+                    else 0
+                ),
             )
             for worker in batch
         ],
@@ -416,10 +434,8 @@ def test_history_before_the_first_modeled_year_is_read_not_calculated():
     }
 
 
-def test_history_before_the_first_modeled_year_ignores_calculated_values():
-    # Before 2015 the previous year counts inputs only. Calculating the 2014
-    # 401(k) contribution from a desired deferral first must not let that
-    # deferral reach the 2015 test: 10,000 of 2014 pay passes in either order.
+def test_historical_deferral_reduces_prior_wages_in_either_calculation_order():
+    # The 2014 request generates the same deferral before or during qualification.
     year = FIRST_MODELED_YEAR
     previous = str(year - 1)
     worker = {
@@ -446,10 +462,10 @@ def test_history_before_the_first_modeled_year_ignores_calculated_values():
                 sim.calculate(CONTRIBUTION, str(year)).tolist(),
             )
         )
-    # 900 falls under the 951.71 cap for one week: 0.5% * 900 = 4.50.
+    # 10,000 - 9,700 = 300 in 2014, below 400. One week in 2015 is below 14.
     for qualified, contribution in results:
-        assert qualified == [True]
-        assert contribution == pytest.approx([4.50], abs=TOLERANCE)
+        assert qualified == [False]
+        assert contribution == [0]
 
 
 # At least 14 weeks of at least 30 dollars clears the $400 and 14-week test.
