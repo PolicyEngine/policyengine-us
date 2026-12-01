@@ -171,3 +171,53 @@
       2026: [OH, OH]
   output:
     oh_owf_payment_standard: [640, 2_475]
+
+- name: January 2026 payment standards by citizenship eligibility
+  period: 2026-01
+  input:
+    people:
+      undocumented_parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      citizen_child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      citizen_parent:
+        age: 35
+        immigration_status: CITIZEN
+      second_citizen_child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      second_undocumented_parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      undocumented_child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+    spm_units:
+      mixed_status:
+        members: [undocumented_parent, citizen_child]
+      all_citizens:
+        members: [citizen_parent, second_citizen_child]
+      no_eligible_members:
+        members: [second_undocumented_parent, undocumented_child]
+    households:
+      mixed_status:
+        members: [undocumented_parent, citizen_child]
+        state_code: OH
+      all_citizens:
+        members: [citizen_parent, second_citizen_child]
+        state_code: OH
+      no_eligible_members:
+        members: [second_undocumented_parent, undocumented_child]
+        state_code: OH
+  output:
+    # OAC 5101:1-23-10(E)(1) and ACT 297, page 1.
+    # 2 - 1 = 1 member ($382), 2 - 0 = 2 members ($521),
+    # and 2 - 2 = 0 members ($0). Each group's countable income is $0.
+    oh_owf_payment_standard: [382, 521, 0]
+    oh_owf_eligible: [true, true, false]
+    oh_owf: [382, 521, 0]
