@@ -78,6 +78,80 @@
     # max($7,104 - $8,000, 0) = $0
     co_tanf: 0
 
+- name: Child support counts at application but does not reduce the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 32
+      child1:
+        age: 7
+        child_support_received: 1_200
+      child2:
+        age: 8
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CO
+  output:
+    # $100 per month is below the $421 need standard.
+    co_tanf_countable_gross_unearned_income: 1_200
+    co_tanf_income_eligible: true
+    # Child support does not reduce the $620 monthly grant: $620 × 12.
+    co_tanf: 7_440
+
+- name: Consistent child support above the limit prevents a grant at redetermination.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 32
+      child1:
+        age: 7
+        child_support_received: 6_012
+      child2:
+        age: 8
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received:
+          2025-07: 501
+          2025-08: 501
+          2025-09: 501
+          2025-10: 501
+          2025-11: 501
+          2025-12: 501
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CO
+  output:
+    # Six payments average $501, above the $500 exclusion and $421 need standard.
+    co_tanf: 0
+    co_tanf_income_eligible: false
+    co_tanf_countable_gross_unearned_income: 6_012
+
+- name: The child support grant exclusion starts in April 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    co_tanf_eligible: true
+    co_tanf_grant_standard: 6_000
+    co_tanf_countable_earned_income_grant_standard: 0
+    child_support_received: 1_200
+    is_tanf_enrolled: false
+  output:
+    # Three months at $500 − $100 and nine months at $500.
+    co_tanf: 5_700
+
 # Historical grant schedule: original 9 CCR 2503-6, effective September 1, 2018,
 # sections 3.606.2.F/M/N/P and 3.606.3.A, PDF pages 57 and 59-61:
 # https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=57

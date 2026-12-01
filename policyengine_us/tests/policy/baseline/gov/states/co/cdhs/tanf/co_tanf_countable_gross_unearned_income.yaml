@@ -107,6 +107,26 @@
   output:
     co_tanf_countable_gross_unearned_income: 0
 
+- name: Redetermination counts support only when all six payments average above $500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CO, CO, CO, CO]
+    is_tanf_enrolled: [true, true, true, true]
+    co_tanf_current_child_support_received:
+      2025-07: [400, 500, 1_000, 0]
+      2025-08: [450, 500, 1_000, 0]
+      2025-09: [500, 500, 1_000, 0]
+      2025-10: [550, 500, 1_000, 0]
+      2025-11: [600, 500, 1_000, 0]
+      2025-12: [506, 500, 0, 0]
+    child_support_received:
+      2025: [3_006, 3_000, 5_000, 12_000]
+  output:
+    # $3,006 ÷ 6 = $501 per month. Count all $501 × 12.
+    # Exclude an average of exactly $500, a gap, and an annual total alone.
+    co_tanf_countable_gross_unearned_income: [6_012, 0, 0, 0]
+
 - name: Case 8, mixed unearned income in 2025.
   period: 2025
   absolute_error_margin: 0.1
