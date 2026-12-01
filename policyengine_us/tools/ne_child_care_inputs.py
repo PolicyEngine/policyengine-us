@@ -15,6 +15,7 @@ _REPORTS = {
     CHARGE_INPUT: "ne_child_care_subsidy_charge_reported",
 }
 _loading_people = ContextVar("loading_ne_child_care_inputs", default=False)
+_flat_reports = ContextVar("loading_ne_child_care_flat_reports", default=None)
 
 
 def reported_child_care_input(person, variable, year):
@@ -35,6 +36,7 @@ def install_ne_child_care_input_tracking():
     build_from_entities = SimulationBuilder.build_from_entities
     if getattr(build_from_entities, "_ne_child_care_input_tracking", False):
         return
+    build_from_variables = SimulationBuilder.build_from_variables
 
     @wraps(build_from_entities)
     def build(builder, tax_benefit_system, input_dict, simulation=None):
@@ -78,7 +80,7 @@ def install_ne_child_care_input_tracking():
         marked_input = {**input_dict, people_key: marked_people}
         if input_dict.get("axes"):
             marked_input["axes"] = [
-                axes
+                list(axes)
                 + [
                     {**axis, "name": reports[axis["name"]], "min": 1, "max": 1}
                     for axis in axes
@@ -95,25 +97,48 @@ def install_ne_child_care_input_tracking():
         finally:
             _loading_people.reset(token)
 
+    @wraps(build_from_variables)
+    def build_flat(builder, tax_benefit_system, input_dict, simulation=None):
+        token = _flat_reports.set(set())
+        try:
+            return build_from_variables(
+                builder, tax_benefit_system, input_dict, simulation
+            )
+        finally:
+            _flat_reports.reset(token)
+
     set_input = Holder.set_input
 
     @wraps(set_input)
     def set_reported_input(holder, period, array, branch_name="default"):
         result = set_input(holder, period, array, branch_name)
-        report = _REPORTS.get(holder.variable.name)
-        if report and not _loading_people.get() and not holder.variable.is_neutralized:
+        if holder.variable.is_neutralized:
+            return result
+        name = holder.variable.name
+        flat_reports = _flat_reports.get()
+        if flat_reports is not None and name in _REPORTS.values():
+            flat_reports.add((name, to_period(period)))
+        report = _REPORTS.get(name)
+        if report and not _loading_people.get():
             simulation = holder.simulation
             period = to_period(period)
+            # A mask supplied in the same flat load also applies when it comes first.
+            if flat_reports is not None and (report, period) in flat_reports:
+                return result
             if (
                 report in simulation.tax_benefit_system.variables
                 and has_input_for_period(simulation, report, period)
             ):
                 # A later dense input replaces the earlier sparse report.
-                simulation.get_holder(report).set_input(
-                    period, np.ones(holder.population.count, dtype=bool), branch_name
+                set_input(
+                    simulation.get_holder(report),
+                    period,
+                    np.ones(holder.population.count, dtype=bool),
+                    branch_name,
                 )
         return result
 
     build._ne_child_care_input_tracking = True
     SimulationBuilder.build_from_entities = build
+    SimulationBuilder.build_from_variables = build_flat
     Holder.set_input = set_reported_input

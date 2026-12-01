@@ -612,3 +612,67 @@
   output:
     # min($100 monthly bill, $80 matrix cap) = $80.
     ne_child_care_subsidy: 80
+
+- name: A flat charge mask before the charges preserves the unitemized bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: [4, 4]}
+    state_code: {2026: [NE, NE]}
+    childcare_hours_per_day: {2026: [8, 8]}
+    ne_child_care_subsidy_location: [RURAL, RURAL]
+    ne_child_care_subsidy_provider_type: [CENTER, CENTER]
+    ne_child_care_subsidy_eligible: [true, true]
+    ne_child_care_subsidy_family_fee: [0, 0]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1_200, 1_200]}
+    ne_child_care_subsidy_charge_reported: {2026: [false, true]}
+    pre_subsidy_childcare_expenses: {2026: [0, 120]}
+  output:
+    # The omitted row gets $1,200 / 12 = $100. The reported row gets $120 / 12 = $10.
+    ne_child_care_subsidy: [100, 10]
+    ne_child_care_subsidy_charge_reported: {2026: [false, true]}
+
+- name: A flat attendance mask before the days preserves the omitted schedule
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: [4, 4]}
+    state_code: {2026: [NE, NE]}
+    childcare_hours_per_day: {2026: [8, 8]}
+    ne_child_care_subsidy_location: [RURAL, RURAL]
+    ne_child_care_subsidy_provider_type: [CENTER, CENTER]
+    ne_child_care_subsidy_eligible: [true, true]
+    ne_child_care_subsidy_family_fee: [0, 0]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1_200, 1_200]}
+    ne_child_care_subsidy_attendance_reported: {2026: [true, false]}
+    childcare_attending_days_per_month: {2026: [1, 0]}
+  output:
+    # One full day caps the $100 bill at $39. The omitted schedule pays $1,200 / 12 = $100.
+    ne_child_care_subsidy: [39, 100]
+    ne_child_care_subsidy_attendance_reported: {2026: [true, false]}
+
+- name: An attendance axis reports days for only the child it varies
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      varied: {age: 4, childcare_hours_per_day: 8, ne_child_care_subsidy_provider_type: CENTER}
+      omitted: {age: 4, childcare_hours_per_day: 8, ne_child_care_subsidy_provider_type: CENTER}
+    spm_units:
+      unit:
+        members: [varied, omitted]
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [varied, omitted]
+        state_code: NE
+        ne_child_care_subsidy_location: RURAL
+    axes:
+      - - {name: childcare_attending_days_per_month, count: 2, min: 0, max: 1, period: "2026"}
+  output:
+    # Each child has a $2,400 / 12 / 2 = $100 share. The varied child gets
+    # 0 x $39 or 1 x $39. The omitted child gets $100 at both points.
+    ne_child_care_subsidy: [100, 139]
+    ne_child_care_subsidy_attendance_reported: {2026: [true, false, true, false]}
