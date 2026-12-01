@@ -73,3 +73,20 @@
     is_tanf_non_cash_eligible: false
     meets_snap_asset_test: false
     is_snap_eligible: false
+
+# Idaho House Bill 730 ends BBCE from July 1, 2026 (Idaho Code 56-205A(6)
+# and (7)). A household that passes the BBCE gross, net and asset tests in
+# June 2026 is no longer categorically eligible in July 2026.
+- name: Idaho one-person household is BBCE eligible in June 2026 but not from July 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: ID
+    snap_assets: 1_000
+    snap_gross_test_income: 12_000  # 1,000 a month, below the 130% standard
+    snap_net_income: 6_000  # 500 a month, below the net standard
+  output:
+    is_tanf_non_cash_eligible:
+      2026-06: true
+      2026-07: false
+      2026-12: false
