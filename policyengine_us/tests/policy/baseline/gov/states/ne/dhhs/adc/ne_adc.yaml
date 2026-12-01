@@ -38,7 +38,7 @@
     ne_adc_maximum_benefit: 464
     # Gap = $843 - $350 = $493
     # Benefit = min($493, $463.65) = $463.65 (gap > payment standard)
-    ne_adc: 464
+    ne_adc: 463  # Round $463.65 down for issuance.
 
 - name: Edge case, gap greater than payment standard benefit equals payment standard.
   period: 2024-01
@@ -65,7 +65,7 @@
     ne_adc_maximum_benefit: 464
     # Gap = $843 - $0 = $843
     # Benefit = min($843, $463.65) = $463.65 (gap > payment standard)
-    ne_adc: 464
+    ne_adc: 463  # Round $463.65 down for issuance.
 
 # =============================================================================
 # EDGE CASES - UNEARNED INCOME
@@ -149,3 +149,107 @@
   output:
     ne_adc: 0
     # Family in Texas, not Nebraska -> ne_adc benefit is $0
+
+- name: ADC issues a grant only at or above ten dollars
+  period: 2026-01
+  input:
+    people:
+      parent_below:
+        age: 30
+        employment_income_before_lsr: 21_312
+      child_below:
+        age: 10
+      parent_at:
+        age: 30
+        employment_income_before_lsr: 21_288
+      child_at:
+        age: 10
+    spm_units:
+      below_minimum:
+        members: [parent_below, child_below]
+        is_tanf_enrolled: true
+      at_minimum:
+        members: [parent_at, child_at]
+        is_tanf_enrolled: true
+    households:
+      below_minimum:
+        members: [parent_below, child_below]
+        state_code: NE
+      at_minimum:
+        members: [parent_at, child_at]
+        state_code: NE
+  output:
+    spm_units:
+      below_minimum:
+        # $897 - ($21,312 / 12 x 50%) = $9. The eligible unit receives $0.
+        ne_adc_countable_income: 888
+        ne_adc_income_eligible: true
+        ne_adc_eligible: true
+        ne_adc_maximum_benefit: 9
+        ne_adc: 0
+      at_minimum:
+        # $897 - ($21,288 / 12 x 50%) = $10. The unit receives $10.
+        ne_adc_countable_income: 887
+        ne_adc_income_eligible: true
+        ne_adc_eligible: true
+        ne_adc_maximum_benefit: 10
+        ne_adc: 10
+
+- name: ADC rounds a partial grant down to a whole dollar
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income_before_lsr: 30_012
+      child1: {age: 14}
+      child2: {age: 13}
+      child3: {age: 12}
+      child4: {age: 11}
+      child5: {age: 10}
+      child6: {age: 8}
+      child7: {age: 6}
+      child8: {age: 4}
+      child9: {age: 2}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: NE
+  output:
+    # $2,257 - ($30,012 / 12 x 50%) = $1,006.50. Issue $1,006.
+    ne_adc_need_standard: 2_257
+    ne_adc_countable_earned_income: 1_250.50
+    ne_adc_maximum_benefit: 1_006.50
+    ne_adc: 1_006
+
+- name: ADC rounds the grant at the payment standard down to a whole dollar
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 0}
+      child:
+        age: {2026: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2026: true}
+        spm_unit_cash_assets: {2026: 6_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NE}
+  output:
+    # $6,000 meets the resource limit. With no income, floor($897 x 55%) = $493.
+    ne_adc_countable_income: 0
+    ne_adc_need_standard: 897
+    ne_adc_payment_standard: 493.35
+    ne_adc_resources_eligible: {2026: true}
+    ne_adc_income_eligible: true
+    ne_adc_eligible: true
+    ne_adc: 493

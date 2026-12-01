@@ -9345,6 +9345,28 @@ candidates:
   state: ruled
   note: PE-US counts tax_unit_stillborn_children without a dependency test, following section 57-38-30.3(2)(p).
     The 2021 to 2024 schedules carry the same condition on page 2 (line 5 in 2021 and 2022, line 8 from 2023).
+- id: us-ne:adc-payment-maximum
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: Which payment maximum applies to Nebraska Aid to Dependent Children grants from July 1, 2025?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 43-512(3)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=43-512
+  - kind: guidance
+    citation: Nebraska DHHS Title 468 guidance, standard of need and payment standards for ADC, PDF page 9
+    url: https://dhhs.ne.gov/Guidance%20Docs/Title%20468%20-%20Aid%20to%20Dependent%20Children.pdf#page=9
+  readings:
+    statute: Use 55 percent of the unit's standard of need as the payment maximum.
+    other: Use the payment maximum in the DHHS table for the unit size.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dhhs/adc/benefit/ne_adc_payment_standard.py
+    prs: []
+  state: open
 - id: us-ne:claim-of-right-obsolete-revenue-ruling
   program: income-tax
   years:
