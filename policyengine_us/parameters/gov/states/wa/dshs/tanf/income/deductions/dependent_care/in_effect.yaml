@@ -1,0 +1,13 @@
+description: Washington applies the current pre-approval dependent care deduction under TANF, SFA, and RCA from this date.
+
+values:
+  1998-09-01: false
+  2024-08-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Washington TANF pre-approval dependent care deduction in effect
+  reference:
+    - title: WAC 388-450-0170(4) - Earned income deduction for households that receive TANF, SFA, RCA, and PWA
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0170&pdf=true#page=1

@@ -1,0 +1,29 @@
+description: Washington caps the monthly dependent care deduction for a child under two at these amounts under TANF, SFA, and RCA.
+
+metadata:
+  type: single_amount
+  threshold_unit: hour
+  amount_unit: currency-USD
+  period: month
+  label: Washington TANF dependent care deduction cap for a child under two
+  reference:
+    - title: WAC 388-450-0170(4)(a)(iii) - Dependent Care Maximum Deductions
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0170&pdf=true#page=1
+
+brackets:
+  - threshold:
+      2024-08-01: 0
+    amount:
+      2024-08-01: 50
+  - threshold:
+      2024-08-01: 41
+    amount:
+      2024-08-01: 100
+  - threshold:
+      2024-08-01: 81
+    amount:
+      2024-08-01: 150
+  - threshold:
+      2024-08-01: 121
+    amount:
+      2024-08-01: 200

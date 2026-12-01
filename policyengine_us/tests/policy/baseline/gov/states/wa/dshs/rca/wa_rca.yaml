@@ -78,3 +78,73 @@
     # Confirms 2023 coverage (household_state_benefits.yaml lists wa_rca
     # starting 2023-01-01).
     wa_rca: 417
+
+- name: Case 8, refugee couple pays for an incapacitated spouse's care.
+  period: 2026-11
+  input:
+    people:
+      worker:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 19_200}
+        monthly_hours_worked: {2026: 140}
+        bank_account_assets: {2026: 6_000}
+      spouse:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        is_disabled: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+        care_expenses: {2026: 1_200}
+    spm_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: {2026: WA}
+  output:
+    # ($19,200 / 12 - $500) × 0.5 - min($1,200 / 12, $175) = $450.
+    wa_tanf_countable_income: 450
+    # The two-person grant is $570 - $450 = $120.
+    wa_rca: 120
+
+- name: Case 9, adult care reaches the cap before approval only.
+  period: 2026-11
+  input:
+    people:
+      worker:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 19_200}
+        monthly_hours_worked: {2026: 140}
+        bank_account_assets: {2026: 6_000}
+      spouse:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        is_disabled: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+        care_expenses: {2026: 3_600}
+    spm_units:
+      family:
+        members: [worker, spouse]
+        is_tanf_enrolled:
+          2026-11: false
+          2026-12: true
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: {2026: WA}
+  output:
+    # Before approval, ($1,600 - $500) × 0.5 - min($300, $175) = $375.
+    # After approval, ($1,600 - $500) × 0.5 = $550.
+    wa_tanf_countable_income:
+      2026-11: 375
+      2026-12: 550
+    # The two-person grant is $570 - $375 = $195 or $570 - $550 = $20.
+    wa_rca:
+      2026-11: 195
+      2026-12: 20
