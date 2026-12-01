@@ -189,3 +189,94 @@
   output:
     # ($821 - $500) / 2 = $160.50. Round $570 - $160.50 down to $409.
     wa_sfa: 409
+
+- name: August 1998 preserves the earlier grant with supplied inputs
+  period: 1998-08
+  input: &historical
+    state_code: WA
+    wa_sfa_eligible: true
+    wa_tanf_payment_standard: 570
+    wa_tanf_countable_income: 560.50
+  output:
+    # $570 - $560.50 = $9.50 before the rounding and minimum rules.
+    wa_sfa: 9.50
+
+- name: September 1998 starts the minimum with supplied inputs
+  period: 1998-09
+  input: *historical
+  output:
+    # $570 - $560.50 = $9.50, which rounds down to $9 and pays $0.
+    wa_sfa: 0
+
+- name: September 1998 starts the whole-dollar floor with supplied inputs
+  period: 1998-09
+  input:
+    <<: *historical
+    wa_tanf_countable_income: 160.50
+  output:
+    # $570 - $160.50 = $409.50, which rounds down to $409.
+    wa_sfa: 409
+
+- name: Exact $10 with wages and alimony is issued
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income_before_lsr: {2026: 6000.72}
+        alimony_income: {2026: 6719.64}
+      child: *child
+    spm_units: &precision_units
+      family: {members: [parent, child]}
+    households: &precision_households
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    wa_sfa_eligible: true
+    # $570 - (($500.06 - $500) / 2 + $559.97) = $10.
+    wa_sfa: 10
+
+- name: Exact $410 with wages and alimony stays $410
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income_before_lsr: {2026: 6769.20}
+        alimony_income: {2026: 1535.40}
+      child: *child
+    spm_units: *precision_units
+    households: *precision_households
+  output:
+    # $570 - (($564.10 - $500) / 2 + $127.95) = $410.
+    wa_sfa: 410
+
+- name: A true half-cent below $10 stays below the minimum
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income_before_lsr: {2026: 6000.12}
+        alimony_income: {2026: 6720}
+      child: *child
+    spm_units: *precision_units
+    households: *precision_households
+  output:
+    wa_sfa_eligible: true
+    # $570 - (($500.01 - $500) / 2 + $560) = $9.995, which pays $0.
+    wa_sfa: 0
+
+- name: One extra cent of annual wages can put a grant below $10
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income_before_lsr: {2026: 6000.01}
+        alimony_income: {2026: 6720}
+      child: *child
+    spm_units: *precision_units
+    households: *precision_households
+  output:
+    # $570 - ($0.01 / 12 / 2 + $560) = $9.999583..., which pays $0.
+    wa_sfa: 0
