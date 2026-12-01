@@ -4976,6 +4976,9 @@ candidates:
     citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF page 42
     url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=42
   - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
     citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
     url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
   readings:
@@ -4986,7 +4989,42 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
   state: open
+  note: The current text of IC 12-14-2-5.1 needs verification. The plans date the minimum grant to October 1, 2011.
+    Applying that start date to zero-cash eligibility and using DFR's rounded monthly countable standard for the gross test are inferred.
+- id: us-in:tanf-minimum-grant-payment-boundary
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Does the Indiana TANF minimum grant apply when payment income equals the maximum grant?
+  sources:
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41–42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  - kind: statute
+    citation: IC 12-14-2-5.1(c), as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  readings:
+    statute: The reproduced statute requires family income greater than recognized need under section 5.
+    other: The manual includes equality of adjusted net income and adjusted needs. Both plans require countable income above the maximum benefit.
+  example: At $1,636 in wages, 25% is exactly the $409 two-person maximum in November 2026. The model pays $10 and a strict payment comparison would pay $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: open
+  note: The model uses the inclusive manual comparison. The relationship between recognized need, adjusted needs, and the modeled maximum grant needs verification.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:

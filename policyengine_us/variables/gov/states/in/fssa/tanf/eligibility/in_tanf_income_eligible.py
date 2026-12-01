@@ -21,7 +21,7 @@ class in_tanf_income_eligible(Variable):
     def formula_2011_10_01(spm_unit, period, parameters):
         countable_eligible = spm_unit("in_tanf_countable_income_eligible", period)
         payment_eligible = spm_unit("in_tanf_payment_eligible", period)
-        enrolled = spm_unit("is_tanf_enrolled", period)
+        enrolled = spm_unit("in_tanf_enrolled", period)
         gross_income = spm_unit("in_tanf_gross_income", period)
         poverty_limit = spm_unit("in_tanf_fpg", period)
 

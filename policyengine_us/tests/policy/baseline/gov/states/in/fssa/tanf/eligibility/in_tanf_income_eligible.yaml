@@ -97,3 +97,40 @@
     in_tanf_income_eligible: true
     in_tanf_eligible: true
     in_tanf: 0
+
+- name: September receipt cannot reopen a case closed in October
+  period: 2026-11
+  input: &closed_case
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_unearned_income: {2026-10: 4_000}
+        tanf_gross_earned_income: {2026-11: 1_700}
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2026-09: true}
+        is_tanf_enrolled: {2026-10: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # October's $4,000 exceeds $1,804. In November the closed family
+    # faces the applicant screens, and $1,700 also exceeds $632.
+    in_tanf_eligible: {2026-10: false, 2026-11: false}
+    in_tanf: 0
+
+- name: A closed case faces the applicant screens even below the payment cutoff
+  period: 2026-11
+  input:
+    <<: *closed_case
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-11: 1_000}
+      child: {age: {2026: 5}}
+  output:
+    # $1,000 × 25% = $250 < $409, but $1,000 exceeds the $632 applicant limit.
+    in_tanf_payment_eligible: true
+    in_tanf_income_eligible: false
+    in_tanf: 0

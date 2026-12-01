@@ -232,3 +232,105 @@
     # above $409 at 25%. Only $1,803 in gross income is below $1,804.
     in_tanf: [10, 0]
     in_tanf_eligible: [true, false]
+
+- name: Only a nonparticipating parent has wages
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 32}, is_citizen_or_legal_immigrant: {2026: true}}
+      child: {age: {2026: 5}, is_citizen_or_legal_immigrant: {2026: true}}
+      nonrecipient:
+        age: {2026: 31}
+        own_children_in_household: {2026: 1}
+        is_citizen_or_legal_immigrant: {2026: false}
+        tanf_gross_earned_income: 2_100
+    spm_units:
+      family:
+        members: [parent, child, nonrecipient]
+        is_tanf_enrolled: true
+        receives_tanf: {2026-10: true}
+    households:
+      home: {members: [parent, child, nonrecipient], state_code: {2026: IN}}
+  output:
+    # $2,100 × 25% = $525 > $513. All $525 remains when participating
+    # caretaker wages are removed, so the family receives $0.
+    in_tanf_countable_income_for_payment: 525
+    in_tanf_eligible: true
+    in_tanf: 0
+
+- name: Minimum continues in a projection that pays the calculated October award
+  period: 2026-11
+  input: &continuing_projection
+    people:
+      parent:
+        age: {2026: 32}
+        tanf_gross_earned_income: {2026-10: 1_700, 2026-11: 1_700}
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-10: true, 2026-11: true}
+        receives_tanf: {2026-09: true, 2026-10: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # $1,700 × 25% = $425 > $409 in both months. September receipt
+    # starts the $10 award in October. The modeled October award keeps it
+    # going in November. Annual TANF is 10 × $409 + 2 × $10.
+    in_tanf: {2026-11: 10, 2026-10: 10}
+    tanf_if_takes_up: {2026: 4_110}
+    tanf: {2026: 4_110}
+
+- name: An ineligible October breaks the minimum grant payment history
+  period: 2026-11
+  input:
+    <<: *continuing_projection
+    people:
+      parent:
+        age: {2026: 32}
+        tanf_gross_unearned_income: {2026-10: 4_000}
+        tanf_gross_earned_income: {2026-11: 1_700}
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-10: true, 2026-11: true}
+        receives_tanf: {2026-09: true}
+  output:
+    # October's $4,000 exceeds $1,804. November's $425 payment income
+    # exceeds $409, and October paid $0, so November also pays $0.
+    in_tanf_eligible: {2026-10: false, 2026-11: true}
+    in_tanf: {2026-10: 0, 2026-11: 0}
+
+- name: Ongoing family just below at and just above the payment cutoff
+  period: 2026-11
+  input: &minimum_grant_family
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf: {2026-10: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+    axes:
+      - - {name: tanf_gross_earned_income, min: 1_635, max: 1_637, count: 3, period: 2026-11}
+  output:
+    # 25% of wages is $408.75, $409, and $409.25. With the manual's
+    # inclusive $409 boundary, the grants are $0.25, $10, and $10.
+    in_tanf: [0.25, 10, 10]
+
+- name: Ongoing family just below at and just above the gross poverty cutoff
+  period: 2026-11
+  input:
+    <<: *minimum_grant_family
+    axes:
+      - - {name: tanf_gross_earned_income, min: 1_803, max: 1_805, count: 3, period: 2026-11}
+  output:
+    # All earnings minus $120 are below the $1,804 countable limit.
+    # Only $1,803 is also below the $1,804 gross limit.
+    in_tanf_countable_income_eligible: [true, true, true]
+    in_tanf_eligible: [true, false, false]
+    in_tanf: [10, 0, 0]
