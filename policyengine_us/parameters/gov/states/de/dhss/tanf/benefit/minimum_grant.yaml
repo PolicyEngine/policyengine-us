@@ -1,7 +1,6 @@
 description: Delaware issues Temporary Assistance for Needy Families grants of at least this amount.
 
 values:
-  0001-01-01: 0
   2006-03-01: 10
 
 metadata:

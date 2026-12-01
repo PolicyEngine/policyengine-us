@@ -70,8 +70,8 @@
   output:
     # Family size: 2
     # Payment standard: $270/month
-    # Net income: $270 = $270
-    de_tanf_net_income_eligible: true
+    # Net income equals the $270 limit. Income must be lower.
+    de_tanf_net_income_eligible: false
 
 - name: Case 4, no income.
   period: 2025-01
@@ -114,8 +114,8 @@
   output:
     # Family size: 3
     # Payment standard: $338/month
-    # Net income: $338 = $338
-    de_tanf_net_income_eligible: true
+    # Net income equals the $338 limit. Income must be lower.
+    de_tanf_net_income_eligible: false
 
 - name: Case 6, family of 3 net income $1 above payment standard.
   period: 2025-01
@@ -198,7 +198,6 @@
 
 - name: Case 9, countable income exactly at Standard of Need.
   period: 2025-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -217,8 +216,8 @@
         members: [person1, person2, person3]
         state_code: DE
   output:
-    # Countable income = Standard of Need, should be eligible (<=)
-    de_tanf_net_income_eligible: true
+    # $26,650 * 0.75 / 12 = $1,665.625. Countable income equals the limit.
+    de_tanf_net_income_eligible: false
 
 - name: Case 10, eligible but applicant would be ineligible.
   period: 2025-01
@@ -278,3 +277,147 @@
     # * 0.50 = $598.75, so the grant reaches the $338 payment cap.
     de_tanf_net_income_eligible: true
     de_tanf: 338
+
+- name: Outside four-month window
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    de_tanf_net_income: 500
+    de_tanf_countable_income: 400
+    receives_tanf:
+      2026-04: true
+    state_code:
+      2026: DE
+  output:
+    # April is five months before September. Applicant net $500 exceeds $201.
+    de_tanf_net_income_eligible: false
+
+- name: May receipt survives May enrollment override
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    de_tanf_net_income: 500
+    de_tanf_countable_income: 400
+    receives_tanf:
+      2026-05: true
+      2026-09: false
+    is_tanf_enrolled:
+      2026-05: false
+      2026-09: false
+    state_code:
+      2026: DE
+  output:
+    # May is four months before September. Recipient net $400 is below $997.50.
+    de_tanf_net_income_eligible: true
+
+- name: Applicant equals $201 limit
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    de_tanf_net_income: 201
+    state_code:
+      2026: DE
+  output:
+    # $201 equals the one-person applicant limit, which income must be below.
+    de_tanf_net_income_eligible: false
+
+- name: Prior recipient equals $997.50 limit
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    receives_tanf:
+      2026-05: true
+      2026-09: false
+    de_tanf_countable_income: 997.5
+    state_code:
+      2026: DE
+  output:
+    # One-person need is $15,960 * 0.75 / 12 = $997.50. Equality fails.
+    de_tanf_net_income_eligible: false
+
+- name: Disregard already used at $1600 reapplication
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 19200
+      child:
+        age:
+          2026: 4
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: false
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2026: DE
+  output:
+    # Four months with receipt and wages used the one-third disregard by April.
+    # $1,600 - $90 - $30 = $1,480, above $21,640 * 0.75 / 12 = $1,352.50.
+    de_tanf_net_income_eligible: false
+    de_tanf_countable_income: 1480
+    de_tanf: 0
+
+- name: Exact one-third disregard at $2140
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 25680
+      child:
+        age:
+          2026: 4
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf:
+          2026-05: true
+          2026-09: false
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2026: DE
+  output:
+    # ($2,140 - $90 - $30) * 2/3 = $1,346.67, below $1,352.50.
+    # ($1,352.50 - $1,346.67) * 0.5 = $2.92, below the $10 floor.
+    de_tanf_net_income_eligible: true
+    de_tanf_countable_income: 1346.667
+    de_tanf: 0
+
+- name: December enrollment qualifies for April's recipient test
+  period: 2016-04
+  input:
+    age:
+      2016: 30
+    is_tanf_enrolled:
+      2015-12: true
+    de_tanf_net_income: 500
+    de_tanf_countable_income: 400
+    state_code:
+      2016: DE
+  output:
+    # December is four months before April across the year boundary.
+    # Applicant net $500 exceeds $201. Recipient net $400 is below one-person need.
+    de_tanf_net_income_eligible: true

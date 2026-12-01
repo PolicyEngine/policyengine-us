@@ -1,1 +1,1 @@
-Use Delaware's TANF recipient income test for families that received assistance in any of the preceding four months. Issue grants of $10 or more and start pregnancy-only eligibility in the due month.
+Use Delaware TANF records from the current month and the preceding four months. Apply strict net income limits and the earned-income disregard schedule. Use the due-month pregnancy budget, preserve dependent-child inputs, and round checks down to whole dollars. Keep Head Start categorical eligibility for eligible Delaware TANF enrollees whose grant falls below $10.

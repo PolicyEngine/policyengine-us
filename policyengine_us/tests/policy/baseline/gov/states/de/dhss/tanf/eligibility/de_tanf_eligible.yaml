@@ -184,3 +184,196 @@
     # Month 4 is before month 9. With no child in the unit, the grant is $0.
     de_tanf_eligible: false
     de_tanf: 0
+
+- name: Prior due month does not establish October eligibility
+  period: 2026-10
+  input:
+    age:
+      2026: 30
+    is_pregnant:
+      2026: true
+    current_pregnancy_month:
+      2026-09: 9
+    state_code:
+      2026: DE
+  output:
+    # October has no pregnancy-month record, so September's month 9 yields $0 in October.
+    de_tanf_eligible: false
+    de_tanf: 0
+
+- name: January due month does not establish September eligibility
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    is_pregnant:
+      2026: true
+    current_pregnancy_month:
+      2026-01: 9
+    state_code:
+      2026: DE
+  output:
+    # September has no pregnancy-month record, so January's month 9 yields $0 in September.
+    de_tanf_eligible: false
+    de_tanf: 0
+
+- name: Due-month father earns $600
+  period: 2026-09
+  input:
+    people:
+      mother:
+        age:
+          2026: 30
+        is_pregnant:
+          2026: true
+        current_pregnancy_month:
+          2026-09: 9
+      father:
+        age:
+          2026: 31
+        employment_income_before_lsr:
+          2026: 7200
+    spm_units:
+      unit:
+        members: [mother, father]
+        de_tanf_unborn_child_father_in_unit: true
+    households:
+      home:
+        members: [mother, father]
+        state_code:
+          2026: DE
+  output:
+    # Gross $600 is below 1.85 * $1,707.50. Net $600 - $90 = $510 is below
+    # three-person need ($27,320 * 0.75 / 12). The mother has no income,
+    # so min($15,960 * 0.75 / 12 * 0.50, $201) = $201.
+    de_tanf_eligible: true
+    de_tanf_gross_income_eligible: true
+    de_tanf_net_income_eligible: true
+    de_tanf: 201
+
+- name: Due-month father earns nothing, grant
+  period: 2026-09
+  input:
+    people:
+      mother:
+        age:
+          2026: 30
+        is_pregnant:
+          2026: true
+        current_pregnancy_month:
+          2026-09: 9
+      father:
+        age:
+          2026: 31
+    spm_units:
+      unit:
+        members: [mother, father]
+        de_tanf_unborn_child_father_in_unit: true
+    households:
+      home:
+        members: [mother, father]
+        state_code:
+          2026: DE
+  output:
+    # With no income, half of the mother's $997.50 need is $498.75, capped at $201.
+    de_tanf: 201
+
+- name: Due-month couple fails the mother's one-person net limit
+  period: 2026-09
+  input:
+    people:
+      mother:
+        age:
+          2026: 30
+        is_pregnant:
+          2026: true
+        current_pregnancy_month:
+          2026-09: 9
+        pension_income:
+          2026: 12000
+      father:
+        age:
+          2026: 31
+    spm_units:
+      unit:
+        members: [mother, father]
+        de_tanf_unborn_child_father_in_unit: true
+    households:
+      home:
+        members: [mother, father]
+        state_code:
+          2026: DE
+  output:
+    # Combined net $1,000 is below $1,707.50. The mother's own $1,000 is above $997.50.
+    de_tanf_net_income_eligible: false
+    de_tanf: 0
+
+- name: Person demographic override preserves eligibility
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    is_person_demographic_tanf_eligible: true
+    state_code:
+      2026: DE
+  output:
+    # The person override establishes the dependent-child route. At $0 income the $201 cap binds.
+    de_tanf_eligible: true
+    de_tanf: 201
+
+- name: Unit demographic override preserves eligibility
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    is_demographic_tanf_eligible: true
+    state_code:
+      2026: DE
+  output:
+    # The unit override establishes the dependent-child route. At $0 income the $201 cap binds.
+    de_tanf_eligible: true
+    de_tanf: 201
+
+- name: Due-month spouses use the three-person gross and net limits
+  period: 2026-09
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+        employment_income_before_lsr: {2026: 16_800}
+      father:
+        age: {2026: 31}
+        employment_income_before_lsr: {2026: 16_800}
+    marital_units:
+      couple:
+        members: [mother, father]
+    spm_units:
+      unit:
+        members: [mother, father]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [mother, father]
+        state_code: {2026: DE}
+  output:
+    # Gross $2,800 exceeds $1,352.50 * 1.85 but is below $1,707.50 * 1.85.
+    # Recipient net is 2 * ($1,400 - $90 - $30) * 2/3 = $1,706.67.
+    # The mother's check is ($997.50 - $853.33) * 0.5, rounded down to $72.
+    de_tanf_gross_income_eligible: true
+    de_tanf_net_income_eligible: true
+    de_tanf_eligible: true
+    de_tanf: 72
+
+- name: Eighth-month pregnancy is below the documented early-year threshold
+  period: 2015-01
+  input:
+    age: {2015: 30}
+    is_pregnant: {2015: true}
+    current_pregnancy_month: 8
+    state_code: {2015: DE}
+  output:
+    # 8 < 9, and the applicant has no eligible child. The grant is $0.
+    de_tanf_eligible: false
+    de_tanf: 0

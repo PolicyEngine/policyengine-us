@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility._pregnancy_budget import (
+    mother_countable_income,
+    need_for_family_size,
+    uses_due_month_couple_budget,
+)
 
 
 class de_tanf(Variable):
@@ -13,21 +18,28 @@ class de_tanf(Variable):
     defined_for = "de_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        # Per DSSM 4008 / State Plan Exhibit 1 Step 3 (Benefit Calculation):
-        # Net income = countable earned ($90 + $30 + 1/3 + childcare) + unearned
         p = parameters(period).gov.states.de.dhss.tanf
-
         countable_income = spm_unit("de_tanf_countable_income", period)
-
-        # Deficit = Standard of Need - Net Income
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
-        deficit = max_(standard_of_need - countable_income, 0)
-
-        # Remainder = Deficit * 50%
-        remainder = deficit * p.benefit.deficit_rate
-
-        # Grant = min(Remainder, Payment Standard)
         payment_standard = spm_unit("de_tanf_payment_standard", period)
 
-        grant = min_(remainder, payment_standard)
-        return where(grant >= p.benefit.minimum_grant, grant, 0)
+        due_month_couple = uses_due_month_couple_budget(spm_unit, period)
+        if due_month_couple.any():
+            # DSSM 4010 budgets only the mother when issuing the grant.
+            countable_income = where(
+                due_month_couple,
+                mother_countable_income(spm_unit, period, parameters),
+                countable_income,
+            )
+            standard_of_need = where(
+                due_month_couple,
+                need_for_family_size(spm_unit, period, parameters, 1),
+                standard_of_need,
+            )
+            payment_standard = where(
+                due_month_couple, p.payment_standard.amount["1"], payment_standard
+            )
+
+        deficit = max_(standard_of_need - countable_income, 0)
+        grant = min_(deficit * p.benefit.deficit_rate, payment_standard)
+        return where(grant >= p.benefit.minimum_grant, np.floor(grant), 0)

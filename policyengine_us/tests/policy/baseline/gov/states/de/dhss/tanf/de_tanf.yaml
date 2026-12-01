@@ -61,9 +61,9 @@
     # Payment Standard: $338
     # Countable income: $1,200
     # Deficit: $1,665.625 - $1,200 = $465.625
-    # Remainder: $465.625 * 0.50 = $232.81
-    # Grant: min($232.81, $338) = $232.81
-    de_tanf: 232.81
+    # Remainder: $465.625 * 0.50 = $232.8125, under the $338 cap.
+    # Drop cents from the issued check.
+    de_tanf: 232
 
 - name: Case 3, net income exceeds standard of need.
   period: 2025-01
@@ -245,4 +245,31 @@
     # The standard of need is $21,640 * 0.75 / 12 = $1,352.50.
     # ($1,352.50 - $1,343) * 0.50 = $4.75, below the $10 floor.
     de_tanf_eligible: true
+    de_tanf: 0
+
+- name: Whole-dollar check
+  period: 2026-09
+  input:
+    age:
+      2026: 30
+    de_tanf_eligible: true
+    de_tanf_countable_income: 976.5
+    state_code:
+      2026: DE
+  output:
+    # ($997.50 - $976.50) * 0.50 = $10.50, so the check clears the floor and drops cents.
+    de_tanf: 10
+
+- name: Issuance floor applies in an early modeled year
+  period: 2015-01
+  input:
+    age:
+      2015: 30
+    de_tanf_eligible: true
+    de_tanf_standard_of_need: 1000
+    de_tanf_countable_income: 981
+    state_code:
+      2015: DE
+  output:
+    # ($1,000 - $981) * 0.50 = $9.50, below the documented $10 floor.
     de_tanf: 0

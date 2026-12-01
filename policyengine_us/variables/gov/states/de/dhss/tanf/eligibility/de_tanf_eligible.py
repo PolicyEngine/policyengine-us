@@ -13,19 +13,13 @@ class de_tanf_eligible(Variable):
     defined_for = StateCode.DE
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov
-        age = spm_unit.members("age", period.this_year)
-        is_student = spm_unit.members("is_in_secondary_school", period)
-        child_age_limit = p.hhs.tanf.cash.eligibility.age_limit
-        child_eligible = age < where(
-            is_student, child_age_limit.student, child_age_limit.non_student
-        )
-
-        is_pregnant = spm_unit.members("is_pregnant", period.this_year)
-        pregnancy_month = spm_unit.members("current_pregnancy_month", period)
-        due_month = p.states.de.dhss.tanf.eligibility.pregnancy_month
-        pregnancy_eligible = is_pregnant & (pregnancy_month >= due_month)
-        demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
+        demographic_eligible = spm_unit("de_tanf_dependent_child_eligible", period)
+        if not has_input_for_period(
+            spm_unit.simulation, "is_demographic_tanf_eligible", period
+        ):
+            demographic_eligible = demographic_eligible | spm_unit.any(
+                spm_unit.members("de_tanf_due_month_pregnant", period)
+            )
 
         # Delaware follows federal immigration rules
         immigration_eligible = (

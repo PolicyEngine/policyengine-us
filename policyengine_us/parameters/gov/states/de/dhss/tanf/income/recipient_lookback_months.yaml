@@ -1,7 +1,6 @@
 description: Delaware applies the Temporary Assistance for Needy Families recipient net income test if the family received assistance in any of these months before application.
 
 values:
-  0001-01-01: 0
   2011-10-01: 4
 
 metadata:
