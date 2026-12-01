@@ -1,1 +1,1 @@
-Correct Hawaii's FY2026 SNAP minimum allotment to $41 per month for eligible households with one or two people.
+Correct Hawaii's FY2026 ongoing SNAP minimum to $41 for eligible one- and two-person households. Apply Hawaii's February 2025 removal of the SNAP broad-based categorical eligibility net income test and exclude empty SNAP units from the federal minimum.

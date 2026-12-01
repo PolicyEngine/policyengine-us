@@ -43,6 +43,7 @@ GU:
 HI:
   2015-10-01: false
   2022-07-01: true
+  2025-02-01: false
 IA:
   2015-10-01: false
 ID:
@@ -124,6 +125,8 @@ metadata:
   period: year
   label: SNAP net income limit for elderly/disabled BBCE households
   reference:
+    - title: Hawaii DHS SNAP eligibility (BBCE net income test)
+      href: https://humanservices.hawaii.gov/bessd/snap/
     - title: Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
     - title: SNAP Screener SNAP Eligibility Parameters

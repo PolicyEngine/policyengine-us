@@ -55,15 +55,16 @@
   output:
     snap_min_allotment: 30
 
-- name: Below age threshold in 2022, Maryland follows the federal rules 
+- name: Below age threshold in 2022, Maryland follows the federal rules
   period: 2022-01
   input:
-    spm_unit_size: 1
+    age: 35
+    weekly_hours_worked_before_lsr: 40
     md_snap_elderly_present: false
-    state_code_str: MD
-    state_group: CONTIGUOUS_US
+    state_code: MD
   output:
-    snap_min_allotment: 250 * 0.08 
+    snap_unit_size: 1
+    snap_min_allotment: 250 * 0.08
   
 - name: Above age threshold in 2023, Maryland provides a different minimum allotment amount.
   period: 2023-01
@@ -78,11 +79,11 @@
 - name: Before Maryland's supplement took effect, Maryland follows the federal rules
   period: 2016-01
   input:
-    spm_unit_size: 1
+    age: 65
     md_snap_elderly_present: true
-    state_code_str: MD
-    state_group: CONTIGUOUS_US
+    state_code: MD
   output:
+    snap_unit_size: 1
     # 8% of the $194 one-person maximum allotment is $15.52, rounded to
     # the nearest whole dollar: $16 (the USDA FY 2016 minimum benefit).
     snap_min_allotment: 16
@@ -112,16 +113,27 @@
 - name: FY 2026 Hawaii minimum allotment for two people in October
   period: 2025-10
   input:
-    spm_unit_size: 2
-    state_code:
-      2025: HI
+    people:
+      first:
+        is_snap_excluded_member: false
+      second:
+        is_snap_excluded_member: false
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code:
+          2025: HI
   output:
+    snap_unit_size: 2
     # USDA's FY 2026 memo, p. 5, sets the one- and two-person minimum at $41.
     # 8% of the $506 one-person maximum is $40.48, which rounds to $40.
     # The $1 published adjustment brings the minimum to $41.
     snap_min_allotment: 41
 
-- name: FY 2026 Hawaii SNAP payment uses the minimum for one person
+- name: FY 2026 Hawaii SNAP ongoing payment uses the minimum for one person
   period: 2026-01
   input:
     people:
@@ -133,13 +145,33 @@
       spm_unit:
         members: [adult]
         housing_cost: 0
-        meets_tanf_non_cash_net_income_test: true
     households:
       household:
         members: [adult]
         state_code: HI
   output:
     # $2,400 in wages less $480 (20%) and the $295 standard deduction
-    # gives $1,625 net. The 30% contribution rounds up to $488.
-    # $506 - $488 = $18, so the USDA minimum of $41 applies (memo p. 5).
+    # gives $1,625 net, above the regular $1,500 limit. Hawaii BBCE
+    # uses 200% of the poverty guideline and waives the net income test.
+    # The 30% contribution rounds up to $488. $506 - $488 = $18,
+    # so the USDA ongoing minimum of $41 applies (memo p. 5).
+    snap_net_income: 1625
+    meets_snap_net_income_test: false
+    meets_tanf_non_cash_net_income_test: true
+    snap_allotment_before_eligibility: 41
+    is_snap_eligible: true
     snap: 41
+
+- name: FY 2026 Hawaii unit with every member excluded has no federal minimum
+  period: 2026-01
+  input:
+    state_code:
+      2026: HI
+    is_snap_excluded_member: true
+  output:
+    # One SPM unit member minus one excluded member leaves zero SNAP members.
+    # The $41 federal minimum applies to one or two SNAP members.
+    snap_unit_size: 0
+    is_snap_eligible: false
+    snap: 0
+    snap_min_allotment: 0
