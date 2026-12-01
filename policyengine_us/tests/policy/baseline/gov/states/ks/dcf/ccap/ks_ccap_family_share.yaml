@@ -13,8 +13,8 @@
     people:
       person1:
         age: 30
-        employment_income: 12_000  # $1,000/month, below the size-2 $1,803 floor
-        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000  # $1,000/month, below the size-2 $1,803 floor
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 5
         is_tax_unit_dependent: true
@@ -40,7 +40,7 @@
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month
+        employment_income_before_lsr: 24_000  # $2,000/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
@@ -67,7 +67,7 @@
     people:
       person1:
         age: 30
-        employment_income: 42_000  # $3,500/month
+        employment_income_before_lsr: 42_000  # $3,500/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
@@ -94,10 +94,11 @@
     people:
       person1:
         age: 35
-        employment_income: 36_000  # $3,000/month
+        employment_income_before_lsr: 18_000  # $3,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
+        employment_income_before_lsr: 18_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 5
@@ -127,7 +128,7 @@
     people:
       person1:
         age: 30
-        employment_income: 21_636  # $1,803.00/month exactly
+        employment_income_before_lsr: 21_636  # $1,803.00/month exactly
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
@@ -154,7 +155,7 @@
     people:
       person1:
         age: 30
-        employment_income: 21_648  # $1,804.00/month
+        employment_income_before_lsr: 21_648  # $1,804.00/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
@@ -183,10 +184,11 @@
     people:
       person1:
         age: 40
-        employment_income: 73_200  # $6,100/month
+        employment_income_before_lsr: 37_200  # $6,100/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 38
+        employment_income_before_lsr: 36_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 5
@@ -278,10 +280,11 @@
     people:
       person1:
         age: 40
-        employment_income: 73_200  # $6,100/month
+        employment_income_before_lsr: 37_200  # $6,100/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 38
+        employment_income_before_lsr: 36_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 5
@@ -388,6 +391,7 @@
         members: [person1, person2]
     spm_units:
       spm_unit:
+        ks_ccap_activity_eligible: true  # Isolate the income-based calculation.
         members: [person1, person2]
     households:
       household:
@@ -418,6 +422,7 @@
         members: [person1, person2]
     spm_units:
       spm_unit:
+        ks_ccap_activity_eligible: true  # Isolate the income-based calculation.
         members: [person1, person2]
     households:
       household:
@@ -434,10 +439,11 @@
     people:
       person1:
         age: 35
-        employment_income: 60_000  # $5,000/month
+        employment_income_before_lsr: 30_000  # $5,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
+        employment_income_before_lsr: 30_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 10
@@ -479,10 +485,11 @@
     people:
       person1:
         age: 35
-        employment_income: 60_000  # $5,000/month
+        employment_income_before_lsr: 30_000  # $5,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
+        employment_income_before_lsr: 30_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 8
@@ -517,10 +524,11 @@
     people:
       person1:
         age: 35
-        employment_income: 108_000  # $9,000/month
+        employment_income_before_lsr: 54_000  # $9,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
+        employment_income_before_lsr: 54_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 9
@@ -560,7 +568,7 @@
     people:
       person1:
         age: 30
-        employment_income: 66_000  # $5,500/month
+        employment_income_before_lsr: 66_000  # $5,500/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5

@@ -1,15 +1,14 @@
-# Activity eligibility (KEESM 2820):
-#   non-TANF caretakers must work at least 20 hours/week (or be a full-time
-#   student as a proxy for education-while-employed). TANF-enrolled families
-#   have no minimum-hours test. Every tax-unit head/spouse must individually
-#   meet an activity; one idle caretaker disqualifies the unit.
+# Activity eligibility (KEESM 2820 and 2835(3)):
+# Each caretaker on the ordinary employment route must work at least 20 hours
+# per week and earn at least the federal minimum wage. TANF is a separate route.
 
-- name: Case 1, single parent working 40 hours is eligible.
+- name: Case 1, self-employed parent earning above the minimum wage is eligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
+        self_employment_income_before_lsr: 16_000
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
@@ -24,6 +23,7 @@
         members: [person1, person2]
         state_code: KS
   output:
+    # $16,000 / (40 * 52) = $7.69 per hour, above $7.25.
     ks_ccap_activity_eligible: true
 
 - name: Case 2, single parent working below 20 hours is ineligible.
@@ -32,6 +32,7 @@
     people:
       person1:
         age: 30
+        employment_income_before_lsr: 5_655
         weekly_hours_worked_before_lsr: 15
       person2:
         age: 5
@@ -46,31 +47,46 @@
         members: [person1, person2]
         state_code: KS
   output:
-    # 15 < 20 weekly hours and not a student.
+    # $5,655 / (15 * 52) = $7.25 per hour, but 15 < 20 hours.
     ks_ccap_activity_eligible: false
 
-- name: Case 3, parent working exactly 20 hours is eligible.
-  period: 2025-01
+- name: Case 3, parent at 20 hours and the federal minimum wage is eligible.
+  period: 2026-05
+  absolute_error_margin: 0.01
   input:
     people:
-      person1:
-        age: 30
-        weekly_hours_worked_before_lsr: 20
-      person2:
-        age: 5
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 7_540}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      toddler:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9000}
     tax_units:
       tax_unit:
-        members: [person1, person2]
+        members: [parent, toddler]
     spm_units:
       spm_unit:
-        members: [person1, person2]
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9000}
+        is_tanf_enrolled: {"2026-05": false}
     households:
       household:
-        members: [person1, person2]
-        state_code: KS
+        members: [parent, toddler]
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
   output:
-    # 20 >= 20 weekly-hours floor.
+    # $7,540 / 12 = $628.33 per month.
+    ks_ccap_countable_income: 628.33
+    # $7,540 / (20 * 52) = $7.25 per hour, right at the floor.
     ks_ccap_activity_eligible: true
+    ks_ccap_eligible: true
+    # $750 expense is below the center rate cap, with a $0 family share.
+    ks_ccap: 750
 
 - name: Case 4, non-working full-time student parent is not eligible.
   period: 2025-01
@@ -104,6 +120,7 @@
     people:
       person1:
         age: 35
+        employment_income_before_lsr: 24_000
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
@@ -157,6 +174,7 @@
     people:
       person1:
         age: 30
+        employment_income_before_lsr: 7_163
         weekly_hours_worked_before_lsr: 19
       person2:
         age: 5
@@ -171,7 +189,7 @@
         members: [person1, person2]
         state_code: KS
   output:
-    # 19 < 20 weekly-hours floor and not a student.
+    # $7,163 / (19 * 52) = $7.25 per hour, but 19 < 20 hours.
     ks_ccap_activity_eligible: false
 
 # Edge case: degenerate unit with no head/spouse caretaker. With no caretaker,
@@ -182,6 +200,7 @@
     people:
       person1:
         age: 10
+        employment_income_before_lsr: 24_000
         weekly_hours_worked_before_lsr: 40
     spm_units:
       spm_unit:
@@ -192,4 +211,70 @@
         state_code: KS
   output:
     # No tax-unit head or spouse -> has_caretaker is false -> ineligible.
+    ks_ccap_activity_eligible: false
+
+- name: Case 9, parent at 20 hours and below the federal minimum wage is ineligible.
+  period: 2026-05
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_240}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      toddler:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9000}
+    tax_units:
+      tax_unit:
+        members: [parent, toddler]
+    spm_units:
+      spm_unit:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9000}
+        is_tanf_enrolled: {"2026-05": false}
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
+  output:
+    # $6,240 / 12 = $520 per month.
+    ks_ccap_countable_income: 520
+    # $6,240 / (20 * 52) = $6 per hour, below $7.25.
+    ks_ccap_activity_eligible: false
+    ks_ccap_eligible: false
+    ks_ccap: 0
+
+- name: Case 10, both working caretakers must meet the federal minimum wage.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 20
+      person2:
+        age: 33
+        self_employment_income_before_lsr: -8_320
+        weekly_hours_worked_before_lsr: 20
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # $24,000 / (20 * 52) = $23.08 per hour for the head.
+    # -$8,320 / (20 * 52) = -$8 per hour for the spouse, below $7.25.
+    # The combined rate is $15,680 / (40 * 52) = $7.54 per hour.
     ks_ccap_activity_eligible: false

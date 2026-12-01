@@ -8,7 +8,7 @@
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month
+        employment_income_before_lsr: 24_000  # $2,000/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 1  # center Toddler
