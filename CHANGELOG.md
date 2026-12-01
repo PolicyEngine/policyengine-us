@@ -1,3 +1,19 @@
+## [2.157.1] - 2026-12-01
+
+### Fixed
+
+- Use historical employer unemployment insurance rates and wage bases in all 53 jurisdictions. Apply each quarterly rate to wages still taxable under the annual cap. Include Alaska’s employee unemployment contribution, New Jersey’s employer disability and workforce contributions, Rhode Island’s 2019 Job Development Fund adjustment, and Minnesota’s 2025 unemployment assessment. Apply Georgia’s May 2023 new-employer rate and the Georgia and Ohio rate sunsets.
+
+
+## [2.157.0] - 2026-12-01
+
+### Added
+
+- Add the annual `unemployment_compensation_start_month` input. Datasets can store a whole month from 1 to 12 for each person. Datasets without the column keep the legacy `person_id` hash for now. Household situations can supply a month or use the person’s household position. The first 12 positions retain the prior months for households without explicit IDs. The 13th position starts the sequence again in January. Explicit IDs no longer choose start months. A code-health check detects recognized engine-time draw, sampling and entity-hash patterns.
+
+  In a household situation, zero selects the month for the person's household position. If a dataset supplies the column, zero raises a missing-month error. Receipt checks that values it reads from restored inputs or reform formulas are whole numbers from 0 to 12.
+
+
 ## [2.156.9] - 2026-12-01
 
 ### Fixed
