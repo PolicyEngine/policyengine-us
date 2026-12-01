@@ -1,0 +1,45 @@
+- name: Exactly 2000 dollars in countable resources
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: {2026: SC}
+    is_in_residential_care_facility: true
+    bank_account_assets: {2026: 2_000}
+    pension_income: {2026: 18_000}
+    ssi: 0
+  output:
+    # MPPM 403.06 includes $2,000 at the limit.
+    # Countable income is $18,000 / 12 - $20 = $1,480.
+    # The supplement is $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement_eligible: true
+    sc_ssi_state_supplement: 324
+
+- name: One dollar over the countable resource ceiling
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: {2026: SC}
+    is_in_residential_care_facility: true
+    bank_account_assets: {2026: 2_001}
+    pension_income: {2026: 18_000}
+    ssi: 0
+  output:
+    # Countable income is $18,000 / 12 - $20 = $1,480.
+    # $2,001 exceeds the $2,000 limit, so the supplement is $0.
+    sc_ssi_state_supplement_eligible: false
+    sc_ssi_state_supplement: 0
+
+- name: Undocumented resident in a community residential care facility
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: {2026: SC}
+    immigration_status: {2026: UNDOCUMENTED}
+    is_in_residential_care_facility: true
+    pension_income: {2026: 17_925.60}
+    ssi: 0
+  output:
+    # Countable income is $17,925.60 / 12 - $20 = $1,473.80.
+    # The applicant fails the citizenship or immigration test, so the supplement is $0.
+    sc_ssi_state_supplement_eligible: false
+    sc_ssi_state_supplement: 0
