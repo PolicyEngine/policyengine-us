@@ -95,6 +95,9 @@ GROSS_INCOME_IN_RESOURCES = {
     # employment_income holds these benefits: irs_employment_income subtracts
     # them, and the part above the IRC 129 exclusion returns here.
     "taxable_dependent_care_benefits": "employment_income",
+    # strike_benefits holds the whole union payment, the gift part included;
+    # gross income takes the part that is not a gift.
+    "taxable_strike_benefits": "strike_benefits",
     "self_employment_income": "self_employment_income",
     "sstb_self_employment_income": "sstb_self_employment_income",
     "partnership_s_corp_income": "partnership_s_corp_income",
@@ -114,6 +117,9 @@ GROSS_INCOME_IN_RESOURCES = {
     "illicit_income": "illicit_income",
     "taxable_retirement_distributions": "retirement_distributions",
     "miscellaneous_income": "miscellaneous_income",
+    # Winnings before losses. Filers deduct losses only as an itemized
+    # deduction, and neither net income total subtracts them.
+    "gambling_winnings": "gambling_winnings",
     "ak_permanent_fund_dividend": "ak_permanent_fund_dividend",
     "taxable_alimony_income": "alimony_income",
     "military_retirement_income": "military_retirement_income",
@@ -130,6 +136,7 @@ GROSS_INCOME_OUTSIDE_RESOURCES = {
 }
 
 # Market income inputs: the entity each sits on, and whether it can be a loss.
+GAMBLING_WINNINGS = ("gambling_winnings", "person", False)
 MARKET_SOURCES = [
     ("partnership_income", "person", True),
     ("s_corp_income", "person", True),
@@ -137,6 +144,7 @@ MARKET_SOURCES = [
     ("non_sch_d_capital_gains", "person", False),
     ("other_net_gain", "tax_unit", True),
     ("disability_benefits", "person", False),
+    GAMBLING_WINNINGS,
 ]
 
 # Cash payments, with the state that pays each and a year it pays.
@@ -246,12 +254,11 @@ def household_members(year):
     return (members | nested) - {"household_state_benefits", "household_local_benefits"}
 
 
-def spm_members():
+def spm_members(year):
+    """spm_unit_benefits: its parameter list and what its formula appends."""
     source = PACKAGE / "variables/household/income/spm_unit/spm_unit_benefits.py"
-    text = source.read_text()
-    listed = set(re.findall(r'^\s+"([a-z0-9_]+)",', text, re.M))
-    appended = set(re.findall(r'BENEFITS\.append\("([a-z0-9_]+)"\)', text))
-    return listed | appended
+    appended = set(re.findall(r'\.append\("([a-z0-9_]+)"\)', source.read_text()))
+    return block_for("spm_unit_benefits", year) | appended
 
 
 def person_market_members():
@@ -262,7 +269,7 @@ def person_market_members():
 @pytest.mark.parametrize("year", YEARS)
 def test_benefit_lists_differ_only_where_documented(year):
     household = {name for name in household_members(year) if not is_child_care(name)}
-    spm = {name for name in spm_members() if not is_child_care(name)}
+    spm = {name for name in spm_members(year) if not is_child_care(name)}
 
     household_extra = household - spm - set(HOUSEHOLD_ONLY)
     spm_extra = spm - household - set(SPM_ONLY)
@@ -295,14 +302,17 @@ def test_every_gross_income_source_reaches_spm_resources_or_is_documented():
     )
     assert (counted | left_out) - sources == set(), "stale entries above"
 
-    resources = person_market_members() | spm_members()
-    uncounted = {
-        source: resource
-        for source, resource in GROSS_INCOME_IN_RESOURCES.items()
-        if resource not in resources
-    }
-    assert uncounted == {}, f"mapped to a variable SPM resources lack: {uncounted}"
-    assert not left_out & resources
+    for year in YEARS:
+        resources = person_market_members() | spm_members(year)
+        uncounted = {
+            source: resource
+            for source, resource in GROSS_INCOME_IN_RESOURCES.items()
+            if resource not in resources
+        }
+        assert uncounted == {}, (
+            f"{year}: mapped to a variable SPM resources lack: {uncounted}"
+        )
+        assert not left_out & resources, year
 
 
 def market_situation(name, entity, amount, year=2026, state="TX"):
@@ -318,6 +328,7 @@ def market_situation(name, entity, amount, year=2026, state="TX"):
 )
 @example(source=MARKET_SOURCES[0], magnitude=287_010, loss=False)
 @example(source=MARKET_SOURCES[0], magnitude=40_000, loss=True)
+@example(source=GAMBLING_WINNINGS, magnitude=30_000, loss=False)
 def test_market_income_moves_both_totals_dollar_for_dollar(source, magnitude, loss):
     name, entity, can_be_loss = source
     amount = -magnitude if loss and can_be_loss else magnitude
@@ -335,6 +346,9 @@ def test_market_income_moves_both_totals_dollar_for_dollar(source, magnitude, lo
     state=st.sampled_from(STATES),
 )
 @example(source=MARKET_SOURCES[0], amount=287_010, state="TN")
+# Texas taxes no income; Minnesota taxes the winnings too.
+@example(source=GAMBLING_WINNINGS, amount=30_000, state="TX")
+@example(source=GAMBLING_WINNINGS, amount=30_000, state="MN")
 def test_cash_income_never_lowers_spm_net_income(source, amount, state):
     """The tax on a source never exceeds the source in SPM resources.
 
@@ -449,8 +463,10 @@ def test_net_incomes_reconcile_for_one_person(state, earnings):
 
     spm_unit_net_income subtracts work, medical and child support costs, and it
     leaves out health benefits. household_net_income subtracts health costs and
-    counts the benefits and bill discounts listed in HOUSEHOLD_ONLY. Take those
-    away and the two totals agree.
+    counts the benefits and bill discounts listed in HOUSEHOLD_ONLY, and the
+    premium tax credit as a refundable tax credit; the SPM counts the credit
+    through lower medical out-of-pocket spending, which spm_side adds back.
+    Take those away and the two totals agree.
     """
     year = 2026
     # Rent makes New Jersey's relief positive, so that payment is under test too.
@@ -470,6 +486,7 @@ def test_net_incomes_reconcile_for_one_person(state, earnings):
         - value("commodity_supplemental_food_program")
         - value("household_head_start_benefits")
         - value("housing_assistance")
+        - value("premium_tax_credit_in_force")
     )
     spm_side = (
         value("spm_unit_net_income")
