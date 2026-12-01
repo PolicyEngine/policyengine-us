@@ -1,4 +1,4 @@
-# New applicants use 200% of the guideline in effect for NJ CCAP.
+# New applicants use 200% of the applicable guideline, capped at 85% SMI.
 # Enrolled families use the published monthly exit limit.
 
 - name: Case 1, initial applicant below the entry threshold is eligible.
@@ -306,7 +306,7 @@
     # The monthly bill is 1_000, below the infant rate. 1_000 - 894.68 = 105.32.
     nj_ccap: 105.32
 
-- name: The 2024 and 2025 entry schedules also start in March.
+- name: March entry schedules in 2024 and 2025 and the February 2023 model fallback.
   period: 2024-02
   input:
     people:
@@ -327,7 +327,7 @@
         state_code: {2023: NJ, 2024: NJ, 2025: NJ}
   output:
     nj_ccap_income_eligible:
-      # The earlier model uses the calendar-year limit, 2 * 19_720.
+      # The model falls back to 2 * 19_720. The NJ February 2023 limit is unverified.
       2023-02: true
       # 40_880 > 2 * 19_720 in February, then 40_880 = 2 * 20_440.
       2024-02: false
@@ -335,3 +335,79 @@
       # 42_300 > 40_880 in February, then 42_300 = 2 * 21_150.
       2025-02: false
       2025-03: true
+
+- name: Two earners at the January entry limit qualify.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, employment_income: 26_649}
+      parent2: {age: 30, employment_income: 26_651}
+      child: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: NJ
+  output:
+    # (26_649 + 26_651) / 12 = 53_300 / 12, the size-three entry limit.
+    nj_ccap_income_eligible: true
+
+- name: Two earners at the January exit limit retain eligibility.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, employment_income: 67_335}
+      parent2: {age: 30, employment_income: 67_336}
+      child1: {age: 4}
+      child2: {age: 6}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+        nj_ccap_enrolled: true
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: NJ
+  output:
+    # (67_335 + 67_336) / 12 = 134_671 / 12, the size-four exit limit.
+    nj_ccap_income_eligible: true
+
+- name: A size-43 applicant above 85% SMI fails the April income test.
+  period: 2026-04
+  input:
+    state_code: {2026: NJ}
+    spm_unit_size: {2026: 43}
+    age: {2026: 30}
+    employment_income: {2026: 508_000}
+  output:
+    # Entry: 156_880 + 31 * 11_360 = 509_040.
+    # Federal ceiling: 214_724 + 31 * 9_435 = 507_209.
+    # 507_209 / 12 < 508_000 / 12 < 509_040 / 12.
+    nj_ccap_income_eligible: false
+
+- name: New Jersey adopted the 2018 and 2021 entry guidelines in March.
+  period: 2021-02
+  input:
+    people:
+      parent:
+        age: {2018: 30, 2021: 33}
+        employment_income: {2018: 32_920, 2021: 34_840}
+      child:
+        age: {2018: 4, 2021: 7}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2018: NJ, 2021: NJ}
+  output:
+    nj_ccap_income_eligible:
+      # 2 * 16_240 < 32_920 = 2 * 16_460.
+      2018-02: false
+      2018-03: true
+      # 2 * 17_240 < 34_840 = 2 * 17_420.
+      2021-02: false
+      2021-03: true

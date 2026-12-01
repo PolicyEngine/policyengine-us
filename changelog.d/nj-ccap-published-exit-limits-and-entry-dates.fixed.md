@@ -1,1 +1,1 @@
-Use New Jersey's published child care assistance exit limits by family size. Apply new entry income guidelines starting March 1.
+Corrected New Jersey CCAP income eligibility using the applicable March entry dates, state exit thresholds, and an inclusive federal income ceiling.

@@ -119,3 +119,26 @@
       2026-02: 17_533.83
       # (214_724 + 9_435) / 12 = 18_679.92
       2026-03: 18_679.92
+
+- name: The March 2024 exit limit uses the SMI series cited by New Jersey.
+  period: 2024-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        employment_income: {2024: 83_000}
+      child:
+        age: {2024: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nj_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2024: NJ}
+  output:
+    # 99_056 * 0.85 / 12 = 7_016.47. 83_000 / 12 = 6_916.67.
+    nj_ccap_smi: 7_016.47
+    nj_ccap_income_eligible: true
