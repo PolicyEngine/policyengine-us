@@ -1,1 +1,1 @@
-Apply the strict CalWORKs applicant income limit and use the recipient test for qualifying reapplications reported within three calendar months after subsidized employment ends.
+Preserve annual cents when totaling CalWORKs applicant income so ordinary applicants at the income limit fail the test. Use the recipient test for qualifying reapplications reported within three calendar months after subsidized employment ends.

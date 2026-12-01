@@ -190,3 +190,27 @@
     ca_tanf_financial_eligible: false
     ca_tanf: 0
     ca_tanf_months_since_qualifying_subsidized_employment_ended: {2022-01: 1, 2023-01: 0}
+
+- name: December reapplication in the third calendar month uses the recipient test
+  period: 2023
+  # December is the third calendar month after September. The recipient test passes.
+  input:
+    state_code: CA
+    is_tanf_enrolled: {2023-01: false}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-12: 3}
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+  output:
+    ca_tanf_financial_eligible: true
+
+- name: December reapplication in the fourth calendar month uses both tests
+  period: 2023
+  # December is the fourth calendar month after August. The applicant test fails.
+  input:
+    state_code: CA
+    is_tanf_enrolled: {2023-01: false}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-12: 4}
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+  output:
+    ca_tanf_financial_eligible: false

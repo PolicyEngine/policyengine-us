@@ -261,3 +261,120 @@
     ca_tanf_income_limit: 19_692
   output:
     ca_tanf_applicant_financial_test: true
+
+- name: Six-person Los Angeles applicant one monthly cent below MBSAC
+  period: 2023
+  absolute_error_margin: 0.01
+  # ($34,186.56 - 12 x $450 + $1,201.32) / 12 = $2,498.99 < $2,499.
+  # Cash is 12 x $1,830 - (($34,186.56 - 12 x $600) / 2 + $1,201.32) = $7,265.40.
+  input:
+    people: &six_people
+      parent: {age: 30, employment_income: 34_186.56, immigration_status: CITIZEN}
+      child1: &child {age: 5, immigration_status: CITIZEN}
+      child2: *child
+      child3: *child
+      child4: *child
+      child5: *child
+    spm_units:
+      au:
+        members: &six [parent, child1, child2, child3, child4, child5]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_201.32
+    households: &six_households
+      home: {members: *six, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: true
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 7_265.40
+
+- name: Six-person Los Angeles applicant exactly at MBSAC
+  period: 2023
+  # ($34,186.56 - 12 x $450 + $1,201.44) / 12 = $2,499, so equality gives $0.
+  input:
+    people: *six_people
+    spm_units:
+      au:
+        members: *six
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_201.44
+    households: *six_households
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: false
+    ca_tanf: 0
+
+- name: Six-person Los Angeles applicant one monthly cent above MBSAC
+  period: 2023
+  # ($34,186.56 - 12 x $450 + $1,201.56) / 12 = $2,499.01 > $2,499, so cash is $0.
+  input:
+    people: *six_people
+    spm_units:
+      au:
+        members: *six
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_201.56
+    households: *six_households
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: false
+    ca_tanf: 0
+
+- name: Ten-person Los Angeles applicant with two earners exactly at MBSAC
+  period: 2023
+  # ($8,192.52 + $44,835.48 - 24 x $450) / 12 = $3,519, so equality gives $0.
+  input:
+    people:
+      parent1: {age: 30, employment_income: 8_192.52, immigration_status: CITIZEN}
+      parent2: {age: 30, employment_income: 44_835.48, immigration_status: CITIZEN}
+      child1: *child
+      child2: *child
+      child3: *child
+      child4: *child
+      child5: *child
+      child6: *child
+      child7: *child
+      child8: *child
+    spm_units:
+      au:
+        members: &ten [parent1, parent2, child1, child2, child3, child4, child5, child6, child7, child8]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      home: {members: *ten, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: false
+    ca_tanf: 0
+
+- name: Six-person Los Angeles applicant one annual cent below MBSAC
+  period: 2023
+  absolute_error_margin: 0.01
+  # $34,186.56 - 12 x $450 + $1,201.43 = $29,987.99 < $29,988.
+  # Cash is 12 x $1,830 - (($34,186.56 - 12 x $600) / 2 + $1,201.43) = $7,265.29.
+  input:
+    people: *six_people
+    spm_units:
+      au:
+        members: *six
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_201.43
+    households: *six_households
+  output:
+    ca_tanf_applicant_financial_test: true
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 7_265.29
