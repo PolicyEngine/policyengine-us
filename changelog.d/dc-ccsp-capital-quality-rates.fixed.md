@@ -1,1 +1,1 @@
-Apply DC Child Care Subsidy Program reimbursement rates by provider Capital Quality designation. Use the Developing rate when the designation is omitted.
+Applied Capital Quality reimbursement rates and Quality Improvement Network minimums to DC child care subsidies and prevented negative care days from reducing family awards.

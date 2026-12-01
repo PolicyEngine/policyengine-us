@@ -168,3 +168,28 @@
     # min($1,200, 10 × $98.65) - $0 = $986.50.
     dc_ccsp: 986.50
     dc_ccsp_provider_capital_quality_designation: [DEVELOPING, DEVELOPING]
+
+- name: Zero and negative days contribute zero to the family award.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      positive: {age: 1, childcare_attending_days_per_month: 10}
+      negative:
+        age: 2
+        childcare_attending_days_per_month: -1
+        dc_ccsp_provider_capital_quality_designation: HIGH_QUALITY
+      zero: {age: 2, childcare_attending_days_per_month: 0}
+    households:
+      home: {members: [parent, positive, negative, zero], state_code: DC}
+    spm_units:
+      family:
+        members: [parent, positive, negative, zero]
+        dc_ccsp_eligible: true
+        dc_ccsp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+  output:
+    # 10 × $98.65 + 0 × $107.24 + 0 × $98.65 = $986.50 before a $0 copay.
+    dc_ccsp_maximum_subsidy_amount: [0, 986.50, 0, 0]
+    dc_ccsp: 986.50

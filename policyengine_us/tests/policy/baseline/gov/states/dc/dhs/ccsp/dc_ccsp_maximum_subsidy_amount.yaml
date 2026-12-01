@@ -103,7 +103,7 @@
     # In-home toddler care: 10 × $21.20 = $212.00 at any designation.
     dc_ccsp_maximum_subsidy_amount: [0, 405.90, 1_254.70, 212]
 
-- name: The High-Quality rate starts in October 2023.
+- name: The published FY24 Capital Quality schedule starts in October 2023.
   period: 2023-10
   absolute_error_margin: 0.01
   input:
@@ -122,7 +122,51 @@
         state_code: {2023: DC}
   output:
     dc_ccsp_maximum_subsidy_amount:
-      # September uses the existing rate, 10 × $98.65 = $986.50.
+      # The model's September fallback is 10 × $98.65 = $986.50.
       2023-09: [0, 986.50]
       # October uses the published High-Quality rate, 10 × $107.24 = $1,072.40.
       2023-10: [0, 1_072.40]
+
+- name: QIN minimums apply to published infant and toddler rates at participating facilities.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      center:
+        <<: &toddler
+          age: 1
+          dc_ccsp_child_category: INFANT_AND_TODDLER
+          childcare_attending_days_per_month: 10
+        dc_ccsp_provider_participates_in_qin: true
+      licensed_home:
+        <<: *toddler
+        dc_ccsp_childcare_provider_category: CHILD_HOME_AND_EXPANDED_HOME
+        dc_ccsp_provider_participates_in_qin: true
+      high_quality_center:
+        <<: *toddler
+        dc_ccsp_provider_capital_quality_designation: HIGH_QUALITY
+        dc_ccsp_provider_participates_in_qin: true
+      nonparticipating_center:
+        <<: *toddler
+      preschooler:
+        age: 4
+        dc_ccsp_child_category: PRESCHOOL
+        childcare_attending_days_per_month: 10
+        dc_ccsp_provider_participates_in_qin: true
+      unpublished_schedule:
+        <<: *toddler
+        dc_ccsp_child_category: INFANT_AND_TODDLER_SPECIAL_NEEDS
+        dc_ccsp_schedule_type: EXTENDED_DAY_FULL_TIME
+        dc_ccsp_provider_participates_in_qin: true
+    households:
+      household:
+        members: [parent, center, licensed_home, high_quality_center, nonparticipating_center, preschooler, unpublished_schedule]
+        state_code: DC
+  output:
+    # QIN center: 10 × max($98.65, $100.66) = $1,006.60.
+    # QIN home: 10 × max($84.28, $86.00) = $860.00.
+    # High-Quality QIN center: 10 × max($107.24, $100.66) = $1,072.40.
+    # Nonparticipating center: 10 × $98.65 = $986.50.
+    # Preschool: 10 × $63.00 = $630.00. Unpublished schedule: $0.
+    dc_ccsp_maximum_subsidy_amount: [0, 1_006.60, 860.00, 1_072.40, 986.50, 630.00, 0]
