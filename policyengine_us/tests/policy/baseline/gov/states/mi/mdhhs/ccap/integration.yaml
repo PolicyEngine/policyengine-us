@@ -489,8 +489,12 @@
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         mi_ccap_provider_type:
+          2026-01: CENTER
+          2026-09: CENTER
           2026-10: CENTER
         mi_ccap_star_rating:
+          2026-01: STAR_1
+          2026-09: STAR_1
           2026-10: STAR_1
         pre_subsidy_childcare_expenses: 30_000
     tax_units:
@@ -504,7 +508,8 @@
         members: [parent, infant]
         state_code: MI
   output:
-    # 43,272 / 12 = 3,606. The entry limit rises from 3,526 to 3,606 in October.
+    # 43,272 / 12 = 3,606. The model uses 3,526 until the October bulletin date,
+    # then 3,606 (RFB 2026-009 p.1 and RFT 270 p.3).
     mi_ccap_income_eligible:
       2026-01: false
       2026-09: false
@@ -513,10 +518,13 @@
       2026-01: false
       2026-09: false
       2026-10: true
-    # RFT 270 p.3 sets the fee at 15 per pay period for one child at 3,606.
+    # 3,526 < 3,606 <= 3,948 puts one child in the 30 band in January and
+    # September. In October 1,803 < 3,606 <= 3,606 puts the child in the 15 band.
     mi_ccap_family_contribution:
+      2026-01: 30
+      2026-09: 30
       2026-10: 15
-    # 40 x 2 + 10 = 90 hours. (7.15 x 90 - 15) x 26 / 12 = 1,361.75.
+    # 40 x 2 + 10 = 90 authorized hours. (643.50 - 15) x 26 / 12 = 1,361.75.
     mi_ccap:
       2026-01: 0
       2026-09: 0
@@ -647,4 +655,6 @@
     # Permanent income above the limit ends eligibility, so the payment is 0.
     mi_ccap_income_eligible: false
     mi_ccap_eligible: false
+    # The standalone schedule lookup returns 78 x 1 above the 5,231 band ceiling.
+    mi_ccap_family_contribution: 78
     mi_ccap: 0
