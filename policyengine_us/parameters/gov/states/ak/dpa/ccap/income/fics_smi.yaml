@@ -1,4 +1,4 @@
-description: Alaska uses these monthly state median incomes by family size under the Child Care Assistance Program.
+description: Alaska uses these monthly state median income amounts to determine CCAP income limits and copay bands by family size.
 metadata:
   type: single_amount
   threshold_unit: person
@@ -8,83 +8,89 @@ metadata:
   reference:
     - title: "Alaska Family Income and Contribution Schedule (Revised February 21, 2022) #page 1-2"
       href: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+    - title: "Alaska Family Income and Contribution Schedule (Revised August 31, 2018) #page 1-2"
+      href: https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
+    - title: 7 AAC 41.335 Family income and contribution schedule
+      href: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907
     - title: "Alaska Child Care and Development Fund State Plan FFY 2025–2027 #page 24,26,50"
       href: https://health.alaska.gov/media/mnnlid1n/final-ccdf-state-plan_acf-118-ccdf-ffy-2025-2027-for-alaska-1.pdf#page=24
 
-# A zero amount selects the HHS calculation before adoption and outside the posted sizes.
+# A zero amount selects the HHS calculation outside the posted sizes.
+# The prior schedule displays rounded medians. The fractional amounts for
+# sizes 3, 5, and 7 are inferred from its published band starts and limits.
 brackets:
   - threshold:
-      2023-01-01: 2
+      2019-10-31: 2
     amount:
-      2015-01-01: 0
+      2019-10-31: 5_676
       2023-01-01: 5_897
   - threshold:
-      2023-01-01: 3
+      2019-10-31: 3
     amount:
-      2015-01-01: 0
+      2019-10-31: 7_011.56
       2023-01-01: 7_285
   - threshold:
-      2023-01-01: 4
+      2019-10-31: 4
     amount:
-      2015-01-01: 0
+      2019-10-31: 8_347
       2023-01-01: 8_673
   - threshold:
-      2023-01-01: 5
+      2019-10-31: 5
     amount:
-      2015-01-01: 0
+      2019-10-31: 9_682.61
       2023-01-01: 10_060
   - threshold:
-      2023-01-01: 6
+      2019-10-31: 6
     amount:
-      2015-01-01: 0
+      2019-10-31: 11_018
       2023-01-01: 11_448
   - threshold:
-      2023-01-01: 7
+      2019-10-31: 7
     amount:
-      2015-01-01: 0
+      2019-10-31: 11_268.57
       2023-01-01: 11_708
   - threshold:
-      2023-01-01: 8
+      2019-10-31: 8
     amount:
-      2015-01-01: 0
+      2019-10-31: 11_519
       2023-01-01: 11_968
   - threshold:
-      2023-01-01: 9
+      2019-10-31: 9
     amount:
-      2015-01-01: 0
+      2019-10-31: 11_769
       2023-01-01: 12_228
   - threshold:
-      2023-01-01: 10
+      2019-10-31: 10
     amount:
-      2015-01-01: 0
+      2019-10-31: 12_020
       2023-01-01: 12_488
   - threshold:
-      2023-01-01: 11
+      2019-10-31: 11
     amount:
-      2015-01-01: 0
+      2019-10-31: 12_270
       2023-01-01: 12_749
   - threshold:
-      2023-01-01: 12
+      2019-10-31: 12
     amount:
-      2015-01-01: 0
+      2019-10-31: 12_521
       2023-01-01: 13_009
   - threshold:
-      2023-01-01: 13
+      2019-10-31: 13
     amount:
-      2015-01-01: 0
+      2019-10-31: 12_771
       2023-01-01: 13_269
   - threshold:
-      2023-01-01: 14
+      2019-10-31: 14
     amount:
-      2015-01-01: 0
+      2019-10-31: 13_021
       2023-01-01: 13_529
   - threshold:
-      2023-01-01: 15
+      2019-10-31: 15
     amount:
-      2015-01-01: 0
+      2019-10-31: 13_272
       2023-01-01: 13_789
   # The schedule ends at size 15.
   - threshold:
-      2023-01-01: 16
+      2019-10-31: 16
     amount:
-      2023-01-01: 0
+      2019-10-31: 0

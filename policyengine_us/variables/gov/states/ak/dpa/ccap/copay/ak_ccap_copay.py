@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import fics_groups
 
 
 class ak_ccap_copay(Variable):
@@ -22,15 +23,9 @@ class ak_ccap_copay(Variable):
         on_atap = spm_unit("is_tanf_enrolled", period)
         countable = spm_unit("ak_ccap_countable_income", period)
         rate = spm_unit("ak_ccap_copay_rate", period)
-        p = parameters(period).gov.states.ak.dpa.ccap.income
-        size = spm_unit("spm_unit_size", period)
-        fics_smi = p.fics_smi.calc(size)
-        # The schedule posts whole-dollar incomes and copays at each
-        # percentage point through the eligibility limit.
-        row = np.round(countable / max_(fics_smi, 1), 2)
-        row_income = np.floor(fics_smi * row + 0.5)
-        on_posted_row = (fics_smi > 0) & (countable == row_income) & (row <= p.smi_rate)
-        # Use the whole-percent rate to round half a dollar up.
-        posted_copay = np.floor(countable * np.rint(100 * rate) / 100 + 0.5)
-        copay = where(on_posted_row, posted_copay, countable * rate)
+        copay = countable * rate
+        for _, selected, fics_smi in fics_groups(spm_unit, period, parameters):
+            # Extend the posted whole-dollar rounding to income between rows.
+            amount = copay[selected]
+            copay[selected] = where(fics_smi > 0, np.floor(amount + 0.5), amount)
         return where(on_atap, 0, copay)

@@ -26,9 +26,9 @@
         state_code: AK
         county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
-    # Monthly ak_ccap = 939 (per ak_ccap.yaml Case 1)
-    # Annual = 939 * 12 = 11_268
-    ak_child_care_subsidies: 11_268
+    # Monthly benefit is 1,019 - 2,000 * 0.05 = 919 (ak_ccap.yaml Case 1).
+    # Annual benefit = 919 * 12 = 11,028.
+    ak_child_care_subsidies: 11_028
 
 - name: Case 2, non-AK family gets zero.
   period: 2022

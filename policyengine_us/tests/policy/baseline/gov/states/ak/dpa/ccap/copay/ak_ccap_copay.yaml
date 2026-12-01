@@ -1,5 +1,5 @@
 # ak_ccap_copay: SPMUnit, float (USD), MONTH
-# Monthly copay = countable_income * copay_rate.
+# Round countable monthly income times the copay rate to dollars on the state schedules.
 # One copay per family per Manual 4080.
 
 - name: Case 1, zero income produces zero copay.
@@ -41,8 +41,7 @@
         members: [person1, person2, person3]
         state_code: AK
   output:
-    # Family of 3 monthly SMI = 7_285
-    # SMI ratio = 3_000 / 7_285 = 0.4118 -> 5% band (>= 0.35, < 0.43)
+    # Prior FICS p. 1. 3,000 is in the 5% band for three people (2,454 to under 3,015).
     # copay = 3_000 * 0.05 = 150.00
     ak_ccap_copay: 150.00
 
@@ -68,8 +67,7 @@
         members: [person1, person2, person3, person4]
         state_code: AK
   output:
-    # Family of 4 monthly SMI = 8_673
-    # SMI ratio = 4_800 / 8_673 = 0.5534 -> 7% band (>= 0.52, < 0.61)
+    # Prior FICS p. 1. 4,800 is in the 7% band for four people (4,340 to under 5,092).
     # copay = 4_800 * 0.07 = 336.00
     ak_ccap_copay: 336.00
 
@@ -100,8 +98,7 @@
         members: [parent, other_parent, child]
         state_code: AK
   output:
-    # Family of 3 monthly SMI = 7_285
-    # ratio = 3_000 / 7_285 = 0.4118 -> 5% band; copay = 3_000 * 0.05 = 150
+    # Prior FICS p. 1. 3,000 is in the 5% band for three people. 3,000 * 0.05 = 150.
     ak_ccap_copay: 150.00
 
 - name: Case 5, identical family but disabled child has identical copay (SN supplement is separate).
@@ -154,7 +151,7 @@
     # 2,550 * 0.05 = 127.50, which the schedule lists as 128.
     ak_ccap_copay: 128
 
-- name: A copay between posted rows retains cents.
+- name: A copay just above a posted row stays level.
   period: 2026-10
   absolute_error_margin: 0.001
   input:
@@ -170,5 +167,62 @@
     households: *alaska_home
   output:
     # FICS p. 1. 30,603 / 12 = 2,550.25, between the 35% and 36% rows.
-    # The 5% band gives 2,550.25 * 0.05 = 127.5125.
-    ak_ccap_copay: 127.5125
+    # 2,550.25 * 0.05 = 127.5125, rounded to 128 as at the 35% row.
+    ak_ccap_copay: 128
+
+- name: Round a contribution between rows of the prior schedule.
+  period: 2022-12
+  input:
+    people:
+      parent: {age: {2022: 30}}
+      child: {age: {2022: 4}}
+    spm_units:
+      family: {members: [parent, child], ak_ccap_countable_income: 4143.25}
+    households:
+      home: {members: [parent, child], state_code: {2022: AK}}
+  output:
+    # Prior FICS p. 1. The 9% band starts at 4,143.
+    # 4,143.25 * 0.09 = 372.8925, rounded to 373.
+    ak_ccap_copay: 373
+
+- name: Apply a fractional rate before rounding the posted copay.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child1: {age: {2026: 4}}
+      child2: {age: {2026: 14}}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        ak_ccap_countable_income: 2550
+        ak_ccap_copay_rate: 0.055
+    households: *alaska_home
+  output:
+    # A 5.5% override at the FICS p. 1 row gives 2,550 * 0.055 = 140.25.
+    ak_ccap_copay: 140
+
+- name: Assess the January copay using the schedule at certification.
+  period: 2023-01
+  input:
+    people:
+      a: &adult {age: {2022: 30, 2023: 30}}
+      b: &child {age: {2022: 4, 2023: 4}}
+      c: *adult
+      d: *child
+    spm_units:
+      continuing:
+        members: [a, b]
+        ak_ccap_certification_start_date: "2022-12-01"
+        ak_ccap_countable_income: {2022-12: 4000, 2023-01: 4143}
+      renewed:
+        members: [c, d]
+        ak_ccap_certification_start_date: "2023-01-01"
+        ak_ccap_countable_income: 4143
+    households:
+      home: {members: [a, b, c, d], state_code: {2022: AK, 2023: AK}}
+  output:
+    # At 4,143 the prior FICS p. 1 gives 9% and the new FICS p. 1 gives 8%.
+    # Round 4,143 * 0.09 = 372.87 and 4,143 * 0.08 = 331.44.
+    ak_ccap_copay_rate: [0.09, 0.08]
+    ak_ccap_copay: [373, 331]

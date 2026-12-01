@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import fics_groups
 
 
 class ak_ccap_copay_rate(Variable):
@@ -8,18 +9,24 @@ class ak_ccap_copay_rate(Variable):
     definition_period = MONTH
     unit = "/1"
     defined_for = StateCode.AK
-    reference = "https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1"
+    reference = (
+        "https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1",
+        "https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1",
+    )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ak.dpa.ccap
-        scale = p.copay.sliding_scale
+        sliding_scale = parameters.gov.states.ak.dpa.ccap.copay.sliding_scale
         countable = spm_unit("ak_ccap_countable_income", period)
         monthly_smi = spm_unit("hhs_smi", period)
         smi_ratio = where(monthly_smi > 0, countable / monthly_smi, 0)
-        size = spm_unit("spm_unit_size", period)
-        fics_smi = p.income.fics_smi.calc(size)
-        # Each band starts at the whole-dollar income posted for that family size.
-        band_minimums = np.floor(fics_smi[:, None] * scale.thresholds + 0.5)
-        band = np.count_nonzero(countable[:, None] >= band_minimums, axis=1)
-        rates = np.array([0, *scale.amounts])
-        return where(fics_smi > 0, rates[band], scale.calc(smi_ratio))
+        rates = np.empty_like(countable)
+        for instant, selected, fics_smi in fics_groups(spm_unit, period, parameters):
+            scale = sliding_scale(instant)
+            # Each band starts at the whole-dollar income published for that size.
+            band_minimums = np.floor(fics_smi[:, None] * scale.thresholds + 0.5)
+            bands = np.count_nonzero(countable[selected, None] >= band_minimums, axis=1)
+            band_rates = np.array([0, *scale.amounts])
+            rates[selected] = where(
+                fics_smi > 0, band_rates[bands], scale.calc(smi_ratio[selected])
+            )
+        return rates
