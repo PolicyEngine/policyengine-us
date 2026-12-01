@@ -53,3 +53,55 @@
     age: 30
   output:
     mo_tanf_dependent_child: false
+
+- name: An unclaimed 18-year-old secondary student counts when living with a parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 39
+      student:
+        person_id: 22
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+      mother:
+        person_id: 33
+        age: 18
+        parent_1_id: 99
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+      baby:
+        person_id: 44
+        age: 0
+        parent_1_id: 33
+        is_tax_unit_dependent: true
+    tax_units:
+      student_family:
+        members: [parent, student]
+      young_parent_family:
+        members: [mother, baby]
+    spm_units:
+      student_family:
+        members: [parent, student]
+      young_parent_family:
+        members: [mother, baby]
+    households:
+      student_home:
+        members: [parent, student]
+        state_code: MO
+      young_parent_home:
+        members: [mother, baby]
+        state_code: MO
+  output:
+    # The first student is under 19, attends secondary school full-time,
+    # and is expected to finish before 19. She and her parent make 2 members.
+    # The other student has no parent in her home and heads her baby's unit.
+    # With $0 countable income, Appendix B pays each size-2 unit $234.
+    mo_tanf_dependent_child: [false, true, false, true]
+    is_tax_unit_head: [true, false, true, false]
+    mo_tanf_is_assistance_unit_member: [true, true, true, true]
+    mo_tanf_assistance_unit_size: [2, 2]
+    mo_tanf: [234, 234]

@@ -498,3 +498,35 @@
     mo_tanf_is_parent_of_dependent_child: [true, true, false]
     mo_tanf_is_assistance_unit_member: [true, true, true]
     mo_tanf_assistance_unit_size: 3
+
+- name: A parent filing separately is a member when linked to a dependent child in the same SPM unit
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 11
+        age: 30
+      father:
+        person_id: 22
+        age: 35
+      child:
+        person_id: 33
+        age: 5
+        parent_1_id: 11
+        parent_2_id: 22
+        is_tax_unit_dependent: true
+    tax_units:
+      mother_and_child:
+        members: [mother, child]
+      father_return:
+        members: [father]
+    spm_units:
+      spm_unit:
+        members: [mother, father, child]
+    households:
+      household:
+        members: [mother, father, child]
+        state_code: MO
+  output:
+    # The child names 2 co-resident parents in the same SPM unit.
+    mo_tanf_is_parent_of_dependent_child: [true, true, false]

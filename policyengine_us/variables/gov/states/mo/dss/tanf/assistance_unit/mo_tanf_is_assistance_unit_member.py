@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
 )
+from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit.non_parent_caretaker.mo_tanf_is_parent_of_dependent_child import (
+    has_linked_dependent_child_in_spm_unit,
+)
 
 
 class mo_tanf_is_assistance_unit_member(Variable):
@@ -72,20 +75,12 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # Preserve that proxy when a child's two parent ids are unknown.
         presumed_parent = parent | person.tax_unit.any(unknown_child)
         parent_caretaker = caretaker & ~non_parent & presumed_parent
-        # Membership as a parent does not depend on who claims whom for
-        # taxes. 13 CSR 40-2.300(5)(C) and the Combined IM Policy Manual
-        # 4.2.2 (formerly DSS Manual 0210.005.05) make the "Biological or
-        # adoptive parents of one or more of the eligible children"
-        # mandatory members, so a parent claimed as someone else's tax
-        # dependent, such as a 20-year-old mother claimed by her own mother,
-        # is a member too. These are the same people
-        # mo_tanf_non_parent_caretaker treats as a parent in the home, less
-        # those on SSI. The formulas group children within tax units; the
-        # boolean parent input cannot attach a child in another tax unit.
-        # The parent's own tax unit must therefore have a dependent child,
-        # so even an explicit true excludes a real parent filing separately
-        # when their own tax unit has none. Mandatory membership for that
-        # parent under 13 CSR 40-2.300(5)(C) remains an unmodeled limitation.
+        # A linked parent can file separately from the child. Use the
+        # child's link to establish membership across tax units in the same
+        # household and SPM unit.
+        has_linked_child = has_linked_dependent_child_in_spm_unit(
+            person, period.this_year, dependent_child
+        )
         # A parent who is a dependent child is a member as an eligible child
         # instead, with their own parent as the caretaker. For a minor
         # parent (under 18, including the month of turning 18), the
@@ -98,7 +93,7 @@ class mo_tanf_is_assistance_unit_member(Variable):
             & ~non_parent
             & ~dependent_child
             & ~is_ssi_recipient
-            & has_dependent_child
+            & (has_dependent_child | has_linked_child)
         )
         npcr = person("mo_tanf_non_parent_caretaker", period)
         npcr_included = person.spm_unit("mo_tanf_non_parent_caretaker_included", period)

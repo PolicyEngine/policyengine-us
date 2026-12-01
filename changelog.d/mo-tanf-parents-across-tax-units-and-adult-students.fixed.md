@@ -1,0 +1,1 @@
+Include co-resident parents who file separately in Missouri Temporary Assistance units when their child names them and they share an SPM unit. Count age-eligible secondary students living with a named parent even when no one claims them for taxes.

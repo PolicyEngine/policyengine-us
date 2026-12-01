@@ -535,7 +535,7 @@
     mo_tanf_standard_of_need_test: true
     mo_tanf: 342
 
-- name: An explicit parent flag requires a dependent child in that person's tax unit
+- name: An explicit parent flag alone cannot connect an adult to another tax unit's child
   period: 2026-01
   input:
     people:
@@ -570,7 +570,7 @@
     mo_tanf_assistance_unit_size: 2
     mo_tanf: 234
 
-- name: A real second parent filing separately stays excluded despite an explicit true parent flag
+- name: A second parent filing separately needs a child link to join the unit
   period: 2026-01
   input:
     people:
@@ -598,14 +598,44 @@
         members: [mother, child, father]
         state_code: MO
   output:
-    # The father is the child's biological parent and legally mandatory
-    # under 13 CSR 40-2.300(5)(C), but child grouping uses each person's own
-    # tax unit. The explicit flag remains true without attaching the child
-    # from the mother's return: this unmodeled cross-tax-unit relationship
-    # leaves size 2 and a $234 maximum grant rather than size 3.
-    # Annual explicit input also sets unspecified people's parent flags to
-    # false; the mother still qualifies as the head with a dependent child.
+    # The second parent has no child link across tax units. The first
+    # parent and child make 2 members, so Appendix B pays $234 at $0 income.
     mo_tanf_is_parent_of_dependent_child: [false, false, true]
     mo_tanf_is_assistance_unit_member: [true, true, false]
     mo_tanf_assistance_unit_size: 2
     mo_tanf: 234
+
+- name: A parent filing separately is a member when linked to a dependent child in the same SPM unit
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 11
+        age: 30
+      father:
+        person_id: 22
+        age: 35
+      child:
+        person_id: 33
+        age: 5
+        parent_1_id: 11
+        parent_2_id: 22
+        is_tax_unit_dependent: true
+    tax_units:
+      mother_and_child:
+        members: [mother, child]
+      father_return:
+        members: [father]
+    spm_units:
+      spm_unit:
+        members: [mother, father, child]
+    households:
+      household:
+        members: [mother, father, child]
+        state_code: MO
+  output:
+    # The child and both parents make 3 members. With $0 countable
+    # income, Appendix B pays the size-3 maximum of $292.
+    mo_tanf_is_assistance_unit_member: [true, true, true]
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf: 292
