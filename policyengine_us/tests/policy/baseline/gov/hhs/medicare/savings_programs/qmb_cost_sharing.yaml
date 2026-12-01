@@ -14,3 +14,21 @@
     msp_category: SLMB
   output:
     qmb_cost_sharing: 0
+
+- name: QMB cost sharing uses one twelfth of each calendar year's spending
+  period: 2050-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      qmb:
+        msp_category: {2050-12: QMB, 2051-01: QMB, 2101-01: QMB}
+      slmb:
+        msp_category: {2050-12: SLMB, 2051-01: SLMB, 2101-01: SLMB}
+    households:
+      household:
+        members: [qmb, slmb]
+  output:
+    qmb_cost_sharing:
+      2050-12: [1_016.58, 0]  # $60,994.64 / 12 x 20%
+      2051-01: [1_054.13, 0]  # $60,994.64 x 1.03694202 / 12 x 20%
+      2101-01: [6_089.90, 0]  # $365,393.86 / 12 x 20%, using 2100 spending
