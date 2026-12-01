@@ -16,12 +16,9 @@ class la_fitap_flat_grant(Variable):
 
     def formula(spm_unit, period, parameters):
         size = spm_unit("spm_unit_size", period.this_year)
-        return _flat_grant_for_size(size, period, parameters)
-
-    def formula_2000_02_20(spm_unit, period, parameters):
-        size = spm_unit("spm_unit_size", period.this_year)
-        # LAC 67:III.1203(A) excludes SSI recipients from the filing unit.
-        ssi_recipients = spm_unit.sum(spm_unit.members("ssi", period) > 0).astype(int)
+        ssi_recipients = spm_unit.sum(
+            spm_unit.members("la_fitap_ssi_recipient_excluded", period)
+        ).astype(int)
         filing_unit_size = size - ssi_recipients
         # The flat grant table starts at one member.
         grant = _flat_grant_for_size(max_(filing_unit_size, 1), period, parameters)

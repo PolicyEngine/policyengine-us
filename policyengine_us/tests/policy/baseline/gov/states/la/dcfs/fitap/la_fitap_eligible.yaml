@@ -127,3 +127,22 @@
     la_fitap_income_eligible: true
     la_fitap_eligible: false
     la_fitap: 0
+
+- name: Pregnancy of an excluded SSI recipient alone does not qualify the spouse
+  # Two people minus one SSI recipient leaves the spouse. The spouse has
+  # no qualifying child or pregnancy, so the $244 flat grant pays $0.
+  period: 2026-01
+  input:
+    people:
+      pregnant: {age: 28, is_pregnant: true, current_pregnancy_month: 6, ssi: 600}
+      spouse: {age: 30, ssi: 0}
+    spm_units:
+      family: {members: [pregnant, spouse]}
+    tax_units:
+      family: {members: [pregnant, spouse], filing_status: JOINT}
+    households:
+      family: {members: [pregnant, spouse], state_code: LA}
+  output:
+    la_fitap_flat_grant: 244
+    la_fitap_eligible: false
+    la_fitap: 0

@@ -30,8 +30,10 @@ class la_fitap_eligible(Variable):
         )
 
         minimum_month = p.states.la.dcfs.fitap.eligibility.minimum_pregnancy_month
-        pregnancy_eligible = person("is_pregnant", period) & (
-            person("current_pregnancy_month", period) >= minimum_month
+        pregnancy_eligible = (
+            person("is_pregnant", period)
+            & (person("current_pregnancy_month", period) >= minimum_month)
+            & ~person("la_fitap_ssi_recipient_excluded", period)
         )
         demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
         return _is_fitap_eligible(spm_unit, period, demographic_eligible)

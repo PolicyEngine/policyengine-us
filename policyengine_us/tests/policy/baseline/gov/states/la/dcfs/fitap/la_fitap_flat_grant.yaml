@@ -110,3 +110,18 @@
     ssi: 600
   output:
     la_fitap_flat_grant: 0
+
+- name: Two SSI recipients move the grant down to the eighteen-person row
+  # 20 - 2 = 18 gives $1,678. At 19 and 20 members, add the excess-size
+  # row and subtract $100: $1,678 + $244 - $100 and $1,678 + $376 - $100.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 28, ssi: {2026-01: 600, 2026-02: 600, 2026-03: 0}}
+      second: {age: 30, ssi: {2026-01: 600, 2026-02: 0, 2026-03: 0}}
+    spm_units:
+      family: {members: [first, second], spm_unit_size: 20}
+    households:
+      family: {members: [first, second], state_code: LA}
+  output:
+    la_fitap_flat_grant: {2026-01: 1678, 2026-02: 1822, 2026-03: 1954}
