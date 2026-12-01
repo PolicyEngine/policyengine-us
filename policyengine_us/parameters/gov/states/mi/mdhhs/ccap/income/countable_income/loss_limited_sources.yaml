@@ -1,9 +1,8 @@
 description: Michigan floors these income sources at zero for each member of the Child Development and Care program group.
 values:
   2015-01-01: []
+  # The June 2024 editions of BEM 502 and BEM 504 document both loss rules.
   2024-06-01:
-    - rental_income
-  2026-10-01:
     - rental_income
     - self_employment_income
     - sstb_self_employment_income
