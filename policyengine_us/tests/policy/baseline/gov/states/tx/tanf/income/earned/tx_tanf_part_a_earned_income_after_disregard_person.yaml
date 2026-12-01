@@ -313,3 +313,27 @@
     - 2
     - 200
     - 320
+
+- name: Part A applies the work expense separately to each member of a unit
+  period: 2025-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      adult1: {age: 35, tx_tanf_gross_earned_income: 600}
+      adult2: {age: 32, tx_tanf_gross_earned_income: 420}
+      child: {age: 15, tx_tanf_gross_earned_income: -20}
+    spm_units:
+      family:
+        members: [adult1, adult2, child]
+        is_tanf_enrolled: false
+        tx_tanf_dependent_care_deduction: 40
+        tx_tanf_countable_unearned_income: 20
+        tx_tanf_budgetary_needs: 2004
+    households:
+      home: {members: [adult1, adult2, child], state_code: TX}
+  output:
+    # ($600 - $120) x 2/3 = $320 and ($420 - $120) x 2/3 = $200.
+    # Negative earnings leave $0 after the work expense.
+    tx_tanf_part_a_earned_income_after_disregard_person: [320, 200, 0]
+    # Countable income = $320 + $200 - $40 + $20 = $500, below $2,004 x 25% = $501.
+    tx_tanf_recognizable_needs_test: true
