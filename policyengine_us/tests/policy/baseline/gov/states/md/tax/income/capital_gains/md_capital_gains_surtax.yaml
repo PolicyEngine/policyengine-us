@@ -580,6 +580,7 @@
       child:
         age: 10
     household:
+      members: [head, child]
       state_code: MD
   output:
     filing_status: HEAD_OF_HOUSEHOLD
