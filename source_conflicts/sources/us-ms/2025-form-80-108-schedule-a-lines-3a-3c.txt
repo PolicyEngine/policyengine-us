@@ -1,0 +1,9 @@
+Source: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf#page=1
+Location: 2025 Form 80-108, Schedule A, PDF page 1, lines 3a–3c
+Retrieved: 2026-11-30
+Original SHA256: 91fd67c2c1402671f1eea524abe98f10bf338d6cf05c8001d8efa68068fd86ed
+Extraction: pdftotext -layout, with the amount fields and repeated line numbers removed.
+
+3 a Total taxes paid
+b Less state income taxes (or other taxes in lieu of)
+c Total taxes paid deduction (line 3a minus line 3b)
