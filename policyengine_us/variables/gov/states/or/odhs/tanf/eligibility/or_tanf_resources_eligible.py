@@ -21,7 +21,19 @@ class or_tanf_resources_eligible(Variable):
 
     def formula_2017_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf.resources
-        cash_assets = max_(spm_unit("spm_unit_cash_assets", period.this_year), 0)
-        vehicle_equity = spm_unit("or_tanf_financial_group_vehicle_equity", period)
-        countable_vehicle_equity = max_(vehicle_equity - p.vehicle_equity_exclusion, 0)
-        return cash_assets + countable_vehicle_equity <= p.limit.amount
+        qualifies = spm_unit("or_tanf_qualifies_for_higher_resource_limit", period)
+        limit = where(qualifies, p.limit.amount, p.limit.lower_amount)
+        return _countable_resources(spm_unit, period, p) <= limit
+
+    def formula_2023_01_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states["or"].odhs.tanf.resources
+        return _countable_resources(spm_unit, period, p) <= p.limit.amount
+
+
+def _countable_resources(spm_unit, period, resources):
+    cash_assets = max_(spm_unit("spm_unit_cash_assets", period.this_year), 0)
+    vehicle_equity = spm_unit("or_tanf_financial_group_vehicle_equity", period)
+    countable_vehicle_equity = max_(
+        vehicle_equity - resources.vehicle_equity_exclusion, 0
+    )
+    return cash_assets + countable_vehicle_equity
