@@ -1,1 +1,1 @@
-Round Missouri Supplemental Nursing Care deficits to the nearest dollar before applying the facility cap. Pay blind facility residents who meet the Supplemental Aid to the Blind need test the higher grant plus the personal needs allowance.
+Corrected Missouri nursing care rounding, let blind facility residents receive the higher grant they qualify for, and applied personal needs allowance exceptions.

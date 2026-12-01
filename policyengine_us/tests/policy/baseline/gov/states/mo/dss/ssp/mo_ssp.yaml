@@ -813,3 +813,134 @@
     mo_ssp_eligible: true
     mo_ssp_personal_needs_allowance: 50
     mo_ssp: 499  # $449 + $50 personal needs allowance.
+
+- name: SNC rounds an exact half dollar after subtracting decimal amounts.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    mo_snc_countable_income: 1022.57
+    mo_snc_facility_base_charge: 1050.07
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+  output:
+    # $1,050.07 - $1,022.57 = $27.50, which rounds to $28; $28 + $50 = $78.
+    mo_ssp: 78
+
+- name: A blind facility resident with no SNC shortfall can receive SAB.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 50}
+    is_blind: {2026: true}
+    ssi: 500
+    mo_snc_facility_base_charge: 500
+    mo_ssp_living_arrangement: SNF_OR_ICF_NON_MEDICAID
+  output:
+    # $500 - $500 leaves no facility need. $949 - $500 = $449 in SAB.
+    mo_ssp_eligible: true
+    mo_ssp: 449
+    mo_ssp_personal_needs_allowance: 0
+
+- name: A blind facility resident aged 20 can receive SAB.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 20}
+    is_blind: {2026: true}
+    ssi: 500
+    mo_snc_facility_base_charge: 1000
+    mo_ssp_living_arrangement: SNF_OR_ICF_NON_MEDICAID
+  output:
+    # Age 20 meets the SAB minimum of 18. The SNC minimum is 21.
+    # $949 - $500 = $449 in SAB with no SNC allowance.
+    mo_ssp_eligible: true
+    mo_ssp: 449
+    mo_ssp_personal_needs_allowance: 0
+
+- name: The SAB need test applies individually to married facility residents.
+  period: 2026-07
+  input:
+    people:
+      first:
+        age: {2026: 75}
+        is_blind: {2026: true}
+        ssi: 0
+        social_security: {2026: 12875.88}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1150
+      second:
+        age: {2026: 75}
+        is_blind: {2026: true}
+        is_tax_unit_spouse: {2026: true}
+        ssi: 0
+        social_security: {2026: 12876}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1150
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      household:
+        members: [first, second]
+        state_code: {2026: MO}
+  output:
+    # $12,875.88 / 12 = $1,072.99: SAB pays $949 + $50 = $999.
+    # $12,876 / 12 = $1,073: SNC pays ($1,150 - $1,073) + $50 = $127.
+    mo_sab_countable_income: [1072.99, 1073]
+    mo_ssp: [999, 127]
+
+- name: SNC can exceed a positive SAB amount.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 50}
+    is_blind: {2026: true}
+    ssi: 900
+    mo_snc_facility_base_charge: 1100
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+  output:
+    # $949 - $900 = $49 in SAB. The $200 SNC deficit is capped at $156.
+    # $156 + $50 = $206.
+    mo_ssp: 206
+
+- name: A positive deficit below half a dollar leaves only the SNC allowance.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 500
+    mo_snc_facility_base_charge: 500.49
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+  output:
+    # $500.49 - $500 = $0.49, which rounds to $0; $0 + $50 = $50.
+    mo_ssp: 50
+
+- name: A blind resident in DMH alternate care receives no allowance.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 50}
+    is_blind: {2026: true}
+    ssi: 500
+    mo_snc_facility_base_charge: 1000
+    mo_ssp_living_arrangement: SNF_OR_ICF_NON_MEDICAID
+    mo_ssp_is_dmh_alternate_care: true
+  output:
+    # max($390, $949 - $500) = $449. The DMH placement excludes the $50.
+    mo_ssp: 449
+    mo_ssp_personal_needs_allowance: 0
+
+- name: Other public personal-expense funds exclude the Missouri allowance.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 50}
+    is_blind: {2026: true}
+    ssi: 500
+    mo_snc_facility_base_charge: 1000
+    mo_ssp_living_arrangement: SNF_OR_ICF_NON_MEDICAID
+    mo_ssp_receives_other_personal_expense_funds: true
+  output:
+    # max($390, $949 - $500) = $449. The other program already supplies funds.
+    mo_ssp: 449
+    mo_ssp_personal_needs_allowance: 0

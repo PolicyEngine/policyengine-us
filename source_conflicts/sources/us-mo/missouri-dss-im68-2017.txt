@@ -1,0 +1,6 @@
+Source: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_17/im068_17.html
+Retrieved: 2026-12-01
+SHA-256 of retrieved HTML: dc9e33f7b7398fa84152f44d2ae8d9eb60acc31f6af488c2848b70749653e404
+Text excerpt from Discussion, with HTML removed and whitespace normalized.
+
+Effective July 1, 2017, the maximum grant for SAB and BP increases from $728 to $738.
