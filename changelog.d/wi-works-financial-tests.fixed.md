@@ -1,0 +1,1 @@
+Wisconsin Works now adopts the new poverty guidelines in February. The financial tests exclude dependent children's earnings, count adult SSI, and include net equity in real estate other than the homestead.

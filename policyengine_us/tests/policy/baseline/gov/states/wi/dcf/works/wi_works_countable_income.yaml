@@ -1,11 +1,14 @@
-- name: Case 1, earned income only.
+- name: Case 1, a minor tax unit head's earnings count.
   period: 2025-01
   input:
     state_code: WI
+    age: 17
+    is_tax_unit_head_or_spouse: true
     tanf_gross_earned_income: 1_000
     tanf_gross_unearned_income: 0
     child_support_received: 0
   output:
+    # All $1,000 of the minor tax unit head's wages count.
     wi_works_countable_income: 1_000
 
 - name: Case 2, unearned income only.
@@ -47,3 +50,86 @@
     state_code: CA
   output:
     wi_works_countable_income: 0
+
+- name: Disregard a dependent child's wages.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age:
+          2026: 33
+        is_tax_unit_head_or_spouse:
+          2026: true
+        tanf_gross_earned_income: 1_800
+      child:
+        age:
+          2026: 17
+        is_tax_unit_head_or_spouse:
+          2026: false
+        tanf_gross_earned_income: 400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: WI
+  output:
+    # $1,800 + $0 for the child's wages is below the $2,074 limit.
+    wi_works_countable_income: 1_800
+    wi_works_income_eligible: true
+    wi_works: 653
+
+- name: Count adult SSI and disregard child SSI.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age:
+          2026: 33
+        is_tax_unit_head_or_spouse:
+          2026: true
+        tanf_gross_earned_income:
+          2026-02: 2_300
+          2026-03: 2_300
+      spouse:
+        age:
+          2026: 32
+        is_tax_unit_head_or_spouse:
+          2026: true
+        ssi:
+          2026-02: 1_000
+          2026-03: 1_000
+      child:
+        age:
+          2026: 17
+        is_tax_unit_head_or_spouse:
+          2026: false
+        ssi:
+          2026-02: 0
+          2026-03: 400
+      other_child:
+        age:
+          2026: 8
+        is_tax_unit_head_or_spouse:
+          2026: false
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, child, other_child]
+    households:
+      household:
+        members: [parent, spouse, child, other_child]
+        state_code:
+          2026: WI
+  output:
+    # $2,300 + $1,000 for the adult + $0 for the child exceeds $3,168.
+    wi_works_countable_income:
+      2026-02: 3_300
+      2026-03: 3_300
+    wi_works_income_eligible:
+      2026-02: false
+      2026-03: false
+    wi_works:
+      2026-02: 0
+      2026-03: 0

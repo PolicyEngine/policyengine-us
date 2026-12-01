@@ -3,17 +3,17 @@
   input:
     state_code: WI
     wi_works_countable_income: 1_000
-    spm_unit_fpg: 18_000  # Annual FPL, monthly = 1500
+    spm_unit_size: 1
   output:
-    # Income limit = 1500 * 1.15 = 1725
+    # The 2024 guideline of $15,060 gives $1,443.25 at 115% per month.
     wi_works_income_eligible: true
 
-- name: Case 2, income at exactly 115% FPL.
+- name: Case 2, income at the published whole-dollar limit.
   period: 2025-01
   input:
     state_code: WI
-    wi_works_countable_income: 1_725
-    spm_unit_fpg: 18_000
+    wi_works_countable_income: 1_443
+    spm_unit_size: 1
   output:
     wi_works_income_eligible: true
 
@@ -21,8 +21,8 @@
   period: 2025-01
   input:
     state_code: WI
-    wi_works_countable_income: 1_726
-    spm_unit_fpg: 18_000
+    wi_works_countable_income: 1_444
+    spm_unit_size: 1
   output:
     wi_works_income_eligible: false
 
@@ -31,7 +31,7 @@
   input:
     state_code: WI
     wi_works_countable_income: 0
-    spm_unit_fpg: 18_000
+    spm_unit_size: 1
   output:
     wi_works_income_eligible: true
 
@@ -41,3 +41,36 @@
     state_code: CA
   output:
     wi_works_income_eligible: false
+
+- name: The new guideline applies in February.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 33
+        is_tax_unit_head_or_spouse:
+          2026: true
+        tanf_gross_earned_income:
+          2026-01: 2_050
+          2026-02: 2_050
+      child:
+        age:
+          2026: 17
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: WI
+  output:
+    # DCF's two-person limits are $2,027 in January and $2,074 in February.
+    # $2,027 < $2,050 < $2,074, so only February pays the $653 CSJ grant.
+    wi_works_income_eligible:
+      2026-01: false
+      2026-02: true
+    wi_works:
+      2026-01: 0
+      2026-02: 653
