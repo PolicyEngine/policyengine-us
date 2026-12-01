@@ -27,3 +27,55 @@
     state_code: NM
   output:
     nm_works_countable_non_liquid_resources: 0
+
+- name: Separate vacant parcel puts a parent and child over the non-liquid limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+        household_other_real_estate_equity: {2026: 2_001}
+  output:
+    # $2,001 equity + $0 liquid resources = $2,001. The non-liquid
+    # equity exceeds the $2,000 limit, so the grant is $0.
+    nm_works_countable_non_liquid_resources: 2_001
+    nm_works_countable_resources: 2_001
+    nm_works_resources_eligible: false
+    nm_works_eligible: false
+    nm_works: 0
+
+- name: Separate vacant parcel at the non-liquid limit allows a grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        home_equity: {2026: 250_000}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+        household_other_real_estate_equity: {2026: 2_000}
+        household_vehicles_equity: {2026: 18_000}
+  output:
+    # Only the $2,000 parcel equity counts. $2,000 + $0 liquid resources
+    # = $2,000. The two-person grant is $439 - $0 income = $439.
+    nm_works_countable_non_liquid_resources: 2_000
+    nm_works_countable_resources: 2_000
+    nm_works_resources_eligible: true
+    nm_works_eligible: true
+    nm_works: 439

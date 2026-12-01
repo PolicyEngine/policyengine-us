@@ -14,13 +14,8 @@ class nm_works_countable_non_liquid_resources(Variable):
     )
     defined_for = StateCode.NM
 
-    def formula(spm_unit, period, parameters):
-        # 8.102.510.9 and 8.102.510.10 NMAC make non-liquid resources a
-        # program-specific concept: the home is excluded, and vehicles used for
-        # transportation to work, school, or other daily living activities are
-        # excluded. Current inputs do not distinguish exempt home value from
-        # other real property, or exempt transportation vehicles from countable
-        # recreational vehicles/equipment. Keep the state-specific concept in
-        # policy code, but conservatively assign zero until those non-exempt
-        # signals are modeled explicitly.
-        return 0
+    def formula_2024_07_01(spm_unit, period):
+        # 8.102.510.8 and 8.102.510.9(A) NMAC count available real property by equity.
+        return spm_unit.household(
+            "household_other_real_estate_equity", period.this_year
+        )

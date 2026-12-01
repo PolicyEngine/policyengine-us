@@ -51,3 +51,43 @@
     is_demographic_tanf_eligible: false
   output:
     nm_works_eligible: false
+
+- name: Pregnancy alone with month two or no reported month is ineligible
+  period: 2026-10
+  input:
+    age: {2026: 30}
+    state_code: {2026: NM}
+    is_pregnant: {2026: true}
+    current_pregnancy_month:
+      2026-10: 2
+  output:
+    # October's month 2 and November's default month 0 are both below 7.
+    # The pregnancy-only route fails, so both grants are $0.
+    nm_works_eligible:
+      2026-10: false
+      2026-11: false
+    nm_works:
+      2026-10: 0
+      2026-11: 0
+
+- name: Pregnancy alone qualifies starting in month seven
+  period: 2026-10
+  input:
+    age: {2026: 30}
+    state_code: {2026: NM}
+    is_pregnant: {2026: true}
+    current_pregnancy_month:
+      2026-08: 6
+      2026-09: 7
+      2026-10: 8
+  output:
+    # Month 6 is below 7, so the grant is $0. From month 7 the
+    # one-person grant is $327 - $0 income = $327.
+    nm_works_eligible:
+      2026-08: false
+      2026-09: true
+      2026-10: true
+    nm_works:
+      2026-08: 0
+      2026-09: 327
+      2026-10: 327
