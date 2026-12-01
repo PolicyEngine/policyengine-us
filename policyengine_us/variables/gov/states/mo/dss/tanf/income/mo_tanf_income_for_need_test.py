@@ -8,14 +8,16 @@ class mo_tanf_income_for_need_test(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310",
+        "https://www.sos.mo.gov/cmsimages/adrules/csr/current/13csr/13c40-2.pdf#page=36",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-010-10/",
+        "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-25/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-20/",
     )
     defined_for = StateCode.MO
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mo.dss.tanf.earned_income_disregard
+        gov = parameters(period).gov
+        p = gov.states.mo.dss.tanf.earned_income_disregard.two_thirds_disregard
         # 13 CSR 40-2.310(11): the Standard of Need test counts total
         # income "without application of the earned income disregards
         # provided for in paragraphs (9)(A)2.-5." — no work expense,
@@ -29,23 +31,35 @@ class mo_tanf_income_for_need_test(Variable):
         # history and are not modeled.
         gross_earned = spm_unit("mo_tanf_gross_earned_income", period)
         gross_unearned = spm_unit("mo_tanf_gross_unearned_income", period)
-        # Apply the (9)(D) disregard in the need test while the earner has
-        # months left under DSS Manual 0210.015.30.20. Start from the unit's
-        # gross earnings and remove the counted earnings of each earner
-        # who has reached the limit from the disregard base.
         person = spm_unit.members
-        months_used = person("mo_tanf_two_thirds_disregard_months_used", period)
-        limit_reached = months_used >= p.two_thirds_disregard.max_months
         member = person("mo_tanf_is_assistance_unit_member", period)
         exempt = person("is_mo_tanf_earned_income_exempt", period)
+        counted = member & ~exempt
         earned = person("tanf_gross_earned_income", period)
-        earnings_without_disregard = spm_unit.sum(
-            where(limit_reached & member & ~exempt, earned, 0)
+
+        # DSS Manual 0210.015.25 caps expenses at income from the same
+        # source. Treat an override of a person's total as a single amount.
+        sources = getattr(gov.hhs.tanf.cash.income.sources, "earned", ())
+        source_income = [person(source, period) for source in sources]
+        nonnegative_earned = where(
+            earned == sum(source_income),
+            sum(max_(amount, 0) for amount in source_income),
+            max_(earned, 0),
         )
-        earnings_eligible_for_disregard = (
-            gross_earned - earnings_without_disregard
-        ).astype(gross_earned.dtype)
-        two_thirds = earnings_eligible_for_disregard * p.two_thirds_disregard.percentage
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        counted_earned = where(is_enrolled, gross_earned - two_thirds, gross_earned)
-        return counted_earned + gross_unearned
+        earned_by_member = nonnegative_earned * counted
+
+        # Unit earnings supplied without a person breakdown use unit enrollment.
+        signed_member_total = spm_unit.sum(earned * counted).astype(gross_earned.dtype)
+        unattributed = gross_earned - signed_member_total
+        earned_after_expenses = max_(spm_unit.sum(earned_by_member) + unattributed, 0)
+        enrolled = spm_unit("is_tanf_enrolled", period)
+        eligible_unattributed = where(enrolled, max_(unattributed, 0), 0)
+
+        months_used = person("mo_tanf_two_thirds_disregard_months_used", period)
+        qualifies = person("mo_tanf_qualifies_for_two_thirds_disregard", period)
+        eligible_earned = (
+            spm_unit.sum(earned_by_member * qualifies * (months_used < p.max_months))
+            + eligible_unattributed
+        )
+        disregard = min_(eligible_earned, earned_after_expenses) * p.percentage
+        return earned_after_expenses - disregard + gross_unearned

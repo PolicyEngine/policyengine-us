@@ -76,3 +76,42 @@
   output:
     # $600 counts in full and $300 - ($300 x 2/3) leaves $100.
     mo_tanf_income_for_need_test: 700
+
+- name: An exhausted earner's business loss cannot shelter another person's income
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: 30
+        employment_income_before_lsr: 1800
+        pension_income: 9840
+        mo_tanf_two_thirds_disregard_months_used: 11
+      business_owner:
+        age: 30
+        self_employment_income_before_lsr: -720
+        mo_tanf_two_thirds_disregard_months_used: 12
+      child: {age: 5, is_tax_unit_dependent: true}
+    households:
+      family: {members: &loss_family [worker, business_owner, child], state_code: MO}
+    tax_units:
+      family: {members: *loss_family}
+    spm_units:
+      family: {members: *loss_family, is_tanf_enrolled: true}
+  output:
+    # The business contributes $0. $150 - ($150 x 2/3) + $820 = $870,
+    # which exceeds the three-person standard of $846.
+    mo_tanf_standard_of_need: 846
+    mo_tanf_income_for_need_test: 870
+    mo_tanf_standard_of_need_test: false
+
+- name: A business loss cannot reduce wages from another source for the same earner
+  period: 2026-01
+  input:
+    state_code: MO
+    mo_tanf_is_assistance_unit_member: true
+    is_tanf_enrolled: true
+    employment_income_before_lsr: 3600
+    self_employment_income_before_lsr: -720
+  output:
+    # The business contributes $0 and $300 of wages less $200 leaves $100.
+    mo_tanf_income_for_need_test: 100

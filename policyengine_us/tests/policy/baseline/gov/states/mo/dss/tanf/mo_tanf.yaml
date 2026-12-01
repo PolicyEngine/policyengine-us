@@ -183,3 +183,58 @@
     mo_tanf: {2025-12: 124, 2026-01: 0}
     mo_tanf_countable_income: {2025-12: 110, 2026-01: 510}
     mo_tanf_eligible: {2025-12: true, 2026-01: false}
+
+- name: Two-thirds resumes when the prior grant was within four months
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-02: 600, 2026-03: 600}
+        mo_tanf_two_thirds_disregard_months_used: {2026-02: 2, 2026-03: 2}
+        mo_tanf_months_since_two_thirds_disregard_with_grant: {2026-02: 4, 2026-03: 5}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family:
+        members: &reapplying_family [parent, child]
+        is_tanf_enrolled: {2026-02: false, 2026-03: false}
+    tax_units:
+      family: {members: *reapplying_family}
+    households:
+      family: {members: *reapplying_family, state_code: {2026: MO}}
+  output:
+    # After three months off, $600 x 2/3 + $90 = $490. The need test
+    # counts $600 - $400 = $200. The full-month grant is $234 - $110 = $124.
+    # If no grant was paid in February, by March the prior grant is five
+    # months back. The applicant deduction is $90 + $30 + $480 / 3 = $280.
+    # Need-test income is $600 and $320 of countable income exceeds $234.
+    mo_tanf_earned_income_deductions_person: {2026-02: [490, 0], 2026-03: [280, 0]}
+    mo_tanf_income_for_need_test: {2026-02: 200, 2026-03: 600}
+    mo_tanf_countable_income: {2026-02: 110, 2026-03: 320}
+    mo_tanf_eligible: {2026-02: true, 2026-03: false}
+    mo_tanf: {2026-02: 124, 2026-03: 0}
+
+- name: Approval keeps the applicant deductions for the same job
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026-01: 390, 2026-02: 390}
+        mo_tanf_employment_started_off_assistance: {2026-01: true, 2026-02: true}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family:
+        members: &approved_family [parent, child]
+        is_tanf_enrolled: {2026-01: false, 2026-02: true}
+    tax_units:
+      family: {members: *approved_family}
+    households:
+      family: {members: *approved_family, state_code: {2026: MO}}
+  output:
+    # $90 + $30 + ($390 - $90 - $30) / 3 = $210 in both months.
+    # The need test counts $390 and the grant is $234 - ($390 - $210) = $54.
+    mo_tanf_earned_income_deductions_person: {2026-01: [210, 0], 2026-02: [210, 0]}
+    mo_tanf_income_for_need_test: {2026-01: 390, 2026-02: 390}
+    mo_tanf_countable_income: {2026-01: 180, 2026-02: 180}
+    mo_tanf: {2026-01: 54, 2026-02: 54}

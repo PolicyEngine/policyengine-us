@@ -1,1 +1,1 @@
-Missouri Temporary Assistance now stops applying the two-thirds earnings disregard after 12 months of use. The limit applies separately to each earner in the grant calculation and standard-of-need test.
+Corrected Missouri Temporary Assistance's grant and standard-of-need calculations for the per-earner two-thirds earnings disregard, including its 12-month limit, employment and reinstatement rules, and the need test's treatment of business losses.
