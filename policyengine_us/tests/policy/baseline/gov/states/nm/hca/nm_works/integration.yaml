@@ -515,3 +515,66 @@
     nm_works_net_income_eligible: true
     nm_works_eligible: true
     nm_works: 746.5
+
+- name: A 17-year-old dependent's wages do not reduce the family's grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_tax_unit_head: true
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # The child's $2,400 / 12 = $200 per month is exempt under 8.102.520.9(I) NMAC.
+    # With $0 countable income, the two-person grant is $439 - $0 = $439.
+    nm_works_gross_income: 0
+    nm_works_countable_earned_income: 0
+    nm_works_countable_income: 0
+    nm_works: 439
+
+- name: An 18-year-old non-student dependent's wages count in gross income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_tax_unit_head: true
+      older_child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        employment_income_before_lsr: 2_400
+      younger_child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code: NM
+  output:
+    # Each child earns $2,400 / 12 = $200 per month.
+    # The gross income is $0 + $200 + $0 under 8.102.520.9(I) NMAC.
+    nm_works_gross_income: 200
+    nm_works_earned_income_person: [0, 200, 0]

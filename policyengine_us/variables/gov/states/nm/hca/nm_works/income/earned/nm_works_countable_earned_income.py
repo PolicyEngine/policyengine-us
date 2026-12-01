@@ -11,7 +11,7 @@ class nm_works_countable_earned_income(Variable):
     defined_for = StateCode.NM
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = add(spm_unit, period, ["nm_works_earned_income_person"])
         earned_deduction = add(
             spm_unit, period, ["nm_works_earned_income_deduction_person"]
         )
