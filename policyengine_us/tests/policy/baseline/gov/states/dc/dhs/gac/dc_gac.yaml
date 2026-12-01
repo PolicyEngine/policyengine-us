@@ -64,7 +64,7 @@
         age: 17
         employment_income: 3_600 # $300 monthly 
         is_tax_unit_dependent: true
-        monthly_hours_worked: 120 * 12
+        monthly_hours_worked: 120
         is_full_time_student: false
         is_related_to_head_or_spouse: false
     spm_units:
@@ -81,6 +81,7 @@
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
     dc_gac_standard_payment: 450
-    dc_gac_countable_income: 292.5
+    # $300 - $7.50 - ($300 × 7.65%) = $269.55.
+    dc_gac_countable_income: 269.55
     dc_gac_eligible: true
-    dc_gac: 157.5
+    dc_gac: 180.45 # $450 - $269.55.

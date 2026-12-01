@@ -3,7 +3,7 @@
   input:
     dc_tanf_gross_earned_income: 100
     is_full_time_student: true
-    monthly_hours_worked: 120 * 12
+    monthly_hours_worked: 120
     dc_gac_eligible_child: true
     state_code: DC
   output:
@@ -14,7 +14,7 @@
   input:
     dc_tanf_gross_earned_income: 100
     is_full_time_student: false
-    monthly_hours_worked: 120 *12
+    monthly_hours_worked: 120
     dc_gac_eligible_child: false
     state_code: DC
   output:
@@ -25,8 +25,79 @@
   input:
     dc_tanf_gross_earned_income: 100
     is_full_time_student: false
-    monthly_hours_worked: 120 * 12
+    monthly_hours_worked: 120
     dc_gac_eligible_child: true
     state_code: DC
   output:
     dc_gac_earned_income_after_disregard_person: 92.5
+
+- name: A child at the gross limit receives the employee payroll tax disregard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 6_048
+        monthly_hours_worked: 160
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # $504 - $7.50 - ($504 × 6.2%) - ($504 × 1.45%) = $457.944.
+    dc_gac_income_eligible: true
+    dc_gac_earned_income_after_disregard_person: [0, 457.94]
+    dc_gac_countable_income: 457.94
+    dc_gac: 46.06 # $504 - $457.944, to the cent.
+
+- name: The earnings disregard changes at 120 average monthly hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 3_600
+        monthly_hours_worked: 40
+        is_full_time_student: false
+      second_child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 3_600
+        monthly_hours_worked: 120
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [caretaker, child, second_child]
+    tax_units:
+      unit:
+        members: [caretaker, child, second_child]
+    households:
+      household:
+        members: [caretaker, child, second_child]
+        state_code: DC
+  output:
+    # The 40-hour child's $300 is fully disregarded. At 120 hours,
+    # $300 - $7.50 - ($300 × 7.65%) = $269.55.
+    dc_gac_earned_income_after_disregard_person: [0, 0, 269.55]
+    dc_gac_countable_income: 269.55

@@ -24,3 +24,33 @@
     dc_gac_countable_income: 2
   output:
     dc_gac_income_eligible: false
+
+- name: Gross earnings one dollar above the standard make the child ineligible
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 6_060
+        monthly_hours_worked: 160
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # $6,060 / 12 = $505, above the $504 standard before any disregards.
+    dc_gac_income_eligible: false
+    dc_gac_eligible: false
+    dc_gac: 0

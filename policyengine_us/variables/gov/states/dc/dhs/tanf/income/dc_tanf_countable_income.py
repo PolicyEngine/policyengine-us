@@ -7,19 +7,23 @@ class dc_tanf_countable_income(Variable):
     label = "DC Temporary Assistance for Needy Families (TANF) countable income"
     unit = USD
     definition_period = MONTH
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
+    )
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        income_sources = add(
-            spm_unit,
-            period,
-            [
-                "dc_tanf_countable_earned_income",
-                "dc_tanf_countable_unearned_income",
-            ],
+        person = spm_unit.members
+        gac_child = person("dc_gac_eligible_child", period)
+        person_earned_income = person(
+            "dc_tanf_earned_income_after_disregard_person", period
         )
-        # Exclude income from GAC, this only applies when the child in household is unrelated to
-        # the head or spouse
-        gac_countable_income = spm_unit("dc_gac_countable_income", period)
+        gac_earned_income = spm_unit.sum(where(gac_child, person_earned_income, 0))
+
+        earned_income = spm_unit("dc_tanf_countable_earned_income", period)
+        unearned_income = spm_unit("dc_tanf_countable_unearned_income", period)
         childcare_deduction = spm_unit("dc_tanf_childcare_deduction", period)
-        return max_(income_sources - gac_countable_income - childcare_deduction, 0)
+        return max_(
+            earned_income - gac_earned_income + unearned_income - childcare_deduction, 0
+        )

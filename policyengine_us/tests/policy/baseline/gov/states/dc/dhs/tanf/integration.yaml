@@ -184,9 +184,9 @@
         state_code: DC
   output:
     dc_tanf_assistance_unit_size: 2
-    # The GAC child's $400 a month of child support is not a TANF member's, so it is not disregarded.
-    dc_tanf_countable_unearned_income: 400 * 12
+    # The GAC child's $400 monthly child support counts in the GAC unit.
+    dc_tanf_countable_unearned_income: 0
     dc_gac_countable_income: 400 * 12
-    # (1_000 - 160) * (1 - 2/3) = 280 a month; the GAC child's income is then removed.
+    # The TANF member's earnings are ($1,000 - $160) × (1 - 2/3) = $280 monthly.
     dc_tanf_countable_income: 280 * 12
     dc_tanf: (629 - 280) * 12  # 4_188

@@ -1,0 +1,58 @@
+- name: Recurring workers' compensation counts for the child
+  period: 2026-01
+  absolute_error_margin: 3.75
+  input:
+    people:
+      caretaker:
+        age: 40
+        pension_income: 7_200
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        workers_compensation: 1_200
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The caretaker's $600 pension is excluded. The child's $100 may
+    # receive up to a $7.50 disregard, so countable income is $92.50–$100.
+    dc_gac_countable_unearned_income_person: [0, 96.25]
+    dc_gac_countable_income: 96.25
+    dc_gac: 407.75 # $504 - $96.25, the midpoint of the allowed range.
+
+- name: A child's rental loss cannot raise the grant
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        rental_income: -1_200
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The -$100 monthly rental income is floored at zero.
+    dc_gac_countable_unearned_income_person: [0, 0]
+    dc_gac_countable_income: 0
+    dc_gac: 504 # $504 - $0.

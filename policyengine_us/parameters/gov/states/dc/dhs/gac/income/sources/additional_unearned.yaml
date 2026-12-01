@@ -1,0 +1,11 @@
+description: The District of Columbia counts these additional unearned income sources under General Assistance for Children.
+values:
+  2001-01-01:
+    - workers_compensation
+metadata:
+  unit: list
+  period: month
+  label: DC GAC additional unearned income sources
+  reference:
+    - title: Code of the District of Columbia § 4-205.05(4)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05#(4)

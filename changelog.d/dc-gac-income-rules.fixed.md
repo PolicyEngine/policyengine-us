@@ -1,0 +1,1 @@
+Apply the gross income test, employee payroll tax disregard, and monthly work threshold for DC General Assistance for Children. Count recurring workers’ compensation and prevent rental losses from increasing grants.

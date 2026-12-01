@@ -27,3 +27,33 @@
     dc_tanf_childcare_deduction: 1_000
   output:
     dc_tanf_countable_income: 0
+
+- name: GAC wages and workers' compensation do not change TANF countable income
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+        pension_income: 1_200
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 3_600
+        monthly_hours_worked: 160
+        workers_compensation: 1_200
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The GAC child's wages and compensation are outside the TANF unit.
+    # The caretaker's pension is $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100

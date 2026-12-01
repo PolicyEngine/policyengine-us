@@ -1,0 +1,14 @@
+description: The average monthly TANF work threshold used to determine full-time employment for the District of Columbia General Assistance for Children earnings disregard.
+values:
+  1999-10-01: 120
+metadata:
+  unit: hour
+  period: month
+  label: DC GAC full-time work threshold
+  reference:
+    - title: Code of the District of Columbia § 4-205.05a(e) and (f)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(e)
+    - title: Code of the District of Columbia § 4-205.19b(b)(1)(B), TANF monthly work equivalent
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19b#(b)(1)(B)
+    - title: D.C. Law 12-241, Self-Sufficiency Promotion Amendment Act of 1998
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/12-241.pdf#page=16
