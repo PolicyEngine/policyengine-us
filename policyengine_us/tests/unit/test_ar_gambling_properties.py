@@ -9,7 +9,7 @@ Each test evaluates every point of a winnings x losses grid in one vectorized
 simulation, so the properties hold for all grid inputs rather than for a few
 examples:
 
-- the deduction equals min(losses, winnings) summed over the tax unit;
+- each single filer's deduction equals min(losses, winnings);
 - it is non-negative, never exceeds winnings or losses, and rises with each;
 - it does not depend on Arkansas AGI (no 2% floor) or on the year;
 - it agrees with the federal wagering losses deduction, which applies the

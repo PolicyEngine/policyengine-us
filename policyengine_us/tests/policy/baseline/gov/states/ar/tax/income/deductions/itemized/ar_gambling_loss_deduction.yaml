@@ -94,3 +94,24 @@
     state_code: TX
   output:
     ar_gambling_loss_deduction: 0
+
+- name: A dependent's losses cannot offset the Arkansas filer's winnings
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        gambling_winnings: 5_000
+      child:
+        age: 17
+        gambling_losses: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    # The filer has no losses. The deduction is min(0, 5,000) = 0.
+    ar_gambling_loss_deduction: 0
