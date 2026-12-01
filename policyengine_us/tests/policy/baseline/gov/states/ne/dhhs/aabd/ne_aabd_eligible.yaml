@@ -131,3 +131,79 @@
         state_code: NE
   output:
     ne_aabd_eligible: true
+
+- name: Reported SSI with resources totaling exactly $2,000
+  period: 2026-01
+  input: &reported_ssi
+    age: {2026: 75}
+    state_code: {2026: NE}
+    receives_ssi: true
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    bank_account_assets: {2026: 1516.17}
+    stock_assets: {2026: 116.41}
+    bond_assets: {2026: 367.42}
+  output:
+    # $1,516.17 + $116.41 + $367.42 = $2,000. Grant is $1,236 - $994.
+    ne_aabd_eligible: true
+    ne_aabd: 242
+
+- name: Reported SSI with resources one cent over $2,000
+  period: 2026-01
+  input:
+    <<: *reported_ssi
+    bond_assets: {2026: 367.43}
+  output:
+    # $1,516.17 + $116.41 + $367.43 = $2,000.01, above the limit.
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Couple with resources totaling exactly $3,000
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: {2026: 75}
+        ssi: 0
+        bank_account_assets: {2026: 1065.30}
+        stock_assets: {2026: 1683.84}
+      second:
+        age: {2026: 75}
+        ssi: 0
+        bond_assets: {2026: 250.86}
+    marital_units:
+      marriage: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: NE}}
+  output:
+    # $1,065.30 + $1,683.84 + $250.86 = $3,000. Grant is $887 / 2 each.
+    ne_aabd_eligible: [true, true]
+    ne_aabd: [443.5, 443.5]
+
+- name: Assisted living resident who declines payable SSI
+  period: 2026-01
+  input: &declines_ssi
+    age: {2026: 75}
+    state_code: {2026: NE}
+    takes_up_ssi_if_eligible: {2026: false}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $994 of SSI would be payable at zero income. The SSI application
+    # requirement prevents a $1,236 state-only grant.
+    ssi_if_takes_up: 994
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: SSI take-up does not bar a grant when no federal benefit is payable
+  period: 2026-01
+  input:
+    <<: *declines_ssi
+    social_security_retirement: {2026: 12168}
+  output:
+    # $12,168 / 12 - $20 = $994. SSI pays $0. The state pays $1,236 - $994.
+    ssi_if_takes_up: 0
+    ne_aabd_eligible: true
+    ne_aabd: 242

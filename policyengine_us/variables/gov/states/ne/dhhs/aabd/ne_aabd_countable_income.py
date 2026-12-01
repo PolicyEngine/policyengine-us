@@ -19,13 +19,16 @@ class ne_aabd_countable_income(Variable):
     def formula_2022_06_06(person, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.aabd.income_disregard
         year = period.this_year
-        earned = add(
+        annual_earned = add(
             person,
-            period,
+            year,
             ["employment_income", "total_self_employment_income", "farm_income"],
-            options=[DIVIDE],
         )
-        unearned = person("ssi_unearned_income", period, options=[DIVIDE])
+        annual_unearned = person("ssi_unearned_income", year)
+        # Keep annual cents before converting to monthly dollars so float32
+        # sums and division do not create a positive grant at the cutoff.
+        earned = np.round(annual_earned.astype(float), 2) / MONTHS_IN_YEAR
+        unearned = np.round(annual_unearned.astype(float), 2) / MONTHS_IN_YEAR
         is_blind = person("is_blind", year)
         joint_budget = person("ne_aabd_couple_rate_applies", period)
         earned = where(joint_budget, _ssi_couple_total(person, year, earned), earned)

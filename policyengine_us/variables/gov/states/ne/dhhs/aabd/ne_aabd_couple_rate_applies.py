@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
+from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_eligible import (
+    _ne_aabd_meets_non_ssi_conditions,
+    ne_aabd_eligible,
+)
 
 
 class ne_aabd_couple_rate_applies(Variable):
@@ -11,6 +15,7 @@ class ne_aabd_couple_rate_applies(Variable):
     definition_period = MONTH
     defined_for = StateCode.NE
     reference = (
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%203%20%2806-06-2022%29.pdf#page=10",
         "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=130",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=2",
     )
@@ -37,3 +42,21 @@ class ne_aabd_couple_rate_applies(Variable):
             _ssi_couple_total(person, period.this_year, is_independent.astype(int)) == 2
         )
         return joint_claim & both_ssi_eligible & both_independent
+
+    def formula_2022_06_06(person, period):
+        year = period.this_year
+        arrangement = person("ne_aabd_living_arrangement", period)
+        independent = arrangement == arrangement.possible_values.INDEPENDENT
+        state_candidate = independent & _ne_aabd_meets_non_ssi_conditions(
+            person, period
+        )
+        both_state_candidates = _ssi_couple_total(person, year, state_candidate) == 2
+
+        # 469 NAC 3-004.02(B)(iv) combines eligible independent spouses.
+        receives_ssi = ne_aabd_eligible.formula(person, period)
+        either_receives_ssi = _ssi_couple_total(person, year, receives_ssi) > 0
+        return where(
+            either_receives_ssi,
+            ne_aabd_couple_rate_applies.formula(person, period),
+            both_state_candidates,
+        )
