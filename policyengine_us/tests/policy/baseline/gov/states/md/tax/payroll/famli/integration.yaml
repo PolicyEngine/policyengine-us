@@ -7,6 +7,7 @@
   period: 2026
   input:
     employment_income: 50_000
+    employer_state_payroll_premium_deduction_share: 0
     state_code: MD
     income_tax_before_refundable_credits: 0
     household_state_tax_before_refundable_credits: 0
@@ -15,6 +16,8 @@
     household_benefits: 0
     household_health_costs: 0
   output:
+    # The contribution rate is zero before 2027, including for employers that elect to pay.
+    md_famli_employer_pickup: 0
     md_employee_state_payroll_tax: 0
     employee_state_payroll_tax: 0
     # 50,000 * 6.2% = 3,100; 50,000 * 1.45% = 725
@@ -181,3 +184,141 @@
     employee_state_payroll_tax: 0
     employer_additional_state_payroll_tax: 225
     employer_total_additional_state_payroll_tax: 225
+
+- name: Mandatory Maryland withholding enters the federal income-tax side of SALT.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    state_withheld_income_tax: 2_000
+    local_income_tax: 100
+    state_sales_tax: 500
+  output:
+    # max(2,000 + 100 + 50,000 * 0.45%, 500) = 2,325.
+    state_and_local_sales_or_income_tax: 2_325
+
+- name: TAXSIM employee FICA excludes Maryland withholding.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+  output:
+    # 50,000 * (6.2% + 1.45%) = 3,825. Maryland withholds another 225.
+    taxsim_tfica: 3_825
+    employee_payroll_tax: 4_050
+
+- name: Employer pickup enters federal wages and counts once in employer cost.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+    state_withheld_income_tax: 2_000
+    local_income_tax: 100
+    state_sales_tax: 500
+  output:
+    # 50,000 * 0.45% = 225 in added compensation, with no employer own share.
+    md_famli_employer_pickup: 225
+    payroll_tax_gross_wages: 50_225
+    irs_employment_income: 50_225
+    # 50,225 * 1.45% = 728.2625.
+    employee_medicare_tax: 728.2625
+    # 2,000 + 100 + 225 = 2,325.
+    state_and_local_sales_or_income_tax: 2_325
+    # 50,000 cash + 225 pickup + 50,225 * 7.65% + 42 FUTA + 221 SUTA.
+    employer_cost_of_employment: 54_330.2125
+
+- name: Maryland pickup uses wages after excludable dependent care.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 60_000
+    dependent_care_employer_benefits: 4_000
+    count_cdcc_eligible: 1
+    dependent_care_assistance_qualified_expenses: 4_000
+    state_withheld_income_tax: 0
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    employer_headcount: 15
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # All 4,000 is excludable. Pickup = (60,000 - 4,000) * 0.45% = 252.
+    # The employer's own 252 stays out of federal wages and the SALT amount.
+    md_famli_employer_pickup: 252
+    md_employer_famli_contribution: 504
+    payroll_tax_gross_wages: 56_252
+    irs_employment_income: 56_252
+    taxable_dependent_care_benefits: 0
+    state_and_local_sales_or_income_tax: 252
+
+- name: A negative explicit Maryland employer wage base produces no tax.
+  period: 2027
+  input:
+    state_code: MD
+    employer_headcount: 15
+    employer_total_md_famli_taxable_wages: -1_000
+  output:
+    # 0.45% * max(0, -1,000) = 0.
+    employer_total_additional_state_payroll_tax: 0
+    employer_total_state_payroll_tax: 0
+    employer_total_payroll_tax: 0
+
+- name: A negative Social Security fallback produces no Maryland contribution.
+  period: 2027
+  input:
+    state_code: MD
+    employer_headcount: 15
+    employer_total_taxable_earnings_for_social_security: -1_000
+  output:
+    # 0.45% * max(0, -1,000) = 0.
+    employer_total_additional_state_payroll_tax: 0
+    employer_total_state_payroll_tax: 0
+
+- name: The explicit Maryland aggregate includes fully taxable dependent care.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 60_000
+    dependent_care_employer_benefits: 4_000
+    dependent_care_assistance_qualified_expenses: 0
+    employer_headcount: 15
+    employer_total_taxable_earnings_for_social_security: 56_000
+    employer_total_md_famli_taxable_wages: 60_000
+  output:
+    # (56,000 + 4,000) * 0.45% = 270 in both paths.
+    md_employer_famli_contribution: 270
+    employer_total_additional_state_payroll_tax: 270
+
+- name: At the cap a large employer can pay both Maryland contributions.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 250_000
+    employer_headcount: 15
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # 192,300 * 0.9% = 1,730.70. Each half is 865.35.
+    md_employee_famli_contribution: 0
+    md_employer_famli_contribution: 1_730.70
+    md_famli_employer_pickup: 865.35
+
+- name: The Maryland aggregate uses a covered-wage-weighted deduction share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employer_headcount: 15
+    employer_total_md_famli_taxable_wages: 100_000
+    employer_state_payroll_premium_deduction_share: 0.7
+  output:
+    # (40,000 * 1 + 60,000 * 0.5) / 100,000 = 0.7.
+    # 100,000 * 0.45% own share + 100,000 * 0.45% * (1 - 0.7) = 585.
+    employer_total_additional_state_payroll_tax: 585

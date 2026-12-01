@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import get_override_branch
 
 
 class md_famli_taxable_wages(Variable):
@@ -8,11 +9,12 @@ class md_famli_taxable_wages(Variable):
     documentation = (
         "Wages subject to Maryland Family and Medical Leave Insurance "
         "contributions: Maryland unemployment insurance wages, capped at the "
-        "Social Security wage base. The model includes elective 401(k) "
-        "deferrals and taxable dependent care benefits and excludes qualifying "
-        "pre-tax deductions. Household state proxies work state, "
-        "and one person's wages proxy the cap that applies separately to each "
-        "job."
+        "Social Security wage base. The model excludes 401(k) deferrals paid "
+        "to qualified trusts and qualifying pre-tax deductions, and includes "
+        "taxable dependent care benefits. It measures the dependent care "
+        "exclusion for Maryland payroll before employer pickup. Household state "
+        "proxies work state, and the model applies a single wage cap to each "
+        "worker's combined wages."
     )
     definition_period = YEAR
     unit = USD
@@ -35,9 +37,35 @@ class md_famli_taxable_wages(Variable):
     def formula_2027_01_01(person, period, parameters):
         wages = person("employment_income", period)
         fica_deductions = person("fica_pre_tax_contributions", period)
-        taxable_childcare = person("taxable_dependent_care_benefits", period)
-        # Add back taxable dependent care before applying the wage floor.
-        covered_wages = max_(wages - fica_deductions + taxable_childcare, 0)
+        is_md = person.household("state_code", period) == StateCode.MD
+        deducted = person("state_payroll_premium_deduction_share", period)
+        benefits = person("dependent_care_employer_benefits", period)
+        if np.any(is_md & (deducted < 1)) and np.any(benefits > 0):
+            # Calculate the section 129 exclusion on pay before the pickup.
+            # The pickup itself depends on the Maryland wage base.
+            simulation = person.simulation
+            branch_name = "md_famli_before_employer_pickup"
+            branch = get_override_branch(
+                simulation,
+                branch_name,
+                period,
+                {"md_famli_employer_pickup": np.zeros_like(wages)},
+                inherit_calculated=False,
+            )
+            try:
+                taxable_childcare = branch.calculate(
+                    "taxable_dependent_care_benefits", period
+                )
+            finally:
+                del simulation.branches[branch_name]
+        else:
+            taxable_childcare = person("taxable_dependent_care_benefits", period)
+        deferrals = add(
+            person,
+            period,
+            ["traditional_401k_contributions", "roth_401k_contributions"],
+        )
+        covered_wages = max_(wages - fica_deductions + taxable_childcare - deferrals, 0)
         return min_(
             covered_wages, parameters(period).gov.irs.payroll.social_security.cap
         )

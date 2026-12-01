@@ -60,8 +60,8 @@
     traditional_401k_contributions: 4_000
     state_code: MD
   output:
-    # (60,000 - 5,000 - 1,000) * 0.9% * 50% = 243. The 401(k) deferral stays in.
-    md_employee_famli_contribution: 243
+    # (60,000 - 5,000 - 1,000 - 4,000) * 0.45% = 225.
+    md_employee_famli_contribution: 225
 
 - name: Case 7, no wages, no contribution.
   period: 2027
@@ -106,12 +106,12 @@
     # 50,000 * 0.45% = 225; 192,300 * 0.45% = 865.35
     md_employee_famli_contribution: [225, 865.35]
 
-- name: Case 11, a 401(k) deferral taken from salary stays in the contribution base.
+- name: Case 11, a 401(k) deferral paid to a qualifying trust reduces the contribution.
   period: 2027
   input:
     employment_income: 60_000
     traditional_401k_contributions: 4_000
     state_code: MD
   output:
-    # 60,000 * 0.9% * 50% = 270. Taking the deferral out would give 252.
-    md_employee_famli_contribution: 270
+    # (60,000 - 4,000) * 0.45% = 252.
+    md_employee_famli_contribution: 252

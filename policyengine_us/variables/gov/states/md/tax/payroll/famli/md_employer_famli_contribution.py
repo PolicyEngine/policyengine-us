@@ -25,10 +25,7 @@ class md_employer_famli_contribution(Variable):
         p = parameters(period).gov.states.md.tax.payroll.famli
         liable = person("employer_headcount", period) >= p.employer_headcount_threshold
         taxable_wages = person("md_famli_taxable_wages", period)
-        deducted = person("state_payroll_premium_deduction_share", period)
         employer_share = where(liable, 1 - p.employee_share, 0)
-        return (
-            p.total_rate
-            * taxable_wages
-            * (employer_share + (1 - deducted) * p.employee_share)
+        return p.total_rate * taxable_wages * employer_share + person(
+            "md_famli_employer_pickup", period
         )

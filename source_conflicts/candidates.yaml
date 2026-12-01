@@ -6118,14 +6118,16 @@ candidates:
   example: $60,000 of salary with a $4,000 deferral gives a $270 employee contribution under the regulation and guide,
     versus $252 if the deferral comes out.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/md/tax/payroll/famli/md_famli_taxable_wages.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10674
-  state: open
-  note: The model includes elective deferrals under the regulation and the employer guide. Whether the statute's trust
-    exclusion covers salary reductions remains open.
+  state: ruled
+  note: Section 8-101(aa)(3)(iv)1 expressly excludes payments to qualifying trusts made on the employee's behalf.
+    The exclusion turns on the recipient and purpose of the payment. It does not distinguish a salary reduction from
+    another payment to the trust. The regulation addresses deferred compensation generally. The guide's instruction
+    to include elective deferrals reaches payments that the statute specifically excludes.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:

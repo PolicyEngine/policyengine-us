@@ -10,8 +10,8 @@ class employer_total_additional_state_payroll_tax(Variable):
         "state unemployment insurance, from aggregate employer inputs. For "
         "programs where the law caps the employer's deduction from wages and "
         "the employer pays what it does not deduct, it applies the person's "
-        "state_payroll_premium_deduction_share to the whole payroll, as if "
-        "the employer deducts the same share for everyone."
+        "state_payroll_premium_deduction_share to the whole payroll. Supply "
+        "the common share or a covered-wage-weighted share for that program."
     )
     definition_period = YEAR
     unit = USD
@@ -86,7 +86,7 @@ class employer_total_additional_state_payroll_tax(Variable):
         )
 
         md_p = parameters(period).gov.states.md.tax.payroll.famli
-        md_wages = person("employer_total_md_famli_taxable_wages", period)
+        md_wages = max_(person("employer_total_md_famli_taxable_wages", period), 0)
         md_employer_share = where(
             headcount >= md_p.employer_headcount_threshold, 1 - md_p.employee_share, 0
         )

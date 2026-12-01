@@ -27,7 +27,8 @@ def tax_exempt_payroll_tax_gross_wages(person, period, parameters):
     fica_deductions = person("fica_pre_tax_contributions", period)
     exempt_income = payroll_tax_exempt_income(person, period, parameters)
     income = max_(0, employment_income - fica_deductions)
-    return max_(income - exempt_income, 0)
+    pickup = person("md_famli_employer_pickup", period)
+    return max_(income - exempt_income, 0) + pickup
 
 
 def create_tax_exempt() -> Reform:

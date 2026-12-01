@@ -14,8 +14,8 @@ wages, with a larger employer, and in Virginia, which has no such program.
 
 1. Nothing before 2027: both shares and the state payroll tax are zero in 2026.
 2. Base: taxable wages equal gross wages less excludable pre-tax deductions,
-   floored at zero and capped at the Social Security wage base. Taxable
-   dependent care benefits and 401(k) deferrals stay in.
+   and qualifying 401(k) deferrals, floored at zero and capped at the
+   Social Security wage base. Taxable dependent care benefits stay in.
 3. Default split and conservation: the employee pays 0.45% of the base at any
    employer. At 15 or more employees the two shares sum to 0.9% of the base.
    Below 15 the employer owes nothing when it deducts the full employee share.
@@ -125,12 +125,14 @@ def _gross_wages(worker, year):
     # These single workers have no qualifying care expenses. Their dependent
     # care benefits are taxable but the pre-start wage diagnostic excludes them.
     dependent_care = worker["dependent_care_employer_benefits"] if year < 2027 else 0
+    deferrals = worker["traditional_401k_contributions"] if year >= 2027 else 0
     return max(
         0.0,
         worker["employment_income"]
         - worker["pre_tax_health_insurance_premiums"]
         - worker["health_savings_account_payroll_contributions"]
-        - dependent_care,
+        - dependent_care
+        - deferrals,
     )
 
 
@@ -138,7 +140,7 @@ def _twins(worker, year):
     drawn = {
         **{name: worker[name] for name in DRAWN_INPUTS},
         # Match the per-worker wage base to compare the two employer paths.
-        "employer_total_taxable_earnings_for_social_security": min(
+        "employer_total_md_famli_taxable_wages": min(
             _gross_wages(worker, year), WAGE_BASE[year]
         ),
     }
@@ -159,7 +161,7 @@ def _twins(worker, year):
                 + worker["more_employees"],
             },
         ),
-        ("VA", drawn),
+        ("VA", {**drawn, "employer_total_md_famli_taxable_wages": 0}),
     ]
 
 
@@ -211,7 +213,7 @@ def _check_2027(batch):
     employee = _at(run, "md_employee_famli_contribution", AS_DRAWN)
     employer = _at(run, "md_employer_famli_contribution", AS_DRAWN)
 
-    # 2. Base, with the 401(k) deferrals left in.
+    # 2. Base, with qualifying 401(k) deferrals excluded.
     np.testing.assert_allclose(taxable, base, atol=TOLERANCE)
     assert (taxable >= 0).all() and (taxable <= cap + TOLERANCE).all()
 

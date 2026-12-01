@@ -8,8 +8,12 @@ class employer_total_md_famli_taxable_wages(Variable):
     documentation = (
         "Sum of Maryland FAMLI covered wages, capped at the annual Social "
         "Security wage base for each employee of the employer. Defaults to "
-        "the employer's total Social Security taxable earnings. Supply this "
-        "input directly when Maryland covered wages differ from that proxy."
+        "the employer's total Social Security taxable earnings as a proxy. "
+        "Supply this input directly when the bases differ, for example when "
+        "the Social Security total omits taxable dependent care or includes "
+        "401(k) deferrals to a qualifying trust. When deduction shares vary, "
+        "supply the Maryland covered-wage-weighted share to the employer-level "
+        "calculation."
     )
     definition_period = YEAR
     unit = USD
