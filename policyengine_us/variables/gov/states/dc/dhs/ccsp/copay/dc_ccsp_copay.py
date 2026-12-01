@@ -7,7 +7,10 @@ class dc_ccsp_copay(Variable):
     unit = USD
     label = "DC Child Care Subsidy Program (CCSP) copay"
     definition_period = MONTH
-    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/Sliding%20Fee%20Scale.pdf"
+    reference = (
+        "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/Sliding%20Fee%20Scale.pdf",
+        "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=28",
+    )
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
@@ -16,7 +19,12 @@ class dc_ccsp_copay(Variable):
         countable_income = spm_unit("dc_ccsp_countable_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
         income_eligible = countable_income < fpg * p.exempted_rate
-        exempted_eligible = qualified_need_eligible | income_eligible
+        job_search_exempt = spm_unit.any(
+            spm_unit.members("dc_ccsp_unemployment_job_search_eligible", period)
+        )
+        exempted_eligible = (
+            qualified_need_eligible | income_eligible | job_search_exempt
+        )
 
         total_copay = add(
             spm_unit,

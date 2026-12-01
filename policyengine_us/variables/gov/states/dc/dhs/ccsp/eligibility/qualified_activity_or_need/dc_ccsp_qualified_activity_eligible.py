@@ -27,9 +27,8 @@ class dc_ccsp_qualified_activity_eligible(Variable):
             > 0
         )
         is_full_time_student = person("is_full_time_student", period)
-        p = parameters(period).gov.states.dc.dhs.ccsp.eligibility
-        qualified_job_search = p.unemployment_compensation_qualifies & person(
-            "is_receiving_unemployment_compensation", period
+        qualified_job_search = person(
+            "dc_ccsp_unemployment_job_search_eligible", period
         )
         ineligible_parent = head_or_spouse & ~(
             is_working | is_full_time_student | qualified_job_search

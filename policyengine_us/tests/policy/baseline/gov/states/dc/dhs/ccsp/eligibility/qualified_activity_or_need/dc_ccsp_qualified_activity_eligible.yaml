@@ -105,13 +105,50 @@
       2024: DC
     is_tax_unit_head_or_spouse:
       2024: true
-    unemployment_compensation:
-      2024: 12_000
-    weeks_unemployed:
-      2024: 0
+    dc_ccsp_receives_unemployment_insurance: {2024-09: true, 2024-10: true}
   output:
-    # With $12,000 of unemployment compensation and no reported weeks, the
-    # model treats the parent as receiving it for all 12 months.
-    dc_ccsp_qualified_activity_eligible:
-      2024-09: false
-      2024-10: true
+    # The DC UI rule starts October 1, 2024.
+    dc_ccsp_qualified_activity_eligible: {2024-09: false, 2024-10: true}
+
+- name: Unemployment insurance paid by Virginia is not DC job search.
+  period: 2026-02
+  input:
+    state_code: {2026: DC}
+    is_tax_unit_head_or_spouse: {2026: true}
+    unemployment_compensation: {2026: 12000}
+    weeks_unemployed: {2026: 0}
+    dc_ccsp_receives_unemployment_insurance: false
+  output:
+    # The entire $12,000 is from Virginia and $0 is from DC.
+    dc_ccsp_qualified_activity_eligible: false
+
+- name: DC unemployment insurance qualifies in the month it was received.
+  period: 2026-02
+  input:
+    state_code: {2026: DC}
+    is_tax_unit_head_or_spouse: {2026: true}
+    unemployment_compensation: {2026: 100}
+    weeks_unemployed: {2026: 1}
+    dc_ccsp_receives_unemployment_insurance: {2026-02: true}
+  output:
+    # The only payment is $100 in February; January and March have $0.
+    dc_ccsp_qualified_activity_eligible: {2026-01: false, 2026-02: true, 2026-03: false}
+
+- name: DC unemployment insurance satisfies only the receiving caregiver's activity test.
+  period: 2026-02
+  input:
+    people:
+      receiving:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        dc_ccsp_receives_unemployment_insurance: true
+      other:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+    households:
+      household: {members: [receiving, other], state_code: {2026: DC}}
+    spm_units:
+      family: {members: [receiving, other]}
+  output:
+    # Only one of the two caregivers has qualifying activity.
+    dc_ccsp_qualified_activity_eligible: false

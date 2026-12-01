@@ -2404,6 +2404,33 @@ candidates:
     (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended version linked from the Division
     of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
+- id: us-dc:ccsp-age-termination-during-approved-period
+  program: child-care-subsidy
+  years:
+    from: 2024
+    type: program
+    note: The current DC manual was published October 1, 2024.
+  question: If adding a sibling extends approval past the child's 14th birthday (20th for a child with a disability),
+    does care end at the birthday or at redetermination?
+  sources:
+  - kind: regulation
+    citation: 45 CFR 98.21(a)(1)(ii)(F) and (a)(5)
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21
+  - kind: manual
+    citation: DC Child Care Subsidy Program Policy Manual, sections 6.1 and 10.1, PDF pages 30 and 37
+    url: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=30
+  readings:
+    regulation: A change in age does not end care between determinations, including in an extended eligibility period.
+    manual: Care ends immediately at age 14, or 20 for a child with a disability.
+  example: A child turns 14 before the family's extended redetermination. The model ends age eligibility at 14 under the
+    DC manual. Reading the federal rule to cover the extended period keeps the child eligible until redetermination.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/ccsp/eligibility/dc_ccsp_child_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11415
+  state: open
 - id: us-dc:eitc-joint-dependent-worksheet-omission
   program: income-tax
   years:

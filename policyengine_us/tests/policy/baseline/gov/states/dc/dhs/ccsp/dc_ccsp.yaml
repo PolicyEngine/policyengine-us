@@ -113,6 +113,7 @@
           2026: 0
         is_full_time_student:
           2026: false
+        dc_ccsp_receives_unemployment_insurance: true
         unemployment_compensation:
           2026: 12_000
         interest_income:
@@ -170,6 +171,7 @@
       child:
         age:
           2026: 13
+        dc_ccsp_child_in_approved_period: true
         is_tax_unit_dependent:
           2026: true
         immigration_status:
@@ -199,3 +201,60 @@
     dc_ccsp_copay: 0
     # 10 days x $36.74 = $367.40, below the $36,000 / 12 bill of $3,000.
     dc_ccsp: 367.40
+
+- name: A first-time 13-year-old applicant cannot use a sibling's approval.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 24000}}
+      enrolled_child:
+        age: {2026: 1}
+        childcare_attending_days_per_month: {2026: 10}
+        dc_ccsp_child_in_approved_period: true
+      new_applicant:
+        age: {2026: 13}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      household: {members: [parent, enrolled_child, new_applicant], state_code: {2026: DC}}
+    spm_units:
+      family:
+        members: [parent, enrolled_child, new_applicant]
+        dc_ccsp_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    tax_units:
+      family: {members: [parent, enrolled_child, new_applicant]}
+  output:
+    # The new applicant is 13 and fails the under-13 age test.
+    dc_ccsp_eligible_child: [false, true, false]
+    dc_ccsp_is_second_youngest_child: [false, false, false]
+    # Ten days at $98.65 for the toddler and no covered days for the applicant.
+    dc_ccsp_maximum_subsidy_amount: [0, 986.50, 0]
+    dc_ccsp: 986.50
+
+- name: DC unemployment insurance job search waives the copay above 150 percent FPG.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        dc_ccsp_receives_unemployment_insurance: true
+        unemployment_compensation: {2026: 12000}
+        interest_income: {2026: 40000}
+      child: {age: {2026: 1}, childcare_attending_days_per_month: {2026: 10}}
+    households:
+      household: {members: [parent, child], state_code: {2026: DC}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    tax_units:
+      family: {members: [parent, child]}
+  output:
+    # $40,000 / 12 = $3,333.33 and $40,000 / $21,640 is about 185% of FPG.
+    dc_ccsp_countable_income: 3333.33
+    dc_ccsp_qualified_activity_eligible: true
+    # Job search waives the 10 x $3.30 copay. The benefit is 10 x $98.65.
+    dc_ccsp_copay: 0
+    dc_ccsp: 986.50

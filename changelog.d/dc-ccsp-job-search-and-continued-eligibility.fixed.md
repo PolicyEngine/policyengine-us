@@ -1,1 +1,1 @@
-Count receipt of DC unemployment insurance as qualifying job search for the Child Care Subsidy Program. Keep children eligible if they turn 13 during their approved enrollment period.
+Count verified monthly DC unemployment insurance as qualifying job search with no copay, and preserve age eligibility during each child's approved subsidy period when they turn 13 or 19 with a disability.
