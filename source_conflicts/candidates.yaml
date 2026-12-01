@@ -3960,6 +3960,34 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
+- id: us-hi:child-care-subsidy-initial-income-limit
+  program: child-care-subsidies
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Which initial monthly income limits apply to Hawaii's Child Care Subsidy?
+  sources:
+  - kind: regulation
+    citation: HAR 17-798.3-9(b)(1) and Exhibit II, PDF pp. 19 and 73
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19
+  - kind: plan
+    citation: Hawaii FFY 2025–2027 CCDF State Plan, sections 2.2.4 and 3.1.1–3.1.2, pp. 20 and 36–37
+    url: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=20
+  - kind: instructions
+    citation: Hawaii DHS Child Care Gross Income Eligibility Limits and Sliding Fee Scale, p. 1
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/Child-Care-Gross-Income-Eligibility-Limits-and-Sliding-Fee-Scale.pdf
+  readings:
+    statute: The regulation directs DHS to use the income limits in Exhibit II, including $4,749 for a family of two.
+    other: The plan's initial eligibility table on p. 20 lists $5,021 for a family of two.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/bessd/ccap/eligibility/hi_ccap_income_eligible.py
+    - policyengine_us/parameters/gov/states/hi/bessd/ccap/exhibit_ii.yaml
+    prs: []
+  state: ruled
+  note: The plan's p. 37 eligibility endpoint and the DHS chart both list $4,749 for a family of two.
 - id: us-hi:tdi-wage-base-rounded-average
   program: hi-tdi
   years:

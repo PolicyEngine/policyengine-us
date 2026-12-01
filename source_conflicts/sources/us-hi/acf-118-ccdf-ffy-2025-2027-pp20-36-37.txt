@@ -1,0 +1,87 @@
+Source: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf
+Retrieved: 2026-11-30
+SHA256 (source PDF): 44e137f3853ad8661efdb75363598013c93f4b4e2cc57eca94f145670f764d4e
+Pages 20, 36–37, excerpts extracted with pdftotext (Poppler).
+
+Page 20
+
+2.2.4   Initial eligibility: income limits
+
+        a.       Complete the appropriate table to describe family income limits.
+                 i.       Complete the table below to provide the statewide maximum income eligibility
+                          percent and dollar limit or threshold:
+
+                                              Maximum Initial Eligibility       Maximum Initial Eligibility Limit
+Family Size   100% of SMI ($/Month)
+                                              Limit (or Threshold) %            (or Threshold) $
+
+        1     4517.00                        85.00                              3840.00
+
+        2     5907.00                        85.00                              5021.00
+
+        3     7297.00                        85.00                              6202.00
+
+        4     8687.00                        85.00                              7384.00
+
+        5     10077.00                       85.00                              8565.00
+
+Page 36
+
+a.      What is the maximum percent of a family’s gross income any family could be charged as a
+                co-payment? The Department of Human Services (DHS) is not compliant by 10/01/24 for
+                section 98.20(a)(2)(i): 85 percent of the State’s median income (SMI) based on most
+                recent SMI data. Preliminary Notice of Possible Non-Compliance Rev. date: 01/2023.
+                DHS will need additional time to fully implement the requirement. The maximum percent
+                of a family's gross income is 9%. The Department of Human Services is in the process of
+                amending the Hawaii Administrative Rules (HAR) Chapter 17-798.3 Child care Payments,
+                for copayments at 7% of a family’s gross income. The amendment package for Subsidy
+                Rules is currently with the Attorney General for review. The eligibility chart in HAR,
+                Chapter 17-798.3-9(b)(1) lists dollar amounts. The amendments will include language to
+                refer to the most recent data rather than having actual dollar amounts.
+
+Page 37
+
+3.1.2   Sliding fee scale
+
+        Provide the CCDF co-payments for eligible families in the table(s) below according to family size
+        for one child in care.
+        a.      Is the sliding fee scale set statewide?
+                [x] Yes.
+                [ ] No. If no, describe how the sliding fee scale is set:
+        b.      Complete the table below. If the sliding fee scale is not set statewide, complete the table
+                for the most populous locality:
+                --               A            B              C              D       E                 F
+                                                                     Highest
+                          Lowest
+                                                                     monthly
+                          monthly
+                                                                     income at
+                          income at What is the                                    What is the
+                                                                     initial
+                          initial      monthly        What                         monthly co- What
+                                                                     eligibility
+                          eligibility  co-payment percentage                       payment        percentage
+                                                                     where a
+                 Family where the for a family of income is                        for a family of income is
+                                                                     family is
+                 Size     family is    of this size the co-                        of this size this co-
+                                                                     charged a
+                          first        based on       payment in                   based on       payment in
+                                                                     co-pay
+                          charged a the income (B)?                                the income (E)?
+                                                                     before a
+                          co-pay       level in (A)?                               level in (D)?
+                                                                     family is no
+                          (greater
+                                                                     longer
+                          than $0).
+                                                                     eligible.
+                1        1199.00      12.00          1.00           3632.00       327.00         9.00
+                2        1622.00      16.00          1.00           4749.00       427.00         9.00
+                3        2046.00      20.00          1.00           5867.00       528.00         9.00
+                4        2469.00      25.00          1.00           6985.00       629.00         9.00
+                5        2892.00      29.00          1.00           8102.00       729.00         9.00
+        c.      What is the effective date of the sliding-fee scale(s)? August 6, 2021
+        d.      Provide the link(s) to the sliding-fee scale(s):
+                https://humanservices.hawaii.gov/bessd/files/2021/09/Child-Care-Gross-Income-
+                Eligibility-Limits-and-Sliding-Fee-Scale.pdf

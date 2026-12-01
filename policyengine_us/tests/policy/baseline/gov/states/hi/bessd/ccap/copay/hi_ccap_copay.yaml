@@ -12,7 +12,7 @@
     people:
       person1:
         age: 30
-        employment_income_before_lsr: 56_000  # 4,666.67/mo, FPG ratio 2.30+ -> 9%
+        employment_income_before_lsr: 56_000  # 4,666.67/mo, above $3,728 -> 9%
         immigration_status: CITIZEN
       person2:
         age: 4
@@ -34,14 +34,14 @@
     # copay = 4,666.67 x 0.09 = 420.00
     hi_ccap_copay: 420
 
-- name: Case 2, gross income times 5 percent.
+- name: Case 2, gross income times 8 percent.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        employment_income_before_lsr: 40_800  # 3,400/mo, FPG ratio 1.68 -> 5%
+        employment_income_before_lsr: 40_800  # $3,323 < $3,400/mo <= $3,728 -> 8%
         immigration_status: CITIZEN
       person2:
         age: 1  # < 36 months -> INFANT_TODDLER rate
@@ -60,8 +60,8 @@
         state_code: HI
   output:
     # Monthly gross income = 40,800 / 12 = 3,400; copay tier 5%
-    # copay = 3,400 x 0.05 = 170.00 (the provider rate does not enter)
-    hi_ccap_copay: 170
+    # copay = 3,400 x 0.08 = 272.00 (the provider rate does not enter)
+    hi_ccap_copay: 272
 
 - name: Case 3, zero copay percent gives zero copay.
   period: 2025-01
@@ -70,7 +70,7 @@
     people:
       person1:
         age: 30
-        employment_income_before_lsr: 12_000  # 1,000/mo, FPG ratio 0.49 -> 0%
+        employment_income_before_lsr: 12_000  # 1,000/mo is below $1,621 -> 0%
         immigration_status: CITIZEN
       person2:
         age: 4
@@ -271,7 +271,7 @@
     people:
       person1:
         age: 30
-        employment_income_before_lsr: 66_000  # 5,500/mo, FPG ratio 2.49 -> 9%
+        employment_income_before_lsr: 66_000  # 5,500/mo, above $4,703 for three -> 9%
         immigration_status: CITIZEN
       person2:
         age: 1  # < 36 months -> INFANT_TODDLER rate
@@ -307,7 +307,7 @@
     people:
       parent:
         age: 30
-        employment_income_before_lsr: 30_000  # 2,500/month
+        employment_income_before_lsr: 24_000  # 2,000/month
       spouse:
         age: 30
         is_disabled: true
@@ -318,7 +318,6 @@
       unit:
         members: [parent, spouse, child]
         hi_tanf: 153.64  # monthly
-        spm_unit_fpg: 30_650
         spm_unit_pre_subsidy_childcare_expenses: 6_000
         hi_ccap_eligible: true
     households:
@@ -326,12 +325,10 @@
         members: [parent, spouse, child]
         state_code: HI
   output:
-    # Countable income = $2,500 + $153.64 Hawaii TANF = $2,653.64
-    # (HAR 17-798.3-10(b)(11)). Monthly FPG = $30,650 / 12 = $2,554.17, so
-    # income is about 103.9% of FPG: the 1% band. Without the TANF income,
-    # $2,500 is under 100% of FPG and the co-payment is zero.
-    hi_ccap_countable_income: 2_653.64
+    # $24,000 / 12 = $2,000, below the $2,045 zero co-pay limit for three.
+    # $2,000 + $153.64 TANF = $2,153.64, in the 1% band through $2,351.
+    hi_ccap_countable_income: 2_153.64
     hi_ccap_copay_rate: 0.01
-    hi_ccap_copay: 26.5364
-    # min($6,000 / 12, $1,000) - $26.5364 = $473.4636
-    hi_ccap: 473.4636
+    hi_ccap_copay: 21.5364
+    # min($6,000 / 12, $1,000) - $21.5364 = $478.4636.
+    hi_ccap: 478.4636
