@@ -469,3 +469,55 @@
     # $120,820 x 2.4% rounds to $2,900. $725 x 57.9951% = $420.464475.
     # The $420 base plus its rounded 14.88% increase of $62 gives $482.
     mn_homestead_credit_refund: 482
+
+- name: Minnesota worksheet rounds a refund product below a half dollar down
+  period: 2025
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 120_820
+    mn_homestead_credit_refund_qualified_property_taxes: 3_625
+    gov.states.mn.tax.property.homestead_credit_refund.refund_rate[18].amount: 0.5662068965517241
+  output:
+    # $120,820 x 2.4% rounds to $2,900, leaving $725.
+    # $725 x 0.5662068965517241 = $410.4999999999999725, rounded to $410.
+    # $410 plus the rounded 14.88% increase of $61 gives $471.
+    mn_homestead_credit_refund: 471
+
+- name: Minnesota worksheet rounds a refund product above a half dollar up
+  period: 2025
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 120_820
+    mn_homestead_credit_refund_qualified_property_taxes: 3_625
+    gov.states.mn.tax.property.homestead_credit_refund.refund_rate[18].amount: 0.5662068965517242
+  output:
+    # $120,820 x 2.4% rounds to $2,900, leaving $725.
+    # $725 x 0.5662068965517242 = $410.5000000000000450, rounded to $411.
+    # $411 plus the rounded 14.88% increase of $61 gives $472.
+    mn_homestead_credit_refund: 472
+
+- name: Minnesota worksheet rounds a contribution product below a half dollar down
+  period: 2025
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 120_820
+    mn_homestead_credit_refund_qualified_property_taxes: 3_625
+    gov.states.mn.tax.property.homestead_credit_refund.percent_of_income[18].amount: 0.024006786955802016
+  output:
+    # $120,820 x 0.024006786955802016 = $2,900.499999999999573120.
+    # Round to $2,900, leaving $725. $725 x 58% = $420.50, rounded to $421.
+    # $421 plus the rounded 14.88% increase of $63 gives $484.
+    mn_homestead_credit_refund: 484
+
+- name: Minnesota worksheet rounds a contribution product above a half dollar up
+  period: 2025
+  input:
+    state_code: MN
+    mn_homestead_credit_refund_household_income: 120_820
+    mn_homestead_credit_refund_qualified_property_taxes: 3_625
+    gov.states.mn.tax.property.homestead_credit_refund.percent_of_income[18].amount: 0.02400678695580202
+  output:
+    # $120,820 x 0.02400678695580202 = $2,900.50000000000005640.
+    # Round to $2,901, leaving $724. $724 x 58% = $419.92, rounded to $420.
+    # $420 plus the rounded 14.88% increase of $62 gives $482.
+    mn_homestead_credit_refund: 482

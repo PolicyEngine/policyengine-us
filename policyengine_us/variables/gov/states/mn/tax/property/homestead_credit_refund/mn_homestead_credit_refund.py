@@ -1,4 +1,22 @@
+from fractions import Fraction
+from math import floor
+
 from policyengine_us.model_api import *
+
+
+def _round_worksheet_product(dollars, rates):
+    dollars = dollars.astype(np.float64, copy=False)
+    product = dollars * rates
+    rounded = np.floor(product + 0.5)
+    half_dollar = np.floor(product) + 0.5
+    # Float conversion and multiplication can move products around a tie.
+    # Use exact decimal arithmetic within two floating-point steps of the tie.
+    near_tie = np.abs(product - half_dollar) <= 2 * np.abs(np.spacing(half_dollar))
+    rounded[near_tie] = [
+        floor(Fraction(str(amount)) * Fraction(str(rate)) + Fraction(1, 2))
+        for amount, rate in zip(dollars[near_tie], rates[near_tie])
+    ]
+    return rounded
 
 
 class mn_homestead_credit_refund(Variable):
@@ -65,13 +83,14 @@ class mn_homestead_credit_refund(Variable):
             + 0.5
         )
 
-        contribution = household_income * p.percent_of_income.calc(household_income)
-        # A half-dollar product can land one floating-point step below the tie.
-        required_contribution = np.floor(np.nextafter(contribution, np.inf) + 0.5)
+        required_contribution = _round_worksheet_product(
+            household_income, p.percent_of_income.calc(household_income)
+        )
         worksheet_excess = max_(property_tax - required_contribution, 0)
-        refund = worksheet_excess * p.refund_rate.calc(household_income)
         worksheet_refund = min_(
-            np.floor(np.nextafter(refund, np.inf) + 0.5),
+            _round_worksheet_product(
+                worksheet_excess, p.refund_rate.calc(household_income)
+            ),
             p.max_refund.calc(household_income),
         )
         base_refund = where(
