@@ -111,3 +111,40 @@
     fl_tca:
       2026-03: 0
       2026-04: 0
+
+- name: The statutory one-person limit includes exact equality
+  period: 2026
+  input:
+    state_code: FL
+    fl_tca_gross_income:
+      2026-04: 2_460.50
+      2026-05: 2_460.51
+  output:
+    # $15,960 * 1.85 / 12 = $2,460.50, inclusive.
+    fl_tca_gross_income_eligible:
+      2026-04: true
+      2026-05: false
+
+- name: The statutory two-person limit excludes the rounded Appendix A-5 amount
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 10}
+    spm_units:
+      unit:
+        members: [parent, child]
+        fl_tca_gross_income:
+          2026-04: 3_337
+          2026-05: 3_336.16
+          2026-06: 3_336.17
+    households:
+      home:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # $21,640 * 1.85 / 12 = $3,336.166..., below the published $3,337.
+    fl_tca_gross_income_eligible:
+      2026-04: false
+      2026-05: true
+      2026-06: false

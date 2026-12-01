@@ -14,19 +14,23 @@ class fl_tca_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         members = spm_unit.members
-        p = parameters(period).gov
-        age_limit = p.hhs.tanf.cash.eligibility.age_limit
+        p = parameters(period).gov.states.fl.dcf.tanf.eligibility
+        age_limit = p.age_limit
         is_student = members("is_in_secondary_school", period)
         is_child = members("age", period.this_year) < where(
             is_student, age_limit.student, age_limit.non_student
         )
 
-        # The third-trimester exception for physician-ordered work restrictions
-        # is not modeled.
         pregnancy_month = members("current_pregnancy_month", period)
-        minimum_month = p.states.fl.dcf.tanf.eligibility.pregnancy_month
+        has_verified_work_restriction = members(
+            "fl_tca_has_verified_pregnancy_work_restriction", period
+        )
         pregnancy_eligible = members("is_pregnant", period) & (
-            pregnancy_month >= minimum_month
+            (pregnancy_month >= p.pregnancy_month)
+            | (
+                has_verified_work_restriction
+                & (pregnancy_month >= p.pregnancy_month_with_work_restriction)
+            )
         )
         demographic_eligible = spm_unit.any(is_child | pregnancy_eligible)
 
