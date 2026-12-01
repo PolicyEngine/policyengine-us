@@ -16,9 +16,19 @@ metadata:
     href: https://azdor.gov/forms/individual/form-140-arizona-resident-personal-income-tax-booklet
   - title: 2021 Arizona Form 140 Resident Personal Income Tax Booklet
     href: https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2021_140BOOKLET.pdf#page=43
-  # Arizona standard deduction is uprated mirroring federal standard deduction
-  # This parent uprating remains inactive pending selective propagation in PolicyEngine/policyengine-core#537.
-  uprating: gov.irs.uprating
+  - title: A.R.S. 43-1041(A) and (H)
+    href: https://www.azleg.gov/ars/43/01041.htm
+  - title: Laws 2026, ch. 140 (HB 4168), secs. 16 and 35(A)
+    href: https://www.azleg.gov/legtext/57leg/2R/laws/0140.htm
+  # 2026 and 2027: 43-1041(H) indexes the subsection A amounts "in the same
+  # manner in which the federal basic standard deduction is adjusted for
+  # inflation pursuant to section 63". The Arizona and federal 2025 bases are
+  # equal, so the 2026 and 2027 amounts equal the federal ones.
+  - title: Rev. Proc. 2025-32, sec. 4.14(1) (2026 federal standard deduction)
+    href: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=18
+  - title: Rev. Proc. 2026-35, sec. 3.15(1) (2027 federal standard deduction)
+    href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=13
+  # uprating_extensions projects later amounts from the 2025 bases.
 
 JOINT:
   values:
@@ -27,6 +37,8 @@ JOINT:
     2023-01-01: 27_700
     2024-01-01: 29_200
     2025-01-01: 31_500
+    2026-01-01: 32_200
+    2027-01-01: 33_200
   metadata:
     unit: currency-USD
     period: year
@@ -37,6 +49,8 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 20_800
     2024-01-01: 21_900
     2025-01-01: 23_625
+    2026-01-01: 24_150
+    2027-01-01: 24_925
   metadata:
     unit: currency-USD
     period: year
@@ -47,6 +61,8 @@ SINGLE:
     2023-01-01: 13_850
     2024-01-01: 14_600
     2025-01-01: 15_750
+    2026-01-01: 16_100
+    2027-01-01: 16_600
   metadata:
     unit: currency-USD
     period: year
@@ -57,6 +73,8 @@ SEPARATE:
     2023-01-01: 13_850
     2024-01-01: 14_600
     2025-01-01: 15_750
+    2026-01-01: 16_100
+    2027-01-01: 16_600
   metadata:
     unit: currency-USD
     period: year
