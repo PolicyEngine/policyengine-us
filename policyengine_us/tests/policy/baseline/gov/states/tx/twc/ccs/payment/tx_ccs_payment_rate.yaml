@@ -1248,3 +1248,20 @@
     tx_ccs_payment_rate:
       2023-09: 342.00
       2023-10: 386.50
+
+- name: Alamo school-age Texas School Ready and the BCY27 boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *alamo_school_age_tsr
+  output:
+    # BCY26 p. 1: published TSR $42.85 × 10 = $428.50 in September.
+    # BCY27 p. 1 and 40 TAC 809.20(b)(2): regular $46.80 × 10 = $468 in October.
+    tx_ccs_payment_rate: {2026-09: 428.50, 2026-10: 468.00}
+
+- name: Alamo school-age Two-Star and the BCY27 boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *alamo_school_age_tsr, tx_ccs_provider_rating: TRS2}
+  output:
+    # BCY26 and BCY27 p. 1: $42.85 × 10 = $428.50, then $49.15 × 10 = $491.50.
+    tx_ccs_payment_rate: {2026-09: 428.50, 2026-10: 491.50}

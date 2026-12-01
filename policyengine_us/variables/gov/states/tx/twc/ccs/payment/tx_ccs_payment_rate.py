@@ -30,59 +30,53 @@ class tx_ccs_payment_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        household = person.household
-        region = household("tx_ccs_workforce_board_region", period)
+        schedule = person("tx_ccs_care_schedule", period)
+        daily_rate = get_tx_ccs_daily_rate(person, period, parameters, schedule)
+        days = person("childcare_attending_days_per_month", period.this_year)
+        return daily_rate * max_(days, 0)
 
-        p = parameters(period).gov.states.tx.twc.ccs.payment
 
-        provider_type = person("tx_ccs_provider_type", period)
-        provider_rating = person("tx_ccs_provider_rating", period)
-        age_category = person("tx_ccs_child_age_category", period)
-        care_schedule = person("tx_ccs_care_schedule", period)
+def get_tx_ccs_daily_rate(person, period, parameters, care_schedule):
+    region = person.household("tx_ccs_workforce_board_region", period)
+    p = parameters(period).gov.states.tx.twc.ccs.payment
+    provider_type = person("tx_ccs_provider_type", period)
+    provider_rating = person("tx_ccs_provider_rating", period)
+    age_category = person("tx_ccs_child_age_category", period)
 
-        attending_days_per_month = person(
-            "childcare_attending_days_per_month", period.this_year
-        )
+    # TWC prints one relative rate per Board and labels it Reg or None, by
+    # table and by Board, so either label reads that rate.
+    rating_labels = provider_rating.possible_values
+    unrated_relative = (provider_type == provider_type.possible_values.RELATIVE) & (
+        (provider_rating == rating_labels.REG) | (provider_rating == rating_labels.NONE)
+    )
+    rating = where(
+        unrated_relative,
+        "REG" if p.uses_expanded_age_groups else "NONE",
+        provider_rating.decode_to_str(),
+    )
 
-        # TWC prints one relative rate per Board and labels it Reg or None, by
-        # table and by Board, so either label reads that rate.
-        rating_labels = provider_rating.possible_values
-        unrated_relative = (provider_type == provider_type.possible_values.RELATIVE) & (
-            (provider_rating == rating_labels.REG)
-            | (provider_rating == rating_labels.NONE)
-        )
-        rating = where(
-            unrated_relative,
-            "REG" if p.uses_expanded_age_groups else "NONE",
-            provider_rating.decode_to_str(),
-        )
-
-        if p.uses_expanded_age_groups:
-            year = period.start.year
-            month = period.start.month
-            bcy_year = year + where(month >= 10, 1, 0)
-            if bcy_year >= 2027:
-                # Under 40 TAC §809.20(b), TSR alone does not enhance school-age rates.
-                school_age_tsr = (
-                    (age_category == age_category.possible_values.AGE_6_13_YEARS)
-                    & (provider_rating == rating_labels.TSR)
-                    & (provider_type != provider_type.possible_values.RELATIVE)
-                )
-                rating = where(school_age_tsr, "REG", rating)
-            daily_rate = _lookup_expanded_rate(
-                bcy_year,
-                region,
-                provider_type,
-                rating,
-                age_category,
-                care_schedule,
+    if p.uses_expanded_age_groups:
+        year = period.start.year
+        month = period.start.month
+        bcy_year = year + (month >= 10)
+        if bcy_year >= 2027:
+            # Apply the regular rate for school-age TSR alone under §809.20(b)(2).
+            school_age_tsr = (
+                (age_category == age_category.possible_values.AGE_6_13_YEARS)
+                & (provider_rating == rating_labels.TSR)
+                & (provider_type != provider_type.possible_values.RELATIVE)
             )
-        else:
-            daily_rate = p.rates[region][provider_type][rating][age_category][
-                care_schedule
-            ]
+            rating = where(school_age_tsr, "REG", rating)
+        return _lookup_expanded_rate(
+            bcy_year,
+            region,
+            provider_type,
+            rating,
+            age_category,
+            care_schedule,
+        )
 
-        return daily_rate * max_(attending_days_per_month, 0)
+    return p.rates[region][provider_type][rating][age_category][care_schedule]
 
 
 def _lookup_expanded_rate(

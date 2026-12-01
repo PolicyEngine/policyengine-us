@@ -1,1 +1,1 @@
-Updated Texas Child Care Services payment rates and the school-year blend reference, applied the regular school-age rate to Texas School Ready-only providers from October 2026, capped individual provider charges before subtracting the family copay, and prevented negative day counts from yielding negative caps.
+Updated Texas Child Care Services payment rates for October 2026 and corrected provider payments for partially itemized expenses, blended care with separate daily charges, school-age Texas School Ready care, and negative day counts.
