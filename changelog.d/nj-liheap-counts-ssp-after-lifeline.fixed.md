@@ -1,1 +1,1 @@
-Count the New Jersey SSI state supplement after deducting its Lifeline utility assistance portion when calculating New Jersey LIHEAP income.
+Counted New Jersey's SSI state supplement in LIHEAP income from calendar year 2024 after deducting the Lifeline portion of each monthly payment.
