@@ -13,6 +13,8 @@ class nv_ccdp_smi(Variable):
 
     def formula(spm_unit, period, parameters):
         size = spm_unit("spm_unit_size", period.this_year)
+        placed = spm_unit.members("nv_ccdp_protective_care_group", period) > 0
+        size = size - spm_unit.sum(placed)
         state = spm_unit.household("state_code_str", period.this_year)
         return nv_ccdp_monthly_smi(size, state, period, parameters)
 

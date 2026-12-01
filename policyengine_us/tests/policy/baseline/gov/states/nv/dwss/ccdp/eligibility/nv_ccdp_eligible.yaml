@@ -247,3 +247,176 @@
     nv_ccdp_eligible:
       2026-01: false
       2026-02: true
+
+- name: A foster placement cannot use the caretaker's larger household limit.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 600}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
+    spm_units:
+      unit: {members: [adult, foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $26,400 / 12 = $2,200 > $1,789 for one person. The $50 caretaker
+    # income and the $2,339 two-person limit do not apply.
+    nv_ccdp_eligible: false
+    nv_ccdp: 0
+
+- name: Foster siblings in one placement share a single income limit.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      first: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 90, is_in_foster_care: true, social_security: 18_000}
+      second: {age: 4, immigration_status: CITIZEN, person_id: 3, parent_1_id: 90, is_in_foster_care: true, social_security: 18_000}
+    spm_units:
+      unit: {members: [adult, first, second], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, first, second], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # ($18,000 + $18,000) / 12 = $3,000 > $2,339 for two siblings.
+    nv_ccdp_eligible: false
+    nv_ccdp: 0
+
+- name: A child returned to a linked parent uses the ordinary household income.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      child: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 1, receives_or_needs_protective_services: true}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [adult, child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $72,000 / 12 = $6,000 > $2,339 for the traditional pair.
+    # With zero subsidy, annual net expenses stay at $7,200.
+    nv_ccdp_eligible: false
+    nv_ccdp: 0
+    nv_child_care_subsidies:
+      '2026': 0
+    child_care_subsidies:
+      '2026': 0
+    childcare_expenses:
+      '2026': 7200
+
+- name: The October 2025 chart accepts the posted 2138 renewal limit.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 72_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: {2026-02: true}, social_security: 25_656}
+    spm_units:
+      unit: {members: [adult, foster], nv_ccdp_enrolled: {2026-02: true}}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $25,656 / 12 = $2,138, equal to the one-person renewal limit.
+    nv_ccdp_eligible: {2026-02: true}
+
+- name: The intake cutoff rounds monthly income and changes in October.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 72_000}
+      protected: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, social_security: 22_395}
+    spm_units:
+      unit: {members: [adult, protected]}
+    households:
+      home: {members: [adult, protected], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $22,395 / 12 = $1,866.25, which rounds to $1,866. The one-person
+    # intake limit rises from $1,789 to $1,866 in October.
+    nv_ccdp_eligible:
+      2026-09: false
+      2026-10: true
+
+- name: July and September exclude the caretaker's income from the foster group.
+  period: 2024
+  input:
+    people:
+      adult: {age: 35, employment_income: 90_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true}
+    spm_units:
+      unit: {members: [adult, foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # The child's $0 passes the one-person limit in all three months.
+    # The caretaker's $90,000 / 12 = $7,500 is excluded.
+    nv_ccdp_eligible:
+      2024-07: true
+      2024-09: true
+      2024-10: true
+
+- name: Negative net income floors at zero and an absent bill stays zero.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 72_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, self_employment_income: -1_200}
+    spm_units:
+      unit: {members: [adult, foster]}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # max(-$1,200 / 12, $0) = $0, within the placement limit. No bill means $0 paid.
+    nv_ccdp_eligible: true
+    nv_ccdp: 0
+
+- name: The placement income limit changes from 85 to 41 percent in October 2024.
+  period: 2024
+  input:
+    people:
+      adult: {age: 35, employment_income: 90_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
+    spm_units:
+      unit: {members: [adult, foster]}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $26,400 / 12 = $2,200 is below the July limit of $3,290.14. October intake is
+    # 41% of $4,161.13 = $1,706.06, so the same income fails.
+    nv_ccdp_eligible:
+      2024-07: true
+      2024-09: true
+      2024-10: false
+
+- name: A dependent sibling outside care still counts in the placement.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      foster: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 90, is_in_foster_care: true, social_security: 12_000}
+      sibling: {age: 15, immigration_status: CITIZEN, person_id: 3, parent_2_id: 90, social_security: 16_800}
+    spm_units:
+      unit: {members: [adult, foster, sibling], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [adult, foster, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # ($12,000 + $16,800) / 12 = $2,400 > $2,339. The 15-year-old
+    # counts even without a care claim or a separate placement flag.
+    nv_ccdp_eligible: false
+    nv_ccdp: 0
+
+- name: An open certificate uses the separate 85 percent ceiling until renewal.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 72_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 30_000}
+    spm_units:
+      unit:
+        members: [adult, foster]
+        nv_ccdp_enrolled: {2026-10: true, 2026-11: true}
+        nv_ccdp_in_certification_period: {2026-10: true, 2026-11: false}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $30,000 / 12 = $2,500 is below the $3,868 open-certificate ceiling
+    # in October and above the $2,230 renewal limit in November.
+    nv_ccdp_eligible:
+      2026-10: true
+      2026-11: false
