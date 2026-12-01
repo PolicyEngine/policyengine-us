@@ -11,7 +11,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 1_250
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -36,7 +36,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 2_083.33
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -62,7 +62,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 3_750
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -88,7 +88,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 5_833.33
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -113,7 +113,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -135,7 +135,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 0
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -157,7 +157,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -182,7 +182,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -206,7 +206,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -231,7 +231,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -257,7 +257,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -283,7 +283,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -310,7 +310,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 2_500
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -334,7 +334,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 0
+        ct_c4k_smi: 0
     households:
       household:
         members: [person1, person2]
@@ -370,3 +370,48 @@
     # Pre-2025 fee rate = 4%
     # Fee = 2,083.33 * 0.04 = 83.33
     ct_c4k_family_fee: 83.33
+
+- name: C5 October fee for a four-person family at $62,000
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 62_000}
+      preschooler:
+        age: {'2026': 3}
+        is_tax_unit_dependent: {'2026': true}
+        childcare_hours_per_week: {'2026': 40}
+      teen1:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen2:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+    tax_units:
+      family:
+        members: [parent, preschooler, teen1, teen2]
+    spm_units:
+      family:
+        members: [parent, preschooler, teen1, teen2]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 24_000}
+    households:
+      household:
+        members: [parent, preschooler, teen1, teen2]
+        state_code: {'2026': CT}
+        county_str: {'2026': NEW_LONDON_COUNTY_CT}
+  output:
+    # $62,000 / 12 = $5,166.67.
+    ct_c4k_countable_income: 5_166.67
+    # $62,000 is below $156,135 * 0.60 = $93,681.
+    ct_c4k_income_eligible: true
+    # $62,000 is above 40% of $153,091 in September and below
+    # 40% of $156,135 in October. The monthly fee falls from
+    # $62,000 / 12 * 0.05 = $258.33 to $62,000 / 12 * 0.03 = $155.
+    ct_c4k_family_fee:
+      '2026-09': 258.33
+      '2026-10': 155
+    # min($253 * 52 / 12, $24,000 / 12) - $155 = $941.33.
+    ct_c4k: 941.33

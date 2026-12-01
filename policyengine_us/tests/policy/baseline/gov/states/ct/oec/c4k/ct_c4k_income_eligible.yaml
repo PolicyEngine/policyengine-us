@@ -11,7 +11,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 4_166.67
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -34,7 +34,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 5_416.67
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -57,7 +57,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 6_666.67
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -80,7 +80,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 7_500
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -107,7 +107,7 @@
       spm_unit:
         members: [person1, person2, person3]
         ct_c4k_countable_income: 6_125.75
-        hhs_smi: 122_516
+        ct_c4k_smi: 122_516
     households:
       household:
         members: [person1, person2, person3]
@@ -131,7 +131,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 5_833.33
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -154,7 +154,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 4_959
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -177,7 +177,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 4_958.92
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -200,7 +200,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 7_025.25
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -223,7 +223,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 7_025.17
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -246,7 +246,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 0
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -268,7 +268,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 16_666.67
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -277,3 +277,128 @@
     # Monthly income: 16,666.67; SMI at month: 8,265
     # 85% of 8,265 = 7,025.25; 16,666.67 > 7,025.25 => ineligible
     ct_c4k_income_eligible: false
+
+- name: C4 October applicant with sixteen family members
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 150_000}
+      preschooler:
+        age: {'2026': 3}
+        is_tax_unit_dependent: {'2026': true}
+        childcare_hours_per_week: {'2026': 40}
+      teen1:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen2:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen3:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen4:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen5:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen6:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen7:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen8:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen9:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen10:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen11:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen12:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen13:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen14:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+    tax_units:
+      family:
+        members: [parent, preschooler, teen1, teen2, teen3, teen4, teen5, teen6, teen7, teen8,
+          teen9, teen10, teen11, teen12, teen13, teen14]
+    spm_units:
+      family:
+        members: [parent, preschooler, teen1, teen2, teen3, teen4, teen5, teen6, teen7, teen8,
+          teen9, teen10, teen11, teen12, teen13, teen14]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 24_000}
+    households:
+      household:
+        members: [parent, preschooler, teen1, teen2, teen3, teen4, teen5, teen6, teen7, teen8,
+          teen9, teen10, teen11, teen12, teen13, teen14]
+        state_code: {'2026': CT}
+        county_str: {'2026': NEW_LONDON_COUNTY_CT}
+  output:
+    # $150,000 / 12 = $12,500.
+    ct_c4k_countable_income: 12_500
+    # The size factor is 1.32 + 10 * 0.03 = 1.62.
+    # Income is above $153,091 * 1.62 * 0.60 in September
+    # and below $156,135 * 1.62 * 0.60 in October.
+    ct_c4k_income_eligible:
+      '2026-09': false
+      '2026-10': true
+    # $150,000 / ($156,135 * 1.62) is between 40% and 60%.
+    # $12,500 * 0.05 = $625.
+    ct_c4k_family_fee: 625
+    # min($253 * 52 / 12, $24,000 / 12) - $625 = $471.33.
+    ct_c4k: 471.33
+
+- name: October applicants below and at 60 percent SMI
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+      preschooler:
+        age: {'2026': 3}
+        is_tax_unit_dependent: {'2026': true}
+        childcare_hours_per_week: {'2026': 40}
+      teen1:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen2:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+    tax_units:
+      family:
+        members: [parent, preschooler, teen1, teen2]
+    spm_units:
+      family:
+        members: [parent, preschooler, teen1, teen2]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 24_000}
+    households:
+      household:
+        members: [parent, preschooler, teen1, teen2]
+        state_code: {'2026': CT}
+        county_str: {'2026': NEW_LONDON_COUNTY_CT}
+    axes:
+      - - name: employment_income
+          period: '2026'
+          min: 92_400
+          max: 93_681
+          count: 2
+  output:
+    # $156,135 * 0.60 = $93,681. Applicants must earn less than the limit.
+    ct_c4k_income_eligible: [true, false]
