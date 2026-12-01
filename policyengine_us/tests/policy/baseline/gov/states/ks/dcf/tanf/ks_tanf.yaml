@@ -151,7 +151,7 @@
 - name: Year-round SSI keeps the child out of the January assistance unit
   period: 2026-01
   input:
-    people:
+    people: &year_round_ssi
       parent: *parent
       c1:
         age: 8
@@ -171,12 +171,25 @@
       c2: *c2
       c3: *c3
       c4: *c4
-    spm_units: *spm_units
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4]
+        ks_tanf_non_shared_living_exception: true  # One-third SSI reduction.
     households: *households
   output:
     # January: 5 - 1 SSI recipient = 4. KEESM F-4, p. 1: $454 - $0 = $454.
     ks_tanf: 454
     ks_tanf_monthly_assistance_unit_size: 4
+
+- name: Year-round ordinary SSI uses Table II for the four remaining members
+  period: 2026-01
+  input:
+    people: *year_round_ssi
+    spm_units: *spm_units
+    households: *households
+  output:
+    # January: 5 - 1 = 4 members. Appendix F-5, column I: $421 - $0 = $421.
+    ks_tanf: 421
 
 - name: January assigned child support for a child who later receives SSI
   period: 2026-01
@@ -186,9 +199,53 @@
     ssi:
       2026-12: 100
     child_support_received: 1_200
+    ks_tanf_child_support_retained_by_css: 100
     ks_tanf_eligible: true
     ks_tanf_maximum_benefit: 386
     ks_tanf_countable_income: 100
   output:
     # January support is $1,200 / 12 = $100. KEESM 6220: $386 - ($100 - $100) = $386.
     ks_tanf: 386
+
+- name: Preserve the ongoing grant until timely notice of the SSI exclusion
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        ssi: {2026-01: 100, 2026-02: 100, 2026-03: 100}
+        # SSI starts and is reported January 30. The agency mails notice that day.
+        ks_tanf_ssi_exclusion_notice_date:
+          2026-01: "2026-01-30"
+          2026-02: "2026-01-30"
+          2026-03: "2026-01-30"
+    spm_units: &two
+      unit: {members: [parent, child]}
+    households: &allen
+      home: {members: [parent, child], state_code: {2026: KS}, county: ALLEN_COUNTY_KS}
+  output:
+    # Only January 31 is clear before February 1. January and February:
+    # 2 members, Table I $309 - $0 = $309. March: 1 member, Table II $168.
+    ks_tanf: {2026-01: 309, 2026-02: 309, 2026-03: 168}
+
+- name: Count direct child support paid before assignment
+  period: 2026-05
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child:
+        age: {2026: 8}
+        ssi: {2026-12: 100}
+        # The case is effective May 1 and approved May 15. The child receives
+        # $100 directly on May 5, before assignment. CSS retains zero.
+        child_support_received: {2026: 1200}
+        ks_tanf_child_support_retained_by_css: 0
+    spm_units: *two
+    households: *allen
+  output:
+    # $1,200 / 12 = $100 monthly. Table I: $309 - ($100 - $0) = $209.
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 100
+    ks_tanf: 209

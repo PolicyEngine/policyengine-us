@@ -6,66 +6,78 @@
 # 30% monthly thresholds: 1=$391.25, 2=$528.75, 3=$666.25, 4=$803.75.
 
 - name: Case 1, no income, eligible.
-  period: 2025-01
+  period: 2025-02
   input:
-    state_code: KS
-    tanf_gross_earned_income: 0
-    tanf_gross_unearned_income: 0
-    ks_tanf_monthly_assistance_unit_size: 3
+    people:
+      parent: {age: {2025: 30}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0}
+      child1: &child1 {age: {2025: 8}}
+      child2: &child2 {age: {2025: 5}}
+    spm_units: &three
+      unit: {members: [parent, child1, child2]}
+    households: &three_home
+      home: {members: [parent, child1, child2], state_code: {2025: KS}}
   output:
+    # $0 < $26,650 * 30% / 12 = $666.25 for 3 members.
     ks_tanf_gross_income_eligible: true
 
 - name: Case 2, income below 30% FPL for family of 3.
-  period: 2025-01
+  period: 2025-02
   input:
-    state_code: KS
-    tanf_gross_earned_income: 400
-    tanf_gross_unearned_income: 100
-    ks_tanf_monthly_assistance_unit_size: 3
+    people:
+      parent: {age: {2025: 30}, tanf_gross_earned_income: 400, tanf_gross_unearned_income: 100}
+      child1: *child1
+      child2: *child2
+    spm_units: *three
+    households: *three_home
   output:
     # Gross: $500 < size-3 threshold $666.25
     ks_tanf_gross_income_eligible: true
 
 - name: Case 3, income above 30% FPL for family of 3.
-  period: 2025-01
+  period: 2025-02
   input:
-    state_code: KS
-    tanf_gross_earned_income: 600
-    tanf_gross_unearned_income: 200
-    ks_tanf_monthly_assistance_unit_size: 3
+    people:
+      parent: {age: {2025: 30}, tanf_gross_earned_income: 600, tanf_gross_unearned_income: 200}
+      child1: *child1
+      child2: *child2
+    spm_units: *three
+    households: *three_home
   output:
     # Gross: $800 > size-3 threshold $666.25
     ks_tanf_gross_income_eligible: false
 
 - name: Case 4, single person low income.
-  period: 2025-01
+  period: 2025-02
   input:
-    state_code: KS
+    state_code: {2025: KS}
     tanf_gross_earned_income: 300
     tanf_gross_unearned_income: 0
-    ks_tanf_monthly_assistance_unit_size: 1
   output:
     # Gross: $300 < size-1 threshold $391.25
     ks_tanf_gross_income_eligible: true
 
-- name: Case 5, single person at threshold.
-  period: 2025-01
+- name: Case 5, single person above threshold.
+  period: 2025-02
   input:
-    state_code: KS
+    state_code: {2025: KS}
     tanf_gross_earned_income: 400
     tanf_gross_unearned_income: 0
-    ks_tanf_monthly_assistance_unit_size: 1
   output:
     # Gross: $400 > size-1 threshold $391.25
     ks_tanf_gross_income_eligible: false
 
 - name: Case 6, family of 4 below threshold.
-  period: 2025-01
+  period: 2025-02
   input:
-    state_code: KS
-    tanf_gross_earned_income: 500
-    tanf_gross_unearned_income: 200
-    ks_tanf_monthly_assistance_unit_size: 4
+    people:
+      parent: {age: {2025: 30}, tanf_gross_earned_income: 500, tanf_gross_unearned_income: 200}
+      child1: *child1
+      child2: *child2
+      child3: {age: {2025: 3}}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: {2025: KS}}
   output:
     # Gross: $700 < size-4 threshold $803.75
     ks_tanf_gross_income_eligible: true
@@ -192,3 +204,24 @@
   output:
     # 30% of $21,640 / 12 = $541 for two people. $550 > $541.
     ks_tanf_gross_income_eligible: false
+
+- name: The two-person gross income limit is strict at $541
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, ssi: {2026-12: 100}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: KS}}
+    axes:
+      - - name: tanf_gross_earned_income
+          period: 2026-02
+          min: 540.99
+          max: 541.01
+          count: 3
+          index: 0
+  output:
+    # $21,640 * 30% / 12 = $541. Only $540.99 is strictly below it.
+    ks_tanf_gross_income_eligible: [true, false, false]

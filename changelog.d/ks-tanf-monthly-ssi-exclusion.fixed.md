@@ -1,1 +1,1 @@
-Use each month’s SSI receipt to determine Kansas TANF assistance unit membership, countable income, eligibility, and payments.
+Use monthly SSI receipt and timely notice to determine Kansas TANF assistance unit membership. Apply the shared-living standard when an SSI exclusion changes who is in the plan, and distinguish child support retained by Child Support Services from support paid before assignment.

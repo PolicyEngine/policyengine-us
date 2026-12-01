@@ -9,13 +9,15 @@ class ks_tanf_is_monthly_assistance_unit_member(Variable):
     default_value = True
     defined_for = StateCode.KS
     reference = (
-        "https://content.dcf.ks.gov/ees/KEESM/Robo07-23/Robo_07_01_23/keesm4113.htm#4113",
-        "https://content.dcf.ks.gov/ees/KEESM/Robo07-23/Robo_07_01_23/keesm9121.htm#9121.1",
+        "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=23",
+        "https://content.dcf.ks.gov/ees/keesm/current/keesm9121.htm#9121.1",
+        "https://content.dcf.ks.gov/ees/keesm/current/keesm1430.htm#1431",
     )
 
     def formula(person, period, parameters):
-        return person("ks_tanf_is_assistance_unit_member", period.this_year)
-
-    def formula_2023_07_01(person, period, parameters):
         is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
-        return ~is_ssi_recipient
+        notice_date = person("ks_tanf_ssi_exclusion_notice_date", period)
+        # KEESM 1431 excludes the mailing and effective dates from the 10 days.
+        month_start = np.datetime64(period.start.date)
+        can_reduce_grant = month_start - notice_date >= np.timedelta64(11, "D")
+        return ~(is_ssi_recipient & can_reduce_grant)
