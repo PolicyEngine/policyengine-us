@@ -78,8 +78,12 @@ class ma_rent_deduction_available(Variable):
             & external_claim_available
             & documentation_available
         )
+        spouse_claim_requires_allocation = external_claim_available & (
+            spouse_amount > p.cap.SEPARATE
+        )
+        ordinary_available = (
+            election == elections.NO_ALTERNATIVE
+        ) & ~spouse_claim_requires_allocation
         return expenses_available & (
-            ~is_separate
-            | (election == elections.NO_ALTERNATIVE)
-            | alternative_available
+            ~is_separate | ordinary_available | alternative_available
         )

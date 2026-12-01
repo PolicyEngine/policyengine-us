@@ -59,3 +59,30 @@
     # Surtax: (1,200,000 - 1,107,750) * 0.04 = 3,690
     # Total: 60,000 + 3,690 = 63,690
     ma_income_tax_before_credits: 63_690
+
+# Deduct min(50% of 6,000, 4,000 - 1,000) = 3,000 from 40,000.
+# Tax before credits is 5% of 37,000 = 1,850.
+- name: Verified allocation flows through to tax before credits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    filing_status: SEPARATE
+    is_tax_unit_head: true
+    ma_rent_deduction_qualifying_rent_paid: 6_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    ma_rent_deduction_allocation_election: ALTERNATIVE
+    ma_rent_deduction_allocation_documentation: VERIFIED
+    ma_rent_deduction_spouse_amount_taken: 1_000
+    ma_rent_deduction_spouse_amount_taken_known: true
+    ma_rent_deduction_spouse_facts_status: VERIFIED_EXTERNAL_CLAIM
+    ma_part_b_agi: 40_000
+    ma_part_b_taxable_income_exemption: 0
+    ma_part_a_taxable_dividend_income: 0
+    ma_part_a_taxable_capital_gains_income: 0
+    ma_part_c_taxable_income: 0
+    is_ma_income_tax_exempt: false
+  output:
+    ma_rent_deduction: 3_000
+    ma_part_b_taxable_income: 37_000
+    ma_income_tax_before_credits: 1_850
