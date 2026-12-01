@@ -214,3 +214,39 @@
     ar_tea_maximum_benefit: 373
   output:
     ar_tea: 187
+
+# $1,025.99 is below the $1,026 trigger, so the family gets the full $415.
+- name: Below the current trigger an eight-person unit gets its full grant
+  period: 2026-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 1_025.99
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 415
+
+# $446 meets the old trigger. Half of $415 is $207.50, rounded up to $208.
+- name: December 2022 already rounds at the 446 dollar trigger
+  period: 2022-12
+  input:
+    state_code: {"2022": AR}
+    spm_unit_size: {"2022": 8}
+    ar_tea_eligible: true
+    tanf_gross_earned_income: 446
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 208
+
+# $1,026 meets the new trigger. Half of $415 is $207.50, rounded up to $208.
+- name: January 2023 rounds at the new trigger
+  period: 2023-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 1_026
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 208

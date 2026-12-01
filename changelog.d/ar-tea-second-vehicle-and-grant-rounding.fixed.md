@@ -1,1 +1,1 @@
-Include the estimated market value of additional vehicles in the Arkansas Transitional Employment Assistance resource test. Round reduced grants to the nearest dollar, with half dollars rounded up.
+Corrected Arkansas TEA vehicle resources by assistance unit and applied half-up rounding to reduced grants from December 2011.
