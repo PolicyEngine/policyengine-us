@@ -1,0 +1,10 @@
+description: Nebraska disregards this amount of initial monthly income when determining Aid to the Aged, Blind, or Disabled need for eligible living arrangements.
+values:
+  2022-06-06: 20
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska AABD general income disregard
+  reference:
+    - title: 469 NAC Chapter 2, Eligibility Requirements, § 010.01(B)(xi)(1) (p. 40)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=40

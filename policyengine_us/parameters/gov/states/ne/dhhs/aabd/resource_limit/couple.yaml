@@ -1,0 +1,10 @@
+description: Nebraska limits available monthly resources to this amount for two-member Aid to the Aged, Blind, or Disabled grant units.
+values:
+  2022-06-06: 3_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska AABD couple resource limit
+  reference:
+    - title: 469 NAC Chapter 2, Eligibility Requirements, § 009.09(C)(ii) (p. 26)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=26

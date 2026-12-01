@@ -1,0 +1,10 @@
+description: Nebraska counts this share of remaining monthly earnings after fixed disregards when determining Aid to the Aged, Blind, or Disabled need.
+values:
+  2022-06-06: 0.5
+metadata:
+  unit: /1
+  period: month
+  label: Nebraska AABD countable earnings rate
+  reference:
+    - title: 469 NAC Chapter 2, Eligibility Requirements, § 010.01(B)(xi)(2) (p. 41)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=41

@@ -9,6 +9,7 @@ class ne_aabd(Variable):
     definition_period = MONTH
     defined_for = "ne_aabd_eligible"
     reference = (
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%203%20%2806-06-2022%29.pdf#page=6",
         "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=126",
         "https://dhhs.ne.gov/Documents/469-000-211.pdf",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=1",
@@ -30,3 +31,12 @@ class ne_aabd(Variable):
         standard_of_need = person("ne_aabd_standard_of_need", period)
         federal_ssi = person("ssi_amount_if_eligible", period)
         return max_(0, standard_of_need - federal_ssi)
+
+    def formula_2022_06_06(person, period):
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        non_ssi_payment = max_(
+            0,
+            person("ne_aabd_standard_of_need", period)
+            - person("ne_aabd_countable_income", period),
+        )
+        return where(receives_ssi, ne_aabd.formula(person, period), non_ssi_payment)

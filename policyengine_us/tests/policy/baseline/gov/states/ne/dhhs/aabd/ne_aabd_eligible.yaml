@@ -15,7 +15,7 @@
   output:
     ne_aabd_eligible: true
 
-- name: Case 2, Nebraska resident SSI-eligible but income above FBR receives no SSI.
+- name: Case 2, Nebraska resident with countable income above both standards.
   period: 2025-01
   input:
     people:
@@ -23,9 +23,10 @@
         age: 70
         is_ssi_aged: true
         is_ssi_eligible: true
-        # Negative uncapped_ssi means countable income exceeds the FBR,
-        # so actual ssi = 0 and the person is not an AABD recipient.
-        uncapped_ssi: -200
+        # $14,244 / 12 - $20 = $1,167, above both the $967 SSI rate
+        # and the $564 independent standard with no shelter costs.
+        social_security_retirement:
+          2025: 14_244
     households:
       household:
         members: [person1]
@@ -64,7 +65,7 @@
   output:
     ne_aabd_eligible: false
 
-- name: Case 5, countable income exactly equal to FBR yields zero SSI and ineligible.
+- name: Case 5, countable income at the FBR exceeds the independent state standard.
   period: 2025-01
   input:
     people:
@@ -72,9 +73,10 @@
         age: 70
         is_ssi_aged: true
         is_ssi_eligible: true
-        # uncapped_ssi = FBR - countable_income; setting it to 0 means
-        # countable income exactly equals the FBR -> ssi = 0 -> not an AABD recipient.
-        uncapped_ssi: 0
+        # $11,844 / 12 - $20 = $967. Federal SSI and the state grant are $0
+        # because the independent standard with no shelter costs is $564.
+        social_security_retirement:
+          2025: 11_844
     households:
       household:
         members: [person1]
