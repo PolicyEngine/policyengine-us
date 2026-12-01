@@ -4,7 +4,7 @@
 # monthly child care expenses.
 
 - name: Case 1, eligible family receives the rate-vs-expense benefit minus family share.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -16,7 +16,7 @@
         age: 1  # center Toddler
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 9_000  # $750/month
     tax_units:
@@ -34,10 +34,10 @@
   output:
     # Per-child = min($750, $5.26 * 173.3333) = $750; FSD = $60.
     # Benefit = max($750 - $60, 0) = $690.
-    ks_ccap: 690
+    ks_ccap: {2026-05: 690}
 
 - name: Case 2, ineligible family receives zero benefit.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -49,7 +49,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 12_000
     tax_units:
@@ -65,12 +65,12 @@
         state_code: KS
         county: FINNEY_COUNTY_KS
   output:
-    ks_ccap: 0
+    ks_ccap: {2026-05: 0}
 
 # Guards against an expense cap that under-pays: when the family share exceeds
 # total reimbursement, the benefit floors at zero rather than going negative.
 - name: Case 3, family share exceeding reimbursement floors the benefit at zero.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -82,7 +82,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: OUT_OF_HOME_RELATIVE
+        ks_ccap_provider_type: {2026-05: OUT_OF_HOME_RELATIVE}
         childcare_hours_per_week: 4  # very low hours -> tiny reimbursement
         pre_subsidy_childcare_expenses: 1_200  # $100/month
     tax_units:
@@ -101,14 +101,14 @@
     # OOH relative Group 3 over-18mo = $1.77; monthly hours = 4 * 52/12 = 17.33.
     # max rate = 1.77 * 17.3333 = $30.68; per-child = min($100, $30.68) = $30.68.
     # FSD ($167) > reimbursement ($30.68) -> benefit floored at $0.
-    ks_ccap: 0
+    ks_ccap: {2026-05: 0}
 
 # Edge case: negative countable income must not inflate the benefit. The family
 # share floors at $0 (first F-1 bracket) rather than going negative, so the
 # benefit is just the per-child reimbursement, capped at expenses — never
 # expense - (negative FSD).
 - name: Case 4, negative income does not inflate the benefit.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -120,7 +120,7 @@
         age: 1  # center Toddler Group 3 = $5.26/hr
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 9_000  # $750/month
     tax_units:
@@ -139,11 +139,11 @@
     # Per-child = min($750, $5.26 * 173.3333 = $911.73) = $750.
     # FSD floors at $0 for negative income; benefit = max($750 - $0, 0) = $750,
     # capped at the $750 expense -> $750, NOT $750 + $5,000.
-    ks_ccap: 750
+    ks_ccap: {2026-05: 750}
 
 # Edge case: provider charge well below the rate cap -> the expense binds.
 - name: Case 5, provider charge below the rate cap, expense binds.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -155,7 +155,7 @@
         age: 0  # center Infant Group 3 = $6.28/hr
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 1_200  # $100/month, well below the rate cap
     tax_units:
@@ -173,11 +173,11 @@
   output:
     # max rate = 6.28 * 173.3333 = $1,088.53; per-child = min($100, $1,088.53) = $100.
     # FSD = $0; benefit = max($100 - $0, 0) = $100, capped at $100 expense.
-    ks_ccap: 100
+    ks_ccap: {2026-05: 100}
 
 # Edge case: zero authorized hours -> zero reimbursement -> zero benefit.
 - name: Case 6, zero child care hours gives zero benefit.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -189,7 +189,7 @@
         age: 1
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 0
         pre_subsidy_childcare_expenses: 9_000
     tax_units:
@@ -206,12 +206,12 @@
         county: FINNEY_COUNTY_KS  # Group 3
   output:
     # 0 monthly hours -> max rate = $0; per-child = min($750, $0) = $0.
-    ks_ccap: 0
+    ks_ccap: {2026-05: 0}
 
 # Edge case: standard hours cap binds the reimbursement. Weekly hours convert to
 # above 240, so monthly hours clamp to 240 and expenses exceed the rate cap.
 - name: Case 7, standard hours cap binds with high expenses.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -223,7 +223,7 @@
         age: 0  # center Infant Group 3 = $6.28/hr
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 60  # -> 260, capped at 240 monthly hours
         pre_subsidy_childcare_expenses: 24_000  # $2,000/month, above the rate cap
     tax_units:
@@ -241,4 +241,109 @@
   output:
     # max rate = 6.28 * 240 = $1,507.20; per-child = min($2,000, $1,507.20) = $1,507.20.
     # FSD (size 2, $2,000/mo) = $60; benefit = max($1,507.20 - $60, 0) = $1,447.20.
-    ks_ccap: 1_447.20
+    ks_ccap: {2026-05: 1_447.20}
+
+- name: January benefit at the April 2025 income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 62_052
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 1  # center Toddler
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        ks_ccap_provider_type: {2026-01: CENTER}
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_000  # $750/month
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+        county: FINNEY_COUNTY_KS  # Group 3
+  output:
+    # $62,052 / 12 = $5,171, exactly the April 2025 F-1 income limit.
+    # April 2025 F-1 rounds $3,261.01 x 3% to $98 for the top tier.
+    # The $750 charge is below the rate cap. $750 - $98 = $652.
+    ks_ccap_income_eligible: {2026-01: true}
+    ks_ccap_family_share: {2026-01: 98}
+    ks_ccap: {2026-01: 652}
+
+- name: May benefit at the first family share cent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 21_636.12
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 1  # center Toddler
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        ks_ccap_provider_type: {2026-05: CENTER}
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_000  # $750/month
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+        county: FINNEY_COUNTY_KS  # Group 3
+  output:
+    # $21,636.12 / 12 = $1,803.01, the first $54 fee in the May F-1.
+    # The $750 charge is below the rate cap. $750 - $54 = $696.
+    ks_ccap_family_share: {2026-05: 54}
+    ks_ccap: {2026-05: 696}
+
+- name: October benefit uses the May 2026 income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 65_280
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 1  # center Toddler
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        ks_ccap_provider_type: {2026-10: CENTER}
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_000  # $750/month
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+        county: FINNEY_COUNTY_KS  # Group 3
+  output:
+    # $65,280 / 12 = $5,440, above the May 2026 F-1 limit of $5,439.
+    # The family is ineligible, so the subsidy is $0.
+    ks_ccap_income_eligible: {2026-10: false}
+    ks_ccap_eligible: {2026-10: false}
+    ks_ccap: {2026-10: 0}

@@ -30,8 +30,9 @@
         state_code: KS
         county: FINNEY_COUNTY_KS  # Group 3
   output:
-    # Monthly ks_ccap = $690; annual = $690 * 12 = $8,280.
-    ks_child_care_subsidies: 8_280
+    # $2,000/month has a $58 share through April and $60 from May.
+    # 4 x ($750 - $58) + 8 x ($750 - $60) = $8,288.
+    ks_child_care_subsidies: 8_288
 
 - name: Case 2, non-Kansas family has zero annual subsidy.
   period: 2026
@@ -62,3 +63,37 @@
         state_code: MO
   output:
     ks_child_care_subsidies: 0
+
+- name: Annual subsidy starts when the May plan becomes eligible
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 62_064
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 1  # center Toddler
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        ks_ccap_provider_type: CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_000  # $750/month
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+        county: FINNEY_COUNTY_KS  # Group 3
+  output:
+    # $62,064 / 12 = $5,172. The $5,171 limit excludes January through April.
+    # From May the limit is $5,439 and the top share is $167.
+    # Four months at $0 and eight at $750 - $167 = $583 total $4,664.
+    ks_child_care_subsidies: 4664

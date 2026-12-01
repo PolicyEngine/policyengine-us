@@ -2,12 +2,12 @@
 #   looked up by family size and monthly gross income. Families below 100% FPL
 #   owe $0; the deduction rises across the FPL tiers. Defined_for the eligible
 #   unit, so each case sets up a fully eligible Kansas family.
-# Tested at 2026-01: the family share is derived from the 2026 federal poverty
+# Tested at 2026-05: the family share is derived from the 2026 federal poverty
 # guideline (the figures DCF used to build the published F-1 dollars), so the
 # computed values match the published schedule exactly.
 
 - name: Case 1, family of 2 below 100% FPL owes no deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -31,10 +31,10 @@
         state_code: KS
   output:
     # $1,000/month < $1,803.01 -> $0 deduction.
-    ks_ccap_family_share: 0
+    ks_ccap_family_share: {2026-05: 0}
 
 - name: Case 2, family of 2 in a middle income tier.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -58,10 +58,10 @@
         state_code: KS
   output:
     # $2,000/month falls in the $1,984.01-$2,164 tier -> $60.
-    ks_ccap_family_share: 60
+    ks_ccap_family_share: {2026-05: 60}
 
 - name: Case 3, family of 2 in the top tier (85% SMI ceiling).
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -85,10 +85,10 @@
         state_code: KS
   output:
     # $3,500/month is above the $3,336.01 threshold -> $167.
-    ks_ccap_family_share: 167
+    ks_ccap_family_share: {2026-05: 167}
 
 - name: Case 4, family of 3 uses the size-3 schedule.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -115,13 +115,13 @@
         state_code: KS
   output:
     # $3,000/month falls in the size-3 $2,960.01-$3,187 tier -> $89.
-    ks_ccap_family_share: 89
+    ks_ccap_family_share: {2026-05: 89}
 
 # The F-1 brackets use .01 thresholds, so a family at exactly a tier's upper
 # bound stays in the LOWER family-share band. The size-2 $0 band tops out at
 # $1,803; the $54 band begins at $1,803.01.
 - name: Case 5, family of 2 at exactly the 100% FPL bound stays at zero.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -145,10 +145,10 @@
         state_code: KS
   output:
     # $1,803.00 < $1,803.01 -> stays in the $0 band.
-    ks_ccap_family_share: 0
+    ks_ccap_family_share: {2026-05: 0}
 
 - name: Case 6, family of 2 just above the bound owes the first deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -172,12 +172,12 @@
         state_code: KS
   output:
     # $1,804.00 >= $1,803.01 -> first deduction band, $54.
-    ks_ccap_family_share: 54
+    ks_ccap_family_share: {2026-05: 54}
 
 # Edge case: family of 11 (largest size in the F-1 table). $6,100/month lands in
 # the size-11 first deduction tier ($6,063.01 -> $182).
 - name: Case 7, family of 11 uses the size-11 schedule.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -267,12 +267,12 @@
         state_code: KS
   output:
     # $6,100/month >= $6,063.01 size-11 threshold -> $182.
-    ks_ccap_family_share: 182
+    ks_ccap_family_share: {2026-05: 182}
 
 # Edge case: beyond-max family size. A family of 12 uses the size-11 schedule
-# (the formula's select() default). $6,100/month -> $182, same as size 11.
+# $6,100/month -> $182, the same as size 11.
 - name: Case 8, family of 12 uses the size-11 schedule.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -368,11 +368,11 @@
         state_code: KS
   output:
     # Size 12 clamps to the size-11 column; $6,100/month -> $182.
-    ks_ccap_family_share: 182
+    ks_ccap_family_share: {2026-05: 182}
 
 # Edge case: zero income lands in the $0 band.
 - name: Case 9, zero-income family owes no deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -395,13 +395,11 @@
         state_code: KS
   output:
     # $0 income < $1,803.01 -> $0 band.
-    ks_ccap_family_share: 0
+    ks_ccap_family_share: {2026-05: 0}
 
-# Edge case: negative income (self-employment loss). The schedule's first
-# bracket starts at 0, so .calc() on a negative income returns the $0 band; no
-# benefit inflation, handled gracefully.
+# Negative countable income stays in the $0 family share tier.
 - name: Case 10, self-employment loss yields a zero deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -425,10 +423,10 @@
         state_code: KS
   output:
     # Negative income maps to the first ($0) bracket -> $0.
-    ks_ccap_family_share: 0
+    ks_ccap_family_share: {2026-05: 0}
 
 - name: Case 11, family of 6 with $5,000 monthly income owes the 140% FPL tier deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -470,10 +468,10 @@
     # $5,000 / $3,696.67 = 1.353 -> 140% FPL tier (F-1 band $4,806.01-$5,175).
     # Tier floor = 1.3; bound = round(1.3 x 3,696.67) = $4,806.
     # FSD = round(3% x 4,806) = round(144.18) = $144 (matches published F-1).
-    ks_ccap_family_share: 144
+    ks_ccap_family_share: {2026-05: 144}
 
 - name: Case 12, family of 4 with $5,000 monthly income owes the 185% FPL tier deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -508,10 +506,10 @@
     # Tier floor = 1.8; bound = round(1.8 x 2,750) = $4,950.
     # FSD = round(3% x 4,950) = round-half-up(148.50) = $149 (matches
     # published F-1; exercises the half-up convention at an exact .50).
-    ks_ccap_family_share: 149
+    ks_ccap_family_share: {2026-05: 149}
 
 - name: Case 13, family of 5 with $9,000 monthly income owes the top-tier deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -551,10 +549,10 @@
     # Tier floor = 1.85; bound = round(1.85 x 3,223.33) = $5,963.
     # FSD = round(5% x 5,963) = round(298.15) = $298 (matches published F-1
     # band $5,963.01-$9,278 -> $298).
-    ks_ccap_family_share: 298
+    ks_ccap_family_share: {2026-05: 298}
 
 - name: Case 14, family of 2 above the 85% SMI ceiling is ineligible and owes no deduction.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -582,6 +580,90 @@
     # with income above 85% of the State Median Income (SMI) are not
     # eligible"). The family share is defined_for the eligible unit, so no
     # deduction is assessed and no subsidy is paid.
-    ks_ccap_income_eligible: false
-    ks_ccap_family_share: 0
-    ks_ccap: 0
+    ks_ccap_income_eligible: {2026-05: false}
+    ks_ccap_family_share: {2026-05: 0}
+    ks_ccap: {2026-05: 0}
+
+- name: January uses the April 2025 poverty guideline
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 21_156.12
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # $21,156.12 / 12 = $1,763.01, one cent above the rounded $1,763 bound.
+    # The April 2025 F-1 first fee rounds $1,763.01 x 3% to $53.
+    ks_ccap_family_share: {2026-01: 53}
+
+- name: Family share starts one cent above the May 2026 bound
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 21_636.12
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # $21,636.12 / 12 = $1,803.01. May F-1 starts the first fee here.
+    # Round $1,803.01 x 3% to $54.
+    ks_ccap_family_share: {2026-05: 54}
+
+- name: The July 2021 schedule charges three percent in the top tier
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # The 2021 size-2 guideline is $17,420. The 185% monthly bound rounds to $2,686.
+    # $42,000 / 12 = $3,500. Round $2,686.01 x 3% to $81.
+    ks_ccap_family_share: {2021-07: 81}

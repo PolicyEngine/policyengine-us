@@ -1,0 +1,20 @@
+description: Kansas uses the state median income table released in October of this year for the Child Care Assistance Program income limit.
+
+values:
+  2015-01-01: 0  # Use the federal fiscal year's table.
+  2025-04-01: 2024
+  2026-05-01: 2025
+
+metadata:
+  unit: year
+  period: month
+  label: Kansas CCAP state median income release year
+  reference:
+    - title: KEESM Appendix F-1 — Monthly Family Income and Family Share Deduction Schedule (April 2025, Sheet1)
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeAndFamilyShareDeductionSchedule.xlsx
+    - title: KEESM Appendix F-1 — Monthly Family Income and Family Share Deduction Schedule (May 2026)
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
+    - title: "HHS State Median Income by Household Size for FY 2025 #page 1,4"
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM%202024-02_Att4SMITable.pdf#page=1
+    - title: "HHS State Median Income by Household Size for FY 2026 #page 1,4"
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=1

@@ -6,6 +6,12 @@ metadata:
   period: year
   label: Kansas CCAP family share deduction rate
   reference:
+    - title: DCF Implementation Instructions for Child Care Changes Effective July 1, 2021
+      href: https://content.dcf.ks.gov/ees/keesm/implem_memo/2021_07_01_increaseto250percentnofs.html
+    - title: DCF Implementation Instructions for Child Care Poverty Level Changes Effective April 1, 2025
+      href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2025_04_01_ccfpl_increase.html
+    - title: KEESM Appendix F-1 — Monthly Family Income and Family Share Deduction Schedule (April 2025, Sheet1)
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeAndFamilyShareDeductionSchedule.xlsx
     - title: DCF Implementation Memo — Child Care Poverty Level Changes Effective May 1, 2026
       href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
     - title: KEESM Appendix F-1 — Monthly Family Income and Family Share Deduction Schedule
@@ -15,16 +21,20 @@ brackets:
   - threshold:
       # Countable income can be negative (self-employment loss), so the first
       # bracket starts at -inf to make the 0% rate clamp explicit.
-      2026-05-01: -.inf
+      2015-01-01: -.inf
     amount:
-      2026-05-01: 0
+      2015-01-01: 0
   - threshold:
       # Above 100% of the federal poverty guideline.
-      2026-05-01: 1.0001
+      2015-01-01: 1.0001
+      2021-07-01: 1.0
     amount:
-      2026-05-01: 0.03
+      2015-01-01: 0.03
   - threshold:
       # Above 185% of the federal poverty guideline.
-      2026-05-01: 1.8501
+      2015-01-01: 1.8501
+      2021-07-01: 1.85
     amount:
+      2015-01-01: 0.05
+      2021-07-01: 0.03
       2026-05-01: 0.05

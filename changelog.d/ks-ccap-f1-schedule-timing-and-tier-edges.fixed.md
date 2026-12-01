@@ -1,0 +1,1 @@
+Apply Kansas Child Care Assistance income limits and family share amounts from the effective month of each verified F-1 schedule. Start new family share tiers one cent above the rounded dollar bounds.
