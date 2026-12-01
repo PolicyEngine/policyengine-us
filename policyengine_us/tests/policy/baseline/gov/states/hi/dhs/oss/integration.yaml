@@ -198,7 +198,7 @@
     ssi: 0
     # Excess: $1,780 - $967 = $813
     # $813 > $784 supplement → $0
-    hi_oss_eligible: true
+    hi_oss_eligible: false
     hi_oss: 0
 
 - name: Case 8, Medicaid institution individual with low Social Security.
@@ -291,3 +291,120 @@
     ssi: 334
     hi_oss_eligible: true
     hi_oss: 759.9
+
+- name: Community care eligibility ends at the individual combined income ceiling.
+  period: 2026-01
+  input:
+    person:
+      age: 70
+      hi_oss_care_facility_type: COMMUNITY_CARE
+    household:
+      members: [person]
+      state_code: HI
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 22_104
+          max: 22_128
+          count: 3
+  output:
+    # After the $20 exclusion, $1,842, $1,843 and $1,844 per month
+    # give $1,822, $1,823 and $1,824 against the $994 + $829 ceiling.
+    hi_oss_eligible: [true, false, false]
+    hi_oss: [1, 0, 0]
+
+- name: Community care couple eligibility ends at the joint combined income ceiling.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      spouse:
+        age: 68
+        is_tax_unit_spouse: true
+        hi_oss_care_facility_type: COMMUNITY_CARE
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: HI
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 42_060
+          max: 42_084
+          count: 3
+  output:
+    # $3,505, $3,506 and $3,507 per month less $20 give $3,485,
+    # $3,486 and $3,487 against the $1,491 + $1,995 ceiling.
+    # At $3,485, the $1 joint remainder splits into $0.50 per spouse,
+    # raised to $1 for each spouse.
+    hi_oss_eligible: [true, true, false, false, false, false]
+    hi_oss: [1, 1, 0, 0, 0, 0]
+
+- name: Medicaid facility individual eligibility uses the full federal rate.
+  period: 2026-01
+  input:
+    person:
+      age: 70
+      ssi_lives_in_medical_treatment_facility: true
+      ssi_medicaid_pays_majority_of_care: true
+    household:
+      members: [person]
+      state_code: HI
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 12_696
+          max: 12_720
+          count: 3
+  output:
+    # $1,058, $1,059 and $1,060 per month less $20 give $1,038,
+    # $1,039 and $1,040 against the $994 + $45 eligibility ceiling.
+    # All three exceed the $30 + $45 payment limit.
+    hi_oss_eligible: [true, false, false]
+    hi_oss: [0, 0, 0]
+
+- name: Medicaid facility couple eligibility uses the full joint federal rate.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse:
+        age: 68
+        is_tax_unit_spouse: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: HI
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 19_200
+          max: 19_224
+          count: 3
+  output:
+    # $1,600, $1,601 and $1,602 per month less $20 give $1,580,
+    # $1,581 and $1,582 against the $1,491 + $90 eligibility ceiling.
+    # All three exceed the $60 + $90 payment limit.
+    hi_oss_eligible: [true, true, false, false, false, false]
+    hi_oss: [0, 0, 0, 0, 0, 0]

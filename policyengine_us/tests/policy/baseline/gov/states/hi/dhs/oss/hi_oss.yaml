@@ -203,3 +203,97 @@
   output:
     hi_oss_couple_rate_applies: [false, false]
     hi_oss: [784, 892]
+
+- name: Positive community care payment below one dollar receives the minimum.
+  period: 2026-01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: COMMUNITY_CARE
+    employment_income: 44_760
+  output:
+    # Countable income is ($44,760 / 12 - $85) / 2 = $1,822.50.
+    # $994 + $829 - $1,822.50 = $0.50, raised to $1.
+    hi_oss: 1
+
+- name: Community care payment with a third decimal digit rounds up to cents.
+  period: 2026-01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: COMMUNITY_CARE
+    employment_income: 44_520.12
+  output:
+    # ($44,520.12 / 12 - $85) / 2 = $1,812.505.
+    # $994 + $829 - $1,812.505 = $10.495, rounded up to $10.50.
+    hi_oss: 10.50
+
+- name: Community care claimant qualifies under both spousal deeming calculations.
+  period: 2026-10
+  input:
+    people:
+      claimant:
+        age:
+          2026: 70
+        is_tax_unit_head:
+          2026: true
+        social_security:
+          2026: 15_840
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      spouse:
+        age:
+          2026: 45
+        is_tax_unit_spouse:
+          2026: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code:
+          2026: HI
+    axes:
+      - - name: employment_income
+          period: 2026
+          index: 1
+          min: 27_180
+          max: 53_244
+          count: 2
+  output:
+    # Own countable income is $15,840 / 12 - $20 = $1,300.
+    # Deemed earnings are ($27,180 / 12 - $65) / 2 = $1,100 and
+    # ($53,244 / 12 - $65) / 2 = $2,186.
+    # The individual calculation leaves $994 + $829 - $1,300 = $523.
+    # The couple calculation leaves $1,491 + $1,995 - $2,400 = $1,086
+    # or $1,491 + $1,995 - $3,486 = $0. Pay the lesser amount.
+    hi_oss: [523, 0, 0, 0]
+    hi_oss_eligible: [true, false, false, false]
+    ssi_countable_income_monthly: [2_400, 0, 3_486, 0]
+
+- name: Federal take-up gates community care payment.
+  period: 2026-01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: COMMUNITY_CARE
+    takes_up_ssi_if_eligible: false
+  output:
+    # $0 in countable income gives a full $829 award before applying take-up.
+    hi_oss: 0
+    hi_oss_eligible: true
+
+- name: The community care minimum also applies in 2025.
+  period: 2025-01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: COMMUNITY_CARE
+    employment_income: 43_032
+  output:
+    # ($43,032 / 12 - $85) / 2 = $1,750.50.
+    # $967 + $784 - $1,750.50 = $0.50, raised to $1.
+    hi_oss: 1
