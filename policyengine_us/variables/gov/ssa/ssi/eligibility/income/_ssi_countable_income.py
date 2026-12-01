@@ -7,9 +7,15 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 
 
 def ssi_countable_income(
-    person, period, parameters, parent_deemed=None, *, marital_income=None
+    person,
+    period,
+    parameters,
+    parent_deemed=None,
+    *,
+    marital_income=None,
+    spousal_deemed=None,
 ):
-    """Apply SSI exclusions with an optional parental-deeming override."""
+    """Apply SSI exclusions using supplied income components when available."""
     # SSI's marital income variables already combine eligible spouses' income.
     if marital_income is None:
         marital_income = (
@@ -49,7 +55,10 @@ def ssi_countable_income(
     both_eligible = person("ssi_couple_computation_applies", period)
 
     # Add deemed spouse income after excluding the individual's own income.
-    spousal_deemed = person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
+    if spousal_deemed is None:
+        spousal_deemed = person(
+            "ssi_income_deemed_from_ineligible_spouse_monthly", period
+        )
 
     # State programs can apply SSI income rules with different immigration tests.
     is_aged_blind_disabled = person("is_ssi_aged_blind_disabled", period)

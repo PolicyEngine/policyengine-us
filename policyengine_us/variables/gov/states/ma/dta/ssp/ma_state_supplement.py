@@ -5,11 +5,15 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
     ssi_countable_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.ma.dta.ssp.ma_maximum_state_supplement import (
     _ma_state_supplement_rate,
@@ -35,8 +39,57 @@ def _published_rate(rate):
     return np.round(rate.astype(float) * 200) / 200
 
 
-def _joint_countable_income(person, period, parameters):
-    """Use annual cents to add the couple's cash income before dividing by 12."""
+def _near_exhaustion(maximum_ss, uncapped_ssi):
+    return (maximum_ss > 0) & (np.abs(maximum_ss + uncapped_ssi) < 0.01)
+
+
+def _precise_supplement(maximum_ss, federal_amount, countable_income):
+    # Recover the published rates before comparing to the float64 income budget.
+    federal_rate = federal_amount.astype(float).round(2)
+    reduction = max_(0, countable_income - federal_rate)
+    return max_(0, (_published_rate(maximum_ss) - reduction).round(10))
+
+
+def _monthly_cash_income(person, period, name):
+    annual = person(name, period.this_year)
+    precise = annual.astype(float)
+    cents = np.round(precise * 100) / 100
+    # Restore cents where the original array represents that cent amount.
+    # A distinguishable input with sub-cent precision keeps its full value.
+    return where(cents.astype(annual.dtype) == annual, cents, precise) / MONTHS_IN_YEAR
+
+
+def _precise_spousal_deeming(person, period, parameters, earned, unearned, spouse):
+    deemed_name = "ssi_income_deemed_from_ineligible_spouse"
+    for name in (
+        deemed_name,
+        "ssi_earned_income_deemed_from_ineligible_spouse",
+        "ssi_unearned_income_deemed_from_ineligible_spouse",
+    ):
+        if annual_input(person, period, name) is not None or has_input_for_period(
+            person.simulation, name + "_monthly", period
+        ):
+            return person(deemed_name + "_monthly", period)
+
+    safe_spouse = np.maximum(spouse, 0)
+    ineligible_spouse = (spouse >= 0) & person("is_ssi_ineligible_spouse", period)[
+        safe_spouse
+    ]
+    spouse_unearned = where(ineligible_spouse, unearned[safe_spouse], 0)
+    spouse_earned = where(ineligible_spouse, earned[safe_spouse], 0)
+    allocation = person("ssi_spousal_deeming_child_allocations", period)
+    # Under 20 CFR 416.1163(b), the allocation uses unearned income first.
+    deemed_unearned = max_(0, spouse_unearned - allocation)
+    deemed_earned = max_(0, spouse_earned - max_(0, allocation - spouse_unearned))
+    unearned = unearned + person("ssi_in_kind_support_and_maintenance_monthly", period)
+    own = _apply_ssi_exclusions_monthly(earned, unearned, parameters, period)
+    combined = _apply_ssi_exclusions_monthly(
+        earned + deemed_earned, unearned + deemed_unearned, parameters, period
+    )
+    return max_(0, combined - own)
+
+
+def _precise_countable_income(person, period, parameters, deeming_applies):
     if annual_input(person, period, "ssi_countable_income") is not None or any(
         has_input_for_period(person.simulation, name, period)
         for name in (
@@ -46,16 +99,30 @@ def _joint_countable_income(person, period, parameters):
             "ssi_marital_unearned_income",
         )
     ):
-        return None
+        return None, None
 
-    marital_income = []
-    for name in ("ssi_earned_income", "ssi_unearned_income"):
-        annual = np.round(person(name, period.this_year).astype(float) * 100)
-        total = _ssi_couple_total(person, period.this_year, annual)
-        marital_income.append(total / (100 * MONTHS_IN_YEAR))
-    return ssi_countable_income(
-        person, period, parameters, marital_income=marital_income
+    earned = _monthly_cash_income(person, period, "ssi_earned_income")
+    unearned = _monthly_cash_income(person, period, "ssi_unearned_income")
+    spouse = _ssi_spouse_index(person, period.this_year)
+    safe_spouse = np.maximum(spouse, 0)
+    joint = person("ssi_couple_computation_applies", period)
+    own = ssi_countable_income(
+        person,
+        period,
+        parameters,
+        marital_income=(
+            earned + where(joint, earned[safe_spouse], 0),
+            unearned + where(joint, unearned[safe_spouse], 0),
+        ),
+        spousal_deemed=0,
     )
+    if not deeming_applies.any():
+        return own, own
+
+    deemed = _precise_spousal_deeming(
+        person, period, parameters, earned, unearned, spouse
+    )
+    return own + where(deeming_applies, deemed, 0), own
 
 
 class ma_state_supplement(Variable):
@@ -80,43 +147,60 @@ class ma_state_supplement(Variable):
         )
 
         joint_claim = person("ssi_claim_is_joint", period.this_year)
-        near_exhaustion = (
-            joint_claim & (maximum_ss > 0) & (np.abs(maximum_ss + uncapped_ssi) < 0.01)
-        )
-        if near_exhaustion.any():
-            couple_computation = person("ssi_couple_computation_applies", period)
-            if (near_exhaustion & couple_computation).any():
-                countable_income = _joint_countable_income(person, period, parameters)
-                if countable_income is not None:
-                    reduction = max_(0, countable_income - federal_amount)
-                    balance = (_published_rate(maximum_ss) - reduction).round(10)
-                    state_supplement = where(
-                        near_exhaustion & couple_computation,
-                        max_(0, balance),
-                        state_supplement,
-                    )
-
-        deeming_applies = ~joint_claim & person(
-            "is_ssi_spousal_deeming_applies_monthly", period
-        )
+        federal_deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+        deeming_applies = ~joint_claim & federal_deeming
+        near = _near_exhaustion(maximum_ss, uncapped_ssi) & ~federal_deeming
         if deeming_applies.any():
             # The ineligible spouse uses the claimant's category for the
             # couple rate. The individual computation caps the deemed payment.
             couple_rate = 2 * _ma_state_supplement_rate(person, period, parameters, "2")
             deemed_rate = max_(maximum_ss, couple_rate.astype(maximum_ss.dtype))
-            countable_income = person("ssi_countable_income_monthly", period)
-            deemed_supplement = _supplement_after_income(
-                deemed_rate, federal_amount, federal_amount - countable_income
-            )
+            deemed_ssi = federal_amount - person("ssi_countable_income_monthly", period)
             individual_fbr = parameters(period).gov.ssa.ssi.amount.individual
             individual_amount = ssi_living_arrangement_amount(
                 person, period, parameters, individual_fbr
             ).astype(federal_amount.dtype)
-            individual_supplement = _supplement_after_income(
-                maximum_ss,
-                individual_amount,
-                person("uncapped_ssi_without_spousal_deeming", period),
+            individual_ssi = person("uncapped_ssi_without_spousal_deeming", period)
+            near_deemed = deeming_applies & _near_exhaustion(deemed_rate, deemed_ssi)
+            near_individual = deeming_applies & _near_exhaustion(
+                maximum_ss, individual_ssi
             )
+            near |= near_deemed | near_individual
+
+        precise_income = own_income = None
+        if near.any():
+            precise_income, own_income = _precise_countable_income(
+                person, period, parameters, deeming_applies
+            )
+            if precise_income is not None:
+                state_supplement = where(
+                    near & ~deeming_applies,
+                    _precise_supplement(maximum_ss, federal_amount, precise_income),
+                    state_supplement,
+                )
+
+        if deeming_applies.any():
+            deemed_supplement = _supplement_after_income(
+                deemed_rate, federal_amount, deemed_ssi
+            )
+            individual_supplement = _supplement_after_income(
+                maximum_ss, individual_amount, individual_ssi
+            )
+            if precise_income is not None:
+                deemed_supplement = where(
+                    near_deemed,
+                    _precise_supplement(deemed_rate, federal_amount, precise_income),
+                    deemed_supplement,
+                )
+                # The federal cap uses a separate individual PMV calculation.
+                if not has_input_for_period(
+                    person.simulation, "uncapped_ssi_without_spousal_deeming", period
+                ):
+                    individual_supplement = where(
+                        near_individual & ~person("ssi_pmv_applies", period),
+                        _precise_supplement(maximum_ss, individual_amount, own_income),
+                        individual_supplement,
+                    )
             state_supplement = where(
                 deeming_applies,
                 min_(deemed_supplement, individual_supplement),
