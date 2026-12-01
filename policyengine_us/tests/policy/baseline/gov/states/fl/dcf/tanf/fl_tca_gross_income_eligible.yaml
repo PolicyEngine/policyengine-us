@@ -83,3 +83,31 @@
         state_code: FL
   output:
     fl_tca_gross_income_eligible: false
+
+- name: The 2026 gross income limit starts in April
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 39_600
+        pre_subsidy_rent: 12_000
+      child:
+        age: 10
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # $39,600 / 12 = $3,300, above $21,150 * 1.85 / 12 in March
+    # ($3,260.625) and below $21,640 * 1.85 / 12 in April ($3,336.17).
+    fl_tca_gross_income_eligible:
+      2026-03: false
+      2026-04: true
+    # $3,300 - $90 = $3,210 exceeds the $241 tier I standard in both months.
+    fl_tca:
+      2026-03: 0
+      2026-04: 0

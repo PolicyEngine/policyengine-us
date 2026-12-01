@@ -189,3 +189,41 @@
   output:
     fl_tca_eligible: false
     # No dependent child -> demographic ineligible
+
+- name: Pregnancy alone qualifies in the ninth month
+  period: 2026-04
+  input:
+    people:
+      month_two:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 2
+        pre_subsidy_rent: {"2026": 12_000}
+      month_nine:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 9
+        pre_subsidy_rent: {"2026": 12_000}
+    spm_units:
+      early:
+        members: [month_two]
+      last_month:
+        members: [month_nine]
+    households:
+      early:
+        members: [month_two]
+        state_code: {"2026": FL}
+      last_month:
+        members: [month_nine]
+        state_code: {"2026": FL}
+  output:
+    spm_units:
+      early:
+        # Month 2 is before month 9, so the grant is zero.
+        fl_tca_eligible: false
+        fl_tca: 0
+      last_month:
+        # $12,000 / 12 = $1,000 shelter cost. Appendix A-5 tier I
+        # for one person is $180, so $180 - $0 income = $180.
+        fl_tca_eligible: true
+        fl_tca: 180
