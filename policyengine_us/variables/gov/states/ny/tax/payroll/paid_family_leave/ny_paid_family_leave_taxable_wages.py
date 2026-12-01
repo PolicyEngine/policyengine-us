@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.input.employer_payroll import MISSING_PAYROLL_WAGES
+from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
 class ny_paid_family_leave_taxable_wages(Variable):
@@ -33,7 +33,21 @@ class ny_paid_family_leave_weekly_capped_wages(Variable):
     unit = USD
     defined_for = StateCode.NY
     end = "2018-12-31"
-    default_value = MISSING_PAYROLL_WAGES
+
+    def formula_2018(person, period, parameters):
+        p = parameters(period).gov.states.ny.tax.payroll.paid_family_leave
+        weeks_worked = person("weeks_worked", period)
+        paid_weeks = where(weeks_worked > 0, weeks_worked, 52)
+        wages = person("ny_paid_family_leave_taxable_wages", period)
+        osc_annual_cap = person(
+            "ny_paid_family_leave_2018_osc_annual_cap_applies", period
+        )
+        estimate = where(
+            osc_annual_cap, wages, min_(wages, paid_weeks * p.weekly_wage_cap)
+        )
+        return payroll_value(
+            person, period, "ny_paid_family_leave_weekly_capped_wages", estimate
+        )
 
 
 class ny_paid_family_leave_2018_osc_annual_cap_applies(Variable):
@@ -71,15 +85,4 @@ class ny_paid_family_leave_2018_covered_wages(Variable):
     end = "2018-12-31"
 
     def formula_2018(person, period, parameters):
-        p = parameters(period).gov.states.ny.tax.payroll.paid_family_leave
-        weeks_worked = person("weeks_worked", period)
-        paid_weeks = where(weeks_worked > 0, weeks_worked, 52)
-        wages = person("ny_paid_family_leave_taxable_wages", period)
-        osc_annual_cap = person(
-            "ny_paid_family_leave_2018_osc_annual_cap_applies", period
-        )
-        estimate = where(
-            osc_annual_cap, wages, min_(wages, paid_weeks * p.weekly_wage_cap)
-        )
-        supplied = person("ny_paid_family_leave_weekly_capped_wages", period)
-        return where(supplied == MISSING_PAYROLL_WAGES, estimate, supplied)
+        return person("ny_paid_family_leave_weekly_capped_wages", period)

@@ -116,7 +116,7 @@
     # 0.5 * 0.378% * 1,000,000 = 1,890.
     employer_total_additional_state_payroll_tax: 5_610
 
-- name: Massachusetts estimates Q4 employer pay before capping a single earnings record.
+- name: Massachusetts estimates Q4 employee and employer payroll from their respective wage inputs.
   period: 2019
   absolute_error_margin: 0.01
   input:
@@ -125,10 +125,10 @@
     employment_income: 160_000
     employer_total_taxable_earnings_for_social_security: 132_900
   output:
-    # The worker accounts for the reported Social Security payroll.
-    # min(160,000 / 4, 132,900) * 0.372% = 148.80 on either path.
+    # The worker path uses min(160,000 / 4, 132,900) * 0.372% = 148.80.
+    # The employer path uses (132,900 / 4) * 0.372% = 123.597.
     ma_employer_paid_leave_contribution: 148.80
-    employer_total_additional_state_payroll_tax: 148.80
+    employer_total_additional_state_payroll_tax: 123.597
 
 - name: Massachusetts uses gross employer payroll to estimate Q4 wages.
   period: 2019
@@ -153,3 +153,33 @@
   output:
     # max(0, -10,000) * 0.372% = 0.
     employer_total_additional_state_payroll_tax: 0
+
+- name: Massachusetts Q4 employer wages use employer payroll at and around the worker cap.
+  period: 2019
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      a: {employment_income: 600_000, employer_headcount: 25, employer_total_taxable_earnings_for_social_security: 132_899}
+      b: {employment_income: 600_000, employer_headcount: 25, employer_total_taxable_earnings_for_social_security: 132_900}
+      c: {employment_income: 600_000, employer_headcount: 25, employer_total_taxable_earnings_for_social_security: 132_901}
+    households:
+      ma: {members: [a, b, c], state_code: MA}
+  output:
+    # At 25 workers paid 5,316 each, Q4 payroll is 132,900 / 4 = 33,225.
+    # One dollar on either side changes the estimate by 0.25.
+    # Multiply each Q4 amount by 0.372%.
+    employer_ma_paid_leave_covered_wages: [33_224.75, 33_225, 33_225.25]
+    employer_total_additional_state_payroll_tax: [123.59607, 123.597, 123.59793]
+
+- name: Massachusetts uses supplied capped Q4 payroll for workers with unequal pay.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employer_total_payroll_tax_gross_wages: 1_480_000
+    employer_total_taxable_earnings_for_social_security: 612_900
+    employer_total_ma_paid_leave_taxable_wages: 252_900
+  output:
+    # (24 * 20,000 / 4 + min(1,000,000 / 4, 132,900)) * 0.372% = 940.788.
+    employer_total_additional_state_payroll_tax: 940.788

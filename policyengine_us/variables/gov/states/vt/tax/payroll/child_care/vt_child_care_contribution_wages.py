@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.input.employer_payroll import MISSING_PAYROLL_WAGES
+from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
 def vt_child_care_covered_year_fraction(period):
@@ -21,10 +21,12 @@ class vt_child_care_contribution_wages(Variable):
     unit = USD
     defined_for = StateCode.VT
 
-    default_value = MISSING_PAYROLL_WAGES
-
-    def formula_2025(person, period, parameters):
-        return person("irs_employment_income", period)
+    def formula(person, period, parameters):
+        wages = person("irs_employment_income", period)
+        estimate = max_(0, wages * vt_child_care_covered_year_fraction(period))
+        return payroll_value(
+            person, period, "vt_child_care_contribution_wages", estimate
+        )
 
 
 class employer_total_vt_child_care_contribution_wages(Variable):
@@ -41,10 +43,11 @@ class employer_total_vt_child_care_contribution_wages(Variable):
     unit = USD
     defined_for = StateCode.VT
 
-    default_value = MISSING_PAYROLL_WAGES
-
     def formula(person, period, parameters):
-        return person("employer_vt_child_care_wage_estimate", period)
+        estimate = person("employer_vt_child_care_wage_estimate", period)
+        return payroll_value(
+            person, period, "employer_total_vt_child_care_contribution_wages", estimate
+        )
 
 
 class vt_child_care_covered_wages(Variable):
@@ -56,10 +59,7 @@ class vt_child_care_covered_wages(Variable):
     defined_for = StateCode.VT
 
     def formula(person, period, parameters):
-        supplied = person("vt_child_care_contribution_wages", period)
-        wages = person("irs_employment_income", period)
-        estimate = wages * vt_child_care_covered_year_fraction(period)
-        return max_(0, where(supplied == MISSING_PAYROLL_WAGES, estimate, supplied))
+        return max_(0, person("vt_child_care_contribution_wages", period))
 
 
 class employer_vt_child_care_covered_wages(Variable):
@@ -71,9 +71,9 @@ class employer_vt_child_care_covered_wages(Variable):
     defined_for = StateCode.VT
 
     def formula(person, period, parameters):
-        supplied = person("employer_total_vt_child_care_contribution_wages", period)
-        estimate = person("employer_vt_child_care_wage_estimate", period)
-        return max_(0, where(supplied == MISSING_PAYROLL_WAGES, estimate, supplied))
+        return max_(
+            0, person("employer_total_vt_child_care_contribution_wages", period)
+        )
 
 
 class employer_vt_child_care_wage_estimate(Variable):

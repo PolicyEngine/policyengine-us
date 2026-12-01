@@ -1,3 +1,5 @@
 Backfill state employee payroll taxes from 2018. Apply New York's 2018 Paid Family Leave cap to weekly wages and exempt Rhode Island workers aged 14 and 15 from Temporary Disability Insurance. Use wages paid after the start date for first-year Massachusetts Paid Family and Medical Leave, Oregon statewide transit tax, and Vermont Child Care Contribution when those wages are supplied. Estimate covered wages from annual payroll when payment timing is unknown.
 
 Estimate missing covered wages separately for each worker. Honor Oregon's monthly transit tax schedule and rate overrides, apply the annual cap to eligible New York state payroll after the 2018 switch, and leave the weekly cap inactive outside 2018. Estimate Massachusetts covered employer wages from gross payroll when available and floor negative Massachusetts employer and Vermont covered wage inputs at zero.
+
+Return estimated first-year payroll wages for workers with missing inputs, and apply Oregon transit tax rate overrides only to the workers who supply them. Estimate Massachusetts employer PFML from employer payroll totals when exact covered wages are unavailable.

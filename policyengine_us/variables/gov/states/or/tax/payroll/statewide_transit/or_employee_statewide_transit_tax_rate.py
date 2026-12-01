@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
 class or_employee_statewide_transit_tax_rate(Variable):
@@ -21,9 +22,12 @@ class or_employee_statewide_transit_tax_rate(Variable):
 
     def formula(person, period, parameters):
         months = period.get_subperiods(MONTH)
-        return sum(
+        estimate = sum(
             parameters(month)
             .gov.states["or"]
             .tax.payroll.statewide_transit.employee_rate
             for month in months
         ) / len(months)
+        return payroll_value(
+            person, period, "or_employee_statewide_transit_tax_rate", estimate
+        )

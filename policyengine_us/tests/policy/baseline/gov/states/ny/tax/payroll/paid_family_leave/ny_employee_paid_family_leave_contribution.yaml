@@ -213,3 +213,28 @@
     # OSC Bulletin 1619. min(52,000 * 0.126%, 85.56) = 65.52.
     # min(100,000 * 0.126%, 85.56) = 85.56.
     ny_employee_paid_family_leave_contribution: [65.52, 85.56]
+
+- name: New York reports estimated and explicitly zero weekly capped wages.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 52_000, weeks_worked: 26}
+      b: {employment_income: 52_000, weeks_worked: 26, ny_paid_family_leave_weekly_capped_wages: 0}
+    households:
+      ny: {members: [a, b], state_code: NY}
+  output:
+    # A has 26 * min(52,000 / 26, 1,305.92) = 33,953.92. B reports zero.
+    ny_paid_family_leave_weekly_capped_wages: [33_953.92, 0]
+
+- name: New York accepts the combined wage base for OSC pay spanning the May switch.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 10_000
+    ny_paid_family_leave_2018_osc_annual_cap_applies: true
+    ny_paid_family_leave_weekly_capped_wages: 6_611.84
+  output:
+    # (2,611.84 capped before the switch + 4,000 after) * 0.126% = 8.33.
+    ny_employee_paid_family_leave_contribution: 8.33

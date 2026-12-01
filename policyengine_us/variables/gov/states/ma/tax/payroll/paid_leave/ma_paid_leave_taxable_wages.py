@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.input.employer_payroll import MISSING_PAYROLL_WAGES
+from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
 def ma_paid_leave_covered_year_fraction(period):
@@ -20,10 +20,14 @@ class ma_paid_leave_2019_q4_wages(Variable):
     unit = USD
     defined_for = StateCode.MA
     end = "2019-12-31"
-    default_value = MISSING_PAYROLL_WAGES
     reference = (
         "https://www.mass.gov/news/notice-to-massachusetts-employers-about-pfml-delay"
     )
+
+    def formula_2019(person, period, parameters):
+        wages = person("employment_income", period)
+        estimate = wages * ma_paid_leave_covered_year_fraction(period)
+        return payroll_value(person, period, "ma_paid_leave_2019_q4_wages", estimate)
 
 
 class ma_paid_leave_taxable_wages(Variable):
@@ -42,12 +46,7 @@ class ma_paid_leave_taxable_wages(Variable):
     def formula(person, period, parameters):
         wages = person("employment_income", period)
         if period.start.year == 2019:
-            supplied = person("ma_paid_leave_2019_q4_wages", period)
-            wages = where(
-                supplied == MISSING_PAYROLL_WAGES,
-                wages * ma_paid_leave_covered_year_fraction(period),
-                supplied,
-            )
+            wages = person("ma_paid_leave_2019_q4_wages", period)
         return min_(
             max_(0, wages), parameters(period).gov.irs.payroll.social_security.cap
         )
@@ -67,10 +66,11 @@ class employer_total_ma_paid_leave_taxable_wages(Variable):
     unit = USD
     defined_for = StateCode.MA
 
-    default_value = MISSING_PAYROLL_WAGES
-
     def formula(person, period, parameters):
-        return person("employer_ma_paid_leave_wage_estimate", period)
+        estimate = person("employer_ma_paid_leave_wage_estimate", period)
+        return payroll_value(
+            person, period, "employer_total_ma_paid_leave_taxable_wages", estimate
+        )
 
 
 class employer_ma_paid_leave_covered_wages(Variable):
@@ -81,8 +81,7 @@ class employer_ma_paid_leave_covered_wages(Variable):
         "Uses reported covered wages when available. In 2019, estimates "
         "covered wages from one quarter of gross annual payroll, limited by "
         "annual taxable Social Security payroll when available. If the only "
-        "reported payroll is already capped, uses one quarter of that total "
-        "unless the worker's annual wages account for the entire total. "
+        "reported payroll is already capped, uses one quarter of that total. "
         "Supply covered wages for an exact total with individual wage caps."
     )
     definition_period = YEAR
@@ -90,9 +89,7 @@ class employer_ma_paid_leave_covered_wages(Variable):
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
-        supplied = person("employer_total_ma_paid_leave_taxable_wages", period)
-        estimate = person("employer_ma_paid_leave_wage_estimate", period)
-        return max_(0, where(supplied == MISSING_PAYROLL_WAGES, estimate, supplied))
+        return max_(0, person("employer_total_ma_paid_leave_taxable_wages", period))
 
 
 class employer_ma_paid_leave_wage_estimate(Variable):
@@ -112,15 +109,7 @@ class employer_ma_paid_leave_wage_estimate(Variable):
             fraction = ma_paid_leave_covered_year_fraction(period)
             cap = parameters(period).gov.irs.payroll.social_security.cap
             gross_wages = person("employer_total_payroll_tax_gross_wages", period)
-            worker_wages = person("employment_income", period)
-            # When this worker accounts for the reported capped payroll, use
-            # their gross wages to estimate covered pay before applying the cap.
-            reported_worker_is_total = (ss_wages == cap) & (worker_wages > cap)
-            gross_wages = where(
-                gross_wages > 0,
-                gross_wages,
-                where(reported_worker_is_total, worker_wages, ss_wages),
-            )
+            gross_wages = where(gross_wages > 0, gross_wages, ss_wages)
             headcount = person("employer_headcount", period)
             limit = where(ss_wages > 0, ss_wages, headcount * cap)
             estimate = min_(fraction * gross_wages, limit)

@@ -122,3 +122,15 @@
     vt_employee_child_care_contribution: 0
     vt_employer_child_care_contribution: 0
     employer_total_additional_state_payroll_tax: 0
+
+- name: Vermont reports estimated and explicitly zero July through December wages.
+  period: 2024
+  input:
+    people:
+      a: {employment_income: 10_000}
+      b: {employment_income: 10_000, vt_child_care_contribution_wages: 0}
+    households:
+      vt: {members: [a, b], state_code: VT}
+  output:
+    # A's even-pay estimate is 10,000 / 2 = 5,000. B reports zero.
+    vt_child_care_contribution_wages: [5_000, 0]

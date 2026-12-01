@@ -220,3 +220,15 @@
     # Employer pays 60% * 0.62% = 0.372%.
     ma_employer_paid_leave_contribution: [74.40, 18.60]
     employer_total_additional_state_payroll_tax: [74.40, 18.60]
+
+- name: Massachusetts reports estimated and explicitly zero Q4 wages.
+  period: 2019
+  input:
+    people:
+      a: {employment_income: 160_000}
+      b: {employment_income: 160_000, ma_paid_leave_2019_q4_wages: 0}
+    households:
+      ma: {members: [a, b], state_code: MA}
+  output:
+    # A's even-pay estimate is 160,000 / 4 = 40,000. B reports zero.
+    ma_paid_leave_2019_q4_wages: [40_000, 0]

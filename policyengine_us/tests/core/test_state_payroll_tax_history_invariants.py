@@ -529,3 +529,33 @@ def test_oregon_2018_transit_tax_honors_monthly_rate_repeal(
     assert rate[0] == pytest.approx(0.001 * months_taxed / 12)
     tax = simulation.calculate("or_employee_statewide_transit_tax", 2018)
     assert tax[0] == pytest.approx(expected)
+
+
+def test_public_first_year_payroll_wages_with_omitted_inputs():
+    cases = (
+        ("MA", 2019, 160_000, "ma_paid_leave_2019_q4_wages", 40_000),
+        ("NY", 2018, 52_000, "ny_paid_family_leave_weekly_capped_wages", 33_953.92),
+        ("OR", 2018, 10_000, "or_statewide_transit_taxable_wages", 5_000),
+        ("VT", 2024, 10_000, "vt_child_care_contribution_wages", 5_000),
+    )
+    people = {
+        state: {"employment_income": {year: wages}}
+        for state, year, wages, _, _ in cases
+    }
+    people["NY"]["weeks_worked"] = {2018: 26}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "households": {
+                state: {"members": [state], "state_code": {year: state}}
+                for state, year, _, _, _ in cases
+            },
+        }
+    )
+    actual = {
+        variable: simulation.calculate(variable, year)[index]
+        for index, (_, year, _, variable, _) in enumerate(cases)
+    }
+    assert actual == pytest.approx(
+        {variable: expected for _, _, _, variable, expected in cases}
+    )
