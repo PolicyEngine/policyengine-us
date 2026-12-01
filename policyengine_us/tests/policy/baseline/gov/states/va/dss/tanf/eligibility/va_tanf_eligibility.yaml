@@ -2,7 +2,8 @@
   period: 2023
   input:
     state_code: VA
-    is_demographic_tanf_eligible: true
+    age: 5
+    immigration_status: CITIZEN
     va_tanf_income_eligibility: true
   output:
     va_tanf_eligibility: true
@@ -11,7 +12,8 @@
   period: 2023
   input:
     state_code: VA
-    is_demographic_tanf_eligible: true
+    age: 5
+    immigration_status: CITIZEN
     va_tanf_income_eligibility: false
   output:
     va_tanf_eligibility: false
@@ -20,7 +22,8 @@
   period: 2023
   input:
     state_code: VA
-    is_demographic_tanf_eligible: false
+    age: 30
+    immigration_status: CITIZEN
     va_tanf_income_eligibility: true
   output:
     va_tanf_eligibility: false
@@ -30,13 +33,14 @@
   input:
     people:
       person1:
-        is_citizen_or_legal_immigrant: false
+        age: 30
+        immigration_status: UNDOCUMENTED
       person2:
-        is_citizen_or_legal_immigrant: false
+        age: 5
+        immigration_status: UNDOCUMENTED
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_demographic_tanf_eligible: true
         va_tanf_income_eligibility: true
     households:
       household:
@@ -50,13 +54,14 @@
   input:
     people:
       person1:
-        is_citizen_or_legal_immigrant: true
+        age: 5
+        immigration_status: CITIZEN
       person2:
-        is_citizen_or_legal_immigrant: false
+        age: 30
+        immigration_status: UNDOCUMENTED
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_demographic_tanf_eligible: true
         va_tanf_income_eligibility: true
     households:
       household:
@@ -64,3 +69,46 @@
         state_code: VA
   output:
     va_tanf_eligibility: true
+
+- name: Virginia TANF requires a qualifying child or pregnant member.
+  period: 2026-01
+  input:
+    people:
+      citizen_parent: {age: 30, is_mother: true, immigration_status: CITIZEN}
+      undocumented_child: {age: 5, immigration_status: UNDOCUMENTED}
+      undocumented_parent: {age: 30, is_mother: true, immigration_status: UNDOCUMENTED}
+      citizen_child: {age: 5, immigration_status: CITIZEN}
+      mixed_parent: {age: 30, is_mother: true, immigration_status: CITIZEN}
+      mixed_citizen_child: {age: 5, immigration_status: CITIZEN}
+      mixed_undocumented_child: {age: 5, immigration_status: UNDOCUMENTED}
+      pregnant_member: {age: 22, is_pregnant: true, immigration_status: CITIZEN}
+    spm_units:
+      no_qualifying_child: {members: [citizen_parent, undocumented_child]}
+      child_only_qualifies: {members: [undocumented_parent, citizen_child]}
+      one_of_two_children_qualifies:
+        members: [mixed_parent, mixed_citizen_child, mixed_undocumented_child]
+      pregnancy_qualifies: {members: [pregnant_member]}
+    households:
+      citizen_parent_home:
+        members: [citizen_parent, undocumented_child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+      undocumented_parent_home:
+        members: [undocumented_parent, citizen_child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+      mixed_home:
+        members: [mixed_parent, mixed_citizen_child, mixed_undocumented_child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+      pregnant_member_home:
+        members: [pregnant_member]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # At zero income, the numbers of qualifying members are 0, 1, 1, and 1.
+    va_tanf_eligibility: [false, true, true, true]
+    spm_units:
+      no_qualifying_child:
+        # Zero qualifying members means no grant under 22VAC40-295-30 B 2.
+        va_tanf: 0
