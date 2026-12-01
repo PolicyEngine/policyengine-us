@@ -66,8 +66,8 @@
   # 3. The same owner with wages: flat-rate.
   # 4. The same owner living with a 40-year-old: flat-rate.
   # 5. A 45-year-old on Social Security disability in a paid-off home: points.
-  # 6. A 55-year-old owner with the general disability flag and a private
-  #    pension, but none of the listed disability benefits: flat-rate.
+  # 6. A 55-year-old owner reported as disabled, with a private pension and
+  #    none of the listed disability benefits: points.
   # 7. A 70-year-old owner on a Railroad Retirement annuity: points.
   # 8. A 70-year-old on Social Security who pays no rent and is not an owner:
   #    flat-rate, since the exception needs a home paid in full.
@@ -191,4 +191,26 @@
         members: [person11]
         state_code: HI
   output:
-    hi_liheap_flat_rate: [true, false, true, true, false, true, false, true, false, false]
+    hi_liheap_flat_rate: [true, false, true, true, false, false, false, true, false, false]
+
+- name: Case 3, from FY2027 an owner who reports a mortgage but no payment amount stays on points.
+  period: 2027
+  # A reported mortgage is a mortgage expense with or without an amount. Wages
+  # are a full-time job at Hawaii's $16 minimum wage, 16 x 2_080 = 33_280.
+  input:
+    people:
+      person1:
+        age: 40
+        ssi: 0
+        employment_income_before_lsr: 33_280
+    spm_units:
+      spm_unit:
+        members: [person1]
+        hi_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    hi_liheap_flat_rate: false

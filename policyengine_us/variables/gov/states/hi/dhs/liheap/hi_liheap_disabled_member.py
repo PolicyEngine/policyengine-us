@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class hi_liheap_disabled_member(Variable):
     value_type = bool
     entity = Person
-    label = "Member with a disability benefit that Hawaii LIHEAP recognizes"
+    label = "Disabled member under Hawaii LIHEAP"
     definition_period = YEAR
     defined_for = StateCode.HI
     reference = (
@@ -15,15 +15,10 @@ class hi_liheap_disabled_member(Variable):
     )
 
     def formula(person, period, parameters):
-        # The manuals define a disabled individual by receipt of SSI or Social
-        # Security disability payments, or "VA benefits for a 100%
-        # service-connected disability". Governmental disability retirement
-        # and railroad disability have no separate input. The manuals don't say
-        # whether a total rating based on individual unemployability counts;
-        # the VA flag includes it.
-        return (
-            (person("ssi", period) > 0)
-            | (add(person, period, ["receives_ssi"]) > 0)
-            | (person("social_security_disability", period) > 0)
-            | person("is_fully_disabled_service_connected_veteran", period)
+        sources = parameters(
+            period
+        ).gov.states.hi.dhs.liheap.payment.disabled_member_sources
+        # Flags count when true, and amounts when positive over the year.
+        return np.logical_or.reduce(
+            [add(person, period, [source]) > 0 for source in sources]
         )

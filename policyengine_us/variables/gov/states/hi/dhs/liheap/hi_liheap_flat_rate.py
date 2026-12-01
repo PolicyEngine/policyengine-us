@@ -28,16 +28,19 @@ class hi_liheap_flat_rate(Variable):
         net_consuming_pv = pv_status == pv_status.possible_values.PV_WITH_NET_USAGE
         flat_rate = subsidized | net_consuming_pv
         if p.payment.no_housing_cost_flat_rate_in_effect:
-            # A household reporting no rent and no mortgage payment has no rent
-            # or mortgage expense. Callers must send one of them for a
-            # household that pays.
-            no_housing_cost = (add(spm_unit, period, ["rent"]) <= 0) & (
-                spm_unit("mortgage_payments", period) <= 0
+            # A household reporting no rent and no mortgage has no rent or
+            # mortgage expense. A reported mortgage counts with or without a
+            # payment amount. Callers must send rent for a household that
+            # pays it.
+            tenure = spm_unit.household("tenure_type", period)
+            tenures = tenure.possible_values
+            has_mortgage = (spm_unit("mortgage_payments", period) > 0) | (
+                tenure == tenures.OWNED_WITH_MORTGAGE
             )
+            no_housing_cost = (add(spm_unit, period, ["rent"]) <= 0) & ~has_mortgage
             # A home paid in full stays on points when every member is elderly
             # or disabled and all income is fixed.
-            tenure = spm_unit.household("tenure_type", period)
-            owned_outright = tenure == tenure.possible_values.OWNED_OUTRIGHT
+            owned_outright = tenure == tenures.OWNED_OUTRIGHT
             person = spm_unit.members
             elderly = (
                 person("age", period) >= p.payment.points.vulnerability.elderly_min_age
