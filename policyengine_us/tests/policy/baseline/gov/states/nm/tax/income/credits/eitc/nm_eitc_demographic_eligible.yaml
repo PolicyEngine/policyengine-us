@@ -1858,3 +1858,14 @@
   # child count derives from age. The false child may fail a residency test.
   output:
     nm_eitc_demographic_eligible: [true, false]
+
+- name: 2015 coverage and earliest modeled ordinary upper-age boundary
+  period: 2015
+  input:
+    state_code: [NM, NM, NM, NM]
+    age: [-1, 0, 64.99999, 65]
+    is_tax_unit_head: [true, true, true, true]
+    is_tax_unit_dependent: [false, false, false, false]
+  output:
+    # Ages -1 and 0 are below 25. floor(64.99999) = 64 < 65; floor(65) = 65.
+    nm_eitc_demographic_eligible: [false, false, true, false]
