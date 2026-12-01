@@ -69,5 +69,5 @@
         state_code: WI
         members: [head]
   output:
-    # min(10,000, 200,000 x 60%) = 10,000 before the floor.
+    # min(10,000, 200,000 x 50%) = 10,000.
     wi_itemized_deduction_credit_charitable_deduction: 10_000
