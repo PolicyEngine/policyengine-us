@@ -1,0 +1,83 @@
+description: Utah limits monthly Child Care Assistance payments for approved special-needs care to these amounts by provider type, age and participation tier.
+
+# The tier 4 amounts are the monthly local market limits in Table 11.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  label: Utah CCAP approved special-needs monthly payment maximum
+  breakdown:
+    - ut_ccap_provider_type
+    - ["under_two", "two_or_older"]
+    - range(1, 5)
+  breakdown_labels:
+    - Provider type
+    - Child age group
+    - Participation tier
+  reference:
+    - title: Utah DWS Table 13 - Special Needs Child Care Monthly Tiered Participation Maximum (effective October 1, 2026)
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_13_-_Special_Needs_CC_Monthly_Tiered_Participation_Maximum.htm
+    - title: Utah DWS Table 13 - Special Needs Child Care Monthly Tiered Participation Maximum (October 2024 through September 2026)
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables,_Appendices,_and_Charts/Table_13/Table_13_(10_1_24_to_9_30_26.htm
+    - title: Utah DWS Table 11 - Special Needs Maximum Monthly Child Care Payments
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_11_Special_Needs_Maximum_Monthly_Child_Care_Payments_Based_on_Monthly_Local_Market_Rates.htm
+
+LICENSE_EXEMPT_HOME:
+  under_two:
+    1: {2024-10-01: 295, 2026-10-01: 252}
+    2: {2024-10-01: 464, 2026-10-01: 387}
+    3: {2024-10-01: 654, 2026-10-01: 538}
+    4: {2024-10-01: 675}
+  two_or_older:
+    1: {2024-10-01: 216, 2026-10-01: 185}
+    2: {2024-10-01: 340, 2026-10-01: 283}
+    3: {2024-10-01: 479, 2026-10-01: 395}
+    4: {2024-10-01: 495}
+
+LICENSED_COMMERCIAL_PRESCHOOL:
+  under_two:
+    1: {2024-10-01: 295, 2026-10-01: 252}
+    2: {2024-10-01: 464, 2026-10-01: 387}
+    3: {2024-10-01: 654, 2026-10-01: 538}
+    4: {2024-10-01: 675}
+  two_or_older:
+    1: {2024-10-01: 216, 2026-10-01: 185}
+    2: {2024-10-01: 340, 2026-10-01: 283}
+    3: {2024-10-01: 479, 2026-10-01: 395}
+    4: {2024-10-01: 495}
+
+LICENSE_EXEMPT_CENTER:
+  under_two:
+    1: {2024-10-01: 372, 2026-10-01: 317}
+    2: {2024-10-01: 584, 2026-10-01: 487}
+    3: {2024-10-01: 823, 2026-10-01: 678}
+    4: {2024-10-01: 850}
+  two_or_older:
+    1: {2024-10-01: 295, 2026-10-01: 253}
+    2: {2024-10-01: 464, 2026-10-01: 387}
+    3: {2024-10-01: 654, 2026-10-01: 538}
+    4: {2024-10-01: 675}
+
+LICENSED_FAMILY_HOME:
+  under_two:
+    1: {2024-10-01: 538, 2026-10-01: 459}
+    2: {2024-10-01: 845, 2026-10-01: 705}
+    3: {2024-10-01: 1191, 2026-10-01: 981}
+    4: {2024-10-01: 1230}
+  two_or_older:
+    1: {2024-10-01: 372, 2026-10-01: 317}
+    2: {2024-10-01: 584, 2026-10-01: 487}
+    3: {2024-10-01: 823, 2026-10-01: 678}
+    4: {2024-10-01: 850}
+
+LICENSED_CENTER:
+  under_two:
+    1: {2024-10-01: 538, 2026-10-01: 459}
+    2: {2024-10-01: 845, 2026-10-01: 705}
+    3: {2024-10-01: 1191, 2026-10-01: 981}
+    4: {2024-10-01: 1230}
+  two_or_older:
+    1: {2024-10-01: 538, 2026-10-01: 459}
+    2: {2024-10-01: 845, 2026-10-01: 705}
+    3: {2024-10-01: 1191, 2026-10-01: 981}
+    4: {2024-10-01: 1230}

@@ -1,3 +1,5 @@
+from numpy import trunc
+
 from policyengine_us.model_api import *
 
 
@@ -16,16 +18,16 @@ class ut_ccap(Variable):
     def formula(spm_unit, period, parameters):
         # R986-700-713 limits each child's reimbursement to the lower of
         # the child's billed expenses and the applicable monthly payment cap.
-        # Subtract the family co-payment from the total and floor it at zero.
-        # The hourly-unit-cost payment path and the CCQS Enhanced Subsidy
-        # Grant (R986-700-742) are not modeled.
+        # Section 620-4 drops cents from the provider charge and the
+        # participation cost before subtracting the family co-payment.
         person = spm_unit.members
         is_eligible_child = person("ut_ccap_eligible_child", period)
         payment_cap = person("ut_ccap_market_rate", period)
         pre_subsidy_expense = person("pre_subsidy_childcare_expenses", period)
         per_child_reimbursement = (
-            min_(pre_subsidy_expense, payment_cap) * is_eligible_child
+            trunc(min_(pre_subsidy_expense, payment_cap)) * is_eligible_child
         )
         total_reimbursement = spm_unit.sum(per_child_reimbursement)
         copay = spm_unit("ut_ccap_copay", period)
-        return max_(total_reimbursement - copay, 0)
+        net_payment = total_reimbursement - copay
+        return where(net_payment >= 1, net_payment, 0)

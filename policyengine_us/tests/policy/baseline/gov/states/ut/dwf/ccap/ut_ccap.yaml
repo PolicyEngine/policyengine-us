@@ -351,3 +351,62 @@
     # Table 5, 20 hours: min(1,000, 516) - 126 = 390.
     # Table 5, 40 hours: min(1,000, 900) - 126 = 774.
     ut_ccap: [390, 774]
+
+- name: Known care below eight hours a month pays nothing.
+  period: 2026-10
+  input:
+    people:
+      parent0: &working_parent {age: {2026: 30}, employment_income: {2026: 44016}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      child0: {age: {2026: 3}, childcare_hours_per_week: {2026: 0}}
+      parent_negative: *working_parent
+      child_negative: {age: {2026: 3}, childcare_hours_per_week: {2026: -1}}
+      parent1: *working_parent
+      child1: {age: {2026: 3}, childcare_hours_per_week: {2026: 1}}
+    spm_units:
+      zero: {members: [parent0, child0], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      negative: {members: [parent_negative, child_negative], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      one: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      zero: {members: [parent0, child0], state_code: {2026: UT}}
+      negative: {members: [parent_negative, child_negative], state_code: {2026: UT}}
+      one: {members: [parent1, child1], state_code: {2026: UT}}
+  output:
+    # 0, -1, and 1 weekly hour times 4.3 all fall below eight hours.
+    # Each cap is $0, so a $1,000 bill yields $0 after the $126 copay.
+    ut_ccap: [0, 0, 0]
+
+- name: Drop cents from the provider charge before issuing the subsidy.
+  period: 2026-10
+  input:
+    people:
+      parent0: *working_parent
+      child0: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}}
+      parent1: *working_parent
+      child1: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}}
+    spm_units:
+      zero: {members: [parent0, child0], spm_unit_pre_subsidy_childcare_expenses: {2026: 1521}}
+      one: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: {2026: 1533}}
+    households:
+      zero: {members: [parent0, child0], state_code: {2026: UT}}
+      one: {members: [parent1, child1], state_code: {2026: UT}}
+  output:
+    # Annual charges / 12 give $126.75 and $127.75. Truncate to $126 and
+    # $127, both below the $516 cap. Subtract $126 to issue $0 and $1.
+    ut_ccap: [0, 1]
+
+- name: Cap each child's charge before subtracting one family copay.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 32400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 2}}
+      child1: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}, pre_subsidy_childcare_expenses: {2026: 8400}}
+      child2: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 3600}}
+    spm_units:
+      family: {members: [parent, child1, child2], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      household: {members: [parent, child1, child2], state_code: {2026: UT}}
+  output:
+    # 32,400 / 12 - 200 = 2,500. Table 4 gives a $28 copay.
+    # min(700, 516) + min(300, 900) - 28 = $788.
+    ut_ccap_copay: 28
+    ut_ccap: 788

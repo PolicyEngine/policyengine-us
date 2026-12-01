@@ -1,1 +1,1 @@
-Use Utah's monthly participation caps for part-time child care in the Child Care Assistance Program starting October 1, 2026.
+Applied Utah's dated participation caps and minimum care hours to standard and approved special-needs child care assistance, and dropped cents from charges before issuing benefits.
