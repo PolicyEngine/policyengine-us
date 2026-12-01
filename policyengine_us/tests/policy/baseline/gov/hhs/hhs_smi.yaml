@@ -131,3 +131,12 @@
     state_code_str: PR
   output:
     hhs_smi: 1.35 * 29_598
+
+- name: Virginia four-person state median income for FY2026.
+  period: 2026
+  input:
+    spm_unit_size: 4
+    state_code_str: VA
+  output:
+    # From HHS FY2026 SMI table p. 3, $139,167 * 100% = $139,167.
+    hhs_smi: 139_167

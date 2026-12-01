@@ -210,3 +210,40 @@
   output:
     # TANF enrolled -> auto income-eligible regardless of income
     va_ccsp_income_eligible: true
+
+- name: Enrolled Accomack family just below the January 2026 limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 80_438
+        immigration_status: CITIZEN
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 23
+        childcare_hours_per_day: 5
+        va_ccsp_provider_type: CENTER
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        va_ccsp_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # From HHS FY2026 SMI table p. 3, $139,167 * 0.68 = $94,633.56.
+    # $80,438 is below the annualized limit of $94,633.56 * 0.85 = $80,438.526.
+    va_ccsp_income_eligible: true
+    hhs_smi:
+      2026: 94_633.56
