@@ -1,0 +1,69 @@
+- name: Financed vehicle at the equity exemption
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      child1:
+        age: 8
+      child2:
+        age: 12
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: TN
+        household_vehicles_value: 9_000
+        household_vehicles_equity: 4_600
+  output:
+    # One operable vehicle. $9,000 - $4,400 debt - $4,600 exemption = $0.
+    # $0 <= $2,000. With zero income, the three-person payment is $387.
+    tn_ff_countable_resources: 0
+    tn_ff_resources_eligible: true
+    tn_ff: 387
+
+- name: Nonexempt land over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TN
+        household_other_real_estate_value: 3_000
+        household_other_real_estate_equity: 3_000
+  output:
+    # $3,000 land value - $0 debt = $3,000. $3,000 > $2,000, so no grant.
+    tn_ff_countable_resources: 3_000
+    tn_ff_resources_eligible: false
+    tn_ff: 0
+
+- name: Fully financed vehicle has zero equity
+  period: 2026-01
+  input:
+    state_code: TN
+    household_vehicles_value: 9_000
+    household_vehicles_equity: 0
+  output:
+    # $9,000 value - $9,000 debt = $0 equity. No vehicle equity counts.
+    tn_ff_countable_resources: 0
+
+- name: Count only the equity in mortgaged nonexempt land
+  period: 2026-01
+  input:
+    state_code: TN
+    household_other_real_estate_value: 9_000
+    household_other_real_estate_equity: 1_000
+  output:
+    # $9,000 land value - $8,000 debt = $1,000, below the $2,000 limit.
+    tn_ff_countable_resources: 1_000
+    tn_ff_resources_eligible: true
