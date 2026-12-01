@@ -14731,6 +14731,29 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:ccfap-dependent-earnings-age
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Vermont count earnings of a CCFAP household member who is an 18-year-old tax dependent and is not a primary caretaker?
+  sources:
+  - kind: regulation
+    citation: Vermont Child Care Financial Assistance Program Regulations, section II B 2(7), PDF page 10
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10
+  - kind: manual
+    citation: Vermont CDD.1110 Income Eligibility and Household Size, sections A.1(e) and B.3(g), PDF pages 3-4
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3
+  readings:
+    statute: The regulation limits the exclusion of a non-caretaker's earned income to household members under age 18.
+    other: From February 2, 2026, the manual excludes a non-caretaker dependent's wages and salary. Its household definition includes tax dependents under age 19 and some older dependents.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_countable_income.py
+    prs: []
+  state: unreviewed
+  note: The model uses the regulation's under-18 age limit. The manual describes this section as a clarification of the regulations.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:

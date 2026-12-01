@@ -825,3 +825,150 @@
     # Monthly rate = $439 * 52 / 12 = $1,902.33
     # Benefit = max(1,902.33 - 0, 0) = $1,902.33
     vt_ccfap: 1_902.33
+
+- name: Regular child support paid to another household reduces the copay.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income: {2026: 48_000}
+        child_support_expense: {2026: 6_000}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        pre_subsidy_childcare_expenses: {2026: 25_000}
+      sibling:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+    households:
+      home:
+        members: [parent, infant, sibling]
+        state_code: {2026: VT}
+  output:
+    # ($48,000 - $6,000) / 12 = $3,500, below 175% of $27,320 / 12.
+    # With a $0 share, the infant payment is $495 * 52 / 12 = $2,145.
+    vt_ccfap_countable_income: 3_500
+    vt_ccfap_family_share: 0
+    vt_ccfap: 2_145
+
+- name: Wages of a 16-year-old dependent do not reduce the infant subsidy.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income: {2026: 156_000}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        pre_subsidy_childcare_expenses: {2026: 25_000}
+      sibling:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+    households:
+      home:
+        members: [parent, infant, sibling]
+        state_code: {2026: VT}
+  output:
+    # $156,000 / 12 = $13,000, below the $27,320 * 5.75 / 12 limit.
+    # Weekly family share is $425. Payment is ($495 - $425) * 52 / 12.
+    vt_ccfap_countable_income: 13_000
+    vt_ccfap_income_eligible: true
+    vt_ccfap_eligible: true
+    vt_ccfap_family_share: 1_841.67
+    vt_ccfap: 303.33
+
+- name: An 18-year-old dependent's wages count while a younger dependent's earnings are excluded.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income: {2026: 48_000}
+      older_dependent:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 6_000}
+      younger_dependent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 3_600}
+        self_employment_income: {2026: 2_400}
+    spm_units:
+      family:
+        members: [parent, older_dependent, younger_dependent]
+    households:
+      home:
+        members: [parent, older_dependent, younger_dependent]
+        state_code: {2026: VT}
+  output:
+    # ($48,000 + $6,000) / 12 = $4,500. Exclude $3,600 + $2,400.
+    vt_ccfap_countable_income: 4_500
+
+- name: A minor caretaker's wages count even if the caretaker is a tax dependent.
+  period: 2026-04
+  input:
+    people:
+      grandparent:
+        age: {2026: 40}
+        employment_income: {2026: 48_000}
+      parent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 6_000}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      sibling:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      family:
+        members: [grandparent, parent, infant, sibling]
+    households:
+      home:
+        members: [grandparent, parent, infant, sibling]
+        state_code: {2026: VT}
+  output:
+    # ($48,000 + $6,000) / 12 = $4,500. The sibling's $6,000 is excluded.
+    vt_ccfap_countable_income: 4_500
+
+- name: Child support paid can reduce countable income to zero.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income: {2026: 4_800}
+        child_support_expense: {2026: 6_000}
+      child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VT}
+  output:
+    # ($4,800 - $6,000) / 12 = -$100, so countable income is $0.
+    vt_ccfap_countable_income: 0
