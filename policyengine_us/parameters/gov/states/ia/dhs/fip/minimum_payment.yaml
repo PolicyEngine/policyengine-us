@@ -1,0 +1,14 @@
+description: Iowa pays a monthly Family Investment Program grant only if the calculated grant is at least this amount.
+
+values:
+  1993-10-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Iowa FIP minimum payment
+  reference:
+    - title: Iowa Administrative Code 441-45.26(239B) - Limitation on payment
+      href: https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.441.45.pdf#page=2
+    - title: Iowa Administrative Code Supplement, October 13, 1993, 441-45.26(239)
+      href: https://www.legis.iowa.gov/docs/publications/IACS/802504.pdf#page=207

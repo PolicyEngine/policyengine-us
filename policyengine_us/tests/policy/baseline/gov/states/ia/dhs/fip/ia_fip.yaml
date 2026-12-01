@@ -4,6 +4,7 @@
 # Unit tests - isolate core benefit calculation logic
 
 - name: Unit test - eligible household receives benefit
+  # $5,112 / 12 - $3,225.60 / 12 = $157.20, paid as $157 per month.
   period: 2025
   input:
     ia_fip_payment_standard: 5_112
@@ -11,7 +12,7 @@
     ia_fip_eligible: true
     state_code: IA
   output:
-    ia_fip: 1_886.40
+    ia_fip: 1_884
 
 - name: Unit test - countable income exceeds payment standard
   period: 2025
@@ -45,7 +46,8 @@
   # - 58% work incentive: $7,680 * 0.58 = $4,454.40
   # - Countable income: $7,680 - $4,454.40 = $3,225.60
   # - Payment standard for 3: $426/month * 12 = $5,112/year
-  # - Benefit: $5,112 - $3,225.60 = $1,886.40/year
+  # - Monthly grant: $426 - $268.80 = $157.20, rounded down to $157
+  # - Annual benefit: $157 * 12 = $1,884
   period: 2025
   absolute_error_margin: 0.1
   input:
@@ -79,7 +81,7 @@
     ia_fip_countable_income: 3_225.60
     ia_fip_income_eligible: true
     ia_fip_eligible: true
-    ia_fip: 1_886.40
+    ia_fip: 1_884
 
 - name: Integration test - family exceeds gross income limit
   # Family of 2 with $2,000/month earnings
@@ -255,7 +257,8 @@
   # Remaining earned: $7,200 - $1,440 = $5,760
   # 58% work incentive: $5,760 * 0.58 = $3,340.80
   # Countable income: $5,760 - $3,340.80 = $2,419.20 < $4,332 - PASS Test 3
-  # Benefit: $4,332 - $2,419.20 = $1,912.80/year
+  # Monthly grant: $361 - $201.60 = $159.40, rounded down to $159
+  # Annual benefit: $159 * 12 = $1,908
   period: 2025
   absolute_error_margin: 0.1
   input:
@@ -284,7 +287,7 @@
     ia_fip_countable_income: 2_419.20
     ia_fip_income_eligible: true
     ia_fip_eligible: true
-    ia_fip: 1_912.80
+    ia_fip: 1_908
 
 - name: Integration test - large family (over 10 members)
   # Family of 11 members (at max cap 10 + 1 additional)
@@ -377,3 +380,93 @@
         state_code: IL
   output:
     ia_fip: 0
+
+- name: Eligible recipients below and at the minimum payment
+  # $361 - ($4,224 / 12) = $9, below the $10 minimum, so the payment is $0.
+  # $361 - ($4,212 / 12) = $10, so the payment is $10.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        social_security: 4_224
+      child1:
+        age: 5
+      parent2:
+        age: 30
+        social_security: 4_212
+      child2:
+        age: 5
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+        is_tanf_enrolled: true
+      spm_unit2:
+        members: [parent2, child2]
+        is_tanf_enrolled: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: IA
+      household2:
+        members: [parent2, child2]
+        state_code: IA
+  output:
+    ia_fip_countable_income: [352, 351]
+    ia_fip_eligible: [true, true]
+    ia_fip: [0, 10]
+
+- name: Applicants receive grants rounded down to whole dollars
+  # $800 * 0.80 * 0.42 = $268.80. $361 - $268.80 = $92.20, paid as $92.
+  # $700 * 0.80 * 0.42 = $235.20. $361 - $235.20 = $125.80, paid as $125.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 9_600
+      child1:
+        age:
+          2026: 5
+      parent2:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 8_400
+      child2:
+        age:
+          2026: 5
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+        is_tanf_enrolled: false
+      spm_unit2:
+        members: [parent2, child2]
+        is_tanf_enrolled: false
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code:
+          2026: IA
+      household2:
+        members: [parent2, child2]
+        state_code:
+          2026: IA
+  output:
+    ia_fip_countable_income: [268.80, 235.20]
+    ia_fip_eligible: [true, true]
+    ia_fip: [92, 125]
