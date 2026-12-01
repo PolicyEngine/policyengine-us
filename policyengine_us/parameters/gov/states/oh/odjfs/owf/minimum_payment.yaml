@@ -1,14 +1,20 @@
-description: Ohio applies this minimum monthly payment under the Ohio Works First program.
+description: Ohio withholds monthly Ohio Works First grants below this amount when the grant is at least one dollar.
 
 values:
   0000-01-01: 0
-  2023-10-01: 10
+  2016-10-01: 10
 
 metadata:
   unit: currency-USD
   period: month
   label: Ohio Works First minimum payment
   reference:
+    - title: Ohio Administrative Code § 5101:1-23-40(F) (effective October 1, 2016)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20161001.pdf#page=6
+    - title: Ohio Administrative Code § 5101:1-23-40(E) (effective May 1, 2021)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20210501.pdf#page=5
+    - title: Ohio Administrative Code § 5101:1-23-40(E) (effective February 1, 2022)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20220201.pdf#page=5
     - title: Ohio Administrative Code § 5101:1-23-40(E) (effective October 1, 2023)
       href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20231001.pdf#page=5
     - title: Ohio Administrative Code § 5101:1-23-40(E) (effective November 1, 2026)
