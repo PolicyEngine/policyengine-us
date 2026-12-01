@@ -23,7 +23,7 @@ class ma_ccfa_total_copay(Variable):
         if p.homeless_exemption_in_effect:
             exempt = exempt | spm_unit.household("is_homeless", period.this_year)
         family_fee = add(spm_unit, period, ["ma_ccfa_copay_person"])
-        income = spm_unit("ma_ccfa_countable_income", period)
+        income = max_(spm_unit("ma_ccfa_countable_income", period), 0)
         cap_rate = p.maximum_income_share
         capped_fee = where(
             cap_rate > 0, min_(family_fee, income * cap_rate), family_fee

@@ -227,7 +227,7 @@
     # Excluded benefits no longer raise income above the no-fee level.
     ma_ccfa: 950
 
-- name: Case 8, income at edge of new applicant limit (50% SMI).
+- name: Case 8, family fee cap binds below the new applicant limit.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -350,3 +350,78 @@
     ma_ccfa_total_copay: 525
     # min($14,400 / 12, 20 * $58.78) - $525 = $650.60.
     ma_ccfa: 650.60
+
+- name: October 2026 Berkshire family qualifies under the new income limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 97_200
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    households:
+      family:
+        members: [parent, child]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    # $8,100 exceeds September's $7,993.50 limit and fits October's $8,272.60.
+    ma_ccfa_income_eligible: {2026-09: false, 2026-10: true}
+    # $8,100 is in level 28 ($8,044 to $8,272.60).
+    ma_ccfa_copay_level: {2026-10: 28}
+    # The cap is $8,100 * 0.07 = $567.
+    ma_ccfa_total_copay: {2026-10: 567}
+    # 20 * $58.78 - $567 = $608.60. Monthly expense is $1,200.
+    ma_ccfa_maximum_benefit_amount: {2026-10: 608.60}
+    ma_ccfa: {2026-10: 608.60}
+
+- name: Railroad retirement raises the Berkshire family's capped fee.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 90_000
+        weekly_hours_worked_before_lsr: 30
+        railroad_benefits: 4_800
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    households:
+      family:
+        members: [parent, child]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    # ($90,000 in wages + $4,800 in railroad retirement) / 12 = $7,900.
+    ma_ccfa_countable_income: 7_900
+    # ($7,900 - $1,763) * 0.156 = $957.372, above $7,900 * 0.07 = $553.
+    ma_ccfa_total_copay: 553
+    # 20 * $58.78 - $553 = $622.60. Monthly expense is $1,200.
+    ma_ccfa_maximum_benefit_amount: 622.60
+    ma_ccfa: 622.60

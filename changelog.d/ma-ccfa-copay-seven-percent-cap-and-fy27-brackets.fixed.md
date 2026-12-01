@@ -1,1 +1,1 @@
-Cap Massachusetts Child Care Financial Assistance family fees at 7% of monthly countable income from July 2024. Apply the updated parent fee brackets from October 2026.
+Cap Massachusetts Child Care Financial Assistance family fees at 7% of countable income, including railroad retirement. Apply the October 2026 fee brackets and income limits, and exempt families at or below their federal poverty guideline.

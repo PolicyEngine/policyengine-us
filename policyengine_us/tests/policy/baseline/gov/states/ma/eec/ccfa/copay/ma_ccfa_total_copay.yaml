@@ -171,3 +171,14 @@
       2024-06: [800, 200]
       # July limits are $7,500 * 0.07 = $525 and $3,000 * 0.07 = $210.
       2024-07: [525, 200]
+
+- name: Negative countable income cannot produce a negative copay.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MA
+    ma_ccfa_copay_person: {2026-10: 200}
+    ma_ccfa_countable_income: {2026-10: -100}
+  output:
+    # The cap uses $0 of income, and min($200, $0 * 0.07) = $0.
+    ma_ccfa_total_copay: {2026-10: 0}
