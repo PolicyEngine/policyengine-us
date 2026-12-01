@@ -1421,7 +1421,43 @@
       2027-06: 688
     monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
   output:
+    aca_ptc: 3_045.912
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
     ca_premium_subsidy: 239.40
+
+- name: Turning off California assistance preserves the federal credit
+  # Federal credit is still 6 * (688 - 180.348) = 3,045.912.
+  # The state switch removes the $239.40 state subsidy.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: *six_benchmark_months
+    monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
+    gov.states.ca.hbex.premium_subsidy.in_effect: false
+  output:
+    aca_ptc: 3_045.912
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
+    ca_premium_subsidy: 0
+
+- name: Coverage months determine the federal credit above the California income limit
+  # At 250% FPL, federal credit is 6 * (688 - 39,900 * 8.66% / 12)
+  # = 2,400.330. State assistance ends at 200% FPL.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_magi: 39_900
+    aca_ptc_slcsp: *six_benchmark_months
+    monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
+    gov.states.ca.hbex.premium_subsidy.in_effect: false
+  output:
+    aca_ptc: 2_400.330
+    assigned_aca_ptc: 2_400.330
+    used_aca_ptc: 2_400.330
+    ca_premium_subsidy: 0
 
 - name: Derive federal credit with one benchmark below both contributions
   # A $100 benchmark gives zero federal and state assistance.
@@ -1514,6 +1550,71 @@
   output:
     ca_premium_subsidy: [438.90, 478.80, 148.176]
 
+- name: Both signs of a zero monthly premium override the annual quote
+  # A and B owe $0 for January. C uses $8,256 / 12 = $688 and receives
+  # $688 - $180.348 = $507.652 federal and $688 - $140.448 - $507.652 = $39.90 state.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: &zero_quote_people
+      a: {is_aca_ptc_eligible: true}
+      b: {is_aca_ptc_eligible: true}
+      c: {is_aca_ptc_eligible: true}
+    tax_units:
+      a:
+        <<: &january_filer
+          tax_unit_is_filer: true
+          aca_fpg: 15_960
+          aca_magi: 31_920
+          aca_ptc_slcsp: &january_benchmark
+            <<: *two_benchmark_months
+            2027-02: 0
+          selected_marketplace_plan_premium_proxy: 8_256
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 0}
+      b:
+        <<: *january_filer
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: -0.0}
+      c:
+        <<: *january_filer
+        members: [c]
+    households: &zero_quote_households
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+      c: {members: [c], state_code: CA}
+  output:
+    aca_ptc: [0, 0, 507.652]
+    ca_premium_subsidy: [0, 0, 39.90]
+
+- name: Both signs of a zero annual premium override the benchmark fallback
+  # A and B owe $0 for January. With no quote, C uses its $688 benchmark.
+  # Its credits are $688 - $180.348 = $507.652 and $688 - $140.448 - $507.652 = $39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *zero_quote_people
+    tax_units:
+      a:
+        <<: &unquoted_january_filer
+          tax_unit_is_filer: true
+          aca_fpg: 15_960
+          aca_magi: 31_920
+          aca_ptc_slcsp: *january_benchmark
+        members: [a]
+        selected_marketplace_plan_premium_proxy: 0
+      b:
+        <<: *unquoted_january_filer
+        members: [b]
+        selected_marketplace_plan_premium_proxy: -0.0
+      c:
+        <<: *unquoted_january_filer
+        members: [c]
+    households: *zero_quote_households
+  output:
+    aca_ptc: [0, 0, 507.652]
+    ca_premium_subsidy: [0, 0, 39.90]
+
 - name: The premium cap uses only the coverage family's share of a policy
   # The benchmarks are $688 each. The coverage family's share of $800 is
   # 800 * 688 / (688 + 688) = 400, below both benchmark residuals.
@@ -1586,6 +1687,33 @@
     aca_ptc: 400
     ca_premium_subsidy: 0
 
+- name: A separately priced PTC family uses the same federal credit in both readers
+  # The family buys a $400 policy. The award and both readers use
+  # min(400, 688 - 180.348) = 400. The $1,000 outsider benchmark applies
+  # to a different policy, and min(400, 688 - 140.448) - 400 = 0 state subsidy.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_enrollees
+    people:
+      a: *eligible_enrollee
+      b:
+        <<: *eligible_enrollee
+        claimable_as_dependent_on_another_return: true
+        is_aca_tax_family_member: false
+        is_aca_ptc_eligible: false
+        slcsp_age_curve_amount_person_uncapped: {2027-01: 1_000}
+    tax_units:
+      unit:
+        <<: *two_enrollee_tax_unit
+        monthly_enrolled_coverage_family_premium: {2027-01: 400}
+  output:
+    aca_ptc: 400
+    assigned_aca_ptc: 400
+    used_aca_ptc: 400
+    premium_tax_credit_in_force: 400
+    ca_premium_subsidy: 0
+
 - name: Redistribute annual federal credit that exceeds one month's premium
   # January absorbs $300. February absorbs 830 - 300 = 530.
   # January's subsidy is zero. February's is 688 - 140.448 - 530 = 17.552.
@@ -1600,6 +1728,8 @@
       2027-02: 740
     aca_ptc: 830
   output:
+    assigned_aca_ptc: 830
+    used_aca_ptc: 830
     ca_premium_subsidy: 17.552
 
 - name: The federal minimum premium increases the California offset gap

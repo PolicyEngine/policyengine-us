@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     coverage_month_credit_before_filing,
+    used_coverage_month_credit,
 )
 
 
@@ -44,7 +45,8 @@ def create_aca_ptc_minimum_premium() -> Reform:
             "(aca_ptc_coverage_family_premium), or the benchmark premium when "
             "that is higher, since the credit is otherwise computed as if the "
             "tax unit enrolled in the benchmark plan; used_aca_ptc applies the "
-            "cap for a cheaper selected plan."
+            "cap for a cheaper selected plan. In California starting in 2027, "
+            "each award uses the enrolled premium and minimum for its month."
         )
         defined_for = "is_aca_ptc_eligible"
 
@@ -108,6 +110,11 @@ def create_aca_ptc_minimum_premium() -> Reform:
             return min_(
                 tax_unit("aca_ptc", period),
                 max_(0, plan_premium - minimum),
+            )
+
+        def formula_2027(tax_unit, period, parameters):
+            return used_coverage_month_credit(
+                tax_unit, period, parameters, used_aca_ptc.formula
             )
 
     class reform(Reform):

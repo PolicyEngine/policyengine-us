@@ -39,7 +39,7 @@ class aca_ptc_coverage_family_premium(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        premium = tax_unit("selected_marketplace_plan_premium_proxy", period)
+        premium = max_(0, tax_unit("selected_marketplace_plan_premium_proxy", period))
         person = tax_unit.members
         enrolled = person("is_aca_marketplace_enrollee", period)
         member = person("is_aca_tax_family_member", period)
@@ -70,7 +70,7 @@ class aca_ptc_coverage_family_premium(Variable):
             # needed (as in aca_magi).
             return where(any_enrollee_covered | no_enrollee_found, premium, 0)
         monthly_premiums = [
-            tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
+            max_(0, tax_unit("monthly_selected_marketplace_plan_premium_proxy", month))
             for month in months
         ]
         annual_proxy = sum(monthly_premiums)

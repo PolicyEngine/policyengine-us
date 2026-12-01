@@ -1,10 +1,13 @@
 from policyengine_us.model_api import *
 
 
+# Core uses the default to fill omitted rows in an input array.
+MISSING_PLAN_PREMIUM = -1.0
+
+
 class monthly_selected_marketplace_plan_premium_proxy(Variable):
     value_type = float
-    # Core fills omitted rows of a supplied array with the default.
-    default_value = -0.0
+    default_value = MISSING_PLAN_PREMIUM
     entity = TaxUnit
     label = "Monthly selected Marketplace plan premium proxy"
     unit = USD

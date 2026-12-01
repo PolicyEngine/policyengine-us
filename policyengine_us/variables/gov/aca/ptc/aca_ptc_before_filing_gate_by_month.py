@@ -1,13 +1,13 @@
 from policyengine_us.model_api import *
 
 
-def uses_coverage_month_credit(tax_unit, period, parameters):
-    in_effect = parameters(period).gov.states.ca.hbex.premium_subsidy.in_effect
-    return in_effect & (tax_unit.household("state_code", period) == StateCode.CA)
+def uses_coverage_month_credit(tax_unit, period):
+    # The federal coverage-month calculation starts in California in 2027.
+    return tax_unit.household("state_code", period) == StateCode.CA
 
 
 def coverage_month_credit_before_filing(tax_unit, period, parameters, annual_formula):
-    use_monthly = uses_coverage_month_credit(tax_unit, period, parameters)
+    use_monthly = uses_coverage_month_credit(tax_unit, period)
     if not use_monthly.any():
         return annual_formula(tax_unit, period, parameters)
     monthly_credit = add(tax_unit, period, ["aca_ptc_before_filing_gate_by_month"])
@@ -83,3 +83,15 @@ def applied_aca_ptc_by_month(tax_unit, period):
         if not (remaining > 1e-9).any():
             break
     return applied
+
+
+def used_coverage_month_credit(tax_unit, period, parameters, annual_formula):
+    use_monthly = uses_coverage_month_credit(tax_unit, period)
+    if not use_monthly.any():
+        return annual_formula(tax_unit, period, parameters)
+
+    takes_up = tax_unit("takes_up_aca_if_eligible", period)
+    used = applied_aca_ptc_by_month(tax_unit, period).sum(axis=0) * takes_up
+    if use_monthly.all():
+        return used
+    return where(use_monthly, used, annual_formula(tax_unit, period, parameters))

@@ -7,12 +7,6 @@ from policyengine_us.variables.gov.aca.ptc.monthly_selected_marketplace_plan_pre
 )
 
 
-def has_plan_premium_value(value):
-    # Core's negative-zero default marks omitted rows. An explicit $0
-    # premium has a positive sign and can indicate a gap in coverage.
-    return ~((value == 0) & np.signbit(value))
-
-
 class aca_ptc_coverage_family_premium_by_month(Variable):
     value_type = float
     entity = TaxUnit
@@ -44,10 +38,10 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
         annual_name = "selected_marketplace_plan_premium_proxy"
         monthly = tax_unit(monthly_name, period)
         monthly_input = has_input_for_period(simulation, monthly_name, period)
-        has_monthly = monthly_input & has_plan_premium_value(monthly)
+        has_monthly = monthly_input & (monthly >= 0)
         if has_input_for_period(simulation, annual_name, year):
             annual = tax_unit(annual_name, year)
-            has_annual = has_plan_premium_value(annual)
+            has_annual = annual >= 0
             use_annual = has_annual & ~has_monthly
             monthly = where(use_annual, annual / MONTHS_IN_YEAR, monthly)
             has_quote = has_monthly | has_annual
