@@ -300,3 +300,135 @@
     me_tanf_maximum_benefit:
       2026-09: 2_325 # 2,091 + 234
       2026-10: 2_391 # 2,150 + 241
+
+- name: Maine uses its earlier TANF schedule in January 2015.
+  period: 2015
+  input: &historical_ssi_caretaker_household
+    people:
+      caretaker:
+        age: {2015: 30, 2021: 30}
+        immigration_status: {2015: CITIZEN, 2021: CITIZEN}
+        is_tax_unit_head_or_spouse: {2015: true, 2021: true}
+        ssi: {2015-01: 700, 2021-09: 700, 2021-10: 700}
+      child:
+        age: {2015: 8, 2021: 8}
+        immigration_status: {2015: CITIZEN, 2021: CITIZEN}
+        is_tax_unit_dependent: {2015: true, 2021: true}
+    spm_units:
+      family:
+        members: [caretaker, child]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income: {2015-01: 0, 2021-09: 0, 2021-10: 0}
+    tax_units:
+      family: {members: [caretaker, child]}
+    households:
+      family:
+        members: [caretaker, child]
+        state_code: {2015: ME, 2021: ME}
+  output:
+    # Rule 125A, PDF page 2, starts in October 2021. The model's earlier
+    # size-two fallback gives min(363, 463 - 0) = 363.
+    me_tanf_standard_of_need: {2015-01: 463}
+    me_tanf_maximum_benefit: {2015-01: 363}
+    me_tanf_income_eligible: {2015-01: true}
+    me_tanf: {2015-01: 363}
+
+- name: Maine starts using the available child-only TANF rates in October 2021.
+  period: 2021
+  input: *historical_ssi_caretaker_household
+  output:
+    # September uses the model's size-two fallback: min(463, 563 - 0) = 463.
+    # In October, Rule 125A page 2 gives one child min(178, 214 - 0) = 178.
+    me_tanf_standard_of_need: {2021-09: 563, 2021-10: 214}
+    me_tanf_maximum_benefit: {2021-09: 463, 2021-10: 178}
+    me_tanf_income_eligible: {2021-09: true, 2021-10: true}
+    me_tanf: {2021-09: 463, 2021-10: 178}
+
+- name: Maine uses child-only TANF rates with a secondary student age 18.
+  period: 2026
+  input: &ssi_caretaker_student_household
+    people: &ssi_caretaker_student_people
+      caretaker:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+        ssi: {2026-10: 1_000}
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      student: &secondary_student
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [caretaker, child, student]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income: {2026-10: 0}
+    tax_units:
+      family: {members: [caretaker, child, student]}
+    households:
+      family:
+        members: [caretaker, child, student]
+        state_code: ME
+  output: &two_child_tanf_rates
+    # 22 M.R.S. § 3762(3)(B)(4) extends the same standards to eligible
+    # full-time secondary students ages 19 through 21.
+    # With the SSI caretaker excluded, Rule 127A page 4 gives two children
+    # a basic grant of min(509, 579 - 0) = 509.
+    me_tanf_standard_of_need: {2026-10: 579}
+    me_tanf_maximum_benefit: {2026-10: 509}
+    me_tanf_income_eligible: {2026-10: true}
+    me_tanf: {2026-10: 509}
+
+- name: Maine uses child-only TANF rates with a secondary student age 19.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 19
+  output: *two_child_tanf_rates
+
+- name: Maine uses child-only TANF rates with a secondary student age 20.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 20
+  output: *two_child_tanf_rates
+
+- name: Maine uses child-only TANF rates with a secondary student age 21.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 21
+  output: *two_child_tanf_rates
+
+- name: Maine's TANF student age extension ends after age 21.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 22
+  output:
+    # At age 22 the model uses the two-member adult-included row.
+    # Rule 127A, PDF page 4: min(705, 805 - 0) = 705.
+    me_tanf_standard_of_need: {2026-10: 805}
+    me_tanf_maximum_benefit: {2026-10: 705}
+    me_tanf_income_eligible: {2026-10: true}
+    me_tanf: {2026-10: 705}

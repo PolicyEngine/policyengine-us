@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import max_, min_, where
 
 
@@ -9,8 +11,8 @@ def maine_tanf_standard(spm_unit, period, parameters, schedule_name):
     child_only_amounts = schedule.child_only_amount
     child_only = False
 
-    # Rule 125A supplies child-only rates from October 2021.
-    if any(child_only_amounts):
+    # The available child-only rates begin in October 2021 (Rule 125A, PDF page 2).
+    if period.start.date >= date(2021, 10, 1) and any(child_only_amounts):
         receives_ssi = spm_unit.members("receives_ssi", period) | (
             spm_unit.members("ssi", period) > 0
         )
@@ -19,7 +21,9 @@ def maine_tanf_standard(spm_unit, period, parameters, schedule_name):
         age = spm_unit.members("age", period.this_year)
         student = spm_unit.members("is_in_secondary_school", period)
         age_limit = p.hhs.tanf.cash.eligibility.age_limit
-        adult = age >= where(student, age_limit.student, age_limit.non_student)
+        # 22 M.R.S. § 3762(3)(B)(4) includes full-time secondary students
+        # through age 21 in Maine's assistance program.
+        adult = where(student, age > 21, age >= age_limit.non_student)
         removed_adult = spm_unit.any(adult & receives_ssi)
         included_adult = spm_unit.any(adult & ~receives_ssi)
         child_only = removed_adult & ~included_adult
