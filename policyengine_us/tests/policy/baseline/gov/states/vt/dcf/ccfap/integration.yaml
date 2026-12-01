@@ -834,7 +834,9 @@
       parent:
         age: {2026: 28}
         employment_income: {2026: 48_000}
-        child_support_expense: {2026: 6_000}
+        own_children_in_household: {2026: 1}
+        vt_ccfap_child_support_history_total: 6_000
+        vt_ccfap_child_support_history_months: 12
       infant:
         age: {2026: 1}
         is_tax_unit_dependent: {2026: true}
@@ -958,7 +960,9 @@
       parent:
         age: {2026: 28}
         employment_income: {2026: 4_800}
-        child_support_expense: {2026: 6_000}
+        own_children_in_household: {2026: 1}
+        vt_ccfap_child_support_history_total: 6_000
+        vt_ccfap_child_support_history_months: 12
       child:
         age: {2026: 1}
         is_tax_unit_dependent: {2026: true}

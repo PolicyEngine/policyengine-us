@@ -1,1 +1,1 @@
-Deduct regular child support paid to another household and exclude earnings of non-caretakers under 18 when calculating Vermont Child Care Financial Assistance Program countable income.
+Deducted regular child support paid by Vermont CCFAP caretakers to other households and excluded earnings of non-caretakers under age 18.

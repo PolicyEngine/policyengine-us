@@ -14736,7 +14736,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Vermont count earnings of a CCFAP household member who is an 18-year-old tax dependent and is not a primary caretaker?
+  question: Which earnings of CCFAP household members who are not primary caretakers does Vermont exclude, and does the exclusion depend on age or tax dependency?
   sources:
   - kind: regulation
     citation: Vermont Child Care Financial Assistance Program Regulations, section II B 2(7), PDF page 10
@@ -14745,15 +14745,15 @@ candidates:
     citation: Vermont CDD.1110 Income Eligibility and Household Size, sections A.1(e) and B.3(g), PDF pages 3-4
     url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3
   readings:
-    statute: The regulation limits the exclusion of a non-caretaker's earned income to household members under age 18.
-    other: From February 2, 2026, the manual excludes a non-caretaker dependent's wages and salary. Its household definition includes tax dependents under age 19 and some older dependents.
+    statute: The regulation excludes wages, salary and other earned income of non-caretakers under age 18 regardless of tax dependency.
+    other: From February 2, 2026, the manual applies its exclusion to wages and salary of non-caretaker dependents. The household definition allows tax dependents under age 19 and some older dependents.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_countable_income.py
     prs: []
   state: unreviewed
-  note: The model uses the regulation's under-18 age limit. The manual describes this section as a clarification of the regulations.
+  note: The model uses the regulation's under-18 cutoff and its broader earned-income rule, including self-employment. The official excerpts are in source_conflicts/sources/us-vt/ccfap-regulations-2009-earnings.txt and source_conflicts/sources/us-vt/cdd-1110-2026-earnings.txt.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
