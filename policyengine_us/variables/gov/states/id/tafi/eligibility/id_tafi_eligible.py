@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_age import (
+    age_in_tafi_month,
+)
+from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_status import (
+    has_tafi_caretaker,
+)
 
 
 def _meets_other_requirements(spm_unit, period):
@@ -11,14 +17,29 @@ def _meets_other_requirements(spm_unit, period):
     return immigration_eligible & resources_eligible & income_eligible
 
 
+def _dependent_child(spm_unit, period, age_limit):
+    age = age_in_tafi_month(spm_unit.members, period)
+    caretaker = has_tafi_caretaker(spm_unit.members, period, age, age_limit)
+    return (age >= 0) & (age < age_limit) & caretaker
+
+
+def _pregnant_and_medically_unable_to_work(spm_unit, period):
+    pregnant = spm_unit.members("is_pregnant", period.this_year)
+    medically_unable = spm_unit.members("id_tafi_medically_unable_to_work", period)
+    return pregnant & medically_unable
+
+
 class id_tafi_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Idaho TAFI eligible"
     definition_period = MONTH
     reference = (
-        # PDF pages 6, 10-11, 14, 21
+        # 2021 archive §§ 010, 125, 127, PDF pages 6 and 10
+        "https://adminrules.idaho.gov/rules/2021%20Archive/16/160308.pdf#page=6",
+        # 2025 archive §§ 010, 125, 127, 131, PDF pages 6 and 10–11
         "https://adminrules.idaho.gov/rules/2025%20Archive/16/160308.pdf#page=6",
+        # Current §§ 100–101
         "https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=3",
     )
     defined_for = StateCode.ID
@@ -27,17 +48,35 @@ class id_tafi_eligible(Variable):
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
         return demographic_eligible & _meets_other_requirements(spm_unit, period)
 
-    def formula_2022_03_17(spm_unit, period, parameters):
+    def formula_2021_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.tafi.eligibility
-        age = spm_unit.members("age", period.this_year)
-        is_pregnant = spm_unit.members("is_pregnant", period.this_year)
-        pregnancy_month = spm_unit.members("current_pregnancy_month", period)
-
-        is_child = age < p.dependent_child_age_limit
-        # Idaho requires the applicant to be unable to work for medical reasons.
-        # The model has no input for this condition.
-        is_third_trimester = is_pregnant & (
-            pregnancy_month >= p.third_trimester_start_month
+        child = _dependent_child(spm_unit, period, p.dependent_child_age_limit)
+        person = spm_unit.members
+        married = (person.marital_unit.nb_persons() == 2) | person(
+            "id_tafi_child_has_married", period
         )
-        demographic_eligible = spm_unit.any(is_child | is_third_trimester)
-        return demographic_eligible & _meets_other_requirements(spm_unit, period)
+        receives_ssi = spm_unit.members("ssi", period) > 0
+        qualifying_child = child & ~married & ~receives_ssi
+
+        months_until_due = spm_unit.members("id_tafi_months_until_due", period)
+        has_other_children = spm_unit.members("is_parent", period.this_year)
+        qualifying_pregnancy = (
+            _pregnant_and_medically_unable_to_work(spm_unit, period)
+            & (months_until_due >= 0)
+            & (months_until_due <= p.pregnancy_months_before_due)
+            & ~has_other_children
+        )
+        return spm_unit.any(qualifying_child | qualifying_pregnancy) & (
+            _meets_other_requirements(spm_unit, period)
+        )
+
+    def formula_2026_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.id.tafi.eligibility
+        child = _dependent_child(spm_unit, period, p.dependent_child_age_limit)
+        pregnancy_month = spm_unit.members("current_pregnancy_month", period)
+        qualifying_pregnancy = _pregnant_and_medically_unable_to_work(
+            spm_unit, period
+        ) & (pregnancy_month >= p.third_trimester_start_month)
+        return spm_unit.any(child | qualifying_pregnancy) & _meets_other_requirements(
+            spm_unit, period
+        )

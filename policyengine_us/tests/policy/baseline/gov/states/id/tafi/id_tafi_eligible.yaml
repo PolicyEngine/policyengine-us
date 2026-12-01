@@ -123,13 +123,15 @@
     id_tafi_eligible: true
     # Eligible, grant = 309 - 299 = $10
 
-- name: Case 7, pregnancy alone with no reported month is ineligible.
+- name: Case 7, pregnancy with five calendar months until delivery is ineligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 25
         is_pregnant: true
+        id_tafi_medically_unable_to_work: true
+        id_tafi_months_until_due: 5
     spm_units:
       spm_unit:
         members: [person1]
@@ -138,7 +140,7 @@
         members: [person1]
         state_code: ID
   output:
-    # The default month is 0, below 7. With no child, the grant is $0.
+    # Five calendar months exceeds three, so the grant is $0.
     id_tafi_eligible: false
     id_tafi: 0
 
@@ -217,7 +219,7 @@
     id_tafi_eligible: false
     id_tafi: 0
 
-- name: Pregnancy alone qualifies from month seven
+- name: Pregnancy qualifies from month seven when medically unable to work
   period: 2026-07
   input:
     people:
@@ -226,6 +228,7 @@
           2026: 30
         is_pregnant:
           2026: true
+        id_tafi_medically_unable_to_work: true
     spm_units:
       unit:
         members: [applicant]
@@ -244,3 +247,134 @@
     # Month 3 is below 7, so the grant is $0. At month 7 it is $309 - $0.
     id_tafi_eligible: [false, true]
     id_tafi: [0, 309]
+
+- name: July 2021 secondary student aged 18 does not qualify
+  period: 2021-07
+  input:
+    people: {parent: {age: {2021: 38}}, student: {age: {2021: 18}, is_in_secondary_school: {2021: true}}}
+    spm_units: {unit: {members: [parent, student]}}
+    households: {home: {members: [parent, student], state_code: {2021: ID}}}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Age 18 fails <18, so $0.
+
+- name: March 2022 secondary student aged 18 does not qualify
+  period: 2022-03
+  input:
+    people: {parent: {age: {2022: 38}}, student: {age: {2022: 18}, is_in_secondary_school: {2022: true}}}
+    spm_units: {unit: {members: [parent, student]}}
+    households: {home: {members: [parent, student], state_code: {2022: ID}}}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Age 18 fails <18, so $0.
+
+- name: July 2021 early pregnancy does not qualify
+  period: 2021-07
+  input:
+    age: {2021: 30}
+    state_code: {2021: ID}
+    is_pregnant: {2021: true}
+    current_pregnancy_month: 3
+    id_tafi_medically_unable_to_work: true
+    id_tafi_months_until_due: 6
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Six months exceeds three, so $0.
+
+- name: July 2025 applicant who cannot work and is due October 19 qualifies
+  period: 2025-07
+  input:
+    age: {2025: 30}
+    state_code: {2025: ID}
+    is_pregnant: {2025: true}
+    current_pregnancy_month: 6
+    id_tafi_medically_unable_to_work: true
+    id_tafi_months_until_due: 3
+  output: {id_tafi_eligible: true, id_tafi: 309}  # October - July = 3, so $309 - $0.
+
+- name: July 2026 applicant who can work is ineligible through pregnancy
+  period: 2026-07
+  input:
+    age: {2026: 30}
+    state_code: {2026: ID}
+    is_pregnant: {2026: true}
+    current_pregnancy_month: 7
+    id_tafi_medically_unable_to_work: false
+    employment_income_before_lsr: {2026: 1_200}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # The work condition bars the $309 - $60 grant.
+
+- name: A reported gestational month without pregnancy does not qualify
+  period: 2026-07
+  input:
+    age: {2026: 30}
+    state_code: {2026: ID}
+    is_pregnant: {2026: false}
+    current_pregnancy_month: 7
+    id_tafi_medically_unable_to_work: true
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Zero qualifying people yields $0.
+
+- name: An unaccompanied 17-year-old does not qualify
+  period: 2025-01
+  input: {age: {2025: 17}, state_code: {2025: ID}}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Age 17 and zero caretakers yields $0.
+
+- name: A married minor living with a parent does not qualify under the archived rule
+  period: 2025-01
+  input:
+    people: {parent: {age: 40}, minor: {age: 17}, spouse: {age: 19}}
+    families: {parent_family: {members: [parent, minor, spouse]}}
+    marital_units: {single: {members: [parent]}, couple: {members: [minor, spouse]}}
+    spm_units: {unit: {members: [parent, minor, spouse]}}
+    households: {home: {members: [parent, minor, spouse], state_code: ID}}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Marriage excludes the only minor, so $0.
+
+- name: A child receiving SSI does not qualify under the archived rule
+  period: 2025-01
+  input: &ssi_child
+    people: {parent: {age: 40}, child: {age: 10, ssi: 100}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: ID}}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # $100 SSI excludes the only child, so $0.
+
+- name: An applicant with a child receiving SSI does not qualify through pregnancy
+  period: 2025-07
+  input:
+    <<: *ssi_child
+    people:
+      parent: {age: 40, person_id: 1, is_pregnant: true, current_pregnancy_month: 7, id_tafi_months_until_due: 2, id_tafi_medically_unable_to_work: true}
+      child: {age: 10, person_id: 2, parent_1_id: 1, ssi: 100}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # One existing child bars the 2 <= 3 pregnancy path.
+
+- name: Age is checked in the month the child turns 18
+  period: 2026-06
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 18}, id_tafi_age: {2026-06: 17, 2026-07: 18}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: ID}}}
+  output:
+    # June 17 < 18 gives $309 - $0. July 18 fails <18 and gives $0.
+    id_tafi_eligible: {2026-06: true, 2026-07: false}
+    id_tafi: {2026-06: 309, 2026-07: 0}
+
+- name: A newborn qualifies, while a negative age does not
+  period: 2025-01
+  input:
+    people: {parent: {age: 40}, child: {age: 0}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: ID}}
+    axes: [[{name: age, min: -1, max: 0, count: 2, index: 1, period: 2025}]]
+  output: {id_tafi_eligible: [false, true], id_tafi: [0, 309]}  # -1 < 0. A newborn satisfies 0 <= 0 < 18.
+
+- name: Month six falls short of the current third-trimester cutoff
+  period: 2026-07
+  input:
+    age: {2026: 30}
+    state_code: {2026: ID}
+    is_pregnant: {2026: true}
+    current_pregnancy_month: 6
+    id_tafi_medically_unable_to_work: true
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Month 6 < 7, so $0.
+
+- name: A live-in adult who does not provide care cannot qualify a child
+  period: 2026-07
+  input:
+    people: {adult: {age: {2026: 40}}, child: {age: {2026: 10}, id_tafi_caretaker_status: ABSENT}}
+    spm_units: {unit: {members: [adult, child]}}
+    households: {home: {members: [adult, child], state_code: {2026: ID}}}
+  output: {id_tafi_eligible: false, id_tafi: 0}  # Age 10 passes, but zero caretakers yields $0.
