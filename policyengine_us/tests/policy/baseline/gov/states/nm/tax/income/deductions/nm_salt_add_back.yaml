@@ -394,3 +394,105 @@
     salt_deduction: 10_000
     itemized_taxable_income_deductions: 17_027.027
     nm_salt_add_back: 927.027
+
+- name: PIT-1 worksheet line 8 and return line 12 share the supplied itemized total
+  period: 2025
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    tax_unit_itemizes: true
+    state_and_local_sales_or_income_tax: 10_000
+    total_itemized_taxable_income_deductions: 20_000
+  output:
+    # All $10,000 of SALT is income tax. The $20,000 - $15,750 excess
+    # limits the add-back to $4,250. Taxable income is $100,000 + $4,250 - $20,000.
+    nm_itemized_deductions: 20_000
+    nm_salt_add_back: 4_250
+    nm_taxable_income: 84_250
+
+- name: Schedule A components preserve an exact four-place midpoint
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 300_000
+    state_and_local_sales_or_income_tax: 22_529.98
+    real_estate_taxes: 43_011.78
+  output:
+    # $22,529.98 / ($22,529.98 + $43,011.78) = 0.34375, rounded to 0.3438.
+    # The add-back is $40,000 * 0.3438 = $13,752, below the $24,250 excess.
+    # Taxable income is $300,000 + $13,752 - $40,000 = $273,752.
+    nm_schedule_a_salt: 40_000
+    nm_salt_add_back: 13_752
+    nm_taxable_income: 273_752
+
+- name: Negative line 5a cannot create a negative add-back
+  period: 2025
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: -5_000
+    real_estate_taxes: 25_000
+  output:
+    # Line 5a contributes $0 to the add-back. With the modeled $20,000
+    # itemized total, taxable income is $100,000 - $20,000 = $80,000.
+    nm_salt_add_back: 0
+    nm_taxable_income: 80_000
+
+- name: Property-only SALT reform leaves no deductible income tax to add back
+  period: 2025
+  reforms: policyengine_us.reforms.deductions.salt.limit_salt_deduction_to_property_taxes.limit_salt_deduction_to_property_taxes
+  input:
+    gov.contrib.deductions.salt.limit_salt_deduction_to_property_taxes: true
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 35_000
+    real_estate_taxes: 35_000
+    interest_deduction: 30_000
+  output:
+    # The $35,000 of allowed SALT is all property tax. The add-back is $0,
+    # and taxable income is $100,000 - ($35,000 + $30,000) = $35,000.
+    salt_deduction: 35_000
+    nm_salt_add_back: 0
+    nm_taxable_income: 35_000
+
+- name: Elected sales tax is the only line 5a tax added back under New Mexico law
+  period: 2025
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_withheld_income_tax: 3_000
+    state_sales_tax: 8_000
+    local_sales_tax: 0
+    real_estate_taxes: 12_000
+    interest_deduction: 10_000
+  output:
+    # The elected $8,000 is 0.4000 of the $20,000 of allowed SALT.
+    # The $30,000 - $15,750 excess permits the full $8,000 add-back.
+    nm_salt_add_back: 8_000
+
+- name: A supplied Schedule A subtotal can include personal property tax
+  period: 2025
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 20_000
+    real_estate_taxes: 30_000
+    salt: 60_000
+  output:
+    # Line 5d includes $10,000 of personal property tax. $20,000 / $60,000
+    # rounds to 0.3333, and $40,000 * 0.3333 = $13,332.
+    nm_schedule_a_salt: 40_000
+    nm_salt_add_back: 13_332

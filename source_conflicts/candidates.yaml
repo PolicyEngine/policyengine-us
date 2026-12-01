@@ -10253,6 +10253,33 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:salt-add-back-elected-sales-tax
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does the PIT-1 line 10 add-back include general sales tax elected on Schedule A line 5a?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 § 7-2-2(N)(2) (2023 HB 368, p. 7)
+    url: https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0368.pdf#page=7
+  - kind: instructions
+    citation: 2019 PIT-1 line 10 worksheet, line 1 (p. 22)
+    url: https://realfile.tax.newmexico.gov/2019pit-1-ins.pdf#page=22
+  - kind: instructions
+    citation: 2025 PIT-1 line 10 worksheet, line 1 (p. 24)
+    url: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=24
+  readings:
+    statute: Include state and local income or sales tax claimed as an itemized deduction, using the elected amount on line 5a.
+    other: Read the worksheet literally and include only income tax claimed on line 5a.
+  example: A 2025 single filer electing $8,000 of sales tax with $12,000 of real estate tax adds back $4,250 under the statute or $0 under the literal worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/deductions/nm_salt_add_back.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11299
+  state: ruled
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:

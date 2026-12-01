@@ -1,1 +1,1 @@
-Corrected New Mexico's SALT add-back to use the allowed Schedule A amount and round the allocation ratio to four places from 2019.
+Corrected New Mexico's SALT add-back from 2019 to use the allowed Schedule A SALT and the same itemized total as the return, preserve four-place rounding at ties, and account for property-only SALT and signed inputs.

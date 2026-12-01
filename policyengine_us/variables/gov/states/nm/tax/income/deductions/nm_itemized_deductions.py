@@ -39,5 +39,5 @@ class nm_itemized_deductions(Variable):
 
         # Restore SALT excluded by the federal simulation's available-income cap.
         schedule_a_salt = tax_unit("nm_schedule_a_salt", period)
-        modeled_salt = tax_unit("salt_deduction", period)
+        modeled_salt = max_(0, tax_unit("salt_deduction", period))
         return federal_total + max_(0, schedule_a_salt - modeled_salt)

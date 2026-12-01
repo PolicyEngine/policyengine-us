@@ -26,20 +26,39 @@ class nm_salt_add_back(Variable):
         filing_status = tax_unit("filing_status", period)
         salt_cap = p.itemized.salt_and_real_estate.cap[filing_status]
         salt_claimed = min_(salt_cap, total_salt)
-        return _apply_worksheet_limits(tax_unit, period, p, salt_claimed, salt_ratio)
+        if p.itemized.limitation.obbb.applies:
+            itemized_deductions = tax_unit("nm_itemized_deductions", period)
+        else:
+            itemized_deductions = (
+                tax_unit("itemized_deductions_less_salt", period) + salt_claimed
+            )
+        return _apply_worksheet_limits(
+            tax_unit, period, salt_claimed, salt_ratio, itemized_deductions
+        )
 
     def formula_2019(tax_unit, period, parameters):
         p = parameters(period).gov
         deductions = p.states.nm.tax.income.deductions
-        salt_sales_or_income = tax_unit("state_and_local_sales_or_income_tax", period)
-        total_salt = tax_unit("salt", period)
+        salt_sources = p.irs.deductions.itemized.salt_and_real_estate.sources
 
-        # Recover cents from the stored dollar amounts before rounding the ratio.
-        income_or_sales_tax_cents = np.rint(salt_sales_or_income.astype(float) * 100)
-        total_salt_cents = np.rint(total_salt.astype(float) * 100)
+        # The statutory add-back includes the elected income or sales tax.
+        line_5a = "state_and_local_sales_or_income_tax"
+        if line_5a not in salt_sources:
+            return 0
+
+        income_or_sales_tax_cents = _salt_cents(tax_unit, period, line_5a)
+        if has_input_for_period(tax_unit.simulation, "salt", period):
+            total_salt_cents = _salt_cents(tax_unit, period, "salt")
+        else:
+            # Recover each component's cents before summing Schedule A line 5d.
+            total_salt_cents = income_or_sales_tax_cents + sum(
+                _salt_cents(tax_unit, period, source)
+                for source in salt_sources
+                if source != line_5a
+            )
         scale = 10**deductions.salt_add_back_ratio_rounding_places
         scaled_ratio = np.divide(
-            income_or_sales_tax_cents * scale,
+            max_(income_or_sales_tax_cents, 0) * scale,
             total_salt_cents,
             out=np.zeros_like(total_salt_cents),
             where=total_salt_cents > 0,
@@ -48,22 +67,26 @@ class nm_salt_add_back(Variable):
 
         # Worksheet line 4 takes the allowed SALT from federal Schedule A line 5e.
         salt_claimed = tax_unit("nm_schedule_a_salt", period)
+        # Worksheet line 8 uses the itemized total entered on PIT-1 line 12.
+        itemized_deductions = tax_unit("nm_itemized_deductions", period)
         return _apply_worksheet_limits(
-            tax_unit, period, p.irs.deductions, salt_claimed, salt_ratio
+            tax_unit, period, salt_claimed, salt_ratio, itemized_deductions
         )
 
 
-def _apply_worksheet_limits(tax_unit, period, irs_deductions, salt_claimed, salt_ratio):
+def _salt_cents(tax_unit, period, source):
+    if tax_unit.entity.get_variable(source).entity.is_person:
+        amount = tax_unit.members(source, period)
+        return tax_unit.sum(np.rint(amount.astype(float) * 100))
+    amount = add(tax_unit, period, [source])
+    return np.rint(amount.astype(float) * 100)
+
+
+def _apply_worksheet_limits(
+    tax_unit, period, salt_claimed, salt_ratio, itemized_deductions
+):
     itemizes = tax_unit("tax_unit_itemizes", period)
     salt = min_(salt_claimed * salt_ratio, salt_claimed)
-
     standard_deduction = tax_unit("standard_deduction", period)
-    if irs_deductions.itemized.limitation.obbb.applies:
-        # Compare the federal total after the section 68 reduction.
-        us_itemized_deductions = tax_unit("nm_itemized_deductions", period)
-    else:
-        itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
-        us_itemized_deductions = itm_deds_less_salt + salt_claimed
-    itemized_excess = max_(us_itemized_deductions - standard_deduction, 0)
-
+    itemized_excess = max_(itemized_deductions - standard_deduction, 0)
     return where(itemizes, min_(salt, itemized_excess), 0)
