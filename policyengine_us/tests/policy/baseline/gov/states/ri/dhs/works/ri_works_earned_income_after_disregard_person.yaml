@@ -68,6 +68,7 @@
       student:
         age: 18
         is_in_secondary_school: true
+        is_full_time_student: true
         employment_income_before_lsr: 12_000
       nonstudent:
         age: 18
@@ -99,3 +100,215 @@
     # The secondary student's countable wages are $0.
     # The nonstudent and the minor parent each count ($1,000 - $525) / 2 = $237.50.
     ri_works_earned_income_after_disregard_person: [0, 0, 237.5, 237.5, 0]
+
+- name: A child earning $1,000 was excluded in January 2025.
+  period: 2025-01
+  input: &early_earnings
+    people:
+      parent: {age: {"2025": 34}}
+      child: {age: {"2025": 16}, employment_income_before_lsr: {"2025": 12_000}}
+    tax_units: {family: {members: [parent, child]}}
+    spm_units: {family: {members: [parent, child]}}
+    households: {family: {members: [parent, child], state_code: {"2025": RI}}}
+  output: &early_exclusion
+    # The child's $12,000 / 12 = $1,000 is excluded. The grant is $701 - $0.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+    ri_works_countable_earned_income: 0
+    ri_works_countable_income: 0
+    ri_works: 701
+
+- name: A child earning $1,000 was excluded in February 2025.
+  period: 2025-02
+  input: *early_earnings
+  output: *early_exclusion
+
+- name: A child earning $1,000 was excluded in March 2025.
+  period: 2025-03
+  input: *early_earnings
+  output: *early_exclusion
+
+- name: Child earnings were excluded when Rhode Island Works began.
+  period: 2008-07
+  input:
+    people:
+      parent: {age: {"2008": 34}, tanf_gross_earned_income: 1_000}
+      child: {age: {"2008": 16}, tanf_gross_earned_income: 1_000}
+    spm_units: {family: {members: [parent, child]}}
+    households: {family: {members: [parent, child], state_code: {"2008": RI}}}
+  output:
+    # Exclude the child's $1,000. The parent counts ($1,000 - $170) / 2 = $415.
+    ri_works_earned_income_after_disregard_person: [415, 0]
+
+- name: A full-time secondary student files a separate federal return.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34}
+      child:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+    tax_units:
+      parent_return: {members: [parent]}
+      child_return: {members: [child], filing_status: SINGLE}
+    spm_units: {family: {members: [parent, child]}}
+    households: {family: {members: [parent, child], state_code: RI}}
+  output:
+    # All $1,000 in monthly wages is excluded for the participating student.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+    ri_works_countable_earned_income: 0
+
+- name: A minor parent heads her own case while living with her mother.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 35}
+      minor_parent:
+        age: 17
+        is_parent: true
+        ri_works_is_case_head: true
+        employment_income_before_lsr: 12_000
+      infant: {age: 1}
+    tax_units: {family: {members: [mother, minor_parent, infant]}}
+    spm_units: {family: {members: [mother, minor_parent, infant]}}
+    households: {family: {members: [mother, minor_parent, infant], state_code: RI}}
+  output:
+    # The case head counts ($1,000 - $525) / 2 = $237.50.
+    ri_works_earned_income_after_disregard_person: [0, 237.5, 0]
+
+- name: An 18-year-old part-time secondary student counts earnings.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      youth:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income_before_lsr: 12_000
+      age_19:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+    tax_units: {family: {members: [parent, youth, age_19]}}
+    spm_units: {family: {members: [parent, youth, age_19]}}
+    households: {family: {members: [parent, youth, age_19], state_code: RI}}
+  output:
+    # Both youth are beyond the applicable age limit and count ($1,000 - $525) / 2.
+    ri_works_earned_income_after_disregard_person: [0, 237.5, 237.5]
+
+- name: An 18-year-old nonstudent ages out after the birthday month.
+  period: 2026-01
+  input: &birthday
+    people:
+      parent: {age: {"2026": 35}}
+      youth:
+        age: {"2026": 17}
+        monthly_age: {"2026-01": 18.02, "2026-02": 18.1}
+        employment_income_before_lsr: {"2026": 12_000}
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: {"2026": RI}}}
+  output:
+    # At 18.02 the birthday was less than one month ago. Exclude all $1,000.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+
+- name: Monthly age controls even if the annual age is still 17.
+  period: 2026-02
+  input: *birthday
+  output:
+    # At 18.1 the birthday month has passed. Count ($1,000 - $525) / 2.
+    ri_works_earned_income_after_disregard_person: [0, 237.5]
+
+- name: A full-time student qualifies before the month they leave school.
+  period: 2026-01
+  input: &school_exit
+    people:
+      parent: {age: {"2026": 35}}
+      youth:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        ri_works_secondary_school_exit_month: {"2026": 2}
+        employment_income_before_lsr: {"2026": 12_000}
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: {"2026": RI}}}
+  output: &enrolled
+    # Full-time enrollment excludes all $1,000 before and through the exit month.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+
+- name: A full-time student qualifies through the month they leave school.
+  period: 2026-02
+  input: *school_exit
+  output: *enrolled
+
+- name: Earnings count after the school exit month.
+  period: 2026-03
+  input: *school_exit
+  output:
+    # The reported school exit was last month. Count ($1,000 - $525) / 2.
+    ri_works_earned_income_after_disregard_person: [0, 237.5]
+
+- name: A prior year's school exit month does not shorten current enrollment.
+  period: 2026-03
+  input:
+    people:
+      parent: {age: {"2026": 35}}
+      youth:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        ri_works_secondary_school_exit_month: {"2025": 2}
+        employment_income_before_lsr: {"2026": 12_000}
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: {"2026": RI}}}
+  output:
+    # This year the enrollment is current and excludes all $1,000.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+
+- name: The original statute required expected secondary school completion before 19.
+  period: 2021-06
+  input:
+    people:
+      parent: {age: {"2021": 35}}
+      youth:
+        age: {"2021": 18}
+        is_in_secondary_school: {"2021": true}
+        is_full_time_student: {"2021": true}
+        ri_works_expects_to_finish_secondary_school_before_19: false
+        tanf_gross_earned_income: 1_000
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: {"2021": RI}}}
+  output:
+    # Under the original definition, the youth counts ($1,000 - $170) / 2 = $415.
+    ri_works_earned_income_after_disregard_person: [0, 415]
+
+- name: The current statute covers a full-time secondary student expecting to finish after 19.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      youth:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        ri_works_expects_to_finish_secondary_school_before_19: false
+        tanf_gross_earned_income: 1_000
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: RI}}
+  output:
+    # The current statute excludes all $1,000 because the youth is 18 and enrolled full-time.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+
+- name: The eighteenth birthday month qualifies when both age inputs equal 18.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      youth: {age: 18, monthly_age: 18, employment_income_before_lsr: 12_000}
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: RI}}
+  output:
+    # The reported monthly age is exactly 18. This month's $1,000 is excluded.
+    ri_works_earned_income_after_disregard_person: [0, 0]

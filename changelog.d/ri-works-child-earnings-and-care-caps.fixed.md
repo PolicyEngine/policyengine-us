@@ -1,1 +1,1 @@
-Exclude dependent children's earnings from Rhode Island Works income. Apply the child care limit separately from each incapacitated adult's care limit.
+Excluded dependent children’s earnings and applied individual caps to qualifying care payments in Rhode Island Works.

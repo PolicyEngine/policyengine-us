@@ -107,7 +107,7 @@
     # Expenses ($500/mo) > max ($375), so deduction = $375
     ri_works_dependent_care_deduction: 375
 
-- name: Case 6, non-dependent child not counted.
+- name: Case 6, a child claimed outside the tax unit still qualifies for care.
   period: 2024-01
   input:
     people:
@@ -125,8 +125,8 @@
         members: [person1, person2]
         state_code: RI
   output:
-    # person2 is not a dependent, so no deduction allowed
-    ri_works_dependent_care_deduction: 0
+    # The three-year-old is in the assistance unit. min($300, $175) = $175.
+    ri_works_dependent_care_deduction: 175
 
 # Edge cases: Age boundary at exactly 2 years
 
@@ -326,3 +326,194 @@
     # Child, partner, and adult dependent respectively:
     # min($350, $175) + min($350, $175) + min($0, $175) = $350.
     ri_works_dependent_care_deduction: 350
+
+- name: The 2008 rule capped a two-year-old's care separately.
+  period: 2008-10
+  input:
+    people:
+      worker: {age: {"2008": 35}}
+      adult: {age: {"2008": 34}, is_incapable_of_self_care: {"2008": true}}
+      child: {age: {"2008": 2}}
+    spm_units: {family: {members: [worker, adult, child], childcare_expenses: {"2008": 4_200}}}
+    households: {family: {members: [worker, adult, child], state_code: {"2008": RI}}}
+  output:
+    # The child's cap is $175 and the adult has no bill. min($350, $175) = $175.
+    ri_works_dependent_care_deduction: 175
+
+- name: An unused adult cap could not cover childcare in February 2025.
+  period: 2025-02
+  input:
+    people:
+      worker: {age: {"2025": 35}, employment_income_before_lsr: {"2025": 18_300}}
+      partner: {age: {"2025": 34}, is_incapable_of_self_care: {"2025": true}}
+      child: {age: {"2025": 6}}
+    tax_units: {family: {members: [worker, partner, child]}}
+    spm_units: {family: {members: [worker, partner, child], childcare_expenses: {"2025": 4_200}}}
+    households: {family: {members: [worker, partner, child], state_code: {"2025": RI}}}
+  output:
+    # min($350, $175) = $175. Count ($1,525 - $525) / 2 - $175 = $325.
+    # The grant is $865 - $325 = $540.
+    ri_works_dependent_care_deduction: 175
+    ri_works_countable_earned_income: 325
+    ri_works: 540
+
+- name: A participating child is claimed by the other parent.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 18_300}
+      child: {age: 6, is_tax_unit_dependent: false}
+    tax_units: {parent_return: {members: [parent]}, child_return: {members: [child]}}
+    spm_units: {family: {members: [parent, child], childcare_expenses: 2_100}}
+    households: {family: {members: [parent, child], state_code: RI}}
+  output:
+    # min($175, $175) = $175. Count ($1,525 - $525) / 2 - $175 = $325.
+    # The grant is $701 - $325 = $376.
+    ri_works_dependent_care_deduction: 175
+    ri_works_countable_earned_income: 325
+    ri_works: 376
+
+- name: All childcare was paid for the two-year-old.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 18_300}
+      infant: {age: 1}
+      child:
+        age: 2
+        ri_works_verified_dependent_care_expenses: 350
+    spm_units: {family: {members: [worker, infant, child], childcare_expenses: 4_200}}
+    households: {family: {members: [worker, infant, child], state_code: RI}}
+  output:
+    # min($0, $200) + min($350, $175) = $175.
+    # Count ($1,525 - $525) / 2 - $175 = $325. The grant is $865 - $325.
+    ri_works_dependent_care_deduction: 175
+    ri_works_countable_earned_income: 325
+    ri_works: 540
+
+- name: The same total paid separately for two children yields two deductions.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35}
+      infant: {age: 1, ri_works_verified_dependent_care_expenses: 175}
+      child: {age: 2, ri_works_verified_dependent_care_expenses: 175}
+    spm_units: {family: {members: [worker, infant, child]}}
+    households: {family: {members: [worker, infant, child], state_code: RI}}
+  output:
+    # min($175, $200) + min($175, $175) = $350.
+    ri_works_dependent_care_deduction: 350
+
+- name: SSI and foster care recipients do not qualify for the care deduction.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 18_300}
+      adult: {age: 34, is_incapable_of_self_care: true, ssi: 100, care_expenses: 2_100}
+      foster_child: {age: 6, is_in_foster_care: true}
+      child: {age: 7, ri_works_is_excluded_from_assistance_unit: true}
+    tax_units: {family: {members: [worker, adult, foster_child, child]}}
+    spm_units: {family: {members: [worker, adult, foster_child, child], childcare_expenses: 2_100}}
+    households: {family: {members: [worker, adult, foster_child, child], state_code: RI}}
+  output:
+    # All three care recipients are outside the case. Deduct $0 and count ($1,525 - $525) / 2.
+    ri_works_dependent_care_deduction: 0
+    ri_works_countable_earned_income: 500
+
+- name: A negative annual adult care amount cannot reduce eligible childcare.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 18_300}
+      adult: {age: 34, is_incapable_of_self_care: true, care_expenses: -1_200}
+      child: {age: 6}
+    spm_units: {family: {members: [worker, adult, child], childcare_expenses: 2_100}}
+    households: {family: {members: [worker, adult, child], state_code: RI}}
+  output:
+    # min($175, $175) + max(-$100, $0) = $175. Count $500 - $175.
+    ri_works_dependent_care_deduction: 175
+    ri_works_countable_earned_income: 325
+
+- name: A negative annual childcare amount cannot reduce eligible adult care.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 18_300}
+      adult: {age: 34, is_incapable_of_self_care: true, care_expenses: 2_100}
+      child: {age: 6}
+    spm_units: {family: {members: [worker, adult, child], childcare_expenses: -1_200}}
+    households: {family: {members: [worker, adult, child], state_code: RI}}
+  output:
+    # max(-$100, $0) + min($175, $175) = $175. Count $500 - $175.
+    ri_works_dependent_care_deduction: 175
+    ri_works_countable_earned_income: 325
+
+- name: Verified monthly care is counted in the month paid.
+  period: 2026-01
+  input: &monthly_care
+    people:
+      worker: {age: {"2026": 35}}
+      child:
+        age: {"2026": 6}
+        ri_works_verified_dependent_care_expenses: {"2026-01": 350, "2026-02": 0}
+    spm_units: {family: {members: [worker, child], childcare_expenses: {"2026": 4_200}}}
+    households: {family: {members: [worker, child], state_code: {"2026": RI}}}
+  output:
+    # The actual January payment is $350. min($350, $175) = $175.
+    ri_works_dependent_care_deduction: 175
+
+- name: The child has no verified care from an outside provider in February.
+  period: 2026-02
+  input: *monthly_care
+  output:
+    # A $0 qualified expense replaces the annual fallback. min($0, $175) = $0.
+    ri_works_dependent_care_deduction: 0
+
+- name: January's itemized childcare is not carried forward.
+  period: 2026-02
+  input:
+    people:
+      worker: {age: {"2026": 35}}
+      child:
+        age: {"2026": 6}
+        ri_works_verified_dependent_care_expenses: {"2026-01": 350}
+    spm_units: {family: {members: [worker, child]}}
+    households: {family: {members: [worker, child], state_code: {"2026": RI}}}
+  output:
+    # February has $0 paid and no annual expenses to estimate. min($0, $175) = $0.
+    ri_works_dependent_care_deduction: 0
+
+- name: Verified adult care is capped in the month paid.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        is_incapable_of_self_care: true
+        care_expenses: 1_200
+        ri_works_verified_dependent_care_expenses: 350
+      child: {age: 6}
+    spm_units: {family: {members: [worker, student, child], childcare_expenses: 2_100}}
+    households: {family: {members: [worker, student, child], state_code: RI}}
+  output:
+    # Deduct min($350, $175) for the adult and min($175, $175) for the child.
+    ri_works_dependent_care_deduction: 350
+
+- name: A foster child's reported care cannot use a participating child's cap.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35}
+      foster_child:
+        age: 6
+        is_in_foster_care: true
+        ri_works_verified_dependent_care_expenses: 175
+      child: {age: 7}
+    spm_units: {family: {members: [worker, foster_child, child], childcare_expenses: 2_100}}
+    households: {family: {members: [worker, foster_child, child], state_code: RI}}
+  output:
+    # The foster child's $175 is excluded. The participating child has $0 paid.
+    ri_works_dependent_care_deduction: 0

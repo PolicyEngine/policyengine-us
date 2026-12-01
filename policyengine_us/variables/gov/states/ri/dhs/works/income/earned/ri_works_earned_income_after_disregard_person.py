@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ri.dhs.works.income._dependent_child import (
-    meets_dependent_child_age_test,
+    is_dependent_child_in_case,
 )
 
 
@@ -12,6 +12,7 @@ class ri_works_earned_income_after_disregard_person(Variable):
     definition_period = MONTH
     reference = (
         "https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm",
+        "https://webserver.rilegislature.gov/PublicLaws/law08/law08100-16.htm",
         # PDF pages 11-12, 102, 108, 123
         "https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=11",
         # PDF pages 11-12, 103, 109, 124
@@ -28,16 +29,11 @@ class ri_works_earned_income_after_disregard_person(Variable):
         after_flat_disregard = max_(gross_earned - p.amount, 0)
         return after_flat_disregard * (1 - p.rate)
 
-    def formula_2025_02_16(person, period, parameters):
+    def formula_2008_07_01(person, period, parameters):
         p = parameters(period).gov.states.ri.dhs.works.income
-        year = period.this_year
-        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-        parent = person("is_parent", year) | person("is_pregnant", year)
-        # A minor parent can head a unit with no inferred tax head or spouse.
-        minor_head = parent & ~person.spm_unit.any(head_or_spouse)
-        dependent_child = meets_dependent_child_age_test(
+        dependent_child = is_dependent_child_in_case(
             person, period, p.dependent_child_age_limit
-        ) & ~(head_or_spouse | minor_head)
+        )
         after_disregard = ri_works_earned_income_after_disregard_person.formula(
             person, period, parameters
         )
