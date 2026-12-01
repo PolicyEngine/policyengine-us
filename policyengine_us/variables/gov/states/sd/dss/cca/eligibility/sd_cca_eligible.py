@@ -7,14 +7,24 @@ class sd_cca_eligible(Variable):
     label = "South Dakota CCA eligible"
     definition_period = MONTH
     defined_for = StateCode.SD
-    reference = "https://web.archive.org/web/20251031171652/https://dss.sd.gov/docs/childcare/assistance/Subsidy_Manual.pdf#page=8"
+    reference = (
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37",
+        "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(3)(ii)(A)",
+    )
 
     def formula(spm_unit, period, parameters):
-        # The activity requirement is embedded per child through
-        # sd_cca_reason_for_care_eligible inside sd_cca_eligible_child.
-        has_eligible_child = add(spm_unit, period, ["sd_cca_eligible_child"]) > 0
+        p = parameters(period).gov.states.sd.dss.cca.eligibility
+        person = spm_unit.members
+        eligible_child = person("sd_cca_eligible_child", period)
+        has_eligible_child = spm_unit.any(eligible_child)
         income_eligible = spm_unit("sd_cca_income_eligible", period)
-        # The $1,000,000 self-certified asset limit matches the federal CCDF
-        # limit, so we reuse is_ccdf_asset_eligible.
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period)
-        return has_eligible_child & income_eligible & asset_eligible
+        protective_services = person(
+            "receives_or_needs_protective_services", period.this_year
+        )
+        # An eligible child in protective services exempts the whole family
+        # from the asset limit, including siblings in ordinary care.
+        asset_exempt = p.protective_services_asset_exemption & spm_unit.any(
+            eligible_child & protective_services
+        )
+        return has_eligible_child & income_eligible & (asset_eligible | asset_exempt)

@@ -1,0 +1,15 @@
+description: South Dakota exempts families with a child receiving or needing protective services from the Child Care Assistance asset limit when this is true.
+
+values:
+  0001-01-01: false
+  2024-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: South Dakota CCA protective services asset exemption in effect
+  reference:
+    - title: "South Dakota FFY 2025–2027 Child Care and Development Fund State Plan, Section 2.2.6 #page 1,26-27"
+      href: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=1
+    - title: South Dakota Child Care Assistance Policy Manual, Section 8.1 Asset Limit
+      href: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37

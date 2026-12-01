@@ -1,10 +1,8 @@
 # Tests for sd_cca_eligible (SPMUnit, MONTH, bool).
-# A unit is eligible when it has at least one eligible child AND is income
-# eligible AND asset eligible (ARSD 67:47:01:03, :05; Subsidy Manual
-# Section 3). The activity requirement is embedded per child: an eligible
-# child must have a reason for care (caretaker activity or protective
-# services) via sd_cca_reason_for_care_eligible. Each case below meets every
-# condition except the one under test.
+# A unit needs an eligible child and must pass the income test. The asset
+# test applies unless the family qualifies for an exemption (DSS Child Care
+# Assistance Policy Manual, Section 8.1). Each child needs a reason for care
+# through caretaker activity or protective services.
 
 - name: Case 1, all conditions met, eligible.
   period: 2027-01
@@ -19,11 +17,13 @@
       spm_unit:
         members: [person1, person2]
         meets_ccdf_activity_test: true
+        spm_unit_assets: 1_000_000
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
+    # $1,000,000 is exactly the inclusive asset limit.
     sd_cca_eligible: true
 
 - name: Case 2, no eligible child, ineligible.
@@ -81,12 +81,13 @@
       spm_unit:
         members: [person1, person2]
         meets_ccdf_activity_test: true
-        spm_unit_assets: 2_000_000  # above the $1,000,000 CCDF asset limit
+        spm_unit_assets: 1_000_001
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
+    # $1,000,001 exceeds the asset limit by $1.
     sd_cca_eligible: false
 
 - name: Case 5, activity test not met, ineligible.
@@ -196,3 +197,87 @@
     # Protective services gives the child a reason for care
     # (ARSD 67:47:01:03), so the unit is eligible without caretaker activity.
     sd_cca_eligible: true
+
+- name: Case 10, a protective services case is exempt from the asset limit.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_full_time_student:
+          2026: true
+      infant:
+        age:
+          2026: 0.5
+        receives_or_needs_protective_services:
+          2026: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_assets:
+          2026: 1_000_001
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      home:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # DSS Manual Section 8.1 exempts the family even though assets exceed
+    # $1,000,000 by $1. With no income, the copay is $0.
+    # min($276 * 52 / 12, $24,000 / 12) = min($1,196, $2,000) = $1,196.
+    sd_cca_eligible: true
+    sd_cca: 1_196
+
+- name: Case 11, the family asset exemption covers a child in ordinary care too.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_full_time_student:
+          2026: true
+      protective_child:
+        age:
+          2026: 0.5
+        receives_or_needs_protective_services:
+          2026: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+      sibling:
+        age:
+          2026: 0.5
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      family:
+        members: [parent, protective_child, sibling]
+        spm_unit_assets:
+          2026: 1_000_001
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 36_000
+    households:
+      home:
+        members: [parent, protective_child, sibling]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # DSS Manual Section 8.1 exempts the family. Each infant qualifies for
+    # $276 * 52 / 12 = $1,196. min(2 * $1,196, $36,000 / 12) = $2,392.
+    # With no income, the copay is $0.
+    sd_cca_eligible: true
+    sd_cca: 2_392
