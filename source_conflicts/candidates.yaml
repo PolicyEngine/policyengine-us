@@ -8911,13 +8911,17 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
   note: Ruled for MCA 15-30-2120(8)(b). A tax-year entry in mt_military_retirement_montana_source_wage_income_override
-    sets the return's cap. The estimate uses Montana wages when supplied, otherwise federal wages. It deducts reported
+    sets the return's cap. The estimate uses Montana wages when supplied, otherwise federal wages including taxable
+    employer dependent care benefits. It deducts reported
     passive Schedule C and partnership or S corporation income and includes reported nonpassive Montana rental business
     income. It floors each combined source at zero. Without sourcing and participation entries, the estimate can count
     out-of-state wages and passive income or miss qualifying income. Use the return-level entry for other adjustments,
     such as multistate business income or passive farming. PE-US uses Schedule F income, which goes on federal Schedule 1
     line 6. The printed WMRE line 5 instruction points to Schedule 1 line 11, which reports educator expenses. In the
-    example, an entry of $1,000 for Montana wages gives a $1,000 exemption. Without an entry, the estimate gives $15,000.
+    example, an entry of $1,000 for Montana wages gives a $1,000 exemption. If all employee wages are from outside
+    Montana, enter $0 for Montana wages. If no wages, business income or farm income qualifies, the statutory amount
+    on the return is $0. With neither a person-level nor a return-level entry, the estimate yields $15,000 in both
+    commuter examples because it lacks work location.
     "Out-of-state wages do not count when Montana wages are zero" and "Passive Schedule C income does not count toward
     the wage cap" in mt_military_retirement_exemption.yaml cover the inputs.
 - id: us-nc:lieap-gross-versus-net-income

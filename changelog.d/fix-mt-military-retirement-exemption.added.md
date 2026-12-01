@@ -1,1 +1,1 @@
-Modeled Montana’s working military retirement and survivor benefit exemption.
+Modeled Montana’s working military retirement and survivor benefit exemption, including taxable dependent care compensation and reporting of prior claims and amounts already entered as other subtractions.

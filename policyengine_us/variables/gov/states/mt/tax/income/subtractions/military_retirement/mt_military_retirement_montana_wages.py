@@ -10,9 +10,11 @@ class mt_military_retirement_montana_wages(Variable):
     default_value = -1
     documentation = (
         "Enter the current year's wages, salaries, tips and other compensation "
-        "for services performed in Montana. Enter zero if all services were "
-        "performed outside Montana. A negative amount means no entry, so "
-        "the estimate uses federal wages."
+        "for services performed in Montana, including taxable employer dependent "
+        "care benefits for that work. Enter zero if all employee services were "
+        "performed outside Montana. If this input is omitted or negative, "
+        "the estimate counts federal wages and taxable dependent care benefits "
+        "from work in every state."
     )
     reference = "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html"
     defined_for = StateCode.MT

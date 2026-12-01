@@ -14,7 +14,8 @@ class mt_other_subtractions(Variable):
         "Do not include interest exemptions, tuition subtractions, old age/disability exclusions, "
         "the military retirement and survivor benefit exemption (Form WMRE), "
         "federal deductions, or state tax refunds, which PolicyEngine computes separately. "
-        "Remove any previously entered Form WMRE amount from this input. "
-        "Keep the other manual subtractions in the saved amount."
+        "For a saved entry that includes Form WMRE, report the included amount in "
+        "mt_military_retirement_exemption_in_other_subtractions, or remove that "
+        "amount from the saved entry. Keep unrelated manual subtractions."
     )
     reference = "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27"

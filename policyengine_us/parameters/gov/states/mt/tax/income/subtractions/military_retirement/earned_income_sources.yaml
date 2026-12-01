@@ -1,7 +1,8 @@
 description: Montana counts these income sources as the Montana source wage income that limits the working military retirement exemption.
 values:
   2024-01-01:
-    # 15-30-2120(8)(b)(i); Form WMRE line 2: wages on Form 1040 line 1z.
+    # 15-30-2120(8)(b)(i); Form WMRE line 2: Form 1040 line 1z. The estimate
+    # adds taxable dependent care benefits (line 1e) to employment income.
     - irs_employment_income
     # (8)(b)(ii); line 3: Schedule 1 line 3, which nets all Schedule C
     # income, including a specified service trade or business.

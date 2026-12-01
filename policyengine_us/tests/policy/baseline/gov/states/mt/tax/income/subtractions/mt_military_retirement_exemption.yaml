@@ -786,7 +786,7 @@
     mt_subtractions: 8_000
     mt_income_tax: 1_217.30
 
-- name: A negative survivor adjustment does not reduce the retirement exemption
+- name: A negative survivor adjustment reduces federally included retirement pay
   period: 2026
   input:
     state_name: MT
@@ -794,10 +794,10 @@
     military_retirement_pay_survivors: -10_000
     employment_income: 50_000
   output:
-    # min(0.5 * 30,000, 50,000) + 0.5 * max(0, -10,000) = 15,000.
-    mt_military_retirement_exemption: 15_000
+    # Federal military income is 30,000 - 10,000 = 20,000. Half is 10,000.
+    mt_military_retirement_exemption: 10_000
 
-- name: Remove the saved manual WMRE amount before applying the modeled exemption
+- name: Report the WMRE portion of a saved manual subtraction
   period: 2026
   input:
     people:
@@ -806,9 +806,11 @@
         military_retirement_pay: 30_000
         employment_income: 50_000
         mt_other_subtractions: 15_000
+        mt_military_retirement_exemption_in_other_subtractions: 15_000
       updated:
         <<: *saved_filer
         mt_other_subtractions: 0
+        mt_military_retirement_exemption_in_other_subtractions: 0
     tax_units:
       saved: {members: [saved]}
       updated: {members: [updated]}
@@ -816,10 +818,9 @@
       saved: {members: [saved], state_name: MT}
       updated: {members: [updated], state_name: MT}
   output:
-    # Saved: 15,000 + 15,000 = 30,000; (80,000 - 16,100 - 30,000) * 0.047 = 1,593.30.
-    # Updated: 15,000; tax is 47,500 * 0.047 + 1,400 * 0.0565 = 2,311.60.
-    mt_subtractions: [30_000, 15_000]
-    mt_income_tax: [1_593.30, 2_311.60]
+    # Both deduct 15,000, so tax is 47,500 * 0.047 + 1,400 * 0.0565 = 2,311.60.
+    mt_subtractions: [15_000, 15_000]
+    mt_income_tax: [2_311.60, 2_311.60]
 
 - name: A part-year resident can enter pension received while resident
   period: 2026
@@ -909,3 +910,111 @@
   output:
     # The head's window ended in 2028. Half the spouse's 10,000 is 5,000.
     mt_military_retirement_exemption: [5_000, 0]
+
+- name: Saved WMRE is counted only once and unrelated subtractions are preserved
+  period: 2026
+  input:
+    state_name: {2026: MT, 2027: MT}
+    age: 45
+    military_retirement_pay: {2026: 30_000, 2027: 30_000}
+    employment_income: {2026: 50_000, 2027: 50_000}
+    mt_other_subtractions: {2026: 17_000, 2027: 17_000}
+    mt_military_retirement_exemption_in_other_subtractions: {2026: 15_000}
+  output:
+    # 2026: 17,000 - 15,000 + 15,000 = 17,000. Tax is (80,000 - 16,100 - 17,000) * 0.047.
+    # 2027: all 17,000 is unrelated, so the total is 17,000 + 15,000.
+    mt_military_retirement_exemption: {2026: 15_000, 2027: 15_000}
+    mt_subtractions: {2026: 17_000, 2027: 32_000}
+    mt_income_tax: {2026: 2_204.30}
+
+- name: Fully offset military payments produce no Montana exemption
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: 30_000
+    military_retirement_pay_survivors: -30_000
+    employment_income: 50_000
+  output:
+    # Federal military income is max(0, 30,000 - 30,000) = 0. WMRE is zero.
+    # Montana tax is (50,000 - 16,100) * 0.047 = 1,593.30.
+    adjusted_gross_income: 50_000
+    mt_military_retirement_exemption: 0
+    mt_income_tax: 1_593.30
+
+- name: A retirement adjustment reduces federally included survivor benefits
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: -2_000
+    military_retirement_pay_survivors: 10_000
+  output:
+    # Half of the 10,000 - 2,000 = 8,000 in federal military income is 4,000.
+    mt_military_retirement_exemption: 4_000
+
+- name: Taxable employer dependent care compensation counts toward the wage cap
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 8_000
+    taxable_dependent_care_benefits: 2_000
+  output:
+    # Form 1040 line 1z includes 8,000 of wages and 2,000 of taxable benefits.
+    # min(30,000 * 0.5, 8,000 + 2,000) = 10,000.
+    mt_military_retirement_exemption: 10_000
+
+- name: Entered Montana compensation replaces the federal wage estimate
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 8_000
+    taxable_dependent_care_benefits: 2_000
+    mt_military_retirement_montana_wages: 6_000
+  output:
+    # The 6,000 Montana amount includes its own taxable dependent care compensation.
+    # min(30,000 * 0.5, 6,000) = 6,000.
+    mt_military_retirement_exemption: 6_000
+
+- name: A post-move pension can qualify when pre-move survivor benefits do not
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    military_retirement_pay_survivors: 10_000
+    employment_income: 50_000
+    mt_military_retirement_exemption_first_year: 2024
+    mt_military_retirement_qualifying_survivor_benefits: 0
+  output:
+    # The filer moved in 2021, began receiving survivor benefits in 2020,
+    # and began receiving a pension in 2024. WMRE is min(15,000, 50,000) + 0.
+    # Federal AGI still includes both streams: 50,000 + 30,000 + 10,000.
+    adjusted_gross_income: 90_000
+    mt_military_retirement_exemption: 15_000
+
+- name: A claimant stays ineligible after becoming a nonresident and returning
+  period: 2026
+  input:
+    state_name: {2024: MT, 2025: ND, 2026: MT, 2027: MT}
+    military_retirement_pay: {2024: 30_000, 2025: 30_000, 2026: 30_000, 2027: 30_000}
+    employment_income: {2024: 50_000, 2025: 50_000, 2026: 50_000, 2027: 50_000}
+    mt_military_retirement_exemption_first_year: 2024
+    mt_military_retirement_exemption_nonresident_year_after_claim: 2025
+  output:
+    # 2024: min(0.5 * 30,000, 50,000) = 15,000. The 2025 move after the
+    # claim ends eligibility in 2025 and later, including after the return.
+    mt_military_retirement_exemption: {2024: 15_000, 2025: 0, 2026: 0, 2027: 0}
+
+- name: Montana business income can qualify when all employee wages are from outside Montana
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 40_000
+    mt_military_retirement_montana_wages: 0
+    self_employment_income: 4_000
+  output:
+    # North Dakota wages contribute 0. The filer has 4,000 from a Montana
+    # business, so the exemption is min(30,000 * 0.5, 0 + 4,000) = 4,000.
+    mt_military_retirement_exemption: 4_000

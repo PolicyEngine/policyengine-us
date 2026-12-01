@@ -24,7 +24,8 @@ class mt_military_retirement_exemption(Variable):
         "Montana residency and that the taxable military payments are from "
         "armed forces, National Guard or reserve service. Enter qualifying "
         "pay and survivor benefits separately for mixed service or payments "
-        "received during part-year residency. The retirement exemption is "
+        "received during part-year residency or when only one stream meets the "
+        "residency criteria. The retirement exemption is "
         "limited by Montana source wage income. The year-specific tax unit "
         "override replaces the estimate from the filers' income sources."
     )
@@ -46,16 +47,25 @@ class mt_military_retirement_exemption(Variable):
         within_window = (first_year == 0) | (
             (year >= first_year) & (year < first_year + p.eligibility_years)
         )
+        nonresident_year = person(
+            "mt_military_retirement_exemption_nonresident_year_after_claim", period
+        )
+        before_disqualification = (nonresident_year == 0) | (year < nonresident_year)
         eligible = (
             filer
             & within_window
+            & before_disqualification
             & tax_year_input(
                 person, "mt_military_retirement_exemption_eligible", period
             )
         )
 
-        retirement_pay = max_(0, person("military_retirement_pay", period))
-        survivor_benefits = max_(0, person("military_retirement_pay_survivors", period))
+        pay = person("military_retirement_pay", period)
+        survivor = person("military_retirement_pay_survivors", period)
+        # Federal gross income floors the combined military income for each
+        # person. Apply any negative adjustment before the Montana limits.
+        retirement_pay = max_(0, pay + min_(0, survivor))
+        survivor_benefits = max_(0, survivor + min_(0, pay))
         qualifying_pay = tax_year_input(
             person, "mt_military_retirement_qualifying_pay", period
         )
@@ -76,6 +86,7 @@ class mt_military_retirement_exemption(Variable):
         for source in p.earned_income_sources:
             income = person(source, period)
             if source == "irs_employment_income":
+                income = income + person("taxable_dependent_care_benefits", period)
                 montana_wages = tax_year_input(
                     person, "mt_military_retirement_montana_wages", period
                 )
