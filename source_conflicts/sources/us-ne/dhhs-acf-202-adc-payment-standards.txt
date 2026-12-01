@@ -1,0 +1,17 @@
+Source: https://dhhs.ne.gov/Documents/Nebraska-State-TANF-Plan-2025.pdf#page=3
+Retrieved: 2026-12-01
+Source SHA-256: 5b69890993292075012bc05fbb69f9901aa4e90b683daa4e2bcfc2b6fc9eafc7
+Extraction: ADC standard of need and maximum payment entries for 2017, 2019, 2021 and 2023, extracted from PDF page 3 with pdftotext -layout.
+
+Effective July 1, 2017, the Standard of Need was raised for all family sizes as a base measure for eligibility
+    determination ($816 for a family of three). The Maximum Payment Standard increased September 1, 2017 ($450 for a family of
+    three).
+
+    Effective July 1, 2019, the Standard of Need was raised for all family sizes as a base measure for eligibility determination ($849 for
+    a family of three). The Maximum Payment Standard increased September 1, 2019 ($468 for a family of three).
+
+    Effective July 1, 2021, the Standard of Need was raised for all family sizes as a base measure for eligibility determination ($881 for
+    a family of three). The Maximum Payment Standard increased September 1, 2021 ($485 for a family of three).
+
+    Effective July 1, 2023, the Standard of Need was raised for all family sizes as a base measure for eligibility determination ($1,003
+    for a family of three). The Maximum Payment Standard increased September 1, 2023 ($552 for a family of three).

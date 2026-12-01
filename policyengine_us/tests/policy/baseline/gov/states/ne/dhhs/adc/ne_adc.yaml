@@ -11,10 +11,10 @@
 # EDGE CASES - GAP BUDGETING
 # =============================================================================
 
-- name: Edge case, gap less than payment standard benefit equals gap.
+- name: ADC caps the $493 earned-income gap at the payment standard
   period: 2024-01
-  absolute_error_margin: 1
-  input:
+  absolute_error_margin: 0
+  input: &earned_income_gap
     people:
       person1:
         age: 30
@@ -32,18 +32,25 @@
         state_code: NE
   output:
     ne_adc_need_standard: 843
-    ne_adc_payment_standard: 464
     ne_adc_countable_earned_income: 350
     # Gross = $700, after 50% disregard = $350
-    ne_adc_maximum_benefit: 464
     # Gap = $843 - $350 = $493
     # Benefit = min($493, $463.65) = $463.65 (gap > payment standard)
     ne_adc: 463  # Round $463.65 down for issuance.
 
-- name: Edge case, gap greater than payment standard benefit equals payment standard.
+- name: ADC uses the statutory cap for the $493 earned-income gap
   period: 2024-01
-  absolute_error_margin: 1
-  input:
+  absolute_error_margin: 0.0001
+  input: *earned_income_gap
+  output:
+    # $843 x 55% = $463.65, below the earned-income gap in this case.
+    ne_adc_payment_standard: 463.65
+    ne_adc_maximum_benefit: 463.65
+
+- name: ADC pays the capped grant when there is no income
+  period: 2024-01
+  absolute_error_margin: 0
+  input: &no_income
     people:
       person1:
         age: 30
@@ -60,12 +67,19 @@
         state_code: NE
   output:
     ne_adc_need_standard: 843
-    ne_adc_payment_standard: 464
     ne_adc_countable_earned_income: 0
-    ne_adc_maximum_benefit: 464
     # Gap = $843 - $0 = $843
     # Benefit = min($843, $463.65) = $463.65 (gap > payment standard)
     ne_adc: 463  # Round $463.65 down for issuance.
+
+- name: ADC uses the statutory cap before issuance when there is no income
+  period: 2024-01
+  absolute_error_margin: 0.0001
+  input: *no_income
+  output:
+    # $843 x 55% = $463.65, below the earned-income gap in this case.
+    ne_adc_payment_standard: 463.65
+    ne_adc_maximum_benefit: 463.65
 
 # =============================================================================
 # EDGE CASES - UNEARNED INCOME
@@ -253,3 +267,150 @@
     ne_adc_income_eligible: true
     ne_adc_eligible: true
     ne_adc: 493
+
+- name: ADC applies the minimum to an August 2015 calculated grant
+  period: 2015-08
+  input: {state_code: NE, ne_adc_eligible: true, ne_adc_maximum_benefit: 9}
+  output:
+    # $9 is below the $10 issuance minimum.
+    ne_adc: 0
+
+- name: ADC continues to suppress a $9 grant in September 2015
+  period: 2015-09
+  input: {state_code: NE, ne_adc_eligible: true, ne_adc_maximum_benefit: 9}
+  output:
+    # $9 is below the $10 issuance minimum.
+    ne_adc: 0
+
+- name: ADC floors a January 2018 grant under the historical rule
+  period: 2018-01
+  absolute_error_margin: 0
+  input: {state_code: NE, ne_adc_eligible: true, ne_adc_maximum_benefit: 448.80}
+  output:
+    # $448.80 rounds down to $448.
+    ne_adc: 448
+
+- name: ADC already rounds down in August 2022
+  period: 2022-08
+  absolute_error_margin: 0
+  input: {state_code: NE, ne_adc_eligible: true, ne_adc_maximum_benefit: 484.55}
+  output:
+    # $484.55 rounds down to $484.
+    ne_adc: 484
+
+- name: ADC continues whole-dollar issuance in September 2022
+  period: 2022-09
+  absolute_error_margin: 0
+  input: {state_code: NE, ne_adc_eligible: true, ne_adc_maximum_benefit: 484.55}
+  output:
+    # $484.55 rounds down to $484.
+    ne_adc: 484
+
+- name: ADC floors the statutory caps for two and four people in 2024
+  period: 2024-01
+  absolute_error_margin: 0
+  input:
+    people: {p1: {}, p2: {}}
+    spm_units:
+      two: {members: [p1], ne_adc_eligible: true, spm_unit_size: 2}
+      four: {members: [p2], ne_adc_eligible: true, spm_unit_size: 4}
+    households:
+      two: {members: [p1], state_code: NE}
+      four: {members: [p2], state_code: NE}
+  output:
+    # Floor $843 x 55% = $463.65 and $1,163 x 55% = $639.65.
+    # The FFY 2024 TANF report lists $464 and $640.
+    ne_adc: [463, 639]
+
+- name: ADC preserves whole-dollar boundaries with cent-denominated income
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      p1: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4498.92}
+      c1: {age: 4}
+      p2: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4498.80}
+      c2: {age: 4}
+      p3: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4486.92}
+      c3: {age: 4}
+      p4: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4486.80}
+      c4: {age: 4}
+      p5: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4498.81}
+      c5: {age: 4}
+    spm_units:
+      below: {members: [p1, c1], is_tanf_enrolled: true}
+      at: {members: [p2, c2], is_tanf_enrolled: true}
+      above: {members: [p3, c3], is_tanf_enrolled: true}
+      next_dollar: {members: [p4, c4], is_tanf_enrolled: true}
+      fraction_below: {members: [p5, c5], is_tanf_enrolled: true}
+    households:
+      below: {members: [p1, c1], state_code: NE}
+      at: {members: [p2, c2], state_code: NE}
+      above: {members: [p3, c3], state_code: NE}
+      next_dollar: {members: [p4, c4], state_code: NE}
+      fraction_below: {members: [p5, c5], state_code: NE}
+  output:
+    # $897 - ($12,290.40 / 12 x 50%) = $384.90.
+    # Subtract monthly Social Security for $9.99, $10, $10.99, $11 and $9.999167.
+    ne_adc_eligible: [true, true, true, true, true]
+    ne_adc: [0, 10, 10, 11, 0]
+
+- name: A $10 monthly ADC payment counts toward TANF and cooling eligibility
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4498.80}
+      child: {age: 4}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        takes_up_tanf_if_eligible: true
+        has_cooling_expense: true
+    households:
+      household: {members: [parent, child], state_code: NE}
+  output:
+    # $897 - $512.10 - $374.90 = $10/month, or $120 for 12 months.
+    tanf_if_takes_up: 120
+    tanf: 120
+    ne_liheap_cooling_eligible: true
+
+- name: An authorized $9 ADC grant preserves SNAP categorical eligibility
+  period: 2026
+  input: &enrolled_grant_case
+    people:
+      parent: {age: 30, employment_income_before_lsr: 21312, medicaid_enrolled: false, ssi: 0}
+      child: {age: 4, medicaid_enrolled: false, ssi: 0}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf: false
+        is_tanf_non_cash_eligible: false
+        snap: 0
+    households:
+      household: {members: [parent, child], state_code: NE}
+  output:
+    # $897 - ($21,312 / 12 x 50%) = $9. The authorized grant issues $0.
+    ne_adc_eligible: {2026-01: true}
+    ne_adc: {2026-01: 0}
+    tanf: 0
+    meets_snap_categorical_eligibility: {2026-01: true}
+
+- name: A certified $9 ADC grant preserves WIC adjunctive eligibility
+  period: 2026
+  input: *enrolled_grant_case
+  output:
+    # The $9 grant meets the TANF certification route even though cash is $0.
+    people:
+      child:
+        meets_wic_categorical_eligibility: {2026-01: true}
+
+- name: An eligible $9 ADC grant preserves Head Start categorical eligibility
+  period: 2026
+  input: *enrolled_grant_case
+  output:
+    # The $9 grant meets the public assistance route even though cash is $0.
+    people:
+      child:
+        is_head_start_categorically_eligible: true

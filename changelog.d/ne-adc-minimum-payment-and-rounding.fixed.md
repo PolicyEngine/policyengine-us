@@ -1,1 +1,1 @@
-Applied Nebraska ADC's $10 monthly issuance minimum and rounded issued grants down to whole dollars.
+Applied Nebraska ADC’s $10 minimum and whole-dollar rounding across the modeled issuance periods, preserved exact-dollar grants, and retained categorical eligibility for authorized grants below the minimum.

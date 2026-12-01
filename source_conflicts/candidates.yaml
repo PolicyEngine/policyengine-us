@@ -9348,25 +9348,44 @@ candidates:
 - id: us-ne:adc-payment-maximum
   program: tanf
   years:
-    from: 2025
+    from: 2017
     type: calendar
-  question: Which payment maximum applies to Nebraska Aid to Dependent Children grants from July 1, 2025?
+  question: Which payment maximum applies when a published Nebraska ADC maximum differs from 55 percent of need?
   sources:
   - kind: statute
     citation: Neb. Rev. Stat. § 43-512(3)
     url: https://nebraskalegislature.gov/laws/statutes.php?statute=43-512
+  - kind: form
+    citation: Nebraska DHHS Form ACF-202 TANF Caseload Reduction Report, FFY 2026, PDF page 3
+    url: https://dhhs.ne.gov/Documents/Nebraska-State-TANF-Plan-2025.pdf#page=3
+  - kind: instructions
+    citation: Nebraska DHHS 468-000-209, effective July 1, 2021, PDF page 1
+    url: https://dhhs.ne.gov/Documents/468-000-209.pdf#page=1
+  - kind: agency-practice
+    citation: Nebraska Legislature FFY 2024 TANF report, PDF page 3
+    url: https://nebraskalegislature.gov/pdf/reports/fiscal/2024_tanf_report.pdf#page=3
   - kind: guidance
     citation: Nebraska DHHS Title 468 guidance, standard of need and payment standards for ADC, PDF page 9
     url: https://dhhs.ne.gov/Guidance%20Docs/Title%20468%20-%20Aid%20to%20Dependent%20Children.pdf#page=9
   readings:
     statute: Use 55 percent of the unit's standard of need as the payment maximum.
-    other: Use the payment maximum in the DHHS table for the unit size.
+    other: Use the maximum published for the unit size in the applicable DHHS table or legislative report.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ne/dhhs/adc/benefit/ne_adc_payment_standard.py
+    - policyengine_us/variables/gov/states/ne/dhhs/adc/ne_adc.py
     prs: []
   state: open
+  note: >-
+    DHHS reports three-person maximums of $450 from September 2017 and $468 from September 2019.
+    The statutory caps are $816 × 55% = $448.80 and $849 × 55% = $466.95, so the model issues $448
+    and $466. Effective July 2021, DHHS lists $485 for three people. The statutory cap is $881 × 55% = $484.55,
+    so the model issues $484. Using need standards effective July 2023, the FFY 2024 report lists $464
+    for two people and $640 for four. The caps are $843 × 55% = $463.65 and $1,163 × 55% = $639.65,
+    so the model issues $463 and $639. The ACF-202 separately reports $552 for three people from
+    September 2023, while $1,003 × 55% = $551.65 and the model issues $551. Effective July 2025,
+    DHHS lists $490 for two people, while the statutory cap is $897 × 55% = $493.35 and the model issues $493.
 - id: us-ne:claim-of-right-obsolete-revenue-ruling
   program: income-tax
   years:

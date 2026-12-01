@@ -362,7 +362,7 @@
     ne_adc_countable_earned_income: 0
     ne_adc_income_eligible: true
     ne_adc_eligible: true
-    ne_adc: 449
+    ne_adc: 448  # Round $448.80 down for issuance.
     # Gap = $816 - $0 = $816
     # Benefit = min($816, $448.80) = $448.80
 
@@ -396,7 +396,7 @@
     ne_adc_countable_earned_income: 0
     ne_adc_income_eligible: true
     ne_adc_eligible: true
-    ne_adc: 467
+    ne_adc: 466  # Round $466.95 down for issuance.
     # Gap = $849 - $0 = $849
     # Benefit = min($849, $466.95) = $466.95
 
@@ -430,7 +430,7 @@
     ne_adc_countable_earned_income: 0
     ne_adc_income_eligible: true
     ne_adc_eligible: true
-    ne_adc: 485
+    ne_adc: 484  # Round $484.55 down for issuance.
     # Gap = $881 - $0 = $881
     # Benefit = min($881, $484.55) = $484.55
 
