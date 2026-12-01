@@ -17,8 +17,8 @@
         members: [person1, person2, person3]
         state_code: AZ
   output:
-    # A1 with-shelter tier: 36% of 1992 FPG monthly baseline for family of 3
-    az_tanf_max_benefit_standard: 347.10
+    # Published A1 amount for three people is $347.
+    az_tanf_max_benefit_standard: 347
 
 - name: Case 2, family of 2 (A1 with-shelter tier).
   period: 2024-01
@@ -37,7 +37,8 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    az_tanf_max_benefit_standard: 275.70
+    # Published A1 amount for two people is $275.
+    az_tanf_max_benefit_standard: 275
 
 - name: Case 3, household with rent still returns the A1 headline tier.
   period: 2024-01
@@ -60,7 +61,7 @@
         state_code: AZ
   output:
     # Variable does not depend on shelter — returns A1 regardless.
-    az_tanf_max_benefit_standard: 347.10
+    az_tanf_max_benefit_standard: 347
 
 - name: Case 4, non-AZ household returns zero.
   period: 2024-01
@@ -82,3 +83,40 @@
         state_code: NY
   output:
     az_tanf_max_benefit_standard: 0
+
+- name: Largest listed A1 benchmark and full renter grant
+  # The A1 amount for 12 is $988. With zero income, the grant is $988.
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 11}
+        pre_subsidy_rent: {2026: 6_000}
+      child1: {age: {2026: 5}}
+      child2: {age: {2026: 5}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 5}}
+      child5: {age: {2026: 5}}
+      child6: {age: {2026: 5}}
+      child7: {age: {2026: 5}}
+      child8: {age: {2026: 5}}
+      child9: {age: {2026: 5}}
+      child10: {age: {2026: 5}}
+      child11: {age: {2026: 5}}
+    spm_units:
+      unit:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+        spm_unit_cash_assets: {2026: 2_000}
+    tax_units:
+      unit:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+    households:
+      household:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+        state_code: {2026: AZ}
+  output:
+    az_tanf_max_benefit_standard: 988
+    az_tanf_payment_standard: 988
+    az_tanf: 988

@@ -1,0 +1,70 @@
+description: Arizona uses this monthly A1 payment standard by assistance unit size under the Temporary Assistance for Needy Families program.
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: currency-USD
+  period: month
+  label: Arizona TANF A1 payment standard
+  reference:
+    - title: Arizona DES CNAP Manual FAA6.J02A.01 - A1 Payment Standards
+      href: https://dbmefaapolicy.azdes.gov/FAA6/A1_Payment_Standards.html
+    - title: Arizona DES CNAP Manual - Previous A1 Payment Standards
+      href: https://dbmefaapolicy.azdes.gov/Archived_Policy/A1_Payment_Standards.html
+    - title: GAO - TANF and Child Welfare Programs (Table 4)
+      href: https://www.gao.gov/assets/gao-12-2.pdf#page=50
+    - title: HHS - TANF 13th Report to Congress (Figure 6-D)
+      href: https://www.govinfo.gov/content/pkg/CMR-HE25-00184766/pdf/CMR-HE25-00184766.pdf#page=66
+    - title: Arizona DES - TANF Caseload Reduction Report FFY2022
+      href: https://des.az.gov/sites/default/files/dl/TANF-Caseload-Reduction-Report-FFY-2022.pdf#page=13
+brackets:
+  - threshold:
+      2022-10-01: 1
+    amount:
+      2022-10-01: 164
+      2023-12-01: 204
+  - threshold:
+      2022-10-01: 2
+    amount:
+      2022-10-01: 220
+      2023-12-01: 275
+  - threshold:
+      2022-10-01: 3
+    amount:
+      2022-10-01: 278
+      2023-12-01: 347
+  - threshold:
+      2023-12-01: 4
+    amount:
+      2023-12-01: 418
+  - threshold:
+      2023-12-01: 5
+    amount:
+      2023-12-01: 489
+  - threshold:
+      2023-12-01: 6
+    amount:
+      2023-12-01: 561
+  - threshold:
+      2023-12-01: 7
+    amount:
+      2023-12-01: 632
+  - threshold:
+      2023-12-01: 8
+    amount:
+      2023-12-01: 703
+  - threshold:
+      2023-12-01: 9
+    amount:
+      2023-12-01: 775
+  - threshold:
+      2023-12-01: 10
+    amount:
+      2023-12-01: 846
+  - threshold:
+      2023-12-01: 11
+    amount:
+      2023-12-01: 917
+  - threshold:
+      2023-12-01: 12
+    amount:
+      2023-12-01: 988

@@ -1,0 +1,10 @@
+description: Arizona issues monthly Temporary Assistance for Needy Families payments at or above this amount.
+metadata:
+  unit: currency-USD
+  period: month
+  label: Arizona TANF minimum payment
+  reference:
+    - title: A.A.C. R6-12-705(C) - Determining Benefit Payment Amount
+      href: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=34
+values:
+  1997-07-31: 10

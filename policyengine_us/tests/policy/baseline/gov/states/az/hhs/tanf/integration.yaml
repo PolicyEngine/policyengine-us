@@ -4,15 +4,13 @@
 #
 # Key Arizona TANF rules:
 # - Earned income disregard: $90 flat + 30% of remainder
-# - Payment standard: A1 (36% of 1992 FPG) with shelter, A2 (A1 reduced by 37%) without
-# - 1992 FPG (CONTIGUOUS_US): first_person = $6,810, additional = $2,380
+# - Payment standard: published A1 amount with shelter costs, A2 without
 # - Resource limit: $2,000
 # - Needy family test: FPG rate * current FPG (100% for parents, 130% for non-parent relatives)
 
 - name: Scenario 1, single parent with 2 children, no income - full benefit.
   # Family of 3, no income, receives full A1 payment standard
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -47,10 +45,7 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 3, 1992 FPG: $11,570 annual
-    # Monthly: $11,570 / 12 = $964.17
-    # A1 rate (with shelter): 36%
-    # Payment standard: $964.17 * 0.36 = $347.10
+    # Published A1 amount for three people is $347.
     az_tanf_payment_standard: 347
     # Benefit: $347 - $0 = $347
     az_tanf: 347
@@ -58,7 +53,6 @@
 - name: Scenario 2, family of 3 with $500 monthly earnings.
   # Standard earned income calculation with $90 flat + 30% disregard
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -102,7 +96,6 @@
 - name: Scenario 3, single parent with one child, with childcare.
   # Family of 2, earned income with dependent care deduction
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -141,18 +134,14 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 2, 1992 FPG: $9,190 annual
-    # Monthly: $9,190 / 12 = $765.83
-    # A1 rate: 36%
-    # Payment standard: $765.83 * 0.36 = $275.70 ~ $276
-    az_tanf_payment_standard: 276
-    # Benefit: $276 - $87 = $189
-    az_tanf: 189
+    # Published A1 amount for a unit of 2 is $275.
+    az_tanf_payment_standard: 275
+    # Benefit: $275 - $87 = $188
+    az_tanf: 188
 
 - name: Scenario 4, family ineligible due to income exceeding payment standard.
   # Gross income passes needy family test, but countable exceeds payment standard
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -182,9 +171,9 @@
     az_tanf_earned_income_after_disregard_person: [497, 0]
     az_tanf_countable_earned_income: 497
     az_tanf_countable_income: 497
-    # Payment standard (A1 for family of 2): ~$276
-    az_tanf_payment_standard: 276
-    # $497 > $276 - fails payment standard test
+    # Payment standard (A1 for family of 2): $275
+    az_tanf_payment_standard: 275
+    # $497 > $275 - fails payment standard test
     az_tanf_income_eligible: false
     az_tanf_eligible: false
     az_tanf: 0
@@ -192,7 +181,6 @@
 - name: Scenario 5, ineligible due to excess resources.
   # Income eligible but assets exceed $2,000 limit
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -223,7 +211,6 @@
 - name: Scenario 6, combined earned and unearned income.
   # Tests handling of both income types
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -258,9 +245,9 @@
     az_tanf_countable_income: 317
     # Eligibility
     az_tanf_resources_eligible: true
-    # Payment standard (A1 for family of 2): ~$276
-    az_tanf_payment_standard: 276
-    # $317 > $276 - fails payment standard test
+    # Payment standard (A1 for family of 2): $275
+    az_tanf_payment_standard: 275
+    # $317 > $275 - fails payment standard test
     az_tanf_income_eligible: false
     az_tanf_eligible: false
     az_tanf: 0
@@ -268,7 +255,6 @@
 - name: Scenario 7, large family of 5 with partial benefit.
   # Tests larger family size payment standard
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -309,18 +295,14 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 5, 1992 FPG: $16,330 annual
-    # Monthly: $16,330 / 12 = $1,360.83
-    # A1 rate: 36%
-    # Payment standard: $1,360.83 * 0.36 = $489.90 ~ $490
-    az_tanf_payment_standard: 490
-    # Benefit: $490 - $217 = $273
-    az_tanf: 273
+    # Published A1 amount for a unit of 5 is $489.
+    az_tanf_payment_standard: 489
+    # Benefit: $489 - $217 = $272
+    az_tanf: 272
 
 - name: Scenario 8, two working adults with childcare.
   # Multi-earner household with dependent care deduction
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -368,18 +350,14 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 4, 1992 FPG: $13,950 annual
-    # Monthly: $13,950 / 12 = $1,162.50
-    # A1 rate: 36%
-    # Payment standard: $1,162.50 * 0.36 = $418.50 ~ $419
-    az_tanf_payment_standard: 419
-    # Benefit: $419 - $129 = $290
-    az_tanf: 290
+    # Published A1 amount for a unit of 4 is $418.
+    az_tanf_payment_standard: 418
+    # Benefit: $418 - $129 = $289
+    az_tanf: 289
 
 - name: Scenario 9, family without shelter costs (A2 payment standard).
   # Tests lower A2 payment standard without shelter costs
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -414,19 +392,15 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 3, 1992 FPG: $11,570 annual
-    # Monthly: $11,570 / 12 = $964.17
-    # A2: A1 (36%) reduced by 37% = 36% × 63% = 22.68%
-    # Payment standard: $964.17 * 0.36 * 0.63 = $218.67 ~ $219
-    az_tanf_payment_standard: 219
-    # Benefit: $219 - $42 = $177
-    az_tanf: 177
+    # Published A2 amount for a unit of 3 is $218.
+    az_tanf_payment_standard: 218
+    # Benefit: $218 - $42 = $176
+    az_tanf: 176
 
 - name: Scenario 10, historical period with 20% benefit cut (2023).
   # Tests the reduced benefit rate during 2009-2023 period (0.288 instead of 0.36)
   # Reference: Arizona implemented 20% cut during Great Recession (restored Dec 2023)
   period: 2023-01
-  absolute_error_margin: 0.1
   input:
     people:
       person1:
@@ -459,13 +433,10 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 3, 1992 FPG: $11,570 annual
-    # Monthly: $11,570 / 12 = $964.17
-    # A1 rate in 2023: 28.8% (20% cut from 36%)
-    # Payment standard: $964.17 * 0.288 = $277.68
-    az_tanf_payment_standard: 277.68
-    # Benefit: $277.68 - $0 = $277.68
-    az_tanf: 277.68
+    # The reduced A1 standard for three people is $278.
+    az_tanf_payment_standard: 278
+    # Benefit: $278 - $0 = $278.
+    az_tanf: 278
 
 - name: Scenario 11, non-parent relative caretaker with income.
   # Tests 130% FPG rate for non-parent relative (grandparent caring for grandchild)
@@ -508,17 +479,13 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 2, 1992 FPG: $9,190 annual
-    # Monthly: $9,190 / 12 = $765.83
-    # A1 rate: 36%
-    # Payment standard: $765.83 * 0.36 = $275.70
-    az_tanf_payment_standard: 275.7
-    # Benefit: $275.70 - $147 = $128.70
-    az_tanf: 128.7
+    # Published A1 amount for a unit of 2 is $275.
+    az_tanf_payment_standard: 275
+    # Benefit: $275 - $147 = $128
+    az_tanf: 128
 
 - name: Scenario 12, large family of 6 members.
-  # Tests payment standard extrapolation for family size > 5
-  # 1992 FPG formula: $6,810 + (n-1) * $2,380
+  # Uses the six-person A1 table row.
   period: 2024-01
   absolute_error_margin: 0.1
   input:
@@ -563,10 +530,7 @@
     az_tanf_resources_eligible: true
     az_tanf_income_eligible: true
     az_tanf_eligible: true
-    # Family of 6, 1992 FPG: $6,810 + 5*$2,380 = $18,710 annual
-    # Monthly: $18,710 / 12 = $1,559.17
-    # A1 rate: 36%
-    # Payment standard: $1,559.17 * 0.36 = $561.30
-    az_tanf_payment_standard: 561.3
-    # Benefit: $561.30 - $147 = $414.30
-    az_tanf: 414.3
+    # Published A1 amount for a unit of 6 is $561.
+    az_tanf_payment_standard: 561
+    # Benefit: $561 - $147 = $414
+    az_tanf: 414
