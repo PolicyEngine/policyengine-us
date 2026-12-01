@@ -1,6 +1,7 @@
-description: Georgia CAPS reimburses licensed providers up to their published rate for eligible children in DFCS custody when this is true.
+description: Georgia CAPS reimburses licensed and participating license-exempt providers up to their published rate for eligible children in DFCS custody when this is true.
 values:
   0000-01-01: false
+  # Use the chapter effective date for the published-rate provision.
   2016-10-01: true
 metadata:
   unit: bool

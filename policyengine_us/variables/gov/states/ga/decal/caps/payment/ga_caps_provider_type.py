@@ -5,6 +5,7 @@ class GACAPSProviderType(Enum):
     CENTER = "Center"
     FAMILY = "Family"
     INFORMAL = "Informal"
+    LICENSE_EXEMPT = "Participating License-Exempt Facility"
 
 
 class ga_caps_provider_type(Variable):
@@ -15,4 +16,7 @@ class ga_caps_provider_type(Variable):
     definition_period = MONTH
     label = "Georgia CAPS child care provider type"
     defined_for = StateCode.GA
-    reference = "https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixC-CAPS%20Reimbursement%20Rates.pdf#page=1"
+    reference = (
+        "https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixC-CAPS%20Reimbursement%20Rates.pdf#page=1",
+        "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=63",
+    )

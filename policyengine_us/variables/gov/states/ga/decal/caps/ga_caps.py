@@ -24,40 +24,55 @@ class ga_caps(Variable):
         p = parameters(period).gov.states.ga.decal.caps
         person = spm_unit.members
 
-        max_weekly = person("ga_caps_maximum_weekly_benefit", period)
-        sum_max_weekly = spm_unit.sum(max_weekly)
-        provider_type = person("ga_caps_provider_type", period)
-        licensed_provider = (provider_type == GACAPSProviderType.CENTER) | (
-            provider_type == GACAPSProviderType.FAMILY
+        weekly_to_monthly = WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        max_monthly = (
+            person("ga_caps_maximum_weekly_benefit", period) * weekly_to_monthly
         )
-        pays_published_rate = (
-            p.rates.dfcs_published_rate_in_effect
-            & person("ga_caps_eligible_child", period)
-            & person("is_in_foster_care", period)
-            & licensed_provider
-        )
-
-        # Each child's share of the unit's charges represents their provider's rate.
-        child_expenses = person("pre_subsidy_childcare_expenses", period)
-        published_rate_payment = spm_unit.sum(
-            where(pays_published_rate, child_expenses, 0)
-        )
-        remaining_max_weekly = spm_unit.sum(where(pays_published_rate, 0, max_weekly))
-        remaining_max_monthly = remaining_max_weekly * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
-
-        expenses_monthly = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        remaining_expenses = max_(expenses_monthly - published_rate_payment, 0)
-        base_monthly = published_rate_payment + min_(
-            remaining_expenses, remaining_max_monthly
-        )
-
+        expenses = max_(spm_unit("spm_unit_pre_subsidy_childcare_expenses", period), 0)
         family_fee = spm_unit("ga_caps_family_fee", period)
-        net_base = max_(base_monthly - family_fee, 0)
+        in_custody = person("is_in_foster_care", period)
+        dfcs_rate_in_effect = p.rates.dfcs_published_rate_in_effect & spm_unit.any(
+            in_custody
+        )
 
-        # CCDF Plan §4.3.3 phrases the Quality Rated bonus as a per-provider
-        # add-on. We don't distinguish provider rating per child at the moment,
-        # so we collapse to one family-level effective bonus rate weighted by
-        # each child's maximum weekly benefit.
+        eligible_child = person("ga_caps_eligible_child", period)
+        reported_charges = person("pre_subsidy_childcare_expenses", period)
+        # Core can distinguish supplied bills from the general expense formula's
+        # equal split, which also includes siblings above the CAPS age limit.
+        if (
+            person.simulation._get_recorded_input_array(
+                "pre_subsidy_childcare_expenses", period.this_year
+            )
+            is None
+        ):
+            reported_charges = np.zeros_like(reported_charges)
+        has_reported_charges = spm_unit.any(reported_charges != 0)
+        estimated_share = expenses / max_(spm_unit.sum(eligible_child), 1)
+        child_charges = where(
+            spm_unit.project(has_reported_charges),
+            max_(reported_charges, 0),
+            spm_unit.project(estimated_share),
+        )
+
+        provider_type = person("ga_caps_provider_type", period)
+        formal_provider = (
+            (provider_type == GACAPSProviderType.CENTER)
+            | (provider_type == GACAPSProviderType.FAMILY)
+            | (provider_type == GACAPSProviderType.LICENSE_EXEMPT)
+        )
+        authorized_rate = person("ga_caps_dfcs_weekly_rate", period)
+        cap = select(
+            [in_custody & (authorized_rate >= 0), in_custody & formal_provider],
+            [authorized_rate * weekly_to_monthly, child_charges],
+            default=max_monthly,
+        )
+        child_base = where(eligible_child, min_(child_charges, cap), 0)
+        fee_applies = ~in_custody & (child_base > 0)
+        fee_share = family_fee / max_(spm_unit.sum(fee_applies), 1)
+        child_net_base = max_(
+            child_base - where(fee_applies, spm_unit.project(fee_share), 0), 0
+        )
+
         quality_rating = person("ga_caps_quality_rating", period)
         star_count = select(
             [
@@ -69,11 +84,20 @@ class ga_caps(Variable):
             default=0,
         )
         bonus_rate = p.quality_rated.bonus_rate.calc(star_count)
-        weighted_bonus = spm_unit.sum(max_weekly * bonus_rate)
+        child_based_payment = spm_unit.sum(child_net_base * (1 + bonus_rate))
+
+        # Units outside the DFCS rate rule use the pooled schedule calculation.
+        sum_max_monthly = spm_unit.sum(max_monthly)
+        pooled_net_base = max_(min_(expenses, sum_max_monthly) - family_fee, 0)
+        weighted_bonus = spm_unit.sum(max_monthly * bonus_rate)
         effective_bonus_rate = np.divide(
             weighted_bonus,
-            sum_max_weekly,
+            sum_max_monthly,
             out=np.zeros_like(weighted_bonus),
-            where=sum_max_weekly > 0,
+            where=sum_max_monthly > 0,
         )
-        return net_base * (1 + effective_bonus_rate)
+        return where(
+            dfcs_rate_in_effect,
+            child_based_payment,
+            pooled_net_base * (1 + effective_bonus_rate),
+        )
