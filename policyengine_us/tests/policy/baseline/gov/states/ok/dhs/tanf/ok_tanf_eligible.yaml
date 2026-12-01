@@ -1,6 +1,7 @@
 # Unit tests for Oklahoma TANF eligibility determination
-# OAC 340:10-3: Eligibility requires an eligible child and passing the income and resource tests.
-# https://www.law.cornell.edu/regulations/oklahoma/title-340/chapter-10
+# The model checks for a qualifying child or pregnancy, immigration status,
+# income, and resources. 56 O.S. § 230.52(A)(9) covers pregnancy.
+# https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os56.pdf#page=113
 
 - name: Eligible - has eligible child, income below limit, resources below limit
   period: 2024-01
@@ -117,3 +118,21 @@
         state_code: OK
   output:
     ok_tanf_eligible: false
+
+- name: Eligible pregnant adult with no children
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: true}
+    spm_units:
+      case: {members: [adult]}
+    households:
+      home:
+        members: [adult]
+        state_code: {2026: OK}
+  output:
+    # Pregnancy meets the demographic check. The case has $0 income and $0 resources.
+    ok_tanf_eligible: true
