@@ -470,3 +470,102 @@
     ia_fip_countable_income: [268.80, 235.20]
     ia_fip_eligible: [true, true]
     ia_fip: [92, 125]
+
+- name: Exact 10 dollar grant after earned and unearned income
+  # ($900 / 12) * 0.80 * 0.42 + $3,909.60 / 12 = $351. $361 - $351 = $10.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 900, social_security: 3_909.60}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 351
+    ia_fip: 10
+
+- name: Exact 100 dollar grant after earned and unearned income
+  # ($150 / 12) * 0.80 * 0.42 + $3,081.60 / 12 = $261. $361 - $261 = $100.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 150, social_security: 3_081.60}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 261
+    ia_fip: 100
+
+- name: A fraction of a cent below the minimum yields no grant
+  # ($0.36 / 12) * 0.80 * 0.42 + $4,211.88 / 12 = $351.00008.
+  # $361 - $351.00008 = $9.99992, below the $10 minimum.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 0.36, social_security: 4_211.88}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 351.00008
+    ia_fip: 0
+
+- name: Sum varying monthly FIP payments and pass the total to TANF
+  # $4,332 / 12 = $361. The first three months leave $9.99, $10.99 and $1.
+  # Income exceeds $361 in each later month. Only February pays $10.
+  period: 2026
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    takes_up_tanf_if_eligible: true
+    ia_fip_payment_standard: 4_332
+    ia_fip_countable_income:
+      2026: 4_673
+      2026-01: 351.01
+      2026-02: 350.01
+      2026-03: 360
+  output:
+    ia_fip: {2026-01: 0, 2026-02: 10, 2026-03: 0, 2026: 10}
+    tanf_if_takes_up: 10
+    tanf: 10
+
+- name: Apply the payment rules starting in October 1993
+  # The supplied annual amounts leave ($4,332 - $4,218) / 12 = $9.50 per month.
+  # September pays $9.50. October floors to $9 and pays $0.
+  period: 1993
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    ia_fip_payment_standard: 4_332
+    ia_fip_countable_income: 4_218
+  output:
+    ia_fip: {1993-09: 9.5, 1993-10: 0}
+
+- name: Countable income at the standard yields a zero grant
+  # $361 - $361 = $0.
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    ia_fip_payment_standard: 361
+    ia_fip_countable_income: 361
+  output:
+    ia_fip: 0
+
+- name: Negative countable income cannot increase the full grant
+  # $361 - (-$5) = $366, capped at the $361 standard.
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    ia_fip_payment_standard: 361
+    ia_fip_countable_income: -5
+  output:
+    ia_fip: 361
