@@ -1,0 +1,158 @@
+- name: The 1998 minor-child rule excludes full-time high-school wages at age 18
+  period: 1999-01
+  input:
+    state_code: {1999: MT}
+    age: {1999: 18}
+    is_in_k12_school: {1999: true}
+    is_in_secondary_school: {1999: true}
+    is_tax_unit_dependent: {1999: true}
+    employment_income_before_lsr: {1999: 9_600}
+  output:
+    # The $9,600 / 12 = $800 monthly wages are excluded.
+    mt_tanf_gross_earned_income_person: 0
+
+- name: Student exclusion applies in January and February 2023
+  period: 2023-01
+  input:
+    state_code: {2023: MT}
+    age: {2023: 16}
+    is_in_secondary_school: {2023: true}
+    is_tax_unit_dependent: {2023: true}
+    employment_income_before_lsr: {2023: 9_600}
+  output:
+    # ARM 37.78.415(2)(a) excludes $9,600 / 12 = $800 in both months.
+    mt_tanf_gross_earned_income_person: {2023-01: 0, 2023-02: 0}
+
+- name: Elementary pupil's earnings are excluded before unit aggregation
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        weekly_hours_worked: {2026: 35}
+        employment_income_before_lsr: {2026: 4_800}
+      child:
+        age: {2026: 13}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_in_secondary_school: {2026: false}
+        employment_income_before_lsr: {2026: 9_600}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+    spm_units:
+      unit: {members: [parent, child]}
+  output:
+    # Unit gross = $4,800 / 12 + $0 after excluding the pupil's $9,600 / 12.
+    mt_tanf_gross_earned_income_person: [400, 0]
+    mt_tanf_gross_income: 400
+    # Only the parent's wages count: ($400 - $200) * 0.75 = $150 < $493.
+    mt_tanf_countable_income: 150
+    mt_tanf_benefit_standard_eligible: true
+    mt_tanf_income_eligible: true
+
+- name: Equivalent training alone does not qualify as elementary or high school
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 16}
+    is_tax_unit_dependent: {2026: true}
+    is_in_k12_school: {2026: false}
+    is_in_secondary_school: {2026: true}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # $9,600 / 12 = $800, all countable.
+    mt_tanf_gross_earned_income_person: 800
+
+- name: A part-time high-school student aged 18 has countable wages
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_k12_school: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_full_time_student: {2026: false}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # $9,600 / 12 = $800, all countable under the full-time rule at age 18.
+    mt_tanf_gross_earned_income_person: 800
+
+- name: A minor child in the TANF unit can belong to a separate tax unit
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+      child:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: false}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+    tax_units:
+      parent_tax_unit: {members: [parent]}
+      child_tax_unit: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+  output:
+    # The parent's gross is $0. Exclude the child's $9,600 / 12 = $800.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf_countable_income: 0
+
+- name: A student leaving school starts having countable earnings that month
+  period: 2026-09
+  input:
+    state_code: {2026: MT}
+    age: {2026: 16}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: true}
+    mt_tanf_school_attendance: {2026-09: ATTENDING, 2026-10: NONE}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Exclude $9,600 / 12 = $800 in September. Count all $800 in October.
+    mt_tanf_gross_earned_income_person: {2026-09: 0, 2026-10: 800}
+
+- name: Student age limits and zero or negative earnings in a mixed unit
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 4_800}
+      student18:
+        age: {2026: 18}
+        is_in_k12_school: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+      student19:
+        age: {2026: 19}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 7_200}
+      nonattender:
+        age: {2026: 16}
+        is_in_k12_school: {2026: false}
+        employment_income_before_lsr: {2026: 2_880}
+      student_zero:
+        age: {2026: 15}
+        is_in_k12_school: {2026: true}
+      student_loss:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        self_employment_income_before_lsr: {2026: -1_200}
+    households:
+      household:
+        members: [parent, student18, student19, nonattender, student_zero, student_loss]
+        state_code: {2026: MT}
+    spm_units:
+      unit:
+        members: [parent, student18, student19, nonattender, student_zero, student_loss]
+  output:
+    # The $800 wages at age 18 and the $100 monthly business loss are excluded.
+    # Count $4,800 / 12 + $7,200 / 12 + $2,880 / 12 = $400 + $600 + $240.
+    mt_tanf_gross_earned_income_person: [400, 0, 600, 240, 0, 0]
+    mt_tanf_gross_income: 1_240
+    # Apply $200 per worker, then 25%: ($200 + $400 + $40) * 0.75 = $480.
+    mt_tanf_countable_income: 480

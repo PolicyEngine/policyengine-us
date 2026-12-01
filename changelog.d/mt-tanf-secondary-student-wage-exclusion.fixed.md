@@ -1,1 +1,1 @@
-Exclude earned income from Montana TANF calculations for dependent children age 18 or younger who attend secondary school.
+Excluded earnings of qualifying children attending elementary or high school from Montana TANF income.

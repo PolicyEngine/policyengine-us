@@ -8741,6 +8741,33 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:tanf-student-earnings-at-age-18
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does part-time high school attendance at age 18 qualify a Montana TANF child for the earned income exclusion?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.415(2)(a) and ARM 37.78.103(35)
+    url: https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415
+  - kind: regulation
+    citation: ARM 37.78.103(35)
+    url: https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103
+  - kind: manual
+    citation: Montana TANF 502-1, page 2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2
+  readings:
+    statute: The exclusion incorporates the ARM minor-child definition, which requires full-time secondary school at age 18.
+    other: The manual says any elementary or high school attendance qualifies and describes the child as age 18 or younger.
+  example: A part-time high school student aged 18 with $800 monthly wages has $800 countable gross earnings under ARM.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income/earned/mt_tanf_gross_earned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11366
+  state: unreviewed
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:
