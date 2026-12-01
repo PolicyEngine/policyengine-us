@@ -1,1 +1,1 @@
-Counted accessible non-home real-estate equity for Massachusetts EAEDC rest-home filing units, carried each unit's report forward, and applied the approved rest-home per diem at cent precision.
+Counted each Massachusetts EAEDC rest-home filing unit's reported non-home real-estate equity, used household totals for households with one filing unit, and rounded the standard including the approved per diem to cents before testing eligibility and calculating the grant.

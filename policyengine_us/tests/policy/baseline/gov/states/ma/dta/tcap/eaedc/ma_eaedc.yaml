@@ -276,7 +276,7 @@
 - name: Two unrelated filing units count equity only for its owner
   period: 2026-01
   absolute_error_margin: 0.005
-  input:
+  input: &shared_rest_home
     people:
       resident: {age: 67, is_ssi_eligible: false}
       owner: {age: 70, is_ssi_eligible: false}
@@ -299,6 +299,22 @@
     ma_eaedc_countable_assets: [0, 3_000]
     ma_eaedc_assets_limit_eligible: [true, false]
     ma_eaedc: [72.80, 0]
+
+- name: A household total cannot assign equity to either rest-home filing unit
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared_rest_home
+    spm_units:
+      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      owner: {members: [owner], ma_eaedc_living_arrangement: E}
+  output:
+    # With no reports, $0 of the $3,000 can be attributed to either unit.
+    # Both remain under the $2,000 limit and receive $72.80.
+    ma_eaedc_countable_assets: [0, 0]
+    ma_eaedc_assets_limit_eligible: [true, true]
+    ma_eaedc_eligible: [true, true]
+    ma_eaedc: [72.80, 72.80]
 
 - name: Accessible non-home rental equity counts
   period: 2026-01
@@ -396,9 +412,9 @@
       "2026-02": [72.80, 0]
       "2026-03": [72.80, 0]
 
-- name: A rest-home resident can use legacy equity in a shared household
+- name: A rest-home resident reports owned equity in a shared household
   period: 2026-01
-  input:
+  input: &shared_with_arrangement_a
     people:
       resident: {age: 67, is_ssi_eligible: false}
       roommate: {age: 40}
@@ -406,7 +422,10 @@
       resident: {members: [resident]}
       roommate: {members: [roommate]}
     spm_units:
-      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      resident:
+        members: [resident]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: 3_000
       roommate: {members: [roommate], ma_eaedc_living_arrangement: A}
     households:
       shared:
@@ -420,3 +439,19 @@
     ma_eaedc_assets_limit_eligible: [false, true]
     ma_eaedc_eligible: [false, false]
     ma_eaedc: [0, 0]
+
+- name: A rest-home resident is not charged a roommate's unreported equity
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared_with_arrangement_a
+    spm_units:
+      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      roommate: {members: [roommate], ma_eaedc_living_arrangement: A}
+  output:
+    # The $3,000 total has no unit-level report, so the resident counts $0
+    # and receives $72.80. Arrangement A has no EAEDC asset test.
+    ma_eaedc_countable_assets: [0, 0]
+    ma_eaedc_assets_limit_eligible: [true, true]
+    ma_eaedc_eligible: [true, false]
+    ma_eaedc: [72.80, 0]

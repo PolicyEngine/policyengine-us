@@ -217,3 +217,28 @@
     # Both amounts round to $3,107.72, leaving exactly $0.
     ma_eaedc_income_eligible: true
     ma_eaedc: 0
+
+- name: Income one cent above the rounded rest-home standard fails
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 102.16
+    ma_eaedc_net_income: 3_171.42
+  output:
+    # $72.80 + $102.16 x 7 x 4.333 = $3,171.41496, or $3,171.41.
+    # $3,171.41 - $3,171.42 = -$0.01, so the applicant is ineligible.
+    ma_eaedc_income_eligible: false
+    ma_eaedc: 0
+
+- name: Income equal to the rest-home standard rounded down yields zero
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *rest_home_resident
+    ma_eaedc_rest_home_daily_rate: 102.16
+    ma_eaedc_net_income: 3_171.41
+  output:
+    # $3,171.41496 rounds to $3,171.41. $3,171.41 - $3,171.41 = $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0

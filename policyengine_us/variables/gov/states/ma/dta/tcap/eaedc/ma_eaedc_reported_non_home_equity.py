@@ -17,9 +17,9 @@ class ma_eaedc_reported_non_home_equity(Variable):
         "rentals, for the EAEDC filing unit. Include only the filing unit's share "
         "of jointly owned property. Report zero when the unit has no accessible "
         "equity. For the asset test, an omitted report or -1 leaves the filing "
-        "unit's prior report in effect. When a household has any filing-unit "
-        "reports, a unit that has never reported counts zero non-home equity. "
-        "Households without filing-unit reports use the household equity inputs."
+        "unit's prior report in effect. Without a report, a filing unit that "
+        "covers the whole household uses the household equity inputs. Other "
+        "filing units without a report count zero non-home equity."
     )
 
 
