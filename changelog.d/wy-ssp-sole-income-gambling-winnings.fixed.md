@@ -1,1 +1,1 @@
-Count cash lottery winnings as other income for Wyoming State Supplemental Payment eligibility.
+Counted cash lottery winnings, less allowed deductions, in the month received for Wyoming State Supplemental Payment eligibility.
