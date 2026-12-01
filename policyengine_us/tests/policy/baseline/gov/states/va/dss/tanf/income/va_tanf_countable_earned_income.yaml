@@ -331,3 +331,44 @@
         state_code: VA
   output:
     va_tanf_countable_earned_income: 0
+
+- name: Exclude the full-time secondary student at age 18 and count the nonstudent's wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+      student:
+        age:
+          2026: 18
+        is_tax_unit_dependent:
+          2026: true
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 6_000
+      nonstudent:
+        age:
+          2026: 17
+        employment_income_before_lsr:
+          2026: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, student, nonstudent]
+    spm_units:
+      spm_unit:
+        members: [parent, student, nonstudent]
+    households:
+      household:
+        members: [parent, student, nonstudent]
+        state_code:
+          2026: VA
+  output:
+    # Gross earnings are $300/month from the nonstudent and $0 from the student.
+    va_tanf_gross_income: 300
+    # Countable earnings are ($300 - $209) * 0.8 = $72.80.
+    va_tanf_countable_earned_income: 72.80

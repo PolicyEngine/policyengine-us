@@ -187,3 +187,15 @@
     # Countable monthly: $500 - $100 = $400
     # Annual: $400 * 12 = $4,800
     va_tanf_countable_unearned_income: 4_800
+
+- name: The $100 monthly child support disregard applies in 2011
+  period: 2011-01
+  input:
+    state_code:
+      2011: VA
+    child_support_received:
+      2011: 1_800
+  output:
+    # $1,800 / 12 = $150. Gross and net unearned income count $150 - $100.
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50

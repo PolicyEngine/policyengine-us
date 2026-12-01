@@ -14697,6 +14697,34 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
+- id: us-va:tanf-child-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: What monthly child support disregard applies to Virginia TANF eligibility and payment from October 2008?
+  sources:
+  - kind: statute
+    citation: 2008 Virginia Appropriation Act (HB 30, Chapter 879), Item 340(B)
+    url: https://budget.lis.virginia.gov/item/2008/1/HB30/Chapter/1/340/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  readings:
+    statute: Disregard up to $100 of monthly child support in determining cash assistance eligibility and amounts.
+    other: Disregard the first $50 of monthly child or spousal support.
+  example: In January 2011, $150 of monthly child support contributes $50 of income under the appropriation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_gross_income.py
+    prs: []
+  state: unreviewed
+  note: The Virginia DSS 2010–2012 Strategic Plan, PDF page 116, dates the increase to October 1, 2008.
 - id: us-va:tanf-up-standards-below-tanf
   program: tanf
   years:

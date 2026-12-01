@@ -717,10 +717,10 @@
     #
     # Gross income (monthly):
     #   Gross earned: $4,800/12 = $400/month
-    #   Gross unearned: $4,800/12 = $400/month
-    #   Total gross: $800/month
+    #   Gross unearned after the support disregard: $400 - $100 = $300/month
+    #   Total gross: $700/month
     #
-    # Step 1: $800 <= $842? YES (passes)
+    # Step 1: $700 <= $842? YES (passes)
     #
     # Countable earned:
     #   After flat ($167): max($400 - $167, 0) = $233
@@ -785,3 +785,157 @@
     # 7/22 Section 304, Appendix 2 (Transmittal 74): min($1,079, $861) = $861
     # (the TANF-UP maximum would be ceil($648 * 1.155) = $749)
     va_tanf: 861
+
+- name: Arlington excludes a 16-year-old secondary student's wages from both screens
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 39
+      student:
+        age:
+          2026: 16
+        is_in_secondary_school:
+          2026: true
+        employment_income_before_lsr:
+          2026: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: VA
+        county_str:
+          2026: ARLINGTON_COUNTY_VA
+  output:
+    # The student's entire $12,000 / 12 = $1,000 is disregarded.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+    va_tanf_income_eligibility: true
+    va_tanf_eligibility: true
+    # The Group III grant for two people is $489 - $0 = $489.
+    va_tanf: 489
+
+- name: Arlington applies the $100 child support disregard at the gross screen
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 12_000
+        weekly_hours_worked:
+          2026: 15
+        child_support_received:
+          2026: 2_400
+      child1:
+        age:
+          2026: 5
+      child2:
+        age:
+          2026: 7
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        childcare_expenses:
+          2026: 2_400
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code:
+          2026: VA
+        county_str:
+          2026: ARLINGTON_COUNTY_VA
+  output:
+    # Monthly gross is $1,000 wages + $200 support - $100 disregard.
+    va_tanf_gross_income: 1_100
+    va_tanf_countable_unearned_income: 100
+    # Countable is ($1,000 - $209) * 0.8 - $200 care + $100 support.
+    va_tanf_countable_income: 532.80
+    va_tanf_income_eligibility: true
+    va_tanf_eligibility: true
+    # The Group III grant for three people is floor($587 - $532.80).
+    va_tanf: 54
+
+- name: Arlington counts wages and pension in gross income before the October SNAP update
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income_before_lsr:
+          2026: 7_200
+        pension_income:
+          2026: 600
+      child:
+        age:
+          2026: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: VA
+        county_str:
+          2026: ARLINGTON_COUNTY_VA
+  output:
+    # Monthly gross is $600 wages + $50 pension = $650.
+    va_tanf_gross_income: 650
+    # Countable is ($600 - $209) * 0.8 + $50 = $362.80.
+    va_tanf_countable_income: 362.80
+    # The grant is floor($489 - $362.80) = $126.
+    va_tanf: 126
+
+- name: Arlington counts wages and pension in gross income after the October SNAP update
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income_before_lsr:
+          2026: 7_200
+        pension_income:
+          2026: 600
+      child:
+        age:
+          2026: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: VA
+        county_str:
+          2026: ARLINGTON_COUNTY_VA
+  output:
+    # Monthly gross is $600 wages + $50 pension = $650.
+    va_tanf_gross_income: 650
+    # Countable is ($600 - $217) * 0.8 + $50 = $356.40.
+    va_tanf_countable_income: 356.40
+    # The grant is floor($489 - $356.40) = $132.
+    va_tanf: 132
