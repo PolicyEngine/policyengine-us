@@ -18,6 +18,8 @@ metadata:
       href: https://www.hsd.state.nm.us/wp-content/uploads/FileLinks/f13cd6ab72d244089c5bf80111f07524/Temporary_Assistance_to_Needy_Families__TANF__Fact_Sheet_2017.pdf#page=3
     - title: NM TANF State Plan (2024-2026)
       href: https://www.hca.nm.gov/wp-content/uploads/TANF-Final-State-Plan-2024-to-2026.pdf#page=19
+    - title: "New Mexico Register Volume XXXVII, Issue 18, 8.102.500.8(D)(4)(c) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/0f3cff48-7b43-41a6-af47-41917b0a7de0/8.102.500emeramend.pdf#page=2
 
 # Budgetary Adjustment History:
 # Due to state budget constraints, NM implemented a 15% budgetary adjustment on 2011-01-01,
@@ -41,6 +43,7 @@ metadata:
   2015-08-01: 409
   2018-11-01: 447
   2023-08-01: 549
+  2026-10-01: 550
 4:
   2015-08-01: 493
   2018-11-01: 539

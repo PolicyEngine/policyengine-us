@@ -1,1 +1,1 @@
-Round countable net income down to whole dollars for New Mexico Works grants and require it to be below the standard of need. Use the published whole-dollar gross income limits for benefit groups of one to eight from October 2025 through September 2026.
+Correct New Mexico Works gross income limits and payment standards, require net income below the standard of need, and avoid an extra dollar of benefits from floating-point rounding.

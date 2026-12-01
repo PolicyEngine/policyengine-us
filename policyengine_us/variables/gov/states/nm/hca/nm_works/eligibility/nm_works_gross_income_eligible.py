@@ -15,5 +15,6 @@ class nm_works_gross_income_eligible(Variable):
         fpg = spm_unit("tanf_fpg", period)
         unit_size = spm_unit("spm_unit_size", period.this_year)
         published_limit = p.amount.calc(unit_size)
+        published_limit += max_(unit_size - 8, 0) * p.additional_person
         limit = where(published_limit > 0, published_limit, fpg * p.rate)
         return gross_income <= limit
