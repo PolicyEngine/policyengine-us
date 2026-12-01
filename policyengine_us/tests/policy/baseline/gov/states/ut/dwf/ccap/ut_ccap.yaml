@@ -1,10 +1,9 @@
 # Tests for ut_ccap (SPMUnit, MONTH, USD).
 # R986-700-713: each child's care is paid at the lower of the child's
-# billed child care expenses (the SPM unit total split evenly across
-# children) and that child's Table 3 market rate cap; the summed
-# per-child amounts are reduced by the Table 4 copayment, floored at
-# zero. When the copayment exceeds the cost of care the family receives
-# nothing (R986-700-707(3)).
+# billed child care expenses and that child's Table 3 market rate cap.
+# The Table 4 copayment reduces the total, with a floor of zero. When the
+# copayment exceeds the cost of care the family receives nothing
+# (R986-700-707(3)).
 
 - name: Case 1, billed expenses below the market rate cap.
   period: 2026-01
@@ -303,3 +302,46 @@
     # (pooling against the 1,725 summed caps would instead pay the full
     # 1,200). 1,095 - 160 = 935.
     ut_ccap: 935
+
+- name: Case H, the preschooler carries the pooled bill.
+  # The preschooler is the only child in care, so the full $12,000 / 12
+  # bill applies. The licensed center cap is $900 (Table 3). Countable
+  # income is $32,400 / 12 - $100 - $100 = $2,500. The size-three,
+  # one-child copay is $23 (Table 4), so the benefit is $900 - $23 = $877.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 32_400
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 3
+        ut_ccap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+      sibling:
+        age:
+          2026: 13
+        childcare_hours_per_week:
+          2026: 0
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code:
+          2026: UT
+  output:
+    ut_ccap_copay: 23
+    ut_ccap: 877

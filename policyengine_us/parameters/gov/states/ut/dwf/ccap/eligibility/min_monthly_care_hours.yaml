@@ -1,0 +1,14 @@
+description: Utah requires children to need at least this many hours of care per month to qualify for Child Care Assistance.
+
+# Apply the minimum from the first full month covered by the March 31, 2022 rule edition.
+values:
+  2020-01-01: 0
+  2022-04-01: 8
+
+metadata:
+  unit: hour
+  period: month
+  label: Utah CCAP minimum monthly child care need
+  reference:
+    - title: Utah Admin. Code R986-700-702(3)
+      href: https://jobs.utah.gov/occ/provider/r986700.pdf#page=2

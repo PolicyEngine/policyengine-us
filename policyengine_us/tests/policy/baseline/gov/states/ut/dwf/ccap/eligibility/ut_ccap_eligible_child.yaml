@@ -130,3 +130,40 @@
         state_code: UT
   output:
     ut_ccap_eligible_child: true
+
+- name: Case 10, one hour a week falls below the minimum care need.
+  # One hour per week gives 1 * 52 / 12 = 4.33 hours per month, below
+  # the eight-hour minimum in R986-700-702. The $1,200 / 12 monthly
+  # bill therefore yields a $0 benefit.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 36_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 3
+        childcare_hours_per_week:
+          2026: 1
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: UT
+  output:
+    ut_ccap_eligible_child: [false, false]
+    ut_ccap_eligible: false
+    ut_ccap: 0

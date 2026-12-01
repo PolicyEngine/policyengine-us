@@ -1,0 +1,1 @@
+Use children in care to set Utah Child Care Assistance copays and allocate pooled child care bills when care hours are reported. Require at least eight hours of care per month when those hours are available.
