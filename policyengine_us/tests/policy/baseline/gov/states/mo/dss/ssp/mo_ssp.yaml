@@ -738,3 +738,57 @@
     mo_ssp_resource_eligible: [false, true]
     mo_ssp_eligible: [false, false]
     mo_ssp: [0, 0]
+
+- name: Missouri SNC counts wages, Social Security, and SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age:
+          2026: 75
+        employment_income:
+          2026: 3_600
+        social_security:
+          2026: 3_600
+        ssi: 100
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1_000
+    households:
+      household:
+        members: [resident]
+        state_code:
+          2026: MO
+  output:
+    # $3,600 / 12 in wages + $3,600 / 12 in Social Security + $100 SSI = $700.
+    # Appendix J, p. 4: min($1,000 - $700, $156) + $50 = $206.
+    mo_snc_countable_income: 700
+    mo_ssp_eligible: true
+    mo_ssp: 206
+
+- name: Missouri SNC counts unemployment compensation at the facility charge.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age:
+          2026: 75
+        social_security:
+          2026: 8_400
+        unemployment_compensation:
+          2026: 3_600
+        ssi: 0
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1_000
+    households:
+      household:
+        members: [resident]
+        state_code:
+          2026: MO
+  output:
+    # DSS Manual 0610.005.00 and 0610.010.00: ($8,400 + $3,600) / 12 = $1,000.
+    # Appendix K, p. 3: $1,000 equals the base charge, so the grant is $0.
+    mo_snc_countable_income: 1_000
+    mo_ssp_eligible: false
+    mo_ssp: 0
