@@ -98,3 +98,73 @@
     # capped expense = min(1000, 986.5) = 986.5
     # benefit = max(986.5 - 18.5, 0) = 968
     dc_ccsp: 968
+
+- name: Full-time student with a toddler at a High-Quality center.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 0}
+        is_full_time_student: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+      toddler:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_provider_capital_quality_designation: HIGH_QUALITY
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        childcare_attending_days_per_month: {2026: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 14_400
+    tax_units:
+      tax_unit:
+        members: [parent, toddler]
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: {2026: DC}
+  output:
+    dc_ccsp_copay: 0
+    # min($1,200, 10 × $107.24) - $0 = $1,072.40.
+    dc_ccsp: 1_072.40
+
+- name: Full-time student with a toddler at the default designation rate.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 0}
+        is_full_time_student: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+      toddler:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        childcare_attending_days_per_month: {2026: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 14_400
+    tax_units:
+      tax_unit:
+        members: [parent, toddler]
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: {2026: DC}
+  output:
+    dc_ccsp_copay: 0
+    # min($1,200, 10 × $98.65) - $0 = $986.50.
+    dc_ccsp: 986.50
+    dc_ccsp_provider_capital_quality_designation: [DEVELOPING, DEVELOPING]

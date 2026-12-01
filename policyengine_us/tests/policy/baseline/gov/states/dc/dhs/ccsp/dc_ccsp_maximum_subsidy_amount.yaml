@@ -1,7 +1,7 @@
-# These cases pin the reimbursement rate table lookup: provider category by
-# child category by schedule type. The category is set directly so that rows
-# the age formula never produces, such as the special needs rows, can be
-# priced. Only eligible children draw a payment, so each case includes the
+# These cases cover the lookup by Capital Quality designation, facility type,
+# child category, and schedule. Some cases set the child category directly to
+# price rows the age formula never produces, such as the special needs rows.
+# Only eligible children draw a payment, so each case includes the
 # parent the child lives with.
 - name: Case 1, infant in a full time traditional child center.
   period: 2025-01
@@ -65,3 +65,64 @@
   output:
     # The subsidy covers children under 13, or under 19 with a disability.
     dc_ccsp_maximum_subsidy_amount: [0, 0]
+
+- name: Children use their own provider designation, facility type, and schedule.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      preschooler:
+        age: 4
+        dc_ccsp_childcare_provider_category: CHILD_HOME_AND_EXPANDED_HOME
+        dc_ccsp_provider_capital_quality_designation: QUALITY
+        dc_ccsp_schedule_type: PART_TIME_NONTRADITIONAL
+        childcare_attending_days_per_month: 10
+      toddler_at_center:
+        age: 1
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_provider_capital_quality_designation: HIGH_QUALITY
+        dc_ccsp_child_category: INFANT_AND_TODDLER_SPECIAL_NEEDS
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        childcare_attending_days_per_month: 10
+      toddler_at_home:
+        age: 2
+        dc_ccsp_childcare_provider_category: IN_HOME_CHILD_CARE
+        dc_ccsp_child_category: INFANT_AND_TODDLER
+        dc_ccsp_provider_capital_quality_designation: HIGH_QUALITY
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        childcare_attending_days_per_month: 10
+    households:
+      household:
+        members: [parent, preschooler, toddler_at_center, toddler_at_home]
+        state_code: DC
+  output:
+    # Quality preschool: 10 × $40.59 = $405.90.
+    # High-Quality enhanced toddler care: 10 × $125.47 = $1,254.70.
+    # In-home toddler care: 10 × $21.20 = $212.00 at any designation.
+    dc_ccsp_maximum_subsidy_amount: [0, 405.90, 1_254.70, 212]
+
+- name: The High-Quality rate starts in October 2023.
+  period: 2023-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+      toddler:
+        age: {2023: 1}
+        dc_ccsp_provider_capital_quality_designation:
+          2023-09: HIGH_QUALITY
+          2023-10: HIGH_QUALITY
+        childcare_attending_days_per_month: {2023: 10}
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: {2023: DC}
+  output:
+    dc_ccsp_maximum_subsidy_amount:
+      # September uses the existing rate, 10 × $98.65 = $986.50.
+      2023-09: [0, 986.50]
+      # October uses the published High-Quality rate, 10 × $107.24 = $1,072.40.
+      2023-10: [0, 1_072.40]
