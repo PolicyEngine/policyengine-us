@@ -13,3 +13,21 @@
     tax_unit_size: 3
   output:
     in_base_exemptions: 3_000
+
+- name: Joint filers keep both own exemptions when the head is claimable elsewhere
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      spouse: {age: 22, is_tax_unit_spouse: true, employment_income: 8_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: IN}}
+  output:
+    # Indiana Bulletin 117 and IRC § 152(b)(1): (2 filers + 0 dependents) × $1,000.
+    in_base_exemptions: 2_000

@@ -163,3 +163,21 @@
     # reduced: flat 8,000 + 0 x 6,800 + 0 x 2 x 1,000 = 8,000.
     # notes: Suggestion 7c - SINGLE with 2+ dependents, addition fully suppressed.
     ma_income_tax_exemption_threshold: 8_000
+
+- name: A joint return with a claimable head has no dependent addition
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      spouse: {age: 22, is_tax_unit_spouse: true, employment_income: 8_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: MA}}
+  output:
+    # M.G.L. c. 62, §§ 3 and 5: $7,600 + $8,800 + 0 × $1,000 = $16,400.
+    ma_income_tax_exemption_threshold: 16_400

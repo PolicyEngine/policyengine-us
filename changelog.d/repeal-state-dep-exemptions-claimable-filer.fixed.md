@@ -1,0 +1,1 @@
+Preserved state-specific filer exemptions and credit limits under the repeal of dependent exemptions, including for Vermont separate filers. Applied Nebraska’s federal-credit rules for personal exemptions and the dependent taxpayer test to Indiana’s base exemptions and Massachusetts’s no-tax threshold.

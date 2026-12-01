@@ -1,0 +1,1556 @@
+- name: Hawaii - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: HI
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    hi_regular_exemptions: 0
+
+- name: Hawaii - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: HI
+  output:
+    # One exemption for the spouse who cannot be claimed; HRS 235-54(a); $1,144 each.
+    # The reform drops the child's exemption.
+    hi_regular_exemptions: 1_144
+
+- name: Hawaii - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: HI
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    hi_regular_exemptions: 1_144
+
+- name: Hawaii - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: HI
+  output:
+    # 2 x 1,144; the reform drops the child's exemption.
+    hi_regular_exemptions: 2_288
+
+- name: Rhode Island - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: RI
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    ri_exemptions: 0
+
+- name: Rhode Island - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: RI
+  output:
+    # One exemption for the spouse who cannot be claimed; $5,100 each in 2025.
+    # The reform drops the child's exemption.
+    ri_exemptions: 5_100
+
+- name: Rhode Island - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: RI
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    ri_exemptions: 5_100
+
+- name: Rhode Island - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: RI
+  output:
+    # 2 x 5,100; the reform drops the child's exemption.
+    ri_exemptions: 10_200
+
+- name: Vermont - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: VT
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    vt_personal_exemptions: 0
+
+- name: Vermont - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: VT
+  output:
+    # One exemption for the spouse who cannot be claimed; $5,300 each in 2025.
+    # The reform drops the child's exemption.
+    vt_personal_exemptions: 5_300
+
+- name: Vermont - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: VT
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    vt_personal_exemptions: 5_300
+
+- name: Vermont - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: VT
+  output:
+    # 2 x 5,300; the reform drops the child's exemption.
+    vt_personal_exemptions: 10_600
+
+- name: Virginia - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: VA
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    va_personal_exemption: 0
+
+- name: Virginia - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: VA
+  output:
+    # One exemption for the spouse who cannot be claimed; Va. Code 58.1-322.03; $930 each.
+    # The reform drops the child's exemption.
+    va_personal_exemption: 930
+
+- name: Virginia - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: VA
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    va_personal_exemption: 930
+
+- name: Virginia - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: VA
+  output:
+    # 2 x 930; the reform drops the child's exemption.
+    va_personal_exemption: 1_860
+
+- name: Wisconsin - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: WI
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    wi_base_exemption: 0
+
+- name: Wisconsin - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WI
+  output:
+    # One exemption for the spouse who cannot be claimed; $700 each.
+    # The reform drops the child's exemption.
+    wi_base_exemption: 700
+
+- name: Wisconsin - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WI
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    wi_base_exemption: 700
+
+- name: Wisconsin - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WI
+  output:
+    # 2 x 700; the reform drops the child's exemption.
+    wi_base_exemption: 1_400
+
+- name: Delaware - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: DE
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    de_personal_credit_potential: 0
+    de_personal_credit: 0
+
+- name: Delaware - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: DE
+  output:
+    # One exemption for the spouse who cannot be claimed; $110 each.
+    # The reform drops the child's exemption.
+    de_personal_credit_potential: 110
+    de_personal_credit: 110
+
+- name: Delaware - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: DE
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    de_personal_credit_potential: 110
+    de_personal_credit: 110
+
+- name: Delaware - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: DE
+  output:
+    # 2 x 110; the reform drops the child's exemption.
+    de_personal_credit_potential: 220
+    de_personal_credit: 220
+
+- name: West Virginia - a single filer who can be claimed elsewhere gets only the $500 exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: WV
+  output:
+    # No $2,000 exemption, but $500 once per return when the federal
+    # exemption count is zero (11-21-16(d)), as in the baseline.
+    wv_personal_exemption: 500
+
+- name: West Virginia - mixed joint return keeps the spouse's exemption and the head's allowance
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WV
+  output:
+    # $2,000 for the independent spouse + $500 for the claimable head.
+    # The child adds $0 under the repeal.
+    wv_personal_exemption: 2_500
+
+- name: West Virginia - mixed joint return keeps the head's exemption and the spouse's allowance
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WV
+  output:
+    # $2,000 for the independent head + $500 for the claimable spouse.
+    wv_personal_exemption: 2_500
+
+- name: West Virginia - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WV
+  output:
+    # 2 x 2,000; the reform drops the child's exemption.
+    wv_personal_exemption: 4_000
+
+- name: Nebraska - a single filer who can be claimed elsewhere has no personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NE
+  output:
+    # As in the baseline, a filer who can be claimed has no exemption.
+    ne_exemptions: 0
+
+- name: Nebraska - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: NE
+  output:
+    # One exemption for the spouse who cannot be claimed; Neb. Rev. Stat. 77-2716.01; $171 each in 2025.
+    # The reform drops the child's exemption.
+    ne_exemptions: 171
+
+- name: Nebraska - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: NE
+  output:
+    # The same couple with the head and spouse labels exchanged.
+    ne_exemptions: 171
+
+- name: Nebraska - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: NE
+  output:
+    # 2 x 171; the reform drops the child's exemption.
+    ne_exemptions: 342
+
+- name: Hawaii - aged joint return whose head can be claimed elsewhere gets one personal and one aged exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 70
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 70
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: HI
+  output:
+    # (1 personal + 1 aged) x $1,144 for the spouse who cannot be claimed.
+    hi_regular_exemptions: 2_288
+
+- name: Hawaii - aged joint return whose spouse can be claimed elsewhere gets one personal and one aged exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 70
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 70
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: HI
+  output:
+    # (1 personal + 1 aged) x $1,144 for the spouse who cannot be claimed.
+    hi_regular_exemptions: 2_288
+
+- name: Michigan - a single filer who can be claimed elsewhere gets the $1,500 dependent subtraction under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MI
+  output:
+    # MCL 206.30(4): no personal exemption, but $1,500, as in the baseline.
+    mi_exemptions: 1_500
+
+- name: Michigan - joint return whose head can be claimed elsewhere keeps the other spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: MI
+  output:
+    # $5,800 for the spouse who cannot be claimed + $1,500 for the one who can;
+    # no exemption for the child, as in the baseline.
+    mi_exemptions: 7_300
+
+- name: Michigan - joint return whose spouse can be claimed elsewhere keeps the other spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: MI
+  output:
+    # $5,800 for the spouse who cannot be claimed + $1,500 for the one who can;
+    # no exemption for the child, as in the baseline.
+    mi_exemptions: 7_300
+
+- name: Michigan - joint return where neither spouse can be claimed keeps both personal exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: MI
+  output:
+    # 2 x $5,800; the reform drops the child's exemption.
+    mi_exemptions: 11_600
+
+- name: Ohio - a single filer who can be claimed elsewhere is not eligible for the personal exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: OH
+  output:
+    # R.C. 5747.025: as in the baseline.
+    oh_personal_exemptions_eligible_person: [false]
+
+- name: Ohio - joint return whose head can be claimed elsewhere keeps only the spouse's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: OH
+  output:
+    # person_a (head) can be claimed; the reform drops the child.
+    oh_personal_exemptions_eligible_person: [false, true, false]
+
+- name: Ohio - joint return whose spouse can be claimed elsewhere keeps only the head's exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: OH
+  output:
+    # person_a (now the spouse) can be claimed; person_b is head.
+    oh_personal_exemptions_eligible_person: [false, true, false]
+
+- name: Rhode Island - the reform drops the child's exemption that the filing exception restores
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: RI
+  output:
+    # The baseline allows the other spouse and the child (2 x $5,100);
+    # the reform keeps only the spouse who cannot be claimed.
+    ri_exemptions: 5_100
+
+- name: Michigan - the reform drops the child's exemption that the filing exception restores
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: MI
+  output:
+    # $5,800 for the spouse who cannot be claimed + $1,500 for the one who can.
+    # The baseline adds $5,800 for the child outside mi_personal_exemptions.
+    mi_exemptions: 7_300
+
+- name: Indiana - the reform keeps a claimable spouse's exemption, as the baseline does
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: IN
+  output:
+    # Each filer keeps the $1,000 exemption even when claimable (2 x $1,000);
+    # the reform drops only the child's exemption.
+    in_base_exemptions: 2_000
+
+- name: Iowa - the reform keeps a claimable spouse's personal credit, as the baseline does
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: IA
+  output:
+    # Iowa allows the $40 personal credit even to a filer who is claimed (2 x $40);
+    # the reform drops only the child's credit.
+    ia_exemption_credit: 80
+
+- name: West Virginia - joint return gets $500 for each claimable filer
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      person_a:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: true
+      person_b:
+        age: 22
+        employment_income: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: WV
+  output:
+    # Two claimable filers × $500 each under 11-21-16(d). The child adds $0.
+    wv_personal_exemption: 1_000
+
+- name: Oklahoma - a single filer who can be claimed elsewhere has no regular exemption under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: OK
+  output:
+    # Form 511 item F: no regular exemption for a filer who can be claimed;
+    # the filer is under 65 and not blind, so no special or blind exemption.
+    ok_count_exemptions: 0
+
+- name: Michigan - the repeal preserves the exemption for a veteran with a partial disability rating
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse:
+        age: 22
+        is_tax_unit_spouse: true
+        is_service_connected_disabled_veteran: true
+        is_fully_disabled_service_connected_veteran: false
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child]
+    households:
+      household:
+        members: [filer, spouse, child]
+        state_code: MI
+  output:
+    # $5,800 for the spouse + $1,500 for the claimable head + $500 for the
+    # qualified disabled veteran + $0 for the child = $7,800.
+    mi_exemptions: 7_800
+
+- name: Oklahoma - a claimable blind filer age 70 keeps both special exemptions
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 70
+        is_blind: true
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: OK}}
+  output:
+    # $8,000 is below the $15,000 single-filer AGI limit. 0 regular + 1
+    # for age 65 or older + 1 for blindness = 2 exemptions.
+    ok_count_exemptions: 2
+
+- name: California - a claimable blind filer age 70 receives none of the three exemption credits
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 70
+        is_blind: true
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: CA}}
+  output:
+    # Form 540 lines 7–9 disallow each credit. 0 eligible exemptions × $153 = $0.
+    ca_exemptions: 0
+
+- name: Kansas - a claimable single filer has no ordinary exemption in 2023
+  period: 2023
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: KS}}
+  output:
+    # 0 eligible filers × $2,250 + $0 veteran exemption = $0.
+    ks_exemptions: 0
+
+- name: Kansas - a claimable single filer keeps the filing-status exemption in 2024
+  period: 2024
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: KS}}
+  output:
+    # Notice 24-08. $9,160 single-filer amount + $0 dependent or veteran exemptions.
+    ks_exemptions: 9_160
+
+- name: Delaware - zero tax limits an independent filer's personal credit to zero
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 40
+        employment_income: 0
+    households: {household: {members: [filer], state_code: DE}}
+  output:
+    # 1 eligible filer × $110 = $110 potential. min($110, $0 liability) = $0 applied.
+    de_income_tax_before_non_refundable_credits_unit: 0
+    de_personal_credit_potential: 110
+    de_personal_credit: 0
+
+- name: Nebraska - a claimable filer ineligible for either federal credit keeps the own credit
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        ne_claimable_for_federal_child_or_dependent_credit: false
+    households: {household: {members: [filer], state_code: NE}}
+  output:
+    # 1 eligible filer × $171; the out-of-unit credit exclusion does not apply.
+    ne_exemptions: 171
+
+- name: Maryland - a low-income claimable single filer keeps the own exemption
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    households: {household: {members: [filer], state_code: MD}}
+  output:
+    # Md. Tax-General §10-211(a)(1), (b)(1). 1 filer × $3,200 = $3,200.
+    md_total_personal_exemptions: 3_200
+
+- name: Delaware - the repeal removes a dependent credit restored by the claimant filing exception
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse:
+        age: 22
+        is_tax_unit_spouse: true
+        employment_income: 8_000
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units: {tax_unit: {members: [filer, spouse, child]}}
+    households: {household: {members: [filer, spouse, child], state_code: DE}}
+  output:
+    # The baseline counts the spouse and child. The repeal counts only the
+    # spouse, so the potential personal credit is 1 × $110.
+    de_personal_credit_potential: 110
+
+- name: Vermont - a separate return keeps the taxpayer exemption only
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    tax_units: {tax_unit: {members: [head, spouse], filing_status: SEPARATE}}
+    households: {household: {members: [head, spouse], state_code: VT}}
+  output:
+    # 32 V.S.A. § 5811(21)(C)(i): one taxpayer × $5,300 = $5,300.
+    vt_personal_exemptions: 5_300
+
+- name: Nebraska - a claimable filer with no TIN keeps the own credit under repeal
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    age: 20
+    state_code: NE
+    claimable_as_dependent_on_another_return: true
+    has_tin: false
+    ssn_card_type: NONE
+  output:
+    # No TIN means no federal credit elsewhere. One filer × $171 = $171.
+    ne_exemptions: 171

@@ -1,24 +1,153 @@
 - name: Four exemptions in 2021
   period: 2021
   input:
-    tax_unit_size: 4
-    state_code: NE
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+      older_dependent: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, older_dependent]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse, child, older_dependent], state_code: NE}}
   output:
+    # Two filers and two dependents eligible for federal credits.
     ne_exemptions: 142 * 4
 
 - name: Two exemptions in 2022
   period: 2022
   input:
-    tax_unit_size: 2
-    state_code: NE
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse], state_code: NE}}
   output:
     ne_exemptions: 146 * 2
 
 - name: Four exemptions in 2026
   period: 2026
   input:
-    tax_unit_size: 4
-    state_code: NE
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 80_000}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+      older_dependent: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, older_dependent]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse, child, older_dependent], state_code: NE}}
   output:
-    # 2026 Form 1040N-ES, page 6: "Include $176 for each Nebraska personal exemption".
+    # Form 1040N-ES, page 6. $176 each for two filers and two eligible dependents.
     ne_exemptions: 176 * 4
+
+- name: An unclaimed single filer eligible for a federal dependent credit elsewhere gets no exemption
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        ne_claimable_for_federal_child_or_dependent_credit: true
+    households: {household: {members: [filer], state_code: NE}}
+  output:
+    # 0 eligible filers × $171 under Neb. Rev. Stat. § 77-2716.01(1)(b).
+    ne_exemptions: 0
+
+- name: A claimable filer ineligible for either federal credit keeps the own exemption
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        ne_claimable_for_federal_child_or_dependent_credit: false
+    households: {household: {members: [filer], state_code: NE}}
+  output:
+    # 1 eligible filer × $171. Credit-specific eligibility controls the exclusion.
+    ne_exemptions: 171
+
+- name: The general claimability default and dependent-taxpayer rule apply when credit-specific facts are absent
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      child1: {age: 2, is_tax_unit_dependent: true}
+      child2: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [filer, child1, child2]}}
+    households: {household: {members: [filer, child1, child2], state_code: NE}}
+  output:
+    # 0 eligible filers + 0 federal child or dependent credits outside the filing exception.
+    ne_exemptions: 0
+
+- name: A joint return counts the independent spouse and only the dependent eligible for a federal credit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 22
+        employment_income: 80_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse: {age: 24, is_tax_unit_spouse: true}
+      child: {age: 2, is_tax_unit_dependent: true, has_tin: true}
+      older_dependent: {age: 17, is_tax_unit_dependent: true, has_tin: false}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, older_dependent]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse, child, older_dependent], state_code: NE}}
+  output:
+    # $171 for the independent spouse + $171 for the child + $0 for the
+    # dependent without a TIN. The filing exception restores the child credit.
+    ne_exemptions: 342
+
+- name: A fully phased-out federal child credit adds no Nebraska exemption
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 1_000_000, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: NE}}
+  output:
+    # Schedule 8812: max($2,200 - 800 × $50, $0) = $0.
+    # Nebraska: (1 filer + 0 dependent credits taken) × $171 = $171.
+    ctc: 0
+    ne_exemptions: 171
+
+- name: A positive CTC entitlement adds no Nebraska exemption if no credit is taken
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 0, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: NE}}
+  output:
+    # $0 applied CTC + $0 ACTC = $0 taken. One filer × $171 = $171.
+    ctc: 2_200
+    ctc_value: 0
+    ne_exemptions: 171
+
+- name: A claimable filer with no TIN keeps the own Nebraska exemption
+  period: 2025
+  input:
+    age: 20
+    state_code: NE
+    claimable_as_dependent_on_another_return: true
+    has_tin: false
+    ssn_card_type: NONE
+  output:
+    # No TIN means no federal credit elsewhere. One filer × $171 = $171.
+    ne_exemptions: 171
