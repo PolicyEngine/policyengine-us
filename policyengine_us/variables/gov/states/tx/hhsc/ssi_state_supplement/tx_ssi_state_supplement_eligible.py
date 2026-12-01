@@ -60,7 +60,15 @@ class tx_ssi_state_supplement_eligible(Variable):
 
     def formula_1988_07_01(person, period, parameters):
         eligible = tx_ssi_state_supplement_eligible.formula(person, period, parameters)
-        # SSI can continue at the full rate during temporary institutionalization.
-        # A payment above the reduced standard rules out the Texas supplement.
+        # Countable income can bring a continued community-rate payment down
+        # to the same amount as an ordinary facility payment.
+        temporary_institutionalization = person(
+            "ssi_temporary_institutionalization_applies", period
+        )
+        # A payment above the facility rate also rules out the supplement.
         facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
-        return eligible & (person("ssi", period) <= facility_rate)
+        return (
+            eligible
+            & ~temporary_institutionalization
+            & (person("ssi", period) <= facility_rate)
+        )
