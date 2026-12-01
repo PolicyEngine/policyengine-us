@@ -8,9 +8,8 @@ class ut_fep_countable_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        # PDF pages 211-212
-        "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211",
-        "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126",
+        "https://rules.utah.gov/wp-content/uploads/uac09_03.pdf#page=270",
+        "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=125",
     )
     defined_for = StateCode.UT
 
@@ -21,11 +20,10 @@ class ut_fep_countable_income(Variable):
             ["ut_fep_countable_earned_income", "tanf_gross_unearned_income"],
         )
 
-    def formula_2019_06_01(spm_unit, period, parameters):
+    def formula_2009_03_01(spm_unit, period, parameters):
         income = add(
             spm_unit,
             period,
             ["ut_fep_countable_earned_income", "tanf_gross_unearned_income"],
         )
-        # The support expense represents legally owed payments outside the unit.
-        return income - add(spm_unit, period, ["child_support_expense"])
+        return income - add(spm_unit, period, ["ut_fep_child_support_paid"])

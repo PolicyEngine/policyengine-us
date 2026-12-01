@@ -97,17 +97,13 @@
       parent:
         age: {2026: 30}
         employment_income_before_lsr: {2026: 10_123.20}
+        ut_fep_received_payment: {2025-09: true}
       child:
         age: {2026: 11}
         is_tax_unit_dependent: {2026: true}
     spm_units:
       spm_unit:
         members: [parent, child]
-        is_tanf_enrolled:
-          2025-09: true
-          2025-10: false
-          2025-11: false
-          2025-12: false
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -118,9 +114,17 @@
   output:
     # $10,123.20 / 12 = $843.60, exactly 185% of the $456 budget.
     # September is in the four-month window. Test 2 income and countable
-    # income are ($843.60 - $100) / 2 = $371.80. Grant = $531 - $371.80.
+    # income are ($843.60 - $100) / 2 = $371.80.
+    # The $531 - $371.80 = $159.20 payment rounds down to $159.
     ut_fep_gross_income: 843.60
     ut_fep_gross_income_eligible: true
     ut_fep_net_income_eligible: true
     ut_fep_countable_income: 371.80
-    ut_fep: 159.20
+    ut_fep: 159
+
+- name: One cent over the two-person gross ceiling
+  period: 2026-01
+  input: {state_code: UT, spm_unit_size: 2, ut_fep_gross_income: 843.61}
+  output:
+    # $843.61 > $456 × 1.85 = $843.60.
+    ut_fep_gross_income_eligible: false

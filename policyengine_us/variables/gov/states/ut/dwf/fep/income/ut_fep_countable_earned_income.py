@@ -8,9 +8,8 @@ class ut_fep_countable_earned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        # PDF pages 191, 211-212
-        "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=191",
-        "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126",
+        "https://rules.utah.gov/wp-content/uploads/uac09_03.pdf#page=270",
+        "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=125",
     )
     defined_for = StateCode.UT
 
@@ -21,26 +20,19 @@ class ut_fep_countable_earned_income(Variable):
         )
         return after_work_expense * (1 - p.earned_income_disregard.rate)
 
-    def formula_2019_06_01(spm_unit, period, parameters):
-        p = parameters(period).gov
+    def formula_2009_03_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ut.dwf.fep.income.deductions
         person = spm_unit.members
-        year = period.this_year
         after_work_expense = person("ut_fep_earned_income_after_work_expense", period)
-        dependent = person("is_tax_unit_dependent", year)
-        full_time_student = person("is_full_time_student", year)
-        in_secondary_school = person("is_in_secondary_school", year) | person(
-            "is_in_k12_school", year
-        )
-        student_age_limit = p.hhs.tanf.cash.eligibility.age_limit.student
-        minor = person("is_child", year) | (
-            in_secondary_school & (person("age", year) < student_age_limit)
+        child = person("ut_fep_is_assistance_unit_child", period)
+        full_time = person("ut_fep_child_in_full_time_education", period)
+        part_time = person("ut_fep_child_in_qualifying_part_time_education", period)
+        work_hours = person("ut_fep_student_work_hours", period)
+        eligible_education = full_time | (
+            part_time & (work_hours < p.student_work_hours_limit)
         )
 
-        # The grant calculation excludes earnings of dependent full-time students.
         countable_earnings = spm_unit.sum(
-            where(dependent & minor & full_time_student, 0, after_work_expense)
+            where(child & eligible_education, 0, after_work_expense)
         )
-        disregard_rate = (
-            p.states.ut.dwf.fep.income.deductions.earned_income_disregard.rate
-        )
-        return countable_earnings * (1 - disregard_rate)
+        return countable_earnings * (1 - p.earned_income_disregard.rate)

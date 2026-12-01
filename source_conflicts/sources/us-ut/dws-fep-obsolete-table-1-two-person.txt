@@ -1,0 +1,8 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables%2c_Appendices%2c_and_Charts/Table_1/Obsolete_Table_1_(05_01_12_to_09_30_22).htm
+Retrieved: 2026-11-30 (America/New_York)
+SHA-256 of fetched HTML: 1bdf58a94da6a3e709d6fdd6286219a97eb0f0dbe12cf5ed304dd0c228bb0dbc
+Extraction: Table headings and the two-person row, with whitespace normalized.
+
+Effective: May 1, 2012 to September 30, 2022
+Household Size | Gross Test (Test 1) | Net Test (Test 2) SNB | Max. Assistance (Test 3) FEP/FEP-TP
+2 | 843 | 456 | 399

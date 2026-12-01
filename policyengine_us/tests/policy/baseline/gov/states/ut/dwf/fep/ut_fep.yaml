@@ -19,15 +19,7 @@
       parent:
         age: 30
         employment_income_before_lsr: 12_000  # $1,000/month
-      child1:
-        age: 8
-      child2:
-        age: 5
-    spm_units:
-      spm_unit:
-        members: [parent, child1, child2]
-        spm_unit_cash_assets: 1_000
-        is_tanf_enrolled:
+        ut_fep_received_payment:
           2022-12: true
           2023-01: true
           2023-02: true
@@ -40,6 +32,14 @@
           2023-09: true
           2023-10: true
           2023-11: true
+      child1:
+        age: 8
+      child2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        spm_unit_cash_assets: 1_000
     households:
       household:
         members: [parent, child1, child2]
@@ -104,3 +104,14 @@
     ut_fep_resources_eligible: false
     ut_fep_eligible: false
     ut_fep: 0
+
+- name: Full monthly issuance rounds a fractional grant down
+  period: 2026-01
+  input:
+    state_code: UT
+    spm_unit_size: 2
+    is_demographic_tanf_eligible: true
+    tanf_gross_earned_income: 400.50
+  output:
+    # $531 - ($400.50 - $100) / 2 = $380.75, issued as $380.
+    ut_fep: 380

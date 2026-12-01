@@ -312,18 +312,14 @@
         age: {2026: 30}
         employment_income_before_lsr: {2026: 3_600}
         pension_income: {2026: 1_200}
-        child_support_expense: {2026: 720}
+        ut_fep_child_support_paid: {2026-01: 60}
+        ut_fep_received_payment: {2025-12: true}
       child:
         age: {2026: 11}
         is_tax_unit_dependent: {2026: true}
     spm_units:
       spm_unit:
         members: [parent, child]
-        is_tanf_enrolled:
-          2025-09: false
-          2025-10: false
-          2025-11: false
-          2025-12: true
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -339,3 +335,31 @@
     ut_fep_net_income_eligible: true
     ut_fep_countable_income: 140
     ut_fep: 391
+
+- name: Only support paid outside the unit in the test month is deductible
+  period: 2026-01
+  input:
+    state_code: {2026: UT}
+    spm_unit_size: {2026: 2}
+    is_demographic_tanf_eligible: {2026-01: true, 2026-02: true}
+    tanf_gross_earned_income: {2026-01: 600, 2026-02: 600}
+    child_support_expense: {2026: 720}
+    ut_fep_child_support_paid: {2026-01: 60}
+  output:
+    # January Test 2 = $600 - $100 - $60 = $440. Grant = $531 - ($250 - $60).
+    # February Test 2 = $500 >= $456. A general support expense gives no deduction.
+    ut_fep_net_income_eligible: {2026-01: true, 2026-02: false}
+    ut_fep_countable_income: {2026-01: 190, 2026-02: 250}
+    ut_fep: {2026-01: 341, 2026-02: 0}
+
+- name: Paid support cannot raise the grant above the payment standard
+  period: 2026-01
+  input:
+    state_code: UT
+    spm_unit_size: 2
+    is_demographic_tanf_eligible: true
+    ut_fep_child_support_paid: 60
+  output:
+    # $0 income - $60 support = -$60. The grant is capped at $531.
+    ut_fep_countable_income: -60
+    ut_fep: 531

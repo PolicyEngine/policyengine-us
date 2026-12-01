@@ -113,3 +113,78 @@
     # Income must be below $456 for two people, so the grant is $0.
     ut_fep_net_income_eligible: false
     ut_fep: 0
+
+- name: August and current-month payments do not enter the January lookback
+  period: 2026-01
+  input: &two_person_applicant
+    state_code: {2025: UT, 2026: UT}
+    spm_unit_size: 2
+    is_demographic_tanf_eligible: true
+    tanf_gross_earned_income: 556
+    ut_fep_received_payment: {2025-08: true, 2026-01: true}
+  output:
+    # No Utah payment in September–December. $556 - $100 = $456.
+    ut_fep_net_income_eligible: false
+    ut_fep: 0
+
+- name: A September payment enters the January lookback
+  period: 2026-01
+  input:
+    <<: *two_person_applicant
+    ut_fep_received_payment: {2025-09: true}
+  output:
+    # ($556 - $100) / 2 = $228 < $456. Grant = $531 - $228.
+    ut_fep_net_income_eligible: true
+    ut_fep: 303
+
+- name: Generic TANF receipt and enrollment do not establish a Utah payment
+  period: 2026-01
+  input:
+    <<: *two_person_applicant
+    ut_fep_received_payment: {2025-12: false}
+    receives_tanf: {2025-09: true}
+    is_tanf_enrolled: {2025-12: true}
+  output:
+    # $556 - $100 = $456 without an actual Utah payment.
+    ut_fep_net_income_eligible: false
+    ut_fep: 0
+
+- name: Only one of two workers received a Utah payment
+  period: 2026-01
+  input:
+    people:
+      worker_a: {age: 30, tanf_gross_earned_income: 500, ut_fep_received_payment: {2025-12: true}}
+      worker_b: {age: 31, tanf_gross_earned_income: 500}
+      child: {age: 8}
+    spm_units:
+      family: {members: [worker_a, worker_b, child], is_demographic_tanf_eligible: true}
+    households:
+      home: {members: [worker_a, worker_b, child], state_code: {2025: UT, 2026: UT}}
+  output:
+    # ($500 - $100) / 2 + ($500 - $100) = $600 >= $568.
+    ut_fep_net_income_eligible: false
+    ut_fep: 0
+
+- name: Wages and support leave exactly the net ceiling
+  period: 2026-01
+  input:
+    <<: *two_person_applicant
+    ut_fep_received_payment: {2025-12: false}
+    tanf_gross_earned_income: 556.04
+    ut_fep_child_support_paid: 0.04
+  output:
+    # $556.04 - $100 - $0.04 = $456.00, which fails the strict test.
+    ut_fep_net_income_eligible: false
+    ut_fep: 0
+
+- name: A half cent below the strict net ceiling passes
+  period: 2026-01
+  input:
+    <<: *two_person_applicant
+    tanf_gross_earned_income: 101.01
+    tanf_gross_unearned_income: 455.49
+    ut_fep_received_payment: {2025-09: true}
+  output:
+    # ($101.01 - $100) / 2 + $455.49 = $455.995 < $456.
+    ut_fep_net_income_eligible: true
+    ut_fep: 75

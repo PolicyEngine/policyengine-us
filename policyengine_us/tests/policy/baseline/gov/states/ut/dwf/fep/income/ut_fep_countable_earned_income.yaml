@@ -137,6 +137,7 @@
         is_tax_unit_dependent: {2026: true}
         employment_income_before_lsr: {2026: 4_800}
         is_in_k12_school: {2026: true}
+        ut_fep_child_in_required_activity: true
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -153,11 +154,94 @@
         members: [parent, child]
         state_code: {2026: UT}
   output:
-    # Test 2 income is $400 - $100 = $300, below the $456 budget.
-    # Excluding the student's remaining earnings leaves $0 countable
-    # for the grant. Grant = $531 - $0 = $531.
-    ut_fep_gross_income: 400
+    # Required school activity excludes all $400 before the gross
+    # and net tests. Grant = $531 - $0 = $531.
+    ut_fep_gross_income: 0
     ut_fep_net_income_eligible: true
     ut_fep_countable_earned_income: 0
     ut_fep_countable_income: 0
+    ut_fep: 531
+
+- name: Required full-time school activity excludes $600 before both tests
+  period: 2026-01
+  input: &student_family
+    people:
+      parent: {age: 36}
+      child: {age: 17, is_tax_unit_dependent: false, is_full_time_student: true, ut_fep_child_in_required_activity: true, tanf_gross_earned_income: 600}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_demographic_tanf_eligible: {2026-01: true, 2026-02: true}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    # $600 excluded leaves $0 gross and net. Grant = $531 - $0.
+    ut_fep_gross_income: 0
+    ut_fep_net_income_eligible: true
+    ut_fep: 531
+
+- name: Full-time assistance-unit child without federal tax dependency
+  period: 2026-01
+  input:
+    <<: *student_family
+    people:
+      parent: {age: 36}
+      child: {age: 17, is_tax_unit_dependent: false, is_full_time_student: true, tanf_gross_earned_income: 400}
+  output:
+    # Test 2 counts $400 - $100 = $300. The grant excludes the child's earnings.
+    ut_fep_gross_income: 400
+    ut_fep_net_income_eligible: true
+    ut_fep_countable_earned_income: 0
+    ut_fep: 531
+
+- name: Qualifying part-time education at 99 hours of work
+  period: 2026-01
+  input:
+    <<: *student_family
+    people:
+      parent: {age: 36}
+      child:
+        age: 17
+        is_full_time_student: false
+        ut_fep_child_in_qualifying_part_time_education: {2026-01: true, 2026-02: true}
+        ut_fep_student_work_hours: {2026-01: 99, 2026-02: 100}
+        tanf_gross_earned_income: {2026-01: 400, 2026-02: 400}
+  output:
+    # At 99 hours, exclude all wages. At 100 hours, ($400 - $100) / 2 = $150.
+    ut_fep_countable_earned_income: {2026-01: 0, 2026-02: 150}
+    ut_fep: {2026-01: 531, 2026-02: 381}
+
+- name: Secondary school alone does not establish child status at 18
+  period: 2026-01
+  input:
+    <<: *student_family
+    people:
+      parent: {age: 36}
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        ut_fep_is_assistance_unit_child: {2026-02: true}
+        tanf_gross_earned_income: {2026-01: 400, 2026-02: 400}
+  output:
+    # January counts ($400 - $100) / 2 = $150. Verified status in February
+    # establishes the exclusion and raises the grant from $381 to $531.
+    ut_fep_countable_earned_income: {2026-01: 150, 2026-02: 0}
+    ut_fep: {2026-01: 381, 2026-02: 531}
+
+- name: Full-time training qualifies for the grant earnings exclusion
+  period: 2026-01
+  input:
+    <<: *student_family
+    people:
+      parent: {age: 36}
+      child:
+        age: 17
+        is_full_time_student: false
+        ut_fep_child_in_full_time_education: true
+        tanf_gross_earned_income: 400
+  output:
+    # Test 2 counts $400 - $100 = $300. Full-time training leaves $0 countable for the grant.
+    ut_fep_countable_earned_income: 0
     ut_fep: 531
