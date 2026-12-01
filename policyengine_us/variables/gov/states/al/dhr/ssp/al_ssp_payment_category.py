@@ -31,9 +31,10 @@ class al_ssp_payment_category(Variable):
         return _payment_category(person, period, level_b)
 
     def formula_1986_10_01(person, period):
-        level_b = person("al_level_b_care", period) & person(
-            "al_ssp_grandfathered", period
+        legacy = person("al_ssp_grandfathered", period) | person(
+            "al_ssp_september_1986_recipient", period
         )
+        level_b = person("al_level_b_care", period) & legacy
         return _payment_category(person, period, level_b)
 
 

@@ -112,7 +112,7 @@
     al_ssp_eligible: [false]
     al_ssp: [0]
 
-- name: Case 5b, grandfathered cerebral palsy case remains eligible.
+- name: Case 5b, cerebral palsy cohort flag without SSI or an income denial.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -129,8 +129,9 @@
         members: [person1]
         state_code: AL
   output:
-    al_ssp_eligible: [true]
-    al_ssp: [196]
+    # The cohort flag alone cannot establish the continuing SSI condition.
+    al_ssp_eligible: [false]
+    al_ssp: [0]
 
 - name: Case 6, mixed eligibility couple, one SSI eligible one not.
   period: 2025-01
@@ -189,9 +190,9 @@
         state_code: AL
   output:
     # person1: Foster Care = $110
-    # person2: Level B = $56
+    # person2: Specialized home care = $60
     al_ssp_eligible: [true, true]
-    al_ssp: [110, 56]
+    al_ssp: [110, 60]
 
 - name: Case 7b, permanent nursing home residents need the closed route.
   period: 2026-01
@@ -207,9 +208,9 @@
         al_ssp_care_setting: NURSING_FACILITY
         ssi_lives_in_medical_treatment_facility: true
       grandfathered:
-        age: 80
+        age: 120
         al_ssp_care_setting: NURSING_FACILITY
-        al_ssp_grandfathered: true
+        al_ssp_1973_nursing_program: OAP
         ssi_lives_in_medical_treatment_facility: true
         ssi_medicaid_pays_majority_of_care: true
     marital_units:
@@ -231,9 +232,9 @@
         state_code: AL
   output:
     ssi: [30, 994, 30]
-    # Only the grandfathered resident qualifies for the modeled nursing rate.
+    # Only the 1973 OAP recipient qualifies. $30 is below $48, so the award is $23.
     al_ssp_eligible: [false, false, true]
-    al_ssp: [0, 0, 100]
+    al_ssp: [0, 0, 23]
 
 - name: Case 8, wrong state receives zero.
   period: 2025-01
@@ -292,7 +293,7 @@
     al_ssp: [60]
     # Combined: $674 + $60 = $734/month
 
-- name: Case 10, 2010 IHC Level B individual combined $730/month.
+- name: Case 10, 2010 specialized home care with a Level B input combined $734/month.
   period: 2010-01
   absolute_error_margin: 0.01
   input:
@@ -319,9 +320,9 @@
   output:
     # Federal SSI: $674/month
     ssi: [674]
-    # State SSP: $56/month (Level B)
-    al_ssp: [56]
-    # Combined: $674 + $56 = $730/month
+    # State SSP: $60/month (specialized home care)
+    al_ssp: [60]
+    # Combined: $674 + $60 = $734/month
 
 - name: Case 11, 2010 Foster Care individual combined $784/month.
   period: 2010-01
