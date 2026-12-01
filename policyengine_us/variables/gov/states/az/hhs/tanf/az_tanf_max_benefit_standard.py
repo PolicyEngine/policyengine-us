@@ -9,7 +9,7 @@ class az_tanf_max_benefit_standard(Variable):
     definition_period = MONTH
     reference = (
         "https://www.azleg.gov/ars/46/00207-01.htm",
-        "https://dbmefaapolicy.azdes.gov/FAA6/A1_Payment_Standards.html",
+        "https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33",
         "https://www.cbpp.org/research/family-income-support/tanf-benefits-remain-low-despite-recent-increases-in-some-states",
     )
     defined_for = StateCode.AZ
@@ -24,7 +24,7 @@ class az_tanf_max_benefit_standard(Variable):
     def formula(spm_unit, period, parameters):
         monthly_fpg_baseline = spm_unit("az_tanf_fpg_baseline", period)
         p = parameters(period).gov.states.az.hhs.tanf.payment_standard
-        size = spm_unit("spm_unit_size", period.this_year)
-        # Each table lists consecutive sizes starting at one.
+        size = spm_unit("az_tanf_assistance_unit_size", period.this_year)
+        # The active historical rows are consecutive, starting at one.
         in_table = (size > 0) & (size <= len(p.a1.thresholds))
         return where(in_table, p.a1.calc(size), p.rate * monthly_fpg_baseline)

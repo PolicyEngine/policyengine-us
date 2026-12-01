@@ -1,5 +1,5 @@
 # Unit tests for Arizona TANF income eligibility
-# The needy-family limit is inclusive. The net unrounded payment must be positive.
+# The needy-family limit is inclusive. A net unrounded payment of at least one cent passes the payment test.
 # Reference: https://des.az.gov/services/child-and-family/cash-assistance/cash-assistance-ca-income-eligibility-guidelines
 
 - name: Case 1, no income eligible.
@@ -52,8 +52,8 @@
         state_code: AZ
   output:
     # Countable earned: $300 - $90 = $210, * 0.70 = $147
-    # Payment standard (A1 for family of 2): $275
-    # $147 < $275 (payment standard test passes)
+    # Payment standard (A1 for family of 2): $275.70
+    # $147 < $275.70 (payment standard test passes)
     # $147 is below the monthly needy-family limit.
     az_tanf_income_eligible: true
 
@@ -81,8 +81,8 @@
         state_code: AZ
   output:
     # Countable earned: $800 - $90 = $710, * 0.70 = $497
-    # Payment standard (A1 for family of 2): $275
-    # $497 > $275 (payment standard test FAILS)
+    # Payment standard (A1 for family of 2): $275.70
+    # $497 > $275.70 (payment standard test FAILS)
     az_tanf_income_eligible: false
 
 - name: Case 4, low income without shelter eligible.
@@ -108,8 +108,8 @@
         state_code: AZ
   output:
     # Countable earned: $150 - $90 = $60, * 0.70 = $42
-    # Payment standard (A2 for family of 2): $173
-    # $42 < $173 (passes both tests)
+    # Payment standard (A2 for family of 2): $173.691
+    # $42 < $173.691 (passes both tests)
     az_tanf_income_eligible: true
 
 - name: Case 5, larger family with unearned income.
@@ -141,8 +141,8 @@
     # Countable earned: $300 - $90 = $210, * 0.70 = $147
     # Unearned: $50
     # Total countable: $197
-    # Payment standard (A1 for family of 3): $347
-    # $197 < $347 (passes)
+    # Payment standard (A1 for family of 3): $347.10
+    # $197 < $347.10 (passes)
     az_tanf_income_eligible: true
 
 - name: January parent income exceeds the October 2025 limit
@@ -207,7 +207,7 @@
         is_tax_unit_head: true
         own_children_in_household: 0
         pre_subsidy_rent: 6_000
-      child1: {age: 5}
+      child1: {age: 5, az_tanf_child_only_applicant: true}
     spm_units:
       unit:
         members: [adult, child1]
@@ -233,7 +233,9 @@
         is_tax_unit_head: {2026: true}
         own_children_in_household: {2026: 0}
         pre_subsidy_rent: {2026: 6_000}
-      child1: {age: {2026: 5}}
+      child1:
+        age: {2026: 5}
+        az_tanf_child_only_applicant: {2026: true}
     spm_units:
       unit:
         members: [adult, child1]
@@ -250,7 +252,7 @@
     az_tanf_income_eligible: true
 
 - name: Countable income equal to the A1 standard fails eligibility
-  # $275 - $3,300 / 12 = $0 before rounding.
+  # $275.70 - $3,308.40 / 12 = $0 before rounding.
   period: 2026-01
   input:
     people:
@@ -259,7 +261,7 @@
         is_tax_unit_head: true
         own_children_in_household: 1
         pre_subsidy_rent: 6_000
-        pension_income: 3_300
+        pension_income: 3_308.40
       child:
         age: 5
     spm_units:
@@ -274,7 +276,7 @@
         members: [adult, child]
         state_code: AZ
   output:
-    az_tanf_countable_income: 275
+    az_tanf_countable_income: 275.70
     az_tanf_income_eligible: false
     az_tanf_eligible: false
     az_tanf: 0
@@ -291,3 +293,68 @@
     az_tanf_payment_standard: 10_000
   output:
     az_tanf_income_eligible: true
+
+- name: Half a cent of unrounded net need fails
+  # $275 − $274.995 = $0.005, below $0.01.
+  period: 2026-01
+  input:
+    state_code: {2026: AZ}
+    az_tanf_payment_standard: 275
+    az_tanf_countable_income: 274.995
+  output:
+    az_tanf_income_eligible: false
+
+- name: Exactly one cent of unrounded net need passes
+  # $275 − $274.99 = $0.01. The whole-dollar amount is $0.
+  period: 2026-01
+  input:
+    state_code: {2026: AZ}
+    az_tanf_payment_standard: 275
+    az_tanf_countable_income: 274.99
+  output:
+    az_tanf_income_eligible: true
+    az_tanf: 0
+
+- name: June 2019 payment test fails at equality
+  # $220 − $220 = $0, below the $0.01 in the 2019 manual.
+  period: 2019-06
+  input:
+    state_code: {2019: AZ}
+    az_tanf_payment_standard: 220
+    az_tanf_countable_income: 220
+  output:
+    az_tanf_income_eligible: false
+
+- name: October 2018 needy-family limit uses the 2018 federal guideline
+  # $2,240 is below ceil($20,780 × 130% / 12) = $2,252.
+  # The overridden payment standard keeps the payment test from binding.
+  period: 2018-10
+  input:
+    state_code: {2018: AZ}
+    spm_unit_size: {2018: 3}
+    az_tanf_fpg_rate: 1.3
+    az_tanf_payment_standard: 3000
+    az_tanf_countable_income: 2240
+  output:
+    az_tanf_fpg_rate: 1.3
+    az_tanf_income_eligible: true
+
+- name: Caretaker income can fail the family test in a child-only case
+  # $2,138 exceeds ceil($19,720 × 130% / 12) = $2,137.
+  # The child would pass the payment test with $0 of payment-unit income.
+  period: 2024-01
+  input:
+    people:
+      grandparent: {age: 55}
+      grandchild: {age: 8, az_tanf_child_only_applicant: true}
+    spm_units:
+      unit:
+        members: [grandparent, grandchild]
+        az_tanf_countable_income: 2138
+    households:
+      home:
+        members: [grandparent, grandchild]
+        state_code: AZ
+  output:
+    az_tanf_payment_countable_income: 0
+    az_tanf_income_eligible: false

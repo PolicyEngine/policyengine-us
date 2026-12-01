@@ -1,13 +1,11 @@
-description: Arizona uses this monthly A1 payment standard by assistance unit size under the Temporary Assistance for Needy Families program.
+description: Arizona used this reduced monthly A1 payment standard by assistance unit size under the Temporary Assistance for Needy Families program.
 metadata:
   type: single_amount
   threshold_unit: /1
   amount_unit: currency-USD
   period: month
-  label: Arizona TANF A1 payment standard
+  label: Arizona TANF historical A1 payment standard
   reference:
-    - title: Arizona DES CNAP Manual FAA6.J02A.01 - A1 Payment Standards
-      href: https://dbmefaapolicy.azdes.gov/FAA6/A1_Payment_Standards.html
     - title: Arizona DES CNAP Manual - Previous A1 Payment Standards
       href: https://dbmefaapolicy.azdes.gov/Archived_Policy/A1_Payment_Standards.html
     - title: GAO - TANF and Child Welfare Programs (Table 4)
@@ -18,53 +16,71 @@ metadata:
       href: https://des.az.gov/sites/default/files/dl/TANF-Caseload-Reduction-Report-FFY-2022.pdf#page=13
 brackets:
   - threshold:
-      2022-10-01: 1
+      2015-01-01: 1
     amount:
-      2022-10-01: 164
-      2023-12-01: 204
+      2015-01-01: 164
+      2023-12-01: null
   - threshold:
-      2022-10-01: 2
+      2015-01-01: 2
     amount:
-      2022-10-01: 220
-      2023-12-01: 275
+      2015-01-01: 220
+      2023-12-01: null
   - threshold:
-      2022-10-01: 3
+      2015-01-01: 3
     amount:
-      2022-10-01: 278
-      2023-12-01: 347
+      2015-01-01: 278
+      2023-12-01: null
   - threshold:
-      2023-12-01: 4
+      2015-01-01: 4
     amount:
-      2023-12-01: 418
+      2015-01-01: null
+      2022-10-01: 335
+      2023-12-01: null
   - threshold:
-      2023-12-01: 5
+      2015-01-01: 5
     amount:
-      2023-12-01: 489
+      2015-01-01: null
+      2022-10-01: 392
+      2023-12-01: null
   - threshold:
-      2023-12-01: 6
+      2015-01-01: 6
     amount:
-      2023-12-01: 561
+      2015-01-01: null
+      2022-10-01: 449
+      2023-12-01: null
   - threshold:
-      2023-12-01: 7
+      2015-01-01: 7
     amount:
-      2023-12-01: 632
+      2015-01-01: null
+      2022-10-01: 506
+      2023-12-01: null
   - threshold:
-      2023-12-01: 8
+      2015-01-01: 8
     amount:
-      2023-12-01: 703
+      2015-01-01: null
+      2022-10-01: 563
+      2023-12-01: null
   - threshold:
-      2023-12-01: 9
+      2015-01-01: 9
     amount:
-      2023-12-01: 775
+      2015-01-01: null
+      2022-10-01: 620
+      2023-12-01: null
   - threshold:
-      2023-12-01: 10
+      2015-01-01: 10
     amount:
-      2023-12-01: 846
+      2015-01-01: null
+      2022-10-01: 677
+      2023-12-01: null
   - threshold:
-      2023-12-01: 11
+      2015-01-01: 11
     amount:
-      2023-12-01: 917
+      2015-01-01: null
+      2022-10-01: 734
+      2023-12-01: null
   - threshold:
-      2023-12-01: 12
+      2015-01-01: 12
     amount:
-      2023-12-01: 988
+      2015-01-01: null
+      2022-10-01: 791
+      2023-12-01: null

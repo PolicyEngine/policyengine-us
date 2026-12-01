@@ -1,4 +1,4 @@
-- name: Case 1, family of 3 matches CBPP $347 figure (A1 with-shelter tier).
+- name: Case 1, family of 3 A1 with-shelter standard.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
@@ -17,8 +17,8 @@
         members: [person1, person2, person3]
         state_code: AZ
   output:
-    # Published A1 amount for three people is $347.
-    az_tanf_max_benefit_standard: 347
+    # $11,570 × 36% / 12 = $347.10.
+    az_tanf_max_benefit_standard: 347.10
 
 - name: Case 2, family of 2 (A1 with-shelter tier).
   period: 2024-01
@@ -37,8 +37,8 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    # Published A1 amount for two people is $275.
-    az_tanf_max_benefit_standard: 275
+    # $9,190 × 36% / 12 = $275.70.
+    az_tanf_max_benefit_standard: 275.70
 
 - name: Case 3, household with rent still returns the A1 headline tier.
   period: 2024-01
@@ -61,7 +61,7 @@
         state_code: AZ
   output:
     # Variable does not depend on shelter — returns A1 regardless.
-    az_tanf_max_benefit_standard: 347
+    az_tanf_max_benefit_standard: 347.10
 
 - name: Case 4, non-AZ household returns zero.
   period: 2024-01
@@ -84,8 +84,9 @@
   output:
     az_tanf_max_benefit_standard: 0
 
-- name: Largest listed A1 benchmark and full renter grant
-  # The A1 amount for 12 is $988. With zero income, the grant is $988.
+- name: A1 benchmark and full renter grant for twelve participants
+  # ($6,810 + 11 × $2,380) × 36% / 12 = $989.70.
+  # With $0 income the grant rounds down to $989.
   period: 2026-10
   input:
     people:
@@ -117,6 +118,35 @@
         members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
         state_code: {2026: AZ}
   output:
-    az_tanf_max_benefit_standard: 988
-    az_tanf_payment_standard: 988
-    az_tanf: 988
+    az_tanf_max_benefit_standard: 989.70
+    az_tanf_payment_standard: 989.70
+    az_tanf: 989
+
+- name: January 2023 uses the archived four-person A1 row
+  # The reduced A1 row is $335. With $0 countable income the grant is $335.
+  period: 2023-01
+  input:
+    state_code: {2023: AZ}
+    spm_unit_size: {2023: 4}
+    pre_subsidy_rent: {2023: 1200}
+    az_tanf_eligible: true
+    az_tanf_countable_income: 0
+  output:
+    az_tanf_max_benefit_standard: 335
+    tanf_max_benefit_standard: 335
+    az_tanf_payment_standard: 335
+    az_tanf: 335
+
+- name: July 2020 uses the corroborated three-person A1 amount
+  # HHS reports $278 for three people with $0 countable income in July 2020.
+  period: 2020-07
+  input:
+    state_code: {2020: AZ}
+    spm_unit_size: {2020: 3}
+    pre_subsidy_rent: {2020: 1200}
+    az_tanf_eligible: true
+    az_tanf_countable_income: 0
+  output:
+    az_tanf_max_benefit_standard: 278
+    az_tanf_payment_standard: 278
+    az_tanf: 278

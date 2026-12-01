@@ -1,1 +1,1 @@
-Use Arizona's published TANF payment standards and October needy-family limits. Require a positive net payment for eligibility and issue whole-dollar grants of at least $10.
+Corrected Arizona TANF's historical and current payment standards, needy-family limits, child-only grants, and one-cent eligibility and $10 issuance thresholds.
