@@ -1,0 +1,90 @@
+description: Alaska uses these monthly state median incomes by family size under the Child Care Assistance Program.
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  label: Alaska CCAP monthly state median income by family size
+  reference:
+    - title: "Alaska Family Income and Contribution Schedule (Revised February 21, 2022) #page 1-2"
+      href: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+    - title: "Alaska Child Care and Development Fund State Plan FFY 2025–2027 #page 24,26,50"
+      href: https://health.alaska.gov/media/mnnlid1n/final-ccdf-state-plan_acf-118-ccdf-ffy-2025-2027-for-alaska-1.pdf#page=24
+
+# A zero amount selects the HHS calculation before adoption and outside the posted sizes.
+brackets:
+  - threshold:
+      2023-01-01: 2
+    amount:
+      2015-01-01: 0
+      2023-01-01: 5_897
+  - threshold:
+      2023-01-01: 3
+    amount:
+      2015-01-01: 0
+      2023-01-01: 7_285
+  - threshold:
+      2023-01-01: 4
+    amount:
+      2015-01-01: 0
+      2023-01-01: 8_673
+  - threshold:
+      2023-01-01: 5
+    amount:
+      2015-01-01: 0
+      2023-01-01: 10_060
+  - threshold:
+      2023-01-01: 6
+    amount:
+      2015-01-01: 0
+      2023-01-01: 11_448
+  - threshold:
+      2023-01-01: 7
+    amount:
+      2015-01-01: 0
+      2023-01-01: 11_708
+  - threshold:
+      2023-01-01: 8
+    amount:
+      2015-01-01: 0
+      2023-01-01: 11_968
+  - threshold:
+      2023-01-01: 9
+    amount:
+      2015-01-01: 0
+      2023-01-01: 12_228
+  - threshold:
+      2023-01-01: 10
+    amount:
+      2015-01-01: 0
+      2023-01-01: 12_488
+  - threshold:
+      2023-01-01: 11
+    amount:
+      2015-01-01: 0
+      2023-01-01: 12_749
+  - threshold:
+      2023-01-01: 12
+    amount:
+      2015-01-01: 0
+      2023-01-01: 13_009
+  - threshold:
+      2023-01-01: 13
+    amount:
+      2015-01-01: 0
+      2023-01-01: 13_269
+  - threshold:
+      2023-01-01: 14
+    amount:
+      2015-01-01: 0
+      2023-01-01: 13_529
+  - threshold:
+      2023-01-01: 15
+    amount:
+      2015-01-01: 0
+      2023-01-01: 13_789
+  # The schedule ends at size 15.
+  - threshold:
+      2023-01-01: 16
+    amount:
+      2023-01-01: 0

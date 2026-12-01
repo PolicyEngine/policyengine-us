@@ -195,3 +195,61 @@
   output:
     # countable_income > 85% SMI for family of 6 -> ineligible
     ak_ccap_income_eligible: false
+
+- name: Case C, Anchorage family earns one dollar above the schedule limit in January.
+  period: 2026-01
+  input: &anchorage_above_limit
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income: {2026: 60_156}
+      child:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        ak_ccap_provider_type: {2026: LICENSED_CENTER}
+        ak_ccap_care_schedule: {2026: FT_MONTH}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK}
+  output: &above_limit_outputs
+    # FICS p. 1. 60,156 / 12 = 5,013, above round(5,897 * 0.85) = 5,012.
+    ak_ccap_income_eligible: false
+    ak_ccap: 0
+
+- name: Case C, Anchorage family earns one dollar above the schedule limit in October.
+  period: 2026-10
+  input: *anchorage_above_limit
+  output: *above_limit_outputs
+
+- name: The adopted income limit starts in January 2023.
+  period: 2023-01
+  input:
+    people:
+      parent:
+        age: {2022: 30, 2023: 30}
+        employment_income:
+          2022: 60_150
+          2023: 60_150
+      child:
+        age: {2022: 4, 2023: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2022: AK, 2023: AK}
+  output:
+    # Monthly earnings are 60,150 / 12 = 5,012.50. The 2022 HHS limit
+    # is 104,070 * 0.68 / 12 * 0.85 = 5,012.705. The adopted FICS
+    # limit is 5,012 from January 2023 (state plan PDF pp. 24, 26).
+    ak_ccap_income_eligible:
+      2022-12: true
+      2023-01: false

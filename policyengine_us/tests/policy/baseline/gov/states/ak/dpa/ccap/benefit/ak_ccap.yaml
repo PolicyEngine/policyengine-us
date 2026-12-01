@@ -288,3 +288,81 @@
     # SMI ratio = 2_000 / 7_285 = 0.2745 -> 4% band (>= 0.26, < 0.35); copay = 80
     # Benefit = min(10_000, 1_019) - 80 = 939
     ak_ccap: 939
+
+- name: Case B, Anchorage family of two qualifies at the posted income limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income: {2026: 60_144}
+      child:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        ak_ccap_provider_type: {2026: LICENSED_CENTER}
+        ak_ccap_care_schedule: {2026: FT_MONTH}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # FICS p. 1. 60,144 / 12 = 5,012, the inclusive 85% limit.
+    # Round 5,012 * 0.09 = 451.08 to 451. The benefit is 1,019 - 451.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay: 451
+    ak_ccap: 568
+
+- name: Case D, Anchorage family of fifteen qualifies at the posted income limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income: {2026: 140_652}
+      infant:
+        age: {2026: 0}
+        immigration_status: {2026: CITIZEN}
+        ak_ccap_provider_type: {2026: LICENSED_CENTER}
+        ak_ccap_care_schedule: {2026: FT_MONTH}
+      sibling1: &older_sibling
+        age: {2026: 14}
+        immigration_status: {2026: CITIZEN}
+      sibling2: *older_sibling
+      sibling3: *older_sibling
+      sibling4: *older_sibling
+      sibling5: *older_sibling
+      sibling6: *older_sibling
+      sibling7: *older_sibling
+      sibling8: *older_sibling
+      sibling9: *older_sibling
+      sibling10: *older_sibling
+      sibling11: *older_sibling
+      sibling12: *older_sibling
+      sibling13: *older_sibling
+    spm_units:
+      family:
+        members: &family_members
+          [parent, infant, sibling1, sibling2, sibling3, sibling4, sibling5,
+           sibling6, sibling7, sibling8, sibling9, sibling10, sibling11,
+           sibling12, sibling13]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      home:
+        members: *family_members
+        state_code: {2026: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # FICS p. 2. 140,652 / 12 = 11,721, the inclusive 85% limit.
+    # Round 11,721 * 0.09 = 1,054.89 to 1,055. The benefit is 1,135 - 1,055.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay: 1_055
+    ak_ccap: 80

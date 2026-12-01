@@ -531,3 +531,57 @@
         state_code: AK
   output:
     ak_ccap_copay_rate: 0.09
+
+- name: Case F, a family of three enters the 8 percent band under the adopted schedule.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 60_144}
+      child1:
+        age: {2026: 4}
+      child2:
+        age: {2026: 14}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+    households:
+      home:
+        members: [parent, child1, child2]
+        state_code: {2026: AK}
+  output:
+    # FICS p. 1. 60,144 / 12 = 5,012, between 7,285 * 0.61
+    # rounded to 4,444 and 7,285 * 0.73 rounded to 5,318.
+    ak_ccap_copay_rate: 0.08
+
+- name: The published start of the 1 percent band is inclusive for a family of six.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 1_368}
+      child1:
+        age: {2026: 4}
+      child2:
+        age: {2026: 6}
+      child3:
+        age: {2026: 8}
+      child4:
+        age: {2026: 10}
+      child5:
+        age: {2026: 12}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5]
+    households:
+      home:
+        members: [parent, child1, child2, child3, child4, child5]
+        state_code: {2026: AK}
+  output:
+    # FICS p. 1. 1,368 / 12 = 114, the posted start of the 1% band
+    # because 11,448 * 0.01 = 114.48 rounds to 114.
+    ak_ccap_copay_rate: 0.01

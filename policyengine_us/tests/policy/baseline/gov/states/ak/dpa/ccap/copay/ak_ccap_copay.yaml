@@ -129,3 +129,46 @@
     # The SN supplement (ak_ccap_special_needs_supplement) flows through
     # ak_ccap (benefit), not ak_ccap_copay.
     ak_ccap_copay: 150.00
+
+- name: A posted copay rounds half a dollar up for a family of three.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 30_600}
+      child1:
+        age: {2026: 4}
+      child2:
+        age: {2026: 14}
+    spm_units: &three_person_family
+      family:
+        members: [parent, child1, child2]
+    households: &alaska_home
+      home:
+        members: [parent, child1, child2]
+        state_code: {2026: AK}
+  output:
+    # FICS p. 1. 30,600 / 12 = 2,550, the posted 35% row for size three.
+    # 2,550 * 0.05 = 127.50, which the schedule lists as 128.
+    ak_ccap_copay: 128
+
+- name: A copay between posted rows retains cents.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 30_603}
+      child1:
+        age: {2026: 4}
+      child2:
+        age: {2026: 14}
+    spm_units: *three_person_family
+    households: *alaska_home
+  output:
+    # FICS p. 1. 30,603 / 12 = 2,550.25, between the 35% and 36% rows.
+    # The 5% band gives 2,550.25 * 0.05 = 127.5125.
+    ak_ccap_copay: 127.5125

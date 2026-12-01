@@ -51,3 +51,31 @@
         state_code: TX
   output:
     ak_child_care_subsidies: 0
+
+- name: Case E, Anchorage family above the schedule limit receives no annual subsidy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 66_000
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # FICS p. 1. 66,000 / 12 = 5,500 exceeds the 5,012 limit in all
+    # 12 months, so the annual benefit is 12 * 0 = 0.
+    ak_child_care_subsidies: 0
