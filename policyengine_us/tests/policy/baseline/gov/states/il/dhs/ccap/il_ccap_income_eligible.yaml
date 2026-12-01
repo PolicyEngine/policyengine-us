@@ -64,8 +64,8 @@
   period: 2026-01
   input:
     il_ccap_countable_income: 5_499
-    spm_unit_fpg: 24_000
-    hhs_smi: 120_000
+    il_ccap_fpg: 2_000
+    il_ccap_smi: 10_000
     il_ccap_enrolled: true
     state_code: IL
   output:
@@ -75,8 +75,8 @@
   period: 2026-01
   input:
     il_ccap_countable_income: 5_500
-    spm_unit_fpg: 24_000
-    hhs_smi: 120_000
+    il_ccap_fpg: 2_000
+    il_ccap_smi: 10_000
     il_ccap_enrolled: true
     state_code: IL
   output:
@@ -86,8 +86,8 @@
   period: 2026-01
   input:
     il_ccap_countable_income: 5_501
-    spm_unit_fpg: 24_000
-    hhs_smi: 120_000
+    il_ccap_fpg: 2_000
+    il_ccap_smi: 10_000
     il_ccap_enrolled: true
     state_code: IL
   output:
@@ -97,8 +97,8 @@
   period: 2026-01
   input:
     il_ccap_countable_income: 4_501
-    spm_unit_fpg: 24_000
-    hhs_smi: 120_000
+    il_ccap_fpg: 2_000
+    il_ccap_smi: 10_000
     il_ccap_enrolled: false
     state_code: IL
   output:
@@ -108,8 +108,8 @@
   period: 2026-01
   input:
     il_ccap_countable_income: 8_500
-    spm_unit_fpg: 24_000
-    hhs_smi: 120_000
+    il_ccap_fpg: 2_000
+    il_ccap_smi: 10_000
     il_ccap_enrolled: true
     state_code: IL
   output:
@@ -119,8 +119,8 @@
   period: 2026-01
   input:
     il_ccap_countable_income: 8_501
-    spm_unit_fpg: 24_000
-    hhs_smi: 120_000
+    il_ccap_fpg: 2_000
+    il_ccap_smi: 10_000
     il_ccap_enrolled: true
     state_code: IL
   output:
@@ -410,3 +410,72 @@
   output:
     il_ccap_countable_income: 0
     il_ccap_income_eligible: true
+
+- name: June 2026 applicant one dollar above the July 2025 limit.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IL}
+    spm_unit_size: {2026: 2}
+    il_ccap_countable_income: 3_967
+  output:
+    # IDHS 01.02.01 (2025-07-01): $21,150 / 12 * 2.25 = $3,965.625,
+    # published as $3,966. The July 2025 limit still applies in June.
+    il_ccap_income_eligible: false
+    il_ccap_fpg: 1_762.50
+
+- name: July 2026 applicant at the published whole-dollar limit.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IL}
+    spm_unit_size: {2026: 2}
+    il_ccap_countable_income: 4_058
+  output:
+    # IDHS 01.02.01 (2026-07-01): $21,640 / 12 * 2.25 = $4,057.50,
+    # published as $4,058 and included in the eligible range.
+    il_ccap_income_eligible: true
+    il_ccap_fpg: 1_803.33
+
+- name: January 2026 enrolled family of two one dollar above the July 2025 ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IL}
+    spm_unit_size: {2026: 2}
+    il_ccap_enrolled: true
+    il_ccap_countable_income: 5_884
+  output:
+    # IDHS 01.02.01 (2025-07-01): $122,136 * 0.68 / 12 * 0.85
+    # rounds to the $5,883 ceiling.
+    il_ccap_income_eligible: false
+    il_ccap_smi: 6_921.04
+
+- name: July 2026 enrolled family of ten one dollar above the published ceiling.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IL}
+    spm_unit_size: {2026: 10}
+    il_ccap_enrolled: true
+    il_ccap_countable_income: 13_071
+  output:
+    # IDHS 01.02.01 (2026-07-01): $128,140 * 1.44 / 12 * 0.85
+    # rounds to $13,070. The uncapped $15,372.50 from 275% FPL
+    # is above the published ceiling.
+    il_ccap_income_eligible: false
+    il_ccap_smi: 15_376.80
+
+- name: July 2026 enrolled family of four at the published whole-dollar ceiling.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IL}
+    spm_unit_size: {2026: 4}
+    il_ccap_enrolled: true
+    il_ccap_countable_income: 9_077
+  output:
+    # IDHS 01.02.01 (2026-07-01): $128,140 / 12 * 0.85 = $9,076.58
+    # to the cent. The published $9,077 ceiling is inclusive.
+    il_ccap_income_eligible: true
+    il_ccap_smi: 10_678.33

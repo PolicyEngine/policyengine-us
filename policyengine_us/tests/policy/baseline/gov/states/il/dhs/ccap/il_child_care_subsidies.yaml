@@ -27,7 +27,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 12_000
+        il_ccap_fpg: 12_000
     tax_units:
       tax_unit:
         members: [person1, person2]

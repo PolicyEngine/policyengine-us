@@ -17,7 +17,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 12_000
+        il_ccap_fpg: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -61,7 +61,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
+        il_ccap_fpg: 2_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -107,7 +107,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 12_000
+        il_ccap_fpg: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -158,7 +158,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        spm_unit_fpg: 12_000
+        il_ccap_fpg: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -200,8 +200,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000
-        hhs_smi: 120_000
+        il_ccap_fpg: 2_000
+        il_ccap_smi: 10_000
         il_ccap_enrolled: true
     tax_units:
       tax_unit:
@@ -243,7 +243,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 12_000
+        il_ccap_fpg: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -285,6 +285,7 @@
       spm_unit:
         members: [person1, person2]
         spm_unit_fpg: 12_000
+        il_ccap_fpg: 12_000
     tax_units:
       tax_unit:
         members: [person1, person2]
