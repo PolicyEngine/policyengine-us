@@ -7,10 +7,8 @@ metadata:
   threshold_unit: year
   amount_unit: currency-USD
   reference:
-    - title: PAMMS TANF Policy Manual - Section 1615 Deductions
-      href: https://pamms.dhs.ga.gov/dfcs/tanf/1615/
-    - title: PAMMS TANF Policy Manual PDF
-      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=291
+    - title: Georgia DFCS TANF Policy Manual, Section 1615, Deductions
+      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=286
 
 brackets:
   - threshold:

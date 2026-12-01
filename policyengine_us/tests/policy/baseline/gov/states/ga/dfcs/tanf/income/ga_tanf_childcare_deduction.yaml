@@ -145,7 +145,7 @@
     # Total max: $200 + $175 = $375
     # min(500, 375) = $375
 
-- name: Child exactly at age 2 boundary uses $175 rate
+- name: Child already aged two in the preceding month uses the $175 cap
   period: 2025-01
   input:
     people:
@@ -154,6 +154,9 @@
         is_tax_unit_dependent: false
       child:
         age: 2
+        monthly_age:
+          2024-12: 2
+          2025-01: 2
         is_tax_unit_dependent: true
     spm_units:
       spm_unit:
@@ -165,7 +168,7 @@
         state_code: GA
   output:
     ga_tanf_childcare_deduction: 175
-    # Age 2 exactly: $175 max (age 2 or above)
+    # The child had already turned two before January, so the cap is $175.
     # min(200, 175) = $175
 
 - name: Multiple children same age category (both under 2)
@@ -362,3 +365,35 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     ga_tanf_childcare_deduction: 0
+
+- name: The higher care cap applies through the second birthday month.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_000}
+      child:
+        age: {2026: 2}
+        monthly_age:
+          2025-12: 1
+          2026-01: 2
+          2026-02: 2
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: {2026: 2_400}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # January care deduction is min($200, $200), leaving $500 - $250 - $200 = $50.
+    # February care deduction is min($200, $175), leaving $500 - $250 - $175 = $75.
+    ga_tanf_childcare_deduction:
+      2026-01: 200
+      2026-02: 175
+    ga_tanf_countable_income:
+      2026-01: 50
+      2026-02: 75
+    ga_tanf: 235

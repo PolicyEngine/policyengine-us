@@ -1,0 +1,1 @@
+Georgia TANF now applies the applicant trial budget and rounds net income to whole dollars. It excludes full-time student children's earnings and investment interest and keeps the higher dependent care deduction cap through the month of a child's second birthday.

@@ -31,6 +31,7 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        is_tanf_enrolled: true
     households:
       household:
         members: [parent, child]
@@ -78,6 +79,7 @@
     spm_units:
       spm_unit:
         members: [parent, child1, child2]
+        is_tanf_enrolled: true
     households:
       household:
         members: [parent, child1, child2]
@@ -102,6 +104,7 @@
     spm_units:
       spm_unit:
         members: [parent, child1, child2]
+        is_tanf_enrolled: true
     households:
       household:
         members: [parent, child1, child2]
@@ -125,6 +128,7 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        is_tanf_enrolled: true
     households:
       household:
         members: [parent, child]
@@ -148,6 +152,7 @@
       spm_unit:
         members: [parent, child]
         childcare_expenses: 2_400  # $200/month
+        is_tanf_enrolled: true
     households:
       household:
         members: [parent, child]
@@ -173,6 +178,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -205,3 +211,56 @@
     # Family size 3: GIC = $424 × 1.85 = $784.40
     # Gross: $785 > $784.40 ❌ FAILS gross test
     ga_tanf_income_eligible: false
+
+- name: Applicant earnings above the standard of need fail the trial budget.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_000}
+      child1:
+        age: {2026: 10}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: false
+    households:
+      home:
+        members: [parent, child1, child2]
+        state_code: {2026: GA}
+  output:
+    # $6,000 / 12 = $500. With no care deduction, $500 >= $424.
+    # The applicant fails the trial budget before the $250 work deduction.
+    ga_tanf_income_eligible: false
+    ga_tanf_countable_income: 500
+    ga_tanf: 0
+
+- name: Applicant fails when earnings less care plus pension equal the standard of need.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_000}
+        pension_income: {2026: 720}
+      child1:
+        age: {2026: 10}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        childcare_expenses: {2026: 1_632}
+        is_tanf_enrolled: false
+    households:
+      home:
+        members: [parent, child1, child2]
+        state_code: {2026: GA}
+  output:
+    # ($6,000 - $1,632 + $720) / 12 = $424, exactly the standard of need.
+    ga_tanf_income_eligible: false
+    ga_tanf_countable_income: 424
+    ga_tanf: 0

@@ -3,6 +3,7 @@
   input:
     state_code: GA
     tanf_gross_earned_income: 500
+    is_tanf_enrolled: true
   output:
     # Gross earned: $500
     # Work expense deduction: $250
@@ -14,6 +15,7 @@
   input:
     state_code: GA
     tanf_gross_earned_income: 250
+    is_tanf_enrolled: true
   output:
     # Gross earned: $250
     # Work expense deduction: $250
@@ -47,6 +49,7 @@
   input:
     state_code: GA
     tanf_gross_earned_income: 1_500
+    is_tanf_enrolled: true
   output:
     # Gross earned: $1,500
     # Work expense deduction: $250
@@ -60,3 +63,28 @@
     tanf_gross_earned_income: 500
   output:
     ga_tanf_earned_income_after_disregard: 0
+
+- name: Full-time high school student's wages are excluded.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 16}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 8_400}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # Exclude all $8,400 / 12 = $700 of the child's monthly wages.
+    # Gross and net countable income are $0, and min($356 - $0, $235) = $235.
+    ga_tanf_earned_income_after_disregard: [0, 0]
+    ga_tanf_countable_income: 0
+    ga_tanf_income_eligible: true
+    ga_tanf: 235

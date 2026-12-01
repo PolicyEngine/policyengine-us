@@ -1,0 +1,24 @@
+description: Georgia TANF counts these included sources of unearned income.
+
+values:
+  2025-02-01:
+    - veterans_benefits
+    - survivor_benefits
+    - rental_income
+    - child_support_received
+    - alimony_income
+    - financial_assistance
+    - dividend_income
+    - miscellaneous_income
+    - pension_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+
+metadata:
+  unit: list
+  period: month
+  label: Georgia TANF unearned income sources
+  reference:
+    - title: "Georgia DFCS TANF Policy Manual, Chart 1530.1, Types of Income #page 263,265"
+      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=263

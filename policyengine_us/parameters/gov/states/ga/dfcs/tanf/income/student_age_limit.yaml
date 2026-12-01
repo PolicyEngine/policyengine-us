@@ -1,0 +1,12 @@
+description: Georgia TANF can include a child who is still in high school up to this age, exclusive.
+
+values:
+  1997-07-01: 19
+
+metadata:
+  unit: year
+  period: year
+  label: Georgia TANF high school student's age limit
+  reference:
+    - title: Georgia Administrative Code Rule 290-2-28-.12(a), Basic Non-Financial Eligibility Requirements
+      href: https://rules.sos.ga.gov/gac/290-2-28-.12
