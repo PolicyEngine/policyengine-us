@@ -22,10 +22,10 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
         work_expense = min_(p.deductions.work_expense, gross_earned)
         after_work_expense = max_(gross_earned - work_expense, 0)
 
-        # Step 2: Apply appropriate earned income disregard
-        # Check if household is enrolled in TANF
-        spm_unit = person.spm_unit
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
+        # Step 2: Apply the earned income disregard
+        is_continuing_recipient = person.spm_unit(
+            "tx_tanf_is_continuing_recipient", period
+        )
 
         # For applicants (not enrolled): 1/3 disregard
         applicant_disregard = after_work_expense * p.disregards.applicant_fraction
@@ -40,9 +40,8 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
             p.disregards.continuing_recipient_cap,
         )
 
-        # Return appropriate value based on enrollment status
         disregard = where(
-            is_enrolled,
+            is_continuing_recipient,
             actual_recipient_disregard,
             applicant_disregard,
         )

@@ -27,7 +27,7 @@ class tx_tanf_recognizable_needs_test(Variable):
         size = spm_unit("tx_tanf_assistance_unit_size", period)
         caretaker_type = spm_unit("tx_tanf_caretaker_type", period)
         countable_income = spm_unit("tx_tanf_countable_income", period)
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
+        is_continuing_recipient = spm_unit("tx_tanf_is_continuing_recipient", period)
 
         chart = p.chart
         listed_size = min_(size, chart.max_listed_size)
@@ -36,12 +36,10 @@ class tx_tanf_recognizable_needs_test(Variable):
             chart.amount[caretaker_type][listed_size]
             + additional_people * p.additional_person
         )
-        recipient_limit = recognizable_needs - chart.minimum_unmet_need
-        # Compare at the income variable's precision to include the exact cutoff.
-        recipient_passes = countable_income <= recipient_limit.astype(
-            countable_income.dtype
-        )
+        # Suppress float32 wage calculation noise while retaining sub-cent precision.
+        unmet_need = np.round(recognizable_needs - countable_income, 3)
+        recipient_passes = unmet_need >= chart.minimum_unmet_need
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
         applicant_passes = countable_income < budgetary_needs * p.rate
-        return where(is_enrolled, recipient_passes, applicant_passes)
+        return where(is_continuing_recipient, recipient_passes, applicant_passes)

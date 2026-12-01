@@ -1,1 +1,1 @@
-Correct Texas TANF recipient eligibility by applying the published recognizable needs chart and one-cent unmet need rule from October 2026.
+Corrected Texas TANF recipient eligibility from October 2026 by applying the published chart and one-cent rule to continuing and recent recipients, including caretakers of children who receive SSI.
