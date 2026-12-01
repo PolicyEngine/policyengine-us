@@ -10539,11 +10539,11 @@ candidates:
     - policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/nyc_eitc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10664
-  state: unreviewed
-  note: The model uses the existing worksheet coefficient and applies the line 4 rounding from 2022. The
-    2022 through 2025 worksheets specify four decimal places. The model carries that precision forward
-    into 2026 because the checked 2026 IT-215-I PDF returned HTTP 404. The coefficient awaits a ruling
-    under the statute-first rule.
+  state: ruled
+  note: Read literally, the statutory reduction of 0.002 per dollar makes the rate negative within the first
+    band, reaching -470% at $7,499 of NYAGI. The worksheet coefficient of 0.00002 per dollar reaches the
+    next band's 25% rate at the top of the first band. The statute leaves rounding unspecified, so the
+    worksheet supplies four-decimal rounding from 2022.
 - id: us-ny:nyc-school-tax-credit-fixed-amount-rounding
   program: income-tax
   years:
