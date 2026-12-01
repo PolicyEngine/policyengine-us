@@ -13,6 +13,8 @@ class mo_ssp(Variable):
         "https://revisor.mo.gov/main/OneSection.aspx?section=209.040",
         "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-130",
         "https://dssmanuals.mo.gov/supplemental-aid-to-the-blind/0415-000-00/0415-005-00/",
+        "https://dssmanuals.mo.gov/supplemental-aid-to-the-blind/0415-000-00/0415-005-00/0415-005-05/",
+        "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-025-00/",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html",
     )
 
@@ -48,9 +50,18 @@ class mo_ssp(Variable):
         )
         facility_base_charge = person("mo_snc_facility_base_charge", period)
         countable_income = person("mo_snc_countable_income", period)
-        snc_grant = min_(
-            max_(facility_base_charge - countable_income, 0),
-            snc_max_grant,
+        facility_deficit = max_(facility_base_charge - countable_income, 0)
+        snc_grant = min_(np.floor(facility_deficit + 0.5), snc_max_grant)
+        is_sab = living_arrangement == categories.SAB
+        is_snc = ~is_sab & (living_arrangement != categories.NONE)
+        is_blind = person("is_blind", period.this_year)
+        meets_sab_need = (
+            person("mo_sab_countable_income", period) < p.sab.consolidated_standard
         )
-        base = where(living_arrangement == categories.SAB, sab_grant, snc_grant)
+        snc_grant = where(
+            is_snc & is_blind & meets_sab_need,
+            max_(snc_grant, sab_grant),
+            snc_grant,
+        )
+        base = where(is_sab, sab_grant, snc_grant)
         return base + person("mo_ssp_personal_needs_allowance", period)

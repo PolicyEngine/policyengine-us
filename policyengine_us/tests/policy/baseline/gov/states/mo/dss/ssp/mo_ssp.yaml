@@ -738,3 +738,78 @@
     mo_ssp_resource_eligible: [false, true]
     mo_ssp_eligible: [false, false]
     mo_ssp: [0, 0]
+
+- name: SNC rounds a fractional residential care deficit before applying the cap.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age:
+          2026: 75
+        employment_income:
+          2026: 4_807.20
+        ssi: 500
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1_000
+    households:
+      household:
+        members: [resident]
+        state_code:
+          2026: MO
+  output:
+    # $4,807.20 / 12 + $500 = $900.60 countable income.
+    # $1,000 - $900.60 = $99.40, which rounds to $99 below the $156 cap.
+    mo_snc_countable_income: 900.60
+    mo_ssp_eligible: true
+    mo_ssp: 149  # $99 + $50 personal needs allowance.
+
+- name: SNC rounds a half-dollar deficit up.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age:
+          2026: 75
+        employment_income:
+          2026: 4_794
+        ssi: 500
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1_000
+    households:
+      household:
+        members: [resident]
+        state_code:
+          2026: MO
+  output:
+    # $1,000 - ($4,794 / 12 + $500) = $100.50, which rounds to $101.
+    mo_ssp: 151  # $101 + $50 personal needs allowance.
+
+- name: Blind SNC resident receives the higher SAB calculation plus the allowance.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age:
+          2026: 50
+        is_blind:
+          2026: true
+        ssi: 500
+        mo_ssp_living_arrangement: SNF_OR_ICF_NON_MEDICAID
+        mo_snc_facility_base_charge: 1_000
+    households:
+      household:
+        members: [resident]
+        state_code:
+          2026: MO
+  output:
+    # The $1,000 - $500 facility deficit is capped at $390.
+    # $0 SAB countable income is below $1,073. The $949 - $500 SAB
+    # calculation yields $449, which is higher than the $390 SNC grant.
+    mo_snc_countable_income: 500
+    mo_sab_countable_income: 0
+    mo_ssp_eligible: true
+    mo_ssp_personal_needs_allowance: 50
+    mo_ssp: 499  # $449 + $50 personal needs allowance.
