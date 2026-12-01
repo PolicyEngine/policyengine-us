@@ -311,3 +311,98 @@
           2026: PA
   output:
     pa_ssp: [16.65, 16.65, 22.1]
+
+- name: Cases G and H, individual personal care across the January 2023 increase.
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2022: PA
+      2023: PA
+    age:
+      2022: 65
+      2023: 65
+    pa_ssp_care_home:
+      2022-12: PERSONAL_CARE
+      2023-01: PERSONAL_CARE
+  output:
+    ssi:
+      2022-12: 841
+      2023-01: 914
+    pa_ssp:
+      # POMS SI 01415.055 K.2.a, code H: 1,553.30 - 914.00 = 639.30.
+      2023-01: 639.3
+      # POMS SI 01415.054 K.2.a, code H: 1,280.30 - 841.00 = 439.30.
+      2022-12: 439.3
+
+- name: Domiciliary care individual in December 2022.
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2022: PA
+    age:
+      2022: 65
+    pa_ssp_care_home: DOMICILIARY_CARE
+  output:
+    # POMS SI 01415.054 K.2.a, code G: 1,275.30 - 841.00 = 434.30.
+    ssi: 841
+    pa_ssp: 434.3
+
+- name: Domiciliary care couple in December 2022.
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 65
+        pa_ssp_care_home: DOMICILIARY_CARE
+      person2:
+        age:
+          2022: 65
+        pa_ssp_care_home: DOMICILIARY_CARE
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2022: PA
+  output:
+    # POMS SI 01415.054 K.2.b, code G: (2,208.40 - 1,261.00) / 2 = 473.70 each.
+    ssi: [630.5, 630.5]
+    pa_ssp: [473.7, 473.7]
+
+- name: Personal care couple in the move month of December 2022.
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 65
+        pa_ssp_care_home: PERSONAL_CARE
+      person2:
+        age:
+          2022: 65
+        pa_ssp_care_home: PERSONAL_CARE
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2022: PA
+  output:
+    # POMS SI 01415.054 K.2.b, code H: (2,218.40 - 1,261.00) / 2 = 478.70 each.
+    ssi: [630.5, 630.5]
+    pa_ssp: [478.7, 478.7]
