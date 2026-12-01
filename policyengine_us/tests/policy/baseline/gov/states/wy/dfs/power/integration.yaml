@@ -855,3 +855,39 @@
         state_code: WY
   output:
     wy_power: 847
+
+- name: Government housing assistance supplies shelter unless explicitly overridden.
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 10
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_housing_assistance:
+          2026: true
+        wy_power_shelter_qualified:
+          2026-06: true
+    households:
+      household:
+        members: [adult, child]
+        state_code:
+          2026: WY
+  output:
+    wy_power_shelter_qualified:
+      2026-06: true
+      2026-07: false
+    wy_power_payment_standard:
+      2026-06: 847
+      2026-07: 541
+    # Size 2 with $0 countable income under the modeled schedules.
+    # June uses the explicit shelter-qualified standard: $847 - $0 = $847.
+    # July uses the supplied-shelter standard: $541 - $0 = $541.
+    wy_power:
+      2026-06: 847
+      2026-07: 541

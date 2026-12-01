@@ -6,7 +6,10 @@ class wy_power_shelter_qualified(Variable):
     entity = SPMUnit
     label = "Wyoming POWER shelter qualified"
     definition_period = MONTH
-    reference = "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/"
+    reference = (
+        "https://wyoleg.gov/statutes/compress/title42.pdf#page=16",  # W.S. 42-2-106(b)
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/#header-1570506530635",  # Section 905(B)
+    )
     defined_for = StateCode.WY
     default_value = True
     # Shelter qualified (Code N) applies when the unit is responsible for
@@ -18,5 +21,6 @@ class wy_power_shelter_qualified(Variable):
     # - Code M: Minor parent with dependent children living with parent(s),
     #           adult relative, or court-appointed guardian/custodian
     # - Code S: Unit excludes an individual due to receiving SSI
-    #
-    # Per ARW Chapter 1, Section 9.
+
+    def formula(spm_unit, period, parameters):
+        return ~spm_unit("receives_housing_assistance", period.this_year)
