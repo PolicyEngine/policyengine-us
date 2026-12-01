@@ -856,7 +856,7 @@
   output:
     wy_power: 847
 
-- name: Government housing assistance supplies shelter unless explicitly overridden.
+- name: An explicit qualified shelter override persists after June.
   period: 2026-07
   input:
     people:
@@ -881,13 +881,89 @@
   output:
     wy_power_shelter_qualified:
       2026-06: true
-      2026-07: false
+      2026-07: true
     wy_power_payment_standard:
       2026-06: 847
-      2026-07: 541
-    # Size 2 with $0 countable income under the modeled schedules.
+      2026-07: 882
+    # Size 2 with $0 countable income under the applicable schedules.
     # June uses the explicit shelter-qualified standard: $847 - $0 = $847.
-    # July uses the supplied-shelter standard: $541 - $0 = $541.
+    # July keeps qualified shelter at the July rate: $882 - $0 = $882.
     wy_power:
       2026-06: 847
-      2026-07: 541
+      2026-07: 882
+
+- name: July subsidized family with zero countable income.
+  period: 2026-07
+  input: &july_family
+    people:
+      adult: {age: {2026: 30}}
+      child: {age: {2026: 10}}
+    spm_units:
+      unit: &subsidized_family
+        members: [adult, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household: {members: [adult, child], state_code: {2026: WY}}
+  output:
+    # Table II's supplied-shelter standard for size 2 is $563. The grant is $563 - $0.
+    wy_power_shelter_qualified: false
+    wy_power_payment_standard: 563
+    wy_power: 563
+
+- name: July supplied shelter grant with countable income above the old limit.
+  period: 2026-07
+  input:
+    <<: *july_family
+    spm_units:
+      unit: {<<: *subsidized_family, wy_power_countable_income: {2026-07: 550}}
+  output:
+    # $550 < $563. The grant is $563 - $550 = $13.
+    wy_power_shelter_qualified: false
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: true
+    wy_power: 13
+
+- name: July supplied shelter grant at one dollar below the limit.
+  period: 2026-07
+  input:
+    <<: *july_family
+    spm_units:
+      unit: {<<: *subsidized_family, wy_power_countable_income: {2026-07: 562}}
+  output:
+    # $562 < $563. The grant is $563 - $562 = $1.
+    wy_power_income_eligible: true
+    wy_power: 1
+
+- name: July supplied shelter unit is ineligible at the limit.
+  period: 2026-07
+  input:
+    <<: *july_family
+    spm_units:
+      unit: {<<: *subsidized_family, wy_power_countable_income: {2026-07: 563}}
+  output:
+    # $563 = $563, so the strict income test fails and the grant is $0.
+    wy_power_income_eligible: false
+    wy_power: 0
+
+- name: July supplied shelter unit is ineligible above the limit.
+  period: 2026-07
+  input:
+    <<: *july_family
+    spm_units:
+      unit: {<<: *subsidized_family, wy_power_countable_income: {2026-07: 564}}
+  output:
+    # $564 > $563, so the income test fails and the grant is $0.
+    wy_power_income_eligible: false
+    wy_power: 0
+
+- name: July unsubsidized family that pays for shelter.
+  period: 2026-07
+  input:
+    <<: *july_family
+    spm_units:
+      unit: {members: [adult, child], receives_housing_assistance: {2026: false}}
+  output:
+    # Table II's qualified standard for size 2 is $882. The grant is $882 - $0.
+    wy_power_shelter_qualified: true
+    wy_power_payment_standard: 882
+    wy_power: 882

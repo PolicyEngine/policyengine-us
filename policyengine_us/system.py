@@ -63,6 +63,9 @@ from .tools.per_capita_uprating import (
     restore_child_order,
     restore_per_capita_series,
 )
+from .variables.gov.states.wy.dfs.power.wy_power_shelter_status import (
+    normalize_wy_power_shelter_overrides,
+)
 from policyengine_us.data.dataset_schema import (
     _DEFAULT_TIME_PERIOD,
     US_ENTITIES,
@@ -163,6 +166,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        normalize_wy_power_shelter_overrides(situation, default_period)
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(
