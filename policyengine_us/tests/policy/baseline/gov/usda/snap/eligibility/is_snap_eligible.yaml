@@ -1052,3 +1052,41 @@
   output:
     snap_allotment_before_eligibility: 0
     is_snap_eligible: true
+
+
+- name: Case 26, Idaho working adult with 4_000 in assets is eligible through BBCE in June 2026 but not from July 2026.
+  # Idaho House Bill 730 ends BBCE from July 1, 2026 (Idaho Code
+  # 56-205A(6) and (7)). $4,000 is above the $3,000 federal limit and within
+  # Idaho's $5,000 BBCE limit, so the household fails the federal asset test
+  # in every month; BBCE overrides it only through June 2026. The household
+  # has no children, so it gets no TANF cash, which would still confer
+  # categorical eligibility.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 12_000
+        # 30 hours a week keeps the adult within the work requirement at
+        # $7.69 an hour, above the $7.25 federal minimum wage.
+        weekly_hours_worked_before_lsr: 30
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        snap_assets: 4_000
+    households:
+      household1:
+        members: [person1]
+        state_code: ID
+  output:
+    meets_snap_asset_test:
+      2026-06: false
+      2026-07: false
+    meets_snap_categorical_eligibility:
+      2026-06: true
+      2026-07: false
+      2026-12: false
+    is_snap_eligible:
+      2026-06: true
+      2026-07: false
+      2026-12: false
