@@ -26,3 +26,15 @@
     household_vehicles_value: 12_000
   output:
     wa_tanf_countable_resources: 1_000
+
+- name: Vehicle debt above value does not reduce countable cash.
+  period: 2026
+  input:
+    state_code: WA
+    bank_account_assets: {"2026": 5_000}
+    household_vehicles_owned: {"2026": 2}
+    household_vehicles_value: {"2026": 16_000}
+    household_vehicles_debt: {"2026": 18_000}
+  output:
+    # $5,000 cash + max(($16,000 - $18,000) / 2, 0) for one vehicle = $5,000.
+    wa_tanf_countable_resources: 5_000

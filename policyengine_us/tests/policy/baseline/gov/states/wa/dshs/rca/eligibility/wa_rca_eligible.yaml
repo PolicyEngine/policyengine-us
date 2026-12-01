@@ -140,3 +140,17 @@
     # Override bypasses the RCA immigration gate and TANF/SFA mutex so all
     # 3 cash-assistance programs can be displayed alongside each other.
     wa_rca_eligible: true
+
+- name: RCA uses the February 2024 resource limit.
+  period: 2024-01
+  input:
+    state_code: WA
+    age: {"2024": 30}
+    immigration_status: {"2024": REFUGEE}
+    years_since_us_entry: {"2024": 0}
+    bank_account_assets: {"2024": 8_000}
+  output:
+    # $6,000 < $8,000 <= $12,000.
+    wa_rca_eligible:
+      2024-01: false
+      2024-02: true
