@@ -78,3 +78,88 @@
     state_code: OH
   output:
     oh_owf_income_eligible: true
+
+- name: October receipt qualifies a January reapplicant for the continuing income test
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 11_400
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf:
+          2025-10: true
+          2025-11: false
+          2025-12: false
+          2026-01: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # Initial test: $11,400 / 12 = $950, above $21,150 x 50% / 12 = $881.25.
+    # Continuing test: ($950 - $250) x 50% = $350, below the $521 standard.
+    # October is three months before January. The payment is $521 - $350 = $171.
+    is_tanf_enrolled: false
+    oh_owf_initial_income_eligible: false
+    oh_owf_countable_income: 350
+    oh_owf_payment_standard: 521
+    oh_owf_income_eligible: true
+    oh_owf_eligible: true
+    oh_owf: 171
+    oh_owf_received_tanf_recently: true
+
+- name: September receipt qualifies while August and July receipts are outside the window
+  period: 2026-01
+  input:
+    people:
+      september_parent: {age: 35, employment_income_before_lsr: 11_400}
+      september_child: {age: 5}
+      august_parent: {age: 35, employment_income_before_lsr: 11_400}
+      august_child: {age: 5}
+      july_parent: {age: 35, employment_income_before_lsr: 11_400}
+      july_child: {age: 5}
+    spm_units:
+      september:
+        members: [september_parent, september_child]
+        receives_tanf: {2025-09: true, 2025-10: false, 2026-01: false}
+      august:
+        members: [august_parent, august_child]
+        receives_tanf: {2025-08: true, 2025-09: false, 2026-01: false}
+      july:
+        members: [july_parent, july_child]
+        receives_tanf: {2025-07: true, 2025-08: false, 2026-01: false}
+    households:
+      september:
+        members: [september_parent, september_child]
+        state_code: OH
+      august:
+        members: [august_parent, august_child]
+        state_code: OH
+      july:
+        members: [july_parent, july_child]
+        state_code: OH
+  output:
+    # Four months: ($950 - $250) x 50% = $350; $521 - $350 = $171.
+    # Five and six months: $950 > $881.25, so each payment is $0.
+    spm_units:
+      september:
+        oh_owf_initial_income_eligible: false
+        oh_owf_income_eligible: true
+        oh_owf_eligible: true
+        oh_owf: 171
+        oh_owf_received_tanf_recently: true
+      august:
+        oh_owf_income_eligible: false
+        oh_owf_eligible: false
+        oh_owf: 0
+        oh_owf_received_tanf_recently: false
+      july:
+        oh_owf_income_eligible: false
+        oh_owf_eligible: false
+        oh_owf: 0
+        oh_owf_received_tanf_recently: false

@@ -1,0 +1,14 @@
+description: Ohio uses the continuing Ohio Works First income test when an assistance group reapplies within this many months of its last receipt.
+values:
+  0000-01-01: 0
+  2013-09-29: 4
+metadata:
+  unit: month
+  label: Ohio Works First reapplication window
+  reference:
+    - title: Ohio Revised Code § 5107.10(D)(4), effective September 29, 2013
+      href: https://codes.ohio.gov/ohio-revised-code/section-5107.10/9-29-2013
+    - title: Ohio Revised Code § 5107.10(D)(4)
+      href: https://codes.ohio.gov/ohio-revised-code/section-5107.10
+    - title: Ohio Administrative Code § 5101:1-23-20(H)(3)
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20
