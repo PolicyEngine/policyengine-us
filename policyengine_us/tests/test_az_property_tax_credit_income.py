@@ -45,6 +45,7 @@ dependent who has income) whose members' net capital gains run from well below
 import numpy as np
 
 from policyengine_us import Simulation
+from policyengine_us.system import system
 
 YEAR = 2025
 N = 80
@@ -55,6 +56,14 @@ MEMBER_LOSS_LIMIT = 1_500
 # Form 140PTC line 13 for renters: rent times the property tax factor,
 # modeled as gov.states.az.tax.income.credits.property_tax.rent_property_tax_rate.
 RENT_PROPERTY_TAX_RATE = 0.15
+
+
+def test_line_d_references_include_the_ruling_and_claim_instructions():
+    variable = system.get_variable("az_property_tax_credit_capital_gains")
+    assert {
+        "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2012_itr12-1.pdf#page=2",
+        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf#page=4",
+    }.issubset(variable.reference)
 
 
 def _capital_gains(rng: np.random.Generator, can_be_large: bool) -> tuple:

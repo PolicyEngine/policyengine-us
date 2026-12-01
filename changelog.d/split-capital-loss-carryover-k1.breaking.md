@@ -1,1 +1,1 @@
-Split capital loss carryovers into own and estate or trust amounts and add short-term carryovers back to Arizona property tax credit income. Use the split inputs for projections built directly with PolicyEngine Core.
+Split capital loss carryovers into own and estate or trust inputs for projections, preserved each person's carryovers when households mix input types, and added short-term carryovers back to Arizona property tax credit income.

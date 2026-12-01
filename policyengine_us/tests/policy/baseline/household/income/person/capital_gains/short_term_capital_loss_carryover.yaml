@@ -79,3 +79,24 @@
     # Per-capita factor: (1,639.5 / 1,290.9) * (346.588 / 349.806) = 1.25836053.
     # Apply it separately to 3,000 and 500, then add each person's two amounts.
     short_term_capital_loss_carryover: [3_775.08, 629.18]
+
+- name: A Core aggregate for one person preserves another person's split input
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        short_term_capital_loss_carryover: 100
+      beneficiary:
+        estate_or_trust_short_term_capital_loss_carryover: 200
+      explicit_zero:
+        short_term_capital_loss_carryover: 0
+        own_short_term_capital_loss_carryover: 100
+  output:
+    short_term_capital_loss_carryover:
+      # The filer and explicit_zero use their entered totals. The beneficiary adds 0 + 200.
+      2025: [100, 200, 0]
+      # None of the 2025 inputs apply to 2024.
+      2024: [0, 0, 0]
+      # Core projects only the leaves, by (1,703.5 / 1,639.5) * (349.806 / 352.304).
+      2026: [0, 206.33, 103.17]

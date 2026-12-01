@@ -46,6 +46,7 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from .tools.capital_loss_carryover import UNENTERED_CAPITAL_LOSS_CARRYOVER
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
@@ -166,6 +167,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        _stage_capital_loss_carryover_sums(situation, self)
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(
@@ -579,6 +581,27 @@ CAPITAL_LOSS_CARRYOVER_SUMS = {
 }
 
 
+def _stage_capital_loss_carryover_sums(situation, system):
+    """Keep Core's person-level omissions distinct from entered totals."""
+    people = situation.get("people")
+    if not isinstance(people, dict) or any(
+        not isinstance(person, dict) for person in people.values()
+    ):
+        return
+
+    axes = [axis for dimension in situation.get("axes") or () for axis in dimension]
+    for total in CAPITAL_LOSS_CARRYOVER_SUMS:
+        if system.get_variable(total).is_neutralized:
+            continue
+        override = f"{total}_override"
+        for person in people.values():
+            if total in person:
+                person[override] = person.pop(total)
+        for axis in axes:
+            if axis["name"] == total:
+                axis["name"] = override
+
+
 def _carryover_input_presence(simulation):
     """Read which people supplied each carryover in the original situation."""
     situation = simulation.situation_input or {}
@@ -590,9 +613,9 @@ def _carryover_input_presence(simulation):
         # Datasets and flat situations supply full person arrays.
         return None
 
-    carryovers = set(CAPITAL_LOSS_CARRYOVER_SUMS)
-    for leaves in CAPITAL_LOSS_CARRYOVER_SUMS.values():
-        carryovers.update(leaves)
+    carryovers = {
+        leaf for leaves in CAPITAL_LOSS_CARRYOVER_SUMS.values() for leaf in leaves
+    }
     supplied = {}
 
     def mark(name, period, index):
@@ -627,29 +650,66 @@ def _file_capital_loss_carryover_sums(simulation):
     """File legacy carryover inputs in order so omitted amounts can uprate."""
     supplied = _carryover_input_presence(simulation)
     for branch in [simulation, *simulation.branches.values()]:
-        for total, (own, estate_or_trust) in CAPITAL_LOSS_CARRYOVER_SUMS.items():
-            holder = branch.get_holder(total)
-            periods = holder.get_input_periods(branch.branch_name)
+        for total, leaves in CAPITAL_LOSS_CARRYOVER_SUMS.items():
+            override = f"{total}_override"
+            input_periods = {
+                name: set(branch.get_holder(name).get_input_periods(branch.branch_name))
+                for name in (total, override, *leaves)
+            }
+            total_periods = input_periods[total] | input_periods[override]
+            periods = total_periods
+            if supplied is not None:
+                periods = periods.union(*(input_periods[leaf] for leaf in leaves))
+
             for period in sorted(periods, key=lambda period: period.start):
-                amount = branch.get_array(total, period)
-                if supplied is None:
+                if supplied is not None:
+                    for leaf in leaves:
+                        if period in input_periods[leaf]:
+                            _restore_unentered_carryovers(
+                                branch,
+                                leaf,
+                                period,
+                                supplied.get((leaf, str(period)), False),
+                            )
+
+                if period not in total_periods:
+                    continue
+                if period in input_periods[total]:
+                    amount = branch.get_array(total, period)
                     entered = True
+                else:
+                    amount = branch.get_array(override, period)
+                    entered = amount != UNENTERED_CAPITAL_LOSS_CARRYOVER
+                if supplied is None:
                     split_entered = any(
-                        period
-                        in branch.get_holder(leaf).get_input_periods(branch.branch_name)
-                        for leaf in (own, estate_or_trust)
+                        period in input_periods[leaf] for leaf in leaves
                     )
                 else:
-                    key = str(period)
-                    entered = supplied.get((total, key), False)
                     split_entered = np.logical_or(
-                        supplied.get((own, key), False),
-                        supplied.get((estate_or_trust, key), False),
+                        *(supplied.get((leaf, str(period)), False) for leaf in leaves)
                     )
                 replace = entered & ((amount != 0) | np.logical_not(split_entered))
                 _file_capital_loss_carryover(branch, total, period, amount, replace)
-            if periods:
+                if period in input_periods[override]:
+                    branch.delete_arrays(override, period)
+            if total_periods:
                 _sync_carryover_inputs(branch, total)
+
+
+def _restore_unentered_carryovers(simulation, leaf, period, entered):
+    if not np.any(entered) or np.all(entered):
+        return
+    holder = simulation.get_holder(leaf)
+    has_earlier_input = any(
+        earlier.start < period.start
+        for earlier in holder.get_input_periods(simulation.branch_name)
+    )
+    if has_earlier_input or not holder.variable.is_input_variable():
+        # Remove the array so Core can project the omitted cells.
+        values = simulation.get_array(leaf, period)
+        simulation.delete_arrays(leaf, period)
+        projected = simulation.calculate(leaf, period)
+        simulation.set_input(leaf, period, np.where(entered, values, projected))
 
 
 def _file_capital_loss_carryover(simulation, total, period, amount, replace=True):
@@ -673,7 +733,11 @@ def _file_capital_loss_carryover(simulation, total, period, amount, replace=True
 
 
 def _sync_carryover_inputs(simulation, total):
-    names = [name for name in simulation.input_variables if name != total]
+    names = [
+        name
+        for name in simulation.input_variables
+        if name not in (total, f"{total}_override")
+    ]
     for leaf in CAPITAL_LOSS_CARRYOVER_SUMS[total]:
         if leaf not in names and simulation.get_holder(leaf).get_input_periods(
             simulation.branch_name

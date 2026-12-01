@@ -20,8 +20,11 @@ Invariants:
    nothing changes no result in a later year.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+import yaml
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 
 from policyengine_core.simulations import SimulationBuilder
@@ -56,6 +59,22 @@ def _renter(carryovers: dict, year=BASE_YEAR) -> dict:
         "tax_units": {"tax_unit": {"members": ["head"]}},
         "households": {"household": {"members": ["head"], "state_code": {year: "AZ"}}},
     }
+
+
+def test_split_inputs_preserve_other_people_projected_carryovers():
+    case = yaml.safe_load(
+        Path(__file__).with_name("capital_loss_carryover_projection.yaml").read_text()
+    )[0]
+    year = case["period"]
+    simulation = Simulation(situation=case["input"], default_input_period=year)
+    for name, expected in case["output"].items():
+        np.testing.assert_allclose(
+            simulation.calculate(name, year),
+            expected,
+            rtol=0,
+            atol=case["absolute_error_margin"],
+            err_msg=name,
+        )
 
 
 @pytest.mark.parametrize("term", TERMS)

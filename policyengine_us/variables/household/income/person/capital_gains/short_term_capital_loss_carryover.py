@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.capital_loss_carryover import (
+    UNENTERED_CAPITAL_LOSS_CARRYOVER,
+)
 
 
 class short_term_capital_loss_carryover(Variable):
@@ -18,7 +21,7 @@ class short_term_capital_loss_carryover(Variable):
         "so it uprates. A zero clears the carryover unless the same person and "
         "year have split inputs in the situation. A later set_input call "
         "replaces both parts for the year, including when it sets a zero. "
-        "Direct Core simulations use an entered total only in that year. "
+        "Direct Core simulations use an entered total for that person and year. "
         "Use the split inputs for Core projections. Memo item: "
         "short_term_capital_gains already includes it as a loss, as Schedule D "
         "line 7 does, so it does not "
@@ -27,10 +30,6 @@ class short_term_capital_loss_carryover(Variable):
         "back."
     )
     definition_period = YEAR
-    adds = [
-        "own_short_term_capital_loss_carryover",
-        "estate_or_trust_short_term_capital_loss_carryover",
-    ]
     reference = [
         dict(
             title="26 U.S. Code § 1212(b)(1)(A)",
@@ -49,3 +48,12 @@ class short_term_capital_loss_carryover(Variable):
             href="https://www.irs.gov/pub/irs-prior/i1041sk1--2025.pdf#page=3",
         ),
     ]
+
+    def formula(person, period, parameters):
+        override = person("short_term_capital_loss_carryover_override", period)
+        return where(
+            override != UNENTERED_CAPITAL_LOSS_CARRYOVER,
+            override,
+            person("own_short_term_capital_loss_carryover", period)
+            + person("estate_or_trust_short_term_capital_loss_carryover", period),
+        )

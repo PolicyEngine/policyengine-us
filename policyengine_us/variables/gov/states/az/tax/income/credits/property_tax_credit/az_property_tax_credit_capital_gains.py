@@ -18,6 +18,8 @@ class az_property_tax_credit_capital_gains(Variable):
     )
     reference = [
         "https://apps.azsos.gov/public_services/Title_15/15-02.pdf#page=13",
+        "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2012_itr12-1.pdf#page=2",
+        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf#page=4",
         "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=10",
         "https://www.ecfr.gov/current/title-26/section-1.642(h)-1",
     ]

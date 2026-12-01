@@ -13,7 +13,7 @@ from policyengine_us.data.economic_assumptions import (
     MICRODATA_UPRATING_OVERRIDES,
     get_parameter_last_year,
 )
-from policyengine_us.system import system
+from policyengine_us.system import CAPITAL_LOSS_CARRYOVER_SUMS, system
 from policyengine_us.tools.per_capita_uprating import DERIVED_FROM, per_capita_path
 
 EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.employment_income")
@@ -213,10 +213,10 @@ def test_rent_override_matches_the_rent_input():
     "total", ["long_term_capital_loss_carryover", "short_term_capital_loss_carryover"]
 )
 def test_carryover_sum_override_matches_its_leaves(total):
-    """A carryover sum adds its leaves, so Core cannot uprate it; a dataset
-    column holding the sum follows the series its leaves follow."""
-    leaves = system.variables[total].adds
-    assert len(leaves) == 2
+    """A dataset column holding a carryover sum follows both leaves' series."""
+    leaves = CAPITAL_LOSS_CARRYOVER_SUMS[total]
+    assert leaves == (f"own_{total}", f"estate_or_trust_{total}")
+    assert system.variables[total].uprating is None
     for leaf in leaves:
         assert system.variables[leaf].uprating == per_capita_path(
             MICRODATA_UPRATING_OVERRIDES[total]

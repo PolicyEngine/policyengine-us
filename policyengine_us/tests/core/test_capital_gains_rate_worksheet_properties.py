@@ -54,6 +54,9 @@ from policyengine_us.variables.household.income.person.capital_gains.long_term_c
 from policyengine_us.variables.household.income.person.capital_gains.long_term_capital_loss_carryover import (
     long_term_capital_loss_carryover,
 )
+from policyengine_us.variables.household.income.person.capital_gains.long_term_capital_loss_carryover_override import (
+    long_term_capital_loss_carryover_override,
+)
 from policyengine_us.variables.household.income.person.capital_gains.own_long_term_capital_loss_carryover import (
     own_long_term_capital_loss_carryover,
 )
@@ -99,6 +102,7 @@ def _simulate(units, *, reverse_members=False):
     system.add_variables(
         *INPUT_CLASSES,
         *CARRYOVER_LEAVES,
+        long_term_capital_loss_carryover_override,
         is_tax_unit_dependent,
         unrecaptured_section_1250_gain,
         unrecaptured_section_1250_gain_before_losses,
