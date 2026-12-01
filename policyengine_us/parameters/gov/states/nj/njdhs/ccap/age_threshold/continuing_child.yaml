@@ -1,0 +1,18 @@
+description: New Jersey uses this exclusive age limit for children who turn 13 during a Child Care Assistance Program eligibility period.
+values:
+  2015-01-01: 13
+  2016-11-29: 14
+
+metadata:
+  unit: year
+  period: year
+  label: New Jersey CCAP continuing child age threshold
+  reference:
+    - title: 45 CFR 98.21(a)(1)(ii)(F)
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol1/pdf/CFR-2025-title45-vol1-sec98-21.pdf#page=2
+    - title: Child Care and Development Fund (CCDF) Final Rule, 81 FR 67438
+      href: https://www.govinfo.gov/content/pkg/FR-2016-09-30/pdf/2016-22986.pdf#page=1
+    - title: New Jersey CCDF State Plan FFY 2022–2024, Section 3.4.1
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY22-24.pdf#page=78
+    - title: New Jersey DHS CC-230 Maximum Child Care Payment Rates
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Max_CC_Payment_Rates.pdf#page=1
