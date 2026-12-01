@@ -1,3 +1,304 @@
+## [2.157.1] - 2026-12-01
+
+### Fixed
+
+- Use historical employer unemployment insurance rates and wage bases in all 53 jurisdictions. Apply each quarterly rate to wages still taxable under the annual cap. Include Alaska’s employee unemployment contribution, New Jersey’s employer disability and workforce contributions, Rhode Island’s 2019 Job Development Fund adjustment, and Minnesota’s 2025 unemployment assessment. Apply Georgia’s May 2023 new-employer rate and the Georgia and Ohio rate sunsets.
+
+
+## [2.157.0] - 2026-12-01
+
+### Added
+
+- Add the annual `unemployment_compensation_start_month` input. Datasets can store a whole month from 1 to 12 for each person. Datasets without the column keep the legacy `person_id` hash for now. Household situations can supply a month or use the person’s household position. The first 12 positions retain the prior months for households without explicit IDs. The 13th position starts the sequence again in January. Explicit IDs no longer choose start months. A code-health check detects recognized engine-time draw, sampling and entity-hash patterns.
+
+  In a household situation, zero selects the month for the person's household position. If a dataset supplies the column, zero raises a missing-month error. Receipt checks that values it reads from restored inputs or reform formulas are whole numbers from 0 to 12.
+
+
+## [2.156.9] - 2026-12-01
+
+### Fixed
+
+- Applied the 2026 section 68 reduction to Oregon, Mississippi and Kentucky itemized deductions, used the phased federal cap for Oregon and Mississippi property taxes, and included Oregon local income taxes unless the federal amount exactly identifies a sales tax election.
+
+
+## [2.156.8] - 2026-12-01
+
+### Changed
+
+- The Medicare Part B premium uprater glides from its 2034–2035 growth rate after 2035. The Medicare spending per enrollee uprater glides from its 2031–2032 growth rate after 2034. Each reaches the 2026 Medicare Trustees' long-range rates and holds its 2100 value in later years.
+
+### Fixed
+
+- Fixed crashes in the Washington senior and disabled property tax exemption for households outside Washington and Washington households with an unknown or out-of-state county.
+- Correct California's 2015–2020 renter-credit income limits and clarify that filers at the limit meet the income requirement.
+- Keep every baseline benefit in SPM resources under the Texas rebate, the End Child Poverty Act, its Economic Dignity for All Agenda version and the BOOST Act. Each reform copied the `spm_unit_benefits` program list, and the copies had fallen behind: Texas dropped 19 state SSI supplements, and the three Tlaib reforms dropped 42 supplements, Washington's State Family Assistance and Refugee Cash Assistance and the Washington and West Virginia child care subsidies, and counted ACP and EBB twice. The list now lives in the `gov.household.spm_unit_benefits` parameter, and each reform adds its own benefit there and to `gov.household.household_benefits` with the new `add_to_list_parameter` helper. The End Child Poverty Act and BOOST Act household totals now count CSFP and household health benefits too. A new `boost_middle_class_tax_credit_paid_through_ssa` variable holds the BOOST credit when the Social Security Administration pays it. With the UBI Center flat tax's `deduct_ptc` switch on, the three Tlaib reforms now count `assigned_aca_ptc` in SPM resources, as current law does, in place of the `aca_ptc` their copies counted. `test_reform_benefit_lists.py` checks each of these reforms against current law: every list parameter must hold the baseline list plus the reform's own benefit on every day, and the reform may not neutralize or redefine any variable that sums a benefit list. A new check in `test_aggregate_list_integrity.py` fails when a reform module names one of those variables or lists and `test_reform_benefit_lists.py` does not check it.
+
+  BOOST contributes zero to benefit totals when SSA payment is off. The list helper preserves metadata on each dated value.
+
+
+## [2.156.7] - 2026-12-01
+
+### Fixed
+
+- Use the applicable Hawaii standard deduction to choose the default deduction method. Honor a filer's election and enforce mandatory itemization.
+
+
+## [2.156.6] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor benefits, veterans benefits, Railroad Retirement, union strike benefits and contributions from relatives as unearned income for Illinois TANF, which had treated pensions and veterans benefits as exempt and left the others out.
+- Idaho House Bill 730 ends SNAP broad-based categorical eligibility in Idaho from July 1, 2026.
+
+
+## [2.156.5] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor annuities, veterans benefits and Railroad Retirement benefits as unearned income for Illinois Aid to the Aged, Blind or Disabled (AABD), which had paid about $850 a month to pensioners whose pension alone exceeds the need standard.
+- Remove Minnesota's unsupported July 2024 change to the SNAP BBCE income tests for households with an elderly or disabled member.
+- Apply the SNAP net income test to Mississippi BBCE households from October 2015 to June 2019, and route elderly or disabled households above 130% of the poverty line to the regular tests.
+
+
+## [2.156.4] - 2026-11-30
+
+### Fixed
+
+- Limit 2026 charitable gifts in the Wisconsin itemized deduction credit to 50% of federal adjusted gross income as computed for Wisconsin, without the 10% add-back for gifts to other organizations.
+
+
+## [2.156.3] - 2026-11-30
+
+### Fixed
+
+- Apply the SNAP net income test to Idaho BBCE households without an elderly or disabled member.
+
+
+## [2.156.2] - 2026-11-30
+
+### Changed
+
+- Test Vermont's child care family balance against the department's sample invoices.
+
+
+## [2.156.1] - 2026-11-30
+
+### Fixed
+
+- Divide monthly income by 4.33 weeks in New Hampshire's child care cost share, as He-C 6910.18(b) directs.
+
+
+## [2.156.0] - 2026-11-30
+
+### Added
+
+- Capture official sources for the source-conflict register and add a Hawaii claim-of-right AGI test without changing the model. Require nonempty excerpts in source capture checks.
+
+
+## [2.155.8] - 2026-11-30
+
+### Fixed
+
+- Corrected Rhode Island’s 2025 property tax credit income ceiling to $40,730.
+- Start Vermont’s medical expense deduction in tax year 2019 and require federal itemization.
+
+
+## [2.155.7] - 2026-11-30
+
+### Changed
+
+- Expanded Montana deduction coverage for the 2021 joint and 2023 single standard deduction caps, 2021 joint medical expenses, 2022 separate columns and dependent expenses, the dependent Treasury-interest regression, and the 2026 federal medical floor.
+
+
+## [2.155.6] - 2026-11-30
+
+### Fixed
+
+- Apply New Mexico’s first senior property tax rebate bracket at zero modified gross income.
+
+
+## [2.155.5] - 2026-11-30
+
+### Fixed
+
+- Correct New Mexico's minimum childless Working Families Tax Credit age for 2015-2020.
+
+
+## [2.155.4] - 2026-11-29
+
+### Fixed
+
+- Limit Massachusetts TAFDC's computed full earned income disregard to 2018 and later, preserving the existing annual approximation.
+
+
+## [2.155.3] - 2026-11-29
+
+### Fixed
+
+- The additional tax bracket contrib reform now ends the separate-filer 33% band at half the joint upper threshold for 2026–2035 and ends the 2022 single-filer 35% band at $539,900. Tests require mapped thresholds to increase, with repeated positive infinity allowed. They reject Python float NaNs in scalar values, nested values and lone thresholds. Both shipped ordinary-income schedules must have consecutive active rate keys and a positive-infinite threshold for the final active rate.
+
+
+## [2.155.2] - 2026-11-29
+
+### Fixed
+
+- Apply the New Mexico child income tax credit formula from tax year 2023 onward.
+
+
+## [2.155.1] - 2026-11-29
+
+### Fixed
+
+- Index Maine's 2026 sales tax fairness credit base amounts and income thresholds with Maine Revenue Services' 2026 cost-of-living adjustments under 36 M.R.S. § 5403(5): $220 base for joint, head of household and surviving spouse filers, and income thresholds of $26,050 (single), $39,050 (head of household) and $52,100 (joint and surviving spouse).
+
+
+## [2.155.0] - 2026-11-29
+
+### Fixed
+
+- Utah's military retirement credit no longer goes unclaimed when the filer has neither a retirement credit nor a Social Security benefits credit; the retirement-credit choice now weighs the military credit alongside the Social Security credit; the credit uses the income tax rate, as 59-10-1043 requires (4.45% in 2026), starting in 2021; and the credit now reduces Utah tax for 2021 through 2023, which 2021 S.B. 11 covers but the nonrefundable credit list left out.
+- Set Idaho's retirement benefits deduction cap for 2026 ($49,824 for single filers, heads of household and surviving spouses, and $74,736 for joint filers) and 2027 ($50,256 and $75,384), from the Social Security Administration's maximum benefit for a worker retiring at full retirement age, as Idaho Code § 63-3022A(2) defines the cap.
+- Set Montana's 2026 age-65 subtraction to $5,810, the amount MCA 15-30-2120(7) gives from June 2025 CPI-U, instead of carrying 2025's $5,660 forward.
+
+### Removed
+
+- Remove the `gov.states.ut.tax.income.credits.military_retirement.rate` parameter; Utah's military retirement credit now reads `gov.states.ut.tax.income.rate`, the 59-10-104(2) percentage that 59-10-1043 names. The two parameters held the same values for 2021 through 2025.
+
+
+## [2.154.5] - 2026-11-29
+
+### Fixed
+
+- Calculate the Massachusetts charitable deduction, Wisconsin itemized deduction credit and Arkansas itemized deductions without the federal 0.5% charitable floor.
+
+
+## [2.154.4] - 2026-11-28
+
+### Fixed
+
+- Kentucky filing status now follows the filer's own federal filing status, so a separated dependent no longer makes an unmarried filer file separately, and a separated filer who files federal head of household uses Kentucky Filing Status 1 (Single).
+
+
+## [2.154.3] - 2026-11-28
+
+### Fixed
+
+- Correct pre-FRA SNAP age exemptions and apply the Fiscal Responsibility Act's age phases and additional exemptions from September 2023.
+
+
+## [2.154.2] - 2026-11-27
+
+### Fixed
+
+- A traced simulation now records two parameter reads that bypass a formula's `parameters` argument, on the trace node of the formula that makes them, in the calculating simulation's tracer and under its branch name: the per-capita AGI index reads of `foreign_earned_income_exclusion`'s carry-over of an earlier year's amount, which no tracer recorded before, and `ny_ctc_pre_2024`'s read of the federal CTC phase-out threshold from its pinned pre-TCJA tree, which was recorded only through the tracer a pin copies from its source and, in 2020 cases with recomputed federal AGI, under another branch's name.
+
+
+## [2.154.1] - 2026-11-26
+
+### Changed
+
+- Added the current Kansas statute citation for the child care credit rate
+
+
+## [2.154.0] - 2026-11-25
+
+### Added
+
+- Wages now hold each worker's federal employer cost fixed when a reform changes federal employer payroll taxes or which pay counts as payroll wages, so income and employee payroll taxes fall with the wages an employer tax increase lowers. The new gov.simulation.employer_payroll_tax_incidence.employee_share parameter, 1 by default, sets the share passed to wages.
+
+
+## [2.153.10] - 2026-11-25
+
+### Fixed
+
+- The traced-simulation isolation test no longer depends on core recording its own abolition check, which PolicyEngine/policyengine-core#664 stops, and now checks that when traced simulations share the imported parameter tree, a dated read through a simulation's own parameter root is recorded in that simulation's tracer.
+
+
+## [2.153.9] - 2026-11-25
+
+### Changed
+
+- Build a reform's tax-benefit system from the already-built default system instead of reloading every parameter and variable file.
+
+
+## [2.153.8] - 2026-11-23
+
+### Changed
+
+- Update Massachusetts HEAP to the FY2027 benefit levels and High Energy Cost Supplement thresholds.
+- Apply New Hampshire's PY26 Fuel Assistance Program benefit chart and heating cost tiers to period 2026, and pay renters with heat included in rent 62.5% of the scheduled award.
+
+### Fixed
+
+- Keep a Massachusetts HEAP household whose income equals a benefit-level cutoff in the lower-numbered level.
+
+
+## [2.153.7] - 2026-11-23
+
+### Fixed
+
+- Vermont renter credit income now adds back business, rental, farm and capital losses and the listed above-the-line deductions under 32 V.S.A. 6061(18)(A) and (D), and counts only the claimant's and spouse's nontaxable Social Security, not a dependent's.
+
+
+## [2.153.6] - 2026-11-23
+
+### Fixed
+
+- Maine sales and property tax fairness credit income now counts the head's and spouse's SSI and adds back only the net loss from combining the Schedule E items on Schedule 1 line 5, as 36 M.R.S. 5213-A and 5219-KK provide. A capital loss absorbed by the same filer's other-term gains is now added back too, so every capital loss in federal adjusted gross income comes back once.
+
+
+## [2.153.5] - 2026-11-23
+
+### Fixed
+
+- Utah homeowner's and renter's relief household income now counts alimony once, and adds SSI, nontaxable disability insurance benefits and capital loss carryovers claimed in the year. The Utah child tax credit now phases out on modified adjusted gross income (total income plus tax-exempt interest) without subtracting Utah subtractions or the state tax refund.
+
+
+## [2.153.4] - 2026-11-23
+
+### Fixed
+
+- Montana's SALT withholding estimate uses the filing-status brackets, federal standard deduction and capital gains rates Montana applies from 2024.
+
+
+## [2.153.3] - 2026-11-23
+
+### Fixed
+
+- Idaho LIHEAP applies the FY2027 income limit to households of eight, which stay on 60% of state median income.
+
+
+## [2.153.2] - 2026-11-23
+
+### Changed
+
+- Update the Virginia EAP value per point to the published FFY2026 amount of $3.950584.
+
+
+## [2.153.1] - 2026-11-23
+
+### Fixed
+
+- Remove the SNAP net income test from Colorado's Expanded Categorical Eligibility from June 2018 rather than from July 2024.
+- Apply the SNAP net income limit to Idaho broad-based categorically eligible households with an elderly or disabled member before July 2024, so they no longer qualify at any income.
+- Missouri property tax credit household income now counts military retirement benefits, U.S. obligation interest, tax-exempt retirement account distributions, general assistance, Missouri state supplementary payments, and rental, farm rental and estate losses. It adds back a nonbusiness loss only to the extent it lowered federal adjusted gross income to zero, leaves out a dependent's pensions, retirement distributions and exempt interest, and leaves out all veterans benefits when the claimant or spouse is a 100 percent service-connected disabled veteran.
+- Count alimony outside federal AGI, IRC 135 savings bond interest, IRC 911 excluded foreign income and tax-exempt 401(k), 403(b) and SEP distributions in Montana's elderly homeowner/renter credit gross household income.
+
+
+## [2.153.0] - 2026-11-23
+
+### Added
+
+- Hawaii LIHEAP private-dwelling Energy Credit at an estimated $140 per point and a flat credit for photovoltaic households with net electricity use, in a new `hi_liheap` total that replaces `hi_liheap_subsidized_amount`.
+
+
+## [2.152.17] - 2026-11-23
+
+### Fixed
+
+- Alaska, Missouri and Montana heating assistance now read `rent` for households with heat included in rent, so a request that sends `rent` is no longer treated as paying no rent.
+
+
 ## [2.152.16] - 2026-11-22
 
 ### Fixed

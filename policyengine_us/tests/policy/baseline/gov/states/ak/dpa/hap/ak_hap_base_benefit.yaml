@@ -1620,7 +1620,7 @@
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 12_000
+        rent: 12_000
     spm_units:
       spm_unit1:
         members:
@@ -1652,7 +1652,7 @@
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 200
+        rent: 200
     spm_units:
       spm_unit1:
         members:
@@ -1684,7 +1684,7 @@
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 200.01
+        rent: 200.01
     spm_units:
       spm_unit1:
         members:
@@ -1716,7 +1716,7 @@
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 12_000
+        rent: 12_000
     spm_units:
       spm_unit1:
         members:
@@ -2712,7 +2712,7 @@
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 300
+        rent: 300
     spm_units:
       spm_unit1:
         members: ["person1"]
