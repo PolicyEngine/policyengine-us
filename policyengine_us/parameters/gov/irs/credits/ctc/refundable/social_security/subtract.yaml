@@ -1,15 +1,11 @@
 description: The IRS defines social security taxes under the Child Tax Credit to exclude the following variables.
 values:
-  2017-01-01:
-    - excess_payroll_tax_withheld
-  2018-01-01:
-    - excess_payroll_tax_withheld
   # The capped employee Social Security tax is already net of excess withholding.
-  2025-01-01: []
+  2017-01-01: []
 metadata:
   unit: list
   period: year
-  label: Child Tax Credit subtracted social security taxes 
+  label: Child Tax Credit subtracted social security taxes
   reference:
     - title: 2017 Schedule 8812, Part III, line 10
       href: https://www.irs.gov/pub/irs-prior/f1040s8--2017.pdf#page=2
