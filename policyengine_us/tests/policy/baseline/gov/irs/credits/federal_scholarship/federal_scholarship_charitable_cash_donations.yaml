@@ -195,5 +195,33 @@
     charitable_deduction_before_floor: 550
     charitable_deduction: 50
     charitable_deduction_for_non_itemizers: 550
-    # Hawaii uses 3_000 of cash, less its 500 floor.
-    hi_charitable_deduction: 2_500
+    # Hawaii allows 3_000 - 750 - 500 = 1_750.
+    hi_charitable_deduction: 1_750
+
+- name: The supplied state-credit reduction survives a federal scholarship-credit repeal
+  period: 2027
+  input:
+    gov.irs.credits.federal_scholarship.in_effect: false
+    positive_agi: 50_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_state_credit_deduction_reduction: 400
+  output:
+    # The federal credit is off. Deductible cash before the floor is 1,000 - 400 = 600.
+    federal_scholarship_tax_credit: 0
+    charitable_deduction_before_floor: 600
+    charitable_deduction_for_non_itemizers: 600
+
+- name: The default state-credit reduction survives a federal scholarship-credit repeal
+  period: 2027
+  input:
+    gov.irs.credits.federal_scholarship.in_effect: false
+    positive_agi: 50_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    federal_scholarship_state_tax_credit: 400
+  output:
+    # The state credit exceeds 15% x 1,000 = 150, so the full 400 reduces the gift.
+    # The federal credit is zero and the pre-floor deduction is 1,000 - 400 = 600.
+    federal_scholarship_tax_credit: 0
+    federal_scholarship_state_credit_deduction_reduction: 400
+    charitable_deduction_before_floor: 600

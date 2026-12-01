@@ -118,3 +118,18 @@
   output:
     # min(40,000, 30% * 100,000) - 0.5% * 100,000 = 29,500.
     hi_charitable_deduction: 29_500
+
+- name: Hawaii removes the payment fully offset by a state credit
+  period: 2027
+  input:
+    state_code: HI
+    hi_agi: 100_000
+    charitable_cash_donations: 3_000
+    federal_scholarship_qualified_contributions: 3_000
+    federal_scholarship_state_tax_credit: 3_000
+  output:
+    # The state credit exceeds 15% x 3,000 = 450.
+    # Both the federal credit base and Hawaii gift base are 3,000 - 3,000 = 0.
+    # The 500 Hawaii floor cannot take the deduction below zero.
+    federal_scholarship_tax_credit_person: 0
+    hi_charitable_deduction: 0

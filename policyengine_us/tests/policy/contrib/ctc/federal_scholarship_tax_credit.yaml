@@ -85,7 +85,7 @@
     ctc: 2_000
     ctc_qualifying_children: 1
     ctc_refundable_maximum: 1_700
-    tax_unit_earned_income: 2_500
+    employment_income: 2_500
     tax_unit_earned_income_last_year: 12_500
   output:
     # (12_500 - 2_500) * 15% = 1_500 refundable; reserve 2_000 - 1_500 = 500.

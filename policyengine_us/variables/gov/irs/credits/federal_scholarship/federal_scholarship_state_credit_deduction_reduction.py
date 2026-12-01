@@ -22,9 +22,9 @@ class federal_scholarship_state_credit_deduction_reduction(Variable):
 
     def formula_2027_01_01(person, period, parameters):
         p = parameters(period).gov.irs.credits.federal_scholarship
-        qualified = person(
-            "federal_scholarship_qualified_contributions_eligible", period
-        )
+        designated = person("federal_scholarship_qualified_contributions", period)
+        cash = person("resolved_charitable_cash_donations_50_pct", period)
+        qualified = min_(max_(designated, 0), max_(cash, 0))
         state_credit = max_(person("federal_scholarship_state_tax_credit", period), 0)
         exception = qualified * p.state_credit_deduction_exception_rate
         return where(state_credit > exception, min_(state_credit, qualified), 0)

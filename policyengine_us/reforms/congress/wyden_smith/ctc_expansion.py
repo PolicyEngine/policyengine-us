@@ -1,5 +1,9 @@
-from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.ctc.refundable.ctc_phase_in import (
+    compute_ctc_phase_in,
+)
 
 
 def create_ctc_expansion() -> Reform:
@@ -8,7 +12,8 @@ def create_ctc_expansion() -> Reform:
             p = parameters(period)
             ctc = p.gov.irs.credits.ctc
             wyden_smith = p.gov.contrib.congress.wyden_smith
-            earnings = tax_unit("tax_unit_earned_income", period)
+            # IRC 24(d)(1)(B)(i) uses section 32 earnings, including the half-SE-tax deduction.
+            earnings = tax_unit("eitc_earned_income", period)
             if wyden_smith.actc_lookback:
                 earnings = max_(
                     earnings, tax_unit("tax_unit_earned_income_last_year", period)
@@ -20,6 +25,17 @@ def create_ctc_expansion() -> Reform:
             if wyden_smith.per_child_actc_phase_in:
                 rate = rate * tax_unit("ctc_qualifying_children", period)
             return earnings_over_threshold * rate
+
+    class ctc_phase_in(Variable):
+        def formula(tax_unit, period, parameters):
+            wyden_smith = parameters(period).gov.contrib.congress.wyden_smith
+            # H.R. 7024 section 101 multiplies both branches by the child count.
+            return compute_ctc_phase_in(
+                tax_unit,
+                period,
+                parameters,
+                per_child_payroll=wyden_smith.per_child_actc_phase_in,
+            )
 
     class refundable_ctc(Variable):
         value_type = float
@@ -64,6 +80,7 @@ def create_ctc_expansion() -> Reform:
     class reform(Reform):
         def apply(self):
             self.update_variable(ctc_phase_in_relevant_earnings)
+            self.update_variable(ctc_phase_in)
             self.update_variable(refundable_ctc)
 
     return reform

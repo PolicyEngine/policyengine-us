@@ -50,5 +50,5 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
             non_50_pct_cash_add_back=p.non_50_pct_cash_add_back,
             # Wisconsin's Code date, December 31, 2022, predates section 25F,
             # so credited scholarship gifts stay in the cash base.
-            apply_scholarship_adjustment=False,
+            cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
         )

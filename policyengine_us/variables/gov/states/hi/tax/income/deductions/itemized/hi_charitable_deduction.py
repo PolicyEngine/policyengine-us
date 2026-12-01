@@ -28,5 +28,5 @@ class hi_charitable_deduction(Variable):
             period,
             parameters,
             max_(hi_agi, 0),
-            apply_scholarship_adjustment=False,
+            cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
         )
