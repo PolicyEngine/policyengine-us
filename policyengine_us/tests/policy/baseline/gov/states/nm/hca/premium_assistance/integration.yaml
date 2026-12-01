@@ -617,3 +617,84 @@
     nm_premium_assistance_eligible: false
     nm_premium_assistance_mih_eligible: false
     nm_premium_assistance: 0
+
+- name: Scenario 20, a zero guideline with a supplied zero ratio gets no award.
+  # With no federal eligibility, the base gate fails. The supplied 0 is not
+  # above 4, so MIH also fails and the award is zero.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 62_700
+        pays_aca_premium: true
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        aca_fpg: 0
+        aca_ptc: 0
+        nm_premium_assistance_fpl_ratio: 0
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0
+
+- name: Scenario 21, MIH at $62,631.30 with the reformed 400.2% floor.
+  # 4.002 * 15_650 = 62_631.30. MIH requires income above that amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.002
+    people:
+      person1:
+        age: 40
+        employment_income: 62_631.30
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 0
+
+- name: Scenario 22, MIH at $62,631.31 with the reformed 400.2% floor.
+  # 62_631.31 is one cent above 4.002 * 15_650.
+  # 8_000 - 0.085 * 62_631.31 = 2_676.34 to the nearest cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.fpl_limit: 4.002
+    people:
+      person1:
+        age: 40
+        employment_income: 62_631.31
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    aca_fpg: 15_650
+    nm_premium_assistance_eligible: false
+    nm_premium_assistance_mih_eligible: true
+    nm_premium_assistance: 2_676.34

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.nm.hca.premium_assistance.nm_premium_assistance_fpl_ratio import (
-    calculate_fpl_ratio,
+from policyengine_us.variables.gov.states.nm.hca.premium_assistance.nm_premium_assistance_comparison_fpl_ratio import (
+    fpl_ratio_for_comparison,
 )
 
 
@@ -51,8 +51,7 @@ class nm_premium_assistance(Variable):
         # Middle Income Household component except for income).
         slcsp = add(tax_unit, period, ["aca_ptc_slcsp"])
         aca_ptc = tax_unit("aca_ptc", period)
-        ratio = tax_unit("nm_premium_assistance_fpl_ratio", period)
-        unrounded_ratio = calculate_fpl_ratio(tax_unit, period)
+        ratio = fpl_ratio_for_comparison(tax_unit, period)
 
         # Base NMPA: gross up the benchmark by 10% up to the gross-up FPL limit,
         # subtract the federal APTC and the target contribution, floor at zero.
@@ -62,8 +61,8 @@ class nm_premium_assistance(Variable):
         limit = p.benchmark_gross_up.fpl_limit
         gross_up_applies = np.isfinite(ratio) & where(
             p.benchmark_gross_up.boundary_inclusive,
-            unrounded_ratio <= limit,
-            unrounded_ratio < limit,
+            ratio <= limit,
+            ratio < limit,
         )
         gross_up = where(gross_up_applies, 1 + p.benchmark_gross_up.rate, 1)
         benchmark = slcsp * gross_up

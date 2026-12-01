@@ -1376,3 +1376,118 @@
   output:
     nm_premium_assistance_eligible: true
     nm_premium_assistance: 2_600
+
+- name: Case 45, a supplied ratio above 200% turns off the PY2026 gross-up.
+  # 31_300 / 15_650 = 2, but the supplied ratio is 2.01.
+  # Award = 6_000 - 4_000 = 2_000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        pays_aca_premium: true
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 31_300
+        aca_fpg: 15_650
+        nm_premium_assistance_fpl_ratio: 2.01
+        slcsp: 6_000
+        aca_ptc: 4_000
+        nm_premium_assistance_target_contribution_percentage: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance: 2_000
+
+- name: Case 46, a supplied ratio of 400% qualifies for base assistance.
+  # 62_700 / 15_650 > 4, but the supplied ratio is exactly 4.
+  # Base includes 4, MIH excludes it, and 8_000 - 0.05 * 62_700 = 4_865.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        pays_aca_premium: true
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 62_700
+        aca_fpg: 15_650
+        nm_premium_assistance_fpl_ratio: 4
+        slcsp: 8_000
+        aca_ptc: 0
+        nm_premium_assistance_target_contribution_percentage: 0.05
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance_mih_eligible: false
+    nm_premium_assistance: 4_865
+
+- name: Case 47, the reformed 200.3% gross-up includes the exact cutoff.
+  # 2.003 * 37_650 = 75_412.95. The award is 6_000 * 1.10 - 4_000 = 2_600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.benchmark_gross_up.fpl_limit: 2.003
+    people:
+      person1:
+        age: 40
+        pays_aca_premium: true
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 75_412.95
+        aca_fpg: 37_650
+        slcsp: 6_000
+        aca_ptc: 4_000
+        nm_premium_assistance_target_contribution_percentage: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance: 2_600
+
+- name: Case 48, one cent above the reformed 200.3% cutoff uses the plain benchmark.
+  # 75_412.96 is one cent above 2.003 * 37_650. The award is 6_000 - 4_000 = 2_000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.nm.hca.premium_assistance.benchmark_gross_up.fpl_limit: 2.003
+    people:
+      person1:
+        age: 40
+        pays_aca_premium: true
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        aca_magi: 75_412.96
+        aca_fpg: 37_650
+        slcsp: 6_000
+        aca_ptc: 4_000
+        nm_premium_assistance_target_contribution_percentage: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_premium_assistance_eligible: true
+    nm_premium_assistance: 2_000

@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def calculate_fpl_ratio(tax_unit, period):
-    magi = max_(tax_unit("aca_magi", period), 0).astype(np.float64)
-    guideline = tax_unit("aca_fpg", period)
+def calculate_fpl_ratio(magi, guideline):
     has_guideline = guideline > 0
     ratio = magi / where(has_guideline, guideline, 1)
     return where(has_guideline, ratio, np.inf)
@@ -35,9 +33,11 @@ class nm_premium_assistance_fpl_ratio(Variable):
         "tax family and the most recent guideline published by the first day "
         "of open enrollment under 45 CFR 155.300(a). A nonpositive guideline "
         "gives an infinite ratio. Core stores the float64 quotient in float32. "
-        "The base, Middle Income Household and benchmark gross-up cutoffs use "
-        "the quotient before storage for their income comparisons."
+        "A supplied ratio controls the base, Middle Income Household and "
+        "benchmark gross-up cutoffs. Otherwise those cutoffs use the shared "
+        "float64 comparison ratio."
     )
 
     def formula(tax_unit, period, parameters):
-        return calculate_fpl_ratio(tax_unit, period)
+        magi = max_(tax_unit("aca_magi", period), 0).astype(np.float64)
+        return calculate_fpl_ratio(magi, tax_unit("aca_fpg", period))
