@@ -148,3 +148,47 @@
         state_code: DE
   output:
     de_poc_income_eligible: true
+
+- name: October redetermination includes the size-two FPL limit.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    employment_income: {'2026': 70_356}
+    de_poc_enrolled: true
+  output:
+    # ceil(21_640 / 12) = 1_804. Income is 70_356 / 12 = 1_804 * 3.25.
+    de_poc_income_eligible: true
+
+- name: October application includes the size-nine FPL limit.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 9}
+    employment_income: {'2026': 138_192}
+  output:
+    # ceil(55_720 / 12) + ceil(5_680 / 12) = 4_644 + 474 = 5_118.
+    # 5_118 * 2.25 = 11_515.50 rounds to 11_516 = 138_192 / 12.
+    de_poc_income_eligible: true
+
+- name: October redetermination includes the size-eighteen SMI limit.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 18}
+    employment_income: {'2026': 184_812}
+    de_poc_enrolled:
+      2026-09: true
+      2026-10: true
+      2026-11: true
+    de_poc_countable_income:
+      2026-11: 15_401.25
+  output:
+    # The size factor is 1.32 + 12 * 0.03 = 1.68.
+    # September: 126_099 * 1.68 * 0.85 / 12 = 15_005.78.
+    # October: 129_424 * 1.68 * 0.85 / 12 = 15_401.456, rounded to 15_401.
+    # Wages are 184_812 / 12 = 15_401. November income exceeds the limit by 25 cents.
+    de_poc_income_eligible:
+      2026-09: false
+      2026-10: true
+      2026-11: false

@@ -240,3 +240,106 @@
         state_code: PA
   output:
     de_poc: 0
+
+- name: October application limit determines the school-age subsidy.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_limit:
+        age: {'2026': 35}
+        employment_income: {'2026': 48_708}
+      child_at_limit:
+        age: {'2026': 8}
+        is_tax_unit_dependent: {'2026': true}
+        immigration_status: {'2026': CITIZEN}
+        childcare_hours_per_day: {'2026': 8}
+        de_poc_provider_type: {'2026': CENTER}
+      parent_above_limit:
+        age: {'2026': 35}
+        employment_income: {'2026': 48_720}
+      child_above_limit:
+        age: {'2026': 8}
+        is_tax_unit_dependent: {'2026': true}
+        immigration_status: {'2026': CITIZEN}
+        childcare_hours_per_day: {'2026': 8}
+        de_poc_provider_type: {'2026': CENTER}
+    tax_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+      above_limit:
+        members: [parent_above_limit, child_above_limit]
+    spm_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 6_000}
+        de_poc_copay:
+          2026-09: 0
+          2026-10: 0
+      above_limit:
+        members: [parent_above_limit, child_above_limit]
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 6_000}
+        de_poc_copay:
+          2026-09: 0
+          2026-10: 0
+    households:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        state_code: {'2026': DE}
+      above_limit:
+        members: [parent_above_limit, child_above_limit]
+        state_code: {'2026': DE}
+  output:
+    # September: 21_640 / 12 * 2 = 3_606.67, below both incomes.
+    # October: ceil(21_640 / 12) * 2.25 = 4_059 = 48_708 / 12.
+    # The second family earns 48_720 / 12 = 4_060.
+    # With no copay, the eligible family gets min(6_000 / 12, 190 * 52 / 12) = 500.
+    de_poc_income_eligible:
+      2026-09: [false, false]
+      2026-10: [true, false]
+    de_poc:
+      2026-09: [0, 0]
+      2026-10: [500, 0]
+
+- name: October center rate increases cover the full child care bill.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+      school_age_child:
+        age: {'2026': 8}
+        is_tax_unit_dependent: {'2026': true}
+        immigration_status: {'2026': CITIZEN}
+        is_disabled: {'2026': true}
+        childcare_hours_per_day: {'2026': 8}
+        de_poc_provider_type: {'2026': CENTER}
+      toddler:
+        age: {'2026': 1}
+        is_tax_unit_dependent: {'2026': true}
+        immigration_status: {'2026': CITIZEN}
+        childcare_hours_per_day: {'2026': 8}
+        de_poc_provider_type: {'2026': CENTER}
+    tax_units:
+      family:
+        members: [parent, school_age_child, toddler]
+    spm_units:
+      family:
+        members: [parent, school_age_child, toddler]
+        meets_ccdf_activity_test: {'2026': true}
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 26_400}
+    households:
+      family:
+        members: [parent, school_age_child, toddler]
+        state_code: {'2026': DE}
+  output:
+    # September cap: (199.50 + 290) * 52 / 12 = 2_121.17.
+    # October cap: (239.40 + 319) * 52 / 12 = 2_419.73.
+    # The October benefit covers the 26_400 / 12 = 2_200 bill with no copay.
+    de_poc:
+      2026-09: 2_121.17
+      2026-10: 2_200
+    de_poc_copay:
+      2026-09: 0
+      2026-10: 0

@@ -9,19 +9,28 @@ metadata:
   reference:
     - title: Delaware DSS Child Care Services - Special Needs Rates
       href: https://web.archive.org/web/20260614012446/https://dhss.delaware.gov/dss/childcr/
+    - title: Delaware FY 2027 Appropriations Act, 85 Del. Laws ch. 324, sec. 178, p. 181
+      href: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=657814#page=184
+    - title: Delaware DSS Purchase of Care Child Care Rates
+      href: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
 
 # Effective July 1, 2024
 INFANT:
   2024-01-01: 233.63
+  2026-10-01: 303.75
 
 TODDLER:
   2024-01-01: 216.25
+  2026-10-01: 281.15
 
 PRESCHOOL:
   2024-01-01: 216.25
+  2026-10-01: 281.15
 
 SCHOOL_AGE_FULL_TIME:
   2024-01-01: 168
+  2026-10-01: 201.60
 
 SCHOOL_AGE_PART_TIME:
   2024-01-01: 105
+  2026-10-01: 126

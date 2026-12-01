@@ -226,3 +226,42 @@
   output:
     # Age 14, not disabled -> not eligible child -> 0
     de_poc_maximum_weekly_benefit: [0, 0]
+
+- name: October weekly provider rates by care setting and special need.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center_toddler:
+        age: {'2026': 1}
+        de_poc_provider_type: CENTER
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+      center_special_school_age:
+        age: {'2026': 8}
+        childcare_hours_per_day: {'2026': 8}
+        is_disabled: {'2026': true}
+        de_poc_provider_type: CENTER
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+      home_infant:
+        age: {'2026': 0}
+        de_poc_provider_type: FAMILY_HOME
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+      home_special_toddler:
+        age: {'2026': 1}
+        is_disabled: {'2026': true}
+        de_poc_provider_type: FAMILY_HOME
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+    households:
+      household:
+        members: [center_toddler, center_special_school_age, home_infant, home_special_toddler]
+        state_code: {'2026': DE}
+  output:
+    # Center toddler: 290 * 1.10 = 319. Special-needs school age: 199.50 * 1.20 = 239.40.
+    # Family home infant: 222.50 * 1.10 = 244.75.
+    # Family home special-needs toddler: 216.25 * 1.30 / 5 rounds to 56.23 daily.
+    # The published weekly rate is 56.23 * 5 = 281.15.
+    de_poc_maximum_weekly_benefit: [319, 239.40, 244.75, 281.15]
