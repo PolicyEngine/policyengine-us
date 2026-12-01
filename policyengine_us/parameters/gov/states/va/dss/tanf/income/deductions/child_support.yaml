@@ -1,6 +1,7 @@
 description: Virginia excludes up to this amount of monthly child support when determining Temporary Assistance for Needy Families eligibility and payment amounts.
 
 values:
+  2004-09-01: 50
   2008-10-01: 100
 
 metadata:
@@ -8,6 +9,8 @@ metadata:
   period: month
   label: Virginia TANF child support exclusion
   reference:
+    - title: 22VAC40-295-50(B)(23) and historical note
+      href: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
     - title: 2008 Virginia Appropriation Act, Chapter 879, Item 340(B)
       href: https://budget.lis.virginia.gov/item/2008/1/HB30/Chapter/1/340/
     - title: 2025 Virginia Appropriation Act, Chapter 725, Item 327(B)

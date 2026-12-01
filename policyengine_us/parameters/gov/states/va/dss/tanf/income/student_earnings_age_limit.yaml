@@ -1,7 +1,7 @@
 description: Virginia disregards the earnings of qualifying secondary school students below this age in Temporary Assistance for Needy Families.
 values:
   2004-09-01: 18
-  2022-10-01: 19
+  2020-10-01: 19
 
 metadata:
   unit: year
@@ -11,3 +11,5 @@ metadata:
       href: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
     - title: Virginia TANF Transmittal 75, Section 305.1 A.1.d
       href: https://townhall.virginia.gov/L/GetFile.cfm?File=C%3A%2FTownHall%2Fdocroot%2FGuidanceDocs_Proposed%2F765%2FGDoc_DSS_6272_20220906.pdf#page=9
+    - title: Virginia TANF Manual Section 305.1 A.2.d
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=33

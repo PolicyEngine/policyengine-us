@@ -372,3 +372,74 @@
     va_tanf_gross_income: 300
     # Countable earnings are ($300 - $209) * 0.8 = $72.80.
     va_tanf_countable_earned_income: 72.80
+
+- name: Virginia disregards a full-time 18-year-old student's earnings in January 2021
+  period: 2021-01
+  input:
+    people:
+      parent: {age: 39, is_household_head: true}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2021: VA}}
+  output:
+    # Both screens disregard all $12,000 / 12 = $1,000 in wages.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+
+- name: Virginia counts earnings in the month of a first-day 19th birthday
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input: &birthday_family
+    people:
+      parent: {age: {2026: 39}, is_household_head: true}
+      student: &birthday_student
+        age: {2026: 18}
+        monthly_age: 19
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 12_000}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: VA}}
+  output:
+    # The student is already 19 on February 1. Count $12,000 / 12 =
+    # $1,000 gross and ($1,000 - $209) * 0.8 = $632.80 after deductions.
+    va_tanf_gross_income: 1_000
+    va_tanf_countable_earned_income: 632.80
+
+- name: Virginia disregards earnings in the month of a second-day 19th birthday
+  period: 2026-02
+  input:
+    <<: *birthday_family
+    people:
+      parent: {age: {2026: 39}, is_household_head: true}
+      student:
+        <<: *birthday_student
+        monthly_age: 18
+  output:
+    # The student is still 18 on February 1. Disregard $12,000 / 12 = $1,000.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+
+- name: Virginia counts earnings when enrollment does not meet attendance requirements
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday_family
+    people:
+      parent: {age: {2026: 39}, is_household_head: true}
+      student:
+        <<: *birthday_student
+        monthly_age: 18
+        va_tanf_is_qualifying_student: false
+  output:
+    # Count all $12,000 / 12 = $1,000 and ($1,000 - $209) * 0.8 = $632.80.
+    va_tanf_gross_income: 1_000
+    va_tanf_countable_earned_income: 632.80

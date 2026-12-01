@@ -14752,7 +14752,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_support.yaml
-    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_gross_income.py
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_countable_unearned_income.py
     prs: []
   state: unreviewed
   note: The Virginia DSS 2010–2012 Strategic Plan, PDF page 116, dates the increase to October 1, 2008.

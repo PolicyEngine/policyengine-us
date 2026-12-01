@@ -939,3 +939,130 @@
     va_tanf_countable_income: 356.40
     # The grant is floor($489 - $356.40) = $132.
     va_tanf: 132
+
+- name: Arlington counts a part-time secondary student's earnings at age 18
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &student_family
+    people:
+      parent: {age: 39, is_household_head: true}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income_before_lsr: 12_000
+    tax_units:
+      family: {members: [parent, student]}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home:
+        members: [parent, student]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # $12,000 / 12 = $1,000 gross. ($1,000 - $209) * 0.8 = $632.80
+    # countable, above the $489 grant standard.
+    va_tanf_gross_income: 1_000
+    va_tanf_countable_earned_income: 632.80
+    va_tanf_income_eligibility: false
+    va_tanf_eligibility: false
+    va_tanf: 0
+
+- name: Arlington disregards a 16-year-old part-time student's wages across tax units
+  period: 2026-01
+  input:
+    <<: *student_family
+    people:
+      parent: {age: 39, is_household_head: true}
+      student:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: false
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 12_000
+    tax_units:
+      parent_return: {members: [parent], filing_status: HEAD_OF_HOUSEHOLD}
+      student_return: {members: [student], filing_status: SINGLE}
+  output:
+    # Disregard all $12,000 / 12 = $1,000. Grant: $489 - $0 = $489.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+    va_tanf: 489
+
+- name: Arlington counts a student's wages without a co-resident parent or relative
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_family
+    people:
+      parent: {age: 39, is_household_head: true}
+      student:
+        age: 16
+        is_in_secondary_school: true
+        va_tanf_lives_with_parent_or_relative: false
+        employment_income_before_lsr: 12_000
+  output:
+    # No student disregard applies. Gross is $12,000 / 12 = $1,000.
+    # Countable earnings are ($1,000 - $209) * 0.8 = $632.80.
+    va_tanf_gross_income: 1_000
+    va_tanf_countable_earned_income: 632.80
+
+- name: Arlington counts support paid directly in addition to DCSE collections
+  period: 2026-01
+  input: &support_family
+    people:
+      parent: {age: 39, is_household_head: true, child_support_received: 1_200}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        va_tanf_child_support_ineligible_for_disregard: 100
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # The full $1,200 / 12 = $100 counts at both screens and for payment.
+    # Grant: $489 - $100 = $389.
+    va_tanf_gross_income: 100
+    va_tanf_countable_unearned_income: 100
+    va_tanf: 389
+
+- name: Arlington reserves the initial payment disregard for expected DCSE collections
+  period: 2026-01
+  input:
+    <<: *support_family
+    spm_units:
+      family:
+        members: [parent, child]
+        va_tanf_child_support_expected_by_dcse: 100
+  output:
+    # Eligibility disregards $100. DCSE is expected to use the entire cap,
+    # so the initial grant counts the $100 and pays $489 - $100 = $389.
+    va_tanf_gross_income: 0
+    va_tanf_countable_unearned_income: 100
+    va_tanf_income_eligibility: true
+    va_tanf: 389
+
+- name: Arlington applies the full eligibility disregard when DCSE will use part of the cap
+  period: 2026-01
+  input:
+    <<: *support_family
+    people:
+      parent: {age: 39, is_household_head: true, pension_income: 5_400}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        va_tanf_child_support_received: 100
+        va_tanf_child_support_expected_by_dcse: 50
+  output:
+    # Eligibility counts $5,400 / 12 = $450 pension and $0 support.
+    # For payment $100 - ($100 - $50) = $50 support counts, so $500
+    # is countable and max($489 - $500, 0) gives no TANF grant.
+    va_tanf_gross_income: 450
+    va_tanf_countable_unearned_income: 500
+    va_tanf_income_eligibility: true
+    va_tanf: 0

@@ -19,11 +19,6 @@ class va_tanf_gross_income(Variable):
 
     def formula(spm_unit, period, parameters):
         earned = spm_unit("va_tanf_earned_income_before_deductions", period)
-        return earned + add(spm_unit, period, ["tanf_gross_unearned_income"])
-
-    def formula_2008_10(spm_unit, period, parameters):
-        earned = spm_unit("va_tanf_earned_income_before_deductions", period)
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        child_support = add(spm_unit, period, ["child_support_received"])
-        p = parameters(period).gov.states.va.dss.tanf.income.deductions
-        return earned + (unearned - min_(child_support, p.child_support))
+        unearned = spm_unit("va_tanf_unearned_income_before_deductions", period)
+        disregard = spm_unit("va_tanf_child_support_disregard", period)
+        return earned + (unearned - disregard)
