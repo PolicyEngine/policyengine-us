@@ -442,3 +442,16 @@
   output:
     # $316 + $491.
     ca_exemptions: 807
+
+# Line 32: $153 - $6 × ceil(($253,703 - $252,203) / $1,250) = $141.
+- name: Separate California RDP uses pro forma AGI and separate increments on line 32
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: SINGLE
+    ca_files_separately: true
+    adjusted_gross_income: 252_203
+    ca_federal_agi: 253_703
+  output:
+    ca_exemptions: 141

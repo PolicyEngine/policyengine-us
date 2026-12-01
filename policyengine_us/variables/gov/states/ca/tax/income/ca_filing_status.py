@@ -9,7 +9,7 @@ class ca_filing_status(Variable):
     possible_values = FilingStatus
     default_value = FilingStatus.SINGLE
     entity = TaxUnit
-    label = "California filing status for deductions and alternative minimum tax"
+    label = "California income tax filing status"
     defined_for = StateCode.CA
     definition_period = YEAR
     reference = (

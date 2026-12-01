@@ -312,3 +312,18 @@
     households: {household: {members: [person_b, person_a], state_code: CA}}
   output:
     ca_standard_deduction: 1_400
+
+# The separate return uses one person. The modeled 2027 guideline is $15,960 ×
+# 331.359 / 321.943 = $16,426.79, above the baseline deduction.
+- name: AB 2591 separate California RDP uses the one-person poverty guideline
+  period: 2027
+  absolute_error_margin: 1
+  reforms: policyengine_us.reforms.states.ca.ab2591.ab2591.ca_ab2591
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_files_separately: true
+    gov.contrib.states.ca.ab2591.in_effect: true
+  output:
+    ca_standard_deduction: 16_427

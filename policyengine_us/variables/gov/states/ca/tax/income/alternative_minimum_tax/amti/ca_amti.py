@@ -9,7 +9,7 @@ class ca_amti(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf#page=2",
+        "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf#page=1",
         "https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html",
     )
 

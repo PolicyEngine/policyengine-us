@@ -1,1 +1,1 @@
-Restore the California itemized deduction limitation for alternative minimum tax only for state itemizers. Use Form 540's federal AGI and the California filing status for the deduction limit, and apply California's separate-return deduction and AMT rules when a spouse or registered domestic partner files separately.
+Limited California AMT deduction restoration to state itemizers and applied California separate-return rules to deductions, tax rates, AMT, and credits.

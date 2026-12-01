@@ -20,7 +20,7 @@ def create_ca_ab2591() -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ca.tax.income.deductions.standard
             p_ab2591 = parameters(period).gov.contrib.states.ca.ab2591
-            filing_status = tax_unit("filing_status", period)
+            filing_status = tax_unit("ca_filing_status", period)
             statuses = filing_status.possible_values
 
             baseline_deduction = p.amount[filing_status]
