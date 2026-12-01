@@ -68,7 +68,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # $3,700 monthly countable income
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -185,7 +186,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_sd_cca_enrolled: true  # continuing recipient, 85% SMI tier
+        is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 1_200  # 100/mo billed
     households:
@@ -194,10 +196,10 @@
         state_code: SD
         county_str: AURORA_COUNTY_SD  # rural
   output:
-    sd_cca_eligible: true  # $5,400 stays below the $5,683.81 continuing ceiling
-    # Floor(($5,400 - $21,640 * 1.70 / 12) * 0.05) = $116, capped at $107.
-    sd_cca_copay: 107
-    # Billed expenses of $100 bind. The benefit is max($100 - $107, $0).
+    sd_cca_eligible: true  # $5,625 stays below the $5,683.81 continuing ceiling
+    # Floor(($5,400 - $21,640 * 1.70 / 12) * 0.05) = $116, capped at $112 (< $5,625 * 0.02).
+    sd_cca_copay: 112
+    # Billed expenses of $100 bind. The benefit is max($100 - $112, $0).
     sd_cca: 0
 
 - name: Case 8, child with no care hours, no reimbursement despite billed expenses.
@@ -402,7 +404,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47500
+        employment_income: 41_250  # within the $42,719.60 annual limit
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -412,15 +414,14 @@
         members: [person1, person2]
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24000
-        spm_unit_fpg: 24000
     households:
       household:
         members: [person1, person2]
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # Countable income = $47,500 / 12 * 0.96 = $3,800.
-    # Co-payment = ($3,800 - 1.7 * $24,000 / 12) * 0.05 = $20.
+    # Sliding-fee income = $41,250 / 12 * 0.96 = $3,300.
+    # Floor(($3,300 - 1.70 * $20,440 / 12) * 0.05) = $20.
     # Benefit = min($653.60, $2,000) - $20 = $633.60.
     sd_cca: 633.6
 
@@ -431,7 +432,7 @@
     people:
       person1:
         age: 30
-        employment_income: 100000
+        interest_income: 60_720
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -441,19 +442,18 @@
         members: [person1, person2]
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 1200
-        spm_unit_fpg: 24000
-        hhs_smi: 120000
         is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # Countable income = $100,000 / 12 * 0.96 = $8,000.
-    # The $230 sliding fee is capped at $159, strictly below 2% of $8,000.
-    sd_cca_copay: 159
-    # Benefit = max(min($653.60, $100) - $159, 0) = $0.
+    # $60,720 / 12 = $5,060, below the $5,092.32 continuing ceiling.
+    # Floor(($5,060 - 1.70 * $20,440 / 12) * 0.05) = $108, capped at $101.
+    sd_cca_copay: 101
+    # Benefit = max(min($653.60, $100) - $101, 0) = $0.
     sd_cca: 0
 
 - name: Case 17, DSS sums the hourly ceilings for both eligible children.
@@ -914,6 +914,7 @@
       family:
         members: [parent, infant]
         is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test:
           2026: true
         spm_unit_pre_subsidy_childcare_expenses:
@@ -932,3 +933,111 @@
     sd_cca_copay: 107
     # $276 * 52 / 12 - $107 = $1,089.
     sd_cca: 1_089
+
+- name: A January 2025 applicant uses the 2024 poverty guideline.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+        interest_income: 43_200
+      infant:
+        age: 0.5
+        childcare_hours_per_week: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    # $43,200 exceeds $20,440 * 2.09 = $42,719.60.
+    sd_cca_fpg: 20_440
+    sd_cca_income_eligible: false
+    sd_cca_copay: 0
+    sd_cca: 0
+
+- name: A January reapplication after certification ends uses the gross phase-out cap.
+  period: 2027-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 67_500
+      infant:
+        age: 0.5
+        childcare_hours_per_week: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled: false
+        sd_cca_at_redetermination: true
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    # $67,500 / 12 = $5,625, within the $5,683.81 phase-out limit.
+    sd_cca_income_eligible: true
+    # Floor(($5,625 * 0.96 - $21,640 * 1.70 / 12) * 0.05) = $116.
+    # The largest whole dollar below $5,625 * 0.02 = $112.50 is $112.
+    sd_cca_copay: 112
+    # $276 * 52 / 12 - $112 = $1,084.
+    sd_cca: 1_084
+
+- name: An October raise does not increase the fee assigned in September.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled:
+          2026-10: true
+        sd_cca_gross_income:
+          2026-09: 3_600
+          2026-10: 5_350
+        sd_cca_certified_copay:
+          2026-10: 26
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: true
+      2026-10: true
+    # September fee: floor(($3,600 - $21,640 * 1.70 / 12) * 0.05) = $26.
+    # October is in the same certification, so the assigned $26 still applies.
+    sd_cca_copay:
+      2026-09: 26
+      2026-10: 26
+    # $276 * 52 / 12 - $26 = $1,170 in both months.
+    sd_cca:
+      2026-09: 1_170
+      2026-10: 1_170

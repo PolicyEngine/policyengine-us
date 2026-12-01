@@ -14,7 +14,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # $3,700 monthly countable income
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 0.5  # infant
         sd_cca_provider_type: LICENSED_CENTER
@@ -174,7 +175,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # $3,700 monthly countable income would give a $31 copay
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 0.5  # infant
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -204,7 +206,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # $3,700 monthly countable income would give a $31 copay
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 0.5  # infant in foster care
         is_in_foster_care: true
@@ -241,7 +244,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_sd_cca_enrolled: true  # continuing recipient
+        is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000  # 2,000/mo, above the rate
     households:
@@ -250,11 +254,11 @@
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD  # urban
   output:
-    # Countable income of $4,800 exceeds the $3,768.97 applicant ceiling
+    # Gross income of $5,000 exceeds the $3,768.97 applicant ceiling
     # and stays below the $5,683.81 continuing ceiling.
     sd_cca_income_eligible: true
     sd_cca_eligible: true
-    # Floor(($4,800 - $21,640 * 1.70 / 12) * 0.05) = $86. The cap is $95.
+    # Floor(($4,800 - $21,640 * 1.70 / 12) * 0.05) = $86. The cap is $99.
     sd_cca_copay: 86
     # The $180 weekly rate gives $780 monthly. $780 - $86 = $694.
     sd_cca: 694

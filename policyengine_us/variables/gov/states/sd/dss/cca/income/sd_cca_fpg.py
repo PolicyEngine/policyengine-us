@@ -15,7 +15,7 @@ class sd_cca_fpg(Variable):
     def formula(spm_unit, period, parameters):
         return spm_unit("spm_unit_fpg", period.this_year)
 
-    def formula_2026_01_01(spm_unit, period, parameters):
+    def formula_2024_03_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.sd.dss.cca.income
         size = spm_unit("spm_unit_size", period.this_year)
         state_group = spm_unit.household("state_group_str", period.this_year)

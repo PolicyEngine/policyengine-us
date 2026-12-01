@@ -33,7 +33,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # 3,854.17/mo gross; countable 3,700
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 1
     spm_units:
@@ -55,7 +56,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # would otherwise owe a $31 co-payment
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 1
     spm_units:
@@ -77,7 +79,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # would otherwise owe a $31 co-payment
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 1
         is_in_foster_care: true
@@ -136,30 +139,30 @@
     # countable income floors at 0, which is below the threshold: copay 0.
     sd_cca_copay: 0
 
-- name: Case 7, enrolled high earner pays less than two percent of monthly income.
+- name: Case 7, a family entering phase-out pays less than two percent of gross monthly income.
   period: 2027-01
   absolute_error_margin: 0.1
   input:
     people:
       person1:
         age: 30
-        employment_income: 100_000  # 8,333.33/mo gross; countable 8,000
+        employment_income: 68_000  # $5,666.67 gross is below the $5,683.81 SMI limit
       person2:
         age: 1
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_income_eligible: true  # isolate the copay for a high-income enrolled unit
         is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    # The sliding fee is floor(($8,000 - $21,640 * 1.70 / 12) * 0.05) = $246.
-    # The largest whole dollar below $8,000 * 0.02 = $160 is $159.
-    sd_cca_copay: 159
+    # Floor(($5,440 - $21,640 * 1.70 / 12) * 0.05) = $118.
+    # The largest whole dollar below $68,000 / 12 * 0.02 is $113.
+    sd_cca_copay: 113
 
 - name: Case 8, protective-services child in the unit, co-payment waived.
   period: 2027-01
@@ -168,7 +171,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_250  # would otherwise owe a $31 co-payment
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 1
         receives_or_needs_protective_services: true
@@ -240,7 +244,8 @@
     people:
       person1:
         age: 30
-        employment_income: 46_262.50
+        employment_income: 12_000
+        interest_income: 32_892  # $3,741 gross; $3,701 for the fee
       person2:
         age: 1
     spm_units:
@@ -272,6 +277,7 @@
       family:
         members: [parent, infant]
         is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test:
           2026: true
     households:

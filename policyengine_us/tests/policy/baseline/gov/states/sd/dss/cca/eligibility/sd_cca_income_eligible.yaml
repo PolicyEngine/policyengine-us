@@ -2,7 +2,7 @@
 # and the FY 2027 four-person SMI of $118,003, adjusted by 0.68.
 # The monthly ceilings are $21,640 * 2.09 / 12 = $3,768.97 and
 # $118,003 * 0.68 * 0.85 / 12 = $5,683.81, to the cent.
-# Countable income is set directly in the first ten cases.
+# Gross income is set directly in the first ten cases.
 
 - name: Case 1, applicant below 209% FPL, income eligible.
   period: 2027-01
@@ -15,7 +15,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 3_700  # below $3,768.97
+        sd_cca_gross_income: 3_700  # below $3,768.97
         is_sd_cca_enrolled: false
     households:
       household:
@@ -35,7 +35,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 4_000  # above $3,768.97
+        sd_cca_gross_income: 4_000  # above $3,768.97
         is_sd_cca_enrolled: false
     households:
       household:
@@ -44,7 +44,7 @@
   output:
     sd_cca_income_eligible: false
 
-- name: Case 3, enrolled family at the same 4,300 income, eligible under the 85% SMI tier.
+- name: Case 3, enrolled family at the same 4,000 income, eligible under the 85% SMI tier.
   period: 2027-01
   input:
     people:
@@ -55,7 +55,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 4_000  # above $3,768.97 and below $5,683.81
+        sd_cca_gross_income: 4_000  # above $3,768.97 and below $5,683.81
         is_sd_cca_enrolled: true
     households:
       household:
@@ -75,7 +75,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 6_000  # above $5,683.81
+        sd_cca_gross_income: 6_000  # above $5,683.81
         is_sd_cca_enrolled: true
     households:
       household:
@@ -84,7 +84,7 @@
   output:
     sd_cca_income_eligible: false
 
-- name: Case 5, applicant exactly at 209% FPL, income eligible (at or below).
+- name: Case 5, applicant at $3,768.97 monthly exceeds the exact annual limit.
   period: 2027-01
   input:
     people:
@@ -95,16 +95,16 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 3_768.97  # at the FPG ceiling in cents
+        sd_cca_gross_income: 3_768.97  # $45,227.64 annually, above $45,227.60
         is_sd_cca_enrolled: false
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
-    sd_cca_income_eligible: true
+    sd_cca_income_eligible: false
 
-- name: Case 6, enrolled family exactly at 85% SMI, income eligible (at or below).
+- name: Case 6, enrolled family at $5,683.81 monthly is within 85% SMI.
   period: 2027-01
   input:
     people:
@@ -115,7 +115,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 5_683.81  # at the SMI ceiling in cents
+        sd_cca_gross_income: 5_683.81  # at the SMI ceiling in cents
         is_sd_cca_enrolled: true
     households:
       household:
@@ -155,7 +155,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
-        sd_cca_countable_income: 13_000  # below the FPG ceiling and above the SMI ceiling
+        sd_cca_gross_income: 13_000  # below the FPG ceiling and above the SMI ceiling
         is_sd_cca_enrolled: false
     households:
       household:
@@ -166,7 +166,7 @@
     # = $13,661.63 and $118,003 * 1.5 * 0.85 / 12 = $12,537.82.
     sd_cca_income_eligible: false
 
-- name: Case 8, applicant one cent above 209% FPL, ineligible.
+- name: Case 8, applicant at $3,768.98 monthly is above 209% FPL.
   period: 2027-01
   input:
     people:
@@ -177,7 +177,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 3_768.98  # one cent above the FPG ceiling
+        sd_cca_gross_income: 3_768.98  # above the exact FPG ceiling
         is_sd_cca_enrolled: false
     households:
       household:
@@ -186,7 +186,7 @@
   output:
     sd_cca_income_eligible: false
 
-- name: Case 9, enrolled family one cent above 85% SMI, ineligible.
+- name: Case 9, enrolled family at $5,683.82 monthly is above 85% SMI.
   period: 2027-01
   input:
     people:
@@ -197,7 +197,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 5_683.82  # one cent above the SMI ceiling
+        sd_cca_gross_income: 5_683.82  # above the exact SMI ceiling
         is_sd_cca_enrolled: true
     households:
       household:
@@ -217,7 +217,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        sd_cca_countable_income: 0
+        sd_cca_gross_income: 0
         is_sd_cca_enrolled: false
     households:
       household:
@@ -247,6 +247,7 @@
         is_sd_cca_enrolled:
           2026-09: true
           2026-10: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test:
           2026: true
         spm_unit_pre_subsidy_childcare_expenses:
@@ -306,3 +307,107 @@
     sd_cca_copay: 35
     # $276 * 52 / 12 - $35 = $1,161.
     sd_cca: 1_161
+
+- name: Annual interest one cent above the September guideline does not qualify.
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 45_227.61
+      infant:
+        age:
+          2026: 1
+    spm_units:
+      family:
+        members: [parent, infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+  output:
+    # $45,227.61 exceeds $21,640 * 2.09 = $45,227.60.
+    sd_cca_income_eligible: false
+
+- name: March initial eligibility counts wages before the copay disregard.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 47_000
+      infant:
+        age:
+          2026: 1
+    spm_units:
+      family:
+        members: [parent, infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+  output:
+    # $47,000 exceeds $21,640 * 2.09 = $45,227.60.
+    sd_cca_income_eligible: false
+    # The separate sliding-fee income calculation still takes 4% off wages.
+    sd_cca_countable_income: 3_760
+
+- name: The October 2025 SMI update raises the limit for continuing recipients.
+  period: 2025-10
+  input:
+    people:
+      parent:
+        age:
+          2025: 30
+        interest_income:
+          2025: 62_400
+      infant:
+        age:
+          2025: 1
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled:
+          2025-09: true
+          2025-10: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2025: SD
+  output:
+    # $62,400 / 12 = $5,200. The 85% SMI ceiling for two rises from
+    # $105,723 * 0.68 * 0.85 / 12 = $5,092.32 to $5,355.31 ($111,183).
+    sd_cca_income_eligible:
+      2025-09: false
+      2025-10: true
+
+- name: The published March 2026 display of $3,769 exceeds the annual cutoff.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 45_228
+      infant:
+        age:
+          2026: 1
+    spm_units:
+      family:
+        members: [parent, infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+  output:
+    # $3,769 * 12 = $45,228, above $21,640 * 2.09 = $45,227.60.
+    sd_cca_income_eligible: false

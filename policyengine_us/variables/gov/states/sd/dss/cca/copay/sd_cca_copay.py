@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.sd.dss.cca.income.sd_cca_countable_income import (
+    income_before_earned_income_disregard,
+)
 
 # Floating-point guard for the whole-dollar floor, not a policy value: it
 # prevents exact whole-dollar results represented infinitesimally below the
@@ -23,7 +26,8 @@ class sd_cca_copay(Variable):
         # Income is floored at zero so a self-employment loss cannot produce a
         # negative co-payment.
         countable_income = max_(spm_unit("sd_cca_countable_income", period), 0)
-        monthly_fpg = spm_unit("sd_cca_fpg", period) / MONTHS_IN_YEAR
+        annual_fpg = spm_unit("sd_cca_fpg", period)
+        monthly_fpg = annual_fpg / MONTHS_IN_YEAR
         # The co-payment is 5% of countable income above 170% of the federal
         # poverty level, and zero at or below that threshold.
         income_above_threshold = max_(
@@ -35,14 +39,26 @@ class sd_cca_copay(Variable):
         # BEES Section 9.2 rounds the monthly co-payment down to a whole dollar.
         copay = np.floor(copay + ROUNDING_GUARD)
         enrolled = spm_unit("is_sd_cca_enrolled", period)
-        # The phase-out co-payment must be strictly below the income cap.
-        phase_out_cap = max_(
-            np.ceil(countable_income.astype(np.float64) * p.phase_out_max_rate) - 1,
-            0,
-        )
-        copay = where(
-            enrolled & (p.phase_out_max_rate > 0), min_(copay, phase_out_cap), copay
-        )
+        at_redetermination = spm_unit("sd_cca_at_redetermination", period)
+        if p.phase_out_max_rate > 0:
+            income_parameters = parameters(period).gov.states.sd.dss.cca.income
+            eligibility_income, _ = income_before_earned_income_disregard(
+                spm_unit, period, income_parameters
+            )
+            annual_fpg_limit = (
+                annual_fpg.astype(np.float64) * income_parameters.fpl_limit
+            )
+            initial_fpg_limit = annual_fpg_limit.astype(np.float32) / MONTHS_IN_YEAR
+            starts_phase_out = at_redetermination & (
+                eligibility_income > initial_fpg_limit
+            )
+            gross_income = spm_unit("sd_cca_gross_income", period).astype(np.float64)
+            # The fee must be a whole dollar strictly below the gross-income cap.
+            phase_out_cap = max_(np.ceil(gross_income * p.phase_out_max_rate) - 1, 0)
+            copay = where(starts_phase_out, min_(copay, phase_out_cap), copay)
+        certified_copay = spm_unit("sd_cca_certified_copay", period)
+        active_certification = enrolled & ~at_redetermination & (certified_copay >= 0)
+        copay = where(active_certification, min_(copay, certified_copay), copay)
         # TANF enrollment waives the family co-payment. Foster and protective-
         # services waivers are child-specific: the family amount remains when
         # any ordinary eligible child is covered, and is zero only when all
