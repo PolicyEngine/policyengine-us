@@ -358,9 +358,8 @@
     md_ccs_payment_rate:
     - 0
     - 183
-    # 12_000 - 3 * 52 = 11_844 exceeds the cap of 183 * 52 = 9_516;
-    # 9_516 / 12 = 793.
-    md_ccs: 793
+    # Monthly: (min(12,000, 183 x 52) - 3 x 52) / 12 = 780.
+    md_ccs: 780
 - name: Case 11, Maryland court supervision does not waive income requirements.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -605,9 +604,8 @@
     - 0
     # Only person2 is charged: $3/week.
     md_ccs_weekly_copay: 3
-    # 24_000 - 3 * 52 = 23_844 exceeds the cap of 183 * 52 = 9_516;
-    # 9_516 / 12 = 793.
-    md_ccs: 793
+    # Monthly: (min(24,000, 183 x 52) - 3 x 52) / 12 = 780.
+    md_ccs: 780
 - name: Case 16, Maryland mixed siblings retain ordinary and court age boundaries.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -676,9 +674,8 @@
     - 183
     - 183
     - 0
-    # 24_000 - 6 * 52 = 23_688 exceeds the cap of 2 * 183 * 52 = 19_032;
-    # 19_032 / 12 = 1_586.
-    md_ccs: 1_586
+    # Monthly: (min(24,000, 2 x 183 x 52) - 6 x 52) / 12 = 1,560.
+    md_ccs: 1_560
 - name: Case 17, Maryland court route is inert in January 2020 while the disability route applies.
   period: 2020-01
   input:

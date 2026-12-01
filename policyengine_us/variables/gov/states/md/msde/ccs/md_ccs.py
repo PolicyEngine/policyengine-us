@@ -29,5 +29,5 @@ class md_ccs(Variable):
             spm_unit.sum(weekly_rate * is_eligible_child) * weekly_to_annual
         )
 
-        uncapped_benefit = max_(actual_expenses - annual_copay, 0)
-        return min_(uncapped_benefit, max_reimbursement) / MONTHS_IN_YEAR
+        capped_expenses = min_(actual_expenses, max_reimbursement)
+        return max_(capped_expenses - annual_copay, 0) / MONTHS_IN_YEAR

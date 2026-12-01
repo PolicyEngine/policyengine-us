@@ -1,0 +1,1 @@
+Maryland Child Care Scholarships subtract the copayment after capping child care costs at the voucher rate and floor the copayment at zero. Care just above three hours per day qualifies for two service units.

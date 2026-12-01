@@ -1,0 +1,10 @@
+description: Maryland assigns one Child Care Scholarship service unit for care up to and including this many hours per day.
+values:
+  2022-05-01: 3
+
+metadata:
+  unit: hour
+  label: Maryland CCS maximum daily hours for one service unit
+  reference:
+    - title: COMAR 13A.14.06.02 B(59)(a) and (b) - Definitions
+      href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.02

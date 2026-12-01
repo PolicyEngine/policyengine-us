@@ -1,6 +1,6 @@
 # Tests for md_ccs_service_unit (Person-level, Enum)
-# Boundary thresholds: 0 → UNIT_1, 3.0001 → UNIT_2, 6 → UNIT_3
-# Hours = exactly 3 stays in UNIT_1; hours = exactly 6 lands in UNIT_3.
+# Three hours or less is UNIT_1. More than 3 and less than 6 is UNIT_2.
+# Six hours or more is UNIT_3 (COMAR 13A.14.06.02 B(59)).
 
 - name: Zero hours is UNIT_1.
   period: 2025-01
@@ -86,10 +86,7 @@
   output:
     md_ccs_service_unit: [UNIT_3]
 
-# Out-of-range hours. The unit_hours bracket returns 0 for negative hours,
-# which none of the three units match. The select's explicit UNIT_1 default
-# keeps those rows a valid MDCCSServiceUnit instead of an integer 0 that
-# cannot be encoded as one; UNIT_1 matches the treatment of zero hours.
+# Negative hours use UNIT_1, the same category as zero hours.
 
 - name: Negative hours is UNIT_1 (out-of-range input falls to the lowest unit).
   period: 2025-01
@@ -137,3 +134,35 @@
         state_code: MD
   output:
     md_ccs_service_unit: [UNIT_1, UNIT_3]
+
+- name: Care just above three hours is two units.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 28
+        employment_income: 25_000
+        is_tax_unit_head_or_spouse: true
+        weekly_hours_worked: 40
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 3.00005
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+        md_ccs_enrolled: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+        county: ALLEGANY_COUNTY_MD
+  output:
+    # Parent has zero hours. For the child, 3 < 3.00005 < 6.
+    md_ccs_service_unit: [UNIT_1, UNIT_2]
+    # One child with two units of care pays $2 a week.
+    md_ccs_weekly_copay: 2
