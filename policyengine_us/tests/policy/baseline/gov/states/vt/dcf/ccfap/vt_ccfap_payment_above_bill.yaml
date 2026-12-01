@@ -455,3 +455,90 @@
     child_care_subsidies_above_provider_bills: 2_760
     household_child_care_subsidies: 32_240
     childcare_expenses: 3_380
+
+- name: A sole disabled 18-year-old in care carries the SPM unit bill.
+  # The $31,200 bill belongs to the only child in care. The full-time
+  # school-age center rate pays $371 × 52 = $19,292, leaving $11,908.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      young_adult:
+        age: 18
+        is_disabled: true
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+    spm_units:
+      unit:
+        members: [parent, young_adult]
+        spm_unit_pre_subsidy_childcare_expenses: 31_200
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, young_adult]
+        state_code: VT
+  output:
+    vt_ccfap_child_bill: [0, 31_200]
+    vt_ccfap_child_payment: [0, 19_292]
+    vt_ccfap_payment_above_bill: [0, 0]
+    household_child_care_subsidies: 19_292
+    childcare_expenses: 11_908
+
+- name: Separate tax returns get the balances from their own providers.
+  # The infant's filer owes ($360 − ($495 − $200)) × 52 = $3,380.
+  # The preschooler's $439 payment covers the $325 bill in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate_provider_returns
+    people:
+      infant_filer:
+        age: 30
+      preschooler_filer:
+        age: 32
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 18_720 # 360 × 52
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 16_900 # 325 × 52
+    tax_units:
+      infant_return:
+        members: [infant_filer, infant]
+      preschooler_return:
+        members: [preschooler_filer, preschooler]
+    spm_units:
+      unit:
+        members: [infant_filer, preschooler_filer, infant, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10_400 # 200 × 52
+    households:
+      household:
+        members: [infant_filer, preschooler_filer, infant, preschooler]
+        state_code: VT
+  output:
+    childcare_expenses: 3_380
+    tax_unit_childcare_expenses: [3_380, 0]
+    cdcc_qualifying_childcare_expenses: [3_380, 0]
+
+- name: A zero subsidy leaves each return owing its provider's entire bill.
+  # With no subsidy, $360 × 52 = $18,720 and $325 × 52 = $16,900 remain due.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_provider_returns
+    spm_units:
+      unit:
+        members: [infant_filer, preschooler_filer, infant, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10_400
+        vt_child_care_subsidies: 0
+  output:
+    childcare_expenses: 35_620
+    tax_unit_childcare_expenses: [18_720, 16_900]

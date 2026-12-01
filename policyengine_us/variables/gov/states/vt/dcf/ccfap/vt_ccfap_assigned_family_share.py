@@ -37,7 +37,7 @@ class vt_ccfap_assigned_family_share(Variable):
         age = person("age", period.this_year)
         eligible = person.spm_unit("vt_ccfap_eligible", period)
         order = person.get_rank(person.spm_unit, age, eligible & (rate > 0))
-        remaining = person.spm_unit("vt_ccfap_family_share", period)
+        remaining = max_(person.spm_unit("vt_ccfap_family_share", period), 0)
         assigned = np.zeros_like(rate)
         for position in range(int(np.max(order, initial=-1)) + 1):
             at_position = order == position

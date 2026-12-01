@@ -20,4 +20,4 @@ class vt_ccfap_child_payment(Variable):
         eligible = person.spm_unit("vt_ccfap_eligible", period)
         rate = person("vt_ccfap_child_rate", period)
         share = person("vt_ccfap_assigned_family_share", period)
-        return where(eligible, rate - share, 0)
+        return where(eligible, max_(rate - share, 0), 0)

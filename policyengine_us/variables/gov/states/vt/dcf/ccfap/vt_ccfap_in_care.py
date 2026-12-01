@@ -18,11 +18,8 @@ class vt_ccfap_in_care(Variable):
         # effective June 30, 2024. A child who attends no provider draws
         # nothing. With no attendance record, a child's care hours stand in for
         # attendance. An adult's hours say nothing about which child attends.
-        # When no child in the SPM unit has care hours, the children who carry
-        # a share of the bill and are young enough for CCFAP stand in instead.
-        # pre_subsidy_childcare_expenses splits that bill evenly across the
-        # unit's children, teenagers included, but CCFAP covers a teenager only
-        # with special needs or under court supervision.
+        # A positive itemized charge is evidence of care for that child.
+        # Use imputed shares as evidence only when no child reports hours.
         p = parameters(period).gov.states.vt.dcf.ccfap.age_threshold
         eligible_child = person("vt_ccfap_eligible_child", period)
         is_child = person("is_child", period.this_year)
@@ -37,4 +34,8 @@ class vt_ccfap_in_care(Variable):
             has_special_needs | court_supervision, p.special_needs, p.base
         )
         of_care_age = age < age_limit
-        return where(unit_has_hours, child_has_hours, (bill_share > 0) & of_care_age)
+        itemized = has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", period.this_year
+        )
+        bill_indicates_care = (bill_share > 0) & of_care_age
+        return child_has_hours | (bill_indicates_care & (itemized | ~unit_has_hours))

@@ -1,13 +1,13 @@
 """Vermont's child care payment counts only children who attend care.
 
-Section V of the CCFAP Regulations pays only for weeks of attendance, in the
-2009 text and as the division revised it effective June 30, 2024. The model
-reads a child's care hours as attendance and gives the children in care the
-bill shares of the members not in care. It falls back on each child's share of
-the SPM unit's bill only when no child in the unit has care hours.
+Section V of the CCFAP Regulations uses days of actual attendance in the
+2009 text and weeks of submitted attendance in the June 30, 2024 revision.
+The model reads care hours as attendance and gives the children in care the
+imputed bill shares of members without care. These cases use pooled bills.
+An imputed share stands in for attendance if no child reports care hours.
 
 1. Once one child in the SPM unit has care hours, a sibling with none adds
-   nothing to the payment, whatever the bill, the share, the sibling's age,
+   nothing to the payment, whatever the pooled bill, the share, the sibling's age,
    either provider type or the year. Through 2023 the bill caps the payment, so
    the child in care has to carry the sibling's share of it.
 2. Care hours on an adult change nothing.

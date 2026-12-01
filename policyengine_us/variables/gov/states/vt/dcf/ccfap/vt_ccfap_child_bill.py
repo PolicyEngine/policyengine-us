@@ -34,10 +34,9 @@ class vt_ccfap_child_bill(Variable):
         count_in_care = max_(person.spm_unit.sum(in_care), 1)
         share_not_in_care = person.spm_unit.sum(where(in_care, 0, bill_share))
         kept = bill_share + share_not_in_care / count_in_care
-        # pre_subsidy_childcare_expenses splits the bill over members under 18,
-        # so an 18-year-old in care, with special needs or under court
-        # supervision, gets none of it. Then the members in care split the
-        # whole bill evenly.
+        # If the initial split assigned the bill to younger members and
+        # skipped an eligible 18-year-old in care, split it evenly among
+        # everyone in care.
         skipped = person.spm_unit.any(in_care & ~is_child & (bill_share == 0))
         even = person.spm_unit.sum(bill_share) / count_in_care
         annual_bill = where(in_care, where(skipped, even, kept), 0)

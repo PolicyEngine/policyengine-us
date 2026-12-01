@@ -9,18 +9,19 @@ class pre_subsidy_childcare_expenses(Variable):
     unit = USD
 
     def formula(person, period, parameters):
-        # distribute the SPM unit's childcare expenses evenly across
-        # children in SPM unit's Tax units
+        # Split the SPM unit's bill across its children.
         spm_unit = person.spm_unit
         childcare_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        is_child = person("is_child", period)
-        spm_unit_count_children = add(spm_unit, period, ["is_child"])
-        # avoid array divide-by-zero warning by not using where() function
-        # see the following GitHub issue for more details:
-        # https://github.com/PolicyEngine/policyengine-us/issues/2494
-        prorated_expenses = np.zeros_like(spm_unit_count_children)
-        mask = spm_unit_count_children > 0
-        prorated_expenses[mask] = (
-            childcare_expenses[mask] / spm_unit_count_children[mask]
+        bill_recipient = person("is_child", period)
+        recipient_count = spm_unit.sum(bill_recipient)
+        unallocated_vt_bill = (
+            (recipient_count == 0)
+            & (childcare_expenses != 0)
+            & (person.household("state_code", period) == StateCode.VT)
         )
-        return prorated_expenses * is_child
+        if unallocated_vt_bill.any():
+            # Vermont CCFAP can cover a child through age 18.
+            eligible_child = person("vt_ccfap_eligible_child", period.first_month)
+            bill_recipient = bill_recipient | (unallocated_vt_bill & eligible_child)
+            recipient_count = spm_unit.sum(bill_recipient)
+        return childcare_expenses / max_(recipient_count, 1) * bill_recipient

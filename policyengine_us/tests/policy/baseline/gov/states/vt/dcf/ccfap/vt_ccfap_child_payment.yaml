@@ -1,0 +1,158 @@
+- name: A reported zero charge caps the August 2023 provider payment.
+  # The known $0 bill caps the $325 weekly state rate at $0.
+  period: 2023-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_week: {2023: 35}
+        pre_subsidy_childcare_expenses: {2023: 0}
+    spm_units:
+      unit:
+        members: [parent, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, preschooler]
+        state_code: {2023: VT}
+  output:
+    vt_ccfap_child_rate: [0, 0]
+    vt_ccfap: 0
+
+- name: A reported zero SPM unit charge caps the August 2023 provider payment.
+  # The pooled $0 bill gives the sole attendee a $0 cap.
+  period: 2023-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_week: {2023: 35}
+    spm_units:
+      unit:
+        members: [parent, preschooler]
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 0}
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, preschooler]
+        state_code: {2023: VT}
+  output:
+    vt_ccfap: 0
+
+- name: An omitted charge leaves the August 2023 state rate uncapped.
+  # $325 per week × 52 / 12 = $1,408.33 per month.
+  period: 2023-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_week: {2023: 35}
+    spm_units:
+      unit:
+        members: [parent, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, preschooler]
+        state_code: {2023: VT}
+  output:
+    vt_ccfap: 1_408.33
+
+- name: A negative net tuition charge cannot produce a negative state payment.
+  # −$520 / 12 = −$43.33 per month. The August 2023 payment floors at $0.
+  period: 2023-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_week: {2023: 35}
+        pre_subsidy_childcare_expenses: {2023: -520}
+    spm_units:
+      unit:
+        members: [parent, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, preschooler]
+        state_code: {2023: VT}
+  output:
+    vt_ccfap_child_payment: [0, 0]
+    vt_ccfap: 0
+    household_child_care_subsidies: {2023: 0}
+
+- name: A negative family share assigns zero and cannot increase payment.
+  # The $439 weekly rate × 52 / 12 is $1,902.33 with a $0 assigned share.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      preschooler:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 35}
+    spm_units:
+      unit:
+        members: [parent, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: -43.33
+    households:
+      household:
+        members: [parent, preschooler]
+        state_code: {2026: VT}
+  output:
+    vt_ccfap_assigned_family_share: [0, 0]
+    vt_ccfap: 1_902.33
+
+- name: Itemized tuition establishes care when the sibling reports hours.
+  # The infant's invoice establishes attendance at the $271 part-time rate.
+  # The $200 share goes to the infant, so the payments are $71 and $439 weekly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 18_720 # 360 × 52
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 16_900 # 325 × 52
+    spm_units:
+      unit:
+        members: [parent, infant, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10_400 # 200 × 52
+    households:
+      household:
+        members: [parent, infant, preschooler]
+        state_code: VT
+  output:
+    vt_ccfap_in_care: {2026-08: [false, true, true]}
+    vt_ccfap_assigned_family_share: [0, 10_400, 0]
+    vt_ccfap_child_payment: [0, 3_692, 22_828] # 71 × 52 and 439 × 52

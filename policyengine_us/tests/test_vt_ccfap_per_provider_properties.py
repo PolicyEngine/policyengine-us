@@ -152,24 +152,20 @@ def model(children, weekly_share, year, subsidy=None):
 def reference(children, weekly_share, weekly_state_rates, pays_above):
     """Each program's invoice, month by month, from the booklet's order.
 
-    Once a child has care hours, the children with hours are in care (the
-    attendance rule); with no hours anywhere, each child young enough for CCFAP
-    with a bill is. Each reported bill stays with its provider.
+    Care hours or a positive itemized bill establish attendance for an
+    eligible child. Each reported bill stays with its provider.
     """
     kids = list(children.values())
     bills = np.array([kid["bill"] * WEEKS for kid in kids], dtype=float)
     hours = np.array([kid["hours"] for kid in kids])
     ages = np.array([kid["age"] for kid in kids])
     eligible = ages < AGE_LIMIT
-    if (hours > 0).any():
-        in_care = hours > 0
-    else:
-        in_care = (bills > 0) & eligible
+    in_care = (hours > 0) | (bills > 0)
     payment = np.zeros(len(kids))
     assigned_total = np.zeros(len(kids))
     for state_rate, state_pays_above in zip(weekly_state_rates, pays_above):
         weekly_rate = state_rate
-        if not state_pays_above and bills.sum() > 0:
+        if not state_pays_above:
             weekly_rate = np.minimum(state_rate, bills / WEEKS)
         rate = np.where(in_care & eligible, weekly_rate * WEEKS / MONTHS, 0)
         remaining = weekly_share * WEEKS / MONTHS
@@ -228,7 +224,7 @@ def kid(age, hours, provider, bill):
     year=2026,
 )
 # Same-age children, a share above every rate, a reported bill for a child
-# without care hours, and no bill at all.
+# without care hours, and explicitly free care.
 @example(
     children={"first": kid(2, 30, 0, 100), "second": kid(2, 30, 1, 500)},
     weekly_share=300,
@@ -288,8 +284,8 @@ def test_each_program_nets_its_own_payment(children, weekly_share, year):
         assert got["counted"] <= bill + TOLERANCE
         assert got["counted"] + got["expense"] == pytest.approx(bill, abs=TOLERANCE)
     else:
-        # With no bill recorded, the providers' charges are unknown: the family
-        # owes nothing and household benefits count the whole subsidy.
+        # With zero total charges, the family owes nothing and the annual
+        # benefits calculation counts the whole subsidy.
         assert got["expense"] == pytest.approx(0, abs=TOLERANCE)
         assert got["counted"] == pytest.approx(got["subsidies"], abs=TOLERANCE)
     # 5. The state's monthly total is the rates less the share, floored at zero.
@@ -313,7 +309,7 @@ def test_each_program_nets_its_own_payment(children, weekly_share, year):
 
 
 @settings(max_examples=15, deadline=None)
-# A bill below the state's payment, a bill above the state rate, no bill, and a
+# A bill below the state's payment, a bill above the state rate, free care, and a
 # share above the rate.
 @example(child=kid(3, 35, 0, 100), weekly_share=300, year=2026)
 @example(child=kid(1, 35, 1, 600), weekly_share=50, year=2024)
@@ -480,11 +476,10 @@ def test_with_one_unit_bill_the_members_in_care_split_it_evenly(
     simulation = Simulation(
         situation=unit_bill_situation(members, weekly_bill, weekly_share, year)
     )
-    shares = np.array(
-        simulation.calculate("pre_subsidy_childcare_expenses", year)[1:], dtype=float
-    )
     bills = np.array(simulation.calculate("vt_ccfap_child_bill", year)[1:], dtype=float)
-    unit_bill = shares.sum()
+    unit_bill = float(
+        simulation.calculate("spm_unit_pre_subsidy_childcare_expenses", year)[0]
+    )
     for month in months(year):
         in_care = np.array(simulation.calculate("vt_ccfap_in_care", month)[1:])
         monthly = np.array(
