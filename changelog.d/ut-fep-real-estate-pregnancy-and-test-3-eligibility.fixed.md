@@ -1,1 +1,1 @@
-Count available nonexempt real estate equity for Utah Family Employment Program eligibility. Require the third trimester for pregnancy-based eligibility and apply Test 3 to the eligibility decision.
+Corrected Utah Family Employment Program eligibility by counting monthly nonexempt equity by assistance unit, using verified due dates and school completion, and applying the income deductions for each test.

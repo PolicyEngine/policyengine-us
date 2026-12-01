@@ -11,11 +11,11 @@
       family:
         members: [parent, child]
         spm_unit_cash_assets: 0
+        ut_fep_available_real_estate_equity: 2_001
     households:
       household:
         members: [parent, child]
         state_code: UT
-        household_other_real_estate_equity: 2_001
   output:
     # R986-200-230: $0 cash + $2,001 equity > $2,000, so the grant is $0.
     ut_fep_resources_eligible: false
@@ -31,9 +31,12 @@
     current_pregnancy_month:
       2024-01: 4
       2024-04: 7
+    ut_fep_verified_due_date:
+      2024-01: "2024-07-31"
+      2024-04: "2024-07-31"
   output:
-    # Utah Code 35A-3-302(4): Month 4 precedes the third trimester.
-    # In month 7, the one-person grant is $383 - $0 income = $383.
+    # July minus three calendar months is April. January is too early.
+    # In April, the one-person grant is $383 - $0 = $383.
     ut_fep_eligible:
       2024-01: false
       2024-04: true
@@ -78,3 +81,178 @@
     ut_fep:
       2022-09: 0
       2022-10: 131
+
+- name: A verified July due date qualifies in April at gestational month six
+  period: 2024-04
+  input:
+    state_code: {"2024": UT}
+    age: {"2024": 30}
+    is_pregnant: {"2024": true}
+    current_pregnancy_month: 6
+    ut_fep_verified_due_date: "2024-07-31"
+  output:
+    # July - 3 months = April. $383 standard - $0 income = $383.
+    ut_fep_eligible: true
+    ut_fep: 383
+
+- name: An unverified pregnancy month does not establish eligibility
+  period: 2024-04
+  input:
+    state_code: {"2024": UT}
+    age: {"2024": 30}
+    is_pregnant: {"2024": true}
+    current_pregnancy_month: 7
+  output:
+    # With zero qualifying children and no verified due date, the grant is $0.
+    ut_fep_eligible: false
+    ut_fep: 0
+
+- name: Only full-time secondary school with verified completion qualifies at age 18
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: {"2024": 30, "2025": 31}
+        is_pregnant: true
+        current_pregnancy_month: 4
+        ut_fep_verified_due_date: "2024-07-31"
+      student:
+        age:
+          "2024": 18
+          "2025": 18
+        is_in_secondary_school:
+          "2024": true
+          "2025": true
+        is_full_time_student:
+          "2024": false
+          "2025": true
+        ut_fep_school_completion_verified:
+          2024-01: true
+          2025-01: false
+          2025-02: true
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code:
+          "2024": UT
+          "2025": UT
+  output:
+    # 18 is not under 18. Part-time or unverified completion gives $0.
+    # Full-time with verified completion before 19 gives $531 - $0 = $531.
+    ut_fep_eligible:
+      2024-01: false
+      2025-01: false
+      2025-02: true
+    ut_fep:
+      2024-01: 0
+      2025-01: 0
+      2025-02: 531
+
+- name: A verified due date qualifies before federal TANF age parameters start
+  period: 2008-01
+  input:
+    state_code: UT
+    age: 30
+    is_pregnant: true
+    ut_fep_verified_due_date: "2008-04-30"
+  output:
+    # April - 3 months = January. The 2008 one-person standard is $288.
+    ut_fep_eligible: true
+    ut_fep: 288
+
+- name: Early pregnancy fails in June 2010
+  period: 2010-06
+  input:
+    state_code: {"2010": UT}
+    age: {"2010": 30}
+    is_pregnant: {"2010": true}
+    current_pregnancy_month: 4
+    ut_fep_verified_due_date: "2010-12-01"
+  output:
+    # December - 3 months = September. June is earlier, so the grant is $0.
+    ut_fep_eligible: false
+    ut_fep: 0
+
+- name: Legally owed support reduces both the September net and payment tests
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age: {"2022": 30}
+        tanf_gross_earned_income: 300
+        pension_income: {"2022": 3_600}
+        child_support_expense: {"2022": 1_200}
+      child:
+        age: {"2022": 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2022": UT}
+  output:
+    # Test 2: $300 - $100 + $300 - $100 = $400 < $456.
+    # Test 3: ($300 - $100) * 50% + $300 - $100 = $300 <= $399.
+    # The grant is $399 - $300 = $99.
+    ut_fep_test_2_income: 400
+    ut_fep_countable_income: 300
+    ut_fep_net_income_eligible: true
+    ut_fep_eligible: true
+    ut_fep: 99
+
+- name: Test 2 only allows the 50 percent disregard after recent receipt
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age: {"2022": 30, "2023": 31}
+        tanf_gross_earned_income:
+          2022-09: 800
+          2022-10: 800
+          2022-11: 800
+          2023-02: 800
+          2023-03: 800
+        ut_fep_received_cash_assistance:
+          2022-10: true
+      child:
+        age: {"2022": 5, "2023": 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2022": UT, "2023": UT}
+  output:
+    # No prior receipt in September or October: $800 - $100 = $700 > $456.
+    # October receipt counts in November: $700 * 50% = $350 < $456.
+    # Test 3 uses $350 once, so the grant is $531 - $350 = $181.
+    # February is four months after October. March is five months after it.
+    ut_fep_test_2_income:
+      2022-09: 700
+      2022-10: 700
+      2022-11: 350
+      2023-02: 350
+      2023-03: 700
+    ut_fep_net_income_eligible:
+      2022-09: false
+      2022-10: false
+      2022-11: true
+      2023-02: true
+      2023-03: false
+    ut_fep_eligible:
+      2022-09: false
+      2022-10: false
+      2022-11: true
+      2023-02: true
+      2023-03: false
+    ut_fep:
+      2022-09: 0
+      2022-10: 0
+      2022-11: 181
+      2023-02: 181
+      2023-03: 0
