@@ -41,6 +41,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:ccap-in-home-cap-before-copay
+  program: child-care-assistance
+  years:
+    from: 2015
+    type: calendar
+  question: Does Alaska subtract the family copay from the regular eligible cost after applying the approved in-home care cap?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 41.025(g) and 7 AAC 41.345(a) (PDF pages 851 and 909)
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=851
+  - kind: manual
+    citation: Alaska Child Care Assistance Program Policies and Procedures Manual, 4385-1 (PDF page 597)
+    url: https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=597
+  readings:
+    statute: Under 7 AAC 41.025(g), the cap limits the eligible cost of care. Under 7 AAC 41.345(a), the state subtracts the family copay from that eligible cost.
+    other: The manual example subtracts the copay from the uncapped rate and then treats the cap as the payable amount.
+  example: With $4,105 in regular care, a $10.19 minimum wage, and a $100 copay, the regulations yield $3,364.60. The manual illustrates about $3,465.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ccap/benefit/ak_ccap.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11582
+  state: ruled
 - id: us-ak:hap-general-relief-assistance
   program: liheap
   years:

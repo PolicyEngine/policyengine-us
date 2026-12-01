@@ -16,5 +16,10 @@ class ak_ccap_provider_type(Variable):
     default_value = AKCCAPProviderType.LICENSED_CENTER
     definition_period = MONTH
     label = "Alaska CCAP child care provider type"
+    documentation = (
+        "Use APPROVED_IN_HOME for approved care provided in the child's own home "
+        "so the family cap applies. Use APPROVED_RELATIVE_IN_HOME for approved "
+        "relative care provided outside the child's own home."
+    )
     defined_for = StateCode.AK
     reference = "https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1"

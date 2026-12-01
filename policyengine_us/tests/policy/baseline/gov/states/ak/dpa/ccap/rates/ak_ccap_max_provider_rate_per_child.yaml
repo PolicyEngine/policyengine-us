@@ -684,3 +684,27 @@
     # The infant's full-month rate is 673. The toddler gets 2 x 26 = 52.
     ak_ccap_max_provider_rate_per_child:
       2026-06: [673, 52]
+
+- name: Negative and zero attendance yield zero for approved in-home daily care.
+  period: 2026-06
+  input:
+    people:
+      absent_toddler: &aleutians_part_day_toddler
+        age: {2026: 2}
+        ak_ccap_provider_type: APPROVED_IN_HOME
+        ak_ccap_care_schedule: PT_DAY
+        childcare_attending_days_per_month: {2026: 0}
+      negative_days_toddler:
+        <<: *aleutians_part_day_toddler
+        childcare_attending_days_per_month: {2026: -1}
+    spm_units:
+      family:
+        members: &aleutians_toddlers [absent_toddler, negative_days_toddler]
+    households:
+      household:
+        members: *aleutians_toddlers
+        state_code: {2026: AK}
+        county_str: {2026: ALEUTIANS_EAST_BOROUGH_AK}
+  output:
+    # 26 x max(0, 0) = 0 and 26 x max(0, -1) = 0.
+    ak_ccap_max_provider_rate_per_child: [0, 0]

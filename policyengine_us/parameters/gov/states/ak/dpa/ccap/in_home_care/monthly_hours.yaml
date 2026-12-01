@@ -1,6 +1,7 @@
 description: Alaska uses this number of hours per month to calculate the CCAP reimbursement cap per family for approved in-home care.
 values:
-  2021-01-01: 170
+  2015-01-01: 210
+  2017-01-05: 170
 metadata:
   unit: hour
   period: month
@@ -8,5 +9,7 @@ metadata:
   reference:
     - title: 7 AAC 41.025(g) Program rates
       href: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=851
+    - title: "Register 221 adopted amendment #page 1,11"
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=106044#page=1
     - title: Alaska Child Care Assistance Program Information You Need to Know About In-Home Care
       href: https://health.alaska.gov/media/2fbi24dx/additional-information-you-need-to-know-about-in-home-care.pdf#page=1

@@ -1,0 +1,6 @@
+Source: https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=597
+Retrieved: 2026-12-01
+Source PDF SHA-256: ee9efcbf93f89320e358fee90e1f7c8c49958112a6fe5cbd42125a3d61865ac0
+Text extracted with pdftotext -layout from PDF page 597, with line wraps joined.
+
+The total amount that could be paid for a family using in-home care would be $3465.

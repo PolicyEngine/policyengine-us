@@ -68,4 +68,4 @@ class ak_ccap_max_provider_rate_per_child(Variable):
         is_day_based = (care_schedule == AKCCAPCareSchedule.FT_DAY) | (
             care_schedule == AKCCAPCareSchedule.PT_DAY
         )
-        return where(is_day_based, day_rate * attending_days, month_rate)
+        return where(is_day_based, day_rate * max_(attending_days, 0), month_rate)
