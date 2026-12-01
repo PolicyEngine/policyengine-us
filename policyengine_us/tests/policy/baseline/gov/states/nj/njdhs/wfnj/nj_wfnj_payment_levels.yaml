@@ -134,3 +134,57 @@
     nj_wfnj_payment_levels:
       2019-07: 1_027
       2019-08: 1_027
+
+- name: Exclude a parent receiving SSI or subject to the five-year bar
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 30, ssi: 960}
+      ssi_child: {age: 5}
+      barred_parent: {age: 30, immigration_status_str: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+      barred_child: {age: 5}
+      admitted_parent: {age: 30, immigration_status_str: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      admitted_child: {age: 5}
+    spm_units:
+      ssi: {members: &ssi [ssi_parent, ssi_child]}
+      barred: {members: &barred [barred_parent, barred_child]}
+      admitted: {members: &admitted [admitted_parent, admitted_child]}
+    households:
+      ssi: {members: *ssi, state_code: NJ}
+      barred: {members: *barred, state_code: NJ}
+      admitted: {members: *admitted, state_code: NJ}
+  output:
+    spm_units:
+      # One eligible member gets $214. Two eligible members get $425.
+      ssi: {nj_wfnj_payment_levels: 214, nj_wfnj: 214}
+      barred: {nj_wfnj_payment_levels: 214, nj_wfnj: 214}
+      admitted: {nj_wfnj_payment_levels: 425, nj_wfnj: 425}
+
+- name: Apply the five-year bar in the month it ends
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status_str: LEGAL_PERMANENT_RESIDENT
+        nj_wfnj_years_since_us_entry: {2026-01: 4.99, 2026-02: 5}
+      child: {age: 5}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # January: one eligible member, $214. February: two eligible members, $425.
+    nj_wfnj_payment_levels: {2026-01: 214, 2026-02: 425}
+    nj_wfnj: {2026-01: 214, 2026-02: 425}
+
+- name: Size the grant when only the parent has a federal eligibility override
+  period: 2026-08
+  input:
+    people:
+      parent: {age: {2026: 30}, is_citizen_or_legal_immigrant: {2026: true}}
+      child: {age: {2026: 5}}
+    households:
+      home: {members: [parent, child], state_code: {2026: NJ}}
+  output:
+    # Both people are citizens. The two-person payment is $425 - $0.
+    nj_wfnj_payment_levels: 425
+    nj_wfnj: 425

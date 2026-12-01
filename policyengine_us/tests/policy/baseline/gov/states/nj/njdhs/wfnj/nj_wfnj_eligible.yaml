@@ -121,26 +121,26 @@
     people:
       person1:
         age: 32
-        is_citizen_or_legal_immigrant: false
+        immigration_status_str: UNDOCUMENTED
       person2:
         age: 7
-        is_citizen_or_legal_immigrant: false
+        immigration_status_str: UNDOCUMENTED
     spm_units:
       spm_unit:
         members: [person1, person2]
         spm_unit_size: 2
         spm_unit_cash_assets: 1_000
         is_demographic_tanf_eligible: true
+        nj_wfnj_income_eligible: true
     households:
       household:
         members: [person1, person2]
         state_code: NJ
   output:
-    # With zero eligible members, $0 countable income equals the $0 payment level.
-    nj_wfnj_income_eligible: false
     nj_wfnj_resources_eligible: true
-    # No citizen or legal immigrant in household
+    # Zero eligible members means no assistance unit and a $0 award.
     nj_wfnj_eligible: false
+    nj_wfnj: 0
 
 - name: Case 6, mixed citizen and non-citizen household - eligible.
   period: 2024-01
@@ -148,7 +148,7 @@
     people:
       person1:
         age: 30
-        is_citizen_or_legal_immigrant: false
+        immigration_status_str: UNDOCUMENTED
       person2:
         age: 5
         is_citizen_or_legal_immigrant: true  # At least one citizen

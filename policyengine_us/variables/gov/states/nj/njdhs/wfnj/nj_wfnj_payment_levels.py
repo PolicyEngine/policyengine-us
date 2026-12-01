@@ -12,9 +12,7 @@ class nj_wfnj_payment_levels(Variable):
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=48"
 
     def formula(spm_unit, period, parameters):
-        size = add(
-            spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]
-        ).astype(int)
+        size = spm_unit("nj_wfnj_eligible_unit_size", period)
         p = parameters(period).gov.states.nj.njdhs.wfnj
         capped_size = min_(size, p.max_household_size)
         additional = size - capped_size
