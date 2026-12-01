@@ -1,1 +1,1 @@
-Allocate pooled Missouri Child Care Subsidy bills to children in care and pay the full rate in protective-services cases. Apply the minimum sliding fee only when at least one child in care owes a fee.
+Preserve itemized Missouri Child Care Subsidy charges and allocate pooled bills to children in care. Apply full funding to children eligible through protective services, waive their family's sliding fee, and assess the minimum fee based on income.

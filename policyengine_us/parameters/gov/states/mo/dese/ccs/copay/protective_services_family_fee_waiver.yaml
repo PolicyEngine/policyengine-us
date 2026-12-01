@@ -1,0 +1,15 @@
+description: Missouri Child Care Subsidy waives the sliding fee for families with a child eligible through protective services.
+values:
+  2015-01-01: false
+  2021-10-01: true
+metadata:
+  label: Missouri Child Care Subsidy protective services family fee waiver
+  unit: bool
+  period: month
+  reference:
+    - title: "Missouri FFY 2022-2024 CCDF State Plan, Amendment 2 #page 1,65-66"
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/07/Missouri%20FFY%202022-2024%20CCDF%20Plan%20Amendment%202.pdf#page=1
+    - title: Missouri FFY 2022-2024 CCDF State Plan
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2022/06/ccdf-state-plan.pdf#page=85
+    - title: Missouri FFY 2025-2027 CCDF State Plan, Amendment 3
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/11/ACF-118%20CCDF%20FFY%202025-2027%20For%20Missouri%20Amendment%203%20Approved%20-%20Updated%20Interim%20Commissioner.pdf#page=40

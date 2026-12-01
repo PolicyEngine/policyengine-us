@@ -1,9 +1,10 @@
 # MO CCS monthly benefit tests
 # mo_ccs is SPMUnit, MONTH, defined_for mo_ccs_eligible.
-# Per child: min(daily_benefit * attending days, monthly pre-subsidy expenses).
-# Benefit = max(sum over children - copay, 0).
-# An annual pooled SPM bill is divided over children with days of care and
-# converted to a monthly amount. Use the even split when no child attends.
+# Each covered child is reimbursed up to the daily rate times days of care
+# or the monthly charge, whichever is lower. Transitional funding applies
+# to ordinary reimbursement after the copay. Protective care uses the full rate.
+# During FFY 2025–2027, divide a pooled bill over children with days of care.
+# Keep supplied person charges and use the default split when nobody attends.
 #
 # 2025 values (test period 2025-01): FPG size 2 = 21,150/yr (1,762.50/mo);
 #   150% FPL = 2,643.75/mo. MO SMI size 2 = 71,961/yr; 25%/12 floor = $1,499.19/mo.
@@ -85,21 +86,21 @@
 - name: An infant in care carries the bill when a sibling does not attend.
   period: 2026-01
   absolute_error_margin: 0.01
-  input:
+  input: &pooled_bill
     people:
-      parent:
+      parent: &working_parent
         age: 30
         immigration_status: CITIZEN
         employment_income: 28_800
         weekly_hours_worked: 35
-      infant:
+      infant: &attending_infant
         age: 1
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 8
         childcare_attending_days_per_month: 20
         mo_ccs_provider_type: LICENSED_CENTER
-      sibling:
+      sibling: &absent_sibling
         age: 10
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
@@ -424,3 +425,144 @@
     #   tier 7 full fee $5/day * 20 = $100. Disabled child waived.
     # Benefit = max(3,709.25 - 100, 0) = $3,609.25.
     mo_ccs: 3_609.25
+
+- name: Equal itemized charges stay with their children.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    people:
+      parent: *working_parent
+      infant:
+        <<: *attending_infant
+        pre_subsidy_childcare_expenses: 6_000
+      sibling:
+        <<: *absent_sibling
+        pre_subsidy_childcare_expenses: 6_000
+    spm_units: &twelve_thousand_bill
+      unit: {members: [parent, infant, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # min($96 * 20, $6,000 / 12) - $5 * 20 = $400.
+    mo_ccs: 400
+
+- name: Unequal itemized charges stay with their children.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    people:
+      parent: *working_parent
+      infant:
+        <<: *attending_infant
+        pre_subsidy_childcare_expenses: 4_800
+      sibling:
+        <<: *absent_sibling
+        pre_subsidy_childcare_expenses: 7_200
+    spm_units: *twelve_thousand_bill
+  output:
+    # min($96 * 20, $4,800 / 12) - $5 * 20 = $300.
+    mo_ccs: 300
+
+- name: Negative days do not reduce another child's reimbursement.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    people:
+      parent: *working_parent
+      infant: *attending_infant
+      sibling: {<<: *absent_sibling, childcare_attending_days_per_month: -1}
+    spm_units: *twelve_thousand_bill
+  output:
+    # The sibling has no days of care. min($96 * 20, $12,000 / 12) - $100 = $900.
+    mo_ccs: 900
+
+- name: Both eligible infants are covered and the protective family pays no copay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &mixed_protective_family
+    <<: *pooled_bill
+    people:
+      parent: *working_parent
+      infant: &protective_infant
+        <<: *attending_infant
+        receives_or_needs_protective_services: true
+      sibling: *attending_infant
+    spm_units:
+      unit: {members: [parent, infant, sibling], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+  output:
+    # Each charge is $60,000 / 2 / 12 = $2,500. $120 * 20 + $96 * 20 - $0 = $4,320.
+    mo_ccs: 4_320
+    mo_ccs_copay: 0
+
+- name: The protective authorization does not cover an income-ineligible sibling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed_protective_family
+    people:
+      parent: {<<: *working_parent, employment_income: 120_000}
+      infant: *protective_infant
+      sibling: *attending_infant
+  output:
+    # The new applicant exceeds the ordinary income limit at $10,000/month.
+    # min($120 * 20, $2,500) + $0 for the sibling - $0 copay = $2,400.
+    mo_ccs: 2_400
+    mo_ccs_copay: 0
+
+- name: Only the protective infant receives full funding in a transitional family.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed_protective_family
+    people:
+      parent: {<<: *working_parent, employment_income: 43_200}
+      infant: *protective_infant
+      sibling: *attending_infant
+    spm_units:
+      unit:
+        members: [parent, infant, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 60_000
+        mo_ccs_enrolled: true
+  output:
+    # $3,600/month puts the enrolled family in Transitional Level 1.
+    # Both bills are $2,500/month. $120 * 20 + 0.8 * ($96 * 20 - $0) = $3,936.
+    mo_ccs: 3_936
+
+- name: The plan-specific pooled bill allocation ends after September 2027.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2027: 30}
+        immigration_status: {2027: CITIZEN}
+        employment_income: {2027: 28_800}
+        weekly_hours_worked: {2027: 35}
+      infant:
+        age: {2027: 1}
+        immigration_status: {2027: CITIZEN}
+        is_tax_unit_dependent: {2027: true}
+        childcare_hours_per_day: {2027: 8}
+        childcare_attending_days_per_month: {2027: 20}
+        mo_ccs_provider_type: {2027-09: LICENSED_CENTER, 2027-10: LICENSED_CENTER}
+      sibling:
+        age: {2027: 10}
+        immigration_status: {2027: CITIZEN}
+        is_tax_unit_dependent: {2027: true}
+    tax_units:
+      unit: {members: [parent, infant, sibling]}
+    spm_units:
+      unit:
+        members: [parent, infant, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+        mo_ccs_copay: {2027-09: 100, 2027-10: 100}
+    households:
+      home:
+        members: [parent, infant, sibling]
+        state_code: {2027: MO}
+        county: {2027: JACKSON_COUNTY_MO}
+  output:
+    # With a fixed $100 copay, September pays $12,000 / 12 - $100 = $900.
+    # October uses the default split and pays $12,000 / 2 / 12 - $100 = $400.
+    mo_ccs: {2027-09: 900, 2027-10: 400}

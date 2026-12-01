@@ -7,8 +7,9 @@
 # copay/daily_fee/{full,half,part}_unit by tier and the child's time unit;
 # monthly fee = sum over paying children of daily_fee * attending days.
 # A paying child is eligible, attends care (days > 0), and has no fee waiver.
-# From October 2024, the $1/year minimum ($1/12 per month) requires a paying
-# child in a TANF household or one with gross income below 25% of SMI.
+# Protective services waive the sliding fee for the family. The $1 annual
+# minimum applies when Temporary Assistance is the only income or gross
+# income is below 25% of state median income.
 #
 # 2025 values used below (test period 2025-01, which uses 2025 FPG to match the
 # Nov-2025 chart dollar bands and the 2025-10-01 copay schedule):
@@ -133,7 +134,7 @@
     # Full unit fee = $7.50/day. $7.50 * 20 * 1 = $150/mo.
     mo_ccs_copay: 150
 
-- name: Case 5, TANF-enrolled family pays only the minimum fee.
+- name: Case 5, TANF enrollment with earnings does not trigger the minimum fee.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -159,8 +160,8 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # TANF enrolled -> $1/year minimum = 1/12 = $0.0833/mo regardless of income.
-    mo_ccs_copay: 0.0833
+    # $24,000 / 12 = $2,000 exceeds the size-two SMI floor. $5 * 20 = $100.
+    mo_ccs_copay: 100
 
 - name: Case 6, very low income below 25 percent SMI pays only the minimum fee.
   period: 2025-01
@@ -887,3 +888,78 @@
     # The subsidy is min($120 * 20, $30,000 / 12) - $0 = $2,400.
     mo_ccs_copay: 0
     mo_ccs: 2_400
+
+- name: A protective services family with another child in care owes no minimum fee.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &family_with_two_children
+    people:
+      parent: {age: 30, is_full_time_student: true}
+      infant:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        receives_or_needs_protective_services: true
+      sibling: &ordinary_infant
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+    tax_units:
+      unit: {members: [parent, infant, sibling]}
+    spm_units:
+      unit: {members: [parent, infant, sibling]}
+    households:
+      home: {members: [parent, infant, sibling], state_code: MO}
+  output:
+    # The family waiver makes the $1 / 12 minimum fee $0.
+    mo_ccs_copay: 0
+
+- name: A TANF family of three with earnings owes the normal sliding fee.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *family_with_two_children
+    people:
+      parent: {age: 30, employment_income: 28_800, weekly_hours_worked: 35}
+      infant: *ordinary_infant
+      sibling: {<<: *ordinary_infant, age: 10, childcare_attending_days_per_month: 0}
+    spm_units:
+      unit: {members: [parent, infant, sibling], is_tanf_enrolled: true}
+  output:
+    # $28,800 / 12 = $2,400. One full-time infant at $5 * 20 days owes $100.
+    mo_ccs_copay: 100
+
+- name: A protective services family owes no copay under either state plan.
+  period: 2024-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        immigration_status: {2024: CITIZEN}
+        is_full_time_student: {2024: true}
+      infant:
+        age: {2024: 1}
+        immigration_status: {2024: CITIZEN}
+        is_tax_unit_dependent: {2024: true}
+        childcare_hours_per_day: {2024: 8}
+        childcare_attending_days_per_month: {2024: 20}
+        receives_or_needs_protective_services: {2024: true}
+        mo_ccs_provider_type: {2024-09: LICENSED_CENTER, 2024-10: LICENSED_CENTER}
+    tax_units:
+      unit: {members: [parent, infant]}
+    spm_units:
+      unit: {members: [parent, infant], spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}}
+    households:
+      home:
+        members: [parent, infant]
+        state_code: {2024: MO}
+        county: {2024: JACKSON_COUNTY_MO}
+  output:
+    # Both plans waive the $1 / 12 minimum fee, so each month's fee is $0.
+    mo_ccs_eligible: {2024-09: true, 2024-10: true}
+    mo_ccs_copay: {2024-09: 0, 2024-10: 0}

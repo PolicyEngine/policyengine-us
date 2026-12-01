@@ -12,8 +12,7 @@ class mo_ccs(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mo.dese.ccs
-        # Reimbursement is paid per child at a daily rate for each day of care,
-        # capped at the family's child care charges.
+        # Reimburse each child's days of care up to their provider charge.
         person = spm_unit.members
         daily_benefit = person("mo_ccs_maximum_daily_benefit", period)
         year = period.this_year
@@ -25,25 +24,40 @@ class mo_ccs(Variable):
         in_care = (is_child | eligible_child) & (days > 0)
         count_in_care = spm_unit.sum(in_care)
 
-        # Split a pooled bill among children with days of care. Use the existing
-        # shares for itemized bills or when no child has days of care.
-        child_count = spm_unit.sum(is_child)
-        even_share = spm_unit.project(unit_bill / max_(child_count, 1)) * is_child
-        itemized_bill = spm_unit.any(bill_share != even_share.astype(bill_share.dtype))
+        # Core tracks person inputs by year and simulation branch.
+        simulation = person.simulation
+        bill_holder = simulation.get_holder("pre_subsidy_childcare_expenses")
+        itemized_bill = year in bill_holder.get_input_periods(simulation.branch_name)
         use_attendance = (
             p.payment_rules_in_effect
             & (unit_bill > 0)
-            & ~itemized_bill
+            & (not itemized_bill)
             & (count_in_care > 0)
         )
         attending_share = spm_unit.project(unit_bill / max_(count_in_care, 1)) * in_care
-        monthly_bill_share = where(
-            spm_unit.project(use_attendance),
-            attending_share / MONTHS_IN_YEAR,
-            bill_share / MONTHS_IN_YEAR,
+        monthly_bill_share = (
+            where(spm_unit.project(use_attendance), attending_share, bill_share)
+            / MONTHS_IN_YEAR
         )
-        per_child_reimbursement = min_(daily_benefit * days, monthly_bill_share)
-        total_reimbursement = spm_unit.sum(per_child_reimbursement)
+
+        # Protective services waive the ordinary eligibility tests for that child.
+        protective = (
+            p.payment_rules_in_effect
+            & eligible_child
+            & person("mo_ccs_protective_services", period)
+        )
+        ordinary_eligible = (
+            spm_unit("mo_ccs_income_eligible", period)
+            & spm_unit("mo_ccs_activity_eligible", period)
+            & spm_unit("is_ccdf_asset_eligible", year)
+        )
+        covered = protective | (eligible_child & spm_unit.project(ordinary_eligible))
+        reimbursable = (not p.payment_rules_in_effect) | (covered & (days > 0))
+        reimbursement = where(
+            reimbursable, min_(daily_benefit * days, monthly_bill_share), 0
+        )
+        protective_reimbursement = spm_unit.sum(where(protective, reimbursement, 0))
+        ordinary_reimbursement = spm_unit.sum(where(protective, 0, reimbursement))
         copay = spm_unit("mo_ccs_copay", period)
 
         # Transitional Child Care families are funded at a reduced share of the
@@ -56,11 +70,6 @@ class mo_ccs(Variable):
         monthly_fpg = spm_unit("spm_unit_fpg", period)
         fpl_ratio = where(monthly_fpg > 0, adjusted_income / monthly_fpg, 0)
         funding_rate = p.transitional.funding_rate.calc(fpl_ratio)
-        # Protective-services cases use the full standard funding rate.
-        protective = spm_unit.any(person("mo_ccs_protective_services", period))
-        funding_rate = where(
-            p.payment_rules_in_effect & protective,
-            p.transitional.funding_rate.amounts[0],
-            funding_rate,
+        return protective_reimbursement + funding_rate * max_(
+            ordinary_reimbursement - copay, 0
         )
-        return funding_rate * max_(total_reimbursement - copay, 0)
