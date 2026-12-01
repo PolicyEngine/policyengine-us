@@ -574,3 +574,105 @@
     nh_fanf_countable_earned_income: 637.50
     # 1,022 - 637.50 = 384.50
     nh_fanf: 384.50
+
+- name: A dependent student's wages do not reduce the family's grant.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 16
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 18_000
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $18,000 / 12 = $1,500 excluded. The grant is $1,082 - $0.
+    nh_fanf_countable_earned_income_for_eligibility: 0
+    nh_fanf_countable_earned_income: 0
+    nh_fanf: 1_082
+
+- name: February receipt qualifies the family for recipient rules in March and April.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 16_848
+      child:
+        age:
+          2026: 16
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-02: true
+        spm_unit_cash_assets:
+          2026: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $1,404 x 50% = $702 < $1,082, and $3,000 < $5,000.
+    # The grant is $1,082 - $702 = $380 each month.
+    nh_fanf_countable_earned_income_for_eligibility:
+      2026-03: 702
+      2026-04: 702
+    nh_fanf_eligible:
+      2026-03: true
+      2026-04: true
+    nh_fanf:
+      2026-03: 380
+      2026-04: 380
+
+- name: Child support paid increases the family's grant.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 12_000
+        child_support_expense:
+          2026: 1_200
+      child:
+        age:
+          2026: 16
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $1,000 x 80% - $100 = $700 for eligibility. $1,000 x 50% - $100
+    # = $400 for the benefit. The grant is $1,082 - $400 = $682.
+    nh_fanf_countable_income_for_eligibility: 700
+    nh_fanf_countable_income: 400
+    nh_fanf: 682

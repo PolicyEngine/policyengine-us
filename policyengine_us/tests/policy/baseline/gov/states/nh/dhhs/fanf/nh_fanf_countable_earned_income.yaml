@@ -132,3 +132,34 @@
     # Child care (full-time, under 6): $200
     # Countable: 200 - 200 = 0
     nh_fanf_countable_earned_income: 0
+
+- name: Earnings of a 19-year-old full-time secondary student are excluded.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+      child:
+        age:
+          2026: 19
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 18_000
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # RSA 167:78 VI and 167:80 IV(b): exclude all $1,500 of monthly earnings.
+    nh_fanf_countable_earned_income: 0

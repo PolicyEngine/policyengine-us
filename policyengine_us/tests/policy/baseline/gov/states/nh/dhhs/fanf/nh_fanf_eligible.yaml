@@ -131,3 +131,20 @@
   output:
     # Pregnant woman qualifies for demographic eligibility
     nh_fanf_eligible: true
+
+- name: Eligibility uses the asset test for the benefit month.
+  period: 2026-03
+  input:
+    state_code:
+      2026: NH
+    age:
+      2026: 30
+    is_demographic_tanf_eligible: true
+    nh_fanf_income_eligible: true
+    is_tanf_enrolled:
+      2026-02: true
+    spm_unit_cash_assets:
+      2026: 3_000
+  output:
+    # February receipt makes the March limit $5,000. $3,000 < $5,000.
+    nh_fanf_eligible: true

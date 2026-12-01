@@ -118,3 +118,19 @@
   output:
     # $1,999 < $2,000 limit = eligible
     nh_fanf_resources_eligible: true
+
+- name: The recipient asset limit applies through the sixth month after receipt.
+  period: 2026-03
+  input:
+    state_code:
+      2026: NH
+    is_tanf_enrolled:
+      2025-09: true
+    spm_unit_cash_assets:
+      2026: 3_000
+  output:
+    # He-W 656.06(a): $3,000 < $5,000 in March (month six).
+    # In April (month seven), $3,000 exceeds the $1,000 applicant limit.
+    nh_fanf_resources_eligible:
+      2026-03: true
+      2026-04: false
