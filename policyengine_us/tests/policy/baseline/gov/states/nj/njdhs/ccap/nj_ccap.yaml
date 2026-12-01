@@ -1,7 +1,5 @@
 # nj_ccap: SPMUnit, float, MONTH
-# Per-child benefit = max(0, weekly_rate * 52/12 - copay_share)
-# Total benefit = min(sum of per-child rates * 52/12, max(expenses - copay, 0))
-# Follows pattern: benefit = min(actual_expenses - copay, max_reimbursement)
+# Monthly benefit = max(min(monthly bill, sum of monthly provider ceilings) - copay, 0).
 #
 # 2026 FPG: first_person = 15_960, additional = 5_680
 #   Family of 2: 21_640; Family of 3: 27_320
@@ -37,11 +35,8 @@
   output:
     # FPG family of 2: 21_640; FPL ratio = 30_000/21_640 = 1.386
     # 1 child FT at 101-200% -> copay = 30_000 * 0.02 / 12 = 50 (CC-236 06/24)
-    # annual copay = 600
-    # max weekly = 291.57 (center FT base preschool); annual = 291.57 * 52 = 15_161.64
-    # uncapped = max(14_000 - 600, 0) = 13_400
-    # annual benefit = min(13_400, 15_161.64) = 13_400
-    # monthly = 13_400 / 12 = 1_116.67
+    # CC-230 (02/25), p. 1: base full-time preschool ceiling = 1_262.50.
+    # min(14_000 / 12, 1_262.50) - 50 = 1_116.67.
     nj_ccap: 1_116.67
 
 - name: Case 2, ineligible family gets zero.
@@ -106,11 +101,9 @@
         state_code: NJ
   output:
     # FPL ratio = 15_000/21_640 = 0.693 -> copay waived ($0)
-    # max weekly = 291.57 (center FT base preschool); annual = 15_161.64
-    # uncapped = max(25_000 - 0, 0) = 25_000
-    # annual benefit = min(25_000, 15_161.64) = 15_161.64
-    # monthly = 15_161.64 / 12 = 1_263.47
-    nj_ccap: 1_263.47
+    # CC-230 (02/25), p. 1: base full-time preschool ceiling = 1_262.50.
+    # min(25_000 / 12, 1_262.50) - 0 = 1_262.50.
+    nj_ccap: 1_262.50
 
 - name: Case 4, zero expenses gives zero benefit.
   period: 2026-01
@@ -143,7 +136,7 @@
   output:
     nj_ccap: 0
 
-- name: Case 5, copay exceeds expenses gives zero benefit.
+- name: Case 5, part-time copay is deducted from the monthly bill.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -173,11 +166,8 @@
         state_code: NJ
   output:
     # FPL ratio = 42_000/21_640 = 1.941; 1 child PT at 101-200% -> 1% (CC-236 06/24)
-    # annual copay = 42_000 * 0.01 = 420
-    # uncapped = max(1_200 - 420, 0) = 780
-    # max weekly = 59.39 (approved home PT school age); annual = 59.39 * 52 = 3_088.28
-    # annual benefit = min(780, 3_088.28) = 780
-    # monthly = 780 / 12 = 65
+    # CC-230 (02/25), p. 3: approved home part-time school-age ceiling = 257.18.
+    # min(1_200 / 12, 257.18) - (42_000 * 0.01 / 12) = 65.
     nj_ccap: 65
 
 - name: Case 6, negative countable income does not inflate benefit.
@@ -210,24 +200,60 @@
         state_code: NJ
   output:
     # Negative income -> copay = 0
-    # max weekly = 291.57; annual = 15_161.64
-    # capped = min(15_000, 15_161.64) = 15_000
-    # benefit = max(15_000 - 0, 0) = 15_000
-    # monthly = 15_000 / 12 = 1_250
+    # CC-230 (02/25), p. 1: min(15_000 / 12, 1_262.50) - 0 = 1_250.
     nj_ccap: 1_250
 
 - name: Case 7, copay deducted from capped expense when expense exceeds max rate.
   period: 2026-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0.01
   input:
+    age: 0
     childcare_attending_days_per_month: 20
     nj_ccap_eligible: true
+    nj_ccap_eligible_child: true
     nj_ccap_copay: 100
-    nj_ccap_maximum_weekly_benefit: 200
+    nj_ccap_provider_type: LICENSED_CENTER
+    nj_ccap_grow_nj_kids_rating: NONE
     spm_unit_pre_subsidy_childcare_expenses: 20_000
     state_code: NJ
   output:
-    # Max monthly = 200 * 52 / 12 = 866.67
-    # Monthly expense 20_000 / 12 = 1_666.67 > monthly max -> capped = 866.67
-    # Benefit = max(866.67 - 100, 0) = 766.67
-    nj_ccap: 766.67
+    # CC-230 (02/25), p. 1: base full-time infant ceiling = 1_587.69.
+    # min(20_000 / 12, 1_587.69) - 100 = 1_487.69.
+    nj_ccap: 1_487.69
+
+- name: Full-time infant uses the published March and April ceilings.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 25
+        immigration_status: CITIZEN
+        is_full_time_student: true
+      infant:
+        age: 0
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+    tax_units:
+      family:
+        members: [parent, infant]
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      home:
+        members: [parent, infant]
+        state_code: NJ
+  output:
+    # The monthly bill is 24_000 / 12 = 2_000 and the copay is zero.
+    # CC-230 (02/25 and 03/26), p. 1: min(2_000, 1_587.69) in March
+    # and min(2_000, 1_591.66) in April.
+    nj_ccap:
+      2026-03: 1_587.69
+      2026-04: 1_591.66
+    # 3 * 1_587.69 + 9 * 1_591.66 = 19_088.01.
+    nj_child_care_subsidies: 19_088.01

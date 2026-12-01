@@ -37,6 +37,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -68,6 +69,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -110,6 +112,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -145,6 +148,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2, person3]
@@ -180,6 +184,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -223,6 +228,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -266,6 +272,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -315,6 +322,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -358,6 +366,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -390,6 +399,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -426,6 +436,7 @@
     spm_units:
       spm_unit:
         members: [parent, kid_in_care, kid_not_in_care]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [parent, kid_in_care, kid_not_in_care]
@@ -466,6 +477,7 @@
     spm_units:
       spm_unit:
         members: [parent, kid_in_care, kid_not_in_care]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [parent, kid_in_care, kid_not_in_care]
@@ -475,3 +487,62 @@
     # Only one attending child (PT) -> first child PT rate 1%.
     # monthly copay = 40_000 * 0.01 / 12 = 33.33
     nj_ccap_copay: 33.33
+
+- name: The monthly copay is capped for the smaller of two care bills.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_small_bill:
+        age: 25
+        immigration_status: CITIZEN
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 30_000
+      infant_small_bill:
+        age: 0
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+      parent_large_bill:
+        age: 25
+        immigration_status: CITIZEN
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 30_000
+      infant_large_bill:
+        age: 0
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+    tax_units:
+      small_bill:
+        members: [parent_small_bill, infant_small_bill]
+      large_bill:
+        members: [parent_large_bill, infant_large_bill]
+    spm_units:
+      small_bill:
+        members: [parent_small_bill, infant_small_bill]
+        spm_unit_pre_subsidy_childcare_expenses: 300
+      large_bill:
+        members: [parent_large_bill, infant_large_bill]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      small_bill:
+        members: [parent_small_bill, infant_small_bill]
+        state_code: NJ
+      large_bill:
+        members: [parent_large_bill, infant_large_bill]
+        state_code: NJ
+  output:
+    # CC-236 (03/26), p. 1: 30_000 * 0.04 / 12 = 100 for each family.
+    # The monthly bills are 300 / 12 = 25 and 12_000 / 12 = 1_000.
+    # N.J.A.C. 10:15-9.2(a)(4)(iii): min(100, 25) and min(100, 1_000).
+    nj_ccap_copay:
+      2026-04: [25, 100]
+    # Both bills are below the 1_591.66 ceiling (CC-230 (03/26), p. 1).
+    # The subsidies are 25 - 25 = 0 and 1_000 - 100 = 900.
+    nj_ccap:
+      2026-04: [0, 900]

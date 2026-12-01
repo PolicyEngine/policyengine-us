@@ -171,6 +171,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -205,6 +206,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -239,6 +241,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -858,11 +861,8 @@
     # Toddler (24 mo) FT base center = 326.56
     nj_ccap_maximum_weekly_benefit: [0, 326.56]
 
-    # max annual = 326.56 * 52 = 16_981.12
-    # uncapped = max(18_000 - 0, 0) = 18_000
-    # annual benefit = min(18_000, 16_981.12) = 16_981.12
-    # monthly = 16_981.12 / 12 = 1_415.09
-    nj_ccap: 1_415.09
+    # CC-230 (02/25), p. 1: min(18_000 / 12, 1_414.00) - 0 = 1_414.00.
+    nj_ccap: 1_414.00
 
 # === Mixed copay: 1 FT + 1 PT at 201%+ with second child PT ===
 
@@ -900,6 +900,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -1000,11 +1001,8 @@
     # Approved home FT infant = 139.39
     nj_ccap_maximum_weekly_benefit: [0, 139.39]
 
-    # max annual = 139.39 * 52 = 7_248.28
-    # uncapped = max(8_000 - 0, 0) = 8_000
-    # annual benefit = min(8_000, 7_248.28) = 7_248.28
-    # monthly = 7_248.28 / 12 = 604.02
-    nj_ccap: 604.02
+    # CC-230 (02/25), p. 3: min(8_000 / 12, 603.56) - 0 = 603.56.
+    nj_ccap: 603.56
 
 # === Redetermination activity threshold (20 hours) ===
 

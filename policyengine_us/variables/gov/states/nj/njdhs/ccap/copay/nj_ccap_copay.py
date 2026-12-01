@@ -12,6 +12,7 @@ class nj_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.NJ
     reference = (
+        "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_15%20CHILD%20CARE%20SERVICES.PDF#page=87",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/Copayment_Schedule.pdf#page=1",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=40",
     )
@@ -67,4 +68,7 @@ class nj_ccap_copay(Variable):
         has_cps_child = spm_unit.any(
             is_eligible_child & person("receives_or_needs_protective_services", period)
         )
-        return where(has_cps_child | (n_paying == 0), 0, countable_income * total_rate)
+        scheduled_copay = countable_income * total_rate
+        care_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        capped_copay = min_(scheduled_copay, max_(care_bill, 0))
+        return where(has_cps_child | (n_paying == 0), 0, capped_copay)

@@ -101,9 +101,8 @@
     # Copay: FPL ratio 3,000 / 1,803.33 = 1.66 (100-200% tier); one
     # full-time child (40 hours) -> 2% first-child rate before March 2026:
     # $3,000 * 0.02 = $60.
-    # Maximum: licensed center, full time, no rating, school age (16 years
-    # = 192 months) = $274.96/week * 52 / 12 = $1,191.49/month.
-    # Expenses: $12,000 / 12 = $1,000 < $1,191.49 -> capped at $1,000.
+    # CC-230 (02/25), p. 1: base full-time school-age ceiling = $1,190.56.
+    # Expenses: $12,000 / 12 = $1,000, below the monthly ceiling.
     # Benefit: $1,000 - $60 = $940.
     nj_ccap_eligible_child: [false, true]
     nj_ccap_countable_income: 3_000
