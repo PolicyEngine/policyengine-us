@@ -1,0 +1,11 @@
+description: Idaho counts a child below this age as a dependent child for Temporary Assistance for Families in Idaho.
+values:
+  2022-03-17: 18
+metadata:
+  unit: year
+  label: Idaho TAFI dependent child age limit
+  reference:
+    - title: "IDAPA 16.03.08 Temporary Assistance for Families in Idaho Program (2025 archive), §§ 010.06 and 125.01 #page 6,10"
+      href: https://adminrules.idaho.gov/rules/2025%20Archive/16/160308.pdf#page=6
+    - title: IDAPA 16.03.08 Federal Welfare Programs, § 101.01
+      href: https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=3

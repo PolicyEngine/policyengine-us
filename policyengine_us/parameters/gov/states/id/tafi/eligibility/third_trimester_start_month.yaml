@@ -1,0 +1,13 @@
+description: Idaho uses this pregnancy month as the start of the third trimester for Temporary Assistance for Families in Idaho.
+values:
+  2022-03-17: 7
+metadata:
+  unit: month
+  label: Idaho TAFI first month of the third trimester
+  reference:
+    - title: IDAPA 16.03.08 Temporary Assistance for Families in Idaho Program (2025 archive), § 125.03
+      href: https://adminrules.idaho.gov/rules/2025%20Archive/16/160308.pdf#page=10
+    - title: IDAPA 16.03.08 Federal Welfare Programs, § 101.03
+      href: https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=3
+    - title: NICHD What happens during prenatal visits?
+      href: https://www.nichd.nih.gov/health/topics/preconceptioncare/conditioninfo/prenatal-visits

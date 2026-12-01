@@ -101,3 +101,59 @@
   output:
     id_tafi_resources_eligible: false
     # $100,000 > $5,000 -> ineligible
+
+- name: Saleable second condo equity counts toward the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+    axes:
+      - - name: household_other_real_estate_equity
+          min: 5_000
+          max: 5_001
+          count: 2
+          period: 2026
+  output:
+    # The second condo produces no income. With $0 cash, $5,000 passes
+    # and $5,001 exceeds the limit. The passing grant is $309 - $0.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]
+
+- name: The combined cash and real estate total is compared in whole cents
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: 4_211.74
+        stock_assets: 769.20
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+    axes:
+      - - name: household_other_real_estate_equity
+          min: 19.06
+          max: 19.07
+          count: 2
+          period: 2026
+  output:
+    # $4,211.74 + $769.20 + $19.06 = $5,000, so the grant is $309 - $0.
+    # One more cent puts the household above the limit and the grant is $0.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]

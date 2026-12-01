@@ -1,6 +1,6 @@
 # Idaho TAFI Eligibility Tests
 # Per IDAPA 16.03.08.100-200:
-# - Demographic: Must have minor child (or be pregnant)
+# - Demographic: Must have a child under 18 or a qualifying pregnancy
 # - Immigration: Must be citizen or legal immigrant
 # - Resources: Must have assets <= $5,000
 # - Income: Grant standard must be positive
@@ -123,7 +123,7 @@
     id_tafi_eligible: true
     # Eligible, grant = 309 - 299 = $10
 
-- name: Case 7, pregnant adult with no child is eligible.
+- name: Case 7, pregnancy alone with no reported month is ineligible.
   period: 2025-01
   input:
     people:
@@ -138,10 +138,11 @@
         members: [person1]
         state_code: ID
   output:
-    id_tafi_eligible: true
-    # Pregnant -> demographic eligible
+    # The default month is 0, below 7. With no child, the grant is $0.
+    id_tafi_eligible: false
+    id_tafi: 0
 
-- name: Case 8, family with teenager student under 19 is eligible.
+- name: Case 8, an 18-year-old secondary student is ineligible.
   period: 2025-01
   input:
     people:
@@ -158,8 +159,9 @@
         members: [person1, person2]
         state_code: ID
   output:
-    id_tafi_eligible: true
-    # 18-year-old in school counts as dependent child
+    # Age 18 is outside the under-18 limit. With no eligible child, the grant is $0.
+    id_tafi_eligible: false
+    id_tafi: 0
 
 - name: Case 9, undocumented immigrant family is ineligible.
   period: 2025-01
@@ -181,3 +183,64 @@
   output:
     id_tafi_eligible: false
     # No citizen or legal immigrant in household
+
+- name: An 18-year-old secondary student does not qualify the family in June
+  period: 2026-06
+  input: &student_household
+    people:
+      parent:
+        age:
+          2026: 38
+      student:
+        age:
+          2026: 18
+        is_in_secondary_school:
+          2026: true
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: ID
+  output:
+    # Age 18 is outside the under-18 limit, so the grant is $0.
+    id_tafi_eligible: false
+    id_tafi: 0
+
+- name: An 18-year-old secondary student does not qualify the family in July
+  period: 2026-07
+  input: *student_household
+  output:
+    # Age 18 is outside the under-18 limit, so the grant is $0.
+    id_tafi_eligible: false
+    id_tafi: 0
+
+- name: Pregnancy alone qualifies from month seven
+  period: 2026-07
+  input:
+    people:
+      applicant:
+        age:
+          2026: 30
+        is_pregnant:
+          2026: true
+    spm_units:
+      unit:
+        members: [applicant]
+    households:
+      household:
+        members: [applicant]
+        state_code:
+          2026: ID
+    axes:
+      - - name: current_pregnancy_month
+          min: 3
+          max: 7
+          count: 2
+          period: 2026-07
+  output:
+    # Month 3 is below 7, so the grant is $0. At month 7 it is $309 - $0.
+    id_tafi_eligible: [false, true]
+    id_tafi: [0, 309]

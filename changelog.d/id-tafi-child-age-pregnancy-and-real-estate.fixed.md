@@ -1,0 +1,1 @@
+Fix Idaho TAFI eligibility by requiring a child under 18 or pregnancy in month seven or later and by counting equity in non-home real estate. A missing pregnancy month defaults to zero, so pregnancy alone requires a reported month.
