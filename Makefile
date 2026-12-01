@@ -52,7 +52,7 @@ REST_SPM_TESTS := $(TESTS)/core/test_spm_policy_family.py \
 # from its dry run and spreads their files over parallel runners by recent
 # CI times, splitting a long group into chunks. A process still runs files
 # of one group only, in this order, so none holds more than its group here.
-REST_PYTHON_GROUPS := cached-arrays heavy-a heavy-b core-heavy ss-calculator-engine ss-calculator-differential ss-history-engine ss-history-differential social-security-inputs core policy-parameters policy remaining-heavy remaining
+REST_PYTHON_GROUPS := cached-arrays heavy-a heavy-b core-heavy ss-calculator-engine ss-calculator-differential ss-history-engine ss-history-differential social-security-inputs core policy-parameters policy reform-benefit-lists remaining-heavy remaining
 REST_CACHED_ARRAY_TESTS := $(TESTS)/test_formulas_do_not_write_into_cached_arrays.py
 REST_HEAVY_A_TESTS := $(TESTS)/test_md_poverty_line_credit_invariants.py \
 	$(TESTS)/core/test_ald_determinism.py \
@@ -70,15 +70,16 @@ REST_CORE_HEAVY_TESTS := $(TESTS)/core/test_ssi_resource_deeming_invariants.py \
 	$(TESTS)/test_federal_credit_limit_order.py \
 	$(TESTS)/test_pinned_branch_credit_dependents.py \
 	$(TESTS)/test_pinned_tbs_sharing.py
-# Supplied-record calculator API checks load no national dataset. Keep each
-# file in a separate process so retained reform trees are released on exit.
+# Run supplied-record calculator API checks without a national dataset.
+# Release retained reform trees between the calculator and history groups.
 # Local macOS/Python 3.13.9, four numeric threads: peak RSS 2.98 GiB
 # through 13 cases before the 1,800-second cap; the previous complete
 # 18-case run recorded 3.06 GiB. CI reports the complete 20-case process.
 REST_SS_CALCULATOR_ENGINE_TESTS := $(TESTS)/unit/test_ss_calculator_engine.py
-# Local macOS/Python 3.13.9, four numeric threads: all eight cases passed
-# with 2.45 GiB peak RSS, below the ~10 GB per-process target above.
-REST_SS_CALCULATOR_DIFFERENTIAL_TESTS := $(TESTS)/unit/test_ss_calculator_differential.py
+# Compare calculator-off models and generated reported amounts together;
+# exclude both files from core through REST_LISTED_TESTS.
+REST_SS_CALCULATOR_DIFFERENTIAL_TESTS := $(TESTS)/unit/test_ss_calculator_differential.py \
+	$(TESTS)/core/test_ss_calculator_reference_invariants.py
 # History ingress/dated-policy and optional-route differential checks retain
 # reform trees. Keep each file in its own process on the existing Rest shards.
 # Local elapsed time and memory measurements are recorded in the PR.
@@ -96,6 +97,11 @@ REST_SOCIAL_SECURITY_PIA_RATIO_INPUT_TESTS := $(TESTS)/core/test_ss_pia_ratio_in
 # a default Microsimulation only to read parameters. Release their heap before
 # the remaining policy tests, rather than stacking both in the 13.9 GB group.
 REST_POLICY_PARAMETER_TESTS := $(TESTS)/policy/baseline/parameters
+# test_reform_benefit_lists.py builds a full system for each of four reforms,
+# one at a time. Local macOS run on a loaded host: 21 passed in 23.5 minutes
+# with 5.7 GiB peak RSS. Its own process keeps that heap apart from the systems
+# remaining-heavy retains (10.5 GiB peak RSS in release run 42082143005).
+REST_REFORM_BENEFIT_LIST_TESTS := $(TESTS)/test_reform_benefit_lists.py
 # The first four files retain three independent full systems (the two CTC
 # files share one). The last two use transient TX simulations and balance
 # elapsed time without warming the NY/AL pinned-system cache.
@@ -109,7 +115,7 @@ REST_LISTED_TESTS := $(REST_CACHED_ARRAY_TESTS) $(REST_HEAVY_A_TESTS) $(REST_HEA
 	$(REST_CORE_HEAVY_TESTS) $(REST_SS_CALCULATOR_ENGINE_TESTS) $(REST_SS_CALCULATOR_DIFFERENTIAL_TESTS) \
 	$(REST_SS_HISTORY_ENGINE_TESTS) $(REST_SS_HISTORY_DIFFERENTIAL_TESTS) \
 	$(REST_SOCIAL_SECURITY_INPUT_TESTS) $(REST_SOCIAL_SECURITY_PIA_RATIO_INPUT_TESTS) \
-	$(REST_POLICY_PARAMETER_TESTS) $(REST_REMAINING_HEAVY_TESTS)
+	$(REST_POLICY_PARAMETER_TESTS) $(REST_REFORM_BENEFIT_LIST_TESTS) $(REST_REMAINING_HEAVY_TESTS)
 REST_IGNORES := $(addprefix --ignore=,$(TESTS)/policy/contrib $(TESTS)/microsimulation $(REST_SPM_TESTS))
 # $(call rest_pytest,<group>,<paths>,<more paths to ignore>) is the pytest
 # command for one group. With REST_REPORT_DIR set, each group writes its own
@@ -362,6 +368,8 @@ test-other-python-rest-policy-parameters:
 	$(call rest_pytest,policy-parameters,$(REST_POLICY_PARAMETER_TESTS))
 test-other-python-rest-policy:
 	$(call rest_pytest,policy,$(TESTS)/policy,$(REST_LISTED_TESTS))
+test-other-python-rest-reform-benefit-lists:
+	$(call rest_pytest,reform-benefit-lists,$(REST_REFORM_BENEFIT_LIST_TESTS))
 test-other-python-rest-remaining-heavy:
 	$(call rest_pytest,remaining-heavy,$(REST_REMAINING_HEAVY_TESTS))
 test-other-python-rest-remaining:
