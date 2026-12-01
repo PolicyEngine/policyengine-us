@@ -1,1 +1,1 @@
-Round countable income to whole dollars when calculating Alabama Family Assistance grants and apply the $10 monthly minimum. Require countable income below the payment standard.
+Corrected Alabama Family Assistance by rounding countable income to whole dollars and applying the $10 full-month minimum to both financial eligibility and grants.

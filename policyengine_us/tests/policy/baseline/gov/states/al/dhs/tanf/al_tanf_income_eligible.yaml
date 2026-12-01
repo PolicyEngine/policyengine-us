@@ -2,7 +2,7 @@
 # Reference: Ala. Admin. Code r. 660-2-2 (Income r. .30, effective 05/15/2022;
 # Payment Standard r. .31; Grant Computation r. .32)
 # https://admincode.legislature.state.al.us/api/chapter/660-2-2
-# Income eligible if countable income is below the payment standard
+# Financial eligibility requires a full-month grant of at least $10.
 # Work expense deduction: the first 30% of gross earnings
 # Payment standards: $264 (1 person), $304 (2), $344 (3), $392 (4), $440 (5)
 
@@ -265,3 +265,13 @@
     al_tanf_income_eligible: false
     al_tanf_eligible: false
     al_tanf: 0
+
+- name: The existing payment floor excludes income at the standard in November 2009
+  period: 2009-11
+  input:
+    state_code: {2009: AL}
+    al_tanf_payment_standard: {2009-10: 190, 2009-11: 190, 2009-12: 190}
+    al_tanf_countable_income: {2009-10: 190, 2009-11: 190, 2009-12: 190}
+  output:
+    # $190 - $190 = $0, below the $10 minimum in all three months.
+    al_tanf_income_eligible: {2009-10: false, 2009-11: false, 2009-12: false}

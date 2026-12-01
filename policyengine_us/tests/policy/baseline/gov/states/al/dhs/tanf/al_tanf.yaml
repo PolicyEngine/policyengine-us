@@ -381,3 +381,91 @@
     # and $295. $304 minus those amounts gives $10 and $9.
     al_tanf_countable_income: [294.49, 294.50]
     al_tanf: [10, 0]
+
+- name: The full-month minimum is also a financial eligibility condition
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_528}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+    axes:
+      - - name: pension_income
+          period: 2026
+          count: 3
+          min: 3_528
+          max: 3_540
+  output:
+    # Monthly pensions of $294, $294.50, and $295 round to $294, $295, and $295.
+    # The $304 standard minus those amounts gives $10, $9, and $9.
+    # Only the first unit meets the $10 minimum for eligibility and payment.
+    al_tanf_countable_income: [294, 294.5, 295]
+    al_tanf: [10, 0, 0]
+    al_tanf_income_eligible: [true, false, false]
+    al_tanf_eligible: [true, false, false]
+
+- name: Round pension income after adding it across assistance-unit members
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 423}
+      child:
+        age: {2026: 5}
+        pension_income: {2026: 423}
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Two pensions of $423 / 12 = $35.25 total $70.50, which rounds to $71.
+    # The grant is $304 - $71 = $233.
+    al_tanf_countable_income: 70.5
+    al_tanf: 233
+
+- name: Negative countable income cannot raise the grant above the standard
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        al_tanf_countable_income: {2026-01: -1.5}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $304 - round(-$1.50) = $305, capped at $304, which meets the $10 minimum.
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 304
+
+- name: Round the grant budget from the June 1983 effective month
+  period: 1983-06
+  input:
+    state_code: {1983: AL}
+    al_tanf_payment_standard: {1983-05: 190, 1983-06: 190, 1983-07: 190}
+    al_tanf_countable_income: {1983-05: 70.5, 1983-06: 70.5, 1983-07: 70.5}
+    al_tanf_eligible: {1983-05: true, 1983-06: true, 1983-07: true}
+  output:
+    # With an assumed $190 standard, $190 - $70.50 = $119.50 before the rule.
+    # From June, $70.50 rounds to $71 and $190 - $71 = $119.
+    al_tanf: {1983-05: 119.5, 1983-06: 119, 1983-07: 119}
+
+- name: Apply the payment floor in the November 1997 effective month
+  period: 1997-11
+  input:
+    state_code: {1997: AL}
+    al_tanf_payment_standard: {1997-10: 190, 1997-11: 190, 1997-12: 190}
+    al_tanf_countable_income: {1997-10: 181, 1997-11: 181, 1997-12: 181}
+    al_tanf_eligible: {1997-10: true, 1997-11: true, 1997-12: true}
+  output:
+    # With an assumed $190 standard, $190 - $181 = $9.
+    # From November, $9 is below the $10 minimum and the grant is $0.
+    al_tanf: {1997-10: 9, 1997-11: 0, 1997-12: 0}
