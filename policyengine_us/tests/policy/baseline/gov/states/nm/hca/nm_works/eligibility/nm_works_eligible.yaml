@@ -58,6 +58,8 @@
     age: {2026: 30}
     state_code: {2026: NM}
     is_pregnant: {2026: true}
+    nm_works_pregnancy_medically_verified: {2026-10: true, 2026-11: true}
+    nm_works_unborn_child_eligible: {2026-10: true, 2026-11: true}
     current_pregnancy_month:
       2026-10: 2
   output:
@@ -76,6 +78,8 @@
     age: {2026: 30}
     state_code: {2026: NM}
     is_pregnant: {2026: true}
+    nm_works_pregnancy_medically_verified: {2026-08: true, 2026-09: true, 2026-10: true}
+    nm_works_unborn_child_eligible: {2026-08: true, 2026-09: true, 2026-10: true}
     current_pregnancy_month:
       2026-08: 6
       2026-09: 7
@@ -91,3 +95,60 @@
       2026-08: 0
       2026-09: 327
       2026-10: 327
+
+- name: Pregnancy-only benefit group excludes an unrelated adult
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 7
+        nm_works_pregnancy_medically_verified: true
+        nm_works_unborn_child_eligible: true
+      roommate:
+        age: 43
+        tanf_gross_earned_income: 2_000
+        tanf_gross_unearned_income: 1_000
+        bank_account_assets: 3_000
+    spm_units:
+      group: {members: [applicant, roommate]}
+    households:
+      home: {members: [applicant, roommate], state_code: NM}
+  output:
+    # The applicant has $0 countable income and cash. One person's $327
+    # standard minus $0 pays $327.
+    nm_works_countable_liquid_resources: 0
+    nm_works_gross_income: 0
+    nm_works_countable_income: 0
+    nm_works_maximum_benefit: 327
+    nm_works_eligible: true
+    nm_works: 327
+
+- name: Pregnancy-only benefit group includes the co-resident father
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 7, 2026-02: 8}
+        nm_works_pregnancy_medically_verified: {2026-01: true, 2026-02: true}
+        nm_works_unborn_child_eligible: {2026-01: true, 2026-02: true}
+      father:
+        age: 43
+        nm_works_is_unborn_child_father: {2026-01: true, 2026-02: true}
+        tanf_gross_earned_income: {2026-02: 325}
+        tanf_gross_unearned_income: {2026-02: 100}
+    spm_units:
+      family: {members: [applicant, father]}
+    households:
+      home: {members: [applicant, father], state_code: NM}
+  output:
+    # January's two-person grant is $439 - $0 = $439.
+    # February disregards $225 + 50% of ($325 - $225) = $275.
+    # Net income is $325 - $275 + $100 = $150, so the grant is $289.
+    nm_works_maximum_benefit: {2026-01: 439, 2026-02: 439}
+    nm_works_countable_income: {2026-01: 0, 2026-02: 150}
+    nm_works_eligible: {2026-01: true, 2026-02: true}
+    nm_works: {2026-01: 439, 2026-02: 289}

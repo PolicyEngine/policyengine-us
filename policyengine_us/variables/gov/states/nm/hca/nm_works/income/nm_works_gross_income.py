@@ -10,4 +10,10 @@ class nm_works_gross_income(Variable):
     reference = "https://www.srca.nm.gov/parts/title08/08.102.0520.html"
     defined_for = StateCode.NM
 
-    adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+    def formula(spm_unit, period):
+        person = spm_unit.members
+        member = person("nm_works_benefit_group_member", period)
+        income = add(
+            person, period, ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+        )
+        return spm_unit.sum(where(member, income, 0))

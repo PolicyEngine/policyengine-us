@@ -1,0 +1,140 @@
+- name: Age 20 student in state-regulated special education with a valid IEP
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        nm_works_high_school_enrolled: {2026-01: true, 2026-02: true}
+        nm_works_receives_special_education: {2026-01: true, 2026-02: false}
+        has_individualized_education_program: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # At 20, only the special-education route applies. January's
+    # two-person grant is $439 - $0. February's is $0.
+    nm_works_demographic_eligible: {2026-01: true, 2026-02: false}
+    nm_works: {2026-01: 439, 2026-02: 0}
+
+- name: Special education qualifies at 21 and ends at 22
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: 21
+        monthly_age: {2026-01: 21, 2026-02: 22}
+        nm_works_has_qualifying_caretaker: {2026-01: true, 2026-02: true}
+        nm_works_high_school_enrolled: {2026-01: true, 2026-02: true}
+        nm_works_receives_special_education: {2026-01: true, 2026-02: true}
+        has_individualized_education_program: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # 21 < 22, so January pays $439 - $0. At 22, the grant is $0.
+    nm_works: {2026-01: 439, 2026-02: 0}
+
+- name: Standalone vocational training is outside the statutory school route
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: {2026: 18}
+        nm_works_has_qualifying_caretaker: true
+        is_in_secondary_school: true
+        nm_works_high_school_enrolled: false
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # Age 18 needs high school or qualifying special education. Neither route
+    # applies, so the grant is $0.
+    nm_works_demographic_eligible: false
+    nm_works: 0
+
+- name: Regular student remains eligible through graduation month
+  period: 2026-06
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: {2026: 18}
+        nm_works_has_qualifying_caretaker: {2026-06: true, 2026-07: true}
+        nm_works_high_school_enrolled: {2026-06: true, 2026-07: false}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # June graduation permits $439 - $0. July is past graduation and pays $0.
+    nm_works: {2026-06: 439, 2026-07: 0}
+
+- name: Regular student remains eligible through the 19th birthday month
+  period: 2026-06
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: {2026: 19}
+        monthly_age: {2026-05: 18, 2026-06: 19, 2026-07: 19}
+        nm_works_has_qualifying_caretaker: {2026-06: true, 2026-07: true}
+        nm_works_high_school_enrolled: {2026-06: true, 2026-07: true}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # The 18-to-19 transition in June permits $439 - $0. July pays $0.
+    nm_works: {2026-06: 439, 2026-07: 0}
+
+- name: Pregnant minor living alone cannot qualify through her own age
+  period: 2026-01
+  input:
+    age: 17
+    state_code: NM
+    is_pregnant: true
+    current_pregnancy_month: 2
+    nm_works_pregnancy_medically_verified: true
+    nm_works_unborn_child_eligible: true
+  output:
+    # No caretaker lives with her and 2 < 7. Both routes fail and pay $0.
+    nm_works_demographic_eligible: false
+    nm_works: 0
+
+- name: Early pregnancy does not disqualify a parent with a child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_pregnant: true, current_pregnancy_month: 2}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # The child route applies at age 5, so the grant is $439 - $0.
+    nm_works: 439
+
+- name: Late pregnancy alone requires medical verification and an eligible child if born
+  period: 2026-01
+  input:
+    age: 30
+    state_code: NM
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 7, 2026-02: 8, 2026-03: 9}
+    nm_works_pregnancy_medically_verified: {2026-01: false, 2026-02: true, 2026-03: true}
+    nm_works_unborn_child_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+  output:
+    # Each missing condition bars January or February. March pays $327 - $0.
+    nm_works_demographic_eligible: {2026-01: false, 2026-02: false, 2026-03: true}
+    nm_works: {2026-01: 0, 2026-02: 0, 2026-03: 327}

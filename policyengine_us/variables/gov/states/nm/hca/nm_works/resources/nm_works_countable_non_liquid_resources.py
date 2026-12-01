@@ -10,12 +10,9 @@ class nm_works_countable_non_liquid_resources(Variable):
     quantity_type = STOCK
     reference = (
         "https://www.srca.nm.gov/parts/title08/08.102.0510.html",
-        "https://www.hca.nm.gov/wp-content/uploads/TANF-Final-State-Plan-2024-to-2026.pdf#page=20",
+        "https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/hb0122.pdf#page=6",
     )
     defined_for = StateCode.NM
 
-    def formula_2024_07_01(spm_unit, period):
-        # 8.102.510.8 and 8.102.510.9(A) NMAC count available real property by equity.
-        return spm_unit.household(
-            "household_other_real_estate_equity", period.this_year
-        )
+    def formula(spm_unit, period):
+        return max_(spm_unit("nm_works_available_real_estate_equity", period), 0)

@@ -1,1 +1,1 @@
-Count non-home real estate equity toward the New Mexico Works non-liquid resource limit. Limit eligibility based on pregnancy alone to the last trimester.
+Corrected New Mexico Works eligibility for dependent children and pregnancy-only applicants and counted available nonexempt real estate equity by benefit group and month.
