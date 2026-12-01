@@ -114,3 +114,58 @@
     id_tafi_countable_earned_income: 60
     # Monthly earned: 1,200 / 12 = 100
     # 60% counted: 100 * 0.60 = 60
+
+- name: Secondary-school dependent's wages are excluded
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+      child:
+        age: 17
+        is_in_k12_school: false
+        is_in_secondary_school: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # Exclude all $2,400 / 12 = $200 in monthly wages. The grant is $309.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: K-12 dependent's wages are excluded and a minor head's wages count
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 38
+      student:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      minor_parent:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_412
+      infant:
+        age: 1
+    spm_units:
+      adult_unit:
+        members: [adult, student]
+      minor_parent_unit:
+        members: [minor_parent, infant]
+    households:
+      adult_household:
+        members: [adult, student]
+        state_code: ID
+      minor_parent_household:
+        members: [minor_parent, infant]
+        state_code: ID
+  output:
+    # Exclude the dependent's $200/month. Count $2,412 / 12 x 60% = $120.60 for the minor head.
+    id_tafi_countable_earned_income: [0, 120.60]

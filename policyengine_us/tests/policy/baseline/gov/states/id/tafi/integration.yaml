@@ -146,7 +146,7 @@
 
     id_tafi: 129
 
-- name: Case 5, small benefit from high unearned income.
+- name: Case 5, calculated grant is below the payment minimum.
   period: 2025-01
   input:
     people:
@@ -175,7 +175,8 @@
     # Grant = 309 - 0 - 302 = 7
     id_tafi_grant_standard: 7
 
-    id_tafi: 7
+    # The $7 grant is below the $10 payment minimum.
+    id_tafi: 0
 
 - name: Case 6, large family with low income receives maximum benefit.
   period: 2025-01
