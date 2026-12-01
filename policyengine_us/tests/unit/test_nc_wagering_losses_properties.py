@@ -24,10 +24,8 @@ without gambling, and with the AGI PolicyEngine computes):
 - with the AGI PolicyEngine computes, gambling never lowers North Carolina
   taxable income.
 
-The 2026 section 165(d) check and the modeled-AGI check depend on the federal
-treatment fixed in PolicyEngine/policyengine-us#9637: gross income counts
-gambling winnings, and the federal deduction has the 90% share. Both failed
-before that fix.
+The modeled-AGI check uses federal gross income, which includes gambling
+winnings.
 """
 
 import itertools

@@ -22,8 +22,9 @@ class nc_wagering_losses_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nc.tax.income.deductions.itemized
-        # The federal deduction is the amount allowed under section 165(d).
+        # Apply section 165(d) as adopted by North Carolina.
         # PolicyEngine deducts no wagering losses in arriving at AGI.
-        return p.wagering_losses.in_effect * tax_unit(
-            "wagering_losses_deduction", period
-        )
+        losses = tax_unit_non_dep_add(tax_unit, period, ["gambling_losses"])
+        winnings = tax_unit_non_dep_add(tax_unit, period, ["gambling_winnings"])
+        deductible_losses = min_(p.wagering_losses.rate * losses, winnings)
+        return p.wagering_losses.in_effect * max_(0, deductible_losses)

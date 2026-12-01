@@ -1,8 +1,7 @@
 # N.C. Gen. Stat. 105-153.5(a)(2)e, added by S.L. 2026-41 section 44.2 for
 # taxable years beginning on or after January 1, 2025: the wagering losses
 # allowed under 26 U.S.C. 165(d), to the extent not deducted in arriving at
-# AGI (Form D-400 Schedule A line 9 for 2025, per NCDOR's notice of July 23,
-# 2026 and its FAQs of September 11, 2026).
+# AGI (Form D-400 Schedule A line 9 for 2025, per NCDOR's updated notice).
 
 - name: No deduction before 2025.
   period: 2024
@@ -124,8 +123,7 @@
         state_code: NC
   output:
     # P.L. 119-21 section 70114, in North Carolina's July 5, 2025 Code:
-    # 0.9 * 8,000 = 7,200, below the 10,000 of winnings. Depends on the
-    # federal deduction applying the 90% (PolicyEngine/policyengine-us#9637).
+    # 0.9 * 8,000 = 7,200, below the 10,000 of winnings.
     nc_wagering_losses_deduction: 7_200
 
 - name: A dependent's gambling is not on the parent's return.
@@ -146,9 +144,7 @@
         members: [head, child]
         state_code: NC
   output:
-    # Federal gross income leaves out dependents' income, so their wagering
-    # losses cannot be deducted on the parent's return. Depends on the
-    # federal deduction counting only the head and spouse.
+    # The parent's return has no wagering gains or losses of its own.
     nc_wagering_losses_deduction: 0
 
 - name: No deduction outside North Carolina.
@@ -278,3 +274,37 @@
     nc_wagering_losses_deduction: 10_000
     # $20,000 capped mortgage interest + $10,000 wagering losses = $30,000.
     nc_itemized_deductions: 30_000
+
+- name: Federal-only rate change preserves North Carolina's adopted rate.
+  period: 2026
+  input:
+    state_code: NC
+    gambling_winnings: 10_000
+    gambling_losses: 8_000
+    gov.irs.deductions.itemized.wagering_losses.rate: 1
+  output:
+    # Federal: min(1 * 8,000, 10,000) = 8,000.
+    wagering_losses_deduction: 8_000
+    # North Carolina: min(0.9 * 8,000, 10,000) = 7,200.
+    nc_wagering_losses_deduction: 7_200
+    nc_itemized_deductions: 7_200
+
+- name: Negative loss input yields zero deductible loss.
+  period: 2025
+  input:
+    state_code: NC
+    gambling_winnings: 1_000
+    gambling_losses: -100
+  output:
+    # max(0, min(1 * -100, 1,000)) = 0.
+    nc_wagering_losses_deduction: 0
+
+- name: Negative winnings input yields zero deductible loss.
+  period: 2025
+  input:
+    state_code: NC
+    gambling_winnings: -100
+    gambling_losses: 1_000
+  output:
+    # max(0, min(1 * 1,000, -100)) = 0.
+    nc_wagering_losses_deduction: 0

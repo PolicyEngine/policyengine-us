@@ -4,6 +4,10 @@ values:
     - charitable_deduction
     - medical_expense_deduction
     - nc_claim_of_right_deduction
+  2025-01-01:
+    - charitable_deduction
+    - medical_expense_deduction
+    - nc_claim_of_right_deduction
     - nc_wagering_losses_deduction
 metadata:
   unit: list
@@ -16,3 +20,5 @@ metadata:
       href: https://www.ncdor.gov/2021-d-401-individual-income-tax-instructions/open#page=20
     - title: "2025 Form D-401 instructions, Form D-400 Schedule A lines 6 through 10 #page 20-21"
       href: https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open#page=20
+    - title: "S.L. 2026-41, Section 44.2 #page 607-608"
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf#page=607

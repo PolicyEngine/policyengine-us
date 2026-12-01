@@ -1,1 +1,1 @@
-Allow North Carolina taxpayers to itemize federally deductible wagering losses starting in tax year 2025 under G.S. 105-153.5(a)(2)e.
+Allow North Carolina taxpayers to itemize wagering losses under the state's adopted federal rules starting in tax year 2025.
