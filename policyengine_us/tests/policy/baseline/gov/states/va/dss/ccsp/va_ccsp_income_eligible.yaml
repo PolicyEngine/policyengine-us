@@ -247,3 +247,19 @@
     va_ccsp_income_eligible: true
     hhs_smi:
       2026: 94_633.56
+
+- name: Enrolled Virginia family one cent apart around the FY2026 limit.
+  period: 2026
+  input:
+    state_code: VA
+    spm_unit_size: 2
+    va_ccsp_enrolled: true
+    va_ccsp_income_test_waived: false
+    va_ccsp_countable_income:
+      2026-01: 6_703.21
+      2026-02: 6_703.22
+  output:
+    # The monthly limit is $139,167 * 0.68 * 0.85 / 12 = $6,703.2105.
+    va_ccsp_income_eligible:
+      2026-01: true
+      2026-02: false
