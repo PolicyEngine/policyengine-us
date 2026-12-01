@@ -8,25 +8,20 @@ class itemized_medical_expenses_applied_exclusion(Variable):
     unit = USD
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/162#l_3",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec162.htm",
         "https://www.irs.gov/instructions/i1040sca",
     ]
     documentation = (
-        "Premiums actually excluded by the federal medical expense formula. "
-        "A caller-supplied subtotal bypasses that formula, so no exclusion "
-        "was applied, unless the caller also supplies this amount: all the "
-        "premiums, medical and long-term care, that a supplied Schedule A "
-        "subtotal already leaves out because they were taken as the "
-        "self-employed health insurance deduction, taken from the head's and "
-        "spouse's medical insurance premiums first. In a simulation with "
-        "several tax units, supply it for each of them, since a formula "
-        "variable supplied for some units is 0 for the rest. States retaining "
-        "gross paid medical costs restore this amount; Montana's 2021-2023 "
-        "schedule uses it to take only the medical premiums still inside the "
-        "subtotal out of line 1. Premium inputs use payer attribution, "
-        "including family coverage paid by a filer. The required "
-        "policyengine-core>=3.32.27 clears input provenance on deletion, so "
-        "recalculating a deleted subtotal also restores its applied exclusion."
+        "Filer medical and eligible long-term care premiums excluded by the "
+        "federal subtotal. Supply this amount alongside a caller-supplied "
+        "subtotal that already leaves out premiums deducted through the "
+        "self-employed health insurance deduction. Allocate it to the filers' "
+        "medical premiums first. States retaining gross paid costs restore "
+        "the exclusion. A legacy supplied subtotal can include dependents' "
+        "medical premiums. Its accompanying exclusion can include their "
+        "deducted amounts, which Montana and New Jersey identify as the "
+        "amount above the filers' own computed exclusion, capped by the "
+        "dependents' computed medical exclusion."
     )
 
     def formula(tax_unit, period, parameters):
@@ -34,4 +29,13 @@ class itemized_medical_expenses_applied_exclusion(Variable):
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
             return 0
-        return tax_unit("itemized_medical_expenses_excluded_premiums", period)
+        # Medical insurance premiums and eligible long-term care premiums the
+        # self-employed health insurance deduction took.
+        return add(
+            tax_unit,
+            period,
+            [
+                "itemized_medical_expenses_excluded_premiums",
+                "itemized_medical_expenses_excluded_long_term_care_premiums",
+            ],
+        )

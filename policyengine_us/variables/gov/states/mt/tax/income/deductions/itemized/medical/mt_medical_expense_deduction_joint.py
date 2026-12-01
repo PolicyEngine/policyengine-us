@@ -36,7 +36,20 @@ class mt_medical_expense_deduction_joint(Variable):
             filer_premiums = tax_unit_non_dep_sum(
                 "medical_expense_health_insurance_premiums", tax_unit, period
             )
-            excluded = tax_unit("itemized_medical_expenses_applied_exclusion", period)
+            if has_input_for_period(
+                tax_unit.simulation, "itemized_medical_expenses", period
+            ) or has_input_for_period(
+                tax_unit.simulation,
+                "itemized_medical_expenses_applied_exclusion",
+                period,
+            ):
+                excluded = tax_unit(
+                    "itemized_medical_expenses_applied_exclusion", period
+                )
+            else:
+                excluded = tax_unit(
+                    "itemized_medical_expenses_excluded_premiums", period
+                )
             premiums_in_subtotal = filer_premiums - min_(
                 filer_premiums, max_(0, excluded)
             )
