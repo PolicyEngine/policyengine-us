@@ -6,6 +6,7 @@ class is_ssi_eligible(Variable):
     entity = Person
     label = "Is SSI eligible person"  # without income test
     definition_period = MONTH
+    reference = "https://www.ecfr.gov/current/title-20/section-416.211"
 
     def formula(person, period, parameters):
         abd_person = person("is_ssi_aged_blind_disabled", period)
@@ -16,3 +17,13 @@ class is_ssi_eligible(Variable):
         meets_immigration_status = is_qualified_noncitizen | is_citizen
 
         return abd_person & meets_resource_test & meets_immigration_status
+
+    def formula_1974_01_01(person, period, parameters):
+        # A true incarceration flag represents residence for the full month.
+        incarcerated = person("is_incarcerated", period)
+        medicaid_facility = person(
+            "ssi_lives_in_medical_treatment_facility", period
+        ) & person("ssi_medicaid_pays_majority_of_care", period)
+        return is_ssi_eligible.formula(person, period, parameters) & (
+            ~incarcerated | medicaid_facility
+        )

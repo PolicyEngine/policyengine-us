@@ -1,0 +1,1 @@
+Exclude people incarcerated for a full month from federal SSI and state supplements that use federal SSI eligibility. Preserve the reduced SSI payment for qualifying Medicaid-paid medical facility stays.
