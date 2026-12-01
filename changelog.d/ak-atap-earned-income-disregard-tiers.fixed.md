@@ -1,1 +1,1 @@
-Apply Alaska Temporary Assistance Program earned income disregard tiers after the first 12 months of earnings while receiving assistance.
+Applied Alaska ATAP’s earned income disregard tiers using individual receipt and qualifying earnings history.

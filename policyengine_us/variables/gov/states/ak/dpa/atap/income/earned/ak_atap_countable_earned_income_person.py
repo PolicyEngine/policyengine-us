@@ -1,3 +1,6 @@
+from policyengine_us.variables.gov.states.ak.dpa.atap.income.earned.ak_atap_earnings_month_status import (
+    AKATAPEarningsMonthStatus as EarningsMonthStatus,
+)
 from policyengine_us.model_api import *
 
 
@@ -12,47 +15,92 @@ class ak_atap_countable_earned_income_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dpa.atap.income
-        gross_earned = person("tanf_gross_earned_income", period)
-        is_enrolled = person.spm_unit("is_tanf_enrolled", period)
-
-        new_applicant_countable = max_(
-            gross_earned - p.deductions.initial_work_deduction, 0
+        history_months, recent_receipt, has_history = _earnings_history(person, period)
+        established_months = person("ak_atap_prior_earnings_months", period)
+        qualifying_months = where(
+            established_months >= 0, established_months, history_months
         )
 
-        after_flat = max_(gross_earned - p.work_incentive.flat, 0)
+        # Preserve the estimate for households without any supplied history.
+        current_enrollment = person.spm_unit("is_tanf_enrolled", period)
+        use_incentive = person("ak_atap_work_incentive_eligible_person", period) & (
+            recent_receipt | (~has_history & current_enrollment)
+        )
+
         rate = p.work_incentive.rate
         later_rates = p.work_incentive.later_rates
-        if later_rates.thresholds and is_enrolled.any():
-            simulation = person.simulation
-            # Count supplied monthly history so carried-forward enrollment
-            # does not create additional months of receipt.
-            prior_months = {
-                month
-                for variable in ("is_tanf_enrolled", "receives_tanf")
-                for month in simulation.get_holder(variable).get_input_periods(
-                    simulation.branch_name
-                )
-                if month.unit == MONTH
-                and month.size == 1
-                and month.start < period.start
-            }
-            first_later_threshold = later_rates.thresholds[0]
-            if len(prior_months) >= first_later_threshold:
-                months_with_earnings = person.filled_array(0, dtype=int)
-                for month in sorted(prior_months):
-                    enrolled = person.spm_unit("is_tanf_enrolled", month)
-                    if enrolled.any():
-                        earned = person("tanf_gross_earned_income", month)
-                        months_with_earnings += enrolled & (earned > 0)
+        if later_rates.thresholds:
+            rate = where(
+                qualifying_months >= later_rates.thresholds[0],
+                later_rates.calc(qualifying_months),
+                rate,
+            ).astype(np.float32)
 
-                rate = where(
-                    months_with_earnings >= first_later_threshold,
-                    later_rates.calc(months_with_earnings),
-                    rate,
-                ).astype(after_flat.dtype)
+        gross_earned = person("tanf_gross_earned_income", period)
+        initial = max_(gross_earned - p.deductions.initial_work_deduction, 0)
+        after_flat = max_(gross_earned - p.work_incentive.flat, 0)
+        return where(use_incentive, after_flat - after_flat * rate, initial)
 
-        percent_disregard = after_flat * rate
-        continuing_countable = max_(
-            gross_earned - p.work_incentive.flat - percent_disregard, 0
+
+def _prior_input_months(person, period, variable):
+    simulation = person.simulation
+    return {
+        month
+        for month in simulation.get_holder(variable).get_input_periods(
+            simulation.branch_name
         )
-        return where(is_enrolled, continuing_countable, new_applicant_countable)
+        if month.unit == MONTH and month.size == 1 and month.start < period.start
+    }
+
+
+def _earnings_history(person, period):
+    payment_months = _prior_input_months(
+        person, period, "ak_atap_received_benefits_person"
+    ) | _prior_input_months(person, period, "receives_tanf")
+    enrollment_months = _prior_input_months(person, period, "is_tanf_enrolled")
+    status_months = _prior_input_months(person, period, "ak_atap_earnings_month_status")
+    months_with_earnings = person.filled_array(0, dtype=int)
+    recent_receipt = person.filled_array(False)
+    has_history = person.filled_array(False)
+    # Section 45.480(a) looks back four full months, excluding this month.
+    first_recent_month = period.offset(-4).start
+
+    for month in sorted(payment_months | enrollment_months | status_months):
+        alaska = person.household("state_code", month.this_year) == StateCode.AK
+        if month in payment_months:
+            paid = person("ak_atap_received_benefits_person", month)
+        elif month in enrollment_months:
+            paid = person.spm_unit("is_tanf_enrolled", month) & person(
+                "ak_atap_work_incentive_eligible_person", month
+            )
+        else:
+            paid = person.filled_array(False)
+
+        if month in status_months:
+            status = person("ak_atap_earnings_month_status", month)
+            no_payment = (status == EarningsMonthStatus.BELOW_MINIMUM_PAYMENT) | (
+                status == EarningsMonthStatus.PAYMENT_REFUSED
+            )
+            excluded = (status == EarningsMonthStatus.SUSPENDED) | (
+                status == EarningsMonthStatus.INELIGIBLE
+            )
+            paid = paid & ~no_payment & ~excluded
+            qualifies = (
+                paid
+                | no_payment
+                | (status == EarningsMonthStatus.DEDUCTION_DENIED)
+                | (status == EarningsMonthStatus.PENALTY)
+            )
+            has_history |= status != EarningsMonthStatus.UNREPORTED
+        else:
+            qualifies = paid
+
+        if month in payment_months or month in enrollment_months:
+            has_history[:] = True
+        if month.start >= first_recent_month:
+            recent_receipt |= alaska & paid
+        if (alaska & qualifies).any():
+            earned = person("tanf_gross_earned_income", month)
+            months_with_earnings += alaska & qualifies & (earned > 0)
+
+    return months_with_earnings, recent_receipt, has_history

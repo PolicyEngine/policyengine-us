@@ -155,10 +155,243 @@
     households:
       household:
         members: [adult, child]
-        state_code: AK
+        state_code: {2025: AK, 2026: AK}
   output:
     # Monthly wages are $9,600 / 12 = $800. The child has no earnings.
     # Twelve prior months with assistance and earnings give a 25% disregard.
     # Countable income is ($800 - $150) * (1 - 0.25) = $487.50.
     ak_atap_countable_earned_income_person: [487.5, 0]
     ak_atap_countable_income: 487.5
+
+- name: Payment below $10 advances the tier and can make the unit ineligible
+  period: 2026-01
+  input:
+    people:
+      adult:
+        <<: &earner {age: 30, rent: 18_000, employment_income_before_lsr: {2025: 9_600, 2026: 9_600}}
+        unemployment_compensation: {2026: 17_400}
+        ak_atap_earnings_month_status: {2025-01: BELOW_MINIMUM_PAYMENT}
+      child: &child {age: 8}
+    spm_units: &eleven_payments
+      unit:
+        members: [adult, child]
+        receives_tanf:
+          <<: &paid_feb_dec {
+            2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+            2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true,
+            2025-10: true, 2025-11: true, 2025-12: true}
+          2025-01: false
+          2026-01: true
+    households: &alaska
+      home: {members: [adult, child], state_code: {2025: AK, 2026: AK}}
+  output: &ineligible_at_tier_two
+    # The January 2025 amount is ($1,857 - $1,840) * $821 / $1,857, about $7.52.
+    # The January 2026 countable earnings are ($800 - $150) * 75% = $487.50.
+    # $487.50 + $17,400 / 12 = $1,937.50, above the $1,908 need standard.
+    ak_atap_countable_earned_income_person: [487.5, 0]
+    ak_atap_countable_income: 1937.5
+    ak_atap_net_income_eligible: false
+
+- name: Refused payment while eligible advances the tier
+  period: 2026-01
+  input:
+    people:
+      adult:
+        <<: *earner
+        unemployment_compensation: {2026: 17_400}
+        ak_atap_earnings_month_status: {2025-01: PAYMENT_REFUSED}
+      child: *child
+    spm_units: *eleven_payments
+    households: *alaska
+  # Twelve qualifying months give ($800 - $150) * 75% = $487.50.
+  output: *ineligible_at_tier_two
+
+- name: A month with an earnings deduction denial advances the tier
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *earner, ak_atap_earnings_month_status: {2025-01: DEDUCTION_DENIED}}
+      child: *child
+    spm_units: *eleven_payments
+    households: *alaska
+  output: &tier_two
+    # Eleven paid months plus one other qualifying month give ($800 - $150) * 75% = $487.50.
+    ak_atap_countable_earned_income_person: [487.5, 0]
+
+- name: A month with a penalty and earnings advances the tier
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *earner, ak_atap_earnings_month_status: {2025-01: PENALTY}}
+      child: *child
+    spm_units: *eleven_payments
+    households: *alaska
+  # Twelve qualifying months give ($800 - $150) * 75% = $487.50.
+  output: *tier_two
+
+- name: Suspension, ineligibility and zero earnings do not advance the tier
+  period: 2026-01
+  input:
+    people:
+      adult:
+        <<: *earner
+        employment_income_before_lsr: {2024: 9_600, 2025: 9_600, 2026: 9_600}
+        ak_atap_earnings_month_status: {2025-01: SUSPENDED, 2025-02: INELIGIBLE, 2025-03: PENALTY}
+        tanf_gross_earned_income: {2025-03: 0}
+      child: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        # The historical enrollment reports include the suspended and ineligible months.
+        is_tanf_enrolled: {<<: *paid_feb_dec, 2024-11: true, 2024-12: true, 2025-01: true}
+    households:
+      home: {members: [adult, child], state_code: {2024: AK, 2025: AK, 2026: AK}}
+  output: &tier_one
+    # Fourteen listed months minus three exclusions give ($800 - $150) * 67% = $435.50.
+    ak_atap_countable_earned_income_person: [435.5, 0]
+
+- name: TANF paid by another state does not advance the Alaska tier
+  period: 2026-01
+  input:
+    people:
+      adult:
+        <<: *earner
+        employment_income_before_lsr: {2024: 9_600, 2025: 9_600, 2026: 9_600}
+      child: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {
+          2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true,
+          2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true,
+          2024-09: true, 2024-10: true, 2024-11: true, 2025-12: true, 2026-01: true}
+    households:
+      home: {members: [adult, child], state_code: {2024: WA, 2025: AK, 2026: AK}}
+  # One Alaska month gives ($800 - $150) * 67% = $435.50.
+  output: *tier_one
+
+- name: A returning applicant qualifies when paid in the preceding four months
+  period: 2026-01
+  input:
+    people: &family {adult: *earner, child: *child}
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {<<: *paid_feb_dec, 2025-01: true, 2026-01: false}
+    households: *alaska
+  # December receipt and 12 qualifying months give ($800 - $150) * 75% = $487.50.
+  output: *tier_two
+
+- name: A payment four months ago satisfies the receipt test
+  period: 2026-01
+  input:
+    people: *family
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: {2025-09: true, 2026-01: false}}
+    households: *alaska
+  # September is four months before January. ($800 - $150) * 67% = $435.50.
+  output: *tier_one
+
+- name: A payment five months ago and current enrollment do not satisfy the receipt test
+  period: 2026-01
+  input:
+    people: *family
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026-01: true}
+        receives_tanf: {2025-08: true, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false, 2026-01: true}
+    households: *alaska
+  output: &initial
+    # No payment in the preceding four months gives $800 - $90 = $710.
+    ak_atap_countable_earned_income_person: [710, 0]
+
+- name: A disqualified alien parent gets the initial deduction in a recipient unit
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *earner, is_citizen_or_legal_immigrant: {2026: false}}
+      child: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {<<: *paid_feb_dec, 2025-01: true, 2026-01: true}
+    households: *alaska
+  # The disqualified parent's countable earnings are $800 - $90 = $710.
+  output: *initial
+
+- name: Two earners can have different individual receipt within a paid unit
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *earner, ak_atap_received_benefits_person: {2025-12: true}}
+      partner: {<<: *earner, ak_atap_received_benefits_person: {2025-12: false}}
+      child: *child
+    spm_units:
+      unit: {members: [adult, partner, child], receives_tanf: {2025-12: true}}
+    households:
+      home: {members: [adult, partner, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    # Count ($800 - $150) * 67% = $435.50 for the paid earner and $800 - $90 = $710 for the other.
+    ak_atap_countable_earned_income_person: [435.5, 710, 0]
+
+- name: The 25 percent disregard applied in January 2020
+  period: 2020-01
+  input:
+    people:
+      adult:
+        <<: *earner
+        employment_income_before_lsr: {2019: 9_600, 2020: 9_600}
+      child: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {
+          2019-01: true, 2019-02: true, 2019-03: true, 2019-04: true,
+          2019-05: true, 2019-06: true, 2019-07: true, 2019-08: true,
+          2019-09: true, 2019-10: true, 2019-11: true, 2019-12: true, 2020-01: true}
+    households:
+      home: {members: [adult, child], state_code: {2019: AK, 2020: AK}}
+  # Twelve qualifying months give ($800 - $150) * 75% = $487.50.
+  output: *tier_two
+
+- name: The 25 percent disregard applied in December 2025
+  period: 2025-12
+  input:
+    people:
+      adult:
+        <<: *earner
+        employment_income_before_lsr: {2024: 9_600, 2025: 9_600}
+      child: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {<<: *paid_feb_dec, 2024-12: true, 2025-01: true}
+    households:
+      home: {members: [adult, child], state_code: {2024: AK, 2025: AK}}
+  # December 2024 through November 2025 gives ($800 - $150) * 75% = $487.50.
+  output: *tier_two
+
+- name: Established earnings counts select each tier at its inclusive boundary
+  period: 2026-01
+  input:
+    people:
+      adult:
+        <<: *earner
+        ak_atap_prior_earnings_months: {
+          2026-01: 11, 2026-02: 12, 2026-03: 23, 2026-04: 24, 2026-05: 35,
+          2026-06: 36, 2026-07: 47, 2026-08: 48, 2026-09: 59, 2026-10: 60}
+      child: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {2025-12: true, 2026-04: true, 2026-08: true}
+    households: *alaska
+  output:
+    # $800 - $150 = $650. Multiply by 67%, 75%, 80%, 85%, 90%, then 100%.
+    # No as-of count is supplied for November, when three recorded months give 67%.
+    ak_atap_countable_earned_income_person: {
+      2026-01: [435.5, 0], 2026-02: [487.5, 0], 2026-03: [487.5, 0],
+      2026-04: [520, 0], 2026-05: [520, 0], 2026-06: [552.5, 0],
+      2026-07: [552.5, 0], 2026-08: [585, 0], 2026-09: [585, 0],
+      2026-10: [650, 0], 2026-11: [435.5, 0]}

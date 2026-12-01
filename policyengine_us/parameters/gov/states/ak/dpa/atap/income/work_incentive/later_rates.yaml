@@ -1,31 +1,31 @@
-description: Alaska excludes these shares of earnings remaining after the flat work incentive deduction based on the number of prior months with earnings and assistance.
+description: Alaska excludes these shares of earnings remaining after the flat work incentive deduction based on the number of prior qualifying earnings months.
 
 brackets:
   - threshold:
-      2026-01-01: 12
+      2013-12-31: 12
     amount:
       2005-01-01: null
-      2026-01-01: 0.25
+      2013-12-31: 0.25
   - threshold:
-      2026-01-01: 24
+      2013-12-31: 24
     amount:
       2005-01-01: null
-      2026-01-01: 0.20
+      2013-12-31: 0.20
   - threshold:
-      2026-01-01: 36
+      2013-12-31: 36
     amount:
       2005-01-01: null
-      2026-01-01: 0.15
+      2013-12-31: 0.15
   - threshold:
-      2026-01-01: 48
+      2013-12-31: 48
     amount:
       2005-01-01: null
-      2026-01-01: 0.10
+      2013-12-31: 0.10
   - threshold:
-      2026-01-01: 60
+      2013-12-31: 60
     amount:
       2005-01-01: null
-      2026-01-01: 0
+      2013-12-31: 0
 
 metadata:
   type: single_amount
@@ -36,5 +36,7 @@ metadata:
   reference:
     - title: 7 AAC 45.480(b)-(d) - Deductions from income
       href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.480&secEnd=7.45.480
+    - title: Alaska TANF State Plan effective December 31, 2013, section 13.2
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=93326#page=27
     - title: "Alaska TANF State Plan (2026–2028), section 12.2 #page 23-24"
       href: https://health.alaska.gov/media/hgja52sa/alaska-tanf-state-plan-2026-2028.pdf#page=23
