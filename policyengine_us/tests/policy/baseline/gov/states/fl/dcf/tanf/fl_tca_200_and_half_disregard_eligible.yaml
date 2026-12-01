@@ -159,3 +159,65 @@
   output:
     # (250 - 90) + (250 - 90) = 320 >= $303, so condition 2 fails.
     fl_tca_200_and_half_disregard_eligible: false
+
+- name: Recent receipt qualifies through the fourth prior month
+  period: 2026-04
+  input:
+    people:
+      march_parent: &parent
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_200}
+        pre_subsidy_rent: {2026: 12_000}
+      march_child: &child
+        age: {2026: 10}
+      december_parent: *parent
+      december_child: *child
+      november_parent: *parent
+      november_child: *child
+      no_receipt_parent: *parent
+      no_receipt_child: *child
+    spm_units:
+      march_unit:
+        members: [march_parent, march_child]
+        is_tanf_enrolled:
+          2026-03: true
+          2026-04: false
+      december_unit:
+        members: [december_parent, december_child]
+        is_tanf_enrolled:
+          2025-12: true
+          2026-04: false
+      november_unit:
+        members: [november_parent, november_child]
+        is_tanf_enrolled:
+          2025-11: true
+          2026-04: false
+      no_receipt_unit:
+        members: [no_receipt_parent, no_receipt_child]
+        is_tanf_enrolled:
+          2025-12: false
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+    households:
+      march_home:
+        members: [march_parent, march_child]
+        state_code: {2026: FL}
+      december_home:
+        members: [december_parent, december_child]
+        state_code: {2026: FL}
+      november_home:
+        members: [november_parent, november_child]
+        state_code: {2026: FL}
+      no_receipt_home:
+        members: [no_receipt_parent, no_receipt_child]
+        state_code: {2026: FL}
+  output:
+    # $4,200 / 12 - $90 = $260, above the $241 Tier I standard for all four units.
+    # March and December are within the four prior months. November is outside.
+    fl_tca_200_and_half_disregard_eligible: [true, true, false, false]
+    # With the full disregard, ($350 - $200) / 2 = $75. Otherwise $260 counts.
+    fl_tca_countable_income: [75, 75, 260, 260]
+    # $241 - $75 = $166. The two units above the standard receive $0.
+    fl_tca: [166, 166, 0, 0]

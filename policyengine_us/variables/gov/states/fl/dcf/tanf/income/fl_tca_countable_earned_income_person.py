@@ -22,7 +22,7 @@ class fl_tca_countable_earned_income_person(Variable):
         # remaining earned income following the standard earned income
         # deduction". Both disregards are applied to each earner.
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("fl_tca_gross_earned_income", period)
 
         # 2620.0111.01 Step 2: subtract the $90 standard disregard (always).
         after_standard = max_(gross_earned - p.standard_disregard, 0)

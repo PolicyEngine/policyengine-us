@@ -30,8 +30,9 @@ class fl_tca_200_and_half_disregard_eligible(Variable):
     disregard; the manual supplies the $90 and the test of income after it in
     condition (2).
 
-    Condition (1) uses is_tanf_enrolled, which defaults to reported TANF
-    receipt, to stand for receipt of TCA in one of the past four months.
+    Condition (1) uses the unit's is_tanf_enrolled in the calculation month
+    and each of the four preceding months. That variable defaults to reported
+    TANF receipt for the month and can be set directly when receipt is known.
 
     Condition (2) is tested on the standard filing unit's income. The statute
     asks whether the individual is "eligible for participation in the program
@@ -49,11 +50,13 @@ class fl_tca_200_and_half_disregard_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
-        # 2420.0315(1): eligible for and received TCA in one of the past four
-        # months (414.095(11)(a)1: a current participant in the program).
-        current_participant = spm_unit("is_tanf_enrolled", period)
+        current_or_recent_participant = spm_unit("is_tanf_enrolled", period)
+        for months_ago in range(1, p.receipt_lookback_months + 1):
+            enrolled = spm_unit("is_tanf_enrolled", period.offset(-months_ago))
+            current_or_recent_participant = current_or_recent_participant | enrolled
+
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("fl_tca_gross_earned_income", period)
         earned_after_standard = spm_unit.sum(
             max_(gross_earned - p.standard_disregard, 0)
         )
@@ -63,4 +66,6 @@ class fl_tca_200_and_half_disregard_eligible(Variable):
         # earned income disregard of each earner, compared to the payment
         # standard.
         income_after_standard = earned_after_standard + unearned
-        return current_participant | (income_after_standard < payment_standard)
+        return current_or_recent_participant | (
+            income_after_standard < payment_standard
+        )

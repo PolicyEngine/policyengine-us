@@ -91,3 +91,37 @@
     # 2420.0315 condition 2 is read (1,000 - 90 = 910 or 1,000 - 2 x 90 = 820
     # for the unit, 500 - 90 = 410 for each parent), so the condition fails.
     # Only the $90 is deducted from each parent's earnings: 500 - 90 = 410.
+
+- name: The earned income exclusion includes age 19 and requires full-time high school
+  period: 2026-04
+  input:
+    people:
+      student_19: &student
+        age: {2026: 19.5}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 7_200}
+        pre_subsidy_rent: {2026: 12_000}
+      student_20:
+        <<: *student
+        age: {2026: 20}
+      part_time_student:
+        <<: *student
+        age: {2026: 16}
+        is_full_time_student: {2026: false}
+      student_outside_high_school:
+        <<: *student
+        age: {2026: 16}
+        is_in_secondary_school: {2026: false}
+    spm_units:
+      filing_unit:
+        members: [student_19, student_20, part_time_student, student_outside_high_school]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [student_19, student_20, part_time_student, student_outside_high_school]
+        state_code: {2026: FL}
+  output:
+    # The 19-year-old's wages are excluded. The other earnings count
+    # ($600 - $200) / 2 = $200 per person.
+    fl_tca_countable_earned_income_person: [0, 200, 200, 200]

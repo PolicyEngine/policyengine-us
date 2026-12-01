@@ -1,0 +1,13 @@
+description: Florida checks this many prior months for receipt of Temporary Cash Assistance when determining eligibility for the $200 and one-half earned income disregard.
+
+values:
+  0000-01-01: 0
+  # Chapter 2400 documents this rule in April 2022.
+  2022-04-01: 4
+
+metadata:
+  unit: month
+  label: Florida TCA earned income disregard receipt lookback
+  reference:
+    - title: Florida DCF ESS Program Policy Manual § 2420.0315
+      href: https://ffic.myflfamilies.com/manual/2400.pdf#page=28

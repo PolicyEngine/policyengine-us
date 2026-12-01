@@ -83,3 +83,48 @@
         state_code: FL
   output:
     fl_tca_gross_income_eligible: false
+
+- name: Full-time high school attendance excludes a child's earnings from TCA income
+  period: 2026-04
+  input:
+    people:
+      parent_student: &parent
+        age: {2026: 30}
+        pre_subsidy_rent: {2026: 12_000}
+      student:
+        age: {2026: 16}
+        employment_income_before_lsr: {2026: 7_200}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+      parent_nonstudent: *parent
+      nonstudent:
+        age: {2026: 16}
+        employment_income_before_lsr: {2026: 7_200}
+        is_in_secondary_school: {2026: false}
+        is_full_time_student: {2026: false}
+    spm_units:
+      student_unit:
+        members: [parent_student, student]
+      nonstudent_unit:
+        members: [parent_nonstudent, nonstudent]
+    households:
+      student_home:
+        members: [parent_student, student]
+        state_code: {2026: FL}
+      nonstudent_home:
+        members: [parent_nonstudent, nonstudent]
+        state_code: {2026: FL}
+  output:
+    # Both teens earn $7,200 / 12 = $600. Only the student's earnings are excluded.
+    fl_tca_gross_income: [0, 600]
+    tanf_gross_earned_income: [0, 600, 0, 600]
+    fl_tca_gross_income_eligible: [true, true]
+    # With no prior receipt, $0 is below $241, while $600 - $90 = $510 is above it.
+    fl_tca_200_and_half_disregard_eligible: [true, false]
+    fl_tca_countable_earned_income_person: [0, 0, 0, 510]
+    fl_tca_countable_earned_income: [0, 510]
+    fl_tca_countable_income: [0, 510]
+    fl_tca_net_income_eligible: [true, false]
+    fl_tca_eligible: [true, false]
+    # Tier I, size two: $241 - $0 = $241. The ineligible unit receives $0.
+    fl_tca: [241, 0]

@@ -1,0 +1,1 @@
+Excluded eligible full-time high school students' earnings from Florida Temporary Cash Assistance income tests. Extended the $200 and one-half earned income disregard to households that received assistance in any of the four prior months.

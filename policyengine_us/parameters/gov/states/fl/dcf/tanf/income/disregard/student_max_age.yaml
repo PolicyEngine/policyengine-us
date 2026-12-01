@@ -1,0 +1,17 @@
+description: Florida disregards earned income for family members no older than this age in completed years who attend high school or its equivalent full time.
+
+values:
+  # A negative limit disables the exclusion before the earliest documented year.
+  0000-01-01: -1
+  1997-01-01: 19
+
+metadata:
+  unit: year
+  label: Florida TCA student earned income disregard maximum age
+  reference:
+    - title: Florida Statutes § 414.095(11)(b)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html
+    - title: 1997 Florida Statutes § 414.095(12)(b)
+      href: https://www.flsenate.gov/Laws/Statutes/1997/414.095
+    - title: Florida DCF ESS Program Policy Manual § 2420.0363
+      href: https://ffic.myflfamilies.com/manual/2400.pdf#page=30

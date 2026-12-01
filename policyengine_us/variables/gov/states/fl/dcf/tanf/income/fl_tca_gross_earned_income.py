@@ -1,0 +1,27 @@
+from policyengine_us.model_api import *
+
+
+class fl_tca_gross_earned_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Florida TCA gross earned income after the student exclusion"
+    unit = USD
+    definition_period = MONTH
+    reference = (
+        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
+        "https://ffic.myflfamilies.com/manual/2400.pdf#page=30",
+        "https://ffic.myflfamilies.com/manual/2600.pdf#page=20",
+    )
+    defined_for = StateCode.FL
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
+        age = np.floor(person("age", year))
+        student_earnings_excluded = (
+            (age <= p.student_max_age)
+            & person("is_in_secondary_school", year)
+            & person("is_full_time_student", year)
+        )
+        earnings = person("tanf_gross_earned_income", period)
+        return where(student_earnings_excluded, 0, earnings)

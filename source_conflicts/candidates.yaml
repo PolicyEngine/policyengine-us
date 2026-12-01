@@ -3063,6 +3063,32 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-fl:tca-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2022
+    type: calendar
+  question: Which school levels qualify a child for the Florida TCA earned income disregard?
+  sources:
+  - kind: statute
+    citation: Florida Statutes § 414.095(11)(b)
+    url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual § 2420.0363, PDF page 30
+    url: https://ffic.myflfamilies.com/manual/2400.pdf#page=30
+  readings:
+    statute: The child must attend high school or its equivalent and be age 19 or younger.
+    other: The student earned income disregard covers full-time attendance in elementary, middle, or high school or
+      an equivalent level.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/income/fl_tca_gross_earned_income.py
+    prs: []
+  state: unreviewed
+  note: Full-time attendance follows the manual's attendance standard. The age limit and school level follow the
+    specific statutory provision.
+
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
