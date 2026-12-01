@@ -57,5 +57,74 @@
     # WAG 11-02-07-e caps the first spouse's 800 - 655 = 145 of excess
     # at 125 of non-SSI income. The second spouse gets 655 - (500 + 125).
     il_aabd_countable_income: [800, 500]
+    il_aabd_budgeted_income: [800, 625]
     il_aabd_person: [0, 30]
     il_aabd: 30
+
+- name: Approve the higher-income spouse as a zero-grant case
+  period: 2026-01
+  input: &couple
+    people:
+      first: &first
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        il_aabd_countable_income: 675
+        il_aabd_need_standard_person: 655
+      second: &second
+        <<: *first
+        il_aabd_countable_income: 630
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # WAG 11-02-07-e, example 3. Transfer 675 - 655 = 20.
+    # The second spouse gets 655 - (630 + 20) = 5. Both cases qualify.
+    il_aabd_budgeted_income: [675, 650]
+    il_aabd_person: [0, 5]
+    il_aabd_eligible_person: [true, true]
+
+- name: Diversion leaves the recipient below the community minimum
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      first: *first
+      second: {<<: *second, il_aabd_countable_income: 634.50}
+  output:
+    # PM 11-02-00. 655 - (634.50 + 20) = 0.50, below the $1 minimum.
+    il_aabd_budgeted_income: [675, 654.50]
+    il_aabd_person: [0, 0]
+    il_aabd_eligible_person: [false, false]
+
+- name: Diversion leaves the recipient exactly the community minimum
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      first: *first
+      second: {<<: *second, il_aabd_countable_income: 634}
+  output:
+    # PM 11-02-00. 655 - (634 + 20) = 1, so both cases qualify.
+    il_aabd_budgeted_income: [675, 654]
+    il_aabd_person: [0, 1]
+    il_aabd_eligible_person: [true, true]
+
+- name: SSI-only excess does not qualify the higher-income spouse for a zero grant
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      first: {<<: *first, ssi: 700}
+      second: *second
+  output:
+    # WAG 11-02-07-e. All 675 of countable income is SSI (700 - 25).
+    # No income is transferred. The second spouse gets 655 - 630 = 25.
+    il_aabd_budgeted_income: [675, 630]
+    il_aabd_person: [0, 25]
+    il_aabd_eligible_person: [false, true]

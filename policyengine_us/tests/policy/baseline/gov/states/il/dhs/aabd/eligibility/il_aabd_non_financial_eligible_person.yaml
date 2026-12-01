@@ -38,3 +38,63 @@
     # PM 03-10-01 excludes the resident, so the cash payment is zero.
     il_aabd_non_financial_eligible_person: false
     il_aabd: 0
+
+- name: Person-level incarceration excludes only the resident
+  period: 2026-01
+  input: &mixed_custody
+    people:
+      first: &resident
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        il_aabd_countable_income: 0
+        il_aabd_need_standard_person: 655
+        is_incarcerated: true
+      second: &nonresident
+        <<: *resident
+        is_incarcerated: false
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # PM 03-10-01. The resident gets 0. The other person gets 655 - 0.
+    il_aabd_non_financial_eligible_person: [false, true]
+    il_aabd_person: [0, 655]
+
+- name: Unit status D does not exclude the nonresident
+  period: 2026-01
+  input:
+    <<: *mixed_custody
+    people:
+      first: {<<: *resident, il_aabd_countable_income: 675}
+      second: {<<: *nonresident, il_aabd_countable_income: 634.50}
+    spm_units:
+      unit:
+        members: [first, second]
+        il_aabd_institutional_status: D
+  output:
+    # The unit's report cannot identify the resident. Only the person
+    # marked incarcerated is excluded. The other gets 655 - 634.50 = 20.50.
+    il_aabd_non_financial_eligible_person: [false, true]
+    il_aabd_person: [0, 20.50]
+
+- name: January 2020 correctional residents are ineligible
+  period: 2020-01
+  input:
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    il_aabd_countable_income: 0
+    il_aabd_need_standard_person: 655
+    il_aabd_institutional_status: D
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+  output:
+    # WAG 03 indexes the rule in 1997. Cash is 0 despite 655 - 0 of need.
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0

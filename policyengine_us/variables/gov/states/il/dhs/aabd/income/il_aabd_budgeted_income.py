@@ -25,6 +25,7 @@ class il_aabd_budgeted_income(Variable):
         applicant = person("il_aabd_non_financial_eligible_person", period)
         ssi = person("ssi", period)
         exemption = parameters(period).gov.states.il.dhs.aabd.income.exemption.flat
+        # Allocate the flat exemption to SSI first when computing the non-SSI cap.
         countable_ssi = max_(ssi - exemption, 0)
         non_ssi_income = max_(countable_income - countable_ssi, 0)
         excess = min_(max_(countable_income - needs, 0), non_ssi_income)
