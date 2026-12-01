@@ -1,6 +1,6 @@
 # Unit tests for Arizona TANF resources eligibility
 # Resource limit: $2,000
-# Reference: https://az.db101.org/az/programs/income_support/tanf/program2.htm
+# Reference: https://dbmefaapolicy.azdes.gov/FAA6/Maximum_CA_Resource_Limit.html
 
 - name: Case 1, no assets.
   period: 2024-01
@@ -100,3 +100,52 @@
   output:
     # $5,000 > $2,000 limit
     az_tanf_resources_eligible: false
+
+- name: Non-home real estate equity alone exceeds the resource limit.
+  period: 2026-01
+  input: &equity_family
+    people: &equity_family_people
+      parent: &equity_parent
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 1}
+        pre_subsidy_rent: {2026: 7_200}
+        bank_account_assets: {2026: 0}
+        years_since_us_entry: {2026: 0}
+      child:
+        age: {2026: 5}
+        years_since_us_entry: {2026: 0}
+    spm_units:
+      family:
+        members: &equity_members [parent, child]
+    tax_units:
+      family:
+        members: *equity_members
+    households:
+      home: &equity_home
+        members: *equity_members
+        state_code: {2026: AZ}
+        household_other_real_estate_equity: {2026: 5_000}
+  output:
+    # $0 cash + $5,000 in equity exceeds the $2,000 limit.
+    az_tanf_resources_eligible: false
+    az_tanf: 0
+
+- name: Cash and real estate equity together exceed the resource limit.
+  period: 2026-01
+  input:
+    <<: *equity_family
+    people:
+      <<: *equity_family_people
+      parent:
+        <<: *equity_parent
+        bank_account_assets: {2026: 1_157.81}
+        stock_assets: {2026: 285.17}
+    households:
+      home:
+        <<: *equity_home
+        household_other_real_estate_equity: {2026: 557.03}
+  output:
+    # $1,157.81 + $285.17 + $557.03 = $2,000.01, one cent over the limit.
+    az_tanf_resources_eligible: false
+    az_tanf: 0
