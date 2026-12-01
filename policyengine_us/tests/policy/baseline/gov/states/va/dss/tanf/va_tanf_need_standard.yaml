@@ -164,3 +164,65 @@
   output:
     # $2,509 + $189 = $2,698 for one person above ten in Group III.
     va_tanf_need_standard: 2_698
+
+- name: Arlington split income at exactly the gross limit passes.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_mother: true
+        employment_income_before_lsr: 14_099.40
+        pension_income: 0.60
+      child1:
+        age: 5
+        is_child: true
+      child2:
+        age: 7
+        is_child: true
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        childcare_expenses: 2_640
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # $14,099.40 / 12 + $0.60 / 12 = $1,174.95 + $0.05 = $1,175.
+    va_tanf_need_standard: 1_175
+    va_tanf_gross_income: 1_175
+    # ($1,174.95 - $209) * 0.8 - $220 + $0.05 = $552.81.
+    va_tanf_countable_income: 552.81
+    va_tanf_grant_standard: 587
+    va_tanf_income_eligibility: true
+    va_tanf_eligibility: true
+    # $587 - $552.81 = $34.19, rounded down to $34.
+    va_tanf: 34
+
+- name: Pittsylvania twelve-person unit fails one cent above the gross limit.
+  period: 2026-01
+  input:
+    state_code: VA
+    county_str: PITTSYLVANIA_COUNTY_VA
+    spm_unit_size: 12
+    va_tanf_gross_income: 2_631.01
+    va_tanf_countable_income: 0
+  output:
+    # $2,253 + 2 * $189 = $2,631. Gross income exceeds the limit by $0.01.
+    va_tanf_need_standard: 2_631
+    va_tanf_income_eligibility: false
+
+- name: Arlington one-person gross limit changes in July 2022.
+  period: 2022
+  input:
+    state_code: VA
+    county_str: ARLINGTON_COUNTY_VA
+    spm_unit_size: 1
+  output:
+    va_tanf_need_standard:
+      # June uses the historical formula. $631 * 1.1 = $694.10.
+      2022-06: 694.10
+      # July uses the published Group III one-person limit of $730.
+      2022-07: 730

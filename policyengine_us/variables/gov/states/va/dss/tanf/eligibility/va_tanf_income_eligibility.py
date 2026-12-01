@@ -17,7 +17,10 @@ class va_tanf_income_eligibility(Variable):
         # Step 1: Gross income <= Need Standard
         gross_income = spm_unit("va_tanf_gross_income", period)
         need_standard = spm_unit("va_tanf_need_standard", period)
-        step1_pass = gross_income <= need_standard
+        # Monthly conversions and income sums can move exact equality by
+        # two float32 increments. Keep the gross boundary inclusive.
+        gross_limit = need_standard + 2 * np.spacing(np.abs(need_standard))
+        step1_pass = gross_income <= gross_limit
 
         # Step 2: Countable income must be below the grant standard.
         countable_income = spm_unit("va_tanf_countable_income", period)
@@ -29,6 +32,8 @@ class va_tanf_income_eligibility(Variable):
         grant_standard = spm_unit("va_tanf_grant_standard", period)
         up_grant_standard = spm_unit("va_tanf_up_grant_standard", period)
         applicable_grant = where(uses_up_standards, up_grant_standard, grant_standard)
-        step2_pass = countable_income < applicable_grant
+        # Treat the same roundoff below the grant as equality.
+        net_limit = applicable_grant - 2 * np.spacing(np.abs(applicable_grant))
+        step2_pass = countable_income < net_limit
 
         return step1_pass & step2_pass
