@@ -16,10 +16,5 @@ class ia_fip_eligible_group_size(Variable):
     def formula(spm_unit, period, parameters):
         return spm_unit("spm_unit_size", period.this_year)
 
-    def formula_2025_07_01(spm_unit, period, parameters):
-        person = spm_unit.members
-        immigration_eligible = person(
-            "ia_fip_immigration_status_eligible_person", period
-        )
-        receives_ssi = person("ssi", period) > 0
-        return spm_unit.sum(immigration_eligible & ~receives_ssi)
+    def formula_2010_07_01(spm_unit, period, parameters):
+        return spm_unit.sum(spm_unit.members("ia_fip_group_member", period))

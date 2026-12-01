@@ -12,7 +12,7 @@ class ia_fip_immigration_status_eligible_person(Variable):
         "https://www.legis.iowa.gov/docs/iac/rule/441.40.21.pdf#page=2",
     )
 
-    def formula_2025_07_01(person, period, parameters):
+    def formula(person, period, parameters):
         status = person("immigration_status", period.this_year)
         is_citizen = status == status.possible_values.CITIZEN
         is_qualified = person("is_citizen_or_legal_immigrant", period.this_year)
@@ -20,6 +20,30 @@ class ia_fip_immigration_status_eligible_person(Variable):
         bar_exempt = np.isin(
             status.decode_to_str(), p.states.ia.dhs.fip.bar_exempt_immigration_statuses
         )
+        exception = person("ia_fip_immigration_exception", period)
+        e = exception.possible_values
+        admitted_by_exception = (
+            (exception == e.US_NATIONAL)
+            | (exception == e.BATTERED_NONCITIZEN)
+            | (exception == e.AMERASIAN)
+            | (exception == e.TRAFFICKING_VICTIM)
+            | (exception == e.IRAQI_AFGHAN_IMMIGRANT)
+        )
+        bar_exempt = (
+            bar_exempt
+            | (exception == e.PRE_1996_RESIDENT)
+            | (exception == e.MILITARY_RELATIVE)
+            | person("ia_fip_qualifying_military_service", period)
+        )
         years_in_us = person("years_since_us_entry", period.this_year)
-        waited = years_in_us >= p.hhs.tanf.five_year_bar_years
-        return is_citizen | (is_qualified & (bar_exempt | waited))
+        years = p.hhs.tanf.five_year_bar_years
+        entry = person("ia_fip_qualified_entry_date", period.this_year)
+        latest_entry = np.datetime64(period.start.offset(-years, "year").date)
+        waited = where(
+            entry == np.datetime64(date.min),
+            years_in_us >= years,
+            entry <= latest_entry,
+        )
+        return (
+            is_citizen | admitted_by_exception | (is_qualified & (bar_exempt | waited))
+        )

@@ -167,3 +167,24 @@
   output:
     ia_fip_net_income_eligible: false
     ia_fip_gross_income: 900
+
+- name: A barred parent can retain living costs for the applicant net test
+  # $400 < $365 x 1.85. The net test uses $400 - ($719 - $365) = $46 < $365.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        social_security: 4800
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 400}
+    ia_fip_gross_income_eligible: {2026-01: true}
+    ia_fip_net_income_eligible: {2026-01: true}

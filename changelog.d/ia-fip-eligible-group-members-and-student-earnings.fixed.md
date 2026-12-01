@@ -1,1 +1,1 @@
-Exempt eligible student earnings and use eligible group size for Iowa Family Investment Program need and payment standards. Apply the five-year immigration bar and require a qualifying child for assistance.
+Correct Iowa Family Investment Program child eligibility, student earnings exemptions, and eligible group membership before and after the July 2025 recodification. Exclude income Iowa disregards, apply the excluded-parent diversions, and honor immigration waiting-period exceptions and monthly age and entry boundaries when dates are available.
