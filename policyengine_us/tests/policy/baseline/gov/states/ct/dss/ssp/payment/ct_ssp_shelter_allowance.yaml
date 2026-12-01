@@ -146,3 +146,98 @@
   output:
     # Facility -> shelter = $0 regardless of rent
     ct_ssp_shelter_allowance: 0
+
+- name: Aged homeowner living alone with SSI only
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1]
+        mortgage_payments: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Shelter = min($6,000 / 12, $400) = $400.
+    # Need = $400 + $197.35 = $597.35.
+    # Countable income = $994 SSI - $562 disregard = $432.
+    # Benefit = $597.35 - $432 = $165.35.
+    ssi: 994
+    ct_ssp_shelter_allowance: 400
+    ct_ssp_need_standard: 597.35
+    ct_ssp_countable_income: 432
+    ct_ssp: 165.35
+
+- name: Married homeowners with SSI only
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        immigration_status: CITIZEN
+      person2:
+        age: 70
+        immigration_status: CITIZEN
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mortgage_payments: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # Each spouse receives $1,491 / 2 = $745.50 in SSI.
+    # Each spouse's shelter = min($12,000 / 12 / 2, $200) = $200.
+    # Each spouse's need = $200 + $198.55 = $398.55.
+    # Each spouse's countable income = $745.50 - $562 = $183.50.
+    # Total benefit = 2 * ($398.55 - $183.50) = $430.10.
+    ssi: [745.50, 745.50]
+    ct_ssp_shelter_allowance: [200, 200]
+    ct_ssp_need_standard: [398.55, 398.55]
+    ct_ssp_countable_income: [183.50, 183.50]
+    ct_ssp: 430.10
+
+- name: Unmarried adults split the mortgage and add rent before the cap
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ct_ssp_lives_with_others: true
+        rent: 900
+      person2:
+        age: 70
+      child:
+        age: 12
+    marital_units:
+      adult1:
+        members: [person1]
+      adult2:
+        members: [person2]
+      dependent:
+        members: [child]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, child]
+        mortgage_payments: 3_600
+    households:
+      household:
+        members: [person1, person2, child]
+        state_code: CT
+  output:
+    # Mortgage = $3,600 / 12 / 2 = $150 per adult.
+    # First adult: min($150 + $900 / 12, $200) = $200.
+    # Second adult: min($150, $400) = $150. Child: $0.
+    ct_ssp_shelter_allowance: [200, 150, 0]

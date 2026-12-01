@@ -1,0 +1,12 @@
+description: Connecticut caps the monthly shelter budget for each spouse who shares a home at this amount when adding mortgage costs under the State Supplement Program. A zero value retains the rent-only calculation before the verified procedure.
+values:
+  2005-01-01: 0
+  2011-07-01: 200
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut SSP shelter cap for spouses with a mortgage
+  reference:
+    - title: DSS Uniform Policy Manual P-4520.05, Determining Basic Needs
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2011/11-10.pdf?rev=1aa0c1d4ff4f40498f4efed2e8bb5d22#page=6
