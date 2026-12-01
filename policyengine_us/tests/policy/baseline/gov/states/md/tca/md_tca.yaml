@@ -155,6 +155,26 @@
     # Benefit = $727 - $200 = $527
     md_tca: 527
 
+- name: December 2025 payment for a parent and child with no income.
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 40}
+      child:
+        age: {2025: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # FIA IM 25-12, p. 3: the two-person standard is $596.
+    md_tca_maximum_benefit: 596
+    # $596 - $0 = $596.
+    md_tca: 596
+
 - name: January 2026 payment for a parent and child with no income.
   period: 2026-01
   input:

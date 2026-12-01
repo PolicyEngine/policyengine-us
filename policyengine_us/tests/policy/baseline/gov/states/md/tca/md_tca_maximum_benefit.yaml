@@ -52,3 +52,13 @@
   output:
     # FIA IM 26-13, p. 4: $3,269 + $0 for extra people = $3,269.
     md_tca_maximum_benefit: 3_269
+
+- name: January 2026 modeled grant standard for a 22-person assistance unit.
+  period: 2026-01
+  input:
+    spm_unit_size: 22
+    state_code: MD
+  output:
+    # FIA IM 26-13, p. 4, ends at size 21. The model carries forward $146.
+    # $3,269 + $146 * (22 - 21) = $3,415.
+    md_tca_maximum_benefit: 3_415
