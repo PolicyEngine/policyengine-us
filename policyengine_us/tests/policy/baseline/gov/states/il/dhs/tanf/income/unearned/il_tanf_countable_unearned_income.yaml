@@ -7,11 +7,12 @@
   output:
     il_tanf_countable_unearned_income: 100
 
-- name: Case 2, unqualified income.
+- name: Case 2, unearned income counts regardless of tax-unit role.
   period: 2023
   input:
     il_tanf_gross_unearned_income: 100
     is_tax_unit_head_or_spouse: false
     state_code: IL
   output:
-    il_tanf_countable_unearned_income: 0
+    # The unit counts all $100 of gross unearned income.
+    il_tanf_countable_unearned_income: 100

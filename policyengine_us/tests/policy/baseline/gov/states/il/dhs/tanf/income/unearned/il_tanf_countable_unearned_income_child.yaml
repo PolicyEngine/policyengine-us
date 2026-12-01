@@ -1,0 +1,28 @@
+- name: A dependent child's interest counts toward the Illinois TANF budget
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+        taxable_interest_income: {2026: 2_400}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: IL}
+  output:
+    # $2,400 annual interest / 12 = $200 monthly unearned income.
+    il_tanf_gross_unearned_income: [0, 200]
+    il_tanf_countable_unearned_income: 200
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # The $631 payment level less $200 in countable income gives a $431 grant.
+    il_tanf: 431

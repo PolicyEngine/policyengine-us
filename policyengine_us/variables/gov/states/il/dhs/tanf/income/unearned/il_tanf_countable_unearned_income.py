@@ -9,11 +9,8 @@ class il_tanf_countable_unearned_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.IL
     reference = (
-        "http://law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.101"
+        "https://www.dhs.state.il.us/page.aspx?item=15864",
+        "https://www.dhs.state.il.us/page.aspx?item=15294",
     )
 
-    def formula(spm_unit, period, parameters):
-        person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        gross_unearned_income = person("il_tanf_gross_unearned_income", period)
-        return spm_unit.sum(is_head_or_spouse * gross_unearned_income)
+    adds = ["il_tanf_gross_unearned_income"]
