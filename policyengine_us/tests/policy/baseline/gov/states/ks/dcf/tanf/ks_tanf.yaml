@@ -106,3 +106,57 @@
     # Only the non-child-support income reduces the benefit:
     # 386 - (250 - 150) = 286
     ks_tanf: 286
+
+- name: Case 10, payments below, at, and above the monthly minimum.
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+    spm_units:
+      spm_unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code:
+          2026: KS
+        county_str:
+          2026: ALLEN_COUNTY_KS
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 3_576
+          max: 3_600
+          count: 3
+  output:
+    # Annual pensions of 3,576, 3,588, and 3,600 / 12 = 298, 299, and 300.
+    ks_tanf_countable_income: [298, 299, 300]
+    ks_tanf_maximum_benefit: [309, 309, 309]
+    ks_tanf_eligible: [true, true, true]
+    # 309 - countable income = 11, 10, and 9. The $9 payment is withheld.
+    ks_tanf: [11, 10, 0]
+
+- name: Case 11, the monthly minimum starts after the August 2017 effective date.
+  period: 2017-08
+  input:
+    state_code:
+      2017: KS
+    ks_tanf_eligible:
+      2017-08: true
+      2017-09: true
+    ks_tanf_maximum_benefit:
+      2017-08: 309
+      2017-09: 309
+    ks_tanf_countable_income:
+      2017-08: 300
+      2017-09: 300
+  output:
+    # 309 - 300 = 9. September is the first full month under the rule.
+    ks_tanf:
+      2017-08: 9
+      2017-09: 0

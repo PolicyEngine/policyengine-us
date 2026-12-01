@@ -33,4 +33,6 @@ class ks_tanf(Variable):
             person("child_support_received", period) * is_member
         )
         benefit_countable_income = countable_income - assigned_child_support
-        return max_(maximum_benefit - benefit_countable_income, 0)
+        benefit = max_(maximum_benefit - benefit_countable_income, 0)
+        minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
+        return where(np.round(benefit, 2) < minimum_payment, 0, benefit)
