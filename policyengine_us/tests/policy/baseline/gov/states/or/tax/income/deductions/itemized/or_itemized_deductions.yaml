@@ -10,3 +10,408 @@
     qualified_business_income_deduction: 1
   output:
     or_itemized_deductions: 4
+
+- name: Oregon applies section 68 to a $100,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # (100,000 - 5,000) x 35/37 = 89,864.86.
+    or_itemized_deductions: 89_864.86
+
+- name: Oregon applies section 68 to a $110,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 110_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # (110,000 - 5,000) x 35/37 = 99,324.32.
+    or_itemized_deductions: 99_324.32
+
+- name: Oregon applies the 2026 section 68 reduction to itemized deductions net of Oregon income tax.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    total_itemized_taxable_income_deductions: 105_000
+    itemized_deductions_less_salt: 95_000
+    itemized_taxable_income_deductions_reduction: 5_675.675676
+    salt_deduction: 10_000
+    capped_property_taxes: 0
+  output:
+    # (105,000 - 5,675.68) - 10,000 x (1 - 5,675.68 / 105,000)
+    # = 95,000 x 35/37 = 89,864.86.
+    or_itemized_deductions: 89_864.864865
+
+- name: Oregon chooses the reduced itemized amount
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 95,000 x 35/37 = 89,864.86, above the Oregon standard deduction.
+    or_deductions: 89_864.86
+
+- name: Oregon allows the full $100,000 gift in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 100,000 x 1 = 100,000 in 2025.
+    or_itemized_deductions: 100_000
+
+- name: Oregon limits real estate taxes to the phased federal SALT cap
+  period: 2026
+  absolute_error_margin: 0.08
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    real_estate_taxes: 30_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # max(10,000, 40,400 - 0.30 x (1,000,000 - 505,000)) = 10,000.
+    salt_deduction: 10_000
+    # (100,000 - 5,000 + 10,000) x 35/37 = 99,324.32.
+    or_itemized_deductions: 99_324.32
+    # 1,000,000 - 99,324.32 = 900,675.68.
+    or_taxable_income: 900_675.68
+
+- name: Oregon keeps qualifying local income taxes in itemized deductions
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 8_000
+  output:
+    # The $8,000 local income tax is below the $10,000 cap.
+    salt_deduction: 8_000
+    # (100,000 - 5,000 + 8,000) x 35/37 = 97,432.43.
+    or_itemized_deductions: 97_432.43
+
+- name: Oregon applies one SALT cap to local income and real estate taxes
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 20_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 8_000
+    real_estate_taxes: 6_000
+  output:
+    # Oregon excludes withholding and caps the remaining $14,000 at $10,000.
+    # (100,000 - 5,000 + 10,000) x 35/37 = 99,324.32.
+    or_itemized_deductions: 99_324.32
+
+- name: Oregon removes local income tax after a federal sales tax election
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    local_income_tax: 2_000
+  output:
+    # The federal return deducts the $10,000 sales tax.
+    salt_deduction: 10_000
+    # Schedule OR-A line 5 is zero: 100,000 + 0.
+    or_itemized_deductions: 100_000
+
+- name: Oregon keeps local income tax above the sales tax
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    local_income_tax: 12_000
+  output:
+    salt_deduction: 12_000
+    # 100,000 + 12,000.
+    or_itemized_deductions: 112_000
+
+- name: Oregon keeps local income tax equal to the sales tax
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    local_income_tax: 10_000
+  output:
+    # 100,000 + 10,000.
+    or_itemized_deductions: 110_000
+
+- name: Oregon phases the 2025 SALT cap down
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 550_000
+    real_estate_taxes: 50_000
+  output:
+    # 40,000 - 0.30 x (550,000 - 500,000) = 25,000.
+    or_itemized_deductions: 25_000
+
+- name: Oregon halves a separate filer's 2026 phase-down
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    filing_status: SEPARATE
+    employment_income: 300_000
+    real_estate_taxes: 50_000
+  output:
+    # 20,200 - 0.50 x 0.30 x (300,000 - 252,500) = 13,075.
+    or_itemized_deductions: 13_075
+
+- name: Oregon follows a federal sales tax election ahead by five cents
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    local_income_tax: 10_000
+    state_sales_tax: 10_000.05
+    local_sales_tax: 0
+    real_estate_taxes: 0
+  output:
+    # Federal sales tax wins by 0.05 and is below the 40,000 SALT cap.
+    state_and_local_sales_or_income_tax: 10_000.05
+    salt_deduction: 10_000.05
+    total_itemized_taxable_income_deductions: 110_000.05
+    # Schedule OR-A line 5 is zero: 100,000 + 0 = 100,000.
+    or_itemized_deductions: 100_000
+
+- name: Oregon follows a federal sales tax election ahead by one dollar
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    age: 40
+    employment_income: 1_200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 112_000
+    local_income_tax: 8_000
+    state_sales_tax: 120_001
+    local_sales_tax: 0
+    real_estate_taxes: 0
+  output:
+    # 120,001 exceeds 112,000 + 8,000; the federal SALT cap floors at 10,000.
+    state_and_local_sales_or_income_tax: 120_001
+    salt_deduction: 10_000
+    total_itemized_taxable_income_deductions: 110_000
+    # Schedule OR-A line 5 is zero: 100,000 + 0 = 100,000.
+    or_itemized_deductions: 100_000
+
+- name: Oregon keeps local income tax when a supplied federal amount nearly matches sales tax
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    local_income_tax: 2_000
+    state_sales_tax: 10_000
+    local_sales_tax: 0
+    real_estate_taxes: 0
+    state_and_local_sales_or_income_tax: 9_999.95
+  output:
+    # 9,999.95 is below the federal SALT cap and matches neither election.
+    salt_deduction: 9_999.95
+    total_itemized_taxable_income_deductions: 109_999.95
+    # The ambiguous input keeps 2,000 of local tax: 100,000 + 2,000.
+    or_itemized_deductions: 102_000
+
+- name: Oregon applies the federal election in a mixed-state population
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      oregon_filer:
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 100_000
+      mississippi_filer:
+        age: 40
+        employment_income: 200_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      oregon:
+        members: [oregon_filer]
+        state_withheld_income_tax: 0
+        local_income_tax: 2_000
+        state_sales_tax: 10_000
+        local_sales_tax: 0
+      mississippi:
+        members: [mississippi_filer]
+        state_withheld_income_tax: 0
+        local_income_tax: 12_000
+        state_sales_tax: 10_000
+        local_sales_tax: 0
+    households:
+      oregon: {members: [oregon_filer], state_code: OR}
+      mississippi: {members: [mississippi_filer], state_code: MS}
+  output:
+    # Oregon elects 10,000 in sales tax over 2,000 in income tax.
+    # Mississippi elects 12,000 in income tax over 10,000 in sales tax.
+    state_and_local_sales_or_income_tax: [10_000, 12_000]
+    # Oregon allows 100,000 + 0. The Mississippi filer is outside Oregon.
+    or_itemized_deductions: [100_000, 0]
+
+- name: Oregon reaches the 2025 SALT phase-down threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, real_estate_taxes: 50_000}
+    tax_units:
+      unit: {members: [filer], filing_status: SINGLE}
+    households:
+      home: {members: [filer], state_code: OR}
+    axes:
+      - - name: employment_income
+          min: 499_999
+          max: 500_001
+          count: 3
+  output:
+    # Only the last filer exceeds 500,000. That cap is 40,000 - 0.30.
+    or_itemized_deductions: [40_000, 40_000, 39_999.70]
+
+- name: Oregon reaches the 2025 SALT floor
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, real_estate_taxes: 50_000}
+    tax_units:
+      unit: {members: [filer], filing_status: SINGLE}
+    households:
+      home: {members: [filer], state_code: OR}
+    axes:
+      - - name: employment_income
+          min: 599_999
+          max: 600_001
+          count: 3
+  output:
+    # The cap falls by 30% of the excess over 500,000 to a floor of 10,000.
+    or_itemized_deductions: [10_000.30, 10_000, 10_000]
+
+- name: Oregon reaches the 2026 separate-filer SALT phase-down threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, real_estate_taxes: 50_000}
+    tax_units:
+      unit: {members: [filer], filing_status: SEPARATE}
+    households:
+      home: {members: [filer], state_code: OR}
+    axes:
+      - - name: employment_income
+          min: 252_499
+          max: 252_501
+          count: 3
+  output:
+    # The cap is 40,400 / 2. Only the last filer exceeds 505,000 / 2,
+    # so that cap is 20,200 - (0.30 x 1) / 2.
+    or_itemized_deductions: [20_200, 20_200, 20_199.85]
+
+- name: Oregon reaches the 2026 separate-filer SALT floor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, real_estate_taxes: 50_000}
+    tax_units:
+      unit: {members: [filer], filing_status: SEPARATE}
+    households:
+      home: {members: [filer], state_code: OR}
+    axes:
+      - - name: employment_income
+          min: 353_833
+          max: 353_834
+          count: 2
+  output:
+    # max(10,000, 40,400 - 0.30 x (income - 252,500)) / 2.
+    or_itemized_deductions: [5_000.05, 5_000]
