@@ -1,8 +1,8 @@
 # Edge case tests for oh_owf_initial_income_eligible
-# Tests initial income eligibility: gross income <= (FPG * 50%)
+# Tests initial income eligibility: adjusted income <= (FPG * 50%)
 #
 # Formula inputs:
-# - tanf_gross_earned_income + tanf_gross_unearned_income = gross income
+# - tanf_gross_earned_income + tanf_gross_unearned_income - dependent care deduction
 # - oh_owf_fpg (monthly federal poverty guideline)
 # - income_limit_rate = 0.5 (50% of FPL)
 #
@@ -229,3 +229,33 @@
     oh_owf_fpg: 1_680
     tanf_gross_earned_income: [840, 0, 0]
     tanf_gross_unearned_income: [0, 0, 0]
+
+- name: Case F, applicant qualifies after privately paid child care.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 11_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # Initial: $950 - $100 = $850, below $21,150 / 12 x 50% = $881.25.
+    # Countable: ($950 - $250) x 50% - $100 = $250. Grant: $521 - $250 = $271.
+    oh_owf_initial_income_eligible: true
+    oh_owf_countable_income: 250
+    oh_owf_income_eligible: true
+    oh_owf_eligible: true
+    oh_owf: 271
+    oh_owf_dependent_care_deduction: 100

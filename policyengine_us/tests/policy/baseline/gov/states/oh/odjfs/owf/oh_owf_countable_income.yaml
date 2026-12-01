@@ -111,3 +111,58 @@
     state_code: OH
   output:
     oh_owf_countable_income: 1125.0
+
+- name: Continuing recipient deducts privately paid child care after subsidies.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 14_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 1_800
+        child_care_subsidies: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # Private cost: ($1,800 - $1,200) / 12 = $50.
+    # Countable: ($1,200 - $250) x 50% - $50 = $425. Grant: $521 - $425 = $96.
+    oh_owf_countable_income: 425
+    oh_owf: 96
+    oh_owf_dependent_care_deduction: 50
+
+- name: Dependent care for an incapacitated adult can reduce countable income to zero.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 6_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_disabled: true
+        pre_subsidy_care_expenses: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # Adult care: $2,400 / 12 = $200.
+    # ($500 - $250) x 50% - $200 = -$75, floored to zero.
+    oh_owf_countable_income: 0
+    oh_owf_dependent_care_deduction: 200
