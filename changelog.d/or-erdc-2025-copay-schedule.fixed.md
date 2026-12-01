@@ -1,1 +1,1 @@
-Apply Oregon's March 2024 and March 2025 ERDC copay schedules from their effective dates. This corrects copays and payments in January and February 2026.
+Applied Oregon's ERDC copay schedules and income limits from their March effective dates.

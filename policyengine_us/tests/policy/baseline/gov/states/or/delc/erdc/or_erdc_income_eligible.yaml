@@ -1,8 +1,7 @@
-# Tested at 2026-01, where the FPG (size 2 contiguous: 21,640/yr) and Oregon SMI
-# (123,027 four-person base) are the published values, so limits are exact.
-# Initial limit (size 2) = ceil(21,640 / 12 * 2) = 3,607.
-# Ongoing limit (size 2) = max(ceil(1,803.33 * 2.5), ceil(6,971.53 * 0.85))
-#                        = max(4,509, 5,926) = 5,926, so the 85% SMI term binds.
+# January 2026 uses the March 2025 standards (OEP-PT-25-004, PDF page 7).
+# Size-two initial limit = ceil($21,150 / 12 x 2) = $3,525.
+# Ongoing limit = max(ceil($21,150 / 12 x 2.5), ceil($117,983 x 0.68 / 12 x 0.85))
+#               = max($4,407, $5,683) = $5,683.
 
 - name: Initial applicant just below the 200% FPL limit is income eligible.
   period: 2026-01
@@ -15,7 +14,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 3_606
+        or_erdc_countable_income: 3_524
     households:
       household:
         members: [person1, person2]
@@ -34,7 +33,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 3_607
+        or_erdc_countable_income: 3_525
     households:
       household:
         members: [person1, person2]
@@ -54,7 +53,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 5_925
+        or_erdc_countable_income: 5_682
     households:
       household:
         members: [person1, person2]
@@ -74,10 +73,38 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        or_erdc_countable_income: 5_926
+        or_erdc_countable_income: 5_683
     households:
       household:
         members: [person1, person2]
         state_code: OR
   output:
     or_erdc_income_eligible: false
+
+- name: February 2025 still uses the March 2024 income limit.
+  period: 2025-02
+  input:
+    state_code: {2025: OR}
+    spm_unit_size: {2025: 2}
+    or_erdc_countable_income: {2025-02: 3_407, 2025-03: 3_407}
+  output:
+    # ceil($20,440 / 12 x 2) = $3,407 in February.
+    # $3,407 is below the March limit of $3,525.
+    or_erdc_income_eligible: {2025-02: false, 2025-03: true}
+
+- name: The ERDC ongoing limit stays fixed when the federal SMI updates in October.
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 30}, is_enrolled_in_ccdf: {2026: true}}
+      child: {age: {2026: 4}}
+    spm_units:
+      spm:
+        members: [parent, child]
+        or_erdc_countable_income: {2026-09: 5_926, 2026-10: 5_926}
+    households:
+      hh: {members: [parent, child], state_code: {2026: OR}}
+  output:
+    # max(ceil($21,640 / 12 x 2.5), ceil($123,027 x 0.68 / 12 x 0.85))
+    # = max($4,509, $5,926) = $5,926 in both months.
+    or_erdc_income_eligible: {2026-09: false, 2026-10: false}
