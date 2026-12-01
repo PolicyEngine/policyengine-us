@@ -292,3 +292,56 @@
     # 2017 additional person = $80
     # Total = $905 + $80 = $985
     mi_fip_payment_standard: 985
+
+- name: Two certified children with an SSI parent across the rate change
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 67
+        ssi:
+          2024-11: 800
+          2024-12: 800
+      first_child:
+        age: 8
+      second_child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, first_child, second_child]
+    households:
+      home:
+        members: [parent, first_child, second_child]
+        state_code: MI
+  output:
+    # Three members minus the SSI parent leaves two certified children.
+    # The two-person ineligible-grantee rate rises from $274 (2017 plan p. 7)
+    # to $325 in December 2024 (RFT 210 p. 1).
+    mi_fip_payment_standard:
+      2024-11: 274
+      2024-12: 325
+    mi_fip_certified_group_size:
+      2024-11: 2
+      2024-12: 2
+
+- name: SSI child with a certified parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        ssi: 800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: MI
+  output:
+    # Two members minus the SSI child leaves one certified parent.
+    # RFT 210 p. 1 gives one eligible grantee $363.
+    mi_fip_payment_standard: 363
+    mi_fip_certified_group_size: 1

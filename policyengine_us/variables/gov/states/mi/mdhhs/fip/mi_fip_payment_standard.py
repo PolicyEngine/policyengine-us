@@ -10,23 +10,31 @@ class mi_fip_payment_standard(Variable):
     reference = (
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf",
         "https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/State-Plans-and-Federal-Regulations/TANF_State_Plan_2023.pdf",
+        # PDF pages 2-3
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/515.pdf#page=2",
     )
     defined_for = StateCode.MI
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.fip.payment_standard
-
-        # Determine household size
         size = spm_unit("spm_unit_size", period)
+        return _payment_standard(size, p, p.base)
 
-        # For sizes 1-7, use the bracket schedule
-        # For size 8+, use the size 7 amount plus additional per person
-        max_household_size = p.max_household_size
-        capped_size = min_(size, max_household_size)
-        base_standard = p.base.calc(capped_size)
+    def formula_2017(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mi.mdhhs.fip.payment_standard
+        size = spm_unit("mi_fip_certified_group_size", period)
+        is_adult = spm_unit.members("is_adult", period.this_year)
+        receives_ssi = spm_unit.members("ssi", period) > 0
+        has_certified_adult = spm_unit.any(is_adult & ~receives_ssi)
+        standard = where(
+            has_certified_adult,
+            _payment_standard(size, p, p.base),
+            _payment_standard(size, p, p.ineligible_grantee),
+        )
+        return where(size > 0, standard, 0)
 
-        # Add additional amount for household size 8+
-        additional_persons = max_(size - max_household_size, 0)
-        additional_amount = additional_persons * p.additional
 
-        return base_standard + additional_amount
+def _payment_standard(size, p, schedule):
+    capped_size = min_(size, p.max_household_size)
+    additional_persons = max_(size - p.max_household_size, 0)
+    return schedule.calc(capped_size) + additional_persons * p.additional

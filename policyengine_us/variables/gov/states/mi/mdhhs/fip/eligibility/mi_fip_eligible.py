@@ -9,6 +9,7 @@ class mi_fip_eligible(Variable):
     reference = (
         "https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/State-Plans-and-Federal-Regulations/TANF_State_Plan_2023.pdf",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/bp/public/bem/100.pdf",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/210.pdf#page=16",
     )
     defined_for = StateCode.MI
 
@@ -19,6 +20,7 @@ class mi_fip_eligible(Variable):
         )
         income_eligible = spm_unit("mi_fip_income_eligible", period)
         resources_eligible = spm_unit("mi_fip_resources_eligible", period)
+        has_certified_members = spm_unit("mi_fip_certified_group_size", period) > 0
 
         # NOTE: Time limits and work requirements not modeled
 
@@ -27,4 +29,5 @@ class mi_fip_eligible(Variable):
             & immigration_eligible
             & income_eligible
             & resources_eligible
+            & has_certified_members
         )

@@ -60,3 +60,39 @@
     mi_fip_countable_income_for_benefit: 582
   output:
     mi_fip: 1
+
+- name: Enrolled families with and without an SSI parent
+  period: 2026-01
+  input:
+    people:
+      ssi_parent:
+        age: 67
+        ssi: 800
+      child_with_ssi_parent:
+        age: 5
+      parent:
+        age: 67
+        ssi: 0
+      child:
+        age: 5
+    spm_units:
+      family_with_ssi:
+        members: [ssi_parent, child_with_ssi_parent]
+        is_tanf_enrolled: true
+      family_without_ssi:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      home_with_ssi:
+        members: [ssi_parent, child_with_ssi_parent]
+        state_code: MI
+      home_without_ssi:
+        members: [parent, child]
+        state_code: MI
+  output:
+    # RFT 210 p. 1: One certified child with an SSI parent gets $187.
+    # The other parent and child are both certified and get $478.
+    # Both families have $0 countable income, so each grant equals its standard.
+    mi_fip_payment_standard: [187, 478]
+    mi_fip_countable_income_for_benefit: [0, 0]
+    mi_fip: [187, 478]

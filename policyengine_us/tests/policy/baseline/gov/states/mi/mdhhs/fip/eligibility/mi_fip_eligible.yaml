@@ -74,3 +74,17 @@
     mi_fip_resources_eligible: true
   output:
     mi_fip_eligible: 0
+
+- name: SSI leaves a pregnant applicant with an empty certified group
+  period: 2026-01
+  input:
+    age: 28
+    ssi: 800
+    is_pregnant: true
+    state_code: MI
+  output:
+    # BEM 210 p. 16: One applicant minus one SSI recipient leaves nobody
+    # in the certified group, so pregnancy does not confer FIP eligibility.
+    mi_fip_eligible: false
+    mi_fip_payment_standard: 0
+    mi_fip: 0
