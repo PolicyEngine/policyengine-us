@@ -1,3 +1,10 @@
+## [2.160.0] - 2026-12-01
+
+### Added
+
+- Use named northern utilities, Avista gas and Rocky Mountain Power provider columns for Idaho LIHEAP heating benefits and historical heating-cost estimates.
+
+
 ## [2.159.0] - 2026-12-01
 
 ### Added
