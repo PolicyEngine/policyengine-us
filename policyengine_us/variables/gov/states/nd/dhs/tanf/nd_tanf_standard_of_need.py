@@ -7,17 +7,23 @@ class nd_tanf_standard_of_need(Variable):
     label = "North Dakota TANF standard of need"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_05.htm"
+    reference = (
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_05.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_10.htm",
+        # PDF pages 29–30
+        "https://ndlegis.gov/prod/acdata/pdf/75-02-01.2.pdf#page=29",
+    )
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nd.dhs.tanf.benefit
         person = spm_unit.members
 
-        # Children: dependents who meet TANF demographic eligibility
+        # Exclude children receiving SSI from the standard of need.
         is_dependent = person("is_tax_unit_dependent", period)
         is_tanf_eligible = person("is_person_demographic_tanf_eligible", period)
-        is_child = is_dependent & is_tanf_eligible
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        is_child = is_dependent & is_tanf_eligible & ~receives_ssi
         child_count = spm_unit.sum(is_child)
 
         # Caretakers: head or spouse of tax unit

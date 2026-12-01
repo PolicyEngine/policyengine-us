@@ -340,3 +340,65 @@
     # 3 caretakers capped at 2, 11 children capped at 10
     # 2 caretakers (capped), 10 children (capped) → $2,922
     nd_tanf_standard_of_need: 2_922
+
+- name: The only child receives SSI and the caretaker remains eligible.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        ssi:
+          2026: 1_200
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2026: ND
+  output:
+    # $1,200 / 12 = $100 SSI per month, leaving one caretaker and zero
+    # children in the chart. The April grant is $523 - $0 = $523.
+    nd_tanf_standard_of_need: 523
+    nd_tanf_countable_income: 0
+    nd_tanf_eligible: true
+    nd_tanf: 523
+
+- name: Reported SSI excludes a child only in the month of receipt.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        receives_ssi:
+          2026-03: false
+          2026-04: true
+      sibling:
+        age:
+          2026: 6
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code:
+          2026: ND
+  output:
+    # One caretaker and two children in March gives $962. One caretaker
+    # and one child in April gives $739. Countable income is $0 both months.
+    nd_tanf_standard_of_need:
+      2026-03: 962
+      2026-04: 739
+    nd_tanf:
+      2026-03: 962
+      2026-04: 739
