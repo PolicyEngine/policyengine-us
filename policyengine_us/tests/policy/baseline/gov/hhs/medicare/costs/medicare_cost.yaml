@@ -164,10 +164,12 @@
     gross_medicare_part_b_premium: 3_000
     income_adjusted_part_d_premium_surcharge: 0
   output:
-    # Premium 722.05 x 722.05 / 699.07 = 745.79, times the 2035 share 0.8485
-    # gives 632.80. 33,488.47 gross - 3,000 Part B - 632.80 Part D = 29,855.67.
-    medicare_gross_cost: 33_488.47
-    medicare_cost: 29_855.67
+    # Let r = 26,552 / 25,185 - 1 and k = 1.038 x 0.999 - 1.
+    # 30,129 x (1 + r + (k - r) / 16) x (1 + r + 2 x (k - r) / 16)
+    # gives 33,385.41 gross. Part D is 0.8485 x 722.05 x (722.05 / 699.07)
+    # = 632.80, so net cost is 33,385.41 - 3,000 - 632.80 = 29,752.61.
+    medicare_gross_cost: 33_385.41
+    medicare_cost: 29_752.61
 
 # A Medicare enrollee whose drug coverage is not Part D owes no Part D IRMAA
 # (income_adjusted_part_d_premium_surcharge is defined for
@@ -215,3 +217,37 @@
     # $18,983 spending - $2,434.80 Part B premium ($202.90 * 12) - 0.8195 x
     # $289.79 = $237.48 Part D (2026)
     medicare_cost: 16_310.72
+
+- name: Projected Medicare costs apply enrollment and the zero floor per person
+  period: 2050
+  absolute_error_margin: 0.01
+  input:
+    people:
+      standard_offsets:
+        medicare_enrolled: true
+        base_part_a_premium: 0
+        gross_medicare_part_b_premium_if_enrolled: 0
+        income_adjusted_part_d_premium_surcharge: 0
+      at_floor:
+        medicare_enrolled: true
+        base_part_a_premium: 0
+        gross_medicare_part_b_premium_if_enrolled: 59_992.63
+        income_adjusted_part_d_premium_surcharge: 0
+      over_floor:
+        medicare_enrolled: true
+        base_part_a_premium: 0
+        gross_medicare_part_b_premium_if_enrolled: 60_000
+        income_adjusted_part_d_premium_surcharge: 0
+      not_enrolled:
+        medicare_enrolled: false
+    households:
+      household:
+        members: [standard_offsets, at_floor, over_floor, not_enrolled]
+  output:
+    # Compound $30,129 at 16 annual rates interpolated from 5.427834% in
+    # 2034 to 3.6962% in 2050: $60,994.64 for each enrollee.
+    medicare_gross_cost: [60_994.64, 60_994.64, 60_994.64, 0]
+    # Average Part D = 0.8543 x $722.05 x (722.05 / 699.07)^15 = $1,002.02.
+    # Remaining cost = $60,994.64 - $1,002.02 = $59,992.62. Part B
+    # premiums of $59,992.63 and $60,000 floor the net cost at zero.
+    medicare_cost: [59_992.62, 0, 0, 0]
