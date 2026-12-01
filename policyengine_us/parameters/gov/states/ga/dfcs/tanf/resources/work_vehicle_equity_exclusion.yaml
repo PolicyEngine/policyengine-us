@@ -1,0 +1,14 @@
+description: Georgia excludes up to this amount of equity in one work, job search, or qualifying education or training vehicle from Temporary Assistance for Needy Families resources.
+values:
+  1997-07-01: 4_650
+metadata:
+  unit: currency-USD
+  period: year
+  label: Georgia TANF work vehicle equity exclusion
+  reference:
+    - title: Georgia Administrative Code Rule 290-2-28-.13(3) and rule history
+      href: https://rules.sos.ga.gov/gac/290-2-28-.13
+    - title: 7 USC 2014(g)(2)(B)(iv), 1997 edition
+      href: https://www.govinfo.gov/content/pkg/USCODE-1997-title7/pdf/USCODE-1997-title7-chap51-sec2014.pdf
+    - title: Georgia DFCS TANF Policy Manual, Section 1515 Vehicles, printed page 240
+      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=245
