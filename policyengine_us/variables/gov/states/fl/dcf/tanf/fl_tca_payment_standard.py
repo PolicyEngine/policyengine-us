@@ -14,12 +14,21 @@ class fl_tca_payment_standard(Variable):
     defined_for = StateCode.FL
 
     def formula(spm_unit, period, parameters):
-        # Uses pre-subsidy rent to avoid circular dependency:
-        # tanf -> fl_tca -> housing_cost -> rent -> housing_assistance -> hud_annual_income -> tanf
         p = parameters(period).gov.states.fl.dcf.tanf
+        year = period.this_year
+        simulation = spm_unit.simulation
 
-        purchased_shelter = add(
-            spm_unit, period, ["pre_subsidy_rent", "mortgage_payments"]
+        # Use reported tenant rent or subsidy. Calculating either through HUD
+        # would depend on TCA itself, so use gross rent without those inputs.
+        if has_input_for_period(simulation, "rent", year):
+            tenant_rent = add(spm_unit, period, ["rent"])
+        else:
+            tenant_rent = add(spm_unit, period, ["pre_subsidy_rent"])
+            if has_input_for_period(simulation, "housing_assistance", year):
+                subsidy = spm_unit("housing_assistance", period, options=[DIVIDE])
+                tenant_rent = max_(tenant_rent - subsidy, 0)
+        purchased_shelter = tenant_rent + spm_unit(
+            "mortgage_payments", period, options=[DIVIDE]
         )
         related_housing_costs = add(
             spm_unit,
@@ -33,14 +42,22 @@ class fl_tca_payment_standard(Variable):
         monthly_shelter = where(
             purchased_shelter > 0, purchased_shelter + related_housing_costs, 0
         )
+        # Compare the total in cents after prorating and summing housing costs.
+        monthly_shelter = np.round(monthly_shelter, 2)
 
         # Determine unit size, capped at max in parameter table
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("spm_unit_size", year)
         capped_size = min_(size, p.max_family_size)
 
         # Determine payment standard based on shelter tier
         threshold = p.shelter_cost_threshold
-        housed = ~spm_unit.household("is_homeless", period.this_year)
+        shelter_status = spm_unit("fl_tca_shelter_status", period)
+        statuses = shelter_status.possible_values
+        housed = where(
+            shelter_status == statuses.UNSPECIFIED,
+            ~spm_unit.household("is_homeless", year),
+            shelter_status == statuses.HOUSED,
+        )
         zero_shelter = housed & (monthly_shelter == 0)
         low_shelter = housed & (monthly_shelter > 0) & (monthly_shelter <= threshold)
 
