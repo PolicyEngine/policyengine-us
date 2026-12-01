@@ -185,3 +185,33 @@
     ct_c4k_meets_activity_test: true
     ct_c4k_eligible: false
     ct_c4k: 0
+
+- name: A January availability input is absent in February
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: {"2026": 30}, employment_income: {"2026": 12_000}}
+      other_parent: {age: {"2026": 30}}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        is_ccdf_immigration_eligible_child: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_has_available_second_parent: {2026-01: true}
+    spm_units:
+      family:
+        members: [applicant, other_parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 1_200}
+    households:
+      home:
+        members: [applicant, other_parent, child]
+        state_code: {"2026": CT}
+        county_str: {"2026": NEW_LONDON_COUNTY_CT}
+  output:
+    # January has zero eligible children. In February, the one eligible
+    # child's charge is $1,200 / 12 = $100, below the rate cap, with no fee.
+    ct_c4k_has_available_second_parent:
+      2026-01: [false, false, true]
+      2026-02: [false, false, false]
+    ct_c4k_eligible: {2026-01: false, 2026-02: true}
+    ct_c4k: {2026-01: 0, 2026-02: 100}

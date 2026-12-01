@@ -14,5 +14,8 @@ class ct_c4k_has_available_second_parent(Variable):
     documentation = (
         "For a child requesting care, set this when the applicant's spouse or "
         "the child's other parent lives with the child and is available and "
-        "capable of providing care during the requested hours."
+        "capable of providing care during all requested hours for the month."
     )
+
+    def formula(person, period, parameters):
+        return False

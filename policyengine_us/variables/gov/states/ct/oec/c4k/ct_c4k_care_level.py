@@ -19,6 +19,17 @@ class ct_c4k_care_level(Variable):
     reference = "https://www.ctoec.org/care-4-kids-regulations/#rates"
 
     def formula(person, period, parameters):
-        hours = person("childcare_hours_per_week", period.this_year)
+        requested_hours = person("childcare_hours_per_week", period.this_year)
+        available_hours = person(
+            "ct_c4k_second_parent_available_hours_per_week", period
+        )
+        full_availability = person("ct_c4k_has_available_second_parent", period)
+        covered_hours = where(
+            full_availability, requested_hours, max_(available_hours, 0)
+        )
+        preserve_care = person("ct_c4k_preserve_certified_care", period)
+        authorized_hours = max_(
+            requested_hours - where(preserve_care, 0, covered_hours), 0
+        )
         p = parameters(period).gov.states.ct.oec.c4k.care_level
-        return p.calc(hours)
+        return p.calc(authorized_hours)

@@ -243,3 +243,23 @@
   output:
     # RCSA 17b-749-04(e)(5): zero eligible children even with TFA eligibility.
     ct_c4k_eligible: false
+
+- name: TFA eligibility still requires an eligible child
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 30}
+      child:
+        age: 13
+        is_disabled: false
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+    spm_units:
+      family: {members: [applicant, child], ct_tfa_eligible: true}
+    households:
+      home: {members: [applicant, child], state_code: CT}
+  output:
+    # At initial determination, 13 is not below the ordinary age limit of 13.
+    # With zero eligible children, the family is ineligible under §17b-749-04(e)(1).
+    ct_c4k_eligible_child: [false, false]
+    ct_c4k_eligible: false

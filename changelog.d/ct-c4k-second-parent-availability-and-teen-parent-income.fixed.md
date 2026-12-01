@@ -1,1 +1,1 @@
-Connecticut Care 4 Kids now denies assistance for a child when the applicant's spouse or the child's other parent lives in the home and is available and capable of providing the requested care.
+Applied Connecticut Care 4 Kids second-parent availability by month, protected certified hours, and limited payments to eligible children's provider charges.
