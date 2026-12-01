@@ -1,0 +1,101 @@
+- name: A minor payee's wages count when their spouse is the household head.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        is_parent: true
+        nm_works_is_payee: true
+        employment_income_before_lsr: 2_400
+      spouse:
+        age: 19
+        is_household_head: true
+      child:
+        age: 1
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      single:
+        members: [child]
+    spm_units:
+      benefit_group:
+        members: [parent, spouse, child]
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: NM
+  output:
+    # The responsible payee's $2,400 / 12 = $200 is countable even though they are 17.
+    nm_works_earned_income_person: [200, 0, 0]
+    nm_works_gross_income: 200
+
+- name: Child earnings stop being exempt in the budget month the child turns 18.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_household_head: true
+      teen:
+        age: {2026: 17}
+        monthly_age: {2026-06: 17, 2026-07: 18}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 2_400}
+    spm_units:
+      benefit_group:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: {2026: NM}
+  output:
+    # $2,400 / 12 = $200 is exempt in June at 17 and countable in July at 18.
+    tanf_gross_earned_income: {2026-06: [0, 200], 2026-07: [0, 200]}
+    nm_works_earned_income_person: {2026-06: [0, 0], 2026-07: [0, 200]}
+
+- name: The child earnings exemption applies before and after the July 2024 replacement rule.
+  period: 2024-07
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        is_household_head: true
+      teen:
+        age: {2024: 17}
+        employment_income_before_lsr: {2024: 2_400}
+    spm_units:
+      benefit_group:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: {2024: NM}
+  output:
+    # The non-payee teen's $2,400 / 12 = $200 is exempt in both months.
+    tanf_gross_earned_income: {2024-06: [0, 200], 2024-07: [0, 200]}
+    nm_works_earned_income_person: {2024-06: [0, 0], 2024-07: [0, 0]}
+    nm_works_gross_income: {2024-06: 0, 2024-07: 0}
+
+- name: Child earnings paid to a parent and available to the group are countable.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_household_head: true
+      teen:
+        age: {2026: 17}
+        employment_income_before_lsr: {2026: 2_400}
+        nm_works_child_earned_income_paid_to_others: {2026-01: 200, 2026-02: 80}
+    spm_units:
+      benefit_group:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: {2026: NM}
+  output:
+    # The teen earns $2,400 / 12 = $200 monthly.
+    # All $200 is countable in January. In February, $200 - $120 = $80 counts.
+    nm_works_earned_income_person: {2026-01: [0, 200], 2026-02: [0, 80]}
+    nm_works_gross_income: {2026-01: 200, 2026-02: 80}

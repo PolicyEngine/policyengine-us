@@ -1,1 +1,1 @@
-Exclude directly paid earnings of dependent children under 18 from gross and countable income for New Mexico Works. Exempt earnings do not generate a work incentive deduction.
+Excluded earnings paid directly to children under 18 who are not the New Mexico Works payee and required net income below the payment standard.
