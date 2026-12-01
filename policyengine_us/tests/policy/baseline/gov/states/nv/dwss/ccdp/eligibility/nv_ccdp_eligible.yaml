@@ -217,3 +217,33 @@
   output:
     # Child fails is_ccdf_immigration_eligible_child -> no eligible child -> ineligible
     nv_ccdp_eligible: false
+
+- name: A child in protective services meets the one-person renewal limit.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 35
+        employment_income: 72_000
+      child:
+        age: 2
+        immigration_status: CITIZEN
+        receives_or_needs_protective_services: true
+        child_support_received: 24_000
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+        nv_ccdp_enrolled:
+          2026-01: false
+          2026-02: true
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: NV
+  output:
+    # MS 216.4.4.1 and 306.6: $24,000 / 12 = $2,000 of child support.
+    # CC PT 06-25: $2,000 exceeds $1,789 at intake and is within $2,138 at renewal.
+    # The combined $96,000 / 12 = $8,000 exceeds both two-person limits.
+    nv_ccdp_eligible:
+      2026-01: false
+      2026-02: true

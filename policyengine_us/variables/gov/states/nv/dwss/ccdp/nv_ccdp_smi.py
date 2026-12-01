@@ -12,16 +12,14 @@ class nv_ccdp_smi(Variable):
     reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/ACF-118_CCDF_FFY_2025-2027_For_Nevada__3.pdf#page=36"
 
     def formula(spm_unit, period, parameters):
-        # Nevada keys income eligibility and copays to State Median Income (not
-        # the federal poverty guideline). The income chart updates annually on
-        # October 1, so select the SMI table in effect for that program year.
-        year = period.start.year
-        month = period.start.month
-        if month >= 10:
-            instant_str = f"{year}-10-01"
-        else:
-            instant_str = f"{year - 1}-10-01"
         size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
-        annual_smi = smi(size, state, instant_str, parameters)
-        return annual_smi / MONTHS_IN_YEAR
+        return nv_ccdp_monthly_smi(size, state, period, parameters)
+
+
+def nv_ccdp_monthly_smi(size, state, period, parameters):
+    # Select the SMI table in effect for the program year starting October 1.
+    year = period.start.year
+    table_year = year if period.start.month >= 10 else year - 1
+    annual_smi = smi(size, state, f"{table_year}-10-01", parameters)
+    return annual_smi / MONTHS_IN_YEAR

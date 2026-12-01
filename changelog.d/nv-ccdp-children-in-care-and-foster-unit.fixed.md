@@ -1,0 +1,1 @@
+Keep Nevada child care expenses with the children who receive care when care hours are reported. Allow a child in foster care or protective services to qualify for a subsidy based on their own income.

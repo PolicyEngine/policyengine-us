@@ -403,3 +403,110 @@
     nv_ccdp:
       2015-09: 567.83
       2015-10: 567.83
+
+- name: A sibling outside care does not take a share of the child care bill.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+      toddler:
+        age: 2
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+      sibling:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, toddler, sibling]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [parent, toddler, sibling]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # MS 163 and 632: the toddler's $7,200 / 12 = $600 charge is below
+    # the Clark center rate cap. $18,000 / 12 = $1,500 yields a $0 copay.
+    nv_ccdp:
+      2026-01: 600
+      2026: 7_200
+
+- name: Each foster child qualifies based on their own income.
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 35
+        employment_income: 72_000
+      foster_child:
+        age: 2
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+      other_caretaker:
+        age: 35
+        employment_income: 72_000
+      foster_child_with_income:
+        age: 2
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        child_support_received: 26_400
+    spm_units:
+      zero_child_income:
+        members: [caretaker, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+      child_income_above_limit:
+        members: [other_caretaker, foster_child_with_income]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [caretaker, foster_child]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+      other_household:
+        members: [other_caretaker, foster_child_with_income]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # MS 216.4.3.1 and CC PT 06-25: $0 is within the $1,789 one-person
+    # intake limit, while $26,400 / 12 = $2,200 is above it.
+    # The units' $6,000 and $8,200 monthly incomes both exceed $2,339.
+    nv_ccdp_income_eligible: [false, false]
+    nv_ccdp_eligible: [true, false]
+    # MS 181: $0 copay. The eligible child's $7,200 / 12 = $600 charge
+    # is below the rate cap. The ineligible child receives $0.
+    nv_ccdp_copay: [0, 0]
+    nv_ccdp: [600, 0]
+
+- name: Only the foster child receives a subsidy when the household fails the income test.
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 35
+        employment_income: 72_000
+      foster_child:
+        age: 2
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        childcare_hours_per_week: 40
+      caretakers_child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+    spm_units:
+      spm_unit:
+        members: [caretaker, foster_child, caretakers_child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [caretaker, foster_child, caretakers_child]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # MS 216.1 and 216.4.3.1: the unit's $6,000 monthly income exceeds the
+    # three-person limit. Only the foster child passes on $0 of their own income.
+    # $14,400 / 12 / 2 = $600 per child in care. Pay one $600 share with no copay.
+    nv_ccdp: 600
