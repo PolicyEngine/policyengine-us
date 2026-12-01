@@ -161,3 +161,37 @@
     or_tanf_income_eligible: [true, true]
     or_tanf_eligible: [true, false]
     or_tanf: [10, 0]
+
+- name: An exact ten dollars passes and a half cent below fails
+  # $432 - (50% × $599.20 + $122.40) = $10, so the family qualifies.
+  # $432 - (50% × $599.21 + $122.40) = $9.995, rounded down to $9.
+  # $9 is below the minimum, so the family is ineligible and receives $0.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_citizen_or_legal_immigrant: {2026: true}
+        social_security_survivors: {2026: 1468.80}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OR}
+    axes:
+      - - name: employment_income_before_lsr
+          count: 2
+          min: 7190.40
+          max: 7190.52
+          index: 0
+          period: "2026"
+  output:
+    or_tanf_eligible: [true, false]
+    or_tanf: [10, 0]

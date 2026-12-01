@@ -4,7 +4,13 @@ from policyengine_us.model_api import *
 def rounded_or_tanf_grant(spm_unit, period):
     payment_standard = spm_unit("or_tanf_payment_standard", period)
     adjusted_income = spm_unit("or_tanf_adjusted_income", period)
-    calculated_benefit = max_(payment_standard - adjusted_income, 0)
+    # Allow one float32 step for noise in adjusted income. Subtract in float64
+    # to preserve the remaining fraction before applying the whole-dollar floor.
+    income_for_rounding = np.nextafter(adjusted_income, -np.inf)
+    calculated_benefit = max_(
+        np.subtract(payment_standard, income_for_rounding, dtype=np.float64),
+        0,
+    )
     capped_benefit = min_(calculated_benefit, payment_standard)
     return np.floor(capped_benefit)
 

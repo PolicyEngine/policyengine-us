@@ -113,3 +113,41 @@
     or_tanf:
       2023-06: 10
       2023-07: 10
+
+- name: An exact twenty dollar grant survives cent-valued income
+  # $432 - (50% × $599.20 + $112.40) = $20.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_citizen_or_legal_immigrant: {2026: true}
+        employment_income_before_lsr: {2026: 7190.40}
+        social_security_survivors: {2026: 1348.80}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OR}
+  output:
+    or_tanf_eligible: true
+    or_tanf: 20
+
+- name: Clamp the grant at zero and at the payment standard
+  # $432 - (-$1) = $433, capped at $432.
+  # $432 - $432 = $0. $432 - $433 = -$1, floored at $0.
+  period: 2026-09
+  input:
+    state_code: {2026: OR}
+    or_tanf_eligible: {2026-09: true, 2026-10: true, 2026-11: true}
+    or_tanf_payment_standard: {2026-09: 432, 2026-10: 432, 2026-11: 432}
+    or_tanf_adjusted_income: {2026-09: -1, 2026-10: 432, 2026-11: 433}
+  output:
+    or_tanf: {2026-09: 432, 2026-10: 0, 2026-11: 0}
