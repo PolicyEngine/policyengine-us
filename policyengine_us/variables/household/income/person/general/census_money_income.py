@@ -19,10 +19,12 @@ class census_money_income(Variable):
         "gains, discharged debt, tax refunds and credits, lump-sum insurance "
         "payments, and noncash benefits such as SNAP, school meals, housing "
         "assistance, child care subsidies and health coverage. A benefit the "
-        "model computes for a group goes to its reported recipient when supplied. "
-        "Without a reported recipient, the oldest member receives a payment "
-        "from a group that spans families. Within one family, an unassigned "
-        "payment is split equally among the paying group's members. "
+        "model computes for a group goes to the reported recipient of that "
+        "payment, or to the reported common recipient if supplied. An "
+        "unassigned payment within one family is split equally. When the "
+        "group spans families, TANF first goes to the oldest adult sharing "
+        "a family and SPM unit with a child, when available. Other "
+        "unassigned payments across families go to the oldest member. "
         "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
         "and records SSI paid for a younger child in a parent's or guardian's "
@@ -58,20 +60,50 @@ class census_money_income(Variable):
                     group_level.setdefault(entity.key, []).append(name)
         total = add(person, period, person_level)
         family_id = person.family.members_entity_id
-        reported_recipient = person("census_group_income_recipient", period)
+        common_recipient = person("census_group_income_recipient", period)
+        sources_received = person("census_group_income_sources_received", period)
+        has_source_recipients = np.any(sources_received != "")
+        if has_source_recipients:
+            # Delimit each name so a substring cannot match another source.
+            names = np.char.replace(sources_received.astype(str), " ", "")
+            sources_received = np.char.add(np.char.add(",", names), ",")
         age = person("age", period)
-        for entity_key, names in group_level.items():
+        for entity_key, group_sources in group_level.items():
             group = person.simulation.populations[entity_key]
-            group_income = sum(group(name, period) for name in names)
             first_family = group.project(group.value_from_first_person(family_id))
-            crosses_families = group.any(family_id != first_family)
-            has_reported_recipient = group.any(reported_recipient)
-            eligible = reported_recipient | ~group.project(has_reported_recipient)
-            recipient = person.get_rank(group, -age, eligible) == 0
-            share = where(
-                group.project(crosses_families | has_reported_recipient),
-                recipient,
+            crosses_families = group.project(group.any(family_id != first_family))
+            has_common_recipient = group.project(group.any(common_recipient))
+            common_share = where(
+                crosses_families | has_common_recipient,
+                person.get_rank(group, -age, common_recipient | ~has_common_recipient)
+                == 0,
                 1 / group.project(group.nb_persons()),
             )
-            total = total + group.project(group_income) * share
+            for name in group_sources:
+                share = common_share
+                if name == "tanf" and np.any(crosses_families & ~has_common_recipient):
+                    # Prefer an adult whose Census family includes a child in
+                    # this paying SPM unit.
+                    child = person("is_child", period)
+                    family_in_group = (
+                        family_id.astype(np.int64, copy=False) * group.count
+                        + group.members_entity_id
+                    )
+                    caregiver = ~child & np.isin(
+                        family_in_group, family_in_group[child]
+                    )
+                    has_caregiver = group.project(group.any(caregiver))
+                    share = where(
+                        crosses_families & ~has_common_recipient & has_caregiver,
+                        person.get_rank(group, -age, caregiver) == 0,
+                        share,
+                    )
+                if has_source_recipients:
+                    reported = np.char.find(sources_received, f",{name},") >= 0
+                    share = where(
+                        group.project(group.any(reported)),
+                        person.get_rank(group, -age, reported) == 0,
+                        share,
+                    )
+                total = total + group.project(group(name, period)) * share
         return total

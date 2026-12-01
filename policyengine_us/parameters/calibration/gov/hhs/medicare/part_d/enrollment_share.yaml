@@ -14,8 +14,12 @@ metadata:
   # ffa56b9137006872300b0346149eae1613d09a172b6ba118aad48e66dfc48fa8.
   - title: "2026 Annual Report of the Boards of Trustees of the Federal Hospital Insurance and Federal Supplementary Medical Insurance Trust Funds, Tables IV.B7 and V.B3 #page 153,196"
     href: https://www.cms.gov/oact/tr/2026#page=153
+  - title: 2015 Medicare Trustees Report, Table V.B4 (2013 and 2014 enrollment)
+    href: https://www.cms.gov/Research-Statistics-Data-and-Systems/Statistics-Trends-and-Reports/ReportsTrustFunds/downloads/tr2015.pdf#page=190
 values:
   # Historical.
+  2013-01-01: 0.7451  # 39,103 / 52,481
+  2014-01-01: 0.7521  # 40,484 / 53,826
   2015-01-01: 0.7517
   2016-01-01: 0.7569
   2017-01-01: 0.7579

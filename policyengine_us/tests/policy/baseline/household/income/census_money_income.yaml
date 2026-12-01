@@ -328,7 +328,7 @@
     households:
       household: {members: [parent, child, partner], state_code: TX}
   output:
-    # The modeled payee is the oldest member. $1,200 + $0 + $0 = $1,200.
+    # The parent lives with the child in the same family. $1,200 + $0 + $0.
     census_money_income: [1_200, 0, 0]
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
@@ -352,3 +352,111 @@
     census_money_income: [1_200, 0, 0]
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
+
+- name: An older unrelated partner does not receive the parent's TANF
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, ssi: 0}
+      child: {age: 5, ssi: 0}
+      partner: {age: 45, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: TX}
+  output:
+    # The parent lives with the child in the same family. $1,200 + $0 + $0.
+    census_money_income: [1_200, 0, 0]
+    census_family_money_income: [1_200, 0]
+    census_household_money_income: 1_200
+
+- name: Reported payees receive their own TANF and infant supplement
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        ssi: 0
+        census_group_income_recipient: true
+        census_group_income_sources_received: tanf
+      child: {age: 5, ssi: 0}
+      partner:
+        age: 45
+        ssi: 0
+        census_group_income_recipient: true
+        census_group_income_sources_received: ca_la_infant_supplement
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household:
+        members: [parent, child, partner]
+        state_code: CA
+        ca_la_infant_supplement: 600
+  output:
+    # The parent receives $1,200 and the partner $600. Total: $1,800.
+    census_money_income: [1_200, 0, 600]
+    census_family_money_income: [1_200, 600]
+    census_household_money_income: 1_800
+
+- name: Distinct SPM unit payments can go to different people
+  period: 2026
+  input:
+    people:
+      first:
+        age: 72
+        ssi: 0
+        census_group_income_sources_received: ca_capi
+      second:
+        age: 38
+        ssi: 0
+        census_group_income_sources_received: "tanf, basic_income"
+      child: {age: 5, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        tanf: 1_200
+        ca_capi: 600
+        ca_state_supplement: 0
+    tax_units:
+      first_tax_unit: {members: [first], basic_income: 0}
+      second_tax_unit: {members: [second, child], basic_income: 200}
+    families:
+      first_family: {members: [first]}
+      second_family: {members: [second, child]}
+    households:
+      household: {members: [first, second, child], state_code: CA}
+  output:
+    # The first person receives $600. The second receives $1,200 + $200.
+    census_money_income: [600, 1_400, 0]
+    census_family_money_income: [600, 1_400]
+    census_household_money_income: 2_000
+
+- name: An explicit survey age of 40 excludes retirement withdrawals
+  period: 2018
+  input:
+    age: {2018: 60, 2019: 40}
+    retirement_distributions: 1_000
+  output:
+    # Survey age 40 is under 58, so $1,000 × 0 = $0.
+    census_retirement_distributions: 0
+
+- name: An explicit age of 40 differs from an omitted age in the same survey year
+  period: 2018
+  input:
+    people:
+      first:
+        age: {2018: 60, 2019: 40}
+        retirement_distributions: 1_000
+      second:
+        age: {2018: 60}
+        retirement_distributions: 2_000
+  output:
+    # The first person's survey age excludes $1,000. The second person's
+    # income-year age includes all $2,000.
+    census_retirement_distributions: [0, 2_000]

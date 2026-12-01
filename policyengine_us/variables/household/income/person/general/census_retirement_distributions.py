@@ -24,10 +24,12 @@ class census_retirement_distributions(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.household
-        survey_age = person("age", period.offset(1))
-        # A partially supplied survey-year age array fills missing people
-        # with the default age, which is below the survey cutoff.
-        default_age = person.entity.get_variable("age").default_value
-        age = where(survey_age == default_age, person("age", period), survey_age)
+        survey_period = period.offset(1)
+        survey_age = person("age", survey_period)
+        age = person("age", period)
+        age_holder = person.get_holder("age")
+        if survey_period in age_holder.get_input_periods(person.simulation.branch_name):
+            missing = person("census_survey_age_missing", survey_period)
+            age = where(missing, age, survey_age)
         counted = age >= p.census_retirement_distributions_minimum_age
         return counted * person("retirement_distributions", period)

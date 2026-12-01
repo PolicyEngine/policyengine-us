@@ -215,3 +215,35 @@
     # $18,983 less $2,434.80 Part B ($202.90 x 12) and 0.8195 x $289.79
     # in ordinary Part D.
     medicare_cost: 16_310.717095
+
+- name: 2013 Medicare spending with supplied enrollment and premiums
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    medicare_enrolled: true
+    base_part_a_premium: 0
+    gross_medicare_part_b_premium_if_enrolled: 1_258.80
+    income_adjusted_part_d_premium_surcharge: 0
+    social_security: 0
+    total_unemployment_compensation: 0
+    workers_compensation: 0
+  output:
+    # $11,483 - ($104.90 × 12) - (0.7451 × $240.39) = $10,045.085411.
+    medicare_cost: 10_045.085411
+    cbo_household_social_insurance_benefits: 10_045.085411
+
+- name: 2014 Medicare spending with supplied enrollment and premiums
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    medicare_enrolled: true
+    base_part_a_premium: 0
+    gross_medicare_part_b_premium_if_enrolled: 1_258.80
+    income_adjusted_part_d_premium_surcharge: 0
+    social_security: 0
+    total_unemployment_compensation: 0
+    workers_compensation: 0
+  output:
+    # $11,683 - ($104.90 × 12) - (0.7521 × $264.30) = $10,225.41997.
+    medicare_cost: 10_225.41997
+    cbo_household_social_insurance_benefits: 10_225.41997

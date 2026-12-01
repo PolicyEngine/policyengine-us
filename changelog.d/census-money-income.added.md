@@ -1,1 +1,1 @@
-Added Census Bureau money income for people, families and households, with the Appendix A income sources, a survey-year age test for retirement account distributions, and group cash payments attributed to the recipient or a single family when groups span families.
+Added Census Bureau money income for people, families and households, with the Appendix A income sources, a survey-year age test for retirement withdrawals that preserves explicit ages, and separate attribution for each group cash payment.
