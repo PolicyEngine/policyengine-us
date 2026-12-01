@@ -302,3 +302,51 @@
     nj_taxable_income: 11_000
     nj_cdcc: 750
     taxsim_state_cdcc: 750
+
+# Full-year taxable income is $170,000 - $1,000 = $169,000, above $150,000.
+# Using the resident return for eligibility would give $600 × 40% × 6/12 = $120.
+- name: Part-year care credit uses full-year income for eligibility in 2022
+  period: 2022
+  input: &part_year_high_income
+    state_code: NJ
+    filing_status: SINGLE
+    employment_income: 170_000
+    nj_agi: 42_500
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_residency_months: 6
+  output: &no_part_year_credit
+    nj_cdcc: 0
+    taxsim_state_cdcc: 0
+    nj_cdcc_full_year_taxable_income: 169_000
+
+- name: Part-year care credit uses full-year income for eligibility in 2025
+  period: 2025
+  input: *part_year_high_income
+  output: *no_part_year_credit
+
+# $150,000 qualifies and $150,001 does not. At $40,000 on the resident
+# return, the eligible filer receives $600 × 40% × 6/12 = $120.
+- name: Supplied full-year taxable income controls part-year care credit eligibility
+  period: 2025
+  input:
+    state_code: [NJ, NJ]
+    nj_taxable_income: [40_000, 40_000]
+    nj_cdcc_full_year_taxable_income: [150_000, 150_001]
+    cdcc: [600, 600]
+    nj_cdcc_residency_months: [6, 6]
+  output:
+    nj_cdcc: [120, 0]
+    taxsim_state_cdcc: [120, 0]
+
+# A $600 × 50% = $300 match prorates by 0/12 and 12/12 at the bounds.
+- name: Out of range New Jersey residency months cannot make a negative or oversized credit
+  period: 2021
+  input:
+    state_code: [NJ, NJ]
+    nj_taxable_income: [30_000, 30_000]
+    cdcc: [600, 600]
+    nj_cdcc_residency_months: [-1, 13]
+  output:
+    nj_cdcc: [0, 300]
+    taxsim_state_cdcc: [0, 300]

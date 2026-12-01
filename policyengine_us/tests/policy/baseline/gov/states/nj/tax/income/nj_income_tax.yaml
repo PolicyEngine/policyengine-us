@@ -93,9 +93,9 @@
 
 # Qualifying payments are max(-$3,200, $0) + 18% × $30,000 = $5,400.
 # The deduction leaves $24,000 - $5,400 = $18,600 of taxable income.
-# Tax table savings of $350 - $261 = $89 exceed the $50 property tax credit.
-# The model's rate schedule gives $18,600 × 1.4% = $260.40 of liability.
-# The tentative credit is $600 × 50% = $300. Through 2020, tax is floored at $0.
+# The $260.40 tax on the deduction route is offset by $600 × 50% = $300.
+# The credit route leaves $350 - ($600 × 40%) - $50 = $60 in tax.
+# The deduction leaves $0 after the nonrefundable care credit.
 - name: New Jersey dependent care credit cannot refund excess in 2018
   period: 2018
   absolute_error_margin: 0.01
@@ -160,3 +160,38 @@
     nj_refundable_credits: 50
     state_refundable_credits: 50
     nj_income_tax: 300
+
+# $30,000 × 18% = $5,400 potential deduction. Tax before credits is
+# $19,500 × 1.4% = $273 without it and $14,100 × 1.4% = $197.40 with it.
+# The $600 × 50% = $300 care credit offsets either liability. The property
+# tax credit gives a $50 refund, so the filer takes it.
+- name: Historical nonrefundable care credit changes the property tax election
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 22_000
+    nj_taxable_income_before_property_tax_deduction: 19_500
+    rent: 30_000
+    cdcc: 600
+    nj_cdcc_qualifying_individuals: 1
+    nj_eitc: 0
+  output:
+    nj_income_tax: -50
+    nj_property_tax_deduction: 0
+    nj_property_tax_credit: 50
+
+# A negative federal override gives a $0 match. Tax is $20,000 × 1.4% = $280.
+- name: Negative supplied federal credit cannot raise New Jersey liability
+  period: 2020
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 22_500
+    nj_taxable_income: 20_000
+    cdcc: -600
+  output:
+    nj_cdcc: 0
+    taxsim_state_cdcc: 0
+    nj_income_tax: 280

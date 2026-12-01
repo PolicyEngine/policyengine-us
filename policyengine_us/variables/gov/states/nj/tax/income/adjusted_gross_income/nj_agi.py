@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def nj_agi_from_income(tax_unit, period, parameters):
+    # A dependent's income goes on the dependent's own return.
+    total_income = tax_unit_non_dep_add(tax_unit, period, ["nj_total_income"])
+    p = parameters(period).gov.states.nj.tax.income
+    exclusions = add(tax_unit, period, p.all_exclusions)
+    return max_(0, total_income - exclusions)
+
+
 class nj_agi(Variable):
     value_type = float
     entity = TaxUnit
@@ -26,8 +34,4 @@ class nj_agi(Variable):
     defined_for = StateCode.NJ
 
     def formula(tax_unit, period, parameters):
-        # A dependent's income goes on the dependent's own return.
-        total_income = tax_unit_non_dep_add(tax_unit, period, ["nj_total_income"])
-        p = parameters(period).gov.states.nj.tax.income
-        exclusions = add(tax_unit, period, p.all_exclusions)
-        return max_(0, total_income - exclusions)
+        return nj_agi_from_income(tax_unit, period, parameters)
