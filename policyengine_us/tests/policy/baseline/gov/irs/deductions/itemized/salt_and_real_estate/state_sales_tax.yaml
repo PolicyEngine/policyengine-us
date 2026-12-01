@@ -1634,3 +1634,123 @@
   output:
     # Of the $1,000 in educational assistance, $0 was identified as VA cash.
     state_sales_tax_table_va_educational_assistance: 0
+
+- name: A Texas filer with one dependent counts the filer's VA book allowance.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+        deductible_interest_expense: 30_000
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+      student:
+        age: 20
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [filer, student]
+    spm_units:
+      spm_unit:
+        members: [filer, student]
+    households:
+      household:
+        members: [filer, student]
+        state_code: TX
+  output:
+    # $119,000 AGI + $1,000 book aid = $120,000. Schedule A p. 16
+    # gives $1,155 for a two-person Texas family at this income.
+    tax_unit_size: 2
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 1_155
+    tax_unit_itemizes: true
+    # $119,000 - $30,000 - $1,155 = $87,845 in taxable income.
+    # $7,442 + 22% x ($87,845 - $64,850) - $500 dependent credit = $12,000.90.
+    income_tax: 12_000.90
+    # SNAP counts $0 of the book aid. Each benefit total includes $1,000 once.
+    snap_unearned_income:
+      2025-01: 0
+    household_benefits: 1_000
+    spm_unit_benefits: 1_000
+
+- name: A Texas filer leaves a dependent's VA book allowance out of table income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+        deductible_interest_expense: 30_000
+      student:
+        age: 20
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, student]
+    spm_units:
+      spm_unit:
+        members: [filer, student]
+    households:
+      household:
+        members: [filer, student]
+        state_code: TX
+  output:
+    # The student's aid adds $0 to the filer's $119,000 table income.
+    # The student still counts in family size, so Schedule A p. 16 gives $1,084.
+    tax_unit_size: 2
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    tax_unit_itemizes: true
+    # $119,000 - $30,000 - $1,084 = $87,916 in taxable income.
+    # $7,442 + 22% x ($87,916 - $64,850) - $500 dependent credit = $12,016.52.
+    income_tax: 12_016.52
+    # SNAP counts $0 of the book aid. Each benefit total includes $1,000 once.
+    snap_unearned_income:
+      2025-01: 0
+    household_benefits: 1_000
+    spm_unit_benefits: 1_000
+
+- name: Texas joint filers count a spouse's VA book and room-and-board payments.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 117_800
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+        veterans_benefits: 1_200
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # $117,800 AGI + $1,000 books + $1,200 room and board = $120,000.
+    # Schedule A p. 16 gives $1,155 for a two-person Texas family at this income.
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 1_155
+    # SNAP counts room and board only: $1,200 / 12 = $100.
+    snap_unearned_income:
+      2025-01: 100
+    # Each benefit total includes $1,000 + $1,200 = $2,200.
+    household_benefits: 2_200
+    spm_unit_benefits: 2_200

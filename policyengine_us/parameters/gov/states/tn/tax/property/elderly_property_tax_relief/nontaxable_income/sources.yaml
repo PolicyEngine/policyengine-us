@@ -14,6 +14,7 @@ values:
     # Veterans Affairs Aid and Attendance, which the rule leaves out, has no
     # separate input and stays in veterans_benefits.
     - veterans_benefits
+    - capped_va_educational_assistance_cash
     - workers_compensation
     # "total interest": Bulletin 2019-01 counts tax-exempt interest (Form
     # 1040 line 2a) as well as taxable interest (line 2b).

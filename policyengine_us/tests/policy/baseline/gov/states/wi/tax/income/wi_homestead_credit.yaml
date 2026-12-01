@@ -113,3 +113,21 @@
     # (1,000 - 873.229) x 80% = 101.4168. Without the veterans' benefits:
     # (12,000 - 8,060) x 8.785% = 346.129; (1,000 - 346.129) x 80% = 523.0968.
     wi_homestead_credit: 101.4168
+
+- name: Wisconsin counts a SNAP-exempt VA book allowance for the homestead credit.
+  period: 2025
+  input:
+    state_code: WI
+    age: 65
+    employment_income: 24_000
+    real_estate_taxes: 2_000
+    takes_up_ssi_if_eligible: false
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+  output:
+    # $24,000 wages + $1,000 book aid = $25,000, above the $24,680 limit.
+    wi_homestead_income: 25_000
+    wi_homestead_credit: 0
+    # SNAP counts $0 of the book aid.
+    snap_unearned_income:
+      2025-01: 0

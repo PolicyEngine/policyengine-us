@@ -10,6 +10,6 @@ class state_sales_tax_table_va_educational_assistance(Variable):
     unit = USD
 
     def formula(person, period, parameters):
-        education = person("educational_assistance", period)
-        va_cash = person("va_educational_assistance_cash", period)
-        return max_(0, min_(education, va_cash))
+        va_cash = person("capped_va_educational_assistance_cash", period)
+        # The instructions use the filer's income and count dependents in family size.
+        return where(person("is_tax_unit_dependent", period), 0, va_cash)

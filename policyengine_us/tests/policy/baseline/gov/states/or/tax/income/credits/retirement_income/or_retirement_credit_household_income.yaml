@@ -366,3 +366,21 @@
     # (2)(d)(B): 7,500 - 0 Social Security - 0 household income over 15,000
     # = 7,500, less than the 12,000 pension. 7,500 x 9% = 675.
     or_retirement_credit: 675
+
+- name: Oregon counts a SNAP-exempt VA book allowance for the retirement credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 65
+    taxable_private_pension_income: 22_000
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+  output:
+    # $22,000 pension + $1,000 book aid = $23,000 in household income.
+    or_retirement_credit_household_income: 23_000
+    # $23,000 - $15,000 = $8,000, which exhausts the $7,500 credit base.
+    or_retirement_credit: 0
+    # SNAP counts only the pension: $22,000 / 12 = $1,833.33 in January.
+    snap_unearned_income:
+      2025-01: 1_833.33
