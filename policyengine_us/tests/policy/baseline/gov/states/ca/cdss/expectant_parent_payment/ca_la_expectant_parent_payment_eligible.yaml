@@ -1,3 +1,19 @@
+- name: Fresno foster youth qualifies starting January 2022
+  period: 2022-01
+  input:
+    state_code: {2021: CA, 2022: CA}
+    county_str: {2021: FRESNO_COUNTY_CA, 2022: FRESNO_COUNTY_CA}
+    age: {2021: 19, 2022: 19}
+    is_in_foster_care: {2021-12: true, 2022-01: true}
+    current_pregnancy_month: {2021-12: 7, 2022-01: 7}
+  output:
+    ca_la_expectant_parent_payment_eligible:
+      2021-12: false
+      2022-01: true
+    ca_la_expectant_parent_payment:
+      2021-12: 0  # Before the statewide start, 0 eligible months * $900.
+      2022-01: 900  # 1 eligible month * $900.
+
 - name: Pregnancy month 6 does not qualify in Los Angeles
   period: 2022-01
   input:
