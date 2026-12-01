@@ -7,9 +7,9 @@ class mn_ccap_income_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Minnesota CCAP based on income"
     documentation = (
-        "Beginning in October 2026, use the state median income for the "
-        "model month. Apply the October 12, 2026 update for the full "
-        "October 2026 model month."
+        "Apply the published October 12, 2026 income limits for the full "
+        "October 2026 model month. For family sizes outside the published "
+        "table, use the state median income for the model month."
     )
     definition_period = MONTH
     defined_for = StateCode.MN
@@ -22,30 +22,36 @@ class mn_ccap_income_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mn.dcyf.ccap.income
         annual_smi = spm_unit("hhs_smi", period.this_year)
-        return _income_eligible(spm_unit, period, parameters, annual_smi)
+        limit = annual_smi * p.smi_rate[_income_limit_type(spm_unit, period)]
+        countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
+        return countable_income <= limit
 
     def formula_2026_10_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mn.dcyf.ccap.income
         size = spm_unit("spm_unit_size", period.this_year)
+        limit_type = _income_limit_type(spm_unit, period)
+        published_limit = p.published_limit[clip(size, 2, 13)][limit_type]
+
+        # The published schedule covers sizes 2 through 13.
         state = spm_unit.household("state_code_str", period.this_year)
-        # Use the SMI at the start of the month. The October 12, 2026
-        # income limits and copays apply for the full October model month.
-        annual_smi = smi(size, state, period, parameters)
-        return _income_eligible(spm_unit, period, parameters, annual_smi)
+        calculated_limit = smi(size, state, period, parameters) * p.smi_rate[limit_type]
+        limit = where((size >= 2) & (size <= 13), published_limit, calculated_limit)
+        countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
+        return countable_income <= limit
 
 
-def _income_eligible(spm_unit, period, parameters, annual_smi):
-    # Apply the 85% during-period limit to enrolled families.
-    p = parameters(period).gov.states.mn.dcyf.ccap.income.smi_rate
+def _income_limit_type(spm_unit, period):
+    # Apply the 85% during-period limit to all enrolled families.
+    # The separate 67% test at redetermination requires an event the model
+    # does not track.
     enrolled = spm_unit("mn_ccap_enrolled", period)
     # Minnesota Family Investment Program / Diversionary Work Program
     # families enter at 67% of SMI; all other families enter at 47%.
     on_mfip_or_dwp = spm_unit("is_tanf_enrolled", period)
-    entrance_rate = where(
-        on_mfip_or_dwp,
-        p.entrance_mfip,
-        p.entrance_other,
+    return select(
+        [enrolled, on_mfip_or_dwp],
+        ["exit_during_period", "entrance_mfip"],
+        default="entrance_other",
     )
-    smi_rate = where(enrolled, p.exit_during_period, entrance_rate)
-    countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-    return countable_income <= annual_smi * smi_rate

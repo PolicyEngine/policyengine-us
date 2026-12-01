@@ -595,7 +595,10 @@
       infant:
         age: {2026: 0}
         childcare_hours_per_week: {2026: 45}
-        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_provider_type:
+          2026-09: FAMILY_CHILD_CARE
+          2026-10: FAMILY_CHILD_CARE
+          2026-11: FAMILY_CHILD_CARE
         mn_ccap_quality_rating: NONE
     spm_units:
       family:
@@ -622,4 +625,7 @@
       2026-09: 225.33  # DHS-6413N p. 6: $104 * 26 / 12 = $225.33.
       2026-10: 201.50
       2026-11: 201.50
-    mn_ccap: 686.83
+    mn_ccap:
+      2026-09: 0  # No benefit while income ineligible.
+      2026-10: 686.83
+      2026-11: 686.83

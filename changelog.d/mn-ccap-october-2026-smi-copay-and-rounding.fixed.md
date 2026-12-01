@@ -1,1 +1,1 @@
-Update Minnesota's Child Care Assistance Program to use month-specific state median income and the new copayment schedules starting in October 2026.
+Updated Minnesota CCAP with the published October 2026 income limits and copay schedules and capped copays at the approved fee during certification when that fee is supplied.
