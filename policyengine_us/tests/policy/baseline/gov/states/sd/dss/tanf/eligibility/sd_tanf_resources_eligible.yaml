@@ -102,3 +102,54 @@
     # Limit: $2,000
     # Eligible: $1,999 <= $2,000 = true
     sd_tanf_resources_eligible: true
+
+- name: A debt-free vacation home puts the family over the resource limit
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_citizen_or_legal_immigrant:
+          2026: true
+      child:
+        age:
+          2026: 8
+        is_citizen_or_legal_immigrant:
+          2026: true
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: SD
+        household_other_real_estate_equity:
+          2026: 5_000
+  output:
+    # $0 cash + ($5,000 market value - $0 debt) = $5,000, above $2,000.
+    sd_tanf_resources_eligible: false
+    sd_tanf: 0
+
+- name: Cash and real estate equity together exceed the resource limit by one cent
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age:
+          2026: 30
+        bank_account_assets:
+          2026: 1_157.81
+        stock_assets:
+          2026: 285.17
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: SD
+        household_other_real_estate_equity:
+          2026: 557.03
+  output:
+    # $1,157.81 + $285.17 + $557.03 = $2,000.01, above $2,000.
+    sd_tanf_resources_eligible: false
