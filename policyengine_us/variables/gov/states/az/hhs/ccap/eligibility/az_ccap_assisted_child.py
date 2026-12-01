@@ -14,18 +14,20 @@ class az_ccap_assisted_child(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.az.hhs.ccap.eligibility
-        eligible_child = person("az_ccap_eligible_child", period)
-        categorically_eligible = person.spm_unit(
-            "az_ccap_categorically_eligible", period
+        limit = parameters(
+            period
+        ).gov.states.az.hhs.ccap.eligibility.max_assisted_children
+        spm_unit = person.spm_unit
+        eligible_child = person("az_ccap_eligible_child", period) & spm_unit(
+            "az_ccap_eligible", period
         )
-        reimbursement = person("az_ccap_max_reimbursement", period)
-        # Assume families choose the largest reimbursements. With equal attendance
-        # and a shared daily copay, this choice maximizes the family's payment.
-        # Children with equal reimbursements are ranked in input order.
-        rank = person.get_rank(
-            person.spm_unit, -reimbursement, condition=eligible_child
+        exempt = spm_unit("az_ccap_categorically_eligible", period) | spm_unit(
+            "az_ccap_transitional_child_care", period
         )
-        return eligible_child & (
-            categorically_eligible | (rank < p.max_assisted_children)
-        )
+        designated = eligible_child & person("az_ccap_designated_child", period)
+        complete_designation = spm_unit.sum(designated) == limit
+        age = person("age", period.this_year)
+        # R6-5-4918(D)(2)-(3): use a full family designation or the youngest children.
+        youngest = person.get_rank(spm_unit, age, condition=eligible_child) < limit
+        selected = where(complete_designation, designated, youngest)
+        return eligible_child & (exempt | selected)

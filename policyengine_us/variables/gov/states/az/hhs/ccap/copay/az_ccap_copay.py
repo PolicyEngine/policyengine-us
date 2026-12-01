@@ -10,7 +10,7 @@ class az_ccap_copay(Variable):
     defined_for = StateCode.AZ
     reference = (
         "https://des.az.gov/sites/default/files/dl/CCA-0229AFY26.pdf#page=1",
-        "https://apps.azsos.gov/public_services/Title_06/6-05.pdf#page=33",
+        "https://apps.azsos.gov/public_services/Title_06/6-05.pdf#page=34",
     )
 
     def formula(spm_unit, period, parameters):

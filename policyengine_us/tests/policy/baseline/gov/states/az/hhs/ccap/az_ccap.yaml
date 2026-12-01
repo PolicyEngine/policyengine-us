@@ -210,7 +210,7 @@
     az_ccap: [4_980, 4_980, 5_880]
     az_ccap_copay: [60, 60, 0]
 
-- name: Arizona pays for the six children with the highest reimbursements.
+- name: Arizona authorizes the six children designated by the family.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -219,12 +219,14 @@
       relative_child:
         <<: *center_age_3
         az_ccap_provider_type: RELATIVE
-      center_child1: *center_age_3
-      center_child2: *center_age_3
-      center_child3: *center_age_3
-      center_child4: *center_age_4
-      center_child5: *center_age_4
-      center_child6: *center_age_5
+      center_child1: &designated_center
+        <<: *center_age_3
+        az_ccap_designated_child: true
+      center_child2: *designated_center
+      center_child3: *designated_center
+      center_child4: &designated_age_4 {<<: *designated_center, age: 4}
+      center_child5: *designated_age_4
+      center_child6: {<<: *designated_center, age: 5}
     spm_units:
       family:
         members: &mixed_family
@@ -237,7 +239,181 @@
         state_code: AZ
   output:
     # $15 x 20 = $300 for relative care. Each center child has $42 x 20 = $840.
-    # The six center children receive 6 x ($840 - $10) = $4,980.
+    # The family designates the six center children: 6 x ($840 - $10) = $4,980.
     az_ccap: 4_980
     az_ccap_copay: 60
     az_ccap_assisted_child: [false, false, true, true, true, true, true, true]
+
+- name: Arizona authorizes the six youngest children without a designation.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &youngest_six_people
+      parent: *working_parent
+      child1: *center_age_3
+      child2: *center_age_3
+      child3: *center_age_3
+      child4: *center_age_3
+      child5: *center_age_3
+      child6: {<<: *center_age_3, childcare_attending_days_per_month: 10}
+      child7: *center_age_4
+    spm_units:
+      family: &seven_child_bill
+        members: &seven_children
+          [parent, child1, child2, child3, child4, child5, child6, child7]
+        spm_unit_pre_subsidy_childcare_expenses: 84_000
+    households: &seven_child_home
+      home: {members: *seven_children, state_code: AZ}
+  output: &youngest_six_outputs
+    # Five children attend 20 days and one attends 10, for 110 days.
+    # Copay = 110 x $0.50 = $55. Benefit = 110 x $42 - $55 = $4,565.
+    az_ccap: 4_565
+    az_ccap_copay: 55
+    az_ccap_assisted_child: [false, true, true, true, true, true, true, false]
+
+- name: An incomplete family designation falls back to the six youngest children.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *youngest_six_people
+      child7: {<<: *center_age_4, az_ccap_designated_child: true}
+    spm_units: {family: *seven_child_bill}
+    households: *seven_child_home
+  # One designation leaves the same 110 days eligible for $4,565 and a $55 copay.
+  output: *youngest_six_outputs
+
+- name: Arizona excludes the seventh child's charges from the reimbursement cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child1: &center_bill {<<: *center_age_3, pre_subsidy_childcare_expenses: 4_800}
+      child2: *center_bill
+      child3: *center_bill
+      child4: *center_bill
+      child5: *center_bill
+      child6: *center_bill
+      child7:
+        <<: *center_age_3
+        az_ccap_provider_type: RELATIVE
+        pre_subsidy_childcare_expenses: 3_600
+    spm_units:
+      family:
+        <<: *seven_child_bill
+        spm_unit_pre_subsidy_childcare_expenses: 32_400
+        az_ccap_copay: 0
+    households: *seven_child_home
+  output:
+    # Six authorized bills of $4,800 / 12 = $400 each total $2,400.
+    # Their reimbursement ceiling is 6 x 20 x $42 = $5,040.
+    # The $300 relative-care bill is for the unassisted child; copay is set to $0.
+    az_ccap: 2_400
+    spm_unit_pre_subsidy_childcare_expenses: {2026: 32_400}
+
+- name: A family without qualifying activity has no assisted children or copay.
+  period: 2026-01
+  input:
+    people:
+      <<: *youngest_six_people
+      parent: {age: 30, weekly_hours_worked_before_lsr: 0}
+      child6: *center_age_3
+      child7: *center_age_3
+    spm_units: {family: *seven_child_bill}
+    households: *seven_child_home
+  output:
+    az_ccap_eligible: false
+    # Zero authorized children means $0 benefit and 0 x $0.50 = $0 copay.
+    az_ccap: 0
+    az_ccap_copay: 0
+    az_ccap_assisted_child: [false, false, false, false, false, false, false, false]
+
+- name: Special circumstances at the initial income limit exclude age 13 and nonattendance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &special_circumstances_people
+      <<: *youngest_six_people
+      parent: &disabled_parent {age: 30, is_disabled: true, employment_income: 116_592}
+      child6: *center_age_3
+      child7: *center_age_3
+      zero: {<<: *center_age_3, childcare_attending_days_per_month: 0}
+      negative: {<<: *center_age_3, childcare_attending_days_per_month: -1}
+      too_old: {<<: *center_age_3, age: 13}
+    spm_units: &special_circumstances_units
+      family:
+        <<: *seven_child_bill
+        members: &special_circumstances_members
+          [parent, child1, child2, child3, child4, child5, child6, child7, zero, negative, too_old]
+    households: &special_circumstances_home
+      home: {members: *special_circumstances_members, state_code: AZ}
+  output:
+    # $116,592 / 12 = $9,716 (level 6). Only 6 x 20 days are authorized.
+    # The $7,000 bill less the excluded child's $700 share exceeds the $5,040 ceiling.
+    # Copay = 120 x $1.50 = $180. Benefit = 120 x $42 - $180 = $4,860.
+    az_ccap_income_eligible: true
+    az_ccap: 4_860
+    az_ccap_copay: 180
+    az_ccap_assisted_child: [false, true, true, true, true, true, true, false, false, false, false]
+
+- name: A special-circumstances applicant above the income limit has no assisted children.
+  period: 2026-01
+  input:
+    people:
+      <<: *special_circumstances_people
+      parent: {<<: *disabled_parent, employment_income: 116_604}
+    spm_units: *special_circumstances_units
+    households: *special_circumstances_home
+  output:
+    # $116,604 / 12 = $9,717, or $1 above the limit. Zero authorized care gives $0 for both.
+    az_ccap_income_eligible: false
+    az_ccap: 0
+    az_ccap_copay: 0
+    az_ccap_assisted_child: [false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Transitional Child Care authorizes all seven eligible children.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &seven_center_children
+      <<: *youngest_six_people
+      child6: *center_age_3
+      child7: *center_age_3
+    spm_units:
+      family:
+        <<: *seven_child_bill
+        az_ccap_enrolled: true
+        az_ccap_transitional_child_care: true
+        # Set the DES copay of 3 x 20 x $0.50 = $30 to isolate authorization.
+        az_ccap_copay: 30
+    households: *seven_child_home
+  output:
+    # All 7 x 20 days are authorized: 140 x $42 - $30 = $5,850.
+    az_ccap_assisted_child: [false, true, true, true, true, true, true, true]
+    az_ccap: 5_850
+
+- name: General CCAP enrollment still has a six-child limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *seven_center_children
+    spm_units:
+      family: {<<: *seven_child_bill, az_ccap_enrolled: true}
+    households: *seven_child_home
+  output:
+    # 6 x 20 x ($42 - $0.50) = $4,980 with 6 x 20 x $0.50 = $60 in copays.
+    az_ccap: 4_980
+    az_ccap_copay: 60
+
+- name: With only a family bill, reimbursement excludes the seventh child's share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *seven_center_children
+    spm_units:
+      family: {<<: *seven_child_bill, spm_unit_pre_subsidy_childcare_expenses: 33_600}
+    households: *seven_child_home
+  output:
+    # $33,600 / 12 / 7 = $400 per child. Six shares less $60 copay = $2,340.
+    az_ccap: 2_340
