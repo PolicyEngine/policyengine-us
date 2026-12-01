@@ -14,7 +14,8 @@ class tax_exempt_social_security_person(Variable):
         "benefits are taxed on the dependent's own return "
         "(dependent_taxable_social_security), not on the claimant's. Summed "
         "over the head and spouse, the add-back is the return's net untaxed "
-        "benefits, floored at zero after netting any repayments."
+        "benefits, floored at zero after netting any repayments. Any amount "
+        "recorded only for the tax unit is divided equally among its filers."
     )
     definition_period = YEAR
     reference = (
@@ -32,8 +33,16 @@ class tax_exempt_social_security_person(Variable):
         filer_taxable = person("taxable_social_security", period)
         dependent_taxable = person("dependent_taxable_social_security", period)
         dependent = person("is_tax_unit_dependent", period)
+        tax_unit = person.tax_unit
+        unallocated = tax_unit("tax_unit_social_security", period) - tax_unit.sum(
+            social_security
+        )
         filer_untaxed = social_security - filer_taxable
-        return_untaxed = person.tax_unit.sum(~dependent * filer_untaxed)
+        if unallocated.any():
+            filer_untaxed += unallocated * filer_share(
+                person, period, 0 * social_security
+            )
+        return_untaxed = tax_unit.sum(~dependent * filer_untaxed)
         return where(
             dependent,
             max_(0, social_security - dependent_taxable),

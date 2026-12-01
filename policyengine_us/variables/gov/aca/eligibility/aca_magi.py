@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
     magi_household_income,
+    magi_return_tax_unit,
 )
 
 
@@ -22,6 +23,7 @@ class aca_magi(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        tax_unit = magi_return_tax_unit(tax_unit, period)
         person = tax_unit.members
         filers = person("is_aca_filer", period)
         family = person("is_aca_tax_family_member", period)

@@ -354,6 +354,7 @@
         age: 17
         employment_income: 20_000
         rental_income: -5_000
+        dependent_passive_loss_allowance: 5_000
     tax_units:
       tax_unit:
         members: [parent, teen]
@@ -419,3 +420,85 @@
     aca_magi: 60_000
     medicaid_household_income: [60_000, 60_000]
     tax_exempt_social_security_person: [0, 0]
+
+- name: A nonparticipating dependent cannot offset wages with passive rental losses
+  # Pub. 925: there is no passive income or allowance to absorb the $5,000
+  # loss. Household MAGI is $40,000 + $20,000 = $60,000.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen: {age: 17, employment_income: 20_000, rental_income: -5_000}
+    tax_units:
+      family: {members: [parent, teen]}
+  output:
+    aca_magi: 60_000
+    medicaid_magi: 60_000
+    medicaid_household_income: [60_000, 60_000]
+
+- name: A dependent can deduct passive rental losses against passive income
+  # The dependent's $2,000 passive partnership income absorbs $2,000 of
+  # the $5,000 loss. MAGI is $40,000 + $20,000 + $2,000 - $2,000.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen:
+        age: 17
+        employment_income: 20_000
+        rental_income: -5_000
+        partnership_s_corp_income: 2_000
+        passive_partnership_s_corp_income: 2_000
+    tax_units:
+      family: {members: [parent, teen]}
+  output:
+    aca_magi: 60_000
+    medicaid_magi: 60_000
+    medicaid_household_income: [60_000, 60_000]
+
+- name: A married dependent must file at five dollars if their spouse itemizes separately
+  # Pub. 501 Table 2: $5 of gross income meets the filing threshold.
+  # The parent counts $40,000 + $5 taxable + $5,000 exempt = $45,005.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen: {age: 17, taxable_interest_income: 5, tax_exempt_interest_income: 5_000}
+      spouse: {age: 18}
+    tax_units:
+      family: {members: [parent, teen], filing_status: HEAD_OF_HOUSEHOLD}
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      marriage: {members: [teen, spouse]}
+  output:
+    medicaid_person_is_required_to_file: [true, true, false]
+    aca_magi: [45_005, 0]
+    medicaid_magi: [45_005, 0]
+
+- name: A separately filing dependent who lived apart has a $1,500 capital-loss limit
+  # Schedule D limits the $5,000 loss to $1,500 for separate returns.
+  # The dependent's AGI is $18,500. Household MAGI is $40,000 + $18,500.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen:
+        age: 17
+        employment_income: 20_000
+        capital_gains: -5_000
+        dependent_lives_with_spouse: false
+      spouse: {age: 18}
+    tax_units:
+      family: {members: [parent, teen], filing_status: HEAD_OF_HOUSEHOLD}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      parent_unit: {members: [parent]}
+      marriage: {members: [teen, spouse]}
+  output:
+    aca_magi: [58_500, 0]
+    medicaid_magi: [58_500, 0]
+    medicaid_adjusted_gross_income_person: [40_000, 18_500, 0]

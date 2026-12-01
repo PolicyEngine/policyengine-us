@@ -392,9 +392,9 @@
         members: [older_spouse, younger_spouse, child]
         state_code: TX
   output:
-    # The child need not file. Medicaid uses its own filer roles; ACA
-    # counts both inferred spouses' additions: 20,000 + 2,000 + 3,000.
-    medicaid_magi: 20_000
+    # The child need not file. Both spouses' additions are on the return:
+    # $20,000 + $2,000 + $3,000 = $25,000.
+    medicaid_magi: 25_000
     aca_magi: 25_000
 
 - name: Partially inferred joint filers aged 18 and 17 both retain their MAGI additions
@@ -421,9 +421,9 @@
         members: [older_spouse, younger_spouse, child]
         state_code: TX
   output:
-    # The child need not file. Medicaid uses its own filer roles; ACA
-    # counts both inferred spouses' additions: 20,000 + 2,000 + 3,000.
-    medicaid_magi: 22_000
+    # The child need not file. Both spouses' additions are on the return:
+    # $20,000 + $2,000 + $3,000 = $25,000.
+    medicaid_magi: 25_000
     aca_magi: 25_000
 
 - name: 2025 a child's survivor benefits stay out of premium tax credit household income when the child need not file
@@ -512,3 +512,37 @@
     is_aca_tax_family_member: [false, true, false]
     aca_magi: 20_000
     medicaid_magi: 72_000
+
+- name: Tax-unit Social Security still contributes to a single filer's MAGI
+  # Form 8962 Worksheet 1-1: $10,000 AGI + $12,000 untaxed benefits.
+  # $22,000 / $15,060 is 146% after dropping the fractional percent.
+  period: 2025
+  input:
+    age: 60
+    state_code: TX
+    employment_income: 10_000
+    tax_unit_social_security: 12_000
+  output:
+    aca_magi: 22_000
+    medicaid_magi: 22_000
+    medicaid_household_income: 22_000
+    aca_magi_fraction: 1.46
+    aca_ptc_income_eligible: true
+
+- name: Inferred joint filers add back benefits untaxed on the joint return
+  # Pub. 915 Worksheet 1: $40,000 + half of $36,000 = $58,000.
+  # Taxable benefits: 85% of ($58,000 - $44,000) + $6,000 = $17,900.
+  # MAGI: $57,900 + ($36,000 - $17,900) = $76,000.
+  period: 2025
+  input:
+    people:
+      older: {age: 18, employment_income: 24_000}
+      younger: {age: 17, employment_income: 16_000, social_security: 36_000}
+    tax_units:
+      couple:
+        members: [older, younger]
+        filing_status: JOINT
+        adjusted_gross_income: 57_900
+  output:
+    aca_magi: 76_000
+    medicaid_magi: 76_000

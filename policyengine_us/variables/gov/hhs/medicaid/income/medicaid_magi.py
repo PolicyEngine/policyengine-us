@@ -1,6 +1,42 @@
 from policyengine_us.model_api import *
 
 
+def magi_return_tax_unit(tax_unit, period):
+    """Complete missing joint filer roles before figuring return income."""
+    person = tax_unit.members
+    status = tax_unit("filing_status", period)
+    head = person("is_tax_unit_head", period)
+    spouse = person("is_tax_unit_spouse", period)
+    missing = (status == status.possible_values.JOINT) & (
+        tax_unit.sum(head | spouse) < 2
+    )
+    if not missing.any():
+        return tax_unit
+
+    filers = person("is_aca_filer", period)
+    inferred = missing & tax_unit.any(filers & ~(head | spouse))
+    if not inferred.any():
+        return tax_unit
+
+    # The return's AGI and taxable Social Security must use the same filers
+    # as the MAGI additions, including when AGI is supplied as an input.
+    rank = person.get_rank(tax_unit, -person("age", period), filers)
+    joint_head = head | (~tax_unit.any(head) & (rank == 0))
+    branch = get_override_branch(
+        tax_unit.simulation,
+        "magi_joint_return",
+        period,
+        {
+            "is_tax_unit_head": where(inferred, joint_head, head),
+            "is_tax_unit_spouse": where(inferred, filers & ~joint_head, spouse),
+            "is_tax_unit_dependent": where(
+                inferred, ~filers, person("is_tax_unit_dependent", period)
+            ),
+        },
+    )
+    return branch.tax_unit
+
+
 def magi_household_income(tax_unit, period, parameters, counted_dependents, filers):
     """Combine the return's MAGI and selected dependents' MAGI before flooring."""
     additions = parameters(period).gov.hhs.medicaid.income.modification
@@ -46,6 +82,7 @@ class medicaid_magi(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        tax_unit = magi_return_tax_unit(tax_unit, period)
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         required_to_file = person("medicaid_person_is_required_to_file", period)
