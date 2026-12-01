@@ -1,0 +1,88 @@
+# Full-benefit dual eligibles, SSI recipients and Medicare Savings Program
+# enrollees are treated as eligible for the full subsidy (42 CFR
+# 423.773(c)(1)).
+
+- name: Medicaid enrollee is deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: true
+        ssi: 0
+        msp_eligible: false
+  output:
+    part_d_lis_deemed_eligible: true
+
+- name: SSI recipient is deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: false
+        ssi: 1_200
+        msp_eligible: false
+  output:
+    part_d_lis_deemed_eligible: true
+
+- name: Medicare Savings Program eligible person is deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+  output:
+    part_d_lis_deemed_eligible: true
+
+- name: None of the three is not deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: false
+  output:
+    part_d_lis_deemed_eligible: false
+
+- name: Illinois state-only coverage does not deem Extra Help.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        il_hbi_eligible: true
+        medicaid_category: NONE
+        medicare_enrolled: true
+        medicare_part_d_enrolled: true
+        ssi: 0
+        msp_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # State-only coverage supplies zero of the three federal deeming routes.
+    medicaid_enrolled: true
+    part_d_lis_deemed_eligible: false
+
+- name: A concurrent Title XIX pathway still gives federal deeming.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        il_hbi_eligible: true
+        medicaid_category: SENIOR_OR_DISABLED
+        is_medicaid_immigration_status_eligible: true
+        ssi: 0
+        msp_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # The Title XIX route suffices on its own, even with a state route.
+    medicaid_enrolled: true
+    part_d_lis_deemed_eligible: true

@@ -1,0 +1,1 @@
+Model the Medicare Part D low-income subsidy (Extra Help) as a CBO means-tested transfer and household health benefit. Apply federal deeming and carryover, test income and CPI-indexed resources for the applicant and co-resident spouse, and value enrollment at the Trustees' average subsidy.

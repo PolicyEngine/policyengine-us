@@ -1,0 +1,183 @@
+# Eligible: a Medicare enrollee in the 50 states or DC who is deemed eligible
+# or meets both the income and resource tests (42 U.S.C. 1395w-114(a)(3)).
+
+- name: Meets the income and resource tests.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        part_d_lis_deemed_eligible: false
+        part_d_lis_income_eligible: true
+        part_d_lis_resource_eligible: true
+  output:
+    part_d_lis_eligible: true
+
+- name: Income eligible but resources over the limit.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        part_d_lis_deemed_eligible: false
+        part_d_lis_income_eligible: true
+        part_d_lis_resource_eligible: false
+  output:
+    part_d_lis_eligible: false
+
+- name: Deemed eligible with income and resources over the limits.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        part_d_lis_deemed_eligible: true
+        part_d_lis_income_eligible: false
+        part_d_lis_resource_eligible: false
+  output:
+    part_d_lis_eligible: true
+
+- name: Not enrolled in Medicare.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: false
+        part_d_lis_deemed_eligible: true
+        part_d_lis_income_eligible: true
+        part_d_lis_resource_eligible: true
+  output:
+    part_d_lis_eligible: false
+
+- name: Puerto Rico residents are not eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        part_d_lis_deemed_eligible: true
+        part_d_lis_income_eligible: true
+        part_d_lis_resource_eligible: true
+    households:
+      household:
+        members: [person]
+        state_code: PR
+  output:
+    part_d_lis_eligible: false
+
+- name: District of Columbia residents are eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        part_d_lis_deemed_eligible: false
+        part_d_lis_income_eligible: true
+        part_d_lis_resource_eligible: true
+    households:
+      household:
+        members: [person]
+        state_code: DC
+  output:
+    part_d_lis_eligible: true
+
+- name: July SSI deeming continues through the following December.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled:
+          2025: true
+          2026: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled:
+          2025: false
+          2026: false
+        msp_eligible:
+          2025: false
+          2026: false
+        ssi:
+          2025-07: 500
+          2026: 0
+        part_d_lis_countable_income: 50_000
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: false
+  output:
+    # July falls in months 7–12. Carryover applies despite $50,000 exceeding
+    # both $23,940 (1.5 x $15,960) and $18,090 ($16,590 + $1,500).
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    part_d_lis_eligible: true
+    part_d_lis_enrolled: true
+
+- name: June-only SSI deeming expires in December of the same year.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled:
+          2025: true
+          2026: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled:
+          2025: false
+          2026: false
+        msp_eligible:
+          2025: false
+          2026: false
+        ssi:
+          2025-06: 500
+          2026: 0
+        part_d_lis_countable_income: 50_000
+        bank_account_assets: 50_000
+  output:
+    # June is month 6, so there is no carryover. Both ordinary tests fail.
+    part_d_lis_eligible: false
+
+- name: A supplied second-half determination carries over without a new application.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: false
+        msp_eligible: false
+        ssi: 0
+        part_d_lis_deemed_in_second_half:
+          2025: true
+        part_d_lis_countable_income: 50_000
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: false
+  output:
+    # The prior July–December determination lasts through December 2026.
+    part_d_lis_eligible: true
+    part_d_lis_enrolled: true
+
+- name: Coverage in an excluded jurisdiction cannot establish carryover.
+  period: 2026
+  input:
+    people:
+      person:
+        medicare_enrolled:
+          2025: true
+          2026: true
+        medicaid_enrolled:
+          2025: true
+          2026: false
+        ssi:
+          2025: 0
+          2026: 0
+        msp_eligible: false
+        part_d_lis_countable_income: 50_000
+        bank_account_assets: 50_000
+    households:
+      household:
+        members: [person]
+        state_code:
+          2025: PR
+          2026: TX
+  output:
+    # Puerto Rico creates no 2025 Extra Help determination. In Texas,
+    # $50,000 exceeds both the $23,940 income and $18,090 resource limits.
+    part_d_lis_eligible: false
