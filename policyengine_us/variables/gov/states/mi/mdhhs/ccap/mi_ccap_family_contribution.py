@@ -60,32 +60,40 @@ class mi_ccap_family_contribution(Variable):
         per_child_fc = fc.per_child[band]
         family_limit = fc.family_limit[band]
 
-        # BEM 706 / RFT 270 p.3: the contribution is also waived per child when
-        # the child attends a licensed provider (center or family/group home) at
-        # the star waiver threshold or higher. License-exempt providers have no
-        # Great Start to Quality rating, so their income-eligible children
-        # always pay regardless of any star rating on the record.
-        person = spm_unit.members
-        is_eligible_child = person("mi_ccap_eligible_child", period)
-        provider_type = person("mi_ccap_provider_type", period)
-        is_licensed = provider_type != MICCAPProviderType.LICENSE_EXEMPT
-        star_rating = person("mi_ccap_star_rating", period)
-        star_level = select(
-            [
-                star_rating == MICCAPStarRating.STAR_1,
-                star_rating == MICCAPStarRating.STAR_2,
-                star_rating == MICCAPStarRating.STAR_3,
-                star_rating == MICCAPStarRating.STAR_4,
-                star_rating == MICCAPStarRating.STAR_5,
-            ],
-            [1, 2, 3, 4, 5],
-        )
-        star_waived = is_licensed & (star_level >= fc.star_waiver_threshold)
-        if p.eligibility.child_specific_payments:
-            income_waived = person("mi_ccap_child_income_waived", period)
-        else:
-            income_waived = spm_unit.project(spm_unit("mi_ccap_income_waived", period))
-        child_pays = is_eligible_child & ~star_waived & ~income_waived
+        child_pays = child_pays_contribution(spm_unit, period, parameters)
         num_paying_children = spm_unit.sum(child_pays)
         total_fc = per_child_fc * num_paying_children
         return min_(total_fc, family_limit)
+
+
+def child_pays_contribution(spm_unit, period, parameters):
+    # BEM 706 / RFT 270 p.3: the contribution is also waived per child when
+    # the child attends a licensed provider (center or family/group home) at
+    # the star waiver threshold or higher. License-exempt providers have no
+    # Great Start to Quality rating, so their income-eligible children
+    # always pay regardless of any star rating on the record.
+    p = parameters(period).gov.states.mi.mdhhs.ccap
+    person = spm_unit.members
+    is_eligible_child = person("mi_ccap_eligible_child", period)
+    provider_type = person("mi_ccap_provider_type", period)
+    is_licensed = provider_type != MICCAPProviderType.LICENSE_EXEMPT
+    star_rating = person("mi_ccap_star_rating", period)
+    star_level = select(
+        [
+            star_rating == MICCAPStarRating.STAR_1,
+            star_rating == MICCAPStarRating.STAR_2,
+            star_rating == MICCAPStarRating.STAR_3,
+            star_rating == MICCAPStarRating.STAR_4,
+            star_rating == MICCAPStarRating.STAR_5,
+        ],
+        [1, 2, 3, 4, 5],
+    )
+    star_waived = is_licensed & (
+        star_level >= p.family_contribution.star_waiver_threshold
+    )
+    if p.eligibility.child_specific_payments:
+        is_eligible_child = is_eligible_child & person("mi_ccap_child_in_care", period)
+        income_waived = person("mi_ccap_child_income_waived", period)
+    else:
+        income_waived = spm_unit.project(spm_unit("mi_ccap_income_waived", period))
+    return is_eligible_child & ~star_waived & ~income_waived

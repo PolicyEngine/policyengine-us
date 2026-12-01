@@ -1,1 +1,1 @@
-Calculate Michigan Child Development and Care contributions and payments for children who receive care. Apply the foster care income waiver to the child in foster care.
+Apply Michigan Child Development and Care payments, contributions, and income waivers per child from April 2026. Use reported care hours and child bills for payments and retain eligibility for enrolled families before billing.

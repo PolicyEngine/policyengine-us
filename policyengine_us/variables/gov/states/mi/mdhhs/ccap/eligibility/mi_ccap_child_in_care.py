@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class mi_ccap_child_in_care(Variable):
@@ -20,9 +21,14 @@ class mi_ccap_child_in_care(Variable):
         is_older_dependent = (person("age", year) < p.student_age_limit) & person(
             "is_tax_unit_dependent", year
         )
-        has_hours = (is_child | is_older_dependent) & (
-            person("childcare_hours_per_week", year) > 0
-        )
-        # A positive bill is evidence of care when the unit reports no hours.
-        has_bill = person("pre_subsidy_childcare_expenses", year) > 0
-        return where(person.spm_unit.any(has_hours), has_hours, has_bill)
+        child = is_child | is_older_dependent
+        has_hours = child & (person("childcare_hours_per_week", year) > 0)
+        if has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        ):
+            return has_hours | (person("pre_subsidy_childcare_expenses", year) > 0)
+
+        # With a pooled bill and no hours, spread the bill among potential
+        # recipients, including dependent 18-year-olds.
+        unit_bill = person.spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        return where(person.spm_unit.any(has_hours), has_hours, child & (unit_bill > 0))

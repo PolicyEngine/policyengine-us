@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
 
 
 class mi_ccap_child_income_waived(Variable):
@@ -17,14 +21,33 @@ class mi_ccap_child_income_waived(Variable):
         year = period.this_year
         # The foster care category follows the child with the active case.
         foster_care = person("is_in_foster_care", period)
-        # The model represents open protective services cases and FIP or SSI
-        # receipt at the unit level, and homelessness at the household level.
+        # Open protective services cases and FIP receipt use unit inputs.
+        # Homelessness uses a household input.
         protective_services = spm_unit.any(
             person("receives_or_needs_protective_services", year)
         )
-        receives_ssi = spm_unit.any(
-            (person("ssi", period) > 0) | person("receives_ssi", period)
-        )
-        fip_related = spm_unit("is_tanf_enrolled", period) | receives_ssi
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        fip_enrolled = spm_unit("is_tanf_enrolled", period)
         homeless = person.household("is_homeless", year)
-        return foster_care | protective_services | fip_related | homeless
+        other_waiver = foster_care | protective_services | fip_enrolled | homeless
+        p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
+        if not p.child_specific_payments:
+            return other_waiver | spm_unit.any(receives_ssi)
+
+        first, second = co_resident_parent_indices(person, year)
+        linked_parent_receives_ssi = ((first >= 0) & receives_ssi[first]) | (
+            (second >= 0) & receives_ssi[second]
+        )
+        # Use the child's tax-unit head or spouse as a parent or substitute
+        # parent when the child has no parent links.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        fallback_parent_receives_ssi = person.tax_unit.any(
+            head_or_spouse & receives_ssi
+        )
+        parent_receives_ssi = where(
+            has_parent_ids(person, year),
+            linked_parent_receives_ssi,
+            fallback_parent_receives_ssi,
+        )
+        dependent = person("is_tax_unit_dependent", year)
+        return other_waiver | receives_ssi | (dependent & parent_receives_ssi)

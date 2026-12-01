@@ -59,5 +59,9 @@ class mi_ccap_eligible_child(Variable):
             in_care = person("mi_ccap_child_in_care", period)
             income_eligible = person.spm_unit("mi_ccap_income_eligible", period)
             income_waived = person("mi_ccap_child_income_waived", period)
-            eligible = eligible & in_care & (income_eligible | income_waived)
+            # Enrollment can establish a request for care before any billing.
+            enrolled = person.spm_unit("mi_ccap_enrolled", period)
+            eligible = (
+                eligible & (in_care | enrolled) & (income_eligible | income_waived)
+            )
         return eligible

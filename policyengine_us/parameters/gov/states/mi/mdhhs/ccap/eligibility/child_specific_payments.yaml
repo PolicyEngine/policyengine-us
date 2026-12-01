@@ -1,7 +1,7 @@
 description: Michigan determines Child Development and Care payments and contributions for each child receiving care using that child's eligibility category.
 values:
   0000-01-01: false
-  2026-10-01: true
+  2026-04-01: true
 
 metadata:
   unit: bool
