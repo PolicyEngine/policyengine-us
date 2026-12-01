@@ -24,3 +24,21 @@
     dc_tanf_countable_income: 110
   output:
     dc_power: 0
+
+- name: POWER inherits the October TANF resource limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 60}, bank_account_assets: {2026: 4750}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        dc_power_has_disqualifying_benefits: {2026: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    # $4,750 exceeds September's $4,500 cap and the grant is $0.
+    # $4,750 meets October's cap and the two-person grant is $629 - $0 = $629.
+    dc_power_eligible: {2026-09: false, 2026-10: true}
+    dc_power: {2026-09: 0, 2026-10: 629}

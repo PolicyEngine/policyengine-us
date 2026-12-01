@@ -66,3 +66,50 @@
     # Enrolled DC cases stay eligible and take the separate sanction path in
     # dc_tanf_work_sanction_rate instead of failing the basic screen outright.
     dc_tanf_eligible: true
+
+- name: A GAC-only child's disability does not raise the TANF limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 40}, bank_account_assets: {2026: 4600}}
+      related_child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      unrelated_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_disabled: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit:
+        members: [parent, related_child, unrelated_child]
+        dc_tanf_meets_work_requirements: {2026-10: true}
+    households:
+      home:
+        members: [parent, related_child, unrelated_child]
+        state_code: {2026: DC}
+  output:
+    # Neither TANF member qualifies for the higher limit. $4,600 > $3,000.
+    dc_tanf_assistance_unit_size: 2
+    dc_tanf_eligible: false
+    dc_tanf: 0
+
+- name: A 60-year-old TANF parent and child share the October limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 60}, bank_account_assets: {2026: 4500}}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        bank_account_assets: {2026: 250}
+    spm_units:
+      unit:
+        members: [parent, child]
+        dc_tanf_meets_work_requirements: {2026-09: true, 2026-10: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    # $4,500 + $250 = $4,750. September's $4,500 cap gives a $0 grant.
+    # October's $4,750 cap is met and the grant is $629 - $0 = $629.
+    dc_tanf_resources_eligible: {2026-09: false, 2026-10: true}
+    dc_tanf_eligible: {2026-09: false, 2026-10: true}
+    dc_tanf: {2026-09: 0, 2026-10: 629}

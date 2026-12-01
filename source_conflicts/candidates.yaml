@@ -2726,7 +2726,7 @@ candidates:
     from: 2026
     to: 2027
     type: federal-fiscal
-  question: When does the higher DC TANF and GAC resource limit increase from $4,500 to $4,750?
+  question: When does the higher DC TANF and GAC resource limit increase from $4,500 to $4,750, and do resources at the limit qualify?
   sources:
   - kind: statute
     citation: D.C. Code § 4–217.05(a)(2)
@@ -2744,23 +2744,33 @@ candidates:
     citation: USDA SNAP FY 2027 Cost-of-Living Adjustments, PDF page 7
     url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=7
   - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 39
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=39
+  - kind: plan
     citation: DC TANF State Plan effective October 1, 2026, PDF page 40
     url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40
+  - kind: guidance
+    citation: DC DHS TANF page, Resource Requirements
+    url: https://dhs.dc.gov/service/temporary-cash-assistance-needy-families-tanf
   - kind: manual
     citation: DC ESA SNAP Policy Manual, Table 25.3.g, printed page 359 (PDF page 376)
     url: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
   readings:
-    statute: The District statute and regulation adopt the federal SNAP limit.
-      USDA sets the higher limit at $4,500 through September 2026 and $4,750 starting in October 2026.
-    other: The October 2026 TANF State Plan lists $4,500. The District SNAP manual gives a
-      $4,750 limit with an October 1, 2025 effective date in Table 25.3.g.
-  example: A disabled GAC child with $4,750 in own savings and zero income
-    meets the October 2026 resource limit and receives $504 under the federal limit.
-    Applying the amount in the TANF State Plan would deny the grant.
+    statute: The District statute and regulation adopt the federal SNAP limit and allow resources
+      at the limit. USDA sets the higher limit at $4,500 through September 2026 and $4,750
+      starting in October 2026.
+    other: The October 2026 TANF State Plan requires resources to be less than the SNAP
+      resource limit and lists $4,500. The DHS TANF page lists $4,500 for households with
+      a member age 60 or older. The District SNAP manual gives a $4,750 limit with an
+      October 1, 2025 effective date in Table 25.3.g.
+  example: A 60-year-old TANF parent with $4,500 and a child with $250 have $4,750 in
+    resources. With zero countable income, the unit receives $629 in October 2026.
+    Either the State Plan's listed cap or its strict less-than test would deny the grant.
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/dc/dhs/tanf/resource_limit/higher/amount.yaml
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_resources_eligible.py
     prs: []
   state: ruled
 - id: us-de:eitc-refundable-option-start-year
