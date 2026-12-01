@@ -10,11 +10,12 @@ class self_employed_pension_elective_deferrals(Variable):
     documentation = (
         "The person's allowable elective deferrals to their own self-employed "
         "retirement plan for the tax year under section 402(g)(3), including "
-        "designated Roth deferrals. Exclude nonelective and matching employer "
-        "contributions. Report the elective share separately from the Schedule 1 "
-        "line 16 deduction. This input defaults to zero when the "
-        "split is unknown. Callers who supply only the deduction must also "
-        "report eligible deferrals for them to count toward the saver's credit."
+        "designated Roth deferrals. Negative amounts are ignored. Exclude "
+        "nonelective and matching employer contributions. Report the elective "
+        "share separately from the Schedule 1 line 16 deduction. This input "
+        "defaults to zero when the split is unknown. Callers who supply only "
+        "the deduction must also report eligible deferrals for them to count "
+        "toward the saver's credit."
     )
     definition_period = YEAR
     reference = (

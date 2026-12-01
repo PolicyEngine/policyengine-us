@@ -7,7 +7,7 @@ values:
     - traditional_403b_contributions
     - roth_401k_contributions
     - roth_403b_contributions
-    - self_employed_pension_elective_deferrals
+    - allowable_self_employed_pension_elective_deferrals
   2018-01-01:
     - traditional_ira_contributions
     - roth_ira_contributions
@@ -15,7 +15,7 @@ values:
     - traditional_403b_contributions
     - roth_401k_contributions
     - roth_403b_contributions
-    - self_employed_pension_elective_deferrals
+    - allowable_self_employed_pension_elective_deferrals
     - able_contributions_person
 
   # Pub. L. 119-21 keeps ABLE contributions by the designated beneficiary
@@ -27,7 +27,7 @@ values:
     - traditional_403b_contributions
     - roth_401k_contributions
     - roth_403b_contributions
-    - self_employed_pension_elective_deferrals
+    - allowable_self_employed_pension_elective_deferrals
     - able_contributions_person
   # From 2027 the section 25B credit covers ABLE contributions only.
   2027-01-01:

@@ -722,3 +722,41 @@
     self_employed_pension_contributions: 5_000
     savers_credit_qualified_contributions: 1_500
     savers_credit_person: 750
+    # ($20,000 - $15,750) × 20% = $850 of qualified business income
+    # deduction. The remaining $3,400 is taxed at 10%, so the applied
+    # credit is min($750, $340) = $340.
+    savers_credit: 340
+
+- name: A reported solo deferral uses part of the shared workplace limit
+  period: 2025
+  input:
+    age: 40
+    employment_income: 30_000
+    self_employment_income: 30_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_pension_elective_deferrals: 1_200
+    retirement_distributions: 22_000
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # $23,500 - $1,200 = $22,300 of workplace room.
+    # $22,300 + $1,200 - $22,000 = $1,500. At 50%, the potential credit is $750.
+    traditional_401k_contributions: 22_300
+    savers_credit_qualified_contributions: 1_500
+    savers_credit_person: 750
+
+- name: Workplace requests below a dollar share the remaining elective deferral room
+  period: 2025
+  input:
+    age: [40, 40]
+    employment_income: [30_000, 30_000]
+    self_employment_income: [30_000, 30_000]
+    traditional_401k_contributions_desired: [0.25, 0.75]
+    self_employed_pension_elective_deferrals: [23_499.50, 23_499.50]
+    retirement_distributions: [23_499.50, 23_499.50]
+  output:
+    # $23,500 - $23,499.50 = $0.50 of workplace room per person.
+    # Allow the full $0.25 request and cap the $0.75 request at $0.50.
+    # The distributions offset the solo deferrals exactly.
+    traditional_401k_contributions: [0.25, 0.50]
+    savers_credit_qualified_contributions: [0.25, 0.50]
