@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.eligibility.non_financial.ma_eaedc_individual_applicant import (
+    individual_applicants,
+)
 
 
 class ma_eaedc_immigration_status_eligible(Variable):
@@ -16,9 +19,10 @@ class ma_eaedc_immigration_status_eligible(Variable):
         is_undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
         )
-        applicant = person("ma_eaedc_caregiver_applicant", period)
+        applicant = individual_applicants(person, period)
+        eligible_applicant = person("ma_eaedc_individual_applicant", period)
         return where(
             spm_unit.any(applicant),
-            spm_unit.any(applicant & ~is_undocumented),
+            spm_unit.any(eligible_applicant),
             spm_unit.any(head_or_spouse & ~is_undocumented),
         )

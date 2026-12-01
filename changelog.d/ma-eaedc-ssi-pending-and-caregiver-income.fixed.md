@@ -1,1 +1,1 @@
-Corrected Massachusetts EAEDC eligibility for older applicants awaiting or denied SSI and corrected the income test and grant calculation for sole caregivers.
+Corrected Massachusetts EAEDC eligibility and grants for elderly applicants and caregivers, and counted their grants for the Senior Circuit Breaker only when received by the filer or spouse.

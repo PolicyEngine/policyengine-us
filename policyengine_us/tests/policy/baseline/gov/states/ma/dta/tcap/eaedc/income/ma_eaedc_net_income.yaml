@@ -1,0 +1,52 @@
+- name: A caregiver's joint return does not bring recipient income into the grant
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &spouses
+    people:
+      applicant: {age: {2026: 45}, ma_eaedc_caregiver_applicant: true}
+      spouse: {age: {2026: 44}}
+      recipient:
+        ma_eaedc_care_recipient: true
+        is_disabled: {2026: true}
+        interest_income: {2026: 7200}
+    households:
+      home: {members: [applicant, spouse, recipient], state_code: {2026: MA}}
+    spm_units:
+      unit: {members: [applicant, spouse, recipient], ma_eaedc_living_arrangement: A}
+    tax_units:
+      tax: {members: [applicant, spouse, recipient], filing_status: {2026: JOINT}}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      recipient: {members: [recipient]}
+  output: &spouse_grant
+    # The recipient passes $600 <= $1,500. The caregiver and spouse have $0.
+    ma_eaedc_net_income: 0
+    ma_eaedc: 441.10
+
+- name: A caregiver's separate return does not bring recipient income into the grant
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *spouses
+    tax_units:
+      tax: {members: [applicant, recipient], filing_status: {2026: SEPARATE}}
+      spouse: {members: [spouse], filing_status: {2026: SEPARATE}}
+  output: *spouse_grant
+
+- name: A co-resident spouse contributes only income above the assistance standard
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *spouses
+    people:
+      applicant: {ma_eaedc_caregiver_applicant: true}
+      spouse: {employment_income_before_lsr: {2026: 8400}}
+      recipient:
+        ma_eaedc_care_recipient: true
+        is_disabled: {2026: true}
+        interest_income: {2026: 7200}
+  output:
+    # The spouse contributes $700 - $200 - $441.10 = $58.90.
+    # The recipient's $600 passes the separate test. $441.10 - $58.90 = $382.20.
+    ma_eaedc_net_income: 58.90
+    ma_eaedc: 382.20

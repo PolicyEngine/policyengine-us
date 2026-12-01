@@ -20,7 +20,10 @@ class ma_eaedc_eligible_disabled_dependent_present(Variable):
         recipient = person("ma_eaedc_care_recipient", period)
         is_disabled = person("is_disabled", period)
         income = person("ma_eaedc_caregiver_case_countable_income", period)
-        eligible_recipient = is_disabled & ~applicant & (income <= p.disabled_limit)
+        assets_eligible = person("ma_eaedc_care_recipient_assets_eligible", period)
+        eligible_recipient = (
+            is_disabled & ~applicant & (income <= p.disabled_limit) & assets_eligible
+        )
         return (
             (spm_unit.sum(applicant) == 1)
             & spm_unit.any(recipient)

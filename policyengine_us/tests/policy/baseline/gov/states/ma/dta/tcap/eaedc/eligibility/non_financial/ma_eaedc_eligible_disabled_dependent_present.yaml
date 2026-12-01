@@ -441,3 +441,149 @@
     # ($2,480 - $200 - $30) * 2 / 3 = $1,500, at the cap.
     ma_eaedc_caregiver_case_countable_income: [0, 1_500]
     ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: Recurring child support counts in full for a care recipient
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &review_caregiver
+    people:
+      applicant: &carer
+        age: {2026: 45}
+        ma_eaedc_caregiver_applicant: true
+      recipient:
+        age: {2026: 17}
+        ma_eaedc_care_recipient: true
+        is_disabled: {2026: true}
+        child_support_received: {2026: 18012}
+    households:
+      home: {members: [applicant, recipient], state_code: {2026: MA}}
+    spm_units:
+      unit: {members: [applicant, recipient], ma_eaedc_living_arrangement: A}
+    tax_units:
+      tax: {members: [applicant, recipient]}
+    marital_units:
+      applicant: {members: [applicant]}
+      recipient: {members: [recipient]}
+  output:
+    people:
+      recipient:
+        # $18,012 / 12 = $1,501. The recipient is outside the assistance unit.
+        ma_eaedc_caregiver_case_countable_income: 1501
+    spm_units:
+      unit:
+        ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: Fractional wages and interest can land exactly on the $1,500 cap
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *review_caregiver
+    people:
+      applicant: *carer
+      recipient: &review_recipient
+        age: {2026: 25}
+        ma_eaedc_care_recipient: true
+        is_disabled: {2026: true}
+        ma_eaedc_earnings_disregard_month: 4
+        ma_tcap_gross_earned_income: 230.39
+        interest_income: {2026: 17996.88}
+  output:
+    people:
+      recipient:
+        # ($230.39 - $200 - $30) x 2/3 + $1,499.74 = $1,500.
+        ma_eaedc_caregiver_case_countable_income: 1500
+    spm_units:
+      unit:
+        ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: A late-reporting restriction bars the work expense deduction
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *review_caregiver
+    people:
+      applicant:
+        <<: *carer
+        ma_eaedc_earnings_deductions_barred: true
+        ma_tcap_gross_earned_income: 500
+      recipient:
+        ma_eaedc_care_recipient: true
+        is_disabled: {2026: true}
+  output:
+    # No work deduction or earnings disregard: $500 exceeds $441.10.
+    ma_eaedc_net_income: 500
+    ma_eaedc: 0
+
+- name: June 2021 care recipient over the asset cap
+  period: 2021-06
+  input: &review_assets
+    people:
+      applicant:
+        ma_eaedc_caregiver_applicant: true
+      recipient: &asset_recipient
+        ma_eaedc_care_recipient: true
+        is_disabled: {2021: true}
+        bank_account_assets: {2021: 2001}
+    households:
+      home: {members: [applicant, recipient], state_code: {2021: MA}}
+    spm_units:
+      unit: {members: [applicant, recipient], ma_eaedc_living_arrangement: A}
+    tax_units:
+      tax: {members: [applicant, recipient]}
+  output:
+    # $2,001 is more than the $2,000 historical cap.
+    ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: July 2021 care recipient after repeal of the asset cap
+  period: 2021-07
+  input: *review_assets
+  output:
+    # The asset cap ended July 1. $0 of income is within the $1,500 limit.
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: A care recipient a cent above the income cap fails
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *review_caregiver
+    people:
+      applicant: *carer
+      recipient: {<<: *review_recipient, interest_income: {2026: 17997}}
+  output:
+    people:
+      recipient:
+        # ($230.39 - $230) x 2/3 + $1,499.75 = $1,500.01.
+        ma_eaedc_caregiver_case_countable_income: 1500.01
+    spm_units:
+      unit:
+        ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: Actual State Supplement receipt excludes all other recipient income
+  period: 2026-06
+  input:
+    <<: *review_caregiver
+    people:
+      applicant: *carer
+      recipient:
+        <<: *review_recipient
+        ma_eaedc_receives_ssp_or_temporary_ssi: true
+        interest_income: {2026: 18012}
+  output:
+    people:
+      recipient:
+        # The receipt excludes the entire $1,501 interest and $0.26 earnings.
+        ma_eaedc_caregiver_case_countable_income: 0
+    spm_units:
+      unit:
+        ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: June 2021 care recipient at the asset cap qualifies
+  period: 2021-06
+  input:
+    <<: *review_assets
+    people:
+      applicant: {ma_eaedc_caregiver_applicant: true}
+      recipient: {<<: *asset_recipient, bank_account_assets: {2021: 2000}}
+  output:
+    # $2,000 in assets and $0 in income pass both inclusive limits.
+    ma_eaedc_eligible_disabled_dependent_present: true

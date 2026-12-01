@@ -556,3 +556,50 @@
     # 28,500 - 500 - 700 aged exemption - 1,000 dependent exemption = 26,300,
     # as with no dependent income: 20,000 + 3,000 + 5,000 - 1,700.
     ma_scb_total_income: 26_300
+
+- name: An elderly dependent's EAEDC grant stays out of the filer's Circuit Breaker income
+  period: 2026
+  input: &eaedc_household
+    people:
+      filer:
+        age: 40
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+      applicant:
+        age: 65
+        is_tax_unit_dependent: true
+        is_tax_unit_head_or_spouse: false
+        ma_eaedc_ssi_application_pending_or_denied: true
+    households:
+      home: {members: [filer, applicant], state_code: MA}
+    spm_units:
+      unit: {members: [filer, applicant], ma_eaedc_living_arrangement: A}
+    tax_units:
+      tax: {members: [filer, applicant]}
+    marital_units:
+      filer: {members: [filer]}
+      applicant: {members: [applicant]}
+  output:
+    # The filer receives $0 of the dependent's $441.10 x 12.
+    ma_scb_total_income: 0
+
+- name: An elderly filer's EAEDC grant counts in Circuit Breaker income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *eaedc_household
+    people:
+      filer:
+        age: 65
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        ma_eaedc_ssi_application_pending_or_denied: true
+        ssi: 0
+        ma_state_supplement: 0
+      applicant:
+        age: 40
+        is_tax_unit_dependent: true
+        is_tax_unit_head_or_spouse: false
+  output:
+    # $441.10 x 12 - $700 aged exemption - $1,000 dependent exemption.
+    ma_scb_total_income: 3593.20

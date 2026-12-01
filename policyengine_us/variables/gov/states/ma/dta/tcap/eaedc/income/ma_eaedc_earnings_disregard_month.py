@@ -4,12 +4,12 @@ from policyengine_us.model_api import *
 class ma_eaedc_earnings_disregard_month(Variable):
     value_type = int
     entity = Person
-    label = "Month of Massachusetts EAEDC receipt for the caregiver-case disregard"
+    label = "Month of Massachusetts EAEDC receipt for the individual-case disregard"
     documentation = (
         "For the applicant or care recipient, enter the consecutive benefit "
         "receipt month, starting at one. Enter zero for unknown history, "
-        "no receipt, or a statutory restriction that bars the disregard, "
-        "including the restart waiting period."
+        "no receipt, or the restart waiting period. Report a restriction under "
+        "106 CMR 704.286(C) in ma_eaedc_earnings_deductions_barred."
     )
     definition_period = MONTH
     defined_for = StateCode.MA

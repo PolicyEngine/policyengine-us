@@ -228,3 +228,107 @@
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
     ma_eaedc: 0  # because tafdc is higher than eaedc    
+
+- name: An undocumented elderly applicant cannot use the filer's citizenship
+  period: 2026-06
+  input: &elderly
+    people:
+      filer: &filer
+        age: {2026: 40}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status_str: {2026: CITIZEN}
+      applicant: &older
+        age: {2026: 65}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        ma_eaedc_ssi_application_pending_or_denied: true
+        immigration_status_str: {2026: UNDOCUMENTED}
+    households:
+      home: {members: [filer, applicant], state_code: {2026: MA}}
+    spm_units:
+      unit: {members: [filer, applicant], ma_eaedc_living_arrangement: A}
+    tax_units:
+      tax: {members: [filer, applicant]}
+    marital_units:
+      filer: {members: [filer]}
+      applicant: {members: [applicant]}
+  output:
+    # The applicant fails immigration eligibility, so the grant is $0.
+    ma_eaedc_non_financial_eligible: false
+    ma_eaedc: 0
+
+- name: A citizen elderly applicant can qualify with an undocumented filer
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *elderly
+    people:
+      filer: {<<: *filer, immigration_status_str: {2026: UNDOCUMENTED}}
+      applicant: &citizen {<<: *older, immigration_status_str: {2026: CITIZEN}}
+  output:
+    ma_eaedc_non_financial_eligible: true
+    # The applicant alone receives $441.10 - $0.
+    ma_eaedc: 441.10
+
+- name: An elderly dependent receives a one-person standard
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *elderly
+    people:
+      filer: *filer
+      applicant: *citizen
+  output:
+    # Arrangement A, one applicant: $441.10 + zero additional members.
+    ma_eaedc_standard_assistance: 441.10
+    ma_eaedc: 441.10
+
+- name: Only the elderly dependent's own income counts in the grant
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *elderly
+    people:
+      filer: {<<: *filer, interest_income: {2026: 7200}}
+      applicant: {<<: *citizen, interest_income: {2026: 1200}}
+  output:
+    # $1,200 / 12 = $100. The filer is outside the applicant's unit.
+    ma_eaedc_net_income: 100
+    # $441.10 - $100 = $341.10.
+    ma_eaedc: 341.10
+
+- name: Excess SSI resources alone do not verify an elderly EAEDC application
+  period: 2026
+  input: &older_worker
+    state_code: MA
+    age: 65
+    employment_income_before_lsr: 6000
+    ssi_countable_resources: 5000
+  output:
+    # No verified SSI application or denial means no grant in any month.
+    ma_eaedc: 0
+
+- name: Verified elderly applicant receives the disregard for qualifying months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *older_worker
+    ma_eaedc_ssi_application_pending_or_denied: true
+    ma_eaedc_earnings_disregard_month:
+      2026-01: 1
+      2026-02: 2
+      2026-03: 3
+      2026-04: 4
+      2026-05: 5
+      2026-06: 6
+      2026-07: 7
+      2026-08: 8
+      2026-09: 9
+      2026-10: 10
+      2026-11: 11
+      2026-12: 12
+  output:
+    # $500 - $200 - $30 = $270. The first four months count $270 x 2/3.
+    # 4 x ($441.10 - $180) + 8 x ($441.10 - $270) = $2,413.20.
+    ma_eaedc: 2413.20
