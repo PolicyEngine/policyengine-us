@@ -136,6 +136,7 @@ def create_ecpa_only() -> Reform:
                 "ebb",
                 "spm_unit_energy_subsidy",
                 "tanf",
+                "dc_power",
                 "high_efficiency_electric_home_rebate",
                 "residential_efficiency_electrification_rebate",
                 "total_unemployment_compensation",
