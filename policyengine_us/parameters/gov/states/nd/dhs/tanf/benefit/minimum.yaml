@@ -1,0 +1,15 @@
+description: North Dakota does not issue a Temporary Assistance for Needy Families benefit below this amount.
+values:
+  2015-10-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Dakota TANF minimum issued benefit
+  reference:
+    - title: North Dakota Administrative Code § 75-02-01.2-43, Benefits less than ten dollars
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=31
+    - title: North Dakota Policy Manual 400-19-110-20 Benefit Calculation Method
+      href: https://www.nd.gov/dhs/policymanuals/40019/400_19_110_20.htm
+    - title: North Dakota Policy Manual 400-19-110-20 Benefit Calculation Method (2015-10-01)
+      href: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2023%20-%20ML%203740/400_19_110_20.htm

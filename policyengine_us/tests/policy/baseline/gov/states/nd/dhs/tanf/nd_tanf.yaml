@@ -1,6 +1,6 @@
 # North Dakota TANF Benefit Amount Unit Tests
 #
-# Benefit = max(Standard of Need - Countable Income, 0)
+# Floor the benefit to whole dollars and issue it when it is at least $10.
 #
 # NOTE: Tests must include people and proper entity structure for
 # defined_for = StateCode.ND to work correctly.
@@ -25,7 +25,7 @@
   output:
     nd_tanf: 0
 
-- name: Case 2, eligible with zero income receives full benefit.
+- name: Case 2, eligible with zero income receives the benefit in whole dollars.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
@@ -43,8 +43,8 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $1,035.83 - $0 = $1,035.83
-    nd_tanf: 1_035.83
+    # $1,035.83 - $0 = $1,035.83, which floors to $1,035.
+    nd_tanf: 1_035
 
 - name: Case 3, eligible with partial income receives reduced benefit.
   period: 2024-01
@@ -109,7 +109,7 @@
     # Benefit = max($850 - $900, 0) = $0
     nd_tanf: 0
 
-- name: Case 6, small benefit is issued.
+- name: Case 6, an eligible unit receives no payment below the minimum.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
@@ -127,5 +127,25 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $850 - $845 = $5
-    nd_tanf: 5
+    # $850 - $845 = $5, below the $10 minimum.
+    nd_tanf: 0
+
+- name: Case 7, a benefit equal to the minimum is issued.
+  period: 2026-04
+  input:
+    people:
+      person1:
+        age: {"2026": 30}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        nd_tanf_eligible: true
+        nd_tanf_standard_of_need: 850
+        nd_tanf_countable_income: 840
+    households:
+      household:
+        members: [person1]
+        state_code: {"2026": ND}
+  output:
+    # $850 - $840 = $10, equal to the minimum.
+    nd_tanf: 10
