@@ -30,3 +30,40 @@
   output:
     # The first band assigns $1 because -$1 is below $10,000.
     ca_use_tax: 1
+
+- name: 2024 California estimated use tax for negative AGI
+  period: 2024
+  input:
+    state_code: CA
+    ca_agi: -1
+  output:
+    # The 2024 table assigns $0 to AGI below $10,000.
+    ca_use_tax: 0
+
+- name: 2025 California joint return with a dependent and a net business loss
+  period: 2025
+  input:
+    people:
+      head: {age: 40, self_employment_income: -10_001}
+      spouse: {age: 40, employment_income: 10_000}
+      child: {age: 10}
+    tax_units:
+      return:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        ca_income_tax_before_refundable_credits: 0
+        ca_refundable_credits: 0
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: CA
+  output:
+    # $10,000 wages - $10,001 business loss = -$1 California AGI.
+    ca_agi: -1
+    # -$1 is below $10,000, so the joint return gets one $1 estimate.
+    ca_use_tax: 1
+    state_use_tax: 1
+    # $0 income tax + $1 use tax = $1 for the household and SPM unit.
+    state_income_tax: 0
+    household_state_tax_before_refundable_credits: 1
+    spm_unit_state_tax: 1
