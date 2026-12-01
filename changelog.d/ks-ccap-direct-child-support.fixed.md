@@ -1,1 +1,1 @@
-Count current child support paid directly to households as income for Kansas Child Care Assistance starting in April 2026.
+Counted monthly budgeted child support in Kansas Child Care Assistance income and excluded exempt support assigned to DCF.
