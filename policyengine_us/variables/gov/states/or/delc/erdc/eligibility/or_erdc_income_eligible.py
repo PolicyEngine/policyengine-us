@@ -37,6 +37,11 @@ class or_erdc_income_eligible(Variable):
             np.ceil(monthly_fpg * p.income.fpl_rate.ongoing),
             np.ceil(monthly_smi * p.income.smi_rate.ongoing),
         )
+        published_limits = getattr(
+            p.income, "published_ongoing_limits", [0] * (p.max_group_size - 1)
+        )
+        published_limit = np.asarray(published_limits)[capped_size - 2]
+        ongoing_limit = where(published_limit > 0, published_limit, ongoing_limit)
         return expanded_child_welfare | (
             countable_income < where(enrolled, ongoing_limit, initial_limit)
         )

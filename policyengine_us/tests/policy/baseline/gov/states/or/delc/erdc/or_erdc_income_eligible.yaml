@@ -127,7 +127,8 @@
 - name: An enrolled family at the March SMI limit remains ineligible in October.
   # 71,112 / 12 = 5,926. The March limit stays at
   # max(ceil(21,640 / 12 x 2.5), ceil(123,027 x 0.68 / 12 x 0.85))
-  # = max(4,509, 5,926) = 5,926, so income at the limit yields no payment.
+  # = max(4,509, 5,926) = 5,926. January and February use 5,683.
+  # Income is at or above the applicable limit all year, so 12 x 0 = 0.
   period: 2026-10
   input:
     people:
@@ -166,7 +167,13 @@
     or_erdc_eligible:
       2026-10: false
     or_erdc:
+      2026-09: 0
       2026-10: 0
+      2026: 0
+    or_child_care_subsidies:
+      2026: 0
+    child_care_subsidies:
+      2026: 0
 
 - name: An enrolled family stays above the prior SMI limit in January.
   # 68,400 / 12 = 5,700, above the March 2025 limit of 5,683 and below
@@ -240,3 +247,83 @@
     or_erdc_income_eligible:
       2026-03: false
       2027-01: false
+
+- name: March 2025 ongoing limits for groups of four, seven and nine.
+  # OEP-PT-25-004, table 7, sets the limits at 9,306, 12,564 and 12,843.
+  # Nine uses the limit for eight. Equality fails in January.
+  # February income is 0.01 below each limit. March income equals the
+  # replacement limits of 8,715, 11,765 and 12,026 (OAR 414-175-0050).
+  period: 2026-02
+  input:
+    people:
+      p4: {is_enrolled_in_ccdf: {2026: true}}
+      p7: {is_enrolled_in_ccdf: {2026: true}}
+      p9: {is_enrolled_in_ccdf: {2026: true}}
+      a: {}
+      b: {}
+      c: {}
+      d: {}
+      e: {}
+      f: {}
+      g: {}
+      h: {}
+      i: {}
+      j: {}
+      k: {}
+      l: {}
+      m: {}
+      n: {}
+      o: {}
+      p: {}
+      q: {}
+    spm_units:
+      four:
+        members: &four [p4, a, b, c]
+        or_erdc_countable_income: {2026-01: 9_306, 2026-02: 9_305.99, 2026-03: 8_715}
+      seven:
+        members: &seven [p7, d, e, f, g, h, i]
+        or_erdc_countable_income: {2026-01: 12_564, 2026-02: 12_563.99, 2026-03: 11_765}
+      nine:
+        members: &nine [p9, j, k, l, m, n, o, p, q]
+        or_erdc_countable_income: {2026-01: 12_843, 2026-02: 12_842.99, 2026-03: 12_026}
+    households:
+      four: {members: *four, state_code: {2026: OR}}
+      seven: {members: *seven, state_code: {2026: OR}}
+      nine: {members: *nine, state_code: {2026: OR}}
+  output:
+    or_erdc_income_eligible:
+      2026-02: [true, true, true]
+      2026-01: [false, false, false]
+      2026-03: [false, false, false]
+
+- name: A four-person continuing ERDC family receives a February payment.
+  # 102,000 / 12 = 8,500, below both the February (9,306) and March (8,715)
+  # limits. The monthly payment is min(18,000 / 12, 1,563) - 120 = 1,380.
+  # Annual subsidies are 12 x 1,380 = 16,560. Net costs are 18,000 - 16,560 = 1,440.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 102_000
+        weekly_hours_worked_before_lsr: 40
+        is_enrolled_in_ccdf: true
+      child:
+        age: 4
+        childcare_hours_per_week: 40
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses: 18_000
+      sibling1: {age: 8}
+      sibling2: {age: 10}
+    spm_units:
+      family: {members: &family [parent, child, sibling1, sibling2]}
+    households:
+      home: {members: *family, state_code: OR}
+  output:
+    or_erdc: {2026-02: 1_380}
+    or_erdc_income_eligible: {2026-02: true}
+    or_erdc_eligible: {2026-02: true}
+    or_child_care_subsidies: 16_560
+    child_care_subsidies: 16_560
+    childcare_expenses: 1_440
