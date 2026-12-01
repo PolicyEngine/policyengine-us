@@ -57,3 +57,91 @@
     nd_tanf_eligible: true
     # $739 - ($300 - $100) = $539.
     nd_tanf: 539
+
+- name: Direct support counts in the months the child receives it.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        nd_tanf_reported_child_support_received: {2026-10: 800, 2026-11: 800, 2026-12: 800}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: ND}
+  output:
+    # September has $0 received, giving a $739 grant.
+    # October has $800 received, above $739, giving a $0 grant.
+    nd_tanf_gross_unearned_income: {2026-09: [0, 0], 2026-10: [0, 800]}
+    nd_tanf_countable_unearned_income: {2026-09: 0, 2026-10: 800}
+    nd_tanf_income_eligible: {2026-09: true, 2026-10: false}
+    nd_tanf: {2026-09: 739, 2026-10: 0}
+
+- name: An agency-only payment is excluded from the month's income.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child:
+        age: {2026: 8}
+        nd_tanf_reported_child_support_received: {2026-04: 200}
+        nd_tanf_excluded_child_support: {2026-04: 200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $200 received by the child - $200 agency disbursement = $0.
+    nd_tanf_countable_unearned_income: 0
+    nd_tanf: 739
+
+- name: Support forwarded for a child outside the TANF household is excluded.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        child_support_received: {2026: 4_200}
+        nd_tanf_forwarded_child_support: {2026-04: 175}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $350 for two children - $175 used for the child living elsewhere = $175.
+    nd_tanf_countable_unearned_income: 175
+    nd_tanf: 564
+
+- name: Negative child support does not reduce general assistance.
+  period: 2026-04
+  input:
+    state_code: {2026: ND}
+    child_support_received: {2026: -1_200}
+    general_assistance: {2026: 2_400}
+  output:
+    # max(-$100, $0) of available child support + $200 general assistance = $200.
+    nd_tanf_gross_unearned_income: 200
+    nd_tanf_countable_unearned_income: 200
+
+- name: Child support exclusions are capped at each recipient's positive receipts.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        nd_tanf_reported_child_support_received: {2026-04: 50}
+        nd_tanf_excluded_child_support: {2026-04: 100}
+        nd_tanf_forwarded_child_support: {2026-04: 100}
+      child:
+        age: {2026: 8}
+        child_support_received: {2026: 2_400}
+        nd_tanf_forwarded_child_support: {2026-04: -50}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # Parent $50 - min($50, $100 + $100) = $0. Child $2,400 / 12 - $0 = $200.
+    nd_tanf_countable_unearned_income: 200

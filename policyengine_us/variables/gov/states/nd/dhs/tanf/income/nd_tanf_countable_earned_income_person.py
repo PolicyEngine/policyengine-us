@@ -20,18 +20,43 @@ class nd_tanf_countable_earned_income_person(Variable):
         gross_earned = person("tanf_gross_earned_income", period)
 
         year = period.this_year
-        in_school = person("is_in_k12_school", year) | person(
-            "is_in_secondary_school", year
+        monthly_age = person("nd_tanf_student_age", period)
+        age = where(monthly_age >= 0, monthly_age, person("age", year))
+        minor_age = age < p.student_earned_income_exclusion_age_limit - 1
+
+        attendance = person("nd_tanf_school_attendance", period)
+        attendance_types = attendance.possible_values
+        annual_full_time = person("is_in_secondary_school", year) & person(
+            "is_full_time_student", year
         )
-        full_time_student = person("is_full_time_student", year)
+        full_time_student = where(
+            attendance == attendance_types.UNKNOWN,
+            annual_full_time,
+            attendance == attendance_types.FULL_TIME,
+        )
+        expected_completion = person(
+            "nd_tanf_expected_to_finish_school_before_19", period
+        )
+
+        marriage_history = person("nd_tanf_marriage_history", period)
+        marriage_types = marriage_history.possible_values
         married = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
             "tax_unit_married", year
         )
-        minor_parent = person("is_child", year) & person("is_parent", year) & ~married
-        # At age 18, full-time school enrollment proxies for expected completion.
+        annual_marriage_evidence = (
+            married | person("is_separated", year) | person("is_surviving_spouse", year)
+        )
+        ever_married = where(
+            marriage_history == marriage_types.UNKNOWN,
+            annual_marriage_evidence,
+            marriage_history == marriage_types.EVER_MARRIED,
+        )
+        minor_parent = minor_age & person("is_parent", year) & ~ever_married
+
+        # Section 75-02-01.2-45 excepts minor parents regardless of residence.
         student_earnings_excluded = (
-            (person("age", year) < p.student_earned_income_exclusion_age_limit)
-            & in_school
+            (age < p.student_earned_income_exclusion_age_limit)
+            & (minor_age | expected_completion)
             & full_time_student
             & ~minor_parent
         )

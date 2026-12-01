@@ -9345,6 +9345,36 @@ candidates:
   state: ruled
   note: PE-US counts tax_unit_stillborn_children without a dependency test, following section 57-38-30.3(2)(p).
     The 2021 to 2024 schedules carry the same condition on page 2 (line 5 in 2021 and 2022, line 8 from 2023).
+- id: us-nd:tanf-co-resident-minor-parent-earnings
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Are the earnings of a full-time student who is a minor parent and lives with their own parent excluded?
+  sources:
+  - kind: regulation
+    citation: N.D. Admin. Code § 75-02-01.2-45(1)(a), p. 33
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=33
+  - kind: manual
+    citation: North Dakota TANF Manual 400-19-55-15-30, Student Earned Income Treatment
+    url: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_15_30.htm
+  - kind: manual
+    citation: North Dakota TANF Manual 400-19-55-15-30, June 2010 edition
+    url: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2016%20-%20ML3482/400_19_55_15_30%20ML%203482.htm
+  readings:
+    statute: No statute resolves the question. The regulation excepts all minor parents from the student earnings exclusion.
+    other: The manual excludes the earnings of a full-time student who is a minor parent and lives with their own parent.
+  example: A never-married 17-year-old who lives with their parent and infant and earns $1,000 in April has $365
+    countable under the regulation and $0 under the manual.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nd/dhs/tanf/income/nd_tanf_countable_earned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11403
+  state: unreviewed
+  note: The regulation expressly excepts minor parents with no residence condition. The manual supplies the never-married
+    part of the definition in the absence of an earnings-specific definition in the regulation.
 - id: us-ne:claim-of-right-obsolete-revenue-ruling
   program: income-tax
   years:

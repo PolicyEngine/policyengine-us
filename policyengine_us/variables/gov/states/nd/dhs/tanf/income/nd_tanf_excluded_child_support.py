@@ -5,7 +5,7 @@ class nd_tanf_excluded_child_support(Variable):
     value_type = float
     entity = Person
     label = "Child support excluded from North Dakota TANF income"
-    documentation = "Monthly portion of child_support_received that was disbursed by a child support agency or assigned to the Child Support Division. Leave at zero for direct, unassigned support."
+    documentation = "Portion of the person’s monthly child support disbursed by an agency or assigned to the Child Support Division. Report for the same person and month as the receipt. Defaults to zero."
     unit = USD
     definition_period = MONTH
     reference = (
