@@ -1,1 +1,1 @@
-Count work hours toward Utah Child Care Assistance eligibility only when each client's earnings meet the minimum wage for those hours.
+Counted Utah Child Care Assistance work hours only when employee pay or net self-employment profit met the minimum wage for the corresponding hours.
