@@ -78,3 +78,14 @@
         state_code: SC
   output:
     sc_ccap_time_category: [FULL_TIME]
+
+- name: Protected full-time care keeps its rate category during a temporary reduction.
+  period: 2025-11
+  input:
+    state_code: {2025: SC}
+    childcare_hours_per_week: {2025: 10}
+    sc_ccap_protected_care_hours: {2025-11: 30}
+  output:
+    # The approved 30 hours exceed the 25-hour full-time threshold.
+    # November uses the 30-hour approval. December uses the current 10 hours.
+    sc_ccap_time_category: {2025-11: FULL_TIME, 2025-12: HALF_TIME}

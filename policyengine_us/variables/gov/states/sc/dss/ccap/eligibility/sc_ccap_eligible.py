@@ -8,7 +8,7 @@ class sc_ccap_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.SC
     reference = (
-        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=14",
+        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=89",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=65",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=91",
     )
@@ -19,13 +19,12 @@ class sc_ccap_eligible(Variable):
         has_eligible_child = spm_unit.any(eligible_child)
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
-
-        # Standard non-welfare low-income pathway (Section 2.13).
-        meets_care_minimum = person("sc_ccap_meets_minimum_care_hours", period)
-        has_standard_child = spm_unit.any(eligible_child & meets_care_minimum)
-        standard = (
-            has_standard_child & income_eligible & asset_eligible & activity_eligible
+        activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
+        has_child_with_qualifying_care = spm_unit.any(
+            eligible_child & activity_and_care
+        )
+        activity_and_care_path = (
+            has_child_with_qualifying_care & income_eligible & asset_eligible
         )
 
         # Protective services pathway (Section 2.4) — waives copay and
@@ -46,4 +45,4 @@ class sc_ccap_eligible(Variable):
         has_head_start_eligible_child = spm_unit.any(head_start_eligible_child)
         head_start_path = has_head_start_eligible_child & asset_eligible
 
-        return standard | protective_path | head_start_path
+        return activity_and_care_path | protective_path | head_start_path

@@ -70,18 +70,7 @@ class sc_ccap_maximum_weekly_benefit(Variable):
         # all children use the same provider as a simplification.
         # Only children actually in care count for the youngest determination.
         discount_rate = person("sc_ccap_second_child_discount_rate", period)
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
-        weekly_hours = person("childcare_hours_per_week", period.this_year)
-        daily_hours = person("childcare_hours_per_day", period.this_year)
-        monthly_days = person("childcare_attending_days_per_month", period.this_year)
-        weekly_days = person("childcare_days_per_week", period.this_year)
-        in_care = (
-            (weekly_hours > 0)
-            | (daily_hours > 0)
-            | (monthly_days > 0)
-            | (weekly_days > 0)
-        )
+        in_care = person("sc_ccap_in_care", period)
         child_index = person("child_index", period.this_year)
         in_care_index = where(in_care, child_index, -1)
         max_in_care_index = person.spm_unit.max(in_care_index)
@@ -101,18 +90,15 @@ class sc_ccap_maximum_weekly_benefit(Variable):
         rate = discounted_rate + special_needs_surcharge + foster_surcharge
 
         # Head Start pathway only covers the enrolled child (Section 2.15).
-        # Non-Head-Start children need the family to qualify through
-        # standard or protective pathway.
+        # Other children qualify through activity and care requirements
+        # or protective services.
         is_head_start = person("is_enrolled_in_head_start", period.this_year)
         income_eligible = person.spm_unit("sc_ccap_income_eligible", period)
         asset_eligible = person.spm_unit("is_ccdf_asset_eligible", period.this_year)
-        activity_eligible = person.spm_unit("sc_ccap_activity_eligible", period)
+        activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
         protective = person.spm_unit("sc_ccap_protective_services", period)
-        meets_care_minimum = person("sc_ccap_meets_minimum_care_hours", period)
         standard_or_protective = (
-            income_eligible
-            & asset_eligible
-            & ((activity_eligible & meets_care_minimum) | protective)
+            income_eligible & asset_eligible & (activity_and_care | protective)
         )
         child_covered = is_head_start | standard_or_protective
 

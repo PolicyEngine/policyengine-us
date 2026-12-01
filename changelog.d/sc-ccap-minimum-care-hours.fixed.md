@@ -1,1 +1,1 @@
-Required at least 15 hours of weekly care per child on the standard South Carolina Child Care Scholarship pathway. Excluded children below the minimum from benefit and copay calculations.
+Applied South Carolina’s 15-hour weekly scholarship minimum per child throughout the modeled years, preserved TANF and protected awards, and excluded expenses for unauthorized care from reimbursement.
