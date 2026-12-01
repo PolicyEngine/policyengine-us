@@ -1,0 +1,14 @@
+description: Utah requires a parent without a minor dependent child to be in at least this month of pregnancy to qualify for the Family Employment Program.
+values:
+  1997-07-01: 7
+metadata:
+  unit: month
+  period: month
+  label: Utah FEP minimum pregnancy month
+  reference:
+    - title: Utah Code 35A-3-302(4)(b)
+      href: https://le.utah.gov/xcode/Title35A/Chapter3/C35A-3-P3_1800010118000101.pdf#page=1
+    - title: Utah H.B. 269 Substitute, 1997 General Session, Sections 23 and 73
+      href: https://le.utah.gov/~1997/bills/hbillenr/HB0269S1.htm
+    - title: Health Resources and Services Administration, 2024 Uniform Data System Manual, Instructions for Table 6B
+      href: https://bphc.hrsa.gov/sites/default/files/bphc/data-reporting/2024-uds-manual.pdf#page=117

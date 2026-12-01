@@ -1,0 +1,13 @@
+description: Utah counts available nonexempt real estate equity under the Family Employment Program.
+values:
+  1996-10-01: false
+  2004-04-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Count nonexempt real estate under Utah FEP
+  reference:
+    - title: Utah Administrative Code, April 2004, R986-200-230 to R986-200-232
+      href: https://rules.utah.gov/wp-content/uploads/uac04_04.pdf#page=150
+    - title: "Utah Administrative Code, June 2019, R986-200-230 to R986-200-232 #page 209-210"
+      href: https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=209

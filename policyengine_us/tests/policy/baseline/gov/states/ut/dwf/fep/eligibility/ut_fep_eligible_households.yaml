@@ -1,0 +1,80 @@
+- name: Parent and child with nonexempt real estate above the resource limit
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+        household_other_real_estate_equity: 2_001
+  output:
+    # R986-200-230: $0 cash + $2,001 equity > $2,000, so the grant is $0.
+    ut_fep_resources_eligible: false
+    ut_fep_eligible: false
+    ut_fep: 0
+
+- name: Pregnancy qualifies a childless adult in the third trimester
+  period: 2024-01
+  input:
+    state_code: UT
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month:
+      2024-01: 4
+      2024-04: 7
+  output:
+    # Utah Code 35A-3-302(4): Month 4 precedes the third trimester.
+    # In month 7, the one-person grant is $383 - $0 income = $383.
+    ut_fep_eligible:
+      2024-01: false
+      2024-04: true
+    ut_fep:
+      2024-01: 0
+      2024-04: 383
+
+- name: Pension passes Test 2 and exceeds the September 2022 payment standard
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age:
+          "2022": 30
+        pension_income:
+          "2022": 4_800
+      child:
+        age:
+          "2022": 5
+        is_tax_unit_dependent:
+          "2022": true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2022": UT
+  output:
+    # DWS Table 1: $4,800 / 12 = $400 < $456 in Test 2.
+    # Under R986-200-239(6), $400 > $399 in September, so the grant is $0.
+    # In October, $400 <= $531 and the grant is $531 - $400 = $131.
+    ut_fep_countable_income: 400
+    ut_fep_net_income_eligible: true
+    ut_fep_eligible:
+      2022-09: false
+      2022-10: true
+    ut_fep:
+      2022-09: 0
+      2022-10: 131
