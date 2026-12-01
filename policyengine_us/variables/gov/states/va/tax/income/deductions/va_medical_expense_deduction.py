@@ -27,4 +27,5 @@ class va_medical_expense_deduction(Variable):
             federal_deduction > 0, federal_deduction + federal_floor, 0
         )
         expenses = where(medical_expenses > 0, medical_expenses, implied_expenses)
-        return max_(expenses - virginia_floor * federal_agi, 0)
+        conformity_agi = max_(tax_unit("va_conformity_agi", period), 0)
+        return max_(expenses - virginia_floor * conformity_agi, 0)

@@ -77,7 +77,7 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
 
         # Claimants subtract paid and reported income tax up to $10,000
         # under 59-10-1018(1)(e) for 2018 through 2025, even above SALT limits.
-        income_tax_to_remove = min_(raw_state_income_or_sales_tax, p_ut.cap)
+        income_tax_to_remove = min_(max_(raw_state_income_or_sales_tax, 0), p_ut.cap)
         if p_ut.deducted_only:
             # Allocate property tax within the actual federal SALT deduction,
             # which already reflects salt_cap and its income phase-down.

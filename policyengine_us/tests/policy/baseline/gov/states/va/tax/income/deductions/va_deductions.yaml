@@ -17,3 +17,18 @@
     state_code: VA
   output:
     va_deductions: 2_200
+
+- name: Virginia removes the whole deduction when it consists only of income tax
+  period: 2025
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 344_200
+    tax_unit_itemizes: true
+    state_withheld_income_tax: 40_000
+    local_income_tax: 0
+    state_and_local_tax_election: INCOME_TAX
+  output:
+    # Part A removes 3% x (344,200 - 332,700) = 345. Part B rounds 345/40,000
+    # to .009 and would remove 40,000 - 360. An income-tax-only deduction is zero.
+    va_deductions: 0

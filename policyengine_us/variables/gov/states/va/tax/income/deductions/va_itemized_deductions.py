@@ -23,7 +23,7 @@ class va_itemized_deductions(Variable):
             itm_deds_less_salt + uncapped_property_taxes + uncapped_state_and_local_tax
         )
 
-        federal_agi = tax_unit("adjusted_gross_income", period)
+        worksheet_agi = tax_unit("adjusted_gross_income", period)
 
         filing_status = tax_unit("filing_status", period)
         applicable_amount = p_va.applicable_amount[filing_status]
@@ -33,6 +33,7 @@ class va_itemized_deductions(Variable):
             va_itm_deds - uncapped_state_and_local_tax, 0
         )
         if p_va.worksheet_allows_sales_tax:
+            worksheet_agi = tax_unit("va_conformity_agi", period)
             medical = tax_unit("va_medical_expense_deduction", period)
             federal_medical = tax_unit("medical_expense_deduction", period)
             elects_sales_tax = va_sales_tax_elected(tax_unit, period)
@@ -51,7 +52,7 @@ class va_itemized_deductions(Variable):
             "va_reduced_itemized_deductions", period
         )
         return where(
-            federal_agi > applicable_amount,
+            worksheet_agi > applicable_amount,
             selected_ded_reduced_by_reduced_state_and_local,
             itemized_ded_reduced_by_uncapped_state_and_local,
         )

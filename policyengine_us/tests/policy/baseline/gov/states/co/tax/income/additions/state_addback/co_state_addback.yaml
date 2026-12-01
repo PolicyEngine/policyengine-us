@@ -48,3 +48,19 @@
     standard_deduction: 10_000
   output:
     co_state_addback: 0
+
+- name: Colorado skips the income tax addback when federal Schedule A elects sales tax
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 80_000
+    tax_unit_itemizes: true
+    state_and_local_tax_election: SALES_TAX
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    charitable_deduction: 25_000
+  output:
+    # The 3,000 on federal Schedule A is all sales tax, so the income tax addback is zero.
+    co_state_addback: 0

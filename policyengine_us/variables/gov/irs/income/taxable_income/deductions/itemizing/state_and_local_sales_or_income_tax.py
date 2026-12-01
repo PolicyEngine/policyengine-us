@@ -18,6 +18,6 @@ class state_and_local_sales_or_income_tax(Variable):
         elections = election.possible_values
         return select(
             [election == elections.INCOME_TAX, election == elections.SALES_TAX],
-            [income_tax, sales_tax],
+            [max_(income_tax, 0), max_(sales_tax, 0)],
             default=max_(income_tax, sales_tax),
         )

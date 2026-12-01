@@ -1,1 +1,1 @@
-Apply Virginia's medical expense floor, separate line 5a cap, and rounded income-tax adjustment. Use reported federal medical deductions when gross expenses are unavailable and honor each filer's sales-tax election in Virginia, Utah, and Vermont.
+Corrected Virginia Schedule A deductions, floored negative elected Schedule A payments in federal and Utah calculations, and applied federal sales-tax elections to income tax addbacks in Colorado, Iowa, and Montana.

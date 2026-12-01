@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import sales_tax_elected
 
 
 class co_state_addback(Variable):
@@ -29,4 +30,5 @@ class co_state_addback(Variable):
         ws_line_b = add(tax_unit, period, p.itemized_deductions)
         ws_line_c = tax_unit("standard_deduction", period)
         ws_line_d = max_(0, ws_line_b - ws_line_c)
-        return federal_itemizer * min_(ws_line_a, ws_line_d)
+        deducts_sales_tax = sales_tax_elected(tax_unit, period, False)
+        return federal_itemizer * ~deducts_sales_tax * min_(ws_line_a, ws_line_d)

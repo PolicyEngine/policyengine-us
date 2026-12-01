@@ -817,3 +817,30 @@
     state_and_local_sales_or_income_tax: 4000
     # The $4,000 is sales tax. The Utah base is $30,000 - $0.
     ut_federal_deductions_for_taxpayer_credit: 30000
+
+- name: Utah does not subtract a negative elected income tax payment
+  period: 2025
+  input:
+    state_code: UT
+    tax_unit_itemizes: true
+    state_and_local_tax_election: INCOME_TAX
+    state_withheld_income_tax: -100
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    itemized_taxable_income_deductions: 30_000
+  output:
+    # Nothing was paid and deducted on the income-tax line. 30,000 - 0 = 30,000.
+    ut_federal_deductions_for_taxpayer_credit: 30_000
+
+- name: Utah floors a supplied negative Schedule A income tax amount at zero
+  period: 2025
+  input:
+    state_code: UT
+    tax_unit_itemizes: true
+    state_and_local_tax_election: INCOME_TAX
+    state_and_local_sales_or_income_tax: -100
+    itemized_taxable_income_deductions: 30_000
+  output:
+    # A supplied negative amount is not an income tax payment. 30,000 - 0 = 30,000.
+    ut_federal_deductions_for_taxpayer_credit: 30_000

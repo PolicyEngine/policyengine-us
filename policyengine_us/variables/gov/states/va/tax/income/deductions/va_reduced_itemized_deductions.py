@@ -54,14 +54,14 @@ class va_reduced_itemized_deductions(Variable):
             if not (entry.value == np.inf or entry.value == -np.inf)
         ]
 
-        # Line 5 Federal AGI
-        federal_agi = tax_unit("adjusted_gross_income", period)
+        # Line 5: federal AGI adjusted for conformity on the worksheet.
+        worksheet_agi = tax_unit("adjusted_gross_income", period)
         scale = 1
         if p_va.worksheet_allows_sales_tax:
             # Scale the rates first to keep exact half-thousandths on line 11.
             scale = p_va.reduction.income_tax_fraction_scale
             excess_ded = excess_ded.astype(np.float64)
-            federal_agi = federal_agi.astype(np.float64)
+            worksheet_agi = tax_unit("va_conformity_agi", period).astype(np.float64)
         scaled_deduction_limit = excess_ded * (
             va_itemized_deduction_rate(period) * scale
         )
@@ -69,7 +69,7 @@ class va_reduced_itemized_deductions(Variable):
         filing_status = tax_unit("filing_status", period)
         applicable_amount = p_va.applicable_amount[filing_status]
         # Line 7 - excess
-        excess = max_(federal_agi - applicable_amount, 0)
+        excess = max_(worksheet_agi - applicable_amount, 0)
         # Line 8 - excess times federal item. ded. AGI rate
 
         # Here again, Virginia follows the IRS, except for TCJA-related policies,
@@ -110,7 +110,14 @@ class va_reduced_itemized_deductions(Variable):
         )
         if p_va.worksheet_allows_sales_tax:
             elects_sales_tax = va_sales_tax_elected(tax_unit, period)
-            reduced_state_and_local_tax = where(
-                elects_sales_tax, 0, reduced_state_and_local_tax
+            # Form 760 requires zero when income tax is the only itemized deduction.
+            return where(
+                elects_sales_tax,
+                reduced_selected_ded,
+                where(
+                    applicable_ded > capped_state_and_local_tax,
+                    max_(reduced_selected_ded - reduced_state_and_local_tax, 0),
+                    0,
+                ),
             )
         return max_(reduced_selected_ded - reduced_state_and_local_tax, 0)
