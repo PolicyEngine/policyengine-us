@@ -9,6 +9,7 @@ class mo_business_income_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2023.pdf#page=16",
+        "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=16",
         "https://revisor.mo.gov/main/OneSection.aspx?section=143.022",
     )
     defined_for = StateCode.MO
@@ -19,12 +20,14 @@ class mo_business_income_deduction(Variable):
         # The head's and spouse's business income; a tax unit dependent's is
         # on the dependent's own return.
         filer = ~person("is_tax_unit_dependent", period)
-        total_qualified_business_income = tax_unit.sum(
+        # Missouri starts with business profit before the federal QBI tips exclusion.
+        total_business_income = tax_unit.sum(
             filer
             * max_(
                 0,
                 person("qualified_business_income", period)
-                + person("sstb_qualified_business_income", period),
+                + person("sstb_qualified_business_income", period)
+                + person("qbi_tip_income_exclusion", period),
             )
         )
-        return p.rate * total_qualified_business_income
+        return p.rate * total_business_income

@@ -20,8 +20,7 @@ class qualified_business_income(Variable):
     defined_for = "business_is_qualified"
 
     def formula(person, period, parameters):
-        deductions = parameters(period).gov.irs.deductions
-        p = deductions.qbi
+        p = parameters(period).gov.irs.deductions.qbi
         non_sstb_gross = 0
         for var in p.income_definition:
             non_sstb_gross += person(var, period) * person(
@@ -44,27 +43,4 @@ class qualified_business_income(Variable):
         )
         # Preserve losses for tax-unit netting in qbid_amount (Form 8995-A Schedule C).
         non_sstb_qbi = non_sstb_gross - qbi_deductions * non_sstb_share
-        if not deductions.tip_income.in_effect:
-            return non_sstb_qbi
-
-        tax_unit = person.tax_unit
-        eligible_tips = (
-            max_(0, person("tip_income", period))
-            * person("tip_income_deduction_occupation_requirement_met", period)
-            * person("tip_income_deduction_eligible_person", period)
-        )
-        total_eligible_tips = tax_unit.sum(eligible_tips)
-        tip_share = np.divide(
-            eligible_tips,
-            total_eligible_tips,
-            out=np.zeros_like(eligible_tips),
-            where=total_eligible_tips > 0,
-        )
-        # Attribute a filer's tips to Schedule C when they have positive Schedule C income.
-        tips_are_in_qbi = (person("self_employment_income", period) > 0) & person(
-            "self_employment_income_would_be_qualified", period
-        )
-        deductible_business_tips = (
-            tax_unit("tip_income_deduction", period) * tip_share * tips_are_in_qbi
-        )
-        return non_sstb_qbi - deductible_business_tips
+        return non_sstb_qbi - person("qbi_tip_income_exclusion", period)
