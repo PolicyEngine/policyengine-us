@@ -1,0 +1,13 @@
+description: Colorado counts income at the state median income ceiling as eligible for the Child Care Assistance Program.
+values:
+  2015-01-01: false
+  2022-10-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Colorado Child Care Assistance Program includes income at the state median income ceiling
+  reference:
+    - title: 8 CCR 1403-1 Section 3.105.1(H)(1), effective October 1, 2022
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=19
+    - title: 8 CCR 1403-1 Section 3.111(H)(1), effective August 14, 2026
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=41

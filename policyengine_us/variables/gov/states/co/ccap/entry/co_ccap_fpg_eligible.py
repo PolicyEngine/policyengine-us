@@ -8,32 +8,48 @@ class co_ccap_fpg_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Meets Colorado Child Care Assistance Program poverty-based income eligibility test"
-    reference = "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=19"
+    reference = (
+        # PDF pages 19-20
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=19",
+        # PDF pages 21-22
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=21",
+        # PDF pages 41-42
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=41",
+    )
     definition_period = MONTH
     # defined_for = StateCode.CO
 
     def formula(spm_unit, period, parameters):
-        household = spm_unit.household
-        state_eligible = household("state_code_str", period.this_year) == "CO"
-        monthly_gross_income = np.round(
-            spm_unit("co_ccap_countable_income", period),
-            2,
-        )
-        instant_str = co_ccap_parameter_instant(period)
-        p = parameters(instant_str).gov.states.co.ccap
-        # Calculate monthly fpg limit, only for counties in Colorado.
-        county = household("county_str", period.this_year)
-        fpg_rate = np.zeros_like(county, dtype=float)
-        mask = state_eligible
-        if mask.any():
-            valid_counties = np.array(list(p.entry.fpg_rate._children))
-            lookup_county = np.where(
-                np.isin(county, valid_counties),
-                county,
-                "DENVER_COUNTY_CO",
-            )
-            fpg_rate[mask] = p.entry.fpg_rate[lookup_county[mask]]
+        instant = co_ccap_parameter_instant(period)
+        rates = parameters(instant).gov.states.co.ccap.entry.fpg_rate
+        in_colorado, rate = _county_entry_rate(spm_unit, period, rates)
+        income = np.round(spm_unit("co_ccap_countable_income", period), 2)
         fpg = spm_unit("spm_unit_fpg", period)
-        fpg_limit = np.round(fpg * fpg_rate, 2)
-        meets_income_limit = monthly_gross_income < fpg_limit
-        return state_eligible & meets_income_limit
+        return in_colorado & (income < np.round(fpg * rate, 2))
+
+    def formula_2022_10_01(spm_unit, period, parameters):
+        rates = parameters(period).gov.states.co.ccap.entry.fpg_rate
+        in_colorado, rate = _county_entry_rate(spm_unit, period, rates)
+        income = spm_unit("co_ccap_countable_income", period).astype(np.float64)
+        fpg = spm_unit("co_ccap_fpg", period).astype(np.float64)
+        # Recover the annual guideline in whole dollars before rounding the
+        # county limit to cents. Half cents round up in the county tables.
+        annual_fpg = np.rint(fpg * MONTHS_IN_YEAR)
+        limit_cents = np.floor(annual_fpg * (rate * 100) / MONTHS_IN_YEAR + 0.5)
+        return in_colorado & (np.rint(income * 100) < limit_cents)
+
+
+def _county_entry_rate(spm_unit, period, rates):
+    household = spm_unit.household
+    year = period.this_year
+    in_colorado = household("state_code_str", year) == "CO"
+    county = household("county_str", year)
+    rate = np.zeros_like(county, dtype=float)
+    if in_colorado.any():
+        co_county = county[in_colorado]
+        valid_counties = np.array(list(rates._children))
+        lookup_county = where(
+            np.isin(co_county, valid_counties), co_county, "DENVER_COUNTY_CO"
+        )
+        rate[in_colorado] = rates[lookup_county]
+    return in_colorado, rate

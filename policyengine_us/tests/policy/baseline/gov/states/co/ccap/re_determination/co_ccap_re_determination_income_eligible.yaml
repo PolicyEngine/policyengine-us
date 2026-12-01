@@ -13,3 +13,36 @@
     co_ccap_smi: 1
   output:
     co_ccap_re_determination_income_eligible: false
+
+- name: CO5 October redetermination at 85 percent SMI
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 83_912.28}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: false
+        co_ccap_is_in_re_determination_process: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CO}
+        county_str: {2026: DENVER_COUNTY_CO}
+  output:
+    # $83,912.28 / 12 = $6,992.69, the two-person ceiling in 3.111(H)(3).
+    co_ccap_countable_income: 6_992.69
+    co_ccap_re_determination_income_eligible: true
+    # 1% × $6,992.69 + 14% × ($6,992.69 - $1,803.33) = $796.44.
+    # Drop the cents under 3.124(A), so $1,000 - $796 = $204.
+    co_ccap_parent_fee: 796
+    co_ccap_subsidy: 204

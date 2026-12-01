@@ -13,3 +13,23 @@
     co_ccap_smi: 1
   output:
     co_ccap_smi_eligible: false
+
+- name: The entry SMI test includes income at the October ceiling
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 83_912.28}
+      child:
+        age: {2026: 4}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CO}
+  output:
+    # $83,912.28 / 12 = $6,992.69, the two-person ceiling in 3.111(H)(3).
+    co_ccap_smi_eligible: true

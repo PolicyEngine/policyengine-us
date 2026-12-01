@@ -1,0 +1,14 @@
+description: Colorado deducts verified current court-ordered child support paid for children outside the household from Child Care Assistance Program countable income.
+values:
+  2015-01-01: []
+  2022-10-01:
+    - child_support_expense
+metadata:
+  unit: list
+  period: year
+  label: Colorado Child Care Assistance Program countable income deductions
+  reference:
+    - title: 8 CCR 1403-1 Section 3.105.1(K), effective October 1, 2022
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=28
+    - title: "8 CCR 1403-1 Section 3.111(K), effective August 14, 2026 #page 54-55"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=54

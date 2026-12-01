@@ -1,0 +1,30 @@
+- name: CO7 verified current child support reduces countable income and fee
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 12_000}
+        child_support_expense: {2026: 1_200}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 7_200}
+    spm_units:
+      unit:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: false
+        co_ccap_is_in_re_determination_process: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CO}
+        county_str: {2026: DENVER_COUNTY_CO}
+  output:
+    # Under 3.111(K), subtract $1,200 / 12 from $12,000 / 12 to get $900.
+    # At 1% the fee is $9, leaving $7,200 / 12 - $9 = $591.
+    co_ccap_countable_income: 900
+    co_ccap_parent_fee: 9
+    co_ccap_subsidy: 591

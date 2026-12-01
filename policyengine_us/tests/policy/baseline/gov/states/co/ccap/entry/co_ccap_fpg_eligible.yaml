@@ -4,7 +4,7 @@
     state_code_str: CO
     co_ccap_countable_income: 2.3
     county_str: ADAMS_COUNTY_CO
-    spm_unit_fpg: 12
+    co_ccap_fpg: 1
   output:
     co_ccap_fpg_eligible: true
 
@@ -14,7 +14,7 @@
     state_code_str: CO
     co_ccap_countable_income: 2.3
     county_str: BACA_COUNTY_CO
-    spm_unit_fpg: 12
+    co_ccap_fpg: 1
   output:
     co_ccap_fpg_eligible: false
 
@@ -24,7 +24,7 @@
     state_code_str: MN
     co_ccap_countable_income: 0
     county_str: HENNEPIN_COUNTY_MN
-    spm_unit_fpg: 12
+    co_ccap_fpg: 1
   output:
     co_ccap_fpg_eligible: false
 
@@ -34,7 +34,7 @@
     state_code_str: [CO, CO]
     co_ccap_countable_income: [2.3, 0]
     county_str: [BACA_COUNTY_CO, UNKNOWN]
-    spm_unit_fpg: [12, 12]
+    co_ccap_fpg: [1, 1]
   output:
     co_ccap_fpg_eligible: [false, true]
 
@@ -50,3 +50,92 @@
   output:
     # 144 / 12 x 2.35 = 28.20.
     co_ccap_fpg_eligible: [true, false]
+
+- name: CO3 Arapahoe entry requires income below the published limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 47_587.56}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 7_200}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CO}
+        county_str: {2026: ARAPAHOE_COUNTY_CO}
+  output:
+    # $47,587.56 / 12 = $3,965.63, the county's strict limit.
+    # $1,762.50 × 2.25 = $3,965.625, which rounds to $3,965.63.
+    co_ccap_fpg: 1_762.50
+    co_ccap_countable_income: 3_965.63
+    co_ccap_fpg_eligible: false
+    co_ccap_subsidy: 0
+
+- name: CO4 Denver size eight above the October entry limit
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 125_382}
+      child1:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+      child2: &child_without_care
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      child3: *child_without_care
+      child4: *child_without_care
+      child5: *child_without_care
+      child6: *child_without_care
+      child7: *child_without_care
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2026: CO}
+        county_str: {2026: DENVER_COUNTY_CO}
+  output:
+    # $125,382 / 12 = $10,448.50, above Denver's $10,447.50 limit
+    # ($55,720 / 12 × 2.25). The monthly guideline is $55,720 / 12.
+    co_ccap_fpg: 4_643.33
+    co_ccap_countable_income: 10_448.50
+    co_ccap_eligible_children: 7
+    co_ccap_children_in_care: 1
+    co_ccap_fpg_eligible: false
+    co_ccap_subsidy: 0
+
+- name: The Arapahoe temporary entry tier ends on July 1
+  period: 2024
+  input:
+    state_code: [CO, CO]
+    county_str: [ARAPAHOE_COUNTY_CO, ARAPAHOE_COUNTY_CO]
+    spm_unit_fpg: [21_150, 21_150]
+    co_ccap_fpg:
+      2024-06: [1_762.50, 1_762.50]
+      2024-07: [1_762.50, 1_762.50]
+    co_ccap_countable_income:
+      2024-06: [3_965.62, 3_965.63]
+      2024-07: [3_965.62, 3_965.63]
+  output:
+    # At the supplied guideline of $1,762.50, the June limit is $4,141.88
+    # (235%). The July limit is $3,965.63 (225%), so only $3,965.62 qualifies.
+    co_ccap_fpg_eligible:
+      2024-06: [true, true]
+      2024-07: [true, false]

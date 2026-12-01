@@ -6,6 +6,12 @@ metadata:
   reference:
     - title: Colorado Child Care Assistance Program Rules and Regulations - 3.105.1(H)
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=19
+    - title: "Colorado Child Care Assistance Program Annual Report FY 2024-25, Table 7 #page 106-107"
+      href: https://content.leg.colorado.gov/sites/default/files/FY2026-27_earhrg.pdf#page=106
+    - title: Arapahoe County Income Guide for CCAP, effective October 1, 2025
+      href: https://files.arapahoeco.gov/your_county/county_departments/human_services/food_financial_and_medical_benefits/child_care_assistance.php
+    - title: Denver Child Care Assistance Program income requirements, effective October 1, 2026
+      href: https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Human-Services/Be-Supported/Child-Care
   label: Colorado Child Care Assistance Program household size federal poverty guidelines entry rate
 ADAMS_COUNTY_CO:
   2022-10-01: 2.35
@@ -13,6 +19,7 @@ ALAMOSA_COUNTY_CO:
   2022-10-01: 2
 ARAPAHOE_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 ARCHULETA_COUNTY_CO:
   2022-10-01: 2
 BACA_COUNTY_CO:
@@ -41,6 +48,7 @@ DELTA_COUNTY_CO:
   2022-10-01: 2
 DENVER_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 DOLORES_COUNTY_CO:
   2022-10-01: 2
 DOUGLAS_COUNTY_CO:

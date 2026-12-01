@@ -8,7 +8,11 @@ class co_ccap_re_determination_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Eligible for the re-determination of Colorado Child Care Assistance Program through income"
-    reference = "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=19"
+    reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=19",
+        # PDF pages 41-42
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=41",
+    )
     definition_period = MONTH
     # defined_for = StateCode.CO
 
@@ -22,4 +26,8 @@ class co_ccap_re_determination_income_eligible(Variable):
         # Calculate monthly smi limit
         smi = spm_unit("co_ccap_smi", period)
         income_limit = np.round(smi * p.re_determination.smi_rate, 2)
-        return monthly_gross_income < income_limit
+        return where(
+            p.smi_limit_inclusive,
+            monthly_gross_income <= income_limit,
+            monthly_gross_income < income_limit,
+        )
