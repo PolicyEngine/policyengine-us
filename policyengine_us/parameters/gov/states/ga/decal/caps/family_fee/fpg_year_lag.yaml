@@ -1,0 +1,22 @@
+description: Georgia uses the federal poverty guideline from this many years before the current date to assess Childcare and Parent Services family fees.
+
+# The monthly model uses the 2026 guideline in April, the first month starting
+# on or after the March 2 effective date.
+values:
+  2015-01-01: 0
+  2026-01-01: 1
+  2026-03-02: 0
+
+metadata:
+  unit: year
+  period: month
+  label: Georgia CAPS family fee poverty guideline year lag
+  reference:
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 2, 2026)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf#page=1
+    - title: Georgia CCDF State Plan FFY 2025-2027, Section 3.2.1 (Family Co-payment Calculation)
+      href: https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=48
+    - title: HHS 2025 Poverty Guidelines, 90 FR 5917
+      href: https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf#page=1
+    - title: HHS 2026 Poverty Guidelines, 91 FR 1798
+      href: https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00755.pdf#page=2

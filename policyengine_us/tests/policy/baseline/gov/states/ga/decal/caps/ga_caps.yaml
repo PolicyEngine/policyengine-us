@@ -1,10 +1,10 @@
 # GA CAPS benefit
 # Subsidy = max(min(expenses, sum_of_max_rates) - fee, 0) * (1 + weighted_quality_bonus_rate)
 #
-# 2026 FPG (Contiguous US):
-#   first_person = 15,960, additional = 5,680
-#   Family of 2: 21,640
-#   Family of 3: 27,320
+# 2025 FPG (Contiguous US):
+#   first_person = 15,650, additional = 5,500
+#   Family of 2: 21,150
+#   Family of 3: 26,650
 #
 # GA SMI 4-person at 2026-01: $116,773.19 (uprated)
 #   Family of 2: 116,773.19 * 0.68 = $79,405.77 -> 50% = $39,702.88
@@ -40,8 +40,8 @@
         county_str: FULTON_COUNTY_GA
   output:
     ga_caps_eligible: true
-    # FPG family of 2: $21,640
-    # FPL ratio = 35,000 / 21,640 = 1.617 -> 7% rate
+    # FPG family of 2: $21,150
+    # FPL ratio = 35,000 / 21,150 = 1.655 -> 7% rate
     # weekly fee = floor(35,000 * 0.07 / 52) = floor(47.12) = $47
     # monthly fee = 47 * 52 / 12 = $203.67
     ga_caps_family_fee: 203.67
@@ -83,8 +83,8 @@
         county_str: FULTON_COUNTY_GA
   output:
     ga_caps_eligible: true
-    # FPG family of 2: $21,640
-    # FPL ratio = 20,000 / 21,640 = 0.9242 -> 5% rate
+    # FPG family of 2: $21,150
+    # FPL ratio = 20,000 / 21,150 = 0.9456 -> 5% rate
     # weekly fee = floor(20,000 * 0.05 / 52) = floor(19.23) = $19
     # monthly fee = 19 * 52 / 12 = $82.33
     ga_caps_family_fee: 82.33
@@ -209,7 +209,7 @@
         county_str: FULTON_COUNTY_GA
   output:
     ga_caps_eligible: true
-    # FPL ratio = 5,000 / 21,640 = 0.231 -> 3% rate
+    # FPL ratio = 5,000 / 21,150 = 0.2364 -> 3% rate
     # weekly fee = floor(5,000 * 0.03 / 52) = floor(2.88) = $2
     # monthly fee = 2 * 52 / 12 = $8.67
     ga_caps_family_fee: 8.67
@@ -306,8 +306,8 @@
     # Child1 (age 0, Infant): Zone 2, Family, FT = $145/week
     # Child2 (age 7, School Age): Zone 2, Center, B/A School = $68/week
     ga_caps_maximum_weekly_benefit: [0, 145, 68]
-    # FPG family of 3 = $27,320
-    # FPL ratio = 15,000 / 27,320 = 0.549 -> >= 0.5001 -> 5% rate
+    # FPG family of 3 = $26,650
+    # FPL ratio = 15,000 / 26,650 = 0.5629 -> 5% rate
     # weekly fee = floor(15,000 * 0.05 / 52) = floor(14.42) = $14
     # monthly fee = 14 * 52 / 12 = $60.67
     ga_caps_family_fee: 60.67
@@ -390,8 +390,8 @@
         county_str: APPLING_COUNTY_GA
   output:
     ga_caps_eligible: true
-    # FPG family of 2: $21,640
-    # FPL ratio = 10,000 / 21,640 = 0.462 -> 3% rate
+    # FPG family of 2: $21,150
+    # FPL ratio = 10,000 / 21,150 = 0.4728 -> 3% rate
     # weekly fee = floor(10,000 * 0.03 / 52) = floor(5.77) = $5
     # monthly fee = 5 * 52 / 12 = $21.67
     ga_caps_family_fee: 21.67
@@ -475,8 +475,8 @@
     # Zone 1, Center, Toddler, Part-time = $65/day
     # Weekly = 65 * 3 = $195/week
     ga_caps_maximum_weekly_benefit: [0, 195]
-    # FPG family of 2: $21,640
-    # FPL ratio = 10,000 / 21,640 = 0.462 -> 3% rate
+    # FPG family of 2: $21,150
+    # FPL ratio = 10,000 / 21,150 = 0.4728 -> 3% rate
     # weekly fee = floor(10,000 * 0.03 / 52) = floor(5.77) = $5
     # monthly fee = 5 * 52 / 12 = $21.67
     ga_caps_family_fee: 21.67
@@ -521,7 +521,7 @@
     ga_caps_eligible: true
     # Zone 3, Informal, School Age, Part-time = $35/day * 1 day = $35/week
     ga_caps_maximum_weekly_benefit: [0, 35]
-    # FPG family of 2: $21,640; FPL ratio = 35,000 / 21,640 = 1.617 -> 7% rate
+    # FPG family of 2: $21,150; FPL ratio = 35,000 / 21,150 = 1.655 -> 7% rate
     # weekly fee = floor(35,000 * 0.07 / 52) = floor(47.12) = $47
     # monthly fee = 47 * 52 / 12 = $203.67
     ga_caps_family_fee: 203.67
@@ -530,3 +530,87 @@
     # base = min(5,000, 151.67) = $151.67 (capped at max, not expenses)
     # net_base = max(151.67 - 203.67, 0) = $0 (fee exceeds the capped base)
     ga_caps: 0
+
+- name: Income one dollar above the guideline enters the 7 percent tier.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 21_641
+        immigration_status: CITIZEN
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ga_caps_enrolled: true
+        # $100/week * 52 weeks.
+        spm_unit_pre_subsidy_childcare_expenses: 5_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    # $21,641 is $1 above $21,640.
+    # floor(21,641 * 0.07 / 52) = $29/week. 29 * 52 / 12 = $125.67/month.
+    ga_caps_family_fee:
+      2026-11: 125.67
+    # ($100 - $29) * 52 / 12 = $307.67/month.
+    ga_caps:
+      2026-11: 307.67
+
+- name: The March 2 guideline takes effect in the first full month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 21_400
+        immigration_status: CITIZEN
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ga_caps_enrolled: true
+        # $100/week * 52 weeks.
+        spm_unit_pre_subsidy_childcare_expenses: 5_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_family_fee:
+      # $21,400 exceeds $21,150. floor(21,400 * 0.07 / 52) = $28/week.
+      # 28 * 52 / 12 = $121.33/month.
+      2026-01: 121.33
+      2026-03: 121.33
+      # $21,400 is below $21,640. floor(21,400 * 0.05 / 52) = $20/week.
+      # 20 * 52 / 12 = $86.67/month.
+      2026-04: 86.67
+    ga_caps:
+      # Subtract each fee from the $100 weekly charge and multiply by 52 / 12.
+      2026-01: 312
+      2026-03: 312
+      2026-04: 346.67
