@@ -667,3 +667,72 @@
     # The 2021 size-2 guideline is $17,420. The 185% monthly bound rounds to $2,686.
     # $42,000 / 12 = $3,500. Round $2,686.01 x 3% to $81.
     ks_ccap_family_share: {2021-07: 81}
+
+- name: May size 11 moves to the next tier at the printed $10,917.01
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 11
+    ks_ccap_eligible: {2026-05: true, 2026-06: true}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false}
+    ks_ccap_countable_income: {2026-05: 10917, 2026-06: 10917.01}
+  output:
+    # F-1 lists $309 through $10,917 and $327 from $10,917.01.
+    # The fee arithmetic uses round(3% x $10,308.01) = $309 and
+    # round(3% x $10,914.01) = $327.
+    ks_ccap_family_share: {2026-05: 309, 2026-06: 327}
+
+- name: May size 3 matches the two printed endpoints around the gap
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 3
+    ks_ccap_eligible: {2026-05: true, 2026-06: true}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false}
+    ks_ccap_countable_income: {2026-05: 3870, 2026-06: 3870.10}
+  output:
+    # round(3% x $3,643.01) = $109; round(3% x $3,870.10) = $116.
+    # F-1 leaves $3,870.01 through $3,870.09 unassigned.
+    ks_ccap_family_share: {2026-05: 109, 2026-06: 116}
+
+- name: The May reassessment can lower a share and the next review can raise it
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2026-04: true, 2026-05: true, 2026-06: true}
+    is_tanf_enrolled: {2026-04: false, 2026-05: false, 2026-06: false}
+    ks_ccap_countable_income: {2026-04: 1800, 2026-05: 1800, 2026-06: 2000}
+    ks_ccap_family_share_cap: {2026-05: 53}
+  output:
+    # April: round(3% x $1,763.01) = $53. May: $1,800 is below the
+    # $1,803 zero-fee ceiling. June review: round(3% x $1,984.01) = $60.
+    ks_ccap_family_share: {2026-04: 53, 2026-05: 0, 2026-06: 60}
+
+- name: The 2021 poverty guideline enters the legacy fee calculation in April
+  period: 2021
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2021-01: true, 2021-03: true, 2021-04: true}
+    is_tanf_enrolled: {2021-01: false, 2021-03: false, 2021-04: false}
+    ks_ccap_countable_income: {2021-01: 1450, 2021-03: 1450, 2021-04: 1450}
+  output:
+    # Under the legacy model scale, $1,450 exceeds 1.0001 x ($17,240 / 12)
+    # before April, yielding round(3% x $1,437) = $43. From April,
+    # $1,450 is below 1.0001 x ($17,420 / 12) and yields $0.
+    ks_ccap_family_share: {2021-01: 43, 2021-03: 43, 2021-04: 0}
+
+- name: May size 2 uses the first cent of each of the first and last paid bands
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false}
+    ks_ccap_countable_income: {2026-05: 1803, 2026-06: 1803.01, 2026-07: 3336, 2026-08: 3336.01}
+  output:
+    # F-1 charges $0 through $1,803, then round(3% x $1,803.01) = $54.
+    # At $3,336 it charges round(3% x $3,246.01) = $97; at the next
+    # cent it charges round(5% x $3,336.01) = $167.
+    ks_ccap_family_share: {2026-05: 0, 2026-06: 54, 2026-07: 97, 2026-08: 167}

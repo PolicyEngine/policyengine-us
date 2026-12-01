@@ -306,3 +306,16 @@
   output:
     # $65,280 / 12 = $5,440, above the May 2026 F-1 limit of $5,439.
     ks_ccap_income_eligible: {2026-10: false}
+
+- name: The April and May income limits include the last dollar
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    is_tanf_enrolled: {2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false}
+    ks_ccap_countable_income: {2026-03: 5171, 2026-04: 5171.01, 2026-05: 5439, 2026-06: 5439.01}
+  output:
+    # The F-1 limits are round(85% x 0.68 x $107,363 / 12) = $5,171
+    # through April and round(85% x 0.68 x $112,919 / 12) = $5,439
+    # from May. Each schedule excludes the next cent.
+    ks_ccap_income_eligible: {2026-03: true, 2026-04: false, 2026-05: true, 2026-06: false}

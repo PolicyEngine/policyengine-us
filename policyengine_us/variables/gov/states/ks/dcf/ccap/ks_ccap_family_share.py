@@ -1,10 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_core.periods import instant
 
 
-def _rounded_tier_amount(scale, income_cents, monthly_fpg):
+def _rounded_tier_amount(scale, income_cents, monthly_fpg, size_11_180_bound):
     amount = np.full_like(monthly_fpg, scale.amounts[0])
     for threshold, bracket_amount in zip(scale.thresholds[1:], scale.amounts[1:]):
         bound = np.floor(monthly_fpg * threshold + 0.5)
+        bound = where(
+            (threshold == 1.8) & (size_11_180_bound > 0), size_11_180_bound, bound
+        )
         amount = where(income_cents > bound * 100, bracket_amount, amount)
     return amount
 
@@ -15,6 +19,12 @@ class ks_ccap_family_share(Variable):
     unit = USD
     label = "Kansas CCAP family share deduction"
     definition_period = MONTH
+    documentation = (
+        "Use the F-1 schedule in effect for the benefit month. An assessed "
+        "share can cap the new amount during an ongoing guaranteed eligibility "
+        "period. From July 2021, use rounded dollar tier bounds with cent "
+        "increments, including the published May 2026 size-11 boundary."
+    )
     defined_for = "ks_ccap_eligible"
     reference = (
         "https://content.dcf.ks.gov/ees/keesm/Current/keesm7540.htm",
@@ -38,23 +48,31 @@ class ks_ccap_family_share(Variable):
         ] * (capped_size - 1)
         monthly_fpg = annual_fpg / MONTHS_IN_YEAR
 
-        # Each F-1 tier begins one cent above a rounded whole-dollar bound.
-        # The size-11 180% tier uses the calculated guideline bound.
+        # The model uses next-cent tiers for the July 2021 fee structure onward.
+        # May 2026 F-1 leaves $3,870.01–$3,870.09 unassigned for size 3.
+        # Infer the fee for those amounts from the next-cent convention.
+        uses_cent_boundaries = period.start >= instant("2021-07-01")
+        size_11_180_bound = where(capped_size == 11, p.size_11_180_bound, 0)
         income_cents = np.floor(income.astype(np.float64) * 100 + 0.5)
         fpg_ratio = income / monthly_fpg
         tier_floor = where(
-            p.fpg_year,
-            _rounded_tier_amount(p.tier_floor, income_cents, monthly_fpg),
+            uses_cent_boundaries,
+            _rounded_tier_amount(
+                p.tier_floor, income_cents, monthly_fpg, size_11_180_bound
+            ),
             p.tier_floor.calc(fpg_ratio),
         )
         rate = where(
-            p.fpg_year,
-            _rounded_tier_amount(p.rate, income_cents, monthly_fpg),
+            uses_cent_boundaries,
+            _rounded_tier_amount(p.rate, income_cents, monthly_fpg, size_11_180_bound),
             p.rate.calc(fpg_ratio),
         )
         tier_floor_bound = np.floor(tier_floor * monthly_fpg + 0.5)
-        fee_base = tier_floor_bound + where(p.fpg_year, 0.01, 0)
+        # Use the guideline-based fee base to reproduce the published size-11 fees.
+        fee_base = tier_floor_bound + where(uses_cent_boundaries, 0.01, 0)
         deduction = np.floor(rate * fee_base + 0.5)
+        share_cap = spm_unit("ks_ccap_family_share_cap", period)
+        deduction = where(share_cap >= 0, min_(deduction, share_cap), deduction)
         # KEESM 7541 assesses the family share for income-eligible non-TANF clients.
         is_tanf = spm_unit("is_tanf_enrolled", period)
         return where(is_tanf, 0, deduction)

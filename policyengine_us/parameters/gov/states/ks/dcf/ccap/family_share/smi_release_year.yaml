@@ -1,4 +1,4 @@
-description: Kansas uses the state median income table released in October of this year for the Child Care Assistance Program income limit.
+description: Kansas uses the state median income table with mandatory federal use beginning in October of this year for the Child Care Assistance Program income limit.
 
 values:
   2015-01-01: 0  # Use the federal fiscal year's table.

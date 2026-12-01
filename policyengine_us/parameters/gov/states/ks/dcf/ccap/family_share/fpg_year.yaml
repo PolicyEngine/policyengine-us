@@ -2,6 +2,8 @@ description: Kansas uses the federal poverty guidelines from this year for the C
 
 values:
   2015-01-01: 0  # Use the benefit year's guideline.
+  2020-04-01: 2020
+  2021-04-01: 2021
   2021-07-01: 2021
   2022-04-01: 2022
   2023-04-01: 2023
@@ -14,6 +16,10 @@ metadata:
   period: month
   label: Kansas CCAP family share poverty guideline year
   reference:
+    - title: DCF Implementation Instructions for Poverty Level Changes Effective April 1, 2020
+      href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2020_04_01_ccfpl_increase.html
+    - title: DCF Implementation Instructions for Poverty Level Changes Effective April 1, 2021
+      href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2021_04_01_ccfpl_increase.html
     - title: DCF Implementation Instructions for Child Care Changes Effective July 1, 2021
       href: https://content.dcf.ks.gov/ees/keesm/implem_memo/2021_07_01_increaseto250percentnofs.html
     - title: DCF Implementation Instructions for Child Care Poverty Level Changes Effective April 1, 2022
