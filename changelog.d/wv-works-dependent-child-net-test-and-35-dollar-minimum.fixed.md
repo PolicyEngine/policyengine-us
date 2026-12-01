@@ -1,0 +1,1 @@
+Corrected West Virginia WORKS eligibility to require a dependent child and countable income at or below the payment standard, and applied the $35 minimum to positive monthly grants starting January 2025.

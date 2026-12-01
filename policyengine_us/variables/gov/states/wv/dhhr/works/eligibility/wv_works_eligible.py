@@ -6,20 +6,42 @@ class wv_works_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for West Virginia WV Works"
     definition_period = MONTH
-    reference = "https://code.wvlegislature.gov/9-9/"
+    reference = (
+        "https://code.wvlegislature.gov/9-9-3/",
+        # PDF pages 6, 13
+        "https://bfa.wv.gov/media/39875/download?inline#page=6",
+        "https://bfa.wv.gov/media/40020/download?inline#page=587",
+    )
     defined_for = StateCode.WV
 
     def formula(spm_unit, period, parameters):
-        income_eligible = spm_unit("wv_works_income_eligible", period)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        year = period.this_year
+        p = parameters(period)
+        works = p.gov.states.wv.dhhr.works
+        gross_income_eligible = spm_unit("wv_works_income_eligible", period)
+        size = spm_unit("spm_unit_size", year)
+        capped_size = min_(size, works.max_household_size)
+        payment_standard = works.payment_standard.amount[capped_size]
+        countable_income = spm_unit("wv_works_countable_income", period)
+        net_income_eligible = countable_income <= payment_standard
+
+        tanf_child_ages = p.gov.hhs.tanf.cash.eligibility.age_limit
+        age = spm_unit.members("age", year)
+        in_secondary_school = spm_unit.members("is_in_secondary_school", year)
+        age_limit = where(
+            in_secondary_school, tanf_child_ages.student, tanf_child_ages.non_student
+        )
+        has_dependent_child = spm_unit.any(age < age_limit)
+
         resources_eligible = spm_unit("wv_works_resources_eligible", period)
         # Immigration eligibility per WV IMM Chapter 18
         immigration_eligible = (
             add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
         )
         return (
-            income_eligible
-            & demographic_eligible
+            gross_income_eligible
+            & net_income_eligible
+            & has_dependent_child
             & resources_eligible
             & immigration_eligible
         )

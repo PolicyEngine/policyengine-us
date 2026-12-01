@@ -1,14 +1,14 @@
 # Unit tests for wv_works_eligible
 # Tests combined eligibility determination
-# Requires: income eligible + demographic eligible + resource eligible + immigration eligible
-# Source: WV DHHR WV WORKS Program Page; WV Income Maintenance Manual Chapters 15, 11, 18
+# Requires passing the gross and net income tests and meeting the child,
+# resource, and immigration requirements.
 
 - name: Case 1, all eligibility criteria met.
   period: 2025-01
   input:
     state_code: WV
     wv_works_income_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 5
     wv_works_resources_eligible: true
     is_citizen_or_legal_immigrant: true
   output:
@@ -19,18 +19,18 @@
   input:
     state_code: WV
     wv_works_income_eligible: false
-    is_demographic_tanf_eligible: true
+    age: 5
     wv_works_resources_eligible: true
     is_citizen_or_legal_immigrant: true
   output:
     wv_works_eligible: false
 
-- name: Case 3, no eligible child or pregnant woman.
+- name: Case 3, no eligible child.
   period: 2025-01
   input:
     state_code: WV
     wv_works_income_eligible: true
-    is_demographic_tanf_eligible: false
+    age: 25
     wv_works_resources_eligible: true
     is_citizen_or_legal_immigrant: true
   output:
@@ -41,7 +41,7 @@
   input:
     state_code: WV
     wv_works_income_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 5
     wv_works_resources_eligible: false
     is_citizen_or_legal_immigrant: true
   output:
@@ -52,7 +52,7 @@
   input:
     state_code: WV
     wv_works_income_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 5
     wv_works_resources_eligible: true
     is_citizen_or_legal_immigrant: false
   output:
@@ -63,8 +63,51 @@
   input:
     state_code: WV
     wv_works_income_eligible: false
-    is_demographic_tanf_eligible: false
+    age: 25
     wv_works_resources_eligible: false
     is_citizen_or_legal_immigrant: false
   output:
     wv_works_eligible: false
+
+- name: Case 7, pension income at and above the payment standard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+    axes:
+      - - name: taxable_pension_income
+          min: 5_760
+          max: 5_772
+          count: 2
+          period: 2026
+  output:
+    # $5,760 / 12 = $480 and $5,772 / 12 = $481. Both pass the $786 gross test.
+    wv_works_income_eligible: [true, true]
+    wv_works_countable_income: [480, 481]
+    # $480 meets the size-two payment standard exactly. $481 exceeds it by $1.
+    wv_works_eligible: [true, false]
+    # $480 - $480 = $0. The ineligible unit also receives $0.
+    wv_works: [0, 0]
+
+- name: Case 8, pregnancy alone does not meet the dependent child requirement.
+  period: 2026-01
+  input:
+    state_code: WV
+    age: 25
+    is_pregnant: true
+  output:
+    # With no dependent child, $0 in countable income still yields a $0 grant.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 0
+    wv_works_eligible: false
+    wv_works: 0

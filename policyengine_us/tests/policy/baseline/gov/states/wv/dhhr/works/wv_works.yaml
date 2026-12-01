@@ -1,8 +1,9 @@
 # Unit tests for wv_works (final benefit amount)
-# Formula: Benefit = max(Payment Standard - Countable Income, 0)
+# Subtract countable income from the payment standard. From January 2025,
+# a positive benefit below $35 is issued at $35.
 # Payment Standards by household size:
 #   Size 1=$417, 2=$480, 3=$542, 4=$612, 5=$670, 6=$734, 7=$793, 8-10=$811
-# Source: WV Income Maintenance Manual Chapter 10 Appendix A, Section 4.5.3.B
+# Source: WV Income Maintenance Manual Sections 1.5.17 and 4.5.3.B, Chapter 4 Appendix A
 
 - name: Case 1, not eligible receives zero.
   absolute_error_margin: 0.3
@@ -80,3 +81,59 @@
     # Size capped at 10, payment standard: $811
     # Benefit = 811 - 100 = 711
     wv_works: 711
+
+- name: Case 7, the minimum issuance begins in January 2025.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: {2024: 25, 2025: 25}
+        employment_income_before_lsr: {2024: 9_360, 2025: 9_360}
+      child:
+        age: {2024: 5, 2025: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2024: WV, 2025: WV}
+  output:
+    # $9,360 / 12 x 60% = $468 countable in each month.
+    # $480 - $468 = $12, raised to $35 starting in January.
+    wv_works_countable_income:
+      2024-12: 468
+      2025-01: 468
+    wv_works:
+      2024-12: 12
+      2025-01: 35
+
+- name: Case 8, the minimum applies only to the smaller grant at the gross limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+        employment_income_before_lsr: 9_432
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+    axes:
+      - - name: childcare_expenses
+          min: 0
+          max: 1_200
+          count: 2
+          period: 2026
+  output:
+    # $9,432 / 12 = $786, exactly the size-two gross limit.
+    wv_works_income_eligible: [true, true]
+    # $786 x 60% = $471.60. Care of $1,200 / 12 reduces it to $371.60.
+    wv_works_countable_income: [471.60, 371.60]
+    # $480 - $471.60 = $8.40, raised to $35. $480 - $371.60 = $108.40.
+    wv_works: [35, 108.40]

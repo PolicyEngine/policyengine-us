@@ -2,15 +2,18 @@
 # Tests full calculation pipeline from raw inputs to benefit amount
 #
 # Program Rules:
-# - Income limit: 100% Standard of Need (SON)
+# - Gross income limit: 100% of the standard of need
+# - Net income limit: the payment standard
+# - The unit must include a dependent child
 # - 40% earned income disregard
 # - Dependent care deduction (no cap)
 # - Child support disregard ($100/1 child, $200/2+ children)
-# - Benefit = Payment Standard - Countable Income
+# - The payment standard minus countable income gives the preliminary benefit
+# - From January 2025, a positive benefit below $35 is issued at $35
 #
 # Sources:
-# - WV Income Maintenance Manual Chapter 10, Appendix A
-# - WV Income Maintenance Manual Section 4.5.2 (Income), Section 4.5.3 (Benefit)
+# - WV Income Maintenance Manual Sections 1.5.17, 4.5.2, and 4.5.3, and Chapter 4 Appendix A
+# - West Virginia TANF State Plan, October 2024 to September 2026, pages 6 and 13
 
 - name: Case 1, single parent with one child no income.
   period: 2025-01
@@ -199,9 +202,8 @@
     wv_works_eligible: false
     wv_works: 0
 
-- name: Case 6, single pregnant person.
+- name: Case 6, pregnant adult with no dependent child.
   period: 2025-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -222,9 +224,9 @@
   output:
     wv_works_income_eligible: true
     wv_works_countable_income: 0
-    wv_works_eligible: true
-    # Payment standard size 1: $417
-    wv_works: 417
+    # Zero qualifying children makes the unit ineligible for a payment.
+    wv_works_eligible: false
+    wv_works: 0
 
 - name: Case 7, child support disregard reduces countable income.
   period: 2025-01
