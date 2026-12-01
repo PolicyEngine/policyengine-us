@@ -415,3 +415,72 @@
       '2026-10': 155
     # min($253 * 52 / 12, $24,000 / 12) - $155 = $941.33.
     ct_c4k: 941.33
+
+- name: FY 2027 three-person family at the published 40 percent fee boundary
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income: {"2026": 52461.24}}
+      child1: {age: {"2026": 4}}
+      child2: {age: {"2026": 10}}
+    spm_units:
+      family: {members: [parent, child1, child2], ct_c4k_countable_income: {"2026-10": 4371.77}}
+    households:
+      home: {members: [parent, child1, child2], state_code: {"2026": CT}}
+  output:
+    # Floor $156,135 × 0.84 to $131,153. $131,153 / 12 rounds to $10,929.42.
+    # 40% rounds to $4,371.77, so $4,371.77 × 5% = $218.59.
+    ct_c4k_family_fee: 218.59
+
+- name: September fee carries into October and changes at November redetermination
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2024": 35}, employment_income: {"2024": 56000}, is_enrolled_in_ccdf: {"2024": true}}
+      child1:
+        age: {"2024": 4}
+        is_tax_unit_dependent: {"2024": true}
+        childcare_hours_per_week: {"2024": 40}
+        ct_c4k_provider_type: {"2024": CENTER}
+      child2: {age: {"2024": 10}}
+      child3: {age: {"2024": 12}}
+    tax_units:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        ct_tfa_eligible: {"2024-10": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2024": 12000}
+        ct_c4k_family_fee_assessment_date: {"2024-10": "2024-09-01", "2024-11": "2024-11-01"}
+    households:
+      home:
+        members: [parent, child1, child2, child3]
+        state_code: {"2024": CT}
+        county_str: {"2024": NEW_LONDON_COUNTY_CT}
+  output:
+    # $56,000 / 12 = $4,666.67. This exceeds 40% of the September SMI ($4,439.47).
+    # September's 8% fee is $373.33 and applies in October until redetermination.
+    # November uses the October standard. $4,666.67 < $4,861.77 (40%) and
+    # exceeds $3,646.33 (30%), so the new 6% fee is $280.
+    ct_c4k_family_fee: {"2024-09": 373.33, "2024-10": 373.33, "2024-11": 280}
+    # October: min($228 × 52 / 12, $12,000 / 12) − $373.33 = $614.67.
+    ct_c4k: 614.67
+
+- name: A new October assessment uses the October standard
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2024": 35}, employment_income: {"2024": 56000}}
+      child1: {age: {"2024": 4}}
+      child2: {age: {"2024": 10}}
+      child3: {age: {"2024": 12}}
+    spm_units:
+      family: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: {"2024": CT}}
+  output:
+    # $3,646.33 <= $56,000 / 12 < $4,861.77, so the fee is $56,000 / 12 × 6%.
+    ct_c4k_family_fee: 280

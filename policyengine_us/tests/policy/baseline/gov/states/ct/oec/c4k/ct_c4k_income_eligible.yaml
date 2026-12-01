@@ -187,7 +187,7 @@
     # 60% of 8,265 = 4,959; 4,958.92 < 4,959 => eligible
     ct_c4k_income_eligible: true
 
-- name: Case 9, continuing recipient, income exactly at 85% SMI boundary, ineligible.
+- name: Case 9, continuing recipient, income exactly at 85% SMI boundary, eligible.
   period: 2025-01
   input:
     people:
@@ -207,8 +207,8 @@
         state_code: CT
   output:
     # Monthly income: 7,025.25; SMI at month: 8,265
-    # 85% of 8,265 = 7,025.25; 7,025.25 < 7,025.25 is false => ineligible (strict <)
-    ct_c4k_income_eligible: false
+    # 85% of 8,265 = 7,025.25; 7,025.25 <= 7,025.25 => eligible
+    ct_c4k_income_eligible: true
 
 - name: Case 10, continuing recipient, income one dollar below 85% SMI, eligible.
   period: 2025-01
@@ -402,3 +402,53 @@
   output:
     # $156,135 * 0.60 = $93,681. Applicants must earn less than the limit.
     ct_c4k_income_eligible: [true, false]
+
+- name: FY 2027 two-person applicant one cent above the published limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {"2026": 35}}
+      child: {age: {"2026": 4}}
+    spm_units:
+      family: {members: [parent, child], ct_c4k_countable_income: {"2026-10": 5308.56}}
+    households:
+      home: {members: [parent, child], state_code: {"2026": CT}}
+  output:
+    # Floor $156,135 × 0.68 to $106,171. $106,171 / 12 rounds to $8,847.58.
+    # Round 60% of $8,847.58 to $5,308.55. $5,308.56 exceeds the limit.
+    ct_c4k_income_eligible: false
+
+- name: FY 2025 four-person redetermination at the published 85 percent ceiling
+  period: 2025-09
+  input:
+    people:
+      parent: {age: {"2025": 35}, is_enrolled_in_ccdf: {"2025": true}}
+      child1: {age: {"2025": 4}}
+      child2: {age: {"2025": 10}}
+      child3: {age: {"2025": 12}}
+    spm_units:
+      family: {members: [parent, child1, child2, child3], ct_c4k_countable_income: {"2025-09": 10331.26}}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: {"2025": CT}}
+  output:
+    # $145,853 / 12 rounds to $12,154.42. 85% rounds to $10,331.26.
+    # Income equals the continuing limit, so the family remains eligible.
+    ct_c4k_income_eligible: true
+
+- name: FY 2026 four-person redetermination at and one cent above the 85 percent ceiling
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {"2026": 35}, is_enrolled_in_ccdf: {"2026": true}}
+      child1: {age: {"2026": 4}}
+      child2: {age: {"2026": 10}}
+      child3: {age: {"2026": 12}}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        ct_c4k_countable_income: {"2026-01": 10843.94, "2026-02": 10843.95}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: {"2026": CT}}
+  output:
+    # $153,091 / 12 rounds to $12,757.58. 85% rounds to $10,843.94.
+    ct_c4k_income_eligible: {"2026-01": true, "2026-02": false}
