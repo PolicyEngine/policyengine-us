@@ -1,1 +1,1 @@
-Require a qualified custodial applicant for Wisconsin Works cash employment placements. Apply the infant placement restriction when another adult in the Wisconsin Works group is employed, and limit At Risk Pregnancy payments to qualified unmarried applicants.
+Corrected Wisconsin Works applicant eligibility, the infant and at-risk pregnancy grants, and the selection of whose hours determine Community Service Job payments.

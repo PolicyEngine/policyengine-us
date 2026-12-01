@@ -60,6 +60,7 @@
         tanf_gross_earned_income: 500
         is_pregnant: true
         current_pregnancy_month: 8
+        wi_works_verified_at_risk_pregnancy: true
     spm_units:
       spm_unit:
         members: [person1]
@@ -225,7 +226,7 @@
     wi_works_placement: CSJ
     wi_works: 653
 
-- name: Case 10, CMC takes priority over ARP when both conditions met.
+- name: Case 10, a pregnant custodial parent of an infant receives CMC.
   period: 2025-01
   input:
     people:
@@ -235,6 +236,7 @@
         tanf_gross_earned_income: 0
         is_pregnant: true
         current_pregnancy_month: 8
+        wi_works_verified_at_risk_pregnancy: true
       person2:
         age: 0  # Infant triggers CMC
     spm_units:
@@ -247,7 +249,7 @@
         state_code: WI
   output:
     wi_works_eligible: true
-    # CMC > ARP priority
+    # A custodial parent of a dependent child cannot receive ARP.
     wi_works_placement: CMC
     wi_works: 673
 

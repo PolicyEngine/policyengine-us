@@ -1,4 +1,4 @@
-description: Wisconsin excludes families from the Custodial Parent of an Infant placement when another adult in the Wisconsin Works group has unsubsidized employment.
+description: Wisconsin excludes a custodial parent from the infant grant when another group adult works without a wage subsidy or participates or is eligible for a Wisconsin Works employment position.
 
 values:
   0001-01-01: false
@@ -7,7 +7,7 @@ values:
 metadata:
   unit: bool
   period: month
-  label: Wisconsin Works infant placement restriction for another adult's employment
+  label: Wisconsin Works infant placement restriction for another adult's work or eligibility
   reference:
     - title: Wisconsin Statutes 49.148(1m)(a)1
       href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/148

@@ -1,4 +1,4 @@
-description: Wisconsin requires an unmarried applicant who meets Wisconsin Works eligibility requirements for the At Risk Pregnancy placement.
+description: Wisconsin offers a cash placement for an eligible applicant with a medically verified at-risk pregnancy.
 
 values:
   0001-01-01: false
@@ -7,7 +7,7 @@ values:
 metadata:
   unit: bool
   period: month
-  label: Wisconsin Works At Risk Pregnancy applicant eligibility requirement
+  label: Wisconsin Works At Risk Pregnancy placement availability
   reference:
     - title: Wisconsin Statutes 49.148(1m)(a)2
       href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/148

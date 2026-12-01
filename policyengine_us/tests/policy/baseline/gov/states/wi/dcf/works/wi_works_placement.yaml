@@ -202,6 +202,7 @@
         age: 25
         is_pregnant: true
         current_pregnancy_month: 7
+        wi_works_verified_at_risk_pregnancy: true
     households:
       household1:
         members: [person1]
@@ -209,7 +210,7 @@
   output:
     wi_works_placement: ARP
 
-- name: Case 14, CSJ with pregnant person not in third trimester.
+- name: Case 14, earlier childless pregnancy has no cash placement.
   period: 2025-01
   input:
     people:
@@ -222,9 +223,11 @@
         members: [person1]
         state_code: WI
   output:
-    wi_works_placement: CSJ
+    # Month 6 is below 7 and there is no custodial parent for CSJ.
+    wi_works_placement: NONE
+    wi_works: 0
 
-- name: Case 15, CMC takes priority over ARP.
+- name: Case 15, a pregnant custodial parent of an infant receives CMC.
   period: 2025-01
   input:
     people:
@@ -232,6 +235,7 @@
         age: 25
         is_pregnant: true
         current_pregnancy_month: 8
+        wi_works_verified_at_risk_pregnancy: true
       person2:
         age: 0
     households:
@@ -289,7 +293,7 @@
   output:
     wi_works_placement: CMC
 
-- name: Case 19, ARP takes priority over full-time unsubsidized work.
+- name: Case 19, pregnancy without verified inability to work has no cash placement.
   period: 2025-01
   input:
     people:
@@ -303,7 +307,10 @@
         members: [person1]
         state_code: WI
   output:
-    wi_works_placement: ARP
+    # Month 8 meets the timing rule, but no medical verification means no grant.
+    wi_works_placement: NONE
+    wi_works_eligible: false
+    wi_works: 0
 
 - name: Case 20, the parent with fewer hours sets a two-parent placement.
   period: 2025-01
@@ -427,6 +434,7 @@
         person_id: {2026: 1}
         is_pregnant: {2026: true}
         current_pregnancy_month: 8
+        wi_works_verified_at_risk_pregnancy: true
       spouse:
         age: {2026: 30}
         person_id: {2026: 2}
@@ -457,6 +465,7 @@
         person_id: {2026: 1}
         is_pregnant: {2026: true}
         current_pregnancy_month: 8
+        wi_works_verified_at_risk_pregnancy: true
         immigration_status: {2026: UNDOCUMENTED}
       housemate:
         age: {2026: 29}
@@ -478,3 +487,175 @@
     # the grant is $0.
     wi_works_placement: NONE
     wi_works: 0
+
+- name: The CMC restriction first applies to the November 1997 month.
+  period: 1997-10
+  input:
+    people:
+      applicant: {age: {1997: 32}, person_id: {1997: 1}}
+      coparent: {age: {1997: 30}, person_id: {1997: 2}, weekly_hours_worked_before_lsr: {1997: 40}}
+      infant: {age: {1997: 0}, parent_1_id: {1997: 1}, parent_2_id: {1997: 2}}
+    households:
+      home: {members: [applicant, coparent, infant], state_code: {1997: WI}}
+  output:
+    # October 1 is before October 14. On November 1 the other adult bars CMC.
+    wi_works_placement: {1997-10: CMC, 1997-11: CSJ}
+
+- name: ARP starts in January 2010.
+  period: 2009-12
+  input:
+    people:
+      applicant:
+        age: {2009: 28, 2010: 28}
+        is_pregnant: {2009: true, 2010: true}
+        current_pregnancy_month: {2009-12: 7, 2010-01: 8}
+        wi_works_verified_at_risk_pregnancy: {2009-12: true, 2010-01: true}
+        # The federal income source lists start in July 2010.
+        tanf_gross_earned_income: {2009-12: 0, 2010-01: 0}
+        tanf_gross_unearned_income: {2009-12: 0, 2010-01: 0}
+    households:
+      home: {members: [applicant], state_code: {2009: WI, 2010: WI}}
+  output:
+    # December 2009 had no ARP grant. In January month 8 meets the timing rule.
+    wi_works_placement: {2009-12: NONE, 2010-01: ARP}
+    wi_works_eligible: {2009-12: false, 2010-01: true}
+    wi_works: {2009-12: 0, 2010-01: 673}
+
+- name: An eligible jobless co-parent bars CMC.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      coparent: {age: 30, person_id: 2}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [applicant, coparent, infant], state_code: WI}
+  output:
+    # The other parent is eligible for a W-2 position. Zero hours pays full CSJ.
+    wi_works_placement: CSJ
+    wi_works: 653
+
+- name: The eligible applicant may work when the other parent receives SSI.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1, weekly_hours_worked_before_lsr: 5}
+      coparent: {age: 30, person_id: 2, receives_ssi: true}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [applicant, coparent, infant], state_code: WI}
+  output:
+    # Only the applicant works. The newborn is under eight weeks, so CMC pays $673.
+    wi_works_placement: CMC
+    wi_works: 673
+
+- name: A working resident spouse bars CMC across SPM units.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      spouse: {age: 30, person_id: 2, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, parent_1_id: 1}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, infant]}
+      other: {members: [spouse]}
+    households:
+      home: {members: [applicant, spouse, infant], state_code: WI}
+  output:
+    # The resident spouse bars CMC. The applicant works zero hours and receives $653 CSJ.
+    wi_works_placement: [CSJ, CSJ]
+    wi_works: [653, 0]
+
+- name: An infant without a custodial link cannot give an unrelated parent CMC.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      child: {age: 4, parent_1_id: 1}
+      infant: {age: 0, parent_1_id: 99}
+    households:
+      home: {members: [applicant, child, infant], state_code: WI}
+  output:
+    # The applicant's only child is 4 x 52 = 208 weeks old. Zero hours pays $653 CSJ.
+    wi_works_placement: CSJ
+    wi_works: 653
+
+- name: An unrelated infant cannot give a married pregnancy CMC.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true}
+      spouse: {age: 30}
+      infant: {age: 0, parent_1_id: 99}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse, infant], state_code: WI}
+  output:
+    # There is no custody path and marriage bars ARP, so the grant is $0.
+    wi_works_placement: NONE
+    wi_works: 0
+
+- name: A married applicant filing separately cannot receive ARP.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true}
+      spouse: {age: 30}
+    tax_units:
+      one: {members: [applicant], filing_status: SEPARATE}
+      two: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: WI}
+  output:
+    # Marriage bars ARP even at month seven. No custody path means $0.
+    wi_works_eligible: false
+    wi_works_placement: NONE
+    wi_works: 0
+
+- name: A pregnant custodial parent of an older child follows regular placement.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, person_id: 1, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true}
+      child: {age: 4, parent_1_id: 1}
+    households:
+      home: {members: [applicant, child], state_code: WI}
+  output:
+    # Having custody bars ARP. The child is over eight weeks and zero hours pays $653 CSJ.
+    wi_works_placement: CSJ
+    wi_works: 653
+
+- name: A past job does not bar CMC in a month without unsubsidized work.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      coparent: {age: 30, person_id: 2, receives_ssi: true, weekly_hours_worked_before_lsr: 40, wi_works_in_unsubsidized_employment: false}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [applicant, coparent, infant], state_code: WI}
+  output:
+    # The other parent receives SSI and is jobless this month, so CMC pays $673.
+    wi_works_placement: CMC
+    wi_works: 673
+
+- name: Another adult's reported Wisconsin Works participation bars CMC.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      spouse: {age: 30, wi_works_in_employment_position: true}
+      infant: {age: 0, parent_1_id: 1}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse, infant], state_code: WI}
+  output:
+    # The spouse participates in a W-2 position. Zero hours pays $653 CSJ.
+    wi_works_placement: CSJ
+    wi_works: 653

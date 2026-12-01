@@ -1,8 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
-    applicant_status,
     arp_applicants,
+    cmc_applicants,
     custodial_applicants,
+    qualified_applicants,
 )
 
 
@@ -33,29 +34,13 @@ class wi_works_placement(Variable):
         p = parameters(period).gov.states.wi.dcf.works.placement
         person = spm_unit.members
 
-        # CMC: Custodial Parent of Infant (child 8 weeks old or less;
-        # 12 weeks before 2012). The limit is in weeks and age is in years.
-        # An age of 0 in whole-year inputs meets the age limit.
-        age_in_weeks = person("age", period.this_year) * WEEKS_IN_YEAR
-        has_infant = spm_unit.any(age_in_weeks <= p.cmc_infant_age_limit)
         custodial = custodial_applicants(person, period, parameters)
-        # Custodial parents and their spouses identify adults in the W-2 group.
-        group_adult = person("is_adult", period.this_year) & (
-            custodial | person.marital_unit.any(custodial)
+        qualified = qualified_applicants(person, period)
+        can_receive_cmc = spm_unit.any(
+            cmc_applicants(person, period, parameters, p, custodial, qualified)
         )
-        works = person("weekly_hours_worked_before_lsr", period.this_year) > 0
-        other_adult_works = (spm_unit.sum(group_adult) > 1) & spm_unit.any(
-            group_adult & works
-        )
-        can_receive_cmc = has_infant & ~(
-            p.cmc_excludes_working_group_adult & other_adult_works
-        )
-
-        _, _, qualified = applicant_status(person, period)
-        late_pregnancy, qualified_arp = arp_applicants(person, period, p, qualified)
-        requires_qualified_arp = p.arp_requires_qualified_unmarried_applicant
         can_receive_arp = spm_unit.any(
-            where(requires_qualified_arp, qualified_arp, late_pregnancy)
+            arp_applicants(person, period, p, custodial, qualified)
         )
 
         # W-2 Manual 7.4.1.5: 30 or more unsubsidized hours rules out a CSJ, from
@@ -63,11 +48,9 @@ class wi_works_placement(Variable):
         # who can't add hours or jobs. We don't model that limit, so the share
         # applies to any CSJ placement under 30 hours.
         hours = spm_unit("wi_works_unsubsidized_hours", period)
-        pregnancy_without_custody = (
-            requires_qualified_arp
-            & spm_unit.any(late_pregnancy)
-            & ~spm_unit.any(custodial)
-        )
+        pregnancy_without_custody = spm_unit.any(
+            person("is_pregnant", period)
+        ) & ~spm_unit.any(custodial & qualified)
         no_csj = (p.csj_share.calc(hours) == 0) | pregnancy_without_custody
 
         # Priority: CMC > ARP > no CSJ > CSJ (W2_T requires agency assessment)

@@ -369,3 +369,52 @@
     # Each parent fails one test. With no qualified parent, the grant is $0.
     wi_works_eligible: false
     wi_works: 0
+
+- name: An explicitly identified nonparent cannot qualify by claiming a child.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, is_parent: false}
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: WI}
+  output:
+    # A tax claim alone does not establish custody. No applicant means $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: A reported state SSI supplement excludes the applicant.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true, wi_ssp: 50}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # $50 of state SSI is positive, so the applicant receives $0 from W-2.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: Reported SSDI excludes the applicant.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true, social_security_disability: 6000}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # $6,000 / 12 = $500 of monthly SSDI, so the applicant receives $0 from W-2.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: A lawfully residing work-authorized applicant can qualify under Wisconsin's rule.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true, immigration_status: TPS, wi_works_immigration_status_eligible: true}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # Verified state eligibility and month 7 qualify the applicant for the $673 ARP grant.
+    wi_works_eligible: true
+    wi_works: 673
