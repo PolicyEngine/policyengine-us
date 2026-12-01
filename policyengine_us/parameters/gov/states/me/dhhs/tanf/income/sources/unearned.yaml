@@ -8,8 +8,6 @@ values:
     # per month; the exclusion is applied downstream
     - child_support_received
     - alimony_income
-    # The cash gift exclusion is applied to the assistance unit's total.
-    - financial_assistance
     - dividend_income
     - interest_income
     - miscellaneous_income

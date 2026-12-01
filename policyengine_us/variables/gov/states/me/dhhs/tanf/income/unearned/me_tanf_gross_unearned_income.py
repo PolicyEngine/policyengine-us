@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.unearned.me_tanf_cash_gifts import (
+    cash_gift_receipts,
+)
 
 
 class me_tanf_gross_unearned_income(Variable):
@@ -15,4 +18,5 @@ class me_tanf_gross_unearned_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dhhs.tanf.income.sources
-        return add(person, period, p.unearned + p.unearned_additions)
+        gifts = cash_gift_receipts(person, period)
+        return add(person, period, p.unearned + p.unearned_additions) + gifts

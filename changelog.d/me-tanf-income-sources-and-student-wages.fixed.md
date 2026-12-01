@@ -1,1 +1,1 @@
-Count workers' compensation as Maine TANF unearned income and exclude small cash gifts and wages of eligible dependent students.
+Counted regular workers’ compensation, applied the rolling household cash-gift exclusion, and excluded qualifying dependent students’ wages in Maine TANF.

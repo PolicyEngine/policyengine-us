@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.unearned.me_tanf_cash_gifts import (
+    cash_gift_receipts,
+)
 
 
 class me_tanf_countable_unearned_income(Variable):
@@ -22,8 +25,22 @@ class me_tanf_countable_unearned_income(Variable):
         child_support = add(spm_unit, period, ["child_support_received"])
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
-        cash_gifts = add(spm_unit, period, ["financial_assistance"])
-        # Apply one monthly share of the three-month limit to the unit.
-        gift_exclusion = min_(max_(cash_gifts, 0), p.income.cash_gift_exclusion)
+        gifts = cash_gift_receipts(spm_unit.members, period)
+        household_gifts = spm_unit.household.sum(gifts)
+        preceding_gifts = sum(
+            spm_unit.household.sum(
+                cash_gift_receipts(spm_unit.members, period.offset(-months))
+            )
+            for months in (1, 2)
+        )
+        remaining = max_(p.income.cash_gift_exclusion - preceding_gifts, 0)
+        # Share the remaining household exclusion in proportion to current gifts.
+        household_exclusion = min_(household_gifts, remaining)
+        unit_gifts = spm_unit.sum(gifts)
+        gift_exclusion = (
+            household_exclusion
+            * unit_gifts
+            / where(household_gifts > 0, household_gifts, 1)
+        )
 
         return max_(gross_unearned - child_support_deduction - gift_exclusion, 0)

@@ -227,6 +227,88 @@
         members: [parent, child]
         state_code: ME
   output:
-    # Gifts total $60 per month. One $50 gift exclusion leaves $10 countable.
-    # Child support is $100 per month, of which $50 is excluded. $10 + $50 = $60.
-    me_tanf_countable_unearned_income: 60
+    # January gifts of $60 fit within the unused $150 household cap.
+    # Child support is $100 per month, of which $50 is excluded.
+    me_tanf_countable_unearned_income: 50
+
+- name: Cash gift cap rolls over two prior months and preserves the January grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        financial_assistance: {2025: 0, 2026: 1_200}
+        social_security: 9_120
+        immigration_status: CITIZEN
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      assistance:
+        members: [parent, child]
+        me_tanf_standard_of_need: 786
+        me_tanf_maximum_benefit: 686
+    households:
+      home: {members: [parent, child], state_code: ME}
+  output:
+    # $100 gifts per month with $0, $100, then $200 in prior receipts.
+    # Countable gifts are $0, $50, $100, in addition to $760 Social Security.
+    me_tanf_countable_unearned_income: {2026-01: 760, 2026-02: 810, 2026-03: 860}
+    # min($686, $786 - $760) = $26.
+    me_tanf: 26
+
+- name: Two assistance units share one household gift cap.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 35, financial_assistance: {2025: 0, 2026: 450}}
+      child_a: {age: 8}
+      parent_b: {age: 35, financial_assistance: {2025: 0, 2026: 450}}
+      child_b: {age: 8}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      home: {members: [parent_a, child_a, parent_b, child_b], state_code: ME}
+  output:
+    # Two units received $37.50 each in January and February, using all $150.
+    # Each counts its full $37.50 in March.
+    me_tanf_countable_unearned_income: {2026-03: [37.5, 37.5]}
+
+- name: Unequal current gifts share only the unused household cap.
+  period: 2026-01
+  input:
+    people:
+      a:
+        me_tanf_cash_gifts: {2025-11: 0, 2025-12: 80, 2026-01: 60}
+      b:
+        financial_assistance: {2025: 120, 2026: 0}
+        me_tanf_cash_gifts: {2026-01: 40}
+    spm_units:
+      unit_a: {members: [a]}
+      unit_b: {members: [b]}
+    households:
+      home: {members: [a, b], state_code: ME}
+  output:
+    # Prior gifts are $80 in December and $10 each in November and December.
+    # $150 - $100 = $50 remains. Allocate $30 and $20 by the 60:40 split.
+    me_tanf_countable_unearned_income: [30, 20]
+
+- name: A cash gift is excluded before Rule 118A.
+  period: 2024-05
+  input:
+    state_code: {2024: ME}
+    financial_assistance: {2024: 12}
+  output:
+    # $1 per month for three months totals $3, below the $150 cap.
+    me_tanf_gross_unearned_income: 1
+    me_tanf_countable_unearned_income: 0
+
+- name: Negative gift and workers' compensation corrections do not offset Social Security.
+  period: 2026-01
+  input:
+    state_code: ME
+    social_security: 3_600
+    workers_compensation: -1_200
+    financial_assistance: -120
+  output:
+    # The -$100 and -$10 corrections are $0 receipts. $3,600 / 12 = $300.
+    me_tanf_countable_unearned_income: 300

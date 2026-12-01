@@ -97,3 +97,25 @@
     me_tanf_countable_income: 300
     # Two-person grant: min($669, $769 - $300) = $469.
     me_tanf: 469
+
+- name: A retroactive workers' compensation lump sum is excluded from monthly income.
+  period: 2026-01
+  input:
+    state_code: ME
+    workers_compensation: 3_600
+    me_tanf_workers_compensation_lump_sum: {2026-01: 3_600}
+  output:
+    # ($3,600 annual gross - $3,600 retroactive) / 12 = $0 each month.
+    me_tanf_countable_unearned_income: {2026-01: 0, 2026-02: 0}
+
+- name: Qualifying workers' compensation withholding reduces only those benefits.
+  period: 2026-01
+  input:
+    state_code: ME
+    workers_compensation: 3_600
+    me_tanf_workers_compensation_withholding: {2026-01: 125, 2026-02: 400}
+    social_security: 3_600
+  output:
+    # January: $300 Social Security + ($300 compensation - $125) = $475.
+    # February: $400 withheld leaves $0 compensation and $300 Social Security.
+    me_tanf_gross_unearned_income: {2026-01: 475, 2026-02: 300, 2026-03: 600}

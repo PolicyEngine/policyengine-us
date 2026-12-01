@@ -26,18 +26,9 @@ class me_tanf_earned_income_after_disregard_person(Variable):
         gross_earned = person("tanf_gross_earned_income", period)
 
         year = period.this_year
-        age = person("age", year)
         in_secondary_school = person("is_in_secondary_school", year)
-        full_time_student = person("is_full_time_student", year)
-        dependent = person("is_tax_unit_dependent", year)
-        age_limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        # At age 18, the student must attend secondary school full time.
-        age_limit = where(
-            in_secondary_school & full_time_student,
-            age_limits.student,
-            age_limits.non_student,
-        )
-        dependent_child = dependent & (age < age_limit)
+        full_time_student = person("me_tanf_is_full_time_student", year)
+        dependent_child = person("me_tanf_is_dependent_child", period)
 
         # Secondary enrollment without a full-time flag can be part-time study.
         part_time_student = in_secondary_school | person(
@@ -50,7 +41,7 @@ class me_tanf_earned_income_after_disregard_person(Variable):
         )
         exclude_wages = exclusion.in_effect & dependent_child & qualifies
         wages = person("employment_income_before_lsr", period)
-        gross_earned = gross_earned - where(exclude_wages, max_(wages, 0), 0)
+        gross_earned = gross_earned - where(exclude_wages, wages, 0)
 
         # Apply flat deduction first
         after_flat = max_(gross_earned - p.flat_deduction, 0)

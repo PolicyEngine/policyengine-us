@@ -2,7 +2,7 @@ description: Maine counts these additional sources as unearned income under the 
 values:
   2013-11-01: []
   2024-06-04:
-    - workers_compensation
+    - me_tanf_countable_workers_compensation
 metadata:
   unit: list
   period: year
