@@ -1,6 +1,8 @@
 description: Washington applies the higher dependent care deduction cap to children younger than this age under TANF, SFA, and RCA.
 
 values:
+  1998-09-01: 2
+  2004-02-15: 3
   2024-08-01: 2
 
 metadata:
@@ -10,3 +12,11 @@ metadata:
   reference:
     - title: WAC 388-450-0170(4)(a)(iii) - Dependent Care Maximum Deductions
       href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0170&pdf=true#page=1
+    - title: WSR 98-16-044 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm
+    - title: WSR 02-17-030 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2002/19/02-17-030.htm
+    - title: WSR 04-03-051 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2004/03/04-03-051.htm
+    - title: WSR 24-11-019 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2024/11/24-11-019.htm

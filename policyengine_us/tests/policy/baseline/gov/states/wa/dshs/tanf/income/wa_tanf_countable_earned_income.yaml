@@ -116,21 +116,25 @@
       parent:
         age: {2026: 30}
         employment_income_before_lsr: {2026: 19_200}
-        monthly_hours_worked: {2026: 80}
       child:
         age: {2026: 1}
         is_tax_unit_dependent: {2026: true}
+        wa_cash_assistance_care_recipient: {2026-11: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 200}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true}
     spm_units:
       family:
         members: [parent, child]
-        childcare_expenses: {2026: 2_400}
+        wa_cash_assistance_care_work_hours: {2026-11: 80}
+        wa_cash_assistance_care_share: {2026-11: 1}
     households:
       household:
         members: [parent, child]
         state_code: {2026: WA}
   output:
     # At 80 hours, the cap for a child under two is $100.
-    # ($19,200 / 12 - $500) × 0.5 - min($2,400 / 12, $100) = $450.
+    # ($19,200 / 12 - $500) × 0.5 - min($200, $100) = $450.
     wa_tanf_countable_earned_income: 450
     # The two-person grant is $570 - $450 = $120.
     wa_tanf: 120
@@ -142,21 +146,232 @@
       parent:
         age: {2024: 30}
         employment_income_before_lsr: {2024: 19_200}
-        monthly_hours_worked: {2024: 41}
       child:
         age: {2024: 2}
         is_tax_unit_dependent: {2024: true}
+        wa_cash_assistance_care_recipient: {2024-07: true, 2024-08: true}
+        wa_cash_assistance_care_paid_before_approval: {2024-07: 200, 2024-08: 200}
+        wa_cash_assistance_care_provider_eligible: {2024-07: true, 2024-08: true}
+        wa_cash_assistance_care_expense_verified: {2024-07: true, 2024-08: true}
     spm_units:
       family:
         members: [parent, child]
-        childcare_expenses: {2024: 2_400}
+        wa_cash_assistance_care_work_hours: {2024-07: 41, 2024-08: 41}
+        wa_cash_assistance_care_share: {2024-07: 1, 2024-08: 1}
     households:
       household:
         members: [parent, child]
         state_code: {2024: WA}
   output:
-    # July retains the modeled $1,600 × 0.5 = $800.
+    # In July, $1,600 × 0.5 - min($200, $100) = $700.
     # In August, ($1,600 - $500) × 0.5 - min($200, $87.50) = $462.50.
     wa_tanf_countable_earned_income:
-      2024-07: 800
+      2024-07: 700
       2024-08: 462.5
+
+- name: Case 15, July 2024 care increases the grant below the gross limit.
+  period: 2024-07
+  input:
+    people:
+      parent: {age: {2024: 30}, employment_income_before_lsr: {2024: 13_440}}
+      child:
+        age: {2024: 2}
+        is_tax_unit_dependent: {2024: true}
+        wa_cash_assistance_care_recipient: {2024-07: true}
+        wa_cash_assistance_care_paid_before_approval: {2024-07: 200}
+        wa_cash_assistance_care_provider_eligible: {2024-07: true}
+        wa_cash_assistance_care_expense_verified: {2024-07: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_cash_assistance_care_work_hours: {2024-07: 41}
+        wa_cash_assistance_care_share: {2024-07: 1}
+    households:
+      home: {members: [parent, child], state_code: {2024: WA}}
+  output:
+    # $13,440 / 12 = $1,120 < $1,140. $1,120 / 2 - min($200, $100) = $460.
+    wa_tanf_countable_earned_income: 460
+    # $570 - $460 = $110.
+    wa_tanf: 110
+
+- name: Case 16, only the two-year-old incurred care costs.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 19_200}}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        wa_cash_assistance_care_recipient: {2026-11: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 0}
+      toddler:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        wa_cash_assistance_care_recipient: {2026-11: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 300}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true}
+    spm_units:
+      family:
+        members: [parent, infant, toddler]
+        wa_cash_assistance_care_work_hours: {2026-11: 121}
+        wa_cash_assistance_care_share: {2026-11: 1}
+    households:
+      home: {members: [parent, infant, toddler], state_code: {2026: WA}}
+  output:
+    # ($1,600 - $500) / 2 - min($300, $175) = $375.
+    wa_tanf_countable_earned_income: 375
+    # $706 - $375 = $331.
+    wa_tanf: 331
+
+- name: Case 17, only care recipients in the assistance unit qualify.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 19_200}}
+      child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        ssi: {2026-11: 100}
+        wa_cash_assistance_care_recipient: {2026-11: true, 2026-12: false}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 100, 2026-12: 100}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_cash_assistance_care_work_hours: {2026-11: 121, 2026-12: 121}
+        wa_cash_assistance_care_share: {2026-11: 1, 2026-12: 1}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # SSI excludes the November recipient even if reported as included.
+    # The December recipient is outside the assistance unit.
+    # Both months: ($1,600 - $500) / 2 - $0 = $550.
+    wa_tanf_countable_earned_income: {2026-11: 550, 2026-12: 550}
+
+- name: Case 18, verified care in a half-eligible approval month.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 19_200}}
+      child:
+        age: {2026: 1}
+        wa_cash_assistance_care_recipient: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 100, 2026-12: 500}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-11: true, 2026-12: true}
+        # General expenses do not establish when a payment was made.
+        childcare_expenses: {2026: 2_400}
+        wa_cash_assistance_care_work_hours: {2026-11: 121, 2026-12: 121}
+        wa_cash_assistance_care_share: {2026-11: 0.5, 2026-12: 0.5}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # ($1,600 - $500) / 2 - min($100 × 0.5, $200) = $500.
+    # The December example instead deducts min($500 × 0.5, $200) = $200.
+    wa_tanf_countable_earned_income: {2026-11: 500, 2026-12: 350}
+
+- name: Case 19, a parent's bill and an unverified bill do not qualify.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 19_200}}
+      child:
+        age: {2026: 1}
+        wa_cash_assistance_care_recipient: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 100, 2026-12: 100}
+        # November's provider is the child's noncustodial parent.
+        wa_cash_assistance_care_provider_eligible: {2026-11: false, 2026-12: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true, 2026-12: false}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_cash_assistance_care_work_hours: {2026-11: 121, 2026-12: 121}
+        wa_cash_assistance_care_share: {2026-11: 1, 2026-12: 1}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # Both months: ($1,600 - $500) / 2 - $0 = $550.
+    wa_tanf_countable_earned_income: {2026-11: 550, 2026-12: 550}
+
+- name: Case 20, secondary enrollment alone does not qualify an adult student.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 19_200}}
+      student:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+        wa_cash_assistance_care_student_eligible: {2026-11: false, 2026-12: true}
+        wa_cash_assistance_care_recipient: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 100, 2026-12: 100}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, student]
+        wa_cash_assistance_care_work_hours: {2026-11: 121, 2026-12: 121}
+        wa_cash_assistance_care_share: {2026-11: 1, 2026-12: 1}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # The student meets the full-time participation requirements in December only.
+    # ($1,600 - $500) / 2 = $550. In December, $550 - min($100, $175) = $450.
+    wa_tanf_countable_earned_income: {2026-11: 550, 2026-12: 450}
+
+- name: Case 21, the cap uses age and hours in the benefit month.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 19_200}
+        monthly_hours_worked: {2026: 121}
+      child:
+        age: {2026: 1}
+        monthly_age: {2026-11: 2, 2026-12: 2}
+        wa_cash_assistance_care_recipient: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 200, 2026-12: 200}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_cash_assistance_care_work_hours: {2026-11: 40, 2026-12: 0}
+        wa_cash_assistance_care_share: {2026-11: 1, 2026-12: 1}
+    households:
+      home: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # Both 40 and 0 hours use the $43.75 cap at age two.
+    # ($1,600 - $500) / 2 - min($200, $43.75) = $506.25.
+    wa_tanf_countable_earned_income: {2026-11: 506.25, 2026-12: 506.25}
+
+- name: Case 22, the historical applicant deduction uses the table in force.
+  period: 1998-09
+  input:
+    people:
+      parent:
+        tanf_gross_earned_income: {1998-09: 1_600, 2002-10: 1_600, 2004-03: 1_600}
+      child:
+        age: {1998: 1, 2002: 1, 2004: 1}
+        wa_cash_assistance_care_recipient: {1998-09: true, 2002-10: true, 2004-03: true}
+        wa_cash_assistance_care_paid_before_approval: {1998-09: 200, 2002-10: 200, 2004-03: 200}
+        wa_cash_assistance_care_provider_eligible: {1998-09: true, 2002-10: true, 2004-03: true}
+        wa_cash_assistance_care_expense_verified: {1998-09: true, 2002-10: true, 2004-03: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_cash_assistance_care_work_hours: {1998-09: 41, 2002-10: 41, 2004-03: 41}
+        wa_cash_assistance_care_share: {1998-09: 1, 2002-10: 1, 2004-03: 1}
+    households:
+      home: {members: [parent, child], state_code: {1998: WA, 2002: WA, 2004: WA}}
+  output:
+    # $1,600 / 2 - $100 = $700 in 1998 and 2004.
+    # The 2002 table instead uses $87.50, leaving $712.50.
+    wa_tanf_countable_earned_income: {1998-09: 700, 2002-10: 712.5, 2004-03: 700}

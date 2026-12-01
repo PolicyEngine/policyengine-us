@@ -1,29 +1,43 @@
-description: Washington caps the monthly dependent care deduction for a child under two at these amounts under TANF, SFA, and RCA.
+description: Washington caps the monthly dependent care deduction for a child below the young-child age limit at these amounts under TANF, SFA, and RCA.
 
 metadata:
   type: single_amount
   threshold_unit: hour
   amount_unit: currency-USD
   period: month
-  label: Washington TANF dependent care deduction cap for a child under two
+  label: Washington TANF dependent care deduction cap for a child below the young-child age limit
   reference:
     - title: WAC 388-450-0170(4)(a)(iii) - Dependent Care Maximum Deductions
       href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0170&pdf=true#page=1
+    - title: WSR 98-16-044 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm
+    - title: WSR 02-17-030 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2002/19/02-17-030.htm
+    - title: WSR 04-03-051 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2004/03/04-03-051.htm
 
 brackets:
   - threshold:
-      2024-08-01: 0
+      1998-09-01: 0
     amount:
-      2024-08-01: 50
+      1998-09-01: 50
+      2002-09-12: 43.75
+      2004-02-15: 50
   - threshold:
-      2024-08-01: 41
+      1998-09-01: 41
     amount:
-      2024-08-01: 100
+      1998-09-01: 100
+      2002-09-12: 87.5
+      2004-02-15: 100
   - threshold:
-      2024-08-01: 81
+      1998-09-01: 81
     amount:
-      2024-08-01: 150
+      1998-09-01: 150
+      2002-09-12: 131.25
+      2004-02-15: 150
   - threshold:
-      2024-08-01: 121
+      1998-09-01: 121
     amount:
-      2024-08-01: 200
+      1998-09-01: 200
+      2002-09-12: 175
+      2004-02-15: 200

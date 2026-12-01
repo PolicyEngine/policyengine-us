@@ -1,1 +1,1 @@
-Deduct pre-approval dependent care costs from countable earnings for Washington TANF, State Family Assistance, and Refugee Cash Assistance, up to the limits for hours worked and the care recipient's age.
+Apply the Washington TANF, State Family Assistance, and Refugee Cash Assistance pre-approval care deduction per eligible recipient using monthly expenses, work hours, and the applicable historical caps. Require earnings below the gross income limit.
