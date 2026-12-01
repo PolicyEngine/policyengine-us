@@ -1,0 +1,91 @@
+- name: September 2026 grant for eight people with no income
+  period: 2026-09
+  input: &family_of_eight
+    people:
+      parent:
+        age: {2026: 35}
+      child1:
+        age: {2026: 13}
+      child2:
+        age: {2026: 11}
+      child3:
+        age: {2026: 9}
+      child4:
+        age: {2026: 7}
+      child5:
+        age: {2026: 5}
+      child6:
+        age: {2026: 3}
+      child7:
+        age: {2026: 1}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2026: DE}
+  output:
+    # The prior state plan caps the grant at $681, below $3,482.50 / 2.
+    de_tanf: 681
+
+- name: October 2026 grant for eight people with no income
+  period: 2026-10
+  input: *family_of_eight
+  output:
+    # The October grant is min($3,483 / 2, $817) = $817.
+    de_tanf: 817
+
+- name: October 2026 applicant qualifies under the higher payment standard
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_800}
+        bank_account_assets: {2026: 10_000}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: DE}
+  output:
+    # $4,800 / 12 = $400, below the $2,503 gross limit.
+    # $400 - $90 = $310, below the $324 applicant limit.
+    # Even before any further disregard, ($1,353 - $310) / 2 = $521.50,
+    # so the $324 payment standard caps the grant.
+    de_tanf_gross_income: 400
+    de_tanf_net_income: 310
+    de_tanf_resources_eligible: true
+    de_tanf_eligible: true
+    de_tanf: 324
+
+- name: October 2026 applicant with resources one dollar over the limit
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_968}
+        bank_account_assets: {2026: 10_001}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: DE}
+  output:
+    # $4,968 / 12 - $90 = $324. Assets of $10,001 exceed the $10,000 limit.
+    de_tanf_net_income: 324
+    de_tanf_resources_eligible: false
+    de_tanf_eligible: false
+    de_tanf: 0

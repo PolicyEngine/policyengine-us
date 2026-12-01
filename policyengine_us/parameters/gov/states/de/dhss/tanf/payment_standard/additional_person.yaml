@@ -5,6 +5,10 @@ metadata:
   period: month
   label: Delaware TANF payment standard additional person amount
   reference:
+    - title: Delaware TANF State Plan 2026–2029, Payment Standard, p. 10
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+    - title: Delaware TANF State Plan 2023–2026, Payment Standard, p. 9
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=9
     - title: Delaware TANF State Plan 2017 - Payment Standard Table
       href: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/detanfstateplan2017.pdf#page=8
     - title: 16 Del. Admin. Code SS 4000-4008 - Determining Financial Eligibility and Grant Amounts in TANF
@@ -12,3 +16,4 @@ metadata:
 
 values:
   2002-10-01: 69
+  2026-10-01: 83

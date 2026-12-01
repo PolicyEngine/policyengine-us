@@ -1,0 +1,80 @@
+description: Delaware sets this monthly standard of need by budget group size under the Temporary Assistance for Needy Families program.
+
+brackets:
+  - threshold:
+      2026-10-01: 1
+    amount:
+      2002-10-01: null
+      2026-10-01: 998
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 2
+    amount:
+      2002-10-01: null
+      2026-10-01: 1_353
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 3
+    amount:
+      2002-10-01: null
+      2026-10-01: 1_708
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 4
+    amount:
+      2002-10-01: null
+      2026-10-01: 2_063
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 5
+    amount:
+      2002-10-01: null
+      2026-10-01: 2_418
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 6
+    amount:
+      2002-10-01: null
+      2026-10-01: 2_773
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 7
+    amount:
+      2002-10-01: null
+      2026-10-01: 3_128
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 8
+    amount:
+      2002-10-01: null
+      2026-10-01: 3_483
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 9
+    amount:
+      2002-10-01: null
+      2026-10-01: 3_839
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 10
+    amount:
+      2002-10-01: null
+      2026-10-01: 4_194
+      2027-10-01: null
+  # Sizes above the published table use the calculated standard.
+  - threshold:
+      2026-10-01: 11
+    amount:
+      2002-10-01: null
+      2026-10-01: 0
+      2027-10-01: null
+
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  label: Delaware TANF published standard of need
+  reference:
+    - title: Delaware Division of Social Services, TANF Income Limits and Payment Amounts
+      href: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/

@@ -150,3 +150,37 @@
     # Additional persons (10-8=2): 2 * $69 = $138
     # Total: $681 + $138 = $819
     de_tanf_payment_standard: 819
+
+- name: October 2026 payment standard adds $83 for the ninth person
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child1:
+        age: {2026: 15}
+      child2:
+        age: {2026: 13}
+      child3:
+        age: {2026: 11}
+      child4:
+        age: {2026: 9}
+      child5:
+        age: {2026: 7}
+      child6:
+        age: {2026: 5}
+      child7:
+        age: {2026: 3}
+      child8:
+        age: {2026: 1}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: {2026: DE}
+  output:
+    # The state plan adds $83 to the eight-person standard of $817.
+    # $817 + $83 = $900.
+    de_tanf_payment_standard: 900
