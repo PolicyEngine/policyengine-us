@@ -391,6 +391,7 @@
   input:
     people:
       employee:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: {2026: true}
         age:
           2025: 54
           2026: 55
@@ -430,20 +431,24 @@
   input:
     people:
       at_threshold:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 62
         employment_income:
           2025: 150_000
         traditional_401k_contributions_desired: 35_750
       above_threshold:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 62
         employment_income:
           2025: 150_001
         traditional_401k_contributions_desired: 35_750
       current_year_only:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 62
         employment_income: 175_000
         traditional_401k_contributions_desired: 35_750
       below_threshold_after_payroll_deductions:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 62
         employment_income:
           2025: 150_001
@@ -462,6 +467,7 @@
   input:
     people:
       mixed_deferrals:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 55
         employment_income:
           2025: 175_000
@@ -469,6 +475,7 @@
         traditional_403b_contributions_desired: 12_000
         roth_401k_contributions_desired: 4_500
       roth_catch_up:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 55
         employment_income:
           2025: 175_000
@@ -502,6 +509,7 @@
 - name: The 15-year allowance adds pretax room for 403(b) deferrals.
   period: 2026
   input:
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true, true]
     age: [55, 55, 49, 49]
     employment_income:
       2025: [175_000, 175_000, 175_000, 175_000]
@@ -524,6 +532,7 @@
 - name: An eligible multiemployer plan can still allow pretax catch-up.
   period: 2026
   input:
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: {2026: true, 2027: true}
     age: {2026: 55, 2027: 56}
     employment_income: {2025: 175_000, 2026: 175_000}
     # The plan permits pretax catch-up and its last qualifying CBA ends June 30, 2027.
@@ -536,6 +545,7 @@
 - name: Retain requested Roth once the pretax cap frees space.
   period: 2026
   input:
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true]
     age: [55, 55, 55]
     employment_income:
       2025: [175_000, 175_000, 175_000]
@@ -557,6 +567,7 @@
 - name: A negative request cannot offset a positive contribution.
   period: 2026
   input:
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true]
     age: [55, 55]
     employment_income:
       2025: [175_000, 175_000]
@@ -576,6 +587,7 @@
 - name: Age boundary, zero requests, Roth-only requests and nonpositive prior wages.
   period: 2026
   input:
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true, true, true, true]
     age: [49, 50, 55, 55, 55, 55]
     employment_income:
       2025: [175_000, 175_000, 175_000, 175_000, -100, 0]
@@ -595,6 +607,7 @@
   input:
     people:
       single: &high
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 55
         employment_income: {2025: 150_001}
         traditional_401k_contributions_desired: 32_500
@@ -603,6 +616,7 @@
       head: *high
       joint_head: *high
       joint_spouse:
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
         age: 55
         employment_income: {2025: 150_000}
         traditional_401k_contributions_desired: 32_500
@@ -620,6 +634,7 @@
 - name: The 2027 threshold is $155,000 of 2026 sponsor wages.
   period: 2027
   input:
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true]
     age: [55, 55, 55]
     employment_income:
       2026: [152_000, 155_000, 155_001]
@@ -639,3 +654,101 @@
   output:
     # $25,500 plus $0, $8,500, $11,750, or $8,500 for the four ages.
     elective_deferral_limit: [25_500, 34_000, 37_250, 34_000]
+
+- name: Aggregate wages alone do not establish the contributing sponsor's wages.
+  period: 2027
+  input:
+    people:
+      aggregate_only:
+        age: 55
+        employment_income: {2026: 195_000, 2027: 175_000}
+        traditional_401k_contributions_desired: 34_000
+      sponsor_reported:
+        age: 55
+        employment_income: {2026: 195_000, 2027: 175_000}
+        retirement_plan_sponsor_prior_year_fica_wages: 35_000
+        traditional_401k_contributions_desired: 34_000
+  output:
+    # The aggregate includes $160,000 from the other employer. The sponsor
+    # paid $35,000, below $155,000, so $25,500 + $8,500 can be pretax.
+    traditional_401k_contributions: [34_000, 34_000]
+
+- name: A new sponsor's zero wages preserve the spouse's same-sponsor payroll wages.
+  period: 2026
+  input:
+    people:
+      same_sponsor:
+        age: 55
+        employment_income: {2025: 175_000, 2026: 175_000}
+        retirement_plan_sponsor_paid_all_prior_year_fica_wages: true
+        traditional_401k_contributions_desired: 32_500
+      new_sponsor:
+        age: 55
+        employment_income: {2025: 175_000, 2026: 175_000}
+        retirement_plan_sponsor_prior_year_fica_wages: 0
+        traditional_401k_contributions_desired: 32_500
+    tax_units:
+      joint: {members: [same_sponsor, new_sponsor], filing_status: JOINT}
+  output:
+    # Only $175,000 exceeds $150,000. That spouse gets $24,500 pretax.
+    # The other spouse can also use the $8,000 catch-up before tax.
+    roth_catch_up_sponsor_wages: [175_000, 0]
+    traditional_401k_contributions: [24_500, 32_500]
+    # 2 × $175,000 − $24,500 − $32,500.
+    adjusted_gross_income: 293_000
+
+- name: An unrelated 403(b) sponsor can permit pretax catch-up.
+  period: 2027
+  input:
+    age: 55
+    employment_income: {2026: 260_000, 2027: 260_000}
+    retirement_plan_sponsor_prior_year_fica_wages: 160_000
+    k403b_sponsor_prior_year_fica_wages: 100_000
+    traditional_401k_contributions_desired: 25_500
+    traditional_403b_contributions_desired: 8_500
+  output:
+    # The $160,000 sponsor gets up to $25,500 pretax. The $100,000
+    # sponsor can use the $8,500 catch-up. $260,000 − $34,000 = $226,000.
+    traditional_401k_contributions: 25_500
+    traditional_403b_contributions: 8_500
+    adjusted_gross_income: 226_000
+
+- name: Multiemployer transition relief applies only to the designated plan.
+  period: 2027
+  input:
+    age: [55, 55, 55]
+    retirement_plan_sponsor_prior_year_fica_wages: [160_000, 160_000, 160_000]
+    k401_sponsor_prior_year_fica_wages: [160_000, 100_000, 160_000]
+    roth_catch_up_multiemployer_relief_applies: [true, false, false]
+    roth_catch_up_multiemployer_plan_relief: [K403B_ONLY, NEITHER, K403B_ONLY]
+    traditional_401k_contributions_desired: [34_000, 8_500, 25_500]
+    traditional_403b_contributions_desired: [0, 25_500, 8_500]
+  output:
+    # First: the 401(k) has no relief, so only $25,500 fits. Second:
+    # the 403(b) uses $25,500 and the lower-wage 401(k) uses $8,500.
+    # Third: the 401(k) uses $25,500 and the 403(b) has relief for $8,500.
+    traditional_401k_contributions: [25_500, 8_500, 25_500]
+    traditional_403b_contributions: [0, 25_500, 8_500]
+
+- name: Multiemployer relief ends the year after the last qualifying agreement expires.
+  period: 2027
+  input:
+    age: {2026: 55, 2027: 56}
+    retirement_plan_sponsor_prior_year_fica_wages: {2026: 175_000, 2027: 175_000}
+    # The last qualifying agreement in effect on November 17, 2025 ends in June 2026.
+    roth_catch_up_multiemployer_plan_relief: {2026: K401_ONLY, 2027: NEITHER}
+    traditional_401k_contributions_desired: {2026: 32_500, 2027: 34_000}
+  output:
+    # In 2026 relief permits $24,500 + $8,000. In 2027 only $25,500 fits.
+    traditional_401k_contributions: {2026: 32_500, 2027: 25_500}
+
+- name: Negative allowance and sponsor wages do not change the ordinary catch-up limit.
+  period: 2026
+  input:
+    age: 50
+    retirement_plan_sponsor_prior_year_fica_wages: -100
+    k403b_long_service_catch_up_allowance: -3_000
+    traditional_403b_contributions_desired: 32_500
+  output:
+    # $24,500 + $8,000, with no additional long-service room.
+    traditional_403b_contributions: 32_500

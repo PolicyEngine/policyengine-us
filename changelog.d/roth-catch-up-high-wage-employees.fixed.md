@@ -1,1 +1,1 @@
-Applied the Roth catch-up requirement for high-wage employees using sponsor-specific wages when supplied, honored the 403(b) long-service allowance and multiemployer transition relief, and updated the 2027 deferral limits and wage threshold.
+Apply Roth catch-up by plan using prior-year sponsor wages and multiemployer relief. Preserve solo 401(k) room after 403(b) long-service deferrals, exclude required Roth catch-up from self-employed deductions, and update the 2027 deferral limits and wage threshold.

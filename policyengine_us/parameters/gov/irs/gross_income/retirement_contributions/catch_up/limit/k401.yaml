@@ -54,8 +54,9 @@ brackets:
         2020-01-01: 6_500
         2023-01-01: 7_500
         2024-01-01: 7_500
-        # SECURE 2.0 enhanced catch-up begins in 2025
-        # The greater of $10,000 or 150% of the standard catch-up
+        # SECURE 2.0 starts this higher limit in 2025 at the greater of
+        # $10,000 or 150% of the 2024 standard catch-up. It indexes that
+        # higher amount separately after 2025.
         2025-01-01: 11_250
         2026-01-01: 11_250
         2027-01-01: 11_750

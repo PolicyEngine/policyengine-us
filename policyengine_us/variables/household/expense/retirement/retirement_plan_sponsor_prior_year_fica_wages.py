@@ -4,16 +4,17 @@ from policyengine_us.model_api import *
 class retirement_plan_sponsor_prior_year_fica_wages(Variable):
     value_type = float
     entity = Person
-    label = "Prior-year Social Security wages from the retirement plan sponsor"
+    label = "Reported prior-year Social Security wages from the retirement plan sponsor"
     unit = USD
     definition_period = YEAR
+    default_value = -1
     documentation = (
-        "For the contribution year, enter Social Security wages paid by the plan "
-        "sponsor in the preceding calendar year, including zero for a new "
-        "sponsor that paid no wages. Defaults to the person's prior-year "
-        "gross payroll tax wages as a proxy."
+        "Enter the sponsor's Social Security wages in the preceding calendar "
+        "year, including any wages the plan elects to aggregate under the Roth "
+        "catch-up rule. Use zero if the sponsor paid no wages and leave the "
+        "default of -1 if the amount is unknown. If plans have different "
+        "wages for this rule, enter plan-specific amounts."
     )
-    reference = "https://www.govinfo.gov/content/pkg/PLAW-117publ328/pdf/PLAW-117publ328.pdf#page=933"
-
-    def formula(person, period, parameters):
-        return person("payroll_tax_gross_wages", period.last_year)
+    reference = (
+        "https://www.govinfo.gov/content/pkg/FR-2025-09-16/pdf/2025-17865.pdf#page=23"
+    )

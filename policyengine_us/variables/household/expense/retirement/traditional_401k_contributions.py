@@ -18,5 +18,9 @@ class traditional_401k_contributions(Variable):
 
     def formula(person, period, parameters):
         desired = max_(person("traditional_401k_contributions_desired", period), 0)
-        scale = person("traditional_elective_deferral_contribution_scale", period)
+        scale = where(
+            person("k401_roth_catch_up_required", period),
+            person("traditional_elective_deferral_contribution_scale", period),
+            person("elective_deferral_contribution_scale", period),
+        )
         return desired * scale

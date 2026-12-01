@@ -16492,10 +16492,12 @@ candidates:
   pe_us:
     follows: conflicting-source
     code:
+    - policyengine_us/tests/policy/baseline/household/expense/retirement/elective_deferral_limit.yaml
     - policyengine_us/variables/household/expense/retirement/elective_deferral_limit.py
     - policyengine_us/variables/household/expense/retirement/self_employed_pension_contribution_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10121
+    - https://github.com/PolicyEngine/policyengine-us/pull/11305
   state: unreviewed
   note: elective_deferral_limit adds k401_catch_up_limit to the section 402(g)(1)(B) amount in every year, and the
     self-employed plan limit adds the same catch-up room to its maximum. The regulation binds unless it flatly
