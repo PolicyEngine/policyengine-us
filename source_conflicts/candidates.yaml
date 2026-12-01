@@ -41,6 +41,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:apa-income-eligibility-and-payment-standards
+  program: ak_ssp
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does Alaska test Adult Public Assistance income eligibility at the income standard under 7 AAC 40.310 or at the lower cash payment standard?
+  sources:
+  - kind: regulation
+    citation: Alaska Administrative Code, 7 AAC 40.310(a) and (c), PDF page 824
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=824
+  - kind: guidance
+    citation: Alaska Division of Public Assistance, Assistance Programs, January 12, 2026, page 4
+    url: https://health.alaska.gov/media/lorb0pgw/dpa-program-descriptions-0126.pdf#page=4
+  readings:
+    statute: The regulation applies a separate, inclusive monthly income eligibility limit and increases that limit by the Social Security cost-of-living adjustment each January. The 2026 limits for independent applicants are $1,845 for an individual and $2,732 for a couple with both spouses eligible.
+    other: The program summary lists monthly income below $1,356 for an individual and $2,019 for a couple with both spouses eligible as eligibility criteria. It also lists those amounts as the maximum cash payment standards.
+  example: An independent individual with $1,845 in monthly countable income meets the regulatory income test and is above the cash standard listed in the program summary.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py
+    prs: []
+  state: unreviewed
 - id: us-ak:hap-general-relief-assistance
   program: liheap
   years:

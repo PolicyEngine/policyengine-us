@@ -83,3 +83,104 @@
         ak_ssp_excluded_institutional_setting: true
   output:
     ak_ssp_eligible: [false]
+
+- name: Case A, countable self-employment income exceeds the individual APA limit.
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    self_employment_income: 45_324
+  output:
+    # ($45,324 / 12 - $20 - $65) / 2 = $1,846, above $1,845.
+    ak_ssp_eligible: false
+    ak_ssp_countable_income: 1_846
+    ak_ssp: 0
+
+- name: Countable pension at the individual APA limit meets the income test.
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 22_380
+  output:
+    # $22,380 / 12 - $20 = $1,845, exactly the individual limit.
+    ak_ssp_eligible: true
+    ak_ssp_countable_income: 1_845
+    ak_ssp: 0
+
+- name: Countable income at the APA couple limit meets the income test.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        self_employment_income: 66_588
+      spouse:
+        age: 70
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: AK
+  output:
+    # ($66,588 / 12 - $20 - $65) / 2 = $2,732, exactly the couple limit.
+    ak_ssp_eligible: [true, true]
+    ak_ssp_countable_income: [1_366, 1_366]
+    ak_ssp: [0, 0]
+
+- name: Countable income a dollar above the APA couple limit fails the income test.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 33_036
+      spouse:
+        age: 70
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: AK
+  output:
+    # $33,036 / 12 - $20 = $2,733, above $2,732. Each spouse has $1,366.50.
+    ak_ssp_eligible: [false, false]
+    ak_ssp_countable_income: [1_366.5, 1_366.5]
+    ak_ssp: [0, 0]
+
+- name: APA applies the one-eligible-couple income limit.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 26_844
+      spouse:
+        age: 45
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: AK
+  output:
+    # $26,844 / 12 - $20 = $2,217, above the $2,216 one-eligible-couple limit.
+    ak_ssp_eligible: [false, false]
+    ak_ssp_countable_income: [2_217, 0]
+
+- name: APA applies the income limit for an individual living in another household.
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 18_552
+    ak_ssp_living_arrangement: HOUSEHOLD_OF_ANOTHER
+  output:
+    # $18,552 / 12 - $20 = $1,526, above the $1,525 limit for this arrangement.
+    ak_ssp_eligible: false
+    ak_ssp_countable_income: 1_526

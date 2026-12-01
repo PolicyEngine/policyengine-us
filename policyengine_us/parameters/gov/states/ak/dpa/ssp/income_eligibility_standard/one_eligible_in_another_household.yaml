@@ -1,0 +1,30 @@
+description: Alaska limits Adult Public Assistance eligibility to this monthly countable income for a couple with one eligible spouse living in another household.
+values:
+  # Apply the January Social Security COLA to the prior year's need standard.
+  2018-01-01: 1_322
+  2019-01-01: 1_359
+  2020-01-01: 1_381
+  2021-01-01: 1_399
+  2022-01-01: 1_482
+  2023-01-01: 1_611
+  2024-01-01: 1_663
+  2025-01-01: 1_705
+  2026-01-01: 1_753
+  2027-01-01: 1_816
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alaska APA income limit for a couple with one eligible spouse living in another household
+  uprating:
+    parameter: gov.ssa.uprating
+    rounding:
+      type: nearest
+      interval: 1
+  reference:
+    - title: 7 AAC 40.310(a) and (c) – Income eligibility standards
+      href: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=824
+    - title: Alaska DPA Adult Public Assistance Need and Maximum Payment Standards, 2017–2020, p. 1
+      href: https://www.akleg.gov/basis/get_documents.asp?session=31&docid=60171
+    - title: SSA Cost-of-Living Adjustments
+      href: https://www.ssa.gov/oact/cola/colaseries.html

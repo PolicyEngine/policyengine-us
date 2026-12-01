@@ -1,28 +1,25 @@
-- name: Case 1, eligible individual with zero countable income.
+- name: Case 1, eligible individual with a countable-income budget of zero.
   period: 2011
   input:
     state_code: AK
     ak_ssp_eligible: true
-    uncapped_ssi: 0
+    ak_ssp_countable_income: 0
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
   output:
-    # uncapped_ssi = 0 => reduction = max(0, -0) = 0
-    # supplement = max(0, 4_344 - 0) = 4_344
-    # Not joint => 4_344 * eligible(1) = 4_344
+    # The $12,432 combined payment standard less zero is capped at $4,344.
     ak_ssp: 4_344
 
-- name: Case 2, SSI recipient with positive uncapped SSI gets full supplement.
+- name: Case 2, SSI recipient with a budget at the federal rate gets the full supplement.
   period: 2011
   input:
     state_code: AK
     ak_ssp_eligible: true
-    uncapped_ssi: 5_000
+    ak_ssp_countable_income: 8_088
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
   output:
-    # uncapped_ssi > 0 => reduction = max(0, -5_000) = 0
-    # supplement = max(0, 4_344 - 0) = 4_344
+    # $4,344 supplement + $8,088 federal rate - $8,088 income = $4,344.
     ak_ssp: 4_344
 
 - name: Case 3, income overspill reduces supplement.
@@ -30,12 +27,11 @@
   input:
     state_code: AK
     ak_ssp_eligible: true
-    uncapped_ssi: -1_000
+    ak_ssp_countable_income: 9_088
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
   output:
-    # uncapped_ssi = -1_000 => reduction = max(0, 1_000) = 1_000
-    # supplement = max(0, 4_344 - 1_000) = 3_344
+    # $12,432 combined payment standard - $9,088 income = $3,344.
     ak_ssp: 3_344
 
 - name: Case 4, large income overspill floors benefit at zero.
@@ -43,14 +39,11 @@
   input:
     state_code: AK
     ak_ssp_eligible: true
-    uncapped_ssi: -10_000
+    ak_ssp_countable_income: 18_088
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
-    ssi_countable_income: 18_088
   output:
-    # uncapped_ssi = -10_000 => reduction = 10_000
-    # supplement = max(0, 4_344 - 10_000) = 0
-    # ssi_countable_income = 18_088 >= need_std 12_432 => $0
+    # $18,088 income exceeds the $12,432 combined payment standard.
     ak_ssp: 0
 
 - name: Case 5, ineligible individual gets zero benefit.
@@ -58,37 +51,35 @@
   input:
     state_code: AK
     ak_ssp_eligible: false
-    uncapped_ssi: 0
+    ak_ssp_countable_income: 8_088
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
   output:
     # Not eligible => supplement * 0 = 0
     ak_ssp: 0
 
-- name: Case 6, very large negative uncapped SSI floors benefit at zero.
+- name: Case 6, very large countable income floors benefit at zero.
   period: 2011
   input:
     state_code: AK
     ak_ssp_eligible: true
-    uncapped_ssi: -60_000_000
+    ak_ssp_countable_income: 60_008_088
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
   output:
-    # uncapped_ssi = -60_000_000 => income_excess = 60_000_000
-    # supplement = max(0, 4_344 - 60_000_000) = 0
+    # $60,008,088 income exceeds the $12,432 combined payment standard.
     ak_ssp: 0
 
-- name: Case 7, income excess exactly equals payment standard so supplement is zero.
+- name: Case 7, income exactly equals combined payment standard so supplement is zero.
   period: 2011
   input:
     state_code: AK
     ak_ssp_eligible: true
-    uncapped_ssi: -4_344
+    ak_ssp_countable_income: 12_432
     ak_ssp_payment_standard: 4_344
     ssi_claim_is_joint: false
   output:
-    # uncapped_ssi = -4_344 => income_excess = 4_344
-    # supplement = max(0, 4_344 - 4_344) = 0
+    # $12,432 combined payment standard - $12,432 income = $0.
     ak_ssp: 0
 
 - name: Case 8, joint claim couple splits supplement evenly.
@@ -97,12 +88,14 @@
     people:
       person1:
         ak_ssp_eligible: true
-        uncapped_ssi: 0
+        age: 70
+        ak_ssp_countable_income: 6_066
         ak_ssp_payment_standard: 3_168
         ssi_claim_is_joint: true
       person2:
         ak_ssp_eligible: true
-        uncapped_ssi: 0
+        age: 70
+        ak_ssp_countable_income: 6_066
         ak_ssp_payment_standard: 3_168
         ssi_claim_is_joint: true
     marital_units:
@@ -113,9 +106,7 @@
         members: [person1, person2]
         state_code: AK
   output:
-    # Each person: supplement = max(0, 3_168 - 0) * 1 = 3_168
-    # marital_unit.sum = 3_168 + 3_168 = 6_336
-    # Each gets 6_336 / 2 = 3_168
+    # $9,234 combined payment standard - $6,066 income = $3,168 per spouse.
     ak_ssp: [3_168, 3_168]
 
 # A situation that omits marital units puts the three adults in one marital
@@ -147,3 +138,124 @@
   output:
     ak_ssp_claim_type: [COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE, INDIVIDUAL]
     ak_ssp: [264, 264, 362]
+
+- name: Case C, cash pension rounds down before the APA payment calculation.
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 16_503
+  output:
+    # $16,503 / 12 - $20 = $1,355.25, rounded to $1,355.
+    # $994 federal rate + $362 supplement - $1,355 = $1.
+    ak_ssp: 1
+    ak_ssp_countable_income: 1_355
+
+- name: Case G, APA includes pension income federal SSI disregards.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 1_440
+      spouse:
+        age: 45
+        pension_income: 2_400
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: AK
+  output:
+    # The $200 spouse pension is below the $497 deeming threshold.
+    # $894 SSI + $100 countable pension + $200 spouse pension = $1,194.
+    # $994 federal rate + $521 supplement - $1,194 = $321.
+    ak_ssp: [321, 0]
+    ak_ssp_countable_income: [1_194, 0]
+    ak_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
+    ssi: [894, 0]
+
+- name: Case G, APA includes federally deemed income once.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 1_440
+      spouse:
+        age: 45
+        pension_income: 7_200
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: AK
+  output:
+    # $600 is above the $497 threshold. SSI cash income is $120 + $600 - $20.
+    # $791 SSI + $700 countable pensions = $1,491, the SSI couple rate.
+    # $994 federal rate + $521 supplement - $1,491 = $24.
+    ak_ssp: [24, 0]
+    ak_ssp_countable_income: [1_491, 0]
+    ssi_income_deemed_from_ineligible_spouse_monthly: [600, 0]
+    ssi: [791, 0]
+
+- name: Case G, APA counts the spouse pension after the ineligible child allocation.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 1_440
+      spouse:
+        age: 45
+        pension_income: 7_200
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: AK
+  output:
+    # $600 - $497 child allocation = $103 in disregarded spouse pension.
+    # $894 SSI + $100 countable pension + $103 spouse pension = $1,097.
+    # $1,515 payment standard - $1,097 = $418.
+    ak_ssp: [418, 0, 0]
+    ak_ssp_countable_income: [1_097, 0, 0]
+
+- name: Case H, APA excludes outside shelter support.
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 14_640
+    ssi_receives_outside_shelter_support: true
+    ssi_shelter_support_value: 295
+  output:
+    # $14,640 / 12 - $20 = $1,200. APA excludes the $295 shelter support.
+    # SSI is zero and APA pays $1,356 - $1,200 = $156.
+    ak_ssp: 156
+    ak_ssp_countable_income: 1_200
+    ssi: 0
+
+- name: Exactly half a dollar of APA countable income rounds up.
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 16_494
+  output:
+    # $16,494 / 12 - $20 = $1,354.50, rounded up to $1,355.
+    # $1,356 combined payment standard - $1,355 = $1.
+    ak_ssp: 1
+    ak_ssp_countable_income: 1_355
