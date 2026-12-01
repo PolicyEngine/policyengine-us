@@ -36,6 +36,45 @@
   output:
     id_iccp_income_eligible: false
 
+- name: The October 2026 state median income update restores continuing eligibility.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 61_200  # 61,200 / 12 = 5,100 per month.
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        id_iccp_maximum_monthly_benefit:
+          2026-09: 500
+          2026-10: 500
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        id_iccp_enrolled:
+          2026-09: true
+          2026-10: true
+        id_iccp_copay:
+          2026-09: 75
+          2026-10: 75
+        spm_unit_pre_subsidy_childcare_expenses: 12_000  # 12,000 / 12 = 1,000 per month.
+  output:
+    id_iccp_income_eligible:
+      # September limit: 105,243 x 0.68 x 0.85 / 12 = 5,069.20.
+      2026-09: false
+      # October limit: 109,072 x 0.68 x 0.85 / 12 = 5,253.63.
+      2026-10: true
+    id_iccp:
+      2026-09: 0
+      2026-10: 425  # min(1,000, 500) - 75 = 425.
+
 - name: Case 3, continuing eligibility uses 85 percent of state median income.
   period: 2026-01
   input:
