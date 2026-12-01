@@ -375,3 +375,156 @@
     financial_assistance: 600
   output:
     mo_tanf_gross_unearned_income: 50
+
+- name: Stepparent income above the work exemption and needs counts as unearned
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 34
+        person_id: 11
+        mo_tanf_is_parent_of_dependent_child: true
+      stepparent:
+        age: 35
+        person_id: 22
+        mo_tanf_is_parent_of_dependent_child: false
+        employment_income_before_lsr: 7_200
+      child:
+        age: 5
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, stepparent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, stepparent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, stepparent, child]
+        state_code: MO
+  output:
+    # $7,200 / 12 - $90 - $393 = $117. The two-person grant is $234 - $117.
+    mo_tanf_gross_unearned_income: 117
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf_income_for_need_test: 117
+    mo_tanf_countable_income: 117
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 117
+
+- name: Stepparent income below the work exemption and needs deems zero
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 34
+        person_id: 11
+        mo_tanf_is_parent_of_dependent_child: true
+      stepparent:
+        age: 35
+        person_id: 22
+        mo_tanf_is_parent_of_dependent_child: false
+        employment_income_before_lsr: 4_800
+      child:
+        age: 5
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, stepparent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, stepparent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, stepparent, child]
+        state_code: MO
+  output:
+    # max($4,800 / 12 - $90 - $393, 0) = $0. The grant is $234.
+    mo_tanf_gross_unearned_income: 0
+    mo_tanf_countable_income: 0
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+    mo_tanf_deemed_stepparent_income: 0
+
+- name: The new spouse disregard excludes otherwise deemed stepparent income
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 34
+        person_id: 11
+        mo_tanf_is_parent_of_dependent_child: true
+      stepparent:
+        age: 35
+        person_id: 22
+        mo_tanf_is_parent_of_dependent_child: false
+        employment_income_before_lsr: 7_200
+        mo_tanf_new_spouse_disregard_applies: true
+      child:
+        age: 5
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, stepparent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, stepparent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, stepparent, child]
+        state_code: MO
+  output:
+    # The disregard excludes all $600. The grant is $234 - $0.
+    mo_tanf_gross_unearned_income: 0
+    mo_tanf_deemed_stepparent_income: 0
+    mo_tanf_countable_income: 0
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: Stepparent budget includes unearned income and deducts dependent needs and support
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 34
+        person_id: 11
+        mo_tanf_is_parent_of_dependent_child: true
+      stepparent:
+        age: 51
+        person_id: 22
+        mo_tanf_is_parent_of_dependent_child: false
+        employment_income_before_lsr: 11_280
+        workers_compensation: 960
+        child_support_expense: 480
+        alimony_expense: 240
+      child:
+        age: 5
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+      adult_dependent:
+        age: 24
+        parent_1_id: 22
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, stepparent, child, adult_dependent]
+    spm_units:
+      spm_unit:
+        members: [parent, stepparent, child, adult_dependent]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, stepparent, child, adult_dependent]
+        state_code: MO
+  output:
+    # $940 - $90 + $80 - $678 - $40 - $20 = $192. The grant is $234 - $192.
+    mo_tanf_gross_unearned_income: 192
+    mo_tanf_deemed_stepparent_income: 192
+    mo_tanf_countable_income: 192
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 42
