@@ -8208,7 +8208,7 @@ candidates:
 - id: us-mt:eitc-active-duty-pay-proration
   program: income-tax
   years:
-    from: 2025
+    from: 2019
     to: 2025
     type: tax
   question: Does a resident's exempt active-duty military pay reduce the Montana earned income tax credit?
@@ -8217,19 +8217,32 @@ candidates:
     citation: MCA 15-30-2318(1)–(3) and (5)
     url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html
   - kind: statute
+    citation: 2019 MCA 15-30-2117(2)
+    url: https://mca.legmt.gov/bills/2019/mca/title_0150/chapter_0300/part_0210/section_0170/0150-0300-0210-0170.html
+  - kind: statute
     citation: MCA 15-30-2120(3)(c)
     url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2019 Montana Form 2 Instructions, Worksheet A and example 6 (PDF page 16)
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2019_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=16
+  - kind: instructions
+    citation: 2024 Montana Form 2 Instructions, Worksheet A and example 4 (PDF pages 17–18)
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=17
   - kind: instructions
     citation: 2025 Montana Form 2 Instructions, line 15, Worksheet A and example 4 (PDF pages 14–15)
     url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
   readings:
     statute: Section 15-30-2318 applies the federal credit match and reduces it for section 501(d) agricultural
-      organization dividends included in federal EITC earned income. Section 15-30-2120(3)(c) subtracts qualifying
-      military pay from taxable income.
+      organization dividends included in federal EITC earned income. The 2019 version of section 15-30-2117(2)
+      exempts qualifying military pay from income tax. Section 15-30-2120(3)(c) subtracts it from taxable income.
     other: Form 2 Worksheet A prorates the credit by the share of earned income that remains after excluding
       exempt active-duty military pay.
-  example: On a 2025 joint return with $40,000 of exempt military pay, $5,000 of other wages and a $4,000 federal
-    EITC, the statutory calculation gives $400. Form 2 example 4 reports $45.
+  example: The 2019 joint example assumes $25,000 of exempt military pay, $5,000 of other wages and a $2,000
+    federal EITC. The statutory credit is $60 and Form 2 reports $10. The 2024 and 2025 joint examples assume
+    $40,000 of exempt military pay, $5,000 of other wages and a $4,000 federal EITC. The statutory credit is $400
+    and Form 2 reports $45.
+  notes: Form 2 repeats the $10 example for 2020 through 2023. See the 2019–2024 excerpts in
+    source_conflicts/sources/us-mt/form-2-instructions-2019-2024-eitc-military.txt.
   pe_us:
     follows: statute
     code:

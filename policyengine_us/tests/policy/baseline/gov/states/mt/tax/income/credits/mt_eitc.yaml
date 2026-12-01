@@ -200,8 +200,9 @@
   output:
     mt_refundable_credits_before_renter_credit: 50
 
-- name: 2025 Worksheet A examples 3 and 4, applying the statutory EITC reduction.
-  # Example 3: $2,000 × 10% × ($25,000 − $10,000) / $25,000 = $120.
+- name: 2025 Worksheet A example 3 with assumed federal earnings and example 4 under the statute.
+  # Example 3 assumes the federal calculation included the $10,000 dividend.
+  # $2,000 × 10% × ($25,000 − $10,000) / $25,000 = $120.
   # Example 4: § 15-30-2318 applies the 10% match to $4,000, giving $400.
   period: 2025
   input:
@@ -242,7 +243,7 @@
   output:
     mt_eitc: [120, 400, 0]
 
-- name: Section 501(d) dividends are all the earned income on a 2019 joint return.
+- name: 2019 joint return assuming all federal EITC earnings are section 501(d) dividends.
   # HB 391, sections 1 and 4: $1,000 × 3% × (1 − $10,000 / $10,000) = $0.
   period: 2019
   input:
@@ -266,3 +267,72 @@
         state_code: MT
   output:
     mt_eitc: [0, 0]
+
+- name: Ordinary section 501(d) dividends excluded from federal earned income.
+  # Only the $15,000 of wages is earned income. $2,000 × 10% = $200.
+  period: 2025
+  input:
+    state_code: MT
+    employment_income: 15_000
+    non_qualified_dividend_income: 10_000
+    eitc: 2_000
+  output:
+    eitc_earned_income: 15_000
+    mt_eitc: 200
+
+- name: 2021 conditional worksheet using 2019 earnings elected for the federal EITC.
+  # The federal calculation used $25,000, including the assumed $10,000 tag.
+  # $2,000 × 3% × (1 − $10,000 / $25,000) = $36.
+  period: 2021
+  input:
+    state_code: MT
+    employment_income:
+      2019: 25_000
+      2021: 15_000
+    mt_eitc_section_501d_income: 10_000
+    eitc: 2_000
+    eitc_earned_income: 25_000
+  output:
+    mt_eitc: 36
+
+- name: 2024 statutory match with the Axiom companion household inputs.
+  # SB 121 sets a 10% match. $1,000 × 10% × (1 − $2,500 / $10,000) = $75.
+  period: 2024
+  input:
+    state_code: MT
+    eitc_earned_income: 10_000
+    mt_eitc_section_501d_income: 2_500
+    eitc: 1_000
+  output:
+    mt_eitc: 75
+
+- name: Exempt military pay leaves the statutory credit intact in 2019 and 2024.
+  # Statute: $2,000 × 3% = $60 in 2019 and $4,000 × 10% = $400 in 2024.
+  # Form 2: $60 × $5,000 / $30,000 = $10 in 2019 and
+  # $400 × $5,000 / $45,000 ≈ $44.44 in 2024 (the instructions print $45).
+  period: 2024
+  input:
+    people:
+      servicemember:
+        age: 40
+        employment_income: {2019: 25_000, 2024: 40_000}
+        military_service_income: {2019: 25_000, 2024: 40_000}
+        mt_other_subtractions: {2019: 25_000, 2024: 40_000}
+      spouse:
+        age: 38
+        employment_income: {2019: 5_000, 2024: 5_000}
+    tax_units:
+      joint:
+        members: [servicemember, spouse]
+        eitc: {2019: 2_000, 2024: 4_000}
+    marital_units:
+      couple:
+        members: [servicemember, spouse]
+    households:
+      home:
+        members: [servicemember, spouse]
+        state_code: {2019: MT, 2024: MT}
+  output:
+    mt_eitc:
+      2019: [60, 0]
+      2024: [400, 0]
