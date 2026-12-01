@@ -1163,7 +1163,8 @@
   output: {medicaid_household_income: 0, is_medicaid_eligible: true}
 
 # Appendix A-7 extension: $22,601 + 6 x $876 + $904 + $753 = $29,514.
-# Round up $180,680 / 12 to $15,057, then round 6% and 5% up separately.
+# At size 30, $12,217 + 6 x $473 = $15,055 monthly FPL. Round 6%
+# and 5% of that amount up separately.
 # $354,156 / 12 = $29,513.
 - name: FL pregnancy at size 30 above the ratio cutoff
   period: 2026
@@ -1174,3 +1175,24 @@
     medicaid_household_size: 30
     medicaid_household_income: 354156
   output: {is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7, p. 1: $12,217 + 5 x $473 = $14,582 monthly FPL.
+# The rounded 6% and 5% amounts are $875 and $730. The cutoff is
+# $22,601 + 5 x $876 + $875 + $730 = $28,586. $343,044 / 12 = $28,587.
+- name: FL pregnancy size 29 above the Appendix A-7 cutoff
+  period: 2026
+  input: {state_code: FL, age: 28, is_pregnant: true, medicaid_household_size: 29, medicaid_household_income: 343044}
+  output: {is_medicaid_eligible: false, is_chip_eligible: false}
+
+# $42,444.12 / 12 = $3,537.01, one cent above $3,337 + $109 + $91.
+- name: FL pregnancy one cent above the size-two cutoff
+  period: 2026
+  input: {state_code: FL, age: 28, is_pregnant: true, employment_income: 42444.12}
+  output: {medicaid_household_size: 2, is_medicaid_eligible: false}
+
+# Applicant and two expected children give size three. $53,556 / 12
+# = $4,463, the cutoff of $4,212 + $137 + $114.
+- name: FL pregnant applicant expecting twins at the size-three cutoff
+  period: 2026
+  input: {state_code: FL, age: 28, is_pregnant: true, current_pregnancies: 2, employment_income: 53556}
+  output: {medicaid_household_size: 3, is_medicaid_eligible: true}

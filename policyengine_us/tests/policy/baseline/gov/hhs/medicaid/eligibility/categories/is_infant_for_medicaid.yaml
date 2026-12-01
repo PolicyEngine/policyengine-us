@@ -315,3 +315,11 @@
   period: 2026
   input: {state_code: FL, age: 0, medicaid_household_size: 25, medicaid_household_income: 321318}
   output: {is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7, p. 1: $12,217 + 5 x $473 = $14,582 monthly FPL.
+# The rounded 6% and 5% amounts are $875 and $730. The cutoff is
+# $24,434 + 5 x $947 + $875 + $730 = $30,774. $369,300 / 12 = $30,775.
+- name: FL infant size 29 above the Appendix A-7 cutoff
+  period: 2026
+  input: {state_code: FL, age: 0, medicaid_household_size: 29, medicaid_household_income: 369300}
+  output: {is_medicaid_eligible: false, is_chip_eligible: true}

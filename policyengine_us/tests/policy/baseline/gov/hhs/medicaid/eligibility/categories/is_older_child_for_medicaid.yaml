@@ -386,8 +386,9 @@
   input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53412}
   output: {is_older_child_for_medicaid_fc: true}
 
-# Before either round-up, $16,248 + 2 x $630 + 5% x ($157,960 / 12)
-# is $18,166.17 to the cent. $217,993.20 / 12 = $18,166.10.
+# Appendix A-7 gives $12,217 + 2 x $473 = $13,163 monthly FPL.
+# $16,248 + 2 x $630 + 5% x $13,163 = $18,166.15 before rounding
+# the disregard up. $217,993.20 / 12 = $18,166.10.
 - name: FL older child at size 26 qualifies before rounding the disregard
   period: 2026
   input:
@@ -396,3 +397,27 @@
     medicaid_household_size: 26
     medicaid_household_income: 217993.20
   output: {is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7, p. 1: $12,217 + 11 x $473 = $17,420 monthly FPL.
+# The 5% disregard is $871. The cutoff is $16,248 + 11 x $630 + $871
+# = $24,049. $288,600 / 12 = $24,050.
+- name: FL older child size 35 above the Appendix A-7 cutoff
+  period: 2026
+  input: {state_code: FL, age: 18, medicaid_household_size: 35, medicaid_household_income: 288600}
+  output: {is_medicaid_eligible: false, is_chip_eligible: true}
+
+# $29,880 / 12 = $2,490. Florida's cutoff is $2,399 + $91 = $2,490.
+# Georgia's 138% limit rounds up from $21,640 x 1.38 / 12 to $2,489.
+- name: Florida and Georgia children in the same calculation
+  period: 2026
+  input:
+    people:
+      fl_child: {age: 6, medicaid_household_size: 2, medicaid_household_income: 29880}
+      ga_child: {age: 6, medicaid_household_size: 2, medicaid_household_income: 29880}
+    households:
+      florida: {members: [fl_child], state_code: FL}
+      georgia: {members: [ga_child], state_code: GA}
+  output:
+    people:
+      fl_child: {is_older_child_for_medicaid_fc: true}
+      ga_child: {is_older_child_for_medicaid_fc: false}

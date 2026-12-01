@@ -20,15 +20,6 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
-def _florida_medicaid_monthly_disregards(annual_fpg, includes_standard_disregard):
-    # Appendix A-7's rows imply that Florida rounds up the monthly FPG
-    # and then rounds up each applicable disregard separately.
-    monthly_fpg = np.ceil(annual_fpg / MONTHS_IN_YEAR)
-    magi_disregard = np.ceil(monthly_fpg * 5 / 100)
-    standard_disregard = np.ceil(monthly_fpg * 6 / 100)
-    return magi_disregard + includes_standard_disregard * standard_disregard
-
-
 def medicaid_income_eligible(
     person, period, parameters, income_limit, *, florida_category=None
 ):
@@ -90,24 +81,33 @@ def medicaid_income_eligible(
             table_size = np.clip(
                 household_size, florida.min_household_size, florida.max_household_size
             )
-            florida_limit = getattr(florida, florida_category)[table_size]
             additional_people = max_(household_size - florida.max_household_size, 0)
-            last_row_fpg = fpg(
-                florida.max_household_size, "CONTIGUOUS_US", period, parameters
-            )
-            includes_standard_disregard = florida_category != "older_child"
-            additional_disregards = _florida_medicaid_monthly_disregards(
-                annual_fpg, includes_standard_disregard
-            ) - _florida_medicaid_monthly_disregards(
-                last_row_fpg, includes_standard_disregard
-            )
+            listed_fpl = florida.fpl[table_size]
+            monthly_fpl = listed_fpl + additional_people * florida.additional_person.fpl
             additional_person = getattr(florida.additional_person, florida_category)
-            # The last row already includes the applicable disregards.
-            florida_limit = florida_limit + where(
-                additional_people > 0,
-                additional_people * additional_person + additional_disregards,
-                0,
+
+            # The table already includes each listed row's disregards. Extend
+            # them using Appendix A-7's separate whole-dollar round-ups.
+            magi_disregard = np.ceil(monthly_fpl * 5 / 100)
+            florida_limit = (
+                getattr(florida, florida_category)[table_size]
+                + additional_people * additional_person
+                + magi_disregard
+                - np.ceil(listed_fpl * 5 / 100)
             )
+            if florida_category != "older_child":
+                florida_limit += np.ceil(monthly_fpl * 6 / 100) - np.ceil(
+                    listed_fpl * 6 / 100
+                )
+            elif (
+                "is_pregnant_for_medicaid"
+                in parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+            ):
+                # 42 CFR 435.603(d)(4) reserves the MAGI disregard for the
+                # highest applicable standard. Pregnancy has the higher cutoff.
+                florida_limit -= where(
+                    person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
+                )
             monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.

@@ -31,10 +31,16 @@ max_household_size:
     unit: person
     label: Florida Medicaid maximum listed household size
 additional_person:
-  description: Florida adds these monthly amounts to the category income standards for each person beyond the last listed household size.
+  description: Florida adds these monthly amounts to 100% FPL and the category income standards for each person beyond the last listed household size.
   metadata:
     unit: currency-USD
     period: month
+  fpl:
+    description: Florida adds this amount to monthly 100% FPL for each additional person.
+    values:
+      2026-04-01: 473
+    metadata:
+      label: Florida Medicaid 100% FPL additional-person amount
   infant:
     description: Florida adds this amount to the monthly infant income standard for each additional person.
     values:
@@ -53,6 +59,64 @@ additional_person:
       2026-04-01: 876
     metadata:
       label: Florida Medicaid pregnancy additional-person amount
+fpl:
+  description: Florida uses these monthly 100% FPL amounts to determine Medicaid income disregards.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Florida Medicaid monthly 100% FPL
+    breakdown:
+      - range(1, 25)
+    breakdown_label:
+      - Household size
+  1:
+    2026-04-01: 1_330
+  2:
+    2026-04-01: 1_804
+  3:
+    2026-04-01: 2_277
+  4:
+    2026-04-01: 2_750
+  5:
+    2026-04-01: 3_224
+  6:
+    2026-04-01: 3_697
+  7:
+    2026-04-01: 4_170
+  8:
+    2026-04-01: 4_644
+  9:
+    2026-04-01: 5_117
+  10:
+    2026-04-01: 5_590
+  11:
+    2026-04-01: 6_064
+  12:
+    2026-04-01: 6_537
+  13:
+    2026-04-01: 7_010
+  14:
+    2026-04-01: 7_484
+  15:
+    2026-04-01: 7_957
+  16:
+    2026-04-01: 8_430
+  17:
+    2026-04-01: 8_904
+  18:
+    2026-04-01: 9_377
+  19:
+    2026-04-01: 9_850
+  20:
+    2026-04-01: 10_324
+  21:
+    2026-04-01: 10_797
+  22:
+    2026-04-01: 11_270
+  23:
+    2026-04-01: 11_744
+  24:
+    2026-04-01: 12_217
 infant:
   description: Florida limits infant MAGI to the monthly standard plus the standard and five-point MAGI disregards.
   metadata:
