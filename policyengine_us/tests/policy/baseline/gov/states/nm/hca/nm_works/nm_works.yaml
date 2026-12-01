@@ -63,3 +63,30 @@
     # Size 1 payment standard = $327
     # $327 - $0 = $327
     nm_works: 327
+
+- name: Fractional countable income is rounded down before computing the grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 12_000}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+  output:
+    # ($12,000 / 12 - $125) / 2 = $437.50. The grant is $439 - $437 = $2.
+    nm_works_countable_earned_income: 437.5
+    nm_works_countable_income: 437.5
+    nm_works: 2

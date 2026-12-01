@@ -106,3 +106,31 @@
   output:
     # $500 <= $663 = eligible
     nm_works_net_income_eligible: true
+
+- name: A parent at the net income standard is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 12_036}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+  output:
+    # ($12,036 / 12 - $125) / 2 = $439, equal to the $439 standard.
+    nm_works_countable_income: 439
+    nm_works_net_income_eligible: false
+    nm_works_eligible: false
+    nm_works: 0

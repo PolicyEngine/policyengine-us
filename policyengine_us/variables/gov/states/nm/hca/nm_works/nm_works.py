@@ -20,3 +20,10 @@ class nm_works(Variable):
         countable_income = spm_unit("nm_works_countable_income", period)
         benefit = max_(maximum_benefit - countable_income, 0)
         return min_(benefit, maximum_benefit)
+
+    def formula_2024_07_01(spm_unit, period, parameters):
+        # 8.102.620.9(B)(4) rounds net income down to whole dollars.
+        maximum_benefit = spm_unit("nm_works_maximum_benefit", period)
+        countable_income = np.floor(spm_unit("nm_works_countable_income", period))
+        benefit = max_(maximum_benefit - countable_income, 0)
+        return min_(benefit, maximum_benefit)

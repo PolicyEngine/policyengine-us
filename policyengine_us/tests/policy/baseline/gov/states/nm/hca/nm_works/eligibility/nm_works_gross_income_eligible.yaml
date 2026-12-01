@@ -121,3 +121,44 @@
     # 85% FPL for size 2: 0.85 * $1,643.33 = $1,396.83
     # $1,397 > $1,396.83 = ineligible
     nm_works_gross_income_eligible: false
+
+- name: A family at the September 2026 gross income limit qualifies.
+  period: 2026-09
+  input:
+    people:
+      parent1:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 24_636}
+      parent2:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 2_700}
+      child1:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+        childcare_expenses: {2026: 4_500}
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: {2026: NM}
+  output:
+    # ($24,636 + $2,700) / 12 = $2,278, exactly the size-four gross limit.
+    # Child care is $4,500 / 12 = $375, the sum of the $200 and $175 caps.
+    # Net income is ($2,053 - $225) / 2 + ($225 - $225) / 2 - $375 = $539.
+    # The grant is $663 - $539 = $124.
+    nm_works_gross_income: 2_278
+    nm_works_childcare_deduction: 375
+    nm_works_countable_income: 539
+    nm_works_gross_income_eligible: true
+    nm_works_eligible: true
+    nm_works: 124

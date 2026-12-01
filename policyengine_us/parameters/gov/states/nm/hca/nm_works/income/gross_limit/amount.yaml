@@ -1,0 +1,73 @@
+description: New Mexico limits monthly gross income to these published amounts by benefit group size.
+
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  label: New Mexico Works published gross income limit
+  reference:
+    - title: "New Mexico Register Volume XXXVI, Issue 18, 8.102.500.8(B) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/1a40cd6c-5441-4e22-b085-c7a9dbb3920c/8.102.500emergamend.pdf#page=1
+    - title: "New Mexico Register Volume XXXVII, Issue 6, 8.102.500.8(B) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/59c78d33-5ea4-4411-a9a9-da8ef623ef19/8.102.500amend.pdf#page=1
+    - title: "New Mexico Register Volume XXXVII, Issue 18, 8.102.500.8(B) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/0f3cff48-7b43-41a6-af47-41917b0a7de0/8.102.500emeramend.pdf#page=1
+
+# A null amount leaves the percentage-based limit in effect.
+brackets:
+  - threshold:
+      2025-10-01: 1
+    amount:
+      2015-01-01: null
+      2025-10-01: 1_109
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 2
+    amount:
+      2015-01-01: null
+      2025-10-01: 1_499
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 3
+    amount:
+      2015-01-01: null
+      2025-10-01: 1_888
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 4
+    amount:
+      2015-01-01: null
+      2025-10-01: 2_278
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 5
+    amount:
+      2015-01-01: null
+      2025-10-01: 2_667
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 6
+    amount:
+      2015-01-01: null
+      2025-10-01: 3_057
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 7
+    amount:
+      2015-01-01: null
+      2025-10-01: 3_447
+      2026-10-01: null
+  - threshold:
+      2025-10-01: 8
+    amount:
+      2015-01-01: null
+      2025-10-01: 3_836
+      2026-10-01: null
+  # A zero amount selects the percentage-based limit for larger groups.
+  - threshold:
+      2025-10-01: 9
+    amount:
+      2015-01-01: null
+      2025-10-01: 0
+      2026-10-01: null
