@@ -301,3 +301,19 @@
     # Payment standard size 2: $480
     # Benefit: 480 - 250 = $230
     wv_works: 230
+
+- name: Exclude a secondary pupil's wages from countable income
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, taxable_pension_income: 2160}
+      child: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # $7,200 / 12 = $600 in excluded earnings. $2,160 / 12 = $180.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 180
+    wv_works_eligible: true
+    # $480 - $180 = $300.
+    wv_works: 300

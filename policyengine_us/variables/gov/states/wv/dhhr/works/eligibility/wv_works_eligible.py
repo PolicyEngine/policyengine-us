@@ -10,7 +10,8 @@ class wv_works_eligible(Variable):
         "https://code.wvlegislature.gov/9-9-3/",
         # PDF pages 6, 13
         "https://bfa.wv.gov/media/39875/download?inline#page=6",
-        "https://bfa.wv.gov/media/40020/download?inline#page=587",
+        # PDF pages 334–337 and 587
+        "https://bfa.wv.gov/media/40020/download?inline#page=334",
     )
     defined_for = StateCode.WV
 
@@ -19,19 +20,27 @@ class wv_works_eligible(Variable):
         p = parameters(period)
         works = p.gov.states.wv.dhhr.works
         gross_income_eligible = spm_unit("wv_works_income_eligible", period)
-        size = spm_unit("spm_unit_size", year)
-        capped_size = min_(size, works.max_household_size)
+        size = spm_unit("wv_works_assistance_group_size", period)
+        capped_size = np.clip(size, 1, works.max_household_size)
         payment_standard = works.payment_standard.amount[capped_size]
         countable_income = spm_unit("wv_works_countable_income", period)
-        net_income_eligible = countable_income <= payment_standard
+        # Step 9 leaves equality unstated. At equality the model allows a $0 grant.
+        net_income_eligible = np.round(countable_income, 2) <= payment_standard
 
         tanf_child_ages = p.gov.hhs.tanf.cash.eligibility.age_limit
-        age = spm_unit.members("age", year)
-        in_secondary_school = spm_unit.members("is_in_secondary_school", year)
-        age_limit = where(
-            in_secondary_school, tanf_child_ages.student, tanf_child_ages.non_student
+        person = spm_unit.members
+        age = person("monthly_age", period)
+        full_time_secondary = person("is_in_secondary_school", year) & person(
+            "is_full_time_student", year
         )
-        has_dependent_child = spm_unit.any(age < age_limit)
+        age_limit = where(
+            full_time_secondary, tanf_child_ages.student, tanf_child_ages.non_student
+        )
+        has_relative = person("wv_works_has_specified_relative", period)
+        emancipated = person("wv_works_is_emancipated", period)
+        has_dependent_child = spm_unit.any(
+            (age < age_limit) & has_relative & ~emancipated
+        )
 
         resources_eligible = spm_unit("wv_works_resources_eligible", period)
         # Immigration eligibility per WV IMM Chapter 18
@@ -40,6 +49,7 @@ class wv_works_eligible(Variable):
         )
         return (
             gross_income_eligible
+            & (size > 0)
             & net_income_eligible
             & has_dependent_child
             & resources_eligible
