@@ -8,6 +8,8 @@ class hi_tanf_maximum_benefit(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        # HAR §§ 17-678-3.01 and 17-678-5, PDF pages 7-8.
+        "https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7",
         "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=22",
     )
     defined_for = StateCode.HI
@@ -15,11 +17,7 @@ class hi_tanf_maximum_benefit(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.hi.dhs.tanf
 
-        unit_size = spm_unit("spm_unit_size", period)
-        capped_size = min_(unit_size, p.max_unit_size)
-
-        # Standard of Need (SON) = 100% of 2006 Hawaii FPG.
-        son = p.standard_of_need.amount[capped_size]
+        son = spm_unit("hi_tanf_standard_of_need", period)
 
         # Standard of Assistance (SOA) = SON × the standard-of-assistance
         # rate (48% per HI TANF State Plan 11.1; raised to 62% effective
@@ -35,4 +33,5 @@ class hi_tanf_maximum_benefit(Variable):
         # benefit receipt, so the steady-state mandatory-work convention is
         # applied by default — this matches the figure reported by CBPP and
         # the Urban Welfare Rules Database for cross-state benefit comparison.
-        return soa * (1 - p.standard_of_assistance.mandatory_work_reduction)
+        reduced_soa = soa * (1 - p.standard_of_assistance.mandatory_work_reduction)
+        return np.floor(np.round(reduced_soa, 2))

@@ -1,13 +1,5 @@
-# Unit tests for hi_tanf variable
-# Tests benefit calculation: SOA - Countable Income (floor at 0)
-# SOA = 48% of Standard of Need
-# Source: HRS Section 346-53; Hawaii TANF State Plan
-
-# SOA values by household size (48% of SON):
-# 1 person: $450.72
-# 2 people: $607.20
-# 3 people: $763.20
-# 4 people: $919.68
+# Hawaii TANF rounds the monthly payment down and issues it at $10 or more.
+# HAR 17-680-7(d)-(e).
 
 - name: Case 1, ineligible gets zero benefit.
   period: 2024-01
@@ -27,8 +19,8 @@
     hi_tanf_maximum_benefit: 607.2
     hi_tanf_countable_income: 0
   output:
-    # Benefit = 607.2 - 0 = 607.2
-    hi_tanf: 607.2
+    # floor(607.2 - 0) = 607
+    hi_tanf: 607
 
 - name: Case 3, eligible with some income gets partial benefit.
   period: 2024-01
@@ -38,8 +30,8 @@
     hi_tanf_maximum_benefit: 763.2
     hi_tanf_countable_income: 300
   output:
-    # Benefit = 763.2 - 300 = 463.2
-    hi_tanf: 463.2
+    # floor(763.2 - 300) = 463
+    hi_tanf: 463
 
 - name: Case 4, eligible but income equals SOA gets zero.
   period: 2024-01
@@ -71,8 +63,8 @@
     hi_tanf_maximum_benefit: 450.72
     hi_tanf_countable_income: 100
   output:
-    # Benefit = 450.72 - 100 = 350.72
-    hi_tanf: 350.72
+    # floor(450.72 - 100) = 350
+    hi_tanf: 350
 
 - name: Case 7, family of four with partial benefit.
   period: 2024-01
@@ -82,5 +74,61 @@
     hi_tanf_maximum_benefit: 919.68
     hi_tanf_countable_income: 400
   output:
-    # Benefit = 919.68 - 400 = 519.68
-    hi_tanf: 519.68
+    # floor(919.68 - 400) = 519
+    hi_tanf: 519
+
+- name: January 2026 parent and child with $617 of monthly countable income.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 617
+  output:
+    # floor(1265 × 0.62 × 0.80) = 627. 627 - 617 = 10, which meets the minimum.
+    hi_tanf: 10
+
+- name: January 2026 parent and child with $618 of monthly countable income.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 618
+  output:
+    # floor(1265 × 0.62 × 0.80) = 627. 627 - 618 = 9, which is below the $10 minimum.
+    hi_tanf: 0
+
+- name: January 2026 parent and child with $627 of monthly countable income.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 627
+  output:
+    # floor(1265 × 0.62 × 0.80) = 627. 627 - 627 = 0.
+    hi_tanf: 0
+
+- name: January 2026 parent and child with $616.25 of monthly countable income.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 616.25
+  output:
+    # floor(1265 × 0.62 × 0.80) = 627. floor(627 - 616.25) = floor(10.75) = 10.
+    hi_tanf: 10
+
+- name: Hawaii TANF preserves a whole-dollar payment despite float32 noise.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    hi_tanf_eligible: true
+    hi_tanf_countable_income: 616.00006
+  output:
+    # floor(1265 × 0.62 × 0.80) = 627. The difference rounds to $11.00
+    # at cents precision, so the payment is $11.
+    hi_tanf: 11

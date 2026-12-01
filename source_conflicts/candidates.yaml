@@ -4055,6 +4055,60 @@ candidates:
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
     would reopen this under the agency-breaks-ties principle if the text leaves the question open. Short excerpts are
     in source_conflicts/sources/us-hi/.
+- id: us-hi:tanf-standard-of-assistance-rounding
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: How is the 62 percent Standard of Assistance rounded for continuing Hawaii TANF households subject to the work reduction?
+  sources:
+  - kind: regulation
+    citation: Hawaii Administrative Rules §§ 17-678-3.01 and 17-678-5, PDF pages 7–8
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7
+  - kind: regulation
+    citation: Hawaii Administrative Rules § 17-680-7(d), PDF page 5
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=5
+  - kind: guidance
+    citation: Hawaii DHS 2025 TANF Report to the Thirty-Third Legislature, PDF page 5
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/RYamane_2025-HRS-Sect-346-51.5-TANF-Legislative-Report-DHS-BESSD-signed.pdf#page=5
+  readings:
+    statute: The Standard of Assistance rounds down after applying the assistance rate and the work reduction. The payment also rounds down.
+    other: The legislative report gives a continuing family of three with no income $789 after the March 2025 rate increase.
+  example: A continuing work-eligible family of three with no income has $1,590 × 0.62 × 0.80 = $788.64 before rounding. The adopted rules give $788.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf_maximum_benefit.py
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf.py
+    prs: []
+  state: unreviewed
+- id: us-hi:tanf-standard-of-need-large-unit-rounding
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: How is the Standard of Need calculated for Hawaii TANF units with more than eight members?
+  sources:
+  - kind: regulation
+    citation: Hawaii Administrative Rules § 17-678-4(a), PDF pages 7–8
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7
+  - kind: guidance
+    citation: U.S. Department of Health and Human Services 2006 Poverty Guidelines, Hawaii column
+    url: https://aspe.hhs.gov/2006-hhs-poverty-guidelines
+  - kind: plan
+    citation: Hawaii TANF State Plan § 11.1, effective October 1, 2023, PDF page 22
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=22
+  readings:
+    statute: Add the annual guideline increment for each additional person, divide the resulting annual guideline by twelve, and round down.
+    other: Using the state plan table's $326 as a fixed monthly increment adds $326 per person to the eight-person standard.
+  example: The annual guideline for eleven people is $38,640 + 3 × $3,910. This gives $4,197 monthly under the adopted rule. Adding $326 three times to $3,220 gives $4,198.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf_standard_of_need.py
+    - policyengine_us/parameters/gov/states/hi/dhs/tanf/standard_of_need/additional_person.yaml
+    prs: []
+  state: unreviewed
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:

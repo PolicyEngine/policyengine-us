@@ -1,20 +1,8 @@
-# Integration tests for Hawaii TANF
-# Tests the complete pipeline from gross income through benefit calculation
-#
-# Hawaii TANF Key Values:
-# - Standard of Need (SON): 100% of 2006 Hawaii FPL (frozen)
-# - Gross Income Limit: 185% of SON
-# - Standard of Assistance (SOA): 48% of SON
-#
-# Income Standards by Household Size:
-# | Size | SON    | Gross Limit (185%) | SOA (48%) |
-# |------|--------|-------------------|-----------|
-# | 1    | $939   | $1,737            | $450.72   |
-# | 2    | $1,265 | $2,340            | $607.20   |
-# | 3    | $1,590 | $2,941            | $763.20   |
-# | 4    | $1,916 | $3,544            | $919.68   |
-# | 5    | $2,242 | $4,147            | $1,076.16 |
-#
+# Hawaii TANF eligibility and payments.
+# The gross limit is 185% of the Standard of Need. In January 2024, the
+# Standard of Assistance uses the 48% rate and the continuing 20% work reduction.
+# Both the Standard of Assistance and the payment round down to whole dollars.
+
 # Earned Income Deductions (applied in order):
 # 1. 20% standard deduction from gross earned
 # 2. $200 flat rate deduction
@@ -50,10 +38,10 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 0
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # floor(1265 × 0.48 × 0.80) = 485 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    hi_tanf: 485.76
+    hi_tanf: 485
 
 - name: Case 2, single parent with child, moderate earned income.
   period: 2024-01
@@ -89,11 +77,11 @@
     # Step 3: 55% = 1_000 * 0.55 = 550, After: 1_000 - 550 = 450
     hi_tanf_countable_earned_income: 450
     hi_tanf_countable_income: 450
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # floor(1265 × 0.48 × 0.80) = 485 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Benefit = 485.76 - 450 = 35.76
-    hi_tanf: 35.76
+    # Benefit = 485 - 450 = 35
+    hi_tanf: 35
 
 - name: Case 3, family of 3 with income exceeding SOA.
   period: 2024-01
@@ -132,10 +120,10 @@
     # Step 3: 55% = 990, After: 810
     hi_tanf_countable_earned_income: 810
     hi_tanf_countable_income: 810
-    # SOA = 1590 × 0.48 × 0.80 = 610.56 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 610.56
+    # floor(1590 × 0.48 × 0.80) = 610 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 610
     hi_tanf_eligible: true
-    # Benefit = max(610.56 - 810, 0) = 0 (countable income exceeds SOA)
+    # Benefit = max(610 - 810, 0) = 0 (countable income exceeds SOA)
     hi_tanf: 0
 
 - name: Case 4, family of 3 over gross income limit.
@@ -200,11 +188,11 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 400
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # floor(1265 × 0.48 × 0.80) = 485 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Benefit = 485.76 - 400 = 85.76
-    hi_tanf: 85.76
+    # Benefit = 485 - 400 = 85
+    hi_tanf: 85
 
 - name: Case 6, family with both earned and unearned income.
   period: 2024-01
@@ -245,11 +233,11 @@
     hi_tanf_countable_earned_income: 270
     # Total countable = 270 + 300 = 570
     hi_tanf_countable_income: 570
-    # SOA = 1590 × 0.48 × 0.80 = 610.56 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 610.56
+    # floor(1590 × 0.48 × 0.80) = 610 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 610
     hi_tanf_eligible: true
-    # Benefit = 610.56 - 570 = 40.56
-    hi_tanf: 40.56
+    # Benefit = 610 - 570 = 40
+    hi_tanf: 40
 
 - name: Case 7, child care expenses do not reduce countable income in full pipeline.
   period: 2024-01
@@ -290,11 +278,11 @@
     # No dependent care deduction: 450
     hi_tanf_countable_earned_income: 450
     hi_tanf_countable_income: 450
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # floor(1265 × 0.48 × 0.80) = 485 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Benefit = 485.76 - 450 = 35.76
-    hi_tanf: 35.76
+    # Benefit = 485 - 450 = 35
+    hi_tanf: 35
 
 - name: Case 8, single person with no income.
   period: 2024-01
@@ -319,8 +307,8 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 0
-    # SOA = 939 × 0.48 × 0.80 = 360.576 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 360.576
+    # floor(939 × 0.48 × 0.80) = 360 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 360
     # Note: Demographic eligibility requires a minor child
     hi_tanf_eligible: false
     hi_tanf: 0
@@ -374,8 +362,59 @@
     hi_tanf_countable_earned_income: 630
     # Total countable = 630 + 200 = 830
     hi_tanf_countable_income: 830
-    # SOA = 2242 × 0.48 × 0.80 = 860.928 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 860.928
+    # floor(2242 × 0.48 × 0.80) = 860 (continuing mandatory-work household)
+    hi_tanf_maximum_benefit: 860
     hi_tanf_eligible: true
-    # Benefit = 860.928 - 830 = 30.928
-    hi_tanf: 30.928
+    # Benefit = 860 - 830 = 30
+    hi_tanf: 30
+
+- name: Family of 10 with no income in January 2026.
+  period: 2026-01
+  input:
+    people:
+      adult1: {age: 35}
+      adult2: {age: 33}
+      child1: {age: 1, is_tax_unit_dependent: true}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+      child4: {age: 4, is_tax_unit_dependent: true}
+      child5: {age: 5, is_tax_unit_dependent: true}
+      child6: {age: 6, is_tax_unit_dependent: true}
+      child7: {age: 7, is_tax_unit_dependent: true}
+      child8: {age: 8, is_tax_unit_dependent: true}
+    households:
+      household:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: HI
+  output:
+    # floor((38640 + 2 × 3910) / 12) = 3871.
+    # floor(3871 × 0.62 × 0.80) = 1920; with no income, the grant is 1920.
+    hi_tanf_maximum_benefit: 1920
+    hi_tanf: 1920
+    hi_tanf_standard_of_need: 3871
+
+- name: Family of 11 with no income in January 2026.
+  period: 2026-01
+  input:
+    people:
+      adult1: {age: 35}
+      adult2: {age: 33}
+      child1: {age: 1, is_tax_unit_dependent: true}
+      child2: {age: 2, is_tax_unit_dependent: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+      child4: {age: 4, is_tax_unit_dependent: true}
+      child5: {age: 5, is_tax_unit_dependent: true}
+      child6: {age: 6, is_tax_unit_dependent: true}
+      child7: {age: 7, is_tax_unit_dependent: true}
+      child8: {age: 8, is_tax_unit_dependent: true}
+      child9: {age: 9, is_tax_unit_dependent: true}
+    households:
+      household:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: HI
+  output:
+    # floor((38640 + 3 × 3910) / 12) = 4197.
+    # floor(4197 × 0.62 × 0.80) = 2081; with no income, the grant is 2081.
+    hi_tanf_maximum_benefit: 2081
+    hi_tanf: 2081
+    hi_tanf_standard_of_need: 4197

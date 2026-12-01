@@ -206,3 +206,53 @@
   output:
     # 1737.16 > 1737.15 = ineligible
     hi_tanf_gross_income_eligible: false
+
+- name: Nine people with $6,559 of monthly gross income.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 9
+    hi_tanf_gross_income: 6_559
+  output:
+    # floor((38640 + 3910) / 12) = 3545. 6559 > 3545 × 1.85 = 6558.25.
+    hi_tanf_gross_income_eligible: false
+    hi_tanf_standard_of_need: 3_545
+
+- name: Ten people on either side of the gross-income limit.
+  period: 2026-01
+  input:
+    people:
+      adult1: {age: 35}
+      adult2: {age: 33}
+      child1: {age: 8}
+      child2: {age: 7}
+      child3: {age: 6}
+      child4: {age: 5}
+      child5: {age: 4}
+      child6: {age: 3}
+      child7: {age: 2}
+      child8: {age: 1}
+    households:
+      household:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: HI
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 2
+          min: 7_161
+          max: 7_162
+          index: 0
+  output:
+    # floor((38640 + 2 × 3910) / 12) = 3871.
+    # 7161 < 3871 × 1.85 = 7161.35 < 7162.
+    hi_tanf_gross_income_eligible: [true, false]
+
+- name: Eleven people with $7,764 of monthly gross income.
+  period: 2026-01
+  input:
+    state_code: HI
+    spm_unit_size: 11
+    hi_tanf_gross_income: 7_764
+  output:
+    # floor((38640 + 3 × 3910) / 12) = 4197. 7764 < 4197 × 1.85 = 7764.45.
+    hi_tanf_gross_income_eligible: true
