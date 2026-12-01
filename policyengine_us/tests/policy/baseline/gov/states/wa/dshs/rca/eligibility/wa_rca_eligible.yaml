@@ -140,3 +140,88 @@
     # Override bypasses the RCA immigration gate and TANF/SFA mutex so all
     # 3 cash-assistance programs can be displayed alongside each other.
     wa_rca_eligible: true
+
+- name: Full-time college student within the RCA window
+  period: 2026-11
+  input:
+    age: {"2026": 25}
+    state_code: {"2026": WA}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0}
+    is_full_time_college_student: {"2026": true}
+  output:
+    # One refugee minus one excluded student leaves zero eligible members and $0 RCA.
+    wa_rca_eligible: false
+    wa_rca: 0
+
+- name: Refugee within the RCA window with authorized SSI
+  period: 2026-11
+  input:
+    age: {"2026": 70}
+    state_code: {"2026": WA}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0}
+    ssi: {"2026-11": 994}
+  output:
+    # One refugee minus one SSI recipient leaves zero eligible members and $0 RCA.
+    wa_rca_eligible: false
+    wa_rca: 0
+
+- name: Refugee couple when the second spouse starts receiving SSI
+  period: 2026-11
+  input:
+    people:
+      first_spouse:
+        age: {"2026": 70}
+        immigration_status: {"2026": REFUGEE}
+        years_since_us_entry: {"2026": 0}
+        ssi: {"2026-11": 994, "2026-12": 500}
+      second_spouse:
+        age: {"2026": 70}
+        immigration_status: {"2026": REFUGEE}
+        years_since_us_entry: {"2026": 0}
+        ssi: {"2026-11": 0, "2026-12": 500}
+    marital_units:
+      couple:
+        members: [first_spouse, second_spouse]
+    spm_units:
+      unit:
+        members: [first_spouse, second_spouse]
+    households:
+      household:
+        members: [first_spouse, second_spouse]
+        state_code: {"2026": WA}
+  output:
+    # November: 2 - 1 = 1 eligible member, so $570 - $0 = $570 for the unit.
+    # December: 2 - 2 = 0 eligible members, so the grant is $0.
+    wa_rca_eligible: {"2026-11": true, "2026-12": false}
+    wa_rca: {"2026-11": 570, "2026-12": 0}
+
+- name: The display flag still excludes full-time students and SSI recipients
+  period: 2026-11
+  input:
+    people:
+      student:
+        age: {"2026": 25}
+        is_full_time_college_student: {"2026": true}
+      recipient:
+        age: {"2026": 70}
+        ssi: {"2026-11": 994}
+    spm_units:
+      student_unit:
+        members: [student]
+        wa_show_all_cash_assistance_programs: true
+      recipient_unit:
+        members: [recipient]
+        wa_show_all_cash_assistance_programs: true
+    households:
+      student_household:
+        members: [student]
+        state_code: {"2026": WA}
+      recipient_household:
+        members: [recipient]
+        state_code: {"2026": WA}
+  output:
+    # Each unit has one excluded member, leaving zero eligible members and $0 RCA.
+    wa_rca_eligible: [false, false]
+    wa_rca: [0, 0]
