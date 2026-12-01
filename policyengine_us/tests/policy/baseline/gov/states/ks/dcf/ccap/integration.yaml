@@ -627,3 +627,57 @@
     # capped at the $750 expense -> $750, NOT $750 + $5,000.
     ks_ccap_family_share: 0
     ks_ccap: 750
+
+- name: Case 15, direct child support brings the family above the income limit.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input: &direct_support_household
+    people:
+      person1:
+        age: {2026: 30}
+        employment_income: {2026: 63_600}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026-05: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9_000}
+        child_support_received: {2026: 2_400}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit: &direct_support_spm_unit
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_000}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
+  output:
+    # ($63,600 + $2,400) / 12 = $5,500. The May F-1 limit is $5,439
+    # for two people, so the family is ineligible and receives $0.
+    ks_ccap_countable_income: 5_500
+    ks_ccap_income_eligible: false
+    ks_ccap_eligible: false
+    ks_ccap: 0
+
+- name: Case 16, a TANF family receiving direct child support owes no family share.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    <<: *direct_support_household
+    spm_units:
+      spm_unit:
+        <<: *direct_support_spm_unit
+        is_tanf_enrolled: {2026-05: true}
+  output:
+    # ($63,600 + $2,400) / 12 = $5,500. Under KEESM 7540 and 7541,
+    # TANF enrollment exempts the family from the income test and family share.
+    ks_ccap_countable_income: 5_500
+    ks_ccap_income_eligible: true
+    ks_ccap_eligible: true
+    ks_ccap_family_share: 0

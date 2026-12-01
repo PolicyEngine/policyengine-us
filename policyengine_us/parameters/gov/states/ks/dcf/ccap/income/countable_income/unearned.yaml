@@ -21,8 +21,6 @@ values:
     # KS-specific exclusions:
     # - ssi: exempt for child care (KEESM 6410 SSI, "All Programs Except Food
     #   Assistance"). Contrast WV, which counts SSI.
-    # - child_support_received: exempt when assigned to DCF (KEESM 6410 Child
-    #   Support).
     # - tanf: countable in principle, but excluded here to avoid a circular
     #   dependency:
     #     ks_ccap_countable_income -> tanf -> (TANF child-care deduction)
@@ -31,6 +29,22 @@ values:
     #   The is_tanf_enrolled bypass in ks_ccap_income_eligible already makes
     #   TANF-active families categorically income-eligible.
 
+  2026-04-01:
+    - social_security
+    - total_unemployment_compensation
+    - workers_compensation
+    - pension_income
+    - military_retirement_income
+    - alimony_income
+    # KEESM 6220(4) counts current support paid directly to the household.
+    # KEESM 6410 generally exempts support assigned to DCF. TANF enrollment
+    # bypasses the CCAP income test and gives the family a $0 share.
+    - child_support_received
+    - rental_income
+    - veterans_benefits
+    - dividend_income
+    - interest_income
+
 metadata:
   unit: list
   period: year
@@ -38,5 +52,7 @@ metadata:
   reference:
     - title: KEESM 6200 (Unearned Income)
       href: https://content.dcf.ks.gov/ees/keesm/Current/keesm6200.htm
+    - title: Kansas Economic and Employment Services Manual 6220(4) (April 2026)
+      href: https://content.dcf.ks.gov/ees/KEESM/Robo04-26/Robo_04_01_26/keesm6220.htm#4
     - title: KEESM 6410 (Income Exemptions)
       href: https://content.dcf.ks.gov/ees/keesm/Current/keesm6410.htm
