@@ -83,3 +83,59 @@
   output:
     # The federal election controls. DC uses its $15,000 single standard deduction.
     dc_deduction_joint: 15_000
+
+- name: Mortgage subtotal plus a separate investment interest carryforward
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 150_000
+    taxable_interest_income: 35_000
+    salt_deduction: 10_000
+    deductible_interest_expense: 20_000
+    investment_interest_expense: 0
+    dc_investment_interest_deduction: 30_000
+  output:
+    # Schedule A includes $20,000 of mortgage interest and $30,000 of
+    # carryforward. DC excludes SALT. Tax is $3,500 + 8.5% x $75,000.
+    dc_itemized_deductions: 50_000
+    dc_deduction_joint: 50_000
+    dc_income_tax_before_credits: 9_875
+
+- name: Reported Schedule A interest with undisclosed mortgage composition
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 180_000
+    investment_interest_expense: 20_000
+    interest_deduction: 20_000
+    salt_deduction: 10_000
+  output:
+    # With no allowable investment interest, assume all $20,000 of reported
+    # Schedule A interest is mortgage interest. Federal deductions are $30,000.
+    # DC excludes SALT. Tax is $3,500 + 8.5% x ($180,000 - $20,000 - $60,000).
+    dc_investment_interest_deduction: 0
+    dc_itemized_deductions: 20_000
+    dc_deduction_joint: 20_000
+    dc_income_tax_before_credits: 12_000
+
+- name: Gross federal subtotal includes disallowed investment interest
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 180_000
+    investment_interest_expense: 50_000
+    salt_deduction: 10_000
+    total_itemized_taxable_income_deductions: 60_000
+  output:
+    # $60,000 - $50,000 of disallowed interest = $10,000, below the
+    # $15,750 federal standard deduction. DC itemized deductions are $0.
+    # DC tax is $3,500 + 8.5% x ($180,000 - $15,000 - $60,000).
+    dc_itemized_deductions: 0
+    dc_deduction_joint: 15_000
+    dc_income_tax_before_credits: 12_425

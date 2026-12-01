@@ -401,6 +401,27 @@
     dc_investment_interest_deduction: 5_000
     dc_itemized_deductions: 25_000
 
+- name: Unclassified short-term gains count as investment gains
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    state_code: DC
+    employment_income: 150_000
+    taxable_interest_income: 5_000
+    short_term_capital_gains: 20_000
+    investment_interest_expense: 15_000
+    charitable_deduction: 20_000
+    salt_deduction: 10_000
+  output:
+    # With no property classification, $5,000 + $20,000 supports all
+    # $15,000 of expense. Add $20,000 of gifts and exclude SALT in DC.
+    dc_investment_interest_deduction: 15_000
+    dc_itemized_deductions: 35_000
+    dc_deduction_joint: 35_000
+    # $3,500 + 8.5% x ($175,000 - $35,000 - $60,000).
+    dc_income_tax_before_credits: 10_300
+
 - name: Separate filer one dollar below the threshold
   period: 2025
   absolute_error_margin: 0.02
@@ -532,3 +553,95 @@
     # DC retains $57,000 - $3,621.62 = $53,378.38 at the DC threshold.
     itemized_taxable_income_deductions_reduction: 3_621.62
     dc_itemized_deductions: 53_378.38
+
+- name: Fresh short-term investment gains after a personal-use gain
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age:
+      2025: 40
+      2026: 40
+    state_code:
+      2025: DC
+      2026: DC
+    employment_income:
+      2025: 180_000
+      2026: 180_000
+    short_term_capital_gains:
+      2025: 20_000
+      2026: 10_000
+    short_term_noninvestment_capital_gains:
+      2025: 20_000
+    investment_interest_expense:
+      2025: 15_000
+      2026: 15_000
+    charitable_deduction:
+      2025: 20_000
+      2026: 20_000
+    salt_deduction:
+      2025: 10_000
+      2026: 10_000
+  output:
+    # The 2025 personal-use gain does not count toward Form 4952.
+    # The fresh $10,000 gain in 2026 supports $10,000 of interest.
+    dc_investment_interest_deduction:
+      2025: 0
+      2026: 10_000
+    short_term_noninvestment_capital_gains:
+      2025: 20_000
+      2026: 0
+    # Add $20,000 of gifts to the allowable interest and exclude SALT.
+    dc_itemized_deductions:
+      2025: 20_000
+      2026: 30_000
+    dc_deduction_joint:
+      2025: 20_000
+      2026: 30_000
+    # $3,500 + 8.5% x ($200,000 - $20,000 - $60,000) in 2025.
+    # $3,500 + 8.5% x ($190,000 - $30,000 - $60,000) in 2026.
+    dc_income_tax_before_credits:
+      2025: 13_700
+      2026: 12_000
+
+- name: Fresh long-term investment gains after a personal-use gain
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    age:
+      2025: 40
+      2026: 40
+    state_code:
+      2025: DC
+      2026: DC
+    employment_income:
+      2025: 180_000
+      2026: 180_000
+    long_term_capital_gains:
+      2025: 20_000
+      2026: 10_000
+    long_term_noninvestment_capital_gains:
+      2025: 20_000
+    investment_income_elected_form_4952:
+      2026: 10_000
+    investment_interest_expense:
+      2026: 15_000
+    charitable_deduction:
+      2026: 20_000
+    salt_deduction:
+      2026: 10_000
+  output:
+    # The taxpayer elects to count the full $10,000 investment gain.
+    # Form 4952 allows min($15,000, $10,000) of investment interest.
+    dc_investment_interest_deduction:
+      2026: 10_000
+    long_term_noninvestment_capital_gains:
+      2025: 20_000
+      2026: 0
+    # $20,000 of gifts plus $10,000 of interest, with no SALT in DC.
+    dc_itemized_deductions:
+      2026: 30_000
+    dc_deduction_joint:
+      2026: 30_000
+    # $3,500 + 8.5% x ($190,000 - $30,000 - $60,000).
+    dc_income_tax_before_credits:
+      2026: 12_000

@@ -8,6 +8,12 @@ class dc_deduction_joint(Variable):
     value_type = float
     entity = TaxUnit
     label = "DC deduction for each tax unit"
+    documentation = (
+        "DC follows a supplied federal deduction election. When inferring the "
+        "election, a supplied total_itemized_taxable_income_deductions is "
+        "assumed to be before section 68 and to include the same interest as "
+        "interest_deduction."
+    )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.DC
@@ -32,11 +38,17 @@ class dc_deduction_joint(Variable):
             if np.any(interest_adjustment != 0):
                 # Infer the federal election with allowable Schedule A interest.
                 interest = tax_unit("interest_deduction", period)
+                overrides = {"interest_deduction": interest + interest_adjustment}
+                subtotal = "total_itemized_taxable_income_deductions"
+                if has_input_for_period(simulation, subtotal, period):
+                    overrides[subtotal] = (
+                        tax_unit(subtotal, period) + interest_adjustment
+                    )
                 federal_return = get_override_branch(
                     simulation,
                     "dc_federal_itemization",
                     period,
-                    {"interest_deduction": interest + interest_adjustment},
+                    overrides,
                 )
                 itemizes = federal_return.calculate("tax_unit_itemizes", period)
             else:

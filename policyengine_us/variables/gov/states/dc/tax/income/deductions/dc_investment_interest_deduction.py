@@ -13,11 +13,16 @@ class dc_investment_interest_deduction(Variable):
     defined_for = StateCode.DC
     documentation = (
         "The federal Schedule A line 9 deduction. The formula uses current "
-        "expenses and modeled portfolio income. Use the noninvestment capital "
-        "gain inputs to identify gains and losses on property such as personal-use "
-        "assets. Enter the allowable line 9 "
-        "amount directly when it includes a Form 4952 carryforward or other "
-        "amounts outside the modeled inputs."
+        "expenses and modeled portfolio income. Schedule D gains and losses "
+        "are treated as investment gains and losses unless the annual "
+        "noninvestment capital gain inputs identify them separately. Enter "
+        "the allowable line 9 amount directly when it includes a Form 4952 "
+        "carryforward or other amounts outside the modeled inputs. A "
+        "deductible_interest_expense subtotal is assumed to include current "
+        "investment expense and to exclude a separately reported carryforward. "
+        "A reported interest_deduction with undisclosed mortgage interest is "
+        "assumed to include allowable investment interest up to the reported "
+        "total, with any balance treated as mortgage interest."
     )
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(c)(2)(B)(ii)(II)",
@@ -81,11 +86,20 @@ def dc_investment_interest_adjustment(tax_unit, period, allowable_interest):
         period,
         ["deductible_mortgage_interest", "deductible_mortgage_insurance_premiums"],
     )
-    # The balance after mortgage interest can already reflect the cap or a
-    # carryforward. Limit it to the investment interest supported by the inputs.
+    max_included = max_(0, raw_interest)
+    simulation = tax_unit.simulation
+    if has_input_for_period(simulation, "interest_deduction", period):
+        mortgage_disclosed = (mortgage_interest != 0) | has_input_for_period(
+            simulation, "deductible_mortgage_interest", period
+        )
+        max_included = where(
+            mortgage_disclosed,
+            max_(raw_interest, allowable_interest),
+            allowable_interest,
+        )
     included_interest = np.clip(
         federal_interest - mortgage_interest,
         min_(0, raw_interest),
-        max_(raw_interest, allowable_interest),
+        max_included,
     )
     return allowable_interest - included_interest

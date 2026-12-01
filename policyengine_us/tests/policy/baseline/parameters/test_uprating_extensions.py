@@ -17,7 +17,10 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from policyengine_core.variables.variable import QuantityType
 
 from policyengine_us.system import system
-from policyengine_us.tools.default_uprating import NO_DEFAULT_UPRATING_VARIABLES
+from policyengine_us.tools.default_uprating import (
+    ANNUAL_GAIN_CLASSIFICATION_INPUTS,
+    NO_DEFAULT_UPRATING_VARIABLES,
+)
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
@@ -313,13 +316,17 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 
 def test_float_dollar_inputs_have_long_run_upraters():
     """Every float USD input should have a resolvable non-flat 2100 uprater,
-    except the stocks default_uprating.py deliberately holds at their dataset
-    value."""
+    except held balances and tax-year gain classifications."""
     missing = []
     unresolvable = []
     flat = []
 
     for variable in system.variables.values():
+        if variable.name in ANNUAL_GAIN_CLASSIFICATION_INPUTS:
+            assert variable.is_input_variable(), variable.name
+            assert variable.uprating is None, variable.name
+            assert variable.calculate_output is not None, variable.name
+            continue
         if not (
             variable.is_input_variable()
             and variable.value_type is float
