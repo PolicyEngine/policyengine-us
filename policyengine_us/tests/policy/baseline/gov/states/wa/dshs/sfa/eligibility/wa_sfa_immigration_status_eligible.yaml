@@ -101,3 +101,40 @@
     wa_sfa_eligible: true
     # Two-person payment standard minus countable income = $570 - $0 = $570.
     wa_sfa: 570
+
+- name: The TPS route starts in August 2011.
+  period: 2011-08
+  input: &tps_2011
+    state_code: {"2011": WA}
+    immigration_status: {"2011": TPS}
+  output:
+    # August 29 falls in the August benefit month.
+    wa_sfa_immigration_status_eligible: true
+
+- name: The TPS route has not started in July 2011.
+  period: 2011-07
+  input: *tps_2011
+  output:
+    # July 31 precedes August 29.
+    wa_sfa_immigration_status_eligible: false
+
+- name: TPS with comparable cash benefits from another state fails WA residency.
+  period: 2026-10
+  input:
+    state_code: {"2026": WA}
+    immigration_status: {"2026": TPS}
+    wa_sfa_meets_residency_requirements: false
+  output:
+    # Receiving comparable cash benefits from Oregon this month bars SFA.
+    wa_sfa_immigration_status_eligible: false
+
+- name: TPS with ongoing qualifying humanitarian parole can qualify for TANF.
+  period: 2026-10
+  input:
+    state_code: {"2026": WA}
+    immigration_status: {"2026": TPS}
+    wa_tps_has_qualifying_humanitarian_parole: true
+  output:
+    # Qualifying parole keeps the applicant federally eligible until it ends.
+    wa_tanf_immigration_status_eligible: true
+    wa_sfa_immigration_status_eligible: false

@@ -1,1 +1,1 @@
-Corrected Washington State Family Assistance eligibility for residents with temporary protected status and limited the student pathway to secondary education or equivalent vocational training.
+Corrected Washington State Family Assistance for temporary protected status, mixed TANF/SFA units, and qualifying secondary or special education, and excluded full-time higher education students from Refugee Cash Assistance.

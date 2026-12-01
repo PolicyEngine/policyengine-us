@@ -90,3 +90,35 @@
     wa_sfa_eligible: false
     # The household is ineligible, so its award is $0.
     wa_sfa: 0
+
+- name: Age 20 requires qualifying participation or special education before completion.
+  period: 2026-10
+  input:
+    people:
+      part_time:
+        age: {"2026": 20}
+        is_in_secondary_school: {"2026": true}
+        wa_sfa_meets_secondary_participation_requirements: false
+      inadequate_progress:
+        age: {"2026": 20}
+        is_in_secondary_school: {"2026": true}
+        wa_sfa_meets_secondary_participation_requirements: false
+      completed:
+        age: {"2026": 20}
+        is_in_secondary_school: {"2026": true}
+        wa_sfa_has_completed_education_program: true
+      special_education:
+        age: {"2026": 20}
+        wa_sfa_receives_special_education: true
+      completed_special_education:
+        age: {"2026": 20}
+        wa_sfa_receives_special_education: true
+        wa_sfa_has_completed_education_program: true
+    households:
+      home:
+        members: [part_time, inadequate_progress, completed, special_education, completed_special_education]
+        state_code: {"2026": WA}
+  output:
+    # All five meet 19 <= age < 21. Only the fourth has a qualifying
+    # program and has not completed it.
+    wa_sfa_student_pathway_eligible: [false, false, false, true, false]

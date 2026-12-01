@@ -13,10 +13,6 @@ class wa_sfa_student_pathway_eligible(Variable):
         # WAC 388-404-0005(3): student definition for the SFA pathway.
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
     )
-    # WAC 388-404-0005(3)(a) extends SFA to 19-20 year olds with disabilities
-    # receiving special education per RCW 28A.155.020. We do not separately
-    # model that pathway at the moment; students still in K-12 special
-    # education at ages 19-20 are typically captured by is_in_secondary_school.
 
     def formula(person, period, parameters):
         age = person("age", period.this_year)
@@ -24,4 +20,13 @@ class wa_sfa_student_pathway_eligible(Variable):
         in_age_range = p.age_eligible.calc(age)
         # This input includes secondary-level vocational training.
         in_secondary = person("is_in_secondary_school", period.this_year)
-        return in_age_range & in_secondary
+        meets_participation = person(
+            "wa_sfa_meets_secondary_participation_requirements", period
+        )
+        receives_special_education = person("wa_sfa_receives_special_education", period)
+        completed = person("wa_sfa_has_completed_education_program", period)
+        return (
+            in_age_range
+            & ((in_secondary & meets_participation) | receives_special_education)
+            & ~completed
+        )
