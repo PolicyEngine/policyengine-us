@@ -587,3 +587,23 @@
     ct_tfa_payment_standard: 1866
     ct_tfa: 1866
     ct_tfa_max_benefit_standard: 1866
+
+- name: Applicant family at the need standard receives no TANF
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 12_996}
+      child:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: CT}}
+  output:
+    # $12,996 / 12 - $90 = $993 each month, at or above both 2026 need standards.
+    tanf_if_takes_up: {2026: 0}

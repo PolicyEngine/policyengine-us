@@ -160,3 +160,18 @@
   output:
     # Round $21,640 / 12 up to $1,804, then round 230% ($4,149.20) up.
     ct_tfa_income_eligible: true
+
+- name: Two earners at the applicant need standard
+  period: 2026-03
+  input:
+    people:
+      a: {tanf_gross_earned_income: 600}
+      b: {tanf_gross_earned_income: 573}
+    spm_units:
+      family: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2026: CT}}
+  output:
+    # ($600 - $90) + ($573 - $90) = $993, equal to the DSS need standard.
+    ct_tfa_countable_income_at_application: 993
+    ct_tfa_income_eligible: false

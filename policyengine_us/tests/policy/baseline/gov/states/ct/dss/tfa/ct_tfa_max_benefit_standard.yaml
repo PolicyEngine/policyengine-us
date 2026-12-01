@@ -76,3 +76,52 @@
     # Round 73% of $2,555 ($1,865.15) up to $1,866.
     ct_tfa_max_benefit_standard: 1_866
     tanf_max_benefit_standard: 1_866
+
+- name: October 2023 Connecticut benchmark for size four
+  period: 2023-10
+  input:
+    state_code: {2023: CT}
+    spm_unit_size: {2023: 4}
+  output:
+    # DSS Addendum A directly lists $1,044 per month for four people.
+    ct_tfa_max_benefit_standard: 1_044
+
+- name: October 2023 federal benchmark for size one in Connecticut
+  period: 2023-10
+  input:
+    state_code: {2023: CT}
+    spm_unit_size: {2023: 1}
+  output:
+    # DSS Addendum A directly lists $489 per month for one person.
+    tanf_max_benefit_standard: 489
+
+- name: October 2023 benchmark for a size outside the published schedule
+  period: 2023-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: CT}
+    spm_unit_size: {2023: 9}
+  output:
+    # The formula gives ($14,580 + 8 × $5,140) / 12 × 0.55 × 0.73 = $1,863.63.
+    ct_tfa_max_benefit_standard: 1_863.63
+
+- name: July 2022 benchmarks switch to the statewide standard
+  period: 2022-07
+  input:
+    state_code: {2022: CT}
+    spm_unit_size: {2022: 3}
+    ct_tfa_payment_standard: 1_234
+  output:
+    # At the statewide switch, both benchmarks pass through the $1,234 input.
+    ct_tfa_max_benefit_standard: 1_234
+    tanf_max_benefit_standard: 1_234
+
+- name: Benchmark uses the payment formula after the October 2023 schedule year
+  period: 2024-10
+  input:
+    state_code: {2024: CT}
+    spm_unit_size: {2024: 1}
+    ct_tfa_payment_standard: 1_234
+  output:
+    # The benchmark passes through the $1,234 formula override outside the schedule year.
+    ct_tfa_max_benefit_standard: 1_234

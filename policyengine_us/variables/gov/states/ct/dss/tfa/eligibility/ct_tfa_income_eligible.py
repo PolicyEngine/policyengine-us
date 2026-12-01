@@ -17,9 +17,7 @@ class ct_tfa_income_eligible(Variable):
             "ct_tfa_countable_income_at_application", period
         )
         need_standard = spm_unit("ct_tfa_need_standard", period)
-        income_eligible_at_application = (
-            countable_income_at_application <= need_standard
-        )
+        income_eligible_at_application = countable_income_at_application < need_standard
         # Existing recipient income check
         # Pre 2024, gross earning <= 100% fpg
         # Starting 2024, gross earning <= 230% FPL
