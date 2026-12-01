@@ -1,1 +1,1 @@
-Apply Pennsylvania’s $10 TANF minimum throughout the modeled period and round regular grants down to whole dollars. Recognize TANF enrollment for Head Start when no cash is paid and exclude Pennsylvania’s historical work expense reimbursement from SNAP income.
+Correct Pennsylvania TANF grants at the $10 minimum and pay one historical work expense reimbursement to eligible families with a working adult. Recognize Pennsylvania TANF eligibility for Head Start and TANF authorization for SNAP. Count regular Pennsylvania TANF grants as SNAP income in the month they are payable.

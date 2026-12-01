@@ -184,7 +184,7 @@
     # $316 - $307 = $9. The grant is $0 and the reimbursement is $50.
     pa_tanf: 50
 
-- name: April 2009 handbook floor.
+- name: April 2009 minimum payment with supplied eligibility and income.
   period: 2009-04
   input:
     tanf_gross_earned_income: 0
@@ -302,3 +302,67 @@
   output:
     # The supplied regular grant is $240 / 12 = $20 per month.
     snap_unearned_income: 20
+
+- name: Philadelphia two-earner grants at and just below ten dollars.
+  period: 2026-11
+  input:
+    people:
+      first_exact: {age: {2026: 30}, tanf_gross_earned_income: 400.20}
+      second_exact: {age: {2026: 30}, tanf_gross_earned_income: 1185.80}
+      child_exact: {age: {2026: 4}}
+      first_below: {age: {2026: 30}, tanf_gross_earned_income: 400.20}
+      second_below: {age: {2026: 30}, tanf_gross_earned_income: 1185.82}
+      child_below: {age: {2026: 4}}
+      first_half_cent: {age: {2026: 30}, tanf_gross_earned_income: 400.20}
+      second_half_cent: {age: {2026: 30}, tanf_gross_earned_income: 1185.81}
+      child_half_cent: {age: {2026: 4}}
+    spm_units:
+      exact:
+        members: [first_exact, second_exact, child_exact]
+        is_tanf_enrolled: true
+      below:
+        members: [first_below, second_below, child_below]
+        is_tanf_enrolled: true
+      half_cent:
+        members: [first_half_cent, second_half_cent, child_half_cent]
+        is_tanf_enrolled: true
+    households:
+      exact:
+        members: [first_exact, second_exact, child_exact]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+      below:
+        members: [first_below, second_below, child_below]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+      half_cent:
+        members: [first_half_cent, second_half_cent, child_half_cent]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+  output:
+    # $400.20 / 2 - $200 = $0.10. The second worker has $392.90,
+    # $392.91 or $392.905 after the same deductions. The $403 allowance
+    # leaves $10, $9.99 or $9.995. Only the $10 grant is payable.
+    pa_tanf_countable_income: [393, 393.01, 393.005]
+    pa_tanf_eligible: [true, true, true]
+    pa_tanf: [10, 0, 0]
+
+- name: A Philadelphia family qualifies for TANF in the first modeled year.
+  period: 2015-04
+  input:
+    people:
+      parent: {age: {2015: 30}, child_support_received: {2015: 3_684}}
+      child: {age: {2015: 4}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2015: PA}
+        county: {2015: PHILADELPHIA_COUNTY_PA}
+  output:
+    # $3,684 / 12 = $307 of countable income. The $316 allowance
+    # leaves a $9 grant. The family qualifies, and the grant is withheld.
+    pa_tanf_countable_income: 307
+    pa_tanf_eligible: true
+    pa_tanf: 0

@@ -36,4 +36,7 @@ class is_head_start_categorically_eligible(Variable):
             > 0
         )
 
-        return tanf_enrolled | family_eligible | person_eligible
+        pa_tanf_eligible = (
+            person.spm_unit("pa_tanf_eligible", period, options=[ADD]) > 0
+        ) & (not parameters(period).gov.hhs.tanf.abolish_tanf)
+        return tanf_enrolled | pa_tanf_eligible | family_eligible | person_eligible

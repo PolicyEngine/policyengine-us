@@ -12,9 +12,11 @@ class pa_tanf_work_expense_reimbursement(Variable):
 
     def formula_2009_04_01(spm_unit, period, parameters):
         work_expense = parameters(period).gov.states.pa.dhs.tanf.income.work_expense
-        gross_earned_income = add(spm_unit, period, ["tanf_gross_earned_income"])
-        return where(
-            (not work_expense.deduction_applies) & (gross_earned_income > 0),
-            work_expense.reimbursement,
-            0,
-        )
+        if work_expense.deduction_applies:
+            return 0
+
+        person = spm_unit.members
+        adult = person("is_adult", period.this_year)
+        earned_income = person("tanf_gross_earned_income", period)
+        working_adult = spm_unit.any(adult & (earned_income > 0))
+        return working_adult * work_expense.reimbursement

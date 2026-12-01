@@ -293,3 +293,24 @@
   output:
     # One month of enrollment is enough despite $0 in public assistance cash.
     is_head_start_categorically_eligible: true
+
+- name: Pennsylvania TANF eligibility qualifies a family for Head Start without receipt.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_received: 3_684, ssi: 0}
+      child: {age: 4, ssi: 0}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: false
+        receives_snap: false
+        snap: 0
+    households:
+      home: {members: [parent, child], state_code: PA, county: PHILADELPHIA_COUNTY_PA}
+  output:
+    # $3,684 / 12 = $307 of child support, below the $316 TANF allowance.
+    # The $9 difference is withheld. TANF eligibility qualifies both people.
+    pa_tanf_eligible: {2026-01: true}
+    tanf: 0
+    is_head_start_categorically_eligible: [true, true]

@@ -22,7 +22,9 @@ class pa_tanf(Variable):
         base_grant = max_(maximum_benefit - countable_income, 0)
         # Cap benefit at maximum to prevent negative income
         # from inflating benefits above the maximum.
-        base_grant = np.floor(min_(base_grant, maximum_benefit))
+        base_grant = min_(base_grant, maximum_benefit)
+        # Remove float32 noise while preserving half cents from the 50% disregard.
+        base_grant = np.floor(np.round(base_grant.astype(np.float64), 3))
         base_grant = where(base_grant >= p.minimum_payment, base_grant, 0)
         reimbursement = spm_unit("pa_tanf_work_expense_reimbursement", period)
         return base_grant + reimbursement
