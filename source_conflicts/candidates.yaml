@@ -11409,6 +11409,31 @@ candidates:
   note: 'Ruled 2026-11-13 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/10748#issuecomment-6863978810. Follow Appendix C-7-A, which
     the regulation names: net monthly income of $700 or less receives the larger amount and $701 or more the smaller
     one (band threshold 701; test Case 2 pins both sides).'
+- id: us-ok:tanf-gross-income-limit
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Oklahoma TANF compare gross income with 185% of the applicable need standard or with the printed maximum in Appendix C-1?
+  sources:
+  - kind: regulation
+    citation: OAC 340:10-3-27, reproduced in the 2025 OKDHS rulemaking packet, PDF page 27
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: form
+    citation: OKDHS Appendix C-1, Schedule IX, July 2026, pages 4-5
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
+  readings:
+    statute: OAC 340:10-3-27 sets the maximum at 185% of the State Standard of Need and denies assistance when gross income meets or exceeds it.
+    other: Appendix C-1 says gross income cannot exceed the listed amounts. The child-only table lists $987 for three children with a $535 need standard.
+  example: A child-only case with three children and $989 gross income passes the regulation's $535 × 1.85 = $989.75 limit, but fails the appendix's $987 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11365
+  state: open
+  note: PolicyEngine applies the regulation's formula to the applicable adult or child-only need standard. The 2023 appendix lists the same maximums.
 - id: us-ok:liheap-immigration-status-list
   program: liheap
   years:

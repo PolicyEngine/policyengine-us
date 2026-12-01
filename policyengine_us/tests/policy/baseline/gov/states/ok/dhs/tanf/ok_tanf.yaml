@@ -197,3 +197,25 @@
     ok_tanf_countable_income: 0
     ok_tanf_payment_standard: 225
     ok_tanf: 225
+
+- name: Exclude the SSI parent's other earned and unearned income
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: {2026-07: 800}
+        social_security: {2026: 1_320}
+        tanf_gross_earned_income: {2026-07: 2_100}
+      child:
+        age: {2026: 8}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # Exclude $2,100 wages and $1,320 / 12 = $110 Social Security.
+    # Gross and countable income are $0; 1 child receives $104 - $0.
+    ok_tanf_income_eligible: true
+    ok_tanf_eid_eligible: true
+    ok_tanf_countable_earned_income: 0
+    ok_tanf_countable_income: 0
+    ok_tanf: 104
