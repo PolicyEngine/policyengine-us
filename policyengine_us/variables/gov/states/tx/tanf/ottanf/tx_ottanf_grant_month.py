@@ -19,30 +19,27 @@ def prior_award_restricts(spm_unit, period, parameters):
     return can_be_paid & (period.start.month < prior_grant_month)
 
 
-def grant_before_restriction(spm_unit, period, parameters):
-    eligible = spm_unit("tx_ottanf_eligible", period)
-    if not eligible.any():
-        return spm_unit.filled_array(0.0)
-    return where(
-        eligible, parameters(period).gov.states.tx.tanf.ottanf.payment_amount, 0
-    )
-
-
-def _monthly_offers(spm_unit, year, parameters):
-    # The public grant already applies the restriction. Use preliminary
-    # eligibility and any supplied grant amounts to decide the election.
+def _monthly_offers(spm_unit, year):
+    # Read the public offer before applying restrictions from an election.
+    # The selector accounts for those restrictions after collecting offers.
     simulation = spm_unit.simulation
-    holder = simulation.get_holder("tx_ottanf")
-    branch = simulation.branch_name
-    input_periods = set(holder.get_input_periods(branch))
-    return np.stack(
-        [
-            holder.get_array(month, branch)
-            if month in input_periods
-            else grant_before_restriction(spm_unit, month, parameters)
-            for month in year.get_subperiods(MONTH)
-        ]
-    )
+    name = "_tx_ottanf_offers"
+    while name == simulation.branch_name or name in simulation.branches:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        no_award = spm_unit.filled_array(0)
+        branch.set_input("tx_ottanf_grant_month", year, no_award)
+        if year.start.year > FIRST_MODELED_YEAR:
+            branch.set_input("tx_ottanf_grant_month", year.last_year, no_award)
+        return np.stack(
+            [
+                branch.calculate("tx_ottanf", month)
+                for month in year.get_subperiods(MONTH)
+            ]
+        )
+    finally:
+        simulation.branches.pop(name)
 
 
 class tx_ottanf_grant_month(Variable):
@@ -58,7 +55,7 @@ class tx_ottanf_grant_month(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        offers = _monthly_offers(spm_unit, period, parameters)
+        offers = _monthly_offers(spm_unit, period)
         grant_month = spm_unit.filled_array(0)
         if not offers.any():
             return grant_month
@@ -71,7 +68,7 @@ class tx_ottanf_grant_month(Variable):
             can_be_paid = tanf_can_be_paid(spm_unit, prior_year, parameters)
             if not can_be_paid.any():
                 break
-            offers = _monthly_offers(spm_unit, prior_year, parameters) * can_be_paid
+            offers = _monthly_offers(spm_unit, prior_year) * can_be_paid
             if not offers[1:].any():
                 break
             options_by_year.append((prior_year, offers))

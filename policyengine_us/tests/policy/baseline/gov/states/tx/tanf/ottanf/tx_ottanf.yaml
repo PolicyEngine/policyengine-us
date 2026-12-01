@@ -73,3 +73,17 @@
     tx_regular_tanf: {2026-12: 336, 2027-01: 336}
     tx_ottanf: {2026-12: 1_000, 2027-01: 0}
     tx_tanf: {2026-12: 1_000, 2027-01: 0}
+
+- name: Abolishing the One-Time TANF offer leaves regular payments available
+  period: 2026
+  input:
+    state_code: TX
+    gov.abolitions.tx_ottanf: true
+    tx_ottanf_eligible: {2026-11: true}
+    tx_regular_tanf: {2026-11: 80, 2026-12: 90}
+    takes_up_tanf_if_eligible: true
+  output:
+    # A $0 November offer leaves $80 + $90 = $170 in regular TANF.
+    tx_ottanf: {2026-11: 0}
+    tx_ottanf_grant_month: 0
+    tanf: 170

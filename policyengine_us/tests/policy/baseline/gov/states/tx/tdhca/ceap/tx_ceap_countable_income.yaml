@@ -203,3 +203,16 @@
     tx_ottanf_grant_month: 11
     tanf: 180
     tx_ceap_countable_income: 180
+
+- name: CEAP excludes a reported One-Time TANF payment from reported TANF
+  period: 2026
+  input:
+    state_code: TX
+    tanf: 1_180
+    tx_ottanf_paid: {2026-11: 1_000}
+    tx_ceap_countable_income_person: 0
+  output:
+    # The $1,180 report includes the documented $1,000 payment. CEAP counts $180.
+    tx_ottanf_grant_month: 0
+    tanf: 1_180
+    tx_ceap_countable_income: 180

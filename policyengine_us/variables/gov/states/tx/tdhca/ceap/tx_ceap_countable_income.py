@@ -19,7 +19,13 @@ class tx_ceap_countable_income(Variable):
         simulation = spm_unit.simulation
         tanf_holder = simulation.get_holder("tanf")
         if period in tanf_holder.get_input_periods(simulation.branch_name):
-            # An aggregate reported receipt does not include a modeled award.
-            return person_income + max_(tanf_received, 0)
-        one_time_grant = add(spm_unit, period, ["tx_ottanf_paid"])
+            # A reported total only includes one-time payments supplied as inputs.
+            paid_holder = simulation.get_holder("tx_ottanf_paid")
+            reported_months = set(paid_holder.get_input_periods(simulation.branch_name))
+            one_time_grant = sum(
+                spm_unit("tx_ottanf_paid", month) * (month in reported_months)
+                for month in period.get_subperiods(MONTH)
+            )
+        else:
+            one_time_grant = add(spm_unit, period, ["tx_ottanf_paid"])
         return person_income + max_(tanf_received - one_time_grant, 0)

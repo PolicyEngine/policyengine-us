@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tx.tanf.ottanf.tx_ottanf_grant_month import (
-    grant_before_restriction,
     prior_award_restricts,
     tanf_can_be_paid,
 )
@@ -20,10 +19,7 @@ class tx_ottanf(Variable):
     defined_for = "tx_ottanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        award = grant_before_restriction(spm_unit, period, parameters)
-        if not award.any():
-            return award
-
+        award = parameters(period).gov.states.tx.tanf.ottanf.payment_amount
         year = period.this_year
         grant_month = spm_unit("tx_ottanf_grant_month", year)
         already_paid = (

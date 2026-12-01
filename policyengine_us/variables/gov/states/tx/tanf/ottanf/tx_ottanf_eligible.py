@@ -9,6 +9,7 @@ class tx_ottanf_eligible(Variable):
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2420-eligibility-requirements#A2421",
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2420-eligibility-requirements#A2421.1",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2430-who-not-eligible#A2431",
     )
     defined_for = StateCode.TX
 
@@ -16,6 +17,9 @@ class tx_ottanf_eligible(Variable):
         crisis = spm_unit("tx_ottanf_crisis_criteria", period)
         if not crisis.any():
             return crisis
+        can_apply = crisis & ~spm_unit("is_tanf_enrolled", period)
+        if not can_apply.any():
+            return can_apply
 
         # Regular TANF eligibility already requires a qualifying child.
         regular_tanf_eligible = spm_unit("tx_tanf_eligible", period)
@@ -35,5 +39,8 @@ class tx_ottanf_eligible(Variable):
         all_adults_qualify = ~spm_unit.any(ineligible_adult)
 
         return (
-            regular_tanf_eligible & eligible_for_min_grant & crisis & all_adults_qualify
+            regular_tanf_eligible
+            & eligible_for_min_grant
+            & can_apply
+            & all_adults_qualify
         )
