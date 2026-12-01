@@ -67,3 +67,42 @@
         state_code: TX
   output:
     snap_unearned_income: 1_000
+
+- name: SNAP counts Refugee Cash Assistance for a Washington Cuban-Haitian entrant.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 0}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WA}
+  output:
+    # The $450 payment standard minus $0 countable income gives $450 RCA.
+    wa_rca: 450
+    # $450 RCA plus $0 other unearned income gives $450.
+    snap_unearned_income: 450
+
+- name: SNAP counts the reduced Refugee Cash Assistance grant for a Washington refugee.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 8_400}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WA}
+  output:
+    # Wages are $8,400 / 12 = $700 monthly. RCA counts ($700 - $500) / 2 = $100.
+    # The $450 payment standard minus $100 gives $350 RCA.
+    wa_rca: 350
+    # $350 RCA plus $0 other unearned income gives $350.
+    snap_unearned_income: 350
