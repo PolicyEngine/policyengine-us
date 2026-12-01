@@ -1,1 +1,1 @@
-Apply the individual resource limit and citizenship or qualifying immigration status requirement to South Carolina's Optional State Supplementation program.
+Applied first-of-month resource and SSI immigration eligibility rules to South Carolina Optional State Supplementation.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class sc_ssi_state_supplement_eligible(Variable):
@@ -25,19 +28,29 @@ class sc_ssi_state_supplement_eligible(Variable):
         ssi = person("ssi", period)
         income_eligible = (countable_income + ssi) < nil
 
-        countable_resources = person("ssi_countable_resources", year)
-        individual_limit = p.gov.ssa.ssi.eligibility.resources.limit.individual
-        resource_eligible = countable_resources <= individual_limit
-
-        immigration_status = person("immigration_status", year)
-        is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
-        is_qualified_noncitizen = person("is_ssi_qualified_noncitizen", year)
-        immigration_eligible = is_citizen | is_qualified_noncitizen
+        applies = in_facility & person("sc_ssi_state_supplement_applies", period)
+        spouse_index = _ssi_spouse_index(person, year)
+        spouse = np.maximum(spouse_index, 0)
+        # Regulation 126-920(B) treats two resident applicants individually.
+        deem_spouse = (
+            (spouse_index >= 0)
+            & ~applies[spouse]
+            & ~person("sc_ssi_state_supplement_spousal_deeming_exempt", period)
+        )
+        own_resources = person("sc_ssi_state_supplement_countable_resources", period)
+        military_exclusion = person(
+            "ssi_resource_deeming_excluded_military_resources", period
+        )
+        spouse_resources = max_(own_resources[spouse] - military_exclusion[spouse], 0)
+        resources = own_resources + where(deem_spouse, spouse_resources, 0)
+        limits = p.gov.ssa.ssi.eligibility.resources.limit
+        limit = where(deem_spouse, limits.couple, limits.individual)
+        resource_eligible = np.round(resources.astype(np.float64), 2) <= limit
 
         return (
             is_aged_blind_disabled
-            & in_facility
+            & applies
             & income_eligible
             & resource_eligible
-            & immigration_eligible
+            & person("sc_ssi_state_supplement_immigration_eligible", period)
         )
