@@ -1,7 +1,7 @@
 # Unit tests for Alabama TANF eligibility
-# Reference: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=37
-# Eligibility requires: demographic eligible (minor child or pregnant),
-# immigration eligible (citizen or qualified noncitizen), and income eligible
+# Reference: https://dhr.alabama.gov/wp-content/uploads/2023/10/DHR-FAD-595-Oct.23.pdf#page=1
+# Eligibility requires a child who is a citizen or qualified noncitizen,
+# and the unit must meet the income test.
 # Alabama has NO asset limit for TANF
 
 - name: Case 1, eligible family with minor child and no income.
@@ -26,7 +26,7 @@
     # Income: $0 <= $304 payment standard
     al_tanf_eligible: true
 
-- name: Case 2, eligible pregnant woman.
+- name: Case 2, pregnancy without a child is ineligible.
   period: 2024-01
   input:
     people:
@@ -42,10 +42,9 @@
         members: [person1]
         state_code: AL
   output:
-    # Demographic: pregnant
-    # Immigration: default is CITIZEN
-    # Income: $200 - $40 (20% work expense) = $160 <= $264 payment standard
-    al_tanf_eligible: true
+    # Countable income is $200 - $60 (30% work expense) = $140.
+    # $140 <= $264, but the unit has no qualifying child.
+    al_tanf_eligible: false
 
 - name: Case 3, ineligible due to no minor child and not pregnant.
   period: 2024-01
@@ -236,7 +235,7 @@
     # Fails immigration eligibility
     al_tanf_eligible: false
 
-- name: Edge Case 3, pregnant woman at exact income threshold.
+- name: Edge Case 3, pregnancy with earnings below the payment standard.
   period: 2024-01
   input:
     people:
@@ -252,9 +251,73 @@
         members: [person1]
         state_code: AL
   output:
-    # Demographic: pregnant
-    # Immigration: default is CITIZEN
-    # Income: $330 - $66 (20% work expense) = $264
-    # Payment standard (1 person): $264
-    # $264 <= $264, eligible (tests <= at exact boundary)
-    al_tanf_eligible: true
+    # Countable income is $330 - $99 (30% work expense) = $231.
+    # $231 <= $264, but the unit has no qualifying child.
+    al_tanf_eligible: false
+
+- name: The child must meet both the age and immigration tests.
+  period: 2026-07
+  input:
+    people:
+      citizen_parent:
+        age: {"2026": 30}
+        immigration_status: {"2026": CITIZEN}
+      undocumented_child:
+        age: {"2026": 5}
+        immigration_status: {"2026": UNDOCUMENTED}
+      undocumented_parent:
+        age: {"2026": 30}
+        immigration_status: {"2026": UNDOCUMENTED}
+      citizen_child:
+        age: {"2026": 5}
+        immigration_status: {"2026": CITIZEN}
+      parent_1:
+        age: {"2026": 30}
+      student_17:
+        age: {"2026": 17}
+        is_in_secondary_school: {"2026": true}
+      parent_2:
+        age: {"2026": 30}
+      student_18:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    spm_units:
+      no_qualifying_child:
+        members: [citizen_parent, undocumented_child]
+      qualifying_child:
+        members: [undocumented_parent, citizen_child]
+      younger_student:
+        members: [parent_1, student_17]
+      older_student:
+        members: [parent_2, student_18]
+    households:
+      household_1:
+        members: [citizen_parent, undocumented_child]
+        state_code: {"2026": AL}
+      household_2:
+        members: [undocumented_parent, citizen_child]
+        state_code: {"2026": AL}
+      household_3:
+        members: [parent_1, student_17]
+        state_code: {"2026": AL}
+      household_4:
+        members: [parent_2, student_18]
+        state_code: {"2026": AL}
+  output:
+    spm_units:
+      no_qualifying_child:
+        # The only child is undocumented. The grant is $0 at any income.
+        al_tanf_eligible: false
+        al_tanf: 0
+      qualifying_child:
+        # Age 5 < 18 and the child is a citizen. Grant = $304 - $0 = $304.
+        al_tanf_eligible: true
+        al_tanf: 304
+      younger_student:
+        # Age 17 < 19 and the child is a citizen. Grant = $304 - $0 = $304.
+        al_tanf_eligible: true
+        al_tanf: 304
+      older_student:
+        # Age 18 < 19 and the child is a citizen. Grant = $304 - $0 = $304.
+        al_tanf_eligible: true
+        al_tanf: 304
