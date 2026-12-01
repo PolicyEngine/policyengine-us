@@ -1,0 +1,218 @@
+- name: A parent's lottery earnings count toward CCFA income.
+  period: 2026-10
+  # Each authorization counts $36,000 / 12 + $12,000 / 12 = $4,000.
+  # In October 2026, child support and the minor's wages add $0.
+  input:
+    people:
+      parent:
+        age: {2022: 31, 2026: 35}
+        is_parent: {2022: true, 2026: true}
+        employment_income_before_lsr: {2022: 36_000, 2026: 36_000}
+        ma_ccfa_lottery_lump_sum:
+          "2022-01-08": 12_000
+          "2022-02-08": 12_000
+          "2026-10-08": 12_000
+        child_support_received: {2026: 12_000}
+      older_child:
+        age: {2022: 8, 2026: 12}
+        is_tax_unit_dependent: {2022: true, 2026: true}
+        employment_income_before_lsr: {2026: 6_000}
+      younger_child:
+        age: {2022: 0, 2026: 4}
+        is_tax_unit_dependent: {2022: true, 2026: true}
+    tax_units: {family: {members: [parent, older_child, younger_child]}}
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        ma_ccfa_authorization_date:
+          2022-01: "2022-01-15"
+          2022-02: "2022-02-15"
+          2026-10: "2026-10-15"
+    households:
+      home:
+        members: [parent, older_child, younger_child]
+        state_code: {2022: MA, 2026: MA}
+  output:
+    ma_ccfa_countable_income_person:
+      2022-01: [4_000, 0, 0]
+      2022-02: [4_000, 0, 0]
+      2026-10: [4_000, 0, 0]
+    ma_ccfa_countable_income:
+      2022-01: 4_000
+      2022-02: 4_000
+      2026-10: 4_000
+
+- name: The September 30 authorization counts the prize paid exactly four weeks earlier
+  period: 2021-09
+  # September 29 precedes the verified policy date. For September 30,
+  # only September 2 is in the four preceding weeks. $12,000 / 12 = $1,000.
+  input:
+    people:
+      before:
+        is_parent: {2021: true}
+        ma_ccfa_lottery_lump_sum: {"2021-09-02": 12_000}
+      effective:
+        is_parent: {2021: true}
+        ma_ccfa_lottery_lump_sum:
+          "2021-09-01": 6_000
+          "2021-09-02": 12_000
+          "2021-09-30": 6_000
+    spm_units:
+      before: {members: [before], ma_ccfa_authorization_date: "2021-09-29"}
+      effective: {members: [effective], ma_ccfa_authorization_date: "2021-09-30"}
+    households:
+      before: {members: [before], state_code: {2021: MA}}
+      effective: {members: [effective], state_code: {2021: MA}}
+  output:
+    ma_ccfa_lottery_income: [0, 1_000]
+    ma_ccfa_countable_income: [0, 1_000]
+
+- name: A December prize is outside the preceding four weeks of February authorization
+  period: 2022-02
+  # December 28 is after February 15. $36,000 / 12 + $0 = $3,000.
+  input:
+    state_code: {2022: MA}
+    age: {2022: 35}
+    is_parent: {2022: true}
+    employment_income_before_lsr: {2022: 36_000}
+    gambling_winnings: {2022: 12_000}
+    ma_ccfa_authorization_date: "2022-02-15"
+    ma_ccfa_lottery_lump_sum: {"2022-12-28": 12_000}
+  output:
+    ma_ccfa_countable_income_person: 3_000
+    ma_ccfa_countable_income: 3_000
+
+- name: A December 28 prize counts at January 10 reauthorization
+  period: 2023-01
+  # December 28 is 13 days before January 10. $36,000 / 12 + $12,000 / 12 = $4,000.
+  input:
+    state_code: {2023: MA}
+    age: {2023: 35}
+    is_parent: {2023: true}
+    employment_income_before_lsr: {2023: 36_000}
+    gambling_winnings: {2022: 12_000, 2023: 0}
+    ma_ccfa_authorization_date: "2023-01-10"
+    ma_ccfa_lottery_lump_sum: {"2022-12-28": 12_000}
+  output:
+    ma_ccfa_countable_income_person: 4_000
+    ma_ccfa_countable_income: 4_000
+
+- name: A lottery installment counts at its verified monthly amount
+  period: 2025-04
+  # Four $750 installments per year give $250 per month.
+  # $36,000 / 12 + $250 = $3,250.
+  input:
+    state_code: {2025: MA}
+    age: {2025: 35}
+    is_parent: {2025: true}
+    employment_income_before_lsr: {2025: 36_000}
+    ma_ccfa_authorization_date: {2025-04: "2025-04-10", 2025-05: "2025-05-10"}
+    ma_ccfa_lottery_monthly_installments: {2025-04: 250, 2025-06: 250}
+  output:
+    # May has no scheduled payment. June has no authorization date.
+    ma_ccfa_lottery_income: {2025-04: 250, 2025-05: 0, 2025-06: 0}
+    ma_ccfa_countable_income: {2025-04: 3_250, 2025-05: 3_000, 2025-06: 3_000}
+
+- name: A qualifying lottery prize and casino winnings at January 2026 authorization
+  period: 2026-01
+  absolute_error_margin: 0.001
+  # $36,000 / 12 + $1,200 / 12 = $3,100. The $10,800 casino portion adds $0.
+  # $3,100 <= $48,000 / 12 * 0.85. FY2026 level 7 fee is ($3,100 - $1,763) * 0.0625.
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        employment_income_before_lsr: 36_000
+        gambling_winnings: 12_000
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 1_200}
+      child: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {family: {members: [parent, child]}}
+    spm_units:
+      family: {members: [parent, child], hhs_smi: 48_000, ma_ccfa_authorization_date: "2026-01-12"}
+    households: {home: {members: [parent, child], state_code: MA}}
+  output:
+    ma_ccfa_countable_income: 3_100
+    ma_ccfa_income_eligible: true
+    ma_ccfa_copay_level: 7
+    ma_ccfa_base_copay: 83.5625
+
+- name: A resident nonparent grandparent in a separate tax unit wins a lottery prize
+  period: 2026-01
+  # The parent's wages count at $36,000 / 12 = $3,000.
+  # The grandparent's $12,000 prize adds $0.
+  input:
+    people:
+      parent: {age: 35, is_parent: true, employment_income_before_lsr: 36_000}
+      child: {age: 4, is_tax_unit_dependent: true}
+      grandparent:
+        age: 65
+        is_parent: false
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [grandparent]}
+    spm_units:
+      family: {members: [parent, child, grandparent], ma_ccfa_authorization_date: "2026-01-12"}
+    households: {home: {members: [parent, child, grandparent], state_code: MA}}
+  output:
+    ma_ccfa_lottery_income: [0, 0, 1_000]
+    ma_ccfa_countable_income_person: [3_000, 0, 0]
+    ma_ccfa_countable_income: 3_000
+
+- name: Lottery income carries forward across the October 2023 and April 2025 policy changes
+  period: 2025-04
+  # The parent's $36,000 / 12 + $12,000 / 12 = $4,000 in every month.
+  # The dependent's $6,000 / 12 = $500 counts only before October 2023.
+  input:
+    people:
+      parent:
+        age: {2023: 35, 2025: 37}
+        is_parent: {2023: true, 2025: true}
+        employment_income_before_lsr: {2023: 36_000, 2025: 36_000}
+        ma_ccfa_lottery_lump_sum: {"2023-09-04": 12_000, "2025-03-04": 12_000}
+      dependent:
+        age: {2023: 19, 2025: 21}
+        is_tax_unit_dependent: {2023: true, 2025: true}
+        ma_ccfa_lottery_lump_sum: {"2023-09-04": 6_000}
+      child:
+        age: {2023: 4, 2025: 6}
+        is_tax_unit_dependent: {2023: true, 2025: true}
+    tax_units: {family: {members: [parent, dependent, child]}}
+    spm_units:
+      family:
+        members: [parent, dependent, child]
+        ma_ccfa_authorization_date:
+          2023-09: "2023-09-12"
+          2023-10: "2023-09-12"
+          2025-03: "2025-03-12"
+          2025-04: "2025-03-12"
+    households:
+      home: {members: [parent, dependent, child], state_code: {2023: MA, 2025: MA}}
+  output:
+    ma_ccfa_countable_income_person:
+      2023-09: [4_000, 500, 0]
+      2023-10: [4_000, 0, 0]
+      2025-03: [4_000, 0, 0]
+      2025-04: [4_000, 0, 0]
+    ma_ccfa_countable_income: {2023-09: 4_500, 2023-10: 4_000, 2025-03: 4_000, 2025-04: 4_000}
+
+- name: Two resident parents with a lottery prize reach exactly 85 percent of SMI
+  period: 2026-01
+  # $97,200 / 12 + $4,800 / 12 = $8,500 = $120,000 / 12 * 0.85.
+  input:
+    people:
+      parent1: {age: 35, is_parent: true, employment_income_before_lsr: 97_200}
+      parent2:
+        age: 35
+        is_parent: true
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 4_800}
+      child: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {family: {members: [parent1, parent2, child], filing_status: JOINT}}
+    spm_units:
+      family: {members: [parent1, parent2, child], hhs_smi: 120_000, ma_ccfa_authorization_date: "2026-01-12"}
+    households: {home: {members: [parent1, parent2, child], state_code: MA}}
+  output:
+    ma_ccfa_countable_income_person: [8_100, 400, 0]
+    ma_ccfa_countable_income: 8_500
+    ma_ccfa_income_eligible: true

@@ -23,11 +23,15 @@ class ma_ccfa_countable_income_person(Variable):
             minor = person("is_child", period.this_year)
             gross = gross - where(minor, earned, 0)
 
+        lottery = person("ma_ccfa_lottery_income", period)
+        # Lottery income requires an identified parent. The tax-role fallback
+        # can include an adult who is not the parent of a child in care.
+        parent_lottery = where(person("is_parent", period.this_year), lottery, 0)
         if p.only_parent_income_in_effect:
-            return where(is_parent, gross, 0)
+            return where(is_parent, gross + parent_lottery, 0)
 
         # Support paid is deducted from aggregated household income in
         # ma_ccfa_countable_income, without capping it at the payer's income.
         dependent = person("is_tax_unit_dependent", period.this_year)
-        dependent_income = where(dependent, max_(gross - earned, 0), 0)
-        return where(is_parent, gross, dependent_income)
+        dependent_income = where(dependent, max_(gross - earned + lottery, 0), 0)
+        return where(is_parent, gross + parent_lottery, dependent_income)

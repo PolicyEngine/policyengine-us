@@ -1,1 +1,1 @@
-Count lottery earnings in Massachusetts Child Care Financial Assistance income from February 2022.
+Count qualifying lottery prizes and installments in Massachusetts Child Care Financial Assistance income for authorizations from September 30, 2021.
