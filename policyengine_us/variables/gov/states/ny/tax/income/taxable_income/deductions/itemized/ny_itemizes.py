@@ -26,14 +26,12 @@ EITCS_THE_ELECTION_MOVES = ["ny_eitc", "ny_supplemental_eitc"]
 
 def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
     """Calculate the tax under a hypothetical New York election."""
-    overrides = {"ny_itemizes": np.full(tax_unit.count, itemizes, dtype=bool)}
-    if itemizes:
-        # Before 2018, federal itemization depends on NYC tax under the
-        # proposed election. Set the deduction before testing that election.
-        overrides["ny_deductions"] = max_(
-            tax_unit("ny_itemized_deductions", period),
-            tax_unit("ny_standard_deduction", period),
-        )
+    # Before 2018, federal itemization depends on NYC tax under the proposed
+    # election. Apply the hypothetical election before testing federal
+    # eligibility. Both branches inherit any supplied deduction amount.
+    overrides = {
+        "ny_itemized_election_applies": np.full(tax_unit.count, itemizes, dtype=bool)
+    }
     return get_override_branch(
         tax_unit.simulation,
         "ny_itemizing" if itemizes else "ny_not_itemizing",
@@ -42,11 +40,13 @@ def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
     )
 
 
-def require_matching_spouse_elections(tax_unit, period, elects):
+def coordinated_spouse_heads(tax_unit, period, elects):
+    person = tax_unit.members
+    no_spouses = np.zeros(person.count, dtype=bool)
     filing_status = tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
     if not (separate & elects).any():
-        return elects
+        return no_spouses
 
     # Without marital units in a household situation, Core can put
     # unrelated filers in one default unit.
@@ -55,9 +55,8 @@ def require_matching_spouse_elections(tax_unit, period, elects):
         situation is not None
         and not {"marital_unit", "marital_units"} & situation.keys()
     ):
-        return elects
+        return no_spouses
 
-    person = tax_unit.members
     head = person("is_tax_unit_head", period)
     in_ny = person.household("state_code", period) == StateCode.NY
     separate_head = head & in_ny & tax_unit.project(separate)
@@ -71,9 +70,23 @@ def require_matching_spouse_elections(tax_unit, period, elects):
         & (marital_unit.nb_persons() == 2)
         & (marital_unit.sum(separate_head) == 2)
     )
-    electing_head = separate_head & tax_unit.project(elects)
-    split = couple & (marital_unit.sum(electing_head) != 2)
-    return elects & ~tax_unit.any(separate_head & split)
+    linked_heads = separate_head & couple
+    if not linked_heads.any():
+        return linked_heads
+
+    required = tax_unit("ny_tax_unit_is_required_to_file", period)
+    required_heads = linked_heads & tax_unit.project(required)
+    return linked_heads & (marital_unit.sum(required_heads) == 2)
+
+
+def require_matching_spouse_elections(tax_unit, elects, spouse_heads):
+    if not spouse_heads.any():
+        return elects
+
+    electing_heads = spouse_heads & tax_unit.project(elects)
+    marital_unit = tax_unit.members.marital_unit
+    split = marital_unit.sum(electing_heads) != 2
+    return elects & ~tax_unit.any(spouse_heads & split)
 
 
 def tax_the_election_moves(branch, period, credits):
@@ -99,7 +112,9 @@ class ny_itemizes(Variable):
         "only federal itemizers may elect. For City residents and filers "
         "with tuition expenses, compare State and City tax under both "
         "elections. On a tie, filers with tuition take the standard "
-        "deduction. Spouses filing separate New York returns must both elect."
+        "deduction. When both linked spouses must file separate New York "
+        "returns, both must elect itemization. Compare their combined tax "
+        "when either return needs a tax comparison."
     )
     definition_period = YEAR
     defined_for = StateCode.NY
@@ -144,12 +159,22 @@ class ny_itemizes(Variable):
         else:
             may_itemize = np.ones(tax_unit.count, dtype=bool)
         candidates = may_itemize & (itemized > standard)
+        spouse_heads = coordinated_spouse_heads(tax_unit, period, candidates)
+        candidates = require_matching_spouse_elections(
+            tax_unit, candidates, spouse_heads
+        )
+        marital_unit = tax_unit.members.marital_unit
         in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
         # NYC's refundable school tax credit can shrink with taxable income
         # even when neither choice includes a tuition benefit.
         compare_tax = candidates & ((tuition > 0) | in_nyc)
         if not compare_tax.any():
-            return require_matching_spouse_elections(tax_unit, period, candidates)
+            return candidates
+        if spouse_heads.any():
+            comparing_heads = spouse_heads & tax_unit.project(compare_tax)
+            compare_tax |= tax_unit.any(
+                spouse_heads & marital_unit.any(comparing_heads)
+            )
         itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
         not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
         # The election moves New York taxable income, which New York City
@@ -172,8 +197,18 @@ class ny_itemizes(Variable):
         # Preserve the larger deduction on a tie without a tuition credit.
         tolerance = 0.01
         savings = tax_if_not_itemizing - tax_if_itemizing
+        has_tuition = tuition > 0
+        if spouse_heads.any():
+            spouse_savings = where(spouse_heads, tax_unit.project(savings), 0)
+            pair_savings = marital_unit.sum(spouse_savings)
+            savings = where(
+                tax_unit.any(spouse_heads),
+                tax_unit.sum(where(spouse_heads, pair_savings, 0)),
+                savings,
+            )
+            tuition_heads = spouse_heads & tax_unit.project(has_tuition)
+            has_tuition |= tax_unit.any(spouse_heads & marital_unit.any(tuition_heads))
         prefers_itemizing = where(
-            tuition > 0, savings > tolerance, savings >= -tolerance
+            has_tuition, savings > tolerance, savings >= -tolerance
         )
-        elects = candidates & (~compare_tax | prefers_itemizing)
-        return require_matching_spouse_elections(tax_unit, period, elects)
+        return candidates & (~compare_tax | prefers_itemizing)

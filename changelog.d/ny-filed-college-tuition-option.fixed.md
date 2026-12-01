@@ -1,1 +1,1 @@
-Apply New York's deduction eligibility and recomputation rules, coordinate separate spouses' deduction elections, and compare city tax even without tuition. Floor each student's net qualified tuition at zero.
+Apply New York's deduction eligibility and recomputation rules and preserve the tuition credit when an itemization election is rejected. Compare combined tax for linked spouses who must file separate returns, include City tax even without tuition, and honor supplied deductions under either election. Floor each student's net qualified tuition at zero.
