@@ -1,0 +1,13 @@
+description: Maine excludes up to this amount of cash gifts per assistance unit per month under the Temporary Assistance for Needy Families program, approximating the limit per three-month period.
+values:
+  2013-11-01: 0
+  2024-06-04: 50
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine TANF monthly cash gift exclusion
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 118A, Chapter III, B(2)(k)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=101
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 126A, Chapter III, B(2)(k)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=8

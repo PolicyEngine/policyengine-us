@@ -8,8 +8,7 @@ values:
     # per month; the exclusion is applied downstream
     - child_support_received
     - alimony_income
-    # Chapter III, Section B(2)(k) excludes gifts of money up to $150 per
-    # household in three months; the exclusion is not modeled
+    # The cash gift exclusion is applied to the assistance unit's total.
     - financial_assistance
     - dividend_income
     - interest_income
@@ -27,4 +26,4 @@ metadata:
   label: Maine TANF unearned income sources
   reference:
     - title: 10-144 C.M.R. Chapter 331, Chapter III - Eligibility Requirements (Financial), Section B
-      href: https://www.law.cornell.edu/regulations/maine/C-M-R-10-144-ch-331-III
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=6

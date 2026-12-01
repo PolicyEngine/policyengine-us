@@ -9,7 +9,7 @@ class me_tanf_countable_unearned_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.mainelegislature.org/legis/statutes/22/title22sec3762.html",
-        "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-331",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=8",
     )
     defined_for = StateCode.ME
 
@@ -22,4 +22,8 @@ class me_tanf_countable_unearned_income(Variable):
         child_support = add(spm_unit, period, ["child_support_received"])
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
-        return max_(gross_unearned - child_support_deduction, 0)
+        cash_gifts = add(spm_unit, period, ["financial_assistance"])
+        # Apply one monthly share of the three-month limit to the unit.
+        gift_exclusion = min_(max_(cash_gifts, 0), p.income.cash_gift_exclusion)
+
+        return max_(gross_unearned - child_support_deduction - gift_exclusion, 0)

@@ -1,0 +1,14 @@
+description: Maine counts these additional sources as unearned income under the Temporary Assistance for Needy Families program.
+values:
+  2013-11-01: []
+  2024-06-04:
+    - workers_compensation
+metadata:
+  unit: list
+  period: year
+  label: Maine TANF additional unearned income sources
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 118A, Chapter III, B(1)(b)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=100
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 126A, Chapter III, B(1)(b)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=6

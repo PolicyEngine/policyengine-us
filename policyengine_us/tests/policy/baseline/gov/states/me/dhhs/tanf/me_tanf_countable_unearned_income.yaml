@@ -172,3 +172,61 @@
   output:
     # $1,000 unearned, no child support
     me_tanf_countable_unearned_income: 1_000
+
+- name: Cash gifts at the exclusion limit leave Social Security countable.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        financial_assistance: 600
+        social_security: 3_600
+        is_tax_unit_head_or_spouse: true
+        immigration_status: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        me_tanf_standard_of_need: 769
+        me_tanf_maximum_benefit: 669
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Chapter III B(2)(k): $600 / 12 = $50 per month, or $150 over three months.
+    # Countable income is ($600 + $3,600) / 12 - $50 = $300.
+    me_tanf_gross_unearned_income: [350, 0]
+    me_tanf_countable_unearned_income: 300
+    me_tanf_countable_income: 300
+    # Two-person grant: min($669, $769 - $300) = $469.
+    me_tanf: 469
+
+- name: Cash gifts share one exclusion limit across assistance unit members.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        financial_assistance: 360
+        child_support_received: 1_200
+      child:
+        age: 8
+        financial_assistance: 360
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Gifts total $60 per month. One $50 gift exclusion leaves $10 countable.
+    # Child support is $100 per month, of which $50 is excluded. $10 + $50 = $60.
+    me_tanf_countable_unearned_income: 60

@@ -1,0 +1,10 @@
+description: PolicyEngine uses this weekly hours threshold to identify full-time work for the Maine Temporary Assistance for Needy Families part-time student wage exclusion.
+values:
+  2013-11-01: 35
+metadata:
+  unit: hour
+  period: week
+  label: Maine TANF student full-time work hours
+  reference:
+    - title: U.S. Bureau of Labor Statistics, Current Population Survey definitions, full- and part-time status
+      href: https://www.bls.gov/cps/definitions.htm#fullparttime
