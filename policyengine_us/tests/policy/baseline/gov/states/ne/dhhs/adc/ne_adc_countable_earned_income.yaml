@@ -107,3 +107,107 @@
   output:
     ne_adc_countable_earned_income: 4_000
     # Gross: $5,000/month * 0.80 = $4,000
+
+- name: Ongoing recipient deducts out-of-pocket child care after the 50 percent disregard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 21_600
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        childcare_expenses: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # $1,800 × 50% − $100 = $800, below the $897 need standard.
+    ne_adc_countable_earned_income: 800
+    ne_adc_income_eligible: true
+    # $897 − $800 = $97.
+    ne_adc: 97
+
+- name: Applicant deducts out-of-pocket child care in the screen and payment.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 14_400
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        childcare_expenses: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # $1,200 × 80% − $100 = $860, below the $897 need standard.
+    ne_adc_countable_earned_income: 860
+    ne_adc_income_eligible: true
+    # $1,200 × 50% − $100 = $500. The grant is $897 − $500 = $397.
+    ne_adc: 397
+
+- name: Ongoing recipient excludes wages of a child attending secondary school.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12_000
+      child:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 6_000
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # Exclude the child's $500 monthly wages. Count $1,000 × 50% = $500.
+    ne_adc_countable_earned_income: 500
+    ne_adc_countable_income: 500
+    # $897 − $500 = $397.
+    ne_adc: 397
+
+- name: The student wage exclusion includes age 18 and ends before age 19.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12_000
+      younger_student:
+        age: 18
+        is_in_secondary_school: true
+        employment_income_before_lsr: 6_000
+      older_student:
+        age: 19
+        is_in_secondary_school: true
+        employment_income_before_lsr: 3_600
+    spm_units:
+      unit:
+        members: [parent, younger_student, older_student]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, younger_student, older_student]
+        state_code: NE
+  output:
+    # Exclude $500 at age 18. Count ($1,000 + $300) × 50% = $650.
+    ne_adc_countable_earned_income: 650

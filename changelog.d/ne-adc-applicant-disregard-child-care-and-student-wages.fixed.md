@@ -1,0 +1,1 @@
+Apply Nebraska ADC's 50 percent earnings disregard when calculating approved applicants' grants. Deduct out-of-pocket child care costs and exclude the earnings of children age 18 or younger who attend school.

@@ -108,3 +108,29 @@
     ne_adc_maximum_benefit: 503
     # Gap = $1,003 - $500 = $503
     # Benefit = min($503, $551.65) = $503
+
+- name: Approved applicant receives the 50 percent disregard for payment.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 12_000
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # $1,000 × 80% = $800, which is below the $897 need standard.
+    ne_adc_countable_income: 800
+    ne_adc_income_eligible: true
+    ne_adc_eligible: true
+    # The grant uses the 50% disregard: $897 − $1,000 × 50% = $397.
+    ne_adc_maximum_benefit: 397
+    ne_adc: 397

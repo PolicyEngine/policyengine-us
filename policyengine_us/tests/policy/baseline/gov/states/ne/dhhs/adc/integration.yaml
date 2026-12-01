@@ -2,9 +2,9 @@
 # These tests verify the FULL calculation pipeline with all intermediate values.
 #
 # Gap Budgeting Methodology:
-#   Step 1: Net Earned Income = Gross Earned * (1 - disregard_rate)
-#           - Initial applicants: 20% disregard (countable = 80%)
-#           - Ongoing recipients: 50% disregard (countable = 50%)
+#   Step 1: Net Earned Income = Gross Earned * (1 - disregard_rate) - Child Care
+#           - Initial applicant screen: 20% disregard
+#           - Ongoing eligibility and payment: 50% disregard
 #   Step 2: Gap = Need Standard - Net Earned Income
 #   Step 3: Benefit = min(Gap, Payment Standard)
 #   Step 4: Final Benefit = Benefit - Unearned Income
@@ -16,8 +16,7 @@
 #
 # NOTE: Most tests model ONGOING recipients (is_tanf_enrolled: true)
 #       who receive the 50% earned income disregard.
-#       Case 8 models an INITIAL applicant (is_tanf_enrolled: false)
-#       who receives the 20% earned income disregard.
+#       Case 8 applies the initial applicant screen before calculating payment.
 
 - name: Case 1, family of 3 with no income receives maximum benefit.
   period: 2024-01
@@ -264,7 +263,7 @@
 # Pattern: family of 3, no income, ongoing recipient (is_tanf_enrolled: true).
 # Benefit = Payment Standard = Need Standard * 0.55
 
-- name: Case 8, initial applicant with earned income receives benefit with 20% disregard.
+- name: Case 8, initial applicant uses the 50 percent disregard in the payment budget.
   period: 2024-01
   absolute_error_margin: 0.5
   input:
@@ -294,9 +293,8 @@
     # After 20% disregard: $600 * 0.80 = $480
     ne_adc_income_eligible: true
     ne_adc_eligible: true
-    ne_adc: 523
-    # Gap = $1,003 - $480 = $523
-    # Benefit = min($523, $551.65) = $523
+    # Payment counts $600 × 50% = $300. The maximum is min($703, $551.65).
+    ne_adc_maximum_benefit: 551.65
 
 - name: Case 9, family of 3 with no income in 2016 uses 2015 values.
   period: 2016-01
