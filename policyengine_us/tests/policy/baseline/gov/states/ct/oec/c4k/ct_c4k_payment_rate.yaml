@@ -88,8 +88,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 376 * 1.15 = 432.40
-    ct_c4k_payment_rate: 432.40
+    # 376 * 1.25 = 470
+    ct_c4k_payment_rate: 470
 
 - name: Case 7, center, full-time, preschool, accreditation bonus.
   period: 2025-01
@@ -104,8 +104,8 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 259 * 1.05 = 271.95
-    ct_c4k_payment_rate: 271.95
+    # 259 * 1.25 = 323.75
+    ct_c4k_payment_rate: 323.75
 
 - name: Case 8, center, full-time, infant/toddler, special needs AND accreditation.
   period: 2025-01
@@ -120,8 +120,9 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 284 * (1 + 0.15 + 0.05) = 284 * 1.20 = 340.80
-    ct_c4k_payment_rate: 340.80
+    # The center incentive applies to the rate with the special needs supplement.
+    # 284 * 1.25 * 1.25 = 443.75
+    ct_c4k_payment_rate: 443.75
 
 - name: Case 9, recreational, full-time, preschool, Southwest.
   period: 2025-01
@@ -241,8 +242,8 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 291 * (1 + 0.15 + 0.05) = 291 * 1.20 = 349.20
-    ct_c4k_payment_rate: 349.20
+    # 291 * (1 + 0.25 + 0.125) = 400.125
+    ct_c4k_payment_rate: 400.125
 
 - name: Case 17, relative, full-time, special needs only.
   period: 2025-01
@@ -257,8 +258,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 245 * 1.15 = 281.75
-    ct_c4k_payment_rate: 281.75
+    # 245 * 1.25 = 306.25
+    ct_c4k_payment_rate: 306.25
 
 - name: Case 18, center, half-time, infant/toddler, Southwest.
   period: 2025-01
@@ -351,3 +352,56 @@
     state_code: CT
   output:
     ct_c4k_payment_rate: 268
+
+- name: C7 January 2026 accreditation and special needs add-ons
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12_000
+      accredited_center_child:
+        age: 3
+        is_tax_unit_dependent: true
+        ct_c4k_provider_type: CENTER
+        childcare_hours_per_week: 40
+        ct_c4k_provider_accredited: true
+      accredited_family_home_child:
+        age: 4
+        is_tax_unit_dependent: true
+        ct_c4k_provider_type: FAMILY
+        childcare_hours_per_week: 40
+        ct_c4k_provider_accredited: true
+      child_with_special_needs:
+        age: 5
+        is_tax_unit_dependent: true
+        ct_c4k_provider_type: CENTER
+        childcare_hours_per_week: 40
+        is_disabled: true
+    spm_units:
+      family:
+        members:
+          - parent
+          - accredited_center_child
+          - accredited_family_home_child
+          - child_with_special_needs
+        spm_unit_pre_subsidy_childcare_expenses: 60_000
+    households:
+      household:
+        members:
+          - parent
+          - accredited_center_child
+          - accredited_family_home_child
+          - child_with_special_needs
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    ct_c4k_eligible: true
+    ct_c4k_family_fee: 0
+    # Accredited center: 253 * 1.25 = 316.25.
+    # Accredited licensed family home: 216 * 1.125 = 243.
+    # Center with approved special needs care: 253 * 1.25 = 316.25.
+    ct_c4k_payment_rate: [0, 316.25, 243, 316.25]
+    # (316.25 + 243 + 316.25) * 4.3 = 3,764.65, below the $5,000 bill.
+    ct_c4k: 3_764.65

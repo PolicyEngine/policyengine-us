@@ -1,11 +1,13 @@
-description: Connecticut provides this percentage increase for children with special needs under the Care 4 Kids program.
+description: Connecticut provides this percentage increase for approved special needs care under the Care 4 Kids program.
 values:
-  2020-01-01: 0.15
+  2016-07-01: 0.25
 
 metadata:
   unit: /1
-  period: year
+  period: month
   label: Connecticut C4K special needs supplement rate
   reference:
-    - title: RCSA 17b-749-13(c)(11)
-      href: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/
+    - title: Office of Early Childhood Special Needs (25%) Transmittal, C4K-POL-16-07, p. 1
+      href: https://www.ctoec.org/forms-documents/c4k-transmittals-payment-calculator-c-special-needs.pdf#page=1
+    - title: Connecticut FFY 2025–2027 CCDF State Plan § 4.3.3, p. 55
+      href: https://www.ctoec.org/forms-documents/25-27-ccdf-plan.pdf#page=55

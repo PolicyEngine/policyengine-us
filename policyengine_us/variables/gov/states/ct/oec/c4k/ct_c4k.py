@@ -15,7 +15,9 @@ class ct_c4k(Variable):
 
     def formula(spm_unit, period, parameters):
         weekly_rate_total = add(spm_unit, period, ["ct_c4k_payment_rate"])
-        monthly_approved_cost = weekly_rate_total * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        p = parameters(period).gov.states.ct.oec.c4k
+        weeks_per_month = getattr(p, "weeks_per_month", WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+        monthly_approved_cost = weekly_rate_total * weeks_per_month
 
         actual_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         capped_cost = min_(monthly_approved_cost, actual_expenses)

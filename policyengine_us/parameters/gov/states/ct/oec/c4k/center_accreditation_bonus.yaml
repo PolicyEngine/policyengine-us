@@ -1,0 +1,15 @@
+description: Connecticut provides this total accreditation incentive for accredited center-based providers under the Care 4 Kids program.
+values:
+  2021-06-01: 0.25
+
+metadata:
+  unit: /1
+  period: month
+  label: Connecticut Care 4 Kids center accreditation incentive rate
+  reference:
+    - title: Office of Early Childhood Accreditation Bonus, C4K-POL-21-05, p. 1
+      href: https://www.ctoec.org/wp-content/uploads/2021/12/Accreditation-Bonus-to-20.pdf#page=1
+    - title: Connecticut FFY 2025–2027 CCDF State Plan § 4.3.3, p. 55
+      href: https://www.ctoec.org/forms-documents/25-27-ccdf-plan.pdf#page=55
+    - title: Office of Early Childhood NAEYC Accreditation+, C4K-POL-25-04, p. 1
+      href: https://www.ctoec.org/forms-documents/naeyc-accreditation-and-transmittal-12-2025.pdf#page=1

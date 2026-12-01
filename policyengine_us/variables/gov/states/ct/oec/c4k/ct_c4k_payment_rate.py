@@ -37,5 +37,16 @@ class ct_c4k_payment_rate(Variable):
         is_disabled = person("is_disabled", period.this_year)
         special_needs_add = where(is_disabled, p.special_needs_supplement, 0)
         is_accredited = person("ct_c4k_provider_accredited", period)
-        accreditation_add = where(is_accredited, p.accreditation_bonus, 0)
+        center_bonus = getattr(p, "center_accreditation_bonus", 0)
+        family_bonus = getattr(p, "family_accreditation_bonus", p.accreditation_bonus)
+        # The center incentive applies to the rate including special needs.
+        accreditation_rate = select(
+            [
+                (provider_type == types.CENTER) & (center_bonus > 0),
+                provider_type == types.FAMILY,
+            ],
+            [center_bonus * (1 + special_needs_add), family_bonus],
+            default=p.accreditation_bonus,
+        )
+        accreditation_add = where(is_accredited, accreditation_rate, 0)
         return weekly_rate * (1 + special_needs_add + accreditation_add)

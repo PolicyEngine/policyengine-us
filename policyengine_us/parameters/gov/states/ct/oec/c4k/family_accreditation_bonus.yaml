@@ -1,0 +1,15 @@
+description: Connecticut provides this accreditation incentive for licensed family child care homes under the Care 4 Kids program.
+values:
+  2023-07-01: 0.125
+
+metadata:
+  unit: /1
+  period: month
+  label: Connecticut Care 4 Kids licensed family home accreditation incentive rate
+  reference:
+    - title: Care 4 Kids Payment Rates, Payment Incentives
+      href: https://www.ctcare4kids.com/provider-information/payment-rates/
+    - title: Connecticut Office of Early Childhood 2024 Child Care Market Rate Report, p. 10
+      href: https://www.ctoec.org/forms-documents/2024-mrs.pdf#page=10
+    - title: Connecticut FFY 2025–2027 CCDF State Plan § 4.3.3, p. 55
+      href: https://www.ctoec.org/forms-documents/25-27-ccdf-plan.pdf#page=55
