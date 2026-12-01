@@ -1,0 +1,15 @@
+description: Wyoming counts these additional income sources when determining eligibility for State Supplemental Payments.
+values:
+  0000-01-01: []
+  2021-07-01:
+    - gambling_winnings
+
+metadata:
+  label: Wyoming SSP additional income sources
+  reference:
+    - title: W.S. 42-2-103(d)
+      href: https://wyoleg.gov/statutes/compress/title42.pdf#page=7
+    - title: Wyoming Eligibility Online Manual M1804, State Supplemental Payments
+      href: https://ecom.wyo.gov/m1800-other-programs/m1804-state-supplemental-payments
+    - title: Wyoming Eligibility Online Manual M200, Income and Lump Sum
+      href: https://ecom.wyo.gov/m200-definition-of-terms

@@ -199,3 +199,37 @@
     ssi: [994, 0]
     # person1's own sources are $0; deemed spouse income is not one of them: $20.
     wy_ssp: [20, 0]
+
+- name: Case 14, recurring cash lottery winnings prevent supplement eligibility.
+  period: 2026-07
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    gambling_winnings:
+      2026: 120
+  output:
+    # $120 / 12 = $10 a month. The $20 SSI general exclusion leaves
+    # $0 countable income, so federal SSI is $994 - $0 = $994.
+    ssi: 994
+    # $10 of other income in July fails the sole-income test, so SSP is $0.
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Case 15, wages within the SSI exclusion prevent supplement eligibility.
+  period: 2026-01
+  input:
+    state_code:
+      2026: WY
+    age:
+      2026: 65
+    employment_income:
+      2026: 12
+  output:
+    # $12 / 12 = $1 a month. The $20 SSI general exclusion leaves
+    # $0 countable income, so federal SSI is $994 - $0 = $994.
+    ssi: 994
+    # $1 of other income in January fails the sole-income test, so SSP is $0.
+    wy_ssp_eligible: false
+    wy_ssp: 0
