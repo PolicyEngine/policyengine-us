@@ -239,3 +239,41 @@
     # Income too high for computed TANF/SSI/SNAP, but reported SNAP receipt
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
+
+- name: FANF eligibility qualifies a child for Head Start without a cash grant
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 25740
+      child: {age: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        snap: 0
+    households:
+      home: {members: [parent, child], state_code: NH}
+  output:
+    # 25,740 / 12 * 0.50 = 1,072.50 < 1,082. The 9.50 grant rounds
+    # down to 9 and falls below the 10 minimum, with FANF eligibility intact.
+    nh_fanf_eligible: {2026-03: true}
+    nh_fanf: {2026-03: 0}
+    tanf: 0
+    people:
+      child:
+        is_head_start_categorically_eligible: true
+        is_head_start_eligible: true

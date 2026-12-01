@@ -21,14 +21,14 @@ class is_head_start_categorically_eligible(Variable):
             "was_in_foster_care", period
         )
 
-        # Family-level: family eligible for public assistance (aggregated at spm_unit)
+        # A family can be eligible for New Hampshire FANF with a zero cash grant.
         family_eligible = (
             add(person.spm_unit, period, ["tanf", "ssi", "snap"]) > 0
         ) | (
             add(
                 person.spm_unit,
                 period,
-                ["receives_tanf", "receives_ssi", "receives_snap"],
+                ["receives_tanf", "receives_ssi", "receives_snap", "nh_fanf_eligible"],
             )
             > 0
         )

@@ -1,1 +1,1 @@
-Enforce New Hampshire FANF's strict income limit at the payment standard. Round grants down to whole dollars and pay grants of at least $10.
+Applied New Hampshire FANF’s strict income limit, rounded grants down to whole dollars, and applied the $10 pre-adjustment minimum while preserving Head Start eligibility for FANF-eligible families.
