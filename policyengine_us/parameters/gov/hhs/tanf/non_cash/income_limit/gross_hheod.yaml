@@ -39,6 +39,9 @@ HI:
   2015-10-01: 2
 ID:
   2015-10-01: .inf
+  # House Bill 730 adds Idaho Code 56-205A(6) and (7), effective July 1,
+  # 2026, which end BBCE in Idaho (see asset_limit).
+  2026-07-01: -.inf # Non-BBCE.
 IL:
   2015-10-01: 2
 IN:
@@ -148,6 +151,10 @@ metadata:
   period: year
   label: SNAP BBCE elderly or disabled household gross income limit
   reference:
+    - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
+      href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
+    - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
+      href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730E1.pdf#page=4
     - title: Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 4, 2025), SNAP Certification Manual 1919
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility
