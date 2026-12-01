@@ -1,1 +1,1 @@
-D.C. General Assistance for Children now counts only eligible children when calculating resources and choosing the resource limit. Units headed by a minor are ineligible.
+Corrected the DC General Assistance for Children resource test and applied the statutory bar for assistance units headed by a minor.

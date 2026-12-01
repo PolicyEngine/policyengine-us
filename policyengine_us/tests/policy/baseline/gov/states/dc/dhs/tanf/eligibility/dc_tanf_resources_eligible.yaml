@@ -35,3 +35,13 @@
     bank_account_assets: 2_001
   output:
     dc_tanf_resources_eligible: false
+
+- name: The higher TANF resource limit rises in October 2026
+  # $4,750 exceeds September's $4,500 limit and equals October's $4,750 limit.
+  period: 2026-10
+  input:
+    state_code: {2026: DC}
+    age: {2026: 60}
+    bank_account_assets: {2026: 4_750}
+  output:
+    dc_tanf_resources_eligible: {2026-09: false, 2026-10: true}

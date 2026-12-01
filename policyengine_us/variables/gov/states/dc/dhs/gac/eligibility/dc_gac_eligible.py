@@ -8,8 +8,7 @@ class dc_gac_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(c)",
-        "https://code.dccouncil.gov/us/dc/council/code/sections/4-201.01#(5A)",
-        "https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)",
     )
     defined_for = "dc_gac_income_eligible"
 
@@ -20,41 +19,36 @@ class dc_gac_eligible(Variable):
         return has_eligible_child & resources_eligible
 
     def formula_1999_04_20(spm_unit, period, parameters):
-        p = parameters(period).gov.states.dc.dhs.tanf
+        eligible_child = spm_unit.members("dc_gac_eligible_child", period)
+        p = parameters(period).gov.states.dc.dhs.tanf.resource_limit
+        # Before October 2002, only members aged 60 or older raised the limit.
+        return eligible_with_resources(spm_unit, period, eligible_child, p.lower.amount)
+
+    def formula_2002_10_01(spm_unit, period, parameters):
         person = spm_unit.members
-        year = period.this_year
         eligible_child = person("dc_gac_eligible_child", period)
-        age = person("monthly_age", period)
+        disabled = person("is_usda_disabled", period.this_year)
+        p = parameters(period).gov.states.dc.dhs.tanf.resource_limit
+        limit = where(
+            spm_unit.any(eligible_child & disabled), p.higher.amount, p.lower.amount
+        )
+        return eligible_with_resources(spm_unit, period, eligible_child, limit)
 
-        cash_assets = (
-            person("bank_account_assets", year)
-            + person("stock_assets", year)
-            + person("bond_assets", year)
-        )
-        # Compare whole cents so float32 balances at the limit qualify.
-        resources = np.round(spm_unit.sum(where(eligible_child, cash_assets, 0)), 2)
-        elderly_or_disabled = (age >= p.resource_limit.higher.age_threshold) | person(
-            "is_disabled", year
-        )
-        resource_limit = where(
-            spm_unit.any(eligible_child & elderly_or_disabled),
-            p.resource_limit.higher.amount,
-            p.resource_limit.lower.amount,
-        )
 
-        full_time_secondary_student = person("is_full_time_student", year) & person(
-            "is_in_secondary_school", year
-        )
-        minor_age_limit = where(
-            full_time_secondary_student,
-            p.age_threshold.student_dependent,
-            p.age_threshold.minor_child,
-        )
-        has_minor_head = spm_unit.any(
-            person("is_household_head", period) & (age < minor_age_limit)
-        )
-        return (
-            spm_unit.any(eligible_child)
-            & (resources <= resource_limit)
-            & ~has_minor_head
-        )
+def eligible_with_resources(spm_unit, period, eligible_child, limit):
+    person = spm_unit.members
+    year = period.this_year
+    countable_resources = (
+        max_(person("bank_account_assets", year), 0)
+        + max_(person("stock_assets", year), 0)
+        + max_(person("bond_assets", year), 0)
+        + max_(person("dc_gac_other_countable_resources", year), 0)
+    )
+    # Compare whole cents so float32 balances at the limit qualify.
+    resources = np.round(spm_unit.sum(where(eligible_child, countable_resources, 0)), 2)
+    has_minor_head = spm_unit.any(
+        eligible_child
+        & person("dc_gac_is_minor", period)
+        & person("dc_gac_is_assistance_unit_head", period)
+    )
+    return spm_unit.any(eligible_child) & (resources <= limit) & ~has_minor_head

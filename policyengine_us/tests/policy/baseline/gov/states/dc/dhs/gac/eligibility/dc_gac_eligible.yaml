@@ -104,7 +104,7 @@
         age: 17
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: false
-        is_disabled: true
+        receives_ssi: true
         bank_account_assets: 2_000
         stock_assets: 1_000
         bond_assets: 1_000
@@ -145,7 +145,7 @@
         age: 10
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: true
-        is_disabled: true
+        receives_ssi: true
     spm_units:
       spm_unit:
         members: [caretaker, first_child, second_child, related_child]
@@ -165,22 +165,24 @@
   period: 2026-01
   input:
     people:
-      caretaker:
+      minor_parent:
         age: 17
-        is_household_head: true
+        dc_gac_is_assistance_unit_head: true
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
       child:
         age: 6
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: false
     spm_units:
       spm_unit:
-        members: [caretaker, child]
+        members: [minor_parent, child]
     tax_units:
       tax_unit:
-        members: [caretaker, child]
+        members: [minor_parent, child]
     households:
       household:
-        members: [caretaker, child]
+        members: [minor_parent, child]
         state_code: DC
   output:
     dc_gac_eligible: false
@@ -192,9 +194,11 @@
   period: 2026-01
   input:
     people:
-      caretaker:
+      minor_parent:
         age: 18
-        is_household_head: true
+        dc_gac_is_assistance_unit_head: true
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
         is_in_secondary_school: true
         is_full_time_student: true
       child:
@@ -203,13 +207,13 @@
         is_related_to_head_or_spouse: false
     spm_units:
       spm_unit:
-        members: [caretaker, child]
+        members: [minor_parent, child]
     tax_units:
       tax_unit:
-        members: [caretaker, child]
+        members: [minor_parent, child]
     households:
       household:
-        members: [caretaker, child]
+        members: [minor_parent, child]
         state_code: DC
   output:
     dc_gac_eligible: false
@@ -248,3 +252,231 @@
   output:
     dc_gac_eligible: true
     dc_gac: 629
+
+- name: A SNAP-disabled child at the higher limit across fiscal years
+  # $4,750 exceeds $4,500 in September and equals $4,750 in October.
+  # The October grant is $504 - $0 = $504 and counts as SNAP unearned income.
+  period: 2026-10
+  input: &fy2027
+    people:
+      caretaker: {age: {2026: 40}, is_household_head: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        receives_ssi: true
+        bank_account_assets: {2026: 4_750}
+    spm_units:
+      unit: {members: [caretaker, child]}
+    households:
+      household: {members: [caretaker, child], state_code: {2026: DC}}
+  output:
+    dc_gac_eligible: {2026-09: false, 2026-10: true}
+    dc_gac: {2026-09: 0, 2026-10: 504}
+    snap_unearned_income: {2026-09: 0, 2026-10: 504}
+
+- name: A cent above the October 2026 higher limit
+  # $4,750.01 exceeds $4,750, so the grant is $0.
+  period: 2026-10
+  input:
+    <<: *fy2027
+    people:
+      caretaker: {age: {2026: 40}, is_household_head: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        receives_ssi: true
+        bank_account_assets: {2026: 4_750.01}
+  output: {dc_gac_eligible: false, dc_gac: 0}
+
+- name: A minor householder outside the GAC assistance unit
+  # Only the six-year-old claims GAC. $0 <= $3,000 and $504 - $0 = $504.
+  period: 2026-01
+  input:
+    people:
+      householder: {age: 17, is_household_head: true}
+      caretaker: {age: 40, dc_gac_is_caretaker: true}
+      child: &gac_child
+        age: 6
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    spm_units:
+      unit: {members: [householder, caretaker, child]}
+    households:
+      household: {members: [householder, caretaker, child], state_code: DC}
+  output: {dc_gac_eligible: true, dc_gac: 504}
+
+- name: A minor caretaker with resources and the demographic flags
+  # The caretaker's $3,001 is excluded. $0 <= $3,000 and $504 - $0 = $504.
+  period: 2026-01
+  input:
+    people:
+      householder: {age: 40, is_household_head: true}
+      caretaker: {<<: *gac_child, age: 17, dc_gac_is_caretaker: true, bank_account_assets: 3_001}
+      child: *gac_child
+    spm_units:
+      unit: {members: [householder, caretaker, child]}
+    households:
+      household: {members: [householder, caretaker, child], state_code: DC}
+  output:
+    dc_gac_eligible_child: [false, false, true]
+    dc_gac_eligible: true
+    dc_gac: 504
+
+- name: A part-time secondary student aged 18 is outside the GAC assistance unit
+  # The pupil's $3,000.01 is excluded. $0 <= $3,000 and $504 - $0 = $504.
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 40, is_household_head: true}
+      pupil:
+        <<: *gac_child
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        bank_account_assets: 3_000.01
+      child: *gac_child
+    spm_units:
+      unit: {members: [caretaker, pupil, child]}
+    households:
+      household: {members: [caretaker, pupil, child], state_code: DC}
+  output:
+    dc_gac_eligible_child: [false, false, true]
+    dc_gac_eligible: true
+    dc_gac: 504
+
+- name: SNAP disability raises the resource limit even without generic disability
+  # $4,000 <= $4,500 and $504 - $0 = $504.
+  period: 2026-01
+  input: &snap_disability
+    <<: *fy2027
+    people:
+      caretaker: {age: 40, is_household_head: true}
+      child: {<<: *gac_child, is_disabled: false, receives_ssi: true, bank_account_assets: 4_000}
+  output: {dc_gac_eligible: true, dc_gac: 504}
+
+- name: Generic disability alone leaves the standard limit in place
+  # $4,000 exceeds $3,000, so the grant is $0.
+  period: 2026-01
+  input:
+    <<: *snap_disability
+    people:
+      caretaker: {age: 40, is_household_head: true}
+      child: {<<: *gac_child, is_disabled: true, receives_ssi: false, bank_account_assets: 4_000}
+  output: {dc_gac_eligible: false, dc_gac: 0}
+
+- name: One child's overdraft leaves the other child's savings available
+  # $3,000.01 + $0 = $3,000.01, above $3,000. The grant is $0.
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 40, is_household_head: true}
+      child: {<<: *gac_child, bank_account_assets: 3_000.01}
+      sibling: {<<: *gac_child, age: 8, bank_account_assets: -1}
+    spm_units:
+      unit: {members: [caretaker, child, sibling]}
+    households:
+      household: {members: [caretaker, child, sibling], state_code: DC}
+  output: {dc_gac_eligible: false, dc_gac: 0}
+
+- name: Available equity in a second residence counts toward GAC resources
+  # $3,001 of nonexempt equity and $0 of liquid assets exceeds $3,000.
+  # The grant is $0.
+  period: 2026-01
+  input:
+    <<: *fy2027
+    people:
+      caretaker: {age: 40, is_household_head: true}
+      child: {<<: *gac_child, dc_gac_other_countable_resources: 3_001}
+  output: {dc_gac_eligible: false, dc_gac: 0}
+
+- name: Cash on hand and the child's share of jointly owned property count
+  # $2,000 in cash + $2,000 in available equity / 2 owners = $3,000.
+  # The nonmember's share is excluded. $504 - $0 = $504.
+  period: 2026-01
+  input:
+    <<: *fy2027
+    people:
+      caretaker: {age: 40, is_household_head: true, dc_gac_other_countable_resources: 1_000}
+      child: {<<: *gac_child, dc_gac_other_countable_resources: 3_000}
+  output: {dc_gac_eligible: true, dc_gac: 504}
+
+- name: The April 1999 law applies in the first full month
+  # April uses the legacy resource decision. In May, $0 <= $2,000.
+  # The same $2,000 limit applies in June and July 2001.
+  period: 1999-05
+  input:
+    state_code: {1999: DC, 2001: DC}
+    dc_gac_eligible_child: {1999-04: true, 1999-05: true, 2001-06: true, 2001-07: true}
+    dc_tanf_resources_eligible: {1999-04: false}
+    dc_gac_income_eligible: {1999-04: true, 1999-05: true, 2001-06: true, 2001-07: true}
+  output:
+    dc_gac_eligible: {1999-04: false, 1999-05: true, 2001-06: true, 2001-07: true}
+
+- name: The initial resource limit excludes savings above $2,000
+  # $2,000.01 exceeds the $2,000 limit in May 1999.
+  period: 1999-05
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    dc_gac_income_eligible: true
+    bank_account_assets: {1999: 2_000.01}
+  output: {dc_gac_eligible: false}
+
+- name: Disability starts qualifying for the higher resource limit in October 2002
+  # $2,500 exceeds $2,000 in September and falls below $3,000 in October.
+  period: 2002-10
+  input:
+    state_code: DC
+    dc_gac_eligible_child: {2002-09: true, 2002-10: true}
+    dc_gac_income_eligible: {2002-09: true, 2002-10: true}
+    receives_ssi: {2002-09: true, 2002-10: true}
+    bank_account_assets: {2002: 2_500}
+  output:
+    dc_gac_eligible: {2002-09: false, 2002-10: true}
+
+- name: The October 2013 amendment removes the historical graduation requirement
+  # $0 <= $2,000. The 18-year-old head expects to finish after turning 19.
+  # The amendment applies October 1, 2013, so the unit is barred from that calculation.
+  period: 2012-01
+  input: &historical_student
+    people:
+      minor_parent:
+        <<: *gac_child
+        age: {2012: 18, 2013: 18, 2014: 18}
+        is_tax_unit_dependent: {2012: true, 2013: true, 2014: true}
+        is_related_to_head_or_spouse: {2012: false, 2013: false, 2014: false}
+        is_full_time_student: {2012: true, 2013: true, 2014: true}
+        is_in_secondary_school: {2012: true, 2013: true, 2014: true}
+        dc_gac_is_assistance_unit_head: {2012-01: true, 2013-10: true, 2014-01: true}
+      child:
+        age: {2012: 6, 2013: 7, 2014: 7}
+        is_tax_unit_dependent: {2012: true, 2013: true, 2014: true}
+        is_related_to_head_or_spouse: {2012: false, 2013: false, 2014: false}
+    spm_units:
+      unit:
+        members: [minor_parent, child]
+        dc_gac_income_eligible: {2012-01: true, 2013-10: true, 2014-01: true}
+    households:
+      household:
+        members: [minor_parent, child]
+        state_code: {2012: DC, 2013: DC, 2014: DC}
+  output:
+    dc_gac_eligible: {2012-01: true, 2013-10: false, 2014-01: false}
+
+- name: A historical 18-year-old head who expects to graduate by 19 is a minor
+  # $0 <= $2,000. The head satisfies the historical student exception.
+  period: 2012-01
+  input:
+    <<: *historical_student
+    people:
+      minor_parent:
+        <<: *gac_child
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        dc_gac_is_assistance_unit_head: true
+        dc_gac_expected_to_graduate_by_19: true
+      child: *gac_child
+  output: {dc_gac_eligible: false}

@@ -1,0 +1,6 @@
+Source: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40
+Retrieved: 2026-11-30
+Source SHA-256: 7a8243d8b187a210ea69c229758ce73448f696f6d49d0fe1aad10adfd01e54ee
+Extraction: pdftotext -layout, PDF page 40, countable resources excerpt.
+
+or $4,500 in countable resources if at least one member of the household is age 60 or older, or is disabled.
