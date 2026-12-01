@@ -1,5 +1,7 @@
-from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility.ky_ccap_child_care_worker_income_exclusion import (
+    child_care_worker_exclusion_applies,
+)
 
 
 class ky_ccap_income_eligible(Variable):
@@ -32,11 +34,7 @@ class ky_ccap_income_eligible(Variable):
         countable_income = spm_unit("ky_ccap_countable_income", period)
         # Section 4(3), renumbered to 4(4) in 2024, excludes all household
         # income for eligibility when the verified worker pathway is funded.
-        # Monthly determinations can use the exclusion beginning October 24.
-        worker_exclusion = spm_unit(
-            "ky_ccap_child_care_worker_income_exclusion", period
-        )
-        exclusion_applies = worker_exclusion & (period.stop >= instant("2022-10-24"))
+        exclusion_applies = child_care_worker_exclusion_applies(spm_unit, period)
         eligibility_income = where(exclusion_applies, 0, countable_income)
         family_size = spm_unit("spm_unit_size", period.this_year)
         # The income table lists limits for family sizes 2-8. For larger families,

@@ -15,7 +15,19 @@ class ky_ccap_countable_income(Variable):
         # and responsible adult, from the counted sources (Section 8(2), (4)).
         p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
         person = spm_unit.members
-        counts_income = person("ky_ccap_is_applicant_or_responsible_adult", period)
+        reported_role = person("ky_ccap_is_applicant_or_responsible_adult", period)
+        year = period.this_year
+        tax_role = person("is_tax_unit_head_or_spouse", year)
+        has_eligible_child = person.spm_unit.any(
+            person("ky_ccap_eligible_child", period)
+        )
+        # A parent applying for a child can be a tax dependent.
+        possible_applicant = has_eligible_child & (
+            person("is_adult", year) | person("is_parent", year)
+        )
+        counts_income = where(
+            reported_role == -1, tax_role | possible_applicant, reported_role == 1
+        )
         gross = add(person, period, p.sources)
         # Section 8(5)(a): deduct actual, legally obligated child support paid
         # to a party not living in the family's residence. Section 8(5)(b)'s

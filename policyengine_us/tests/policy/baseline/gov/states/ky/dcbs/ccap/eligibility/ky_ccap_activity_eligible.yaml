@@ -287,3 +287,46 @@
         state_code: KY
   output:
     ky_ccap_activity_eligible: true
+
+- name: Verified funded work establishes the activity requirement for a tax-dependent parent.
+  period: 2023
+  input:
+    people:
+      grandparent:
+        age: {2022: 44, 2023: 45}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
+      applicant:
+        age: {2022: 21, 2023: 22}
+        is_full_time_student: {2022: true, 2023: true}
+        employment_income: {2022: 57_600, 2023: 57_600}
+        weekly_hours_worked_before_lsr: {2022: 0, 2023: 30}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: true, 2023-07: true}
+      child:
+        age: {2022: 3, 2023: 4}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
+    tax_units:
+      tax_unit:
+        members: [grandparent, applicant, child]
+    spm_units:
+      spm_unit:
+        members: [grandparent, applicant, child]
+        ky_ccap_child_care_worker_income_exclusion:
+          # A pre-effective claim cannot establish eligibility.
+          2022-09: true
+          2023-07: true
+    households:
+      household:
+        members: [grandparent, applicant, child]
+        state_code: {2022: KY, 2023: KY}
+  output:
+    people:
+      child:
+        ky_ccap_eligible_child: {2022-09: true, 2023-07: true}
+    # $57,600 / 12 = $4,800 exceeds $4,623 in both months. September is
+    # before October 24, 2022. In July 2023, 30 hours meets the 20-hour
+    # minimum, and verified funded work excludes all $4,800.
+    ky_ccap_countable_income: {2022-09: 4_800, 2023-07: 4_800}
+    ky_ccap_income_eligible: {2022-09: false, 2023-07: true}
+    ky_ccap_activity_eligible: {2022-09: false, 2023-07: true}
+    ky_ccap_eligible: {2022-09: false, 2023-07: true}

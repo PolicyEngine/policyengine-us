@@ -548,7 +548,7 @@
           2022-09: true
           2022-10: true
           2023-07: true
-          # August has no funding. September has no verified employment.
+          # The composite input is omitted in August and explicitly false in September.
           2023-09: false
     households:
       household:
@@ -570,3 +570,62 @@
       2023-07: true
       2023-08: false
       2023-09: false
+
+- name: A family of ten fails one dollar above the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 95_136}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+      person10: {age: 1}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: KY
+  output:
+    # $95,136 / 12 = $7,928, above $7,595 + 2 * $166 = $7,927.
+    ky_ccap_countable_income: {2023-09: 7_928}
+    ky_ccap_income_eligible: {2023-09: false}
+
+- name: Funded worker eligibility excludes both wages and interest.
+  period: 2024
+  input:
+    people:
+      applicant:
+        age: 32
+        employment_income: 120_000
+        taxable_interest_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      preschooler:
+        age: 4
+        immigration_status: CITIZEN
+      school_age_child:
+        age: 6
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [applicant, preschooler, school_age_child]
+        ky_ccap_child_care_worker_income_exclusion: {2024-11: true}
+    households:
+      household:
+        members: [applicant, preschooler, school_age_child]
+        state_code: KY
+  output:
+    # ($120,000 + $12,000) / 12 = $11,000. The funded pathway excludes
+    # the full $11,000 in November. In December $11,000 exceeds $5,210.
+    ky_ccap_countable_income: {2024-11: 11_000, 2024-12: 11_000}
+    ky_ccap_income_eligible: {2024-11: true, 2024-12: false}
+    ky_ccap_activity_eligible: {2024-11: true, 2024-12: true}
+    ky_ccap_eligible: {2024-11: true, 2024-12: false}
