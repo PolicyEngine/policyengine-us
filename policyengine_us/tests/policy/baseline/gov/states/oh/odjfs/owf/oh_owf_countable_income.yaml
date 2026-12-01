@@ -128,6 +128,7 @@
         is_tanf_enrolled: true
         spm_unit_pre_subsidy_childcare_expenses: 1_800
         child_care_subsidies: 1_200
+        oh_owf_verified_private_child_care: 50
     households:
       household:
         members: [parent, child]
@@ -152,7 +153,9 @@
       adult:
         age: 68
         is_disabled: true
+        is_incapable_of_self_care: true
         pre_subsidy_care_expenses: 2_400
+        oh_owf_verified_private_adult_care: 200
     spm_units:
       spm_unit:
         members: [parent, child, adult]
@@ -162,7 +165,45 @@
         members: [parent, child, adult]
         state_code: OH
   output:
-    # Adult care: $2,400 / 12 = $200.
-    # ($500 - $250) x 50% - $200 = -$75, floored to zero.
+    # Verified adult care is $200. Net earned income is
+    # max(($500 - $250) x 50% - $200, $0) = $0. Unearned income is $0.
     oh_owf_countable_income: 0
     oh_owf_dependent_care_deduction: 200
+    oh_owf: 640  # The $640 payment standard minus $0 countable income.
+
+- name: Privately paid care cannot reduce unearned income at the payment standard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_unearned_income: 521
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # max($0 earned - $100 care, $0) + $521 unearned = $521.
+    # Countable income equals the $521 payment standard. No grant is due.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Privately paid care exceeding net earned income leaves all unearned income.
+  period: 2026-01
+  input:
+    state_code: OH
+    tanf_gross_earned_income: 500
+    tanf_gross_unearned_income: 100
+    oh_owf_verified_private_child_care: 200
+  output:
+    # max(($500 - $250) x 50% - $200, $0) + $100 = $100.
+    oh_owf_countable_income: 100

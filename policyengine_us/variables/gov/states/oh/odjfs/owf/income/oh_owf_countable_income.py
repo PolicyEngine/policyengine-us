@@ -31,12 +31,7 @@ class oh_owf_countable_income(Variable):
         countable_earned = max_(remainder - percent_disregarded, 0)
 
         gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        countable_income = countable_earned + gross_unearned
-        dependent_care = spm_unit("oh_owf_dependent_care_deduction", period)
+        dependent_care = max_(spm_unit("oh_owf_dependent_care_deduction", period), 0)
 
-        # Apply the zero floor when taking the dependent care deduction.
-        return where(
-            dependent_care > 0,
-            max_(countable_income - dependent_care, 0),
-            countable_income,
-        )
+        # ORC 5107.10(D)(3) protects all gross unearned income.
+        return max_(countable_earned - dependent_care, 0) + gross_unearned

@@ -1,1 +1,1 @@
-Deduct privately paid dependent care expenses in the initial and continuing income tests for Ohio Works First.
+Deducted verified monthly private dependent care from Ohio Works First countable earned income and corrected the program's minimum payment calculation.
