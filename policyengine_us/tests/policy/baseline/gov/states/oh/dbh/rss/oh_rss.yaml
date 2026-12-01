@@ -393,3 +393,23 @@
   output:
     oh_rss_countable_income: [240, 240, 380]
     oh_rss: [1560, 1560, 1420]
+
+- name: Ohio RSS facility fee changes on July 1, 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified:
+      2023-06: true
+      2023-07: true
+  output:
+    ssi:
+      2023-06: 914
+      2023-07: 914
+    oh_rss:
+      # June: 1,100 facility fee + 200 personal needs allowance - 914 SSI.
+      2023-06: 386
+      # July: 1,600 facility fee + 200 personal needs allowance - 914 SSI.
+      2023-07: 886

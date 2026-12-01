@@ -1,5 +1,7 @@
 description: Ohio sets this amount as the monthly allowable fee under the Residential State Supplement program.
 values:
+  2015-01-01: 1_600  # Model fallback for 2015.
+  2016-01-01: 1_100
   2023-07-01: 1_600
 
 metadata:
@@ -7,6 +9,8 @@ metadata:
   period: month
   label: Ohio RSS allowable facility fee
   reference:
+    - title: Ohio Administrative Code 5122-36-05(C), effective January 1, 2016
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5122/0/36/5122-36-05_20160101.pdf#page=1
     - title: Ohio Administrative Code 5122-36-05(B)
       href: https://codes.ohio.gov/ohio-administrative-code/rule-5122-36-05
     - title: Ohio Medicaid Eligibility Procedure Letter 175
