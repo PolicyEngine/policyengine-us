@@ -1,1 +1,1 @@
-Use inclusive whole-dollar income band cutoffs for Massachusetts LIHEAP starting in FY2026.
+Made Massachusetts LIHEAP income band cutoffs inclusive at the whole dollar starting in FY2026.

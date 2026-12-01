@@ -113,3 +113,64 @@
     # FY2026 Cold Relief Brochure, page 1. 15_650 * 1.75 = 27_387.50,
     # so level 4 ends at 27_388 and level 5 starts at 27_388 + 1.
     ma_liheap_benefit_level: [4, 4, 5]
+
+- name: Case 13, FY2026 one-person benefit bands at each cutoff and one cent above.
+  period: 2026
+  input:
+    state_code: [MA, MA, MA, MA, MA, MA, MA, MA, MA, MA, MA, MA]
+    ma_liheap_income: [-1, 0, 15_650, 15_650.01, 19_563, 19_563.01, 23_475, 23_475.01, 27_388, 27_388.01, 31_300, 31_300.01]
+  output:
+    # FY2026 Cold Relief Brochure, page 1. Multiplying 15_650 by 1, 1.25,
+    # 1.5, 1.75 and 2 gives 15_650, 19_562.50, 23_475, 27_387.50 and
+    # 31_300. Round each half dollar up. Each top + 0.01 enters the next
+    # band. Zero and negative income are both below the first top.
+    ma_liheap_benefit_level: [1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
+
+- name: Case 14, FY2026 household sizes one to five at the 125% cutoff across filing statuses.
+  period: 2026
+  input:
+    state_code: [MA, MA, MA, MA, MA]
+    filing_status: [SINGLE, SEPARATE, HEAD_OF_HOUSEHOLD, JOINT, SURVIVING_SPOUSE]
+    spm_unit_size: [1, 2, 3, 4, 5]
+    ma_liheap_income: [19_563, 26_438, 33_313, 40_188, 47_063]
+  output:
+    # FY2026 Cold Relief Brochure, page 1. The level 2 top is
+    # 1.25 x (15_650 + 5_500 x (size - 1)), rounded up for each half dollar.
+    # The chart bases the cutoff on household size.
+    ma_liheap_benefit_level: [2, 2, 2, 2, 2]
+
+- name: Case 15, FY2026 earners in two tax units share a household benefit band.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, employment_income_before_lsr: 13_000}
+      b: {age: 37, employment_income_before_lsr: 13_438}
+    households:
+      h: {members: [a, b], state_code: MA}
+    spm_units:
+      s: {members: [a, b]}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+    families:
+      f: {members: [a, b]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+  output:
+    # FY2026 Cold Relief Brochure, page 1. Income is 13_000 + 13_438 =
+    # 26_438. The two-person guideline is 15_650 + 5_500 = 21_150.
+    # Its 125% cutoff is 26_437.50, rounded up to 26_438 for level 2.
+    ma_liheap_income: 26_438
+    ma_liheap_fpg: 21_150
+    ma_liheap_benefit_level: 2
+
+- name: Case 16, FY2023 one-person benefit band retains its half-dollar cutoff.
+  period: 2023
+  input:
+    state_code: [MA, MA, MA]
+    ma_liheap_income: [16_987.50, 16_987.51, 16_988]
+  output:
+    # Under the historical ratio lookup, 13_590 x 1.25 = 16_987.50.
+    # That amount stays in level 2. The next cent and dollar enter level 3.
+    ma_liheap_benefit_level: [2, 3, 3]
