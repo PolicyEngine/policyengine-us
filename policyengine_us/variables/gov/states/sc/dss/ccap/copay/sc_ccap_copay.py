@@ -14,6 +14,7 @@ class sc_ccap_copay(Variable):
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=86",
         "https://www.scchildcare.org/media/n3qmcb5u/sc-child-care-scholarship-program-fee-scale-2023-2024.pdf#page=1",
         "https://www.scchildcare.org/media/ih2mrjw5/fee-scale-2025-2026.pdf#page=1",
+        "https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=203",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=108",
     )
 
@@ -58,15 +59,20 @@ class sc_ccap_copay(Variable):
         if p.fpg_exempt_in_effect:
             max_paid_size = int(p.max_paid_family_size)
             zero_only_row = fee_scale_size > max_paid_size
+            fpg_year_lag = p.fpg_year_lag
 
-            # Rows 15-16 are $0-only on the published fee scale. For rows with
-            # paid tiers, fall back to the largest published paid-tier size
-            # whose derived 150% FPL and 85% SMI bounds still form a
-            # nonnegative band.
+            # Use the largest available paid row with a nonnegative band
+            # between 150% FPL and 85% SMI.
             paid_band_size = np.ones_like(size, dtype=int)
             for candidate in range(1, max_paid_size + 1):
                 lower_candidate = np.floor(
-                    fpg(candidate, state_group, period, parameters)
+                    fpg(
+                        candidate,
+                        state_group,
+                        period,
+                        parameters,
+                        year_lag=fpg_year_lag,
+                    )
                     / MONTHS_IN_YEAR
                     * p.fpg_exempt_rate
                     + 0.5
@@ -87,7 +93,14 @@ class sc_ccap_copay(Variable):
                 )
 
             monthly_fpg = (
-                fpg(paid_band_size, state_group, period, parameters) / MONTHS_IN_YEAR
+                fpg(
+                    paid_band_size,
+                    state_group,
+                    period,
+                    parameters,
+                    year_lag=fpg_year_lag,
+                )
+                / MONTHS_IN_YEAR
             )
             monthly_smi = (
                 smi(paid_band_size, state, period, parameters) / MONTHS_IN_YEAR
@@ -96,9 +109,10 @@ class sc_ccap_copay(Variable):
             upper = np.floor(monthly_smi * p.smi_tier_ratios.calc(tier_count) + 0.5)
             band_width = np.ceil((upper - lower) / tier_count)
             below_fpl_threshold = (~zero_only_row) & (monthly_income <= lower)
+            has_higher_tiers = fee_scale_size <= p.max_multi_tier_family_size
             for i in range(1, tier_count):
                 threshold = lower + band_width * i
-                tier = tier + ((~zero_only_row) & (monthly_income > threshold)).astype(
+                tier = tier + (has_higher_tiers & (monthly_income > threshold)).astype(
                     int
                 )
         else:

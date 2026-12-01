@@ -1,16 +1,16 @@
 # SC CCAP copay tests
 # sc_ccap_copay is SPMUnit, MONTH (total monthly copay for the unit)
 #
-# Fee Scale 2025-2026, family size 4 (monthly income brackets):
-#   $0 - $4,019 -> $0/wk
-#   $4,020 - $4,668 -> $6/wk
-#   $4,669 - $5,317 -> $11/wk
-#   $5,318 - $5,966 -> $14/wk
-#   $5,967 - $6,615 -> $17/wk
-#   $6,616 - $7,263 -> $20/wk
+# Fee Scale 2024-2025, family size 4 (monthly income brackets):
+#   $0 - $3,900 -> $0/wk
+#   $3,901 - $4,511 -> $6/wk
+#   $4,512 - $5,122 -> $11/wk
+#   $5,123 - $5,733 -> $14/wk
+#   $5,734 - $6,344 -> $17/wk
+#   $6,345 - $6,954 -> $20/wk
 #
-# 2025 FPG family of 4: 15,650 + 5,500 * 3 = 32,150
-# 150% FPG family of 4: 32,150 * 1.50 = 48,225/yr = 4,018.75/mo
+# 2024 FPG family of 4: 15,060 + 5,380 * 3 = 31,200
+# 150% FPG family of 4: 31,200 * 1.50 = 46,800/yr = 3,900/mo
 
 - name: Case 1, family size 4 in zero copay tier.
   period: 2025-01
@@ -41,7 +41,7 @@
         members: [person1, person2, person3, person4]
         state_code: SC
   output:
-    # Monthly income = 36,000 / 12 = 3,000 < 4,020 -> $0/wk tier
+    # Monthly income = 36,000 / 12 = 3,000 <= 3,900 -> $0/wk tier
     # $0/wk * 2 eligible children * (52/12) = $0/mo
     sc_ccap_copay: 0
 
@@ -78,7 +78,7 @@
         state_code: SC
   output:
     # Monthly income = 50,400 / 12 = 4,200
-    # 4,020 <= 4,200 <= 4,668 -> $6/wk per child
+    # 3,901 <= 4,200 <= 4,511 -> $6/wk per child
     # $6/wk * 2 children in care * (52/12) = $52.00/mo
     sc_ccap_copay: 52
 
@@ -115,7 +115,7 @@
         state_code: SC
   output:
     # Monthly income = 60,000 / 12 = 5,000
-    # 4,669 <= 5,000 <= 5,317 -> $11/wk per child
+    # 4,512 <= 5,000 <= 5,122 -> $11/wk per child
     # $11/wk * 2 children in care * (52/12) = $95.33/mo
     sc_ccap_copay: 95.33
 
@@ -152,13 +152,13 @@
         state_code: SC
   output:
     # Monthly income = 66,000 / 12 = 5,500
-    # 5,318 <= 5,500 <= 5,966 -> $14/wk per child
+    # 5,123 <= 5,500 <= 5,733 -> $14/wk per child
     # Uncapped: $14/wk * 2 children * (52/12) = $121.33/mo
     # 2% family cap: 5,500 * 0.02 = $110/mo
     # min($121.33, $110) = $110/mo
     sc_ccap_copay: 110
 
-- name: Case 5, family size 4 in $17 copay tier.
+- name: Case 5, family size 4 copay capped at 2 percent of income.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -189,11 +189,7 @@
         members: [person1, person2, person3, person4]
         state_code: SC
   output:
-    # FPG for 4 (2025): 32,150 -> 150% = 48,225/yr = 4,019/mo
-    # SMI for 4 (SC): 98,172/yr -> 85% = 6,954/mo
-    # Band width: ceil((6954 - 4019) / 5) = 587
-    # Tier 3 ($14): income > 4019+587*2=5193 and <= 4019+587*3=5780
-    # Monthly income = 68,400 / 12 = 5,700 -> tier 2 ($14/wk)
+    # Monthly income = 68,400 / 12 = 5,700, in the $5,123 to $5,733 tier.
     # Uncapped: $14/wk * 2 children * (52/12) = $121.33/mo
     # 2% family cap: 5,700 * 0.02 = $114/mo
     # min($121.33, $114) = $114/mo
@@ -231,7 +227,7 @@
         state_code: SC
   output:
     # Monthly income = 80,400 / 12 = 6,700
-    # 6,616 <= 6,700 <= 7,263 -> $20/wk per child
+    # 6,345 <= 6,700 <= 6,954 -> $20/wk per child
     # Uncapped: $20/wk * 2 children * (52/12) = $173.33/mo
     # 2% family cap: 6,700 * 0.02 = $134/mo
     # min($173.33, $134) = $134/mo
@@ -503,8 +499,8 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # FPG for FS 2 (2025): 21,150 -> 150% = 31,725/yr = 2,644/mo
-    # Income $2,000 <= $2,644 -> FPL exempt, $0 copay
+    # FPG for family size 2 in 2024: 20,440 * 1.5 / 12 = 2,555/mo
+    # Income $2,000 <= $2,555 -> FPL exempt, $0 copay
     sc_ccap_copay: 0
 
 - name: Case 16, post-2024 family size 2 in $14 tier.
@@ -532,10 +528,7 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # FPG for FS 2: 150% = 2,644/mo; 85% SMI = 4,729/mo
-    # band_width = ceil((4729-2644)/5) = 417
-    # Thresholds: 3061, 3478, 3895, 4312
-    # Income $3,500 > 3,478 but <= 3,895 -> tier 2 ($14/wk)
+    # Income $3,500 is in the $3,426 to $3,860 tier ($14/wk).
     # $14/wk * 1 child in care * 52/12 = $60.67/mo
     sc_ccap_copay: 60.67
 
@@ -587,8 +580,8 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
         state_code: SC
   output:
-    # FPG for FS 10 (2025): 65,150 -> 150% = 97,725/yr = 8,144/mo
-    # Income $5,000 <= $8,144 -> FPL exempt, $0 copay
+    # FPG for family size 10 in 2024: 63,480 * 1.5 / 12 = 7,935/mo
+    # Income $5,000 <= $7,935 -> FPL exempt, $0 copay
     sc_ccap_copay: 0
 
 - name: Case 18, post-2024 family size 10 in paid tier.
@@ -647,10 +640,7 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
         state_code: SC
   output:
-    # FPG for FS 10: 150% = 8,144/mo; 85% SMI = 10,014/mo
-    # band_width = ceil((10014-8144)/5) = ceil(374) = 374
-    # Income $9,000 > 8,144 -> in paid band
-    # $9,000 > 8518? Yes; > 8892? Yes; > 9266? No -> tier 2 ($14/wk)
+    # Income $9,000 is in the $8,768 to $9,183 tier ($14/wk).
     # Uncapped: 8 children * $14/wk * 52/12 = $485.33/mo
     # 2% family cap: 9,000 * 0.02 = $180/mo
     # min($485.33, $180) = $180/mo
@@ -756,7 +746,7 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12, person13, person14, person15]
         state_code: SC
   output:
-    # Family size 15 row in the 2025-2026 fee scale is $0 only.
+    # Family size 15 row in the 2024-2025 fee scale is $0 only.
     # Monthly income = 11,000 remains income-eligible but should not inherit
     # size-14 paid tiers.
     sc_ccap_copay: 0
@@ -827,7 +817,89 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12, person13, person14, person15, person16]
         state_code: SC
   output:
-    # Family size 16 row in the 2025-2026 fee scale is $0 only.
+    # Family size 16 row in the 2024-2025 fee scale is $0 only.
     # Monthly income = 11,000 remains income-eligible but should not inherit
     # size-14 paid tiers.
     sc_ccap_copay: 0
+
+- name: A family of two pays the first tier on the October 2024 fee scale.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_672
+        weekly_hours_worked: 30
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 30
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+  output:
+    # $30,672 / 12 = $2,556, the first dollar above the $2,555 cutoff.
+    # The $6 weekly fee for one child is $6 * 52 / 12 = $26 per month.
+    sc_ccap_copay: 26
+
+- name: A family of 15 pays only the first tier from October 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked: 30
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 30
+      dependent3: {age: 17, is_tax_unit_dependent: true}
+      dependent4: {age: 17, is_tax_unit_dependent: true}
+      dependent5: {age: 17, is_tax_unit_dependent: true}
+      dependent6: {age: 17, is_tax_unit_dependent: true}
+      dependent7: {age: 17, is_tax_unit_dependent: true}
+      dependent8: {age: 17, is_tax_unit_dependent: true}
+      dependent9: {age: 17, is_tax_unit_dependent: true}
+      dependent10: {age: 17, is_tax_unit_dependent: true}
+      dependent11: {age: 17, is_tax_unit_dependent: true}
+      dependent12: {age: 17, is_tax_unit_dependent: true}
+      dependent13: {age: 17, is_tax_unit_dependent: true}
+      dependent14: {age: 17, is_tax_unit_dependent: true}
+      dependent15: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [parent, child, dependent3, dependent4, dependent5, dependent6, dependent7, dependent8, dependent9, dependent10, dependent11, dependent12, dependent13, dependent14, dependent15]
+    spm_units:
+      spm_unit:
+        members: [parent, child, dependent3, dependent4, dependent5, dependent6, dependent7, dependent8, dependent9, dependent10, dependent11, dependent12, dependent13, dependent14, dependent15]
+        sc_ccap_income_eligible:
+          2026-10: true
+        tanf: 0
+    households:
+      household:
+        members: [parent, child, dependent3, dependent4, dependent5, dependent6, dependent7, dependent8, dependent9, dependent10, dependent11, dependent12, dependent13, dependent14, dependent15]
+        state_code: SC
+    axes:
+      - - name: employment_income
+          count: 2
+          min: 143_280
+          max: 143_892
+          index: 0
+          period: 2026
+  output:
+    # At $11,940 and $11,991 per month, the only paid tier is $6 per child.
+    # One child in care gives $6 * 52 / 12 = $26 per month at both incomes.
+    sc_ccap_countable_income:
+      2026-10: [11_940, 11_991]
+    sc_ccap_copay:
+      2026-10: [26, 26]
