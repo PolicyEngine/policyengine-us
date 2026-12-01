@@ -125,9 +125,132 @@
       2026: 11_040
     nc_sa_care_setting: ADULT_CARE_HOME
     medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
     medicaid_ltss_irwe_working_when_paid: true
   output:
     # SA-3210 IV: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
     nc_sa_countable_income: 1_142.50
     # SA-3220 III: 1,397 + 70 - 1,142.50 = 324.50, rounded up to 325.
     nc_sa: 325
+
+- name: Keep the current SSA budget for an in-home SSI recipient.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 2_400}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: IN_HOME
+    # SSA has verified the wages and has yet to include the new expense.
+    ssi: 26.50
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # (920 - 20) + (200 - 65) / 2 + 26.50 = 994.
+    nc_sa_countable_income: 994
+    # 1,467 - 994 = 473.
+    nc_sa: 473
+
+- name: Deduct zero when the basic cost has yet to be verified.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &raw_charge
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 250
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    nc_sa_countable_income: 1_167.50
+    # 1,467 - 1,167.50 = 299.50, rounded up to 300.
+    nc_sa: 300
+
+- name: Use the verified basic cost when the charge exceeds it.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &high_charge
+    <<: *raw_charge
+    nc_sa_irwe_monthly_basic_cost: 50
+  output:
+    # (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # 1,467 - 1,142.50 = 324.50, rounded up to 325.
+    nc_sa: 325
+
+- name: Verified basic cost leaves a resident ineligible at a lower contracted rate.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_charge
+    nc_sa_facility_rate: 1_000
+  output:
+    # (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # 1,000 + 70 - 1,142.50 = -72.50, floored at zero.
+    nc_sa_eligible: false
+    nc_sa: 0
+    nc_sa_countable_for_hud: 0
+
+- name: Continue the deduction at age 65 with a verified prior disability benefit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &age_65
+    <<: *high_charge
+    # The worker turned 65 in January 2026 and received SSDI in December 2025.
+    age: {2025: 64, 2026: 65}
+    social_security_disability: {2025: 11_040, 2026: 11_040}
+    nc_sa_irwe_age_65_continuation: true
+    medicaid_ltss_irwe_monthly_payments: 90
+    nc_sa_irwe_monthly_basic_cost: 90
+    medicaid_ltss_irwe_monthly_reimbursements: 20
+    medicaid_ltss_irwe_monthly_business_expenses: 20
+    medicaid_ltss_irwe_nonrecurring_payment: 160
+    nc_sa_irwe_nonrecurring_basic_cost: 110
+    medicaid_ltss_irwe_nonrecurring_reimbursement: 20
+    medicaid_ltss_irwe_nonrecurring_business_expenses: 40
+  output:
+    # Deduct (90 - 20 - 20) + (110 - 20 - 40) = 100 from wages.
+    # (920 - 20) + (600 - 65 - 100) / 2 = 1,117.50.
+    nc_sa_countable_income: 1_117.50
+    # 1,467 - 1,117.50 = 349.50, rounded up to 350.
+    nc_sa: 350
+
+- name: Annual SSDI alone cannot establish age-65 continuation.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *age_65
+    # This worker received SSDI earlier in 2025 and none in December.
+    nc_sa_irwe_age_65_continuation: false
+  output:
+    # (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    nc_sa_countable_income: 1_167.50
+    # 1,467 - 1,167.50 = 299.50, rounded up to 300.
+    nc_sa: 300
+
+- name: June start and no carryover of a one-time expense.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: {"2026-05": ADULT_CARE_HOME, "2026-06": ADULT_CARE_HOME, "2026-07": ADULT_CARE_HOME}
+    medicaid_ltss_irwe_nonrecurring_payment: {"2026-05": 50, "2026-06": 50}
+    nc_sa_irwe_nonrecurring_basic_cost: {"2026-05": 50, "2026-06": 50}
+    medicaid_ltss_irwe_working_when_paid: {"2026-05": true, "2026-06": true}
+  output:
+    # May and July: (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    # June: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: {"2026-05": 1_167.50, "2026-06": 1_142.50, "2026-07": 1_167.50}
+    # 1,467 less countable income, with 299.50 and 324.50 rounded up.
+    nc_sa: {"2026-05": 300, "2026-06": 325, "2026-07": 300}

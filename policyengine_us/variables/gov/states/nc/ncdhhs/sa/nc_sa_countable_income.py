@@ -21,16 +21,24 @@ class nc_sa_countable_income(Variable):
         disabled = person("meets_ssi_disability_criteria", period.this_year) | person(
             "is_blind", period.this_year
         )
+        age_65_continuation = person("nc_sa_irwe_age_65_continuation", period)
+        age_disability_eligible = (disabled & under_age_limit) | age_65_continuation
         working = person("medicaid_ltss_irwe_working_when_paid", period)
         monthly_expenses = max_(
-            person("medicaid_ltss_irwe_monthly_payments", period)
+            min_(
+                person("medicaid_ltss_irwe_monthly_payments", period),
+                person("nc_sa_irwe_monthly_basic_cost", period),
+            )
             - max_(person("medicaid_ltss_irwe_monthly_reimbursements", period), 0)
             - max_(person("medicaid_ltss_irwe_monthly_business_expenses", period), 0),
             0,
         )
         # A one-time expense is deducted in its payment month.
         nonrecurring_expense = max_(
-            person("medicaid_ltss_irwe_nonrecurring_payment", period)
+            min_(
+                person("medicaid_ltss_irwe_nonrecurring_payment", period),
+                person("nc_sa_irwe_nonrecurring_basic_cost", period),
+            )
             - max_(person("medicaid_ltss_irwe_nonrecurring_reimbursement", period), 0)
             - max_(
                 person("medicaid_ltss_irwe_nonrecurring_business_expenses", period), 0
@@ -38,7 +46,7 @@ class nc_sa_countable_income(Variable):
             0,
         )
         irwe = where(
-            disabled & under_age_limit & working,
+            age_disability_eligible & working,
             monthly_expenses + nonrecurring_expense,
             0,
         )
@@ -51,11 +59,14 @@ class nc_sa_countable_income(Variable):
 def _countable_income(person, period, parameters, irwe):
     # SA is always a one-person budget: no spousal or parental deeming.
     # SA-3210 IV sets the same flat and one-half exclusions as SSI.
+    # SA-3210 V.C uses the current SSA budget for SSI recipients.
+    federal = person("ssi", period)
+    receives_ssi = (federal > 0) | person("receives_ssi", period)
     # The flat exclusions and IRWE reduce earnings before the one-half exclusion.
     earned = max_(
         person("ssi_earned_income", period)
         - person("ssi_blind_or_disabled_working_student_exclusion", period)
-        - irwe,
+        - where(receives_ssi, 0, irwe),
         0,
     )
     unearned = max_(person("ssi_unearned_income", period), 0)
@@ -65,7 +76,6 @@ def _countable_income(person, period, parameters, irwe):
         )
         / MONTHS_IN_YEAR
     )
-    federal = person("ssi", period)
     setting = person("nc_sa_care_setting", period)
     settings = setting.possible_values
     facility = (setting == settings.ADULT_CARE_HOME) | (
