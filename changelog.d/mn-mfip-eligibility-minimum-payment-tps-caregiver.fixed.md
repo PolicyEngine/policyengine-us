@@ -1,1 +1,1 @@
-Apply Minnesota MFIP’s $1 combined payment minimum and require a caregiver for eligibility based on a minor child. Recognize Temporary Protected Status for state-funded MFIP cash.
+Corrected Minnesota MFIP caregiver eligibility, minimum-payment income deductions, and accounting for state-funded grants, including cash paid to households with Temporary Protected Status.

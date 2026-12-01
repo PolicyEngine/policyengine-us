@@ -82,6 +82,7 @@ class spm_unit_benefits(Variable):
             "survivor_benefits",
             "spm_unit_energy_subsidy",
             "tanf",
+            "mn_mfip_state_cash",
             # Washington (WA) cash-assistance programs. wa_sfa and wa_rca
             # sit alongside the federal TANF aggregator entry; under default
             # rules these three are mutually exclusive at the SPM-unit level

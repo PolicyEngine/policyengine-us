@@ -4,6 +4,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         employment_income: 0
       person2:
         age: 8
@@ -42,6 +43,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         employment_income: 0
       person2:
         age: 8
@@ -62,6 +64,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         employment_income_before_lsr: 60_000  # $5,000/month gross
       person2:
         age: 8
@@ -86,6 +89,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         immigration_status: UNDOCUMENTED
       person2:
         age: 8
@@ -107,6 +111,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         immigration_status: UNDOCUMENTED
       person2:
         age: 8
@@ -129,6 +134,7 @@
     people:
       adult:
         age: 30
+        own_children_in_household: 1
         employment_income_before_lsr:
           2026: 31_200
       child:
@@ -156,16 +162,19 @@
     people:
       adult_above:
         age: 30
+        own_children_in_household: 1
         workers_compensation: 13_344
       child_above:
         age: 8
       adult_at:
         age: 30
+        own_children_in_household: 1
         workers_compensation: 13_356
       child_at:
         age: 8
       adult_below:
         age: 30
+        own_children_in_household: 1
         workers_compensation: 13_368
       child_below:
         age: 8
@@ -193,3 +202,90 @@
     mn_mfip_income_eligible: [true, true, true]
     mn_mfip_eligible: [true, true, false]
     mn_mfip: [0, 0, 0]
+
+- name: A child living with an unrelated adult has no caregiver.
+  period: 2026-01
+  input:
+    people: {roommate: {age: 35}, child: {age: 17}}
+    spm_units: {unit: {members: [roommate, child]}}
+    households: {home: {members: [roommate, child], state_code: MN}}
+  output:
+    # No parent or qualified nonparent caregiver means no payment.
+    mn_mfip_eligible: false
+    mn_mfip: 0
+
+- name: A grandmother can care for a child while staying outside the grant.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 50, person_id: 1}
+      child: {age: 8, mn_mfip_nonparent_caregiver_id: 1}
+    spm_units: {kin: {members: [grandmother]}, child_unit: {members: [child]}}
+    households: {home: {members: [grandmother, child], state_code: MN}}
+  output:
+    # One paid person: $678 combined - $247 food = $431 cash.
+    mn_mfip_eligible: [false, true]
+    mn_mfip: [0, 431]
+
+- name: A minor parent needs a qualifying home or residence exception.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1}
+      infant: {age: 0, parent_1_id: 1}
+      exempt_parent: {age: 17, person_id: 2, mn_mfip_minor_parent_residence_met: true}
+      exempt_infant: {age: 0, parent_1_id: 2}
+    spm_units:
+      alone: {members: [parent, infant]}
+      exempt: {members: [exempt_parent, exempt_infant]}
+    households:
+      home: {members: [parent, infant], state_code: MN}
+      exempt_home: {members: [exempt_parent, exempt_infant], state_code: MN}
+  output:
+    # No qualifying residence gives $0. The exempt pair gets $1,114 - $453.
+    mn_mfip_eligible: [false, true]
+    mn_mfip: [0, 661]
+
+- name: A minor parent and infant get a separate grant from the supervising parent.
+  period: 2026-01
+  input:
+    people:
+      supervisor: {age: 42, person_id: 1}
+      parent: {age: 17, person_id: 2, parent_1_id: 1}
+      infant: {age: 0, parent_1_id: 2}
+    spm_units: {unit: {members: [supervisor, parent, infant]}}
+    households: {home: {members: [supervisor, parent, infant], state_code: MN}}
+  output:
+    # Only the pair share the grant: $1,114 - $453 = $661.
+    mn_mfip_payment_member: [false, true, true]
+    mn_mfip_assistance_unit_size: 2
+    mn_mfip_eligible: true
+    mn_mfip: 661
+
+- name: The statutory wage level leaves more than a dollar at the cutoff.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income_before_lsr: 30_162}
+      child: {age: 8, parent_1_id: 1}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # ($2,513.50 - $65) / 2 = $1,224.25.
+    # 110% × $1,114 = $1,225.40; $1,225.40 - $1,224.25 = $1.15.
+    mn_mfip_combined_payment: 1.15
+    mn_mfip_eligible: true
+
+- name: The May 2024 manual is the model start for TPS.
+  period: 2024-05
+  input:
+    people:
+      parent: {age: {2024: 30}, person_id: {2024: 1}, immigration_status: {2024: TPS}}
+      child: {age: {2024: 8}, parent_1_id: {2024: 1}, immigration_status: {2024: TPS}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2024: MN}}}
+  output:
+    # April has no modeled TPS grant. May pays $1,067 - $446 = $621.
+    mn_mfip: {2024-04: 0, 2024-05: 621}
+    mn_mfip_eligible: {2024-04: false, 2024-05: true}

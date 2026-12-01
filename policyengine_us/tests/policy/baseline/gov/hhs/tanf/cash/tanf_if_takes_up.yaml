@@ -45,11 +45,15 @@
       adult:
         age:
           2026: 30
+        person_id:
+          2026: 1
         immigration_status:
           2026: TPS
       child:
         age:
           2026: 8
+        parent_1_id:
+          2026: 1
         immigration_status:
           2026: TPS
     spm_units:
@@ -73,3 +77,81 @@
       2026: 0
     tanf:
       2026: 0
+
+- name: Minnesota cash stays in household income and benefits when state funded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, immigration_status: TPS}
+      child: {age: 8, parent_1_id: 1, immigration_status: TPS}
+    tax_units: {family: {members: [parent, child]}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: true
+        snap: 0
+        housing_assistance: 0
+        free_school_meals: 0
+        reduced_price_school_meals: 0
+        spm_unit_energy_subsidy: 0
+        spm_unit_capped_housing_subsidy: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: MN
+        household_head_start_benefits: 0
+        household_state_benefits: 0
+        household_local_benefits: 0
+        household_health_benefits: 0
+  output:
+    # $661 × 12 = $7,932 cash, all state funded. $7,932 - $7,420 = $512 for M1PR.
+    tanf: 0
+    mn_mfip_state_cash: 7_932
+    mn_eap_countable_income: 7_932
+    mn_homestead_credit_refund_household_income: 512
+    spm_unit_benefits: 7_932
+    household_benefits: 7_932
+
+- name: The five-year bar affects funding and preserves MFIP cash.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child: {age: 8, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    spm_units: {unit: {members: [parent, child], takes_up_tanf_if_eligible: true}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # $661 × 12 = $7,932. Both recipients are within the five-year bar.
+    mn_mfip_federal_cash: 0
+    mn_mfip_state_cash: 7_932
+
+- name: A citizen SSI parent cannot make a TPS child's grant federal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, ssi: 11_928}
+      child: {age: 8, parent_1_id: 1, immigration_status: TPS}
+    spm_units: {unit: {members: [parent, child], takes_up_tanf_if_eligible: true}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # Only the child is paid: $431 × 12 = $5,172, all state funded.
+    mn_mfip_federal_cash: 0
+    mn_mfip_state_cash: 5_172
+
+- name: Minnesota's immigration funding screen follows recipients in a mixed grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, immigration_status: REFUGEE, years_since_us_entry: 1}
+      child: {age: 8, parent_1_id: 1, immigration_status: TPS}
+    spm_units: {unit: {members: [parent, child], takes_up_tanf_if_eligible: true}}
+    households: {home: {members: [parent, child], state_code: MN}}
+  output:
+    # The refugee is exempt from the five-year bar. The modeled shares are
+    # $661 × 12 / 2 = $3,966 each, with one recipient in each funding stream.
+    mn_mfip_federal_cash: 3_966
+    mn_mfip_state_cash: 3_966

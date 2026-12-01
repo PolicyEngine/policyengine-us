@@ -15,7 +15,7 @@ class mn_mfip_food_portion(Variable):
         # Used with cash TS to compute the full TS for FWL and benefit
         # calculation per MN Stat. 142G.17, Subd. 5 & 7.
         p = parameters(period).gov.states.mn.dcyf.mfip.transitional_standard
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("mn_mfip_assistance_unit_size", period)
         capped_size = min_(size, p.cash.max_unit_size)
         base_amount = p.food.amount[capped_size]
         additional_persons = max_(size - p.cash.max_unit_size, 0)
