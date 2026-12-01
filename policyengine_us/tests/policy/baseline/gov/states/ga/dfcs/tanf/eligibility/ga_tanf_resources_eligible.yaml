@@ -6,6 +6,64 @@
   output:
     ga_tanf_resources_eligible: true
 
+- name: Ordinary vehicle equity alone can exceed the resource limit.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+      child:
+        age: {"2026": 10}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: {"2026": 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": GA}
+        household_vehicles_equity: {"2026": 8_000}
+  output:
+    # $8,000 - $1,500 = $6,500, above the $1,000 limit.
+    ga_tanf_resources_eligible: false
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: Cash and vehicle equity at and one dollar above the resource limit.
+  period: 2026-03
+  input:
+    people:
+      parent_at_limit:
+        age: {"2026": 30}
+      child_at_limit:
+        age: {"2026": 10}
+      parent_over_limit:
+        age: {"2026": 30}
+      child_over_limit:
+        age: {"2026": 10}
+    spm_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        spm_unit_cash_assets: {"2026": 500}
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        spm_unit_cash_assets: {"2026": 500}
+    households:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        state_code: {"2026": GA}
+        household_vehicles_equity: {"2026": 2_000}
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        state_code: {"2026": GA}
+        household_vehicles_equity: {"2026": 2_001}
+  output:
+    # $500 + ($2,000 - $1,500) = $1,000, so the family gets the $235 maximum.
+    # $500 + ($2,001 - $1,500) = $1,001, so the family gets $0.
+    ga_tanf_resources_eligible: [true, false]
+    ga_tanf_eligible: [true, false]
+    ga_tanf: [235, 0]
+
 - name: Resources one dollar over limit are ineligible.
   period: 2025-01
   input:
