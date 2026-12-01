@@ -297,3 +297,141 @@
     ma_eaedc_net_income: 500 # 500 of unearned income + 0 of earnings.
     ma_eaedc_income_eligible: false # 500 > 441.10.
     ma_eaedc_if_claimed: 0
+
+- name: Filing-only spouse income is deemed after the H allowance
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input: &deeming_couple
+    people:
+      elder: {age: {2026: 65}}
+      spouse: {age: {2026: 55}, ma_tcap_gross_unearned_income: 500}
+    households:
+      h: {members: &pair [elder, spouse], state_code: {2026: MA}}
+    spm_units:
+      u:
+        members: *pair
+        ma_eaedc_living_arrangement: A
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+    marital_units:
+      m: {members: *pair}
+    tax_units:
+      t: {members: *pair, filing_status: {2026: JOINT}}
+  output: &deemed
+    ma_eaedc_standard_assistance: 441.10 # One applicant, arrangement A.
+    ma_eaedc_net_income: 205.90 # 500 - 294.10 (one-person H allowance).
+    ma_eaedc_income_eligible: true # 205.90 <= 441.10.
+    ma_eaedc_if_claimed: 235.20 # 441.10 - 205.90.
+
+- name: The same deeming applies to spouses filing separate returns
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    tax_units:
+      elder: {members: [elder], filing_status: {2026: SEPARATE}}
+      spouse: {members: [spouse], filing_status: {2026: SEPARATE}}
+  output: *deemed
+
+- name: Deem a filing-only spouse's mixed income after work expenses
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    people:
+      elder: {age: {2026: 65}}
+      spouse:
+        age: {2026: 55}
+        ma_tcap_gross_earned_income: 600
+        ma_tcap_gross_unearned_income: 100
+  # 600 - 200 work expenses + 100 - 294.10 = 205.90.
+  output: *deemed
+
+- name: A filing-only spouse's unused allowance cannot offset applicant income
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    people:
+      elder: {age: {2026: 65}, ma_tcap_gross_unearned_income: 100}
+      spouse: {age: {2026: 55}, ma_tcap_gross_unearned_income: 200}
+  output:
+    ma_eaedc_net_income: 100 # 100 + max(200 - 294.10, 0).
+    ma_eaedc_if_claimed: 341.10 # 441.10 - 100.
+
+- name: A filing-only spouse also stays outside arrangement D's standard
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    people: {elder: {age: {2026: 65}}, spouse: {age: {2026: 55}}}
+    spm_units:
+      u:
+        members: *pair
+        ma_eaedc_living_arrangement: D
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_standard_assistance: 441.10 # One applicant, arrangement D.
+    ma_eaedc_if_claimed: 441.10 # 441.10 - 0.
+
+- name: An elderly applicant's nonapplicant adult child stays outside the unit
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      elder: {age: {2026: 65}}
+      adult_child:
+        age: {2026: 35}
+        ma_tcap_gross_earned_income: 650
+        ma_tcap_gross_unearned_income: 500
+    households:
+      h: {members: &family [elder, adult_child], state_code: {2026: MA}}
+    spm_units:
+      u: {members: *family, ma_eaedc_living_arrangement: A}
+    tax_units:
+      elder: {members: [elder], filing_status: {2026: SINGLE}}
+      child: {members: [adult_child], filing_status: {2026: SINGLE}}
+  output:
+    ma_eaedc_standard_assistance: 441.10 # One applicant, arrangement A.
+    ma_eaedc_net_income: 0 # Neither 650 of wages nor 500 of unearned income counts.
+
+- name: A reported size takes precedence over inference
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    spm_units:
+      u:
+        members: *pair
+        ma_eaedc_living_arrangement: A
+        ma_eaedc_reported_assistance_unit_size: 3
+  output:
+    ma_eaedc_standard_assistance: 706.70 # Published three-person A row.
+    ma_eaedc_net_income: 205.90 # The size input leaves 500 - 294.10 deemed.
+
+- name: Preserve the March eligibility comparison for sub-cent income
+  period: 2025-03
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2025: MA}
+    ma_eaedc_living_arrangement: A
+    ma_eaedc_net_income: 401.004
+  output:
+    ma_eaedc_standard_assistance: 401 # Legacy one-person A amount.
+    ma_eaedc_income_eligible: false # 401.004 > 401.00.
+
+- name: A partial SPM-size input preserves the other unit's one-person standard
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    people: {a: {}, b: {}}
+    households:
+      h: {members: [a, b], state_code: {2026: MA}}
+    spm_units:
+      explicit: {members: [a], spm_unit_size: {2026: 2}, ma_eaedc_living_arrangement: D}
+      unreported: {members: [b], ma_eaedc_living_arrangement: D}
+  output:
+    spm_units:
+      explicit: {ma_eaedc_standard_assistance: 573.90} # Published two-person D row.
+      unreported: {ma_eaedc_standard_assistance: 441.10} # 441.10 + 0 increments.

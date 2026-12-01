@@ -1,1 +1,1 @@
-Applied published Massachusetts EAEDC standards from April 2025 using assistance-unit size and calculated income eligibility and grants to the cent.
+Applied published Massachusetts EAEDC standards by assistance-unit size, deducted the allowance for filing-only spouses, and aligned cent-based eligibility and grants from April 2025.
