@@ -1,4 +1,6 @@
-description: California pays one infant supplement per eligible child.
+description: >-
+  California pays one infant supplement per eligible child. The monthly model
+  applies the limit from March 2020, the first full month after the February 7 notice.
 values:
   0001-01-01: false
   2020-02-07: true

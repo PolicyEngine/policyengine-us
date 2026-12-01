@@ -518,3 +518,56 @@
       2026-06: 0  # No born child * $900.
       2026-07: 932  # One born child * $932.
       2026: 5_592  # 6 months * $932.
+
+- name: A July 2021 birth cannot be paid in June
+  period: 2021
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+      child:
+        parent_1_id: 11
+        birth_year: 2021
+        social_security_birth_month: 7
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_la_infant_supplement:
+      2021-06: 0  # (One reported child minus one unborn child) * $900.
+      2021-07: 900  # One born child * $900.
+
+- name: The March 2020 model transition uses one payment at the custodian's rate
+  period: 2020
+  input:
+    people:
+      home_based_parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+      residential_parent:
+        person_id: 12
+        age: 19
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: 1
+      child:
+        parent_1_id: 11
+        parent_2_id: 12
+        ca_infant_supplement_primary_custody_parent_id: {2020-02: 12, 2020-03: 12, 2020-04: 11, 2020-05: 99}
+    households:
+      household:
+        members: [home_based_parent, residential_parent, child]
+        state_code: CA
+  output:
+    ca_la_infant_supplement:
+      2020-02: 2_279  # Both parents are paid: $900 + $1,379.
+      2020-03: 1_379  # One child * the residential custodian's $1,379.
+      2020-04: 900  # One child * the home-based custodian's $900.
+      2020-05: 900  # Unresolved custody: one child * the first parent's $900.
+      2020-06: 900  # Missing custody: one child * the first parent's $900.

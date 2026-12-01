@@ -63,3 +63,25 @@
     ca_la_infant_supplement_eligible_person:
       2026-06: [false, false]  # One annual child minus one unborn child leaves zero.
       2026-07: [true, false]  # One annual child minus zero unborn children leaves one.
+
+- name: A foster parent first qualifies at birth for a child born in July 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+      child:
+        parent_1_id: 11
+        birth_year: 2021
+        social_security_birth_month: 7
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_la_infant_supplement_eligible_person:
+      2021-06: [false, false]  # One reported child minus one unborn child leaves zero.
+      2021-07: [true, false]  # One reported child minus zero unborn children leaves one.
