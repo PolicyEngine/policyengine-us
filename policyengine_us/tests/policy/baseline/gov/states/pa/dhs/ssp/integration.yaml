@@ -125,7 +125,7 @@
     # Individual personal care home rate 639.30 each.
     pa_ssp: [639.3, 639.3]
 
-- name: Case 6, mixed independent and personal care home couple in the move month.
+- name: Case 6, mixed independent and personal care home couple.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -134,7 +134,10 @@
         age: 65
       person2:
         age: 65
-        pa_ssp_care_home: PERSONAL_CARE
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: PERSONAL_CARE
+          2026-02: PERSONAL_CARE
     marital_units:
       couple:
         members: [person1, person2]
@@ -150,12 +153,13 @@
     ssi_couple_computation_applies: [true, true]
     # Couple FBR 1,491 / 2 = 745.50 each with no income.
     ssi: [745.5, 745.5]
-    # Couple total 33.30 / 2 + 1,357.40 / 2 = 16.65 + 678.70 = 695.35; the
-    # shared helper gives each spouse 695.35 / 2 = 347.675. The independent
-    # spouse's state-administered amount stays 347.675; SSA rounds the
-    # personal care spouse's amount up to 347.68. POMS PHI01415.010 Chart 35
-    # note 2 splits the same total as 16.65 and 678.70 (documented limitation).
-    pa_ssp: [347.675, 347.68]
+    pa_ssp_living_arrangement: [INDEPENDENT, PERSONAL_CARE]
+    pa_ssp:
+      # Each spouse gets half their arrangement's couple rate under POMS
+      # SI PHI01415.010, Chart 35, note 2. 33.30 / 2 = 16.65 and 1,357.40 / 2 = 678.70.
+      2026-01: [16.65, 678.70]
+      # The next month uses individual payments of 22.10 and 639.30.
+      2026-02: [22.10, 639.30]
 
 - name: Case 7, aged person with an ineligible working spouse.
   period: 2026-01

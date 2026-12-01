@@ -24,25 +24,18 @@ class pa_ssp_living_arrangement(Variable):
     reference = (
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.1.html",
         "https://secure.ssa.gov/poms.nsf/lnx/0501415058#k",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501415010PHI",
     )
     documentation = """
     Certified domiciliary and personal care home residence comes from
-    pa_ssp_care_home and does not change federal SSI claim or income
-    calculations. SSA applies the personal care home couple rate only in the
-    month of the move; from the next month both spouses are individual
-    recipients (POMS SI 01415.058 K.2.b NOTE). For those periods override
-    ssi_claim_is_joint (a yearly formula variable) to false for both spouses,
-    which also sets each spouse's federal SSI amount; an input replaces the
-    formula for everyone in the simulation, so set it to true for any other
-    joint couple. Certified care home residents are in federal living
-    arrangement A (POMS SI PHI01415.010 G.3), so do not also set the
-    household-of-another SSI inputs for them.
-    Domiciliary care couples keep the couple rate, and in the move month
-    Pennsylvania pays each spouse of a mixed-arrangement couple half of their
-    own couple rate (POMS SI PHI01415.010 Appendix I Chart 35 note 2). The
-    shared state supplement helper instead gives each spouse in a joint
-    mixed-arrangement couple the average of the two couple rates, with the same
-    couple total unless income reduces one spouse's half to zero.
+    pa_ssp_care_home. For SSI, certified care home residents are in federal
+    living arrangement A (POMS SI PHI01415.010 G.3). Use federal living
+    arrangement inputs that reflect this.
+
+    When either spouse moves into a personal care boarding home, pa_ssp uses
+    half the couple rate for each spouse's own arrangement in the move month
+    and individual rates in later months while personal care continues
+    (POMS SI 01415.058 K.2.b and SI PHI01415.010 Appendix I, Chart 35, note 2).
     """
 
     def formula(person, period, parameters):

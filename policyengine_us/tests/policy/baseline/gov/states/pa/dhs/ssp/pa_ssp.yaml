@@ -311,3 +311,37 @@
           2026: PA
   output:
     pa_ssp: [16.65, 16.65, 22.1]
+
+- name: Personal care home couple receives individual rates after the move month.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: PERSONAL_CARE
+          2026-02: PERSONAL_CARE
+      person2:
+        age: 65
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: PERSONAL_CARE
+          2026-02: PERSONAL_CARE
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+  output:
+    pa_ssp:
+      # POMS SI 01415.058 K.2: 1,357.40 / 2 = 678.70 each in the move month.
+      2026-01: [678.70, 678.70]
+      # Both spouses receive the individual rate of 639.30 in February.
+      2026-02: [639.30, 639.30]
