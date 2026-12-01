@@ -27,8 +27,7 @@ values:
     - al_ssp
     # ca_state_supplement only adds up this person-level variable.
     - ca_state_supplement_person
-    # co_oap has an annual definition period; policyengine-core's
-    # calculate_divide converts it to a monthly amount here.
+    # Count the Colorado Old Age Pension grant for the SNAP benefit month.
     - co_oap
     - co_state_supplement
     # ct_ssp, ga_ssp, mi_ssp and mn_msa are SPM unit variables that only add
