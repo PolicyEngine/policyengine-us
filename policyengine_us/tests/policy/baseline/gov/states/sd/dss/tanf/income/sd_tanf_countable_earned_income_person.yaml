@@ -160,3 +160,47 @@
     # After 20% disregard: $1 * 0.8 = $0.80
     # Edge case: smallest positive countable earned income
     sd_tanf_countable_earned_income_person: 0.8
+
+- name: Dependent students under 18 have exempt earnings.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      secondary_student:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: false}
+        is_in_secondary_school: {2026: true}
+        tanf_gross_earned_income: 400
+      k12_student:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_in_secondary_school: {2026: false}
+        tanf_gross_earned_income: 400
+      nonstudent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: false}
+        is_in_secondary_school: {2026: false}
+        tanf_gross_earned_income: 400
+      student_age_18:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+        tanf_gross_earned_income: 400
+      independent_minor:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: false}
+        is_in_k12_school: {2026: true}
+        tanf_gross_earned_income: 400
+    households:
+      household:
+        members: [parent, secondary_student, k12_student, nonstudent, student_age_18, independent_minor]
+        state_code: {2026: SD}
+  output:
+    # The two dependent students under 18 have $0 countable earnings.
+    # Each other earner has ($400 - $90) x 0.80 = $248.
+    sd_tanf_countable_earned_income_person: [0, 0, 0, 248, 248, 248]

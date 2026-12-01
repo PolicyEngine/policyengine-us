@@ -380,3 +380,150 @@
     sd_tanf_payment_standard: 701
     sd_tanf_eligible: true
     sd_tanf: 285
+
+- name: Dependent student's wages and a parent's savings interest are exempt.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        taxable_interest_income: {2026: 1_200}
+      child:
+        age: {2026: 16}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 4_800}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: SD}
+  output:
+    # Exempt $400 in monthly wages and $100 in monthly savings interest.
+    # Grant = $601 - ($0 earned + $0 unearned) = $601.
+    sd_tanf_countable_earned_income: 0
+    sd_tanf_countable_unearned_income: 0
+    sd_tanf_countable_income: 0
+    sd_tanf: 601
+
+- name: Dependent student's wages alone are exempt.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 16}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 4_800}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: SD}
+  output:
+    # Exempt $400 in monthly wages. Grant = $601 - $0 = $601.
+    sd_tanf_countable_earned_income: 0
+    sd_tanf: 601
+
+- name: A parent's savings interest alone is exempt.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        taxable_interest_income: {2026: 1_200}
+      child:
+        age: {2026: 16}
+        is_in_secondary_school: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: SD}
+  output:
+    # Exempt $100 in monthly savings interest. Grant = $601 - $0 = $601.
+    sd_tanf_countable_unearned_income: 0
+    sd_tanf: 601
+
+- name: Exempt interest leaves Social Security in countable income.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        taxable_interest_income: {2026: 600}
+        tax_exempt_interest_income: {2026: 600}
+        social_security: {2026: 1_200}
+        child_support_received: {2026: 720}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: SD}
+  output:
+    # Countable unearned = $260 - $100 interest - $60 support received = $100.
+    # Grant = $601 - $100 = $501.
+    sd_tanf_countable_unearned_income: 100
+    sd_tanf: 501
+
+- name: Legally mandated child support paid reduces countable income.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_800}
+        child_support_expense: {2026: 1_200}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: SD}
+  output:
+    # Earned = ($400 - $90) x 0.80 = $248.
+    # Countable income = $248 - $100 = $148. Grant = $601 - $148 = $453.
+    sd_tanf_countable_earned_income: 248
+    sd_tanf_countable_income: 148
+    sd_tanf: 453
+
+- name: Child support paid cannot reduce countable income below zero.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_800}
+        child_support_expense: {2026: 3_600}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: SD}
+  output:
+    # Countable income = max($248 - $300, $0) = $0. Grant = $601.
+    sd_tanf_countable_income: 0
+    sd_tanf: 601
