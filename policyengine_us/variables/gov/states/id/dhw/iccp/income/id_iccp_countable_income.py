@@ -35,16 +35,27 @@ class id_iccp_countable_income(Variable):
             - self_employment_per_person
             + self_employment_floored
         )
-        # IDAPA 16.06.12.072.13 excludes licensed foster parents' income for
-        # foster children. ICCP tests eligibility for the whole unit, so count
-        # parent income whenever an eligible child is outside foster care.
+        # IDAPA 16.06.12.072.13 excludes licensed foster parents' income
+        # when determining eligibility for a foster child. Use care hours to
+        # identify applicants, falling back to all eligible children when no
+        # eligible child has reported hours.
         eligible_child = person("id_iccp_eligible_child", period)
-        in_foster_care = person("is_in_foster_care", period)
-        foster_only = spm_unit.any(eligible_child) & spm_unit.all(
-            ~eligible_child | in_foster_care
+        in_care = person("childcare_hours_per_week", period.this_year) > 0
+        eligible_in_care = eligible_child & in_care
+        applicant_child = where(
+            spm_unit.project(spm_unit.any(eligible_in_care)),
+            eligible_in_care,
+            eligible_child,
         )
+        in_foster_care = person("is_in_foster_care", period)
+        foster_only = spm_unit.any(applicant_child) & spm_unit.all(
+            ~applicant_child | in_foster_care
+        )
+        # Tax heads and spouses proxy for foster parents. Children can head
+        # their own tax units, so keep income for foster and eligible children.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        count_income = ~(spm_unit.project(foster_only) & is_head_or_spouse)
+        foster_parent = is_head_or_spouse & ~in_foster_care & ~eligible_child
+        count_income = ~(spm_unit.project(foster_only) & foster_parent)
         count_earnings = child_earnings_counted & count_income
         earned_income = spm_unit.sum(where(count_earnings, earned_per_person, 0))
         # IDAPA 16.06.12.075.03.a deducts a standard 50% of gross
@@ -57,8 +68,11 @@ class id_iccp_countable_income(Variable):
         self_employment_deduction = (
             gross_self_employment_income * p.income.self_employment_deduction_rate
         )
-        unearned_income = spm_unit.sum(
-            where(count_income, add(person, period, p.income.unearned_sources), 0)
+        # Aggregate each source across the unit before adding sources to
+        # preserve precision at the income limit.
+        unearned_income = sum(
+            spm_unit.sum(where(count_income, person(source, period), 0))
+            for source in p.income.unearned_sources
         )
         deductions = add(spm_unit, period, p.income.deductions)
         # IDAPA 16.06.12.073 child support deduction: we don't track the
