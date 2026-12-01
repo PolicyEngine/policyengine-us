@@ -328,3 +328,236 @@
     # Income $41,000/yr = $3,416.667/mo. Fraction = 3,416.667 / 5,679.007 = 0.60163.
     # Above 0.6001 threshold -> highest bracket -> $215 tier.
     wa_wccc_copay: 215
+
+- name: Case 14, applicant copay changes from September to October
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: {"2026": false}
+        employment_income: {"2026": 24_000}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: {"2026": CENTER}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: {"2026": 0}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+  output:
+    # $24,000 / 12 = $2,000. This is 25.33% of September SMI and 24.04% of October SMI.
+    # The monthly bill is $12,000 / 12 = $1,000. Subtract $65 in September and $0 in October.
+    wa_wccc_countable_income: {2026-09: 2_000, 2026-10: 2_000}
+    wa_wccc_copay: {2026-09: 65, 2026-10: 0}
+    wa_wccc: {2026-09: 935, 2026-10: 1_000}
+
+- name: Case 15, October size-20 applicant at the published limit
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: {"2026": false}
+        employment_income: {"2026": 153_264}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: {"2026": CENTER}
+      dependent_01: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_02: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_03: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_04: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_05: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_06: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_07: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_08: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_09: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_10: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_11: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_12: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_13: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_14: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_15: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_16: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_17: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+      dependent_18: {age: {"2026": 14}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      family:
+        members: &family
+          - parent
+          - child
+          - dependent_01
+          - dependent_02
+          - dependent_03
+          - dependent_04
+          - dependent_05
+          - dependent_06
+          - dependent_07
+          - dependent_08
+          - dependent_09
+          - dependent_10
+          - dependent_11
+          - dependent_12
+          - dependent_13
+          - dependent_14
+          - dependent_15
+          - dependent_16
+          - dependent_17
+          - dependent_18
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: {"2026": 0}
+    tax_units:
+      family:
+        members: *family
+    households:
+      home:
+        members: *family
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+  output:
+    # Size-20 monthly SMI = $146,816 * 1.74 / 12 = $21,288.32.
+    # $153,264 / 12 = $12,772, below the 60% limit of $12,772.992 and above 55% of SMI.
+    wa_wccc_countable_income: 12_772
+    wa_wccc_smi_limit: 12_772.992
+    wa_wccc_eligible: true
+    wa_wccc_copay: 297
+    # $1,000 monthly bill - $297 copay = $703.
+    wa_wccc: 703
+
+- name: Case 16, January applicant just above 20% of SMI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: {"2026": false}
+        employment_income: {"2026": 18_948}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: {"2026": CENTER}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: {"2026": 0}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+  output:
+    # Size-2 monthly SMI = $139,313 * 0.68 / 12 = $7,894.403.
+    # $18,948 / 12 = $1,579, or 20.0015% of SMI.
+    wa_wccc_countable_income: 1_579
+    wa_wccc_copay: 65
+    # $1,000 monthly bill - $65 copay = $935.
+    wa_wccc: 935
+
+- name: Case 17, October applicant one dollar below the published 25% band start
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: {"2026": false}
+        employment_income: {"2026": 24_948}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: {"2026": CENTER}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: {"2026": 0}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+  output:
+    # $24,948 / 12 = $2,079, below $146,816 * 0.68 / 12 * 25% = $2,079.893.
+    wa_wccc_countable_income: 2_079
+    wa_wccc_copay: 0
+    # $1,000 monthly bill - $0 copay = $1,000.
+    wa_wccc: 1_000
+
+- name: Case 18, October applicant at the published 25% band start
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: {"2026": false}
+        employment_income: {"2026": 24_960}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: {"2026": CENTER}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: {"2026": 0}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+  output:
+    # $24,960 / 12 = $2,080, above $146,816 * 0.68 / 12 * 25% = $2,079.893.
+    wa_wccc_countable_income: 2_080
+    wa_wccc_copay: 104
+    # $1,000 monthly bill - $104 copay = $896.
+    wa_wccc: 896
+
+- name: Case 19, exact legacy edges and incomes just above them
+  period: 2026-09
+  input:
+    state_code: {"2026": [WA, WA, WA, WA, WA, WA, WA, WA]}
+    wa_wccc_copay_waived: [false, false, false, false, false, false, false, false]
+    wa_wccc_smi_fraction: [0.20, 0.20001, 0.36, 0.36001, 0.50000006, 0.50001, 0.60, 0.60001]
+  output:
+    # Exact edges pay the lower amount, including 50% with float32 noise.
+    # An extra 0.001 percentage points moves up one tier.
+    wa_wccc_copay: [0, 65, 65, 90, 90, 165, 165, 215]
+
+- name: Case 20, exact October edges and incomes just below them
+  period: 2026-10
+  input:
+    state_code: {"2026": [WA, WA, WA, WA, WA, WA, WA, WA]}
+    wa_wccc_copay_waived: [false, false, false, false, false, false, false, false]
+    wa_wccc_smi_fraction: [0.24999, 0.25, 0.34999, 0.35, 0.44999, 0.45, 0.54999, 0.55]
+  output:
+    # Each exact edge starts the next tier. Subtracting 0.001 percentage points stays in the lower tier.
+    wa_wccc_copay: [0, 104, 104, 160, 160, 225, 225, 297]
