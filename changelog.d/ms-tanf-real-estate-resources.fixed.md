@@ -1,1 +1,1 @@
-Count available non-home real estate equity along with cash assets when applying Mississippi TANF's resource limit.
+Counted available non-home real estate equity, including rental property, toward each Mississippi TANF assistance unit's resource limit.
