@@ -1,0 +1,38 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
+
+
+class il_aabd_budgeted_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Illinois AABD countable income including an applying spouse's excess"
+    unit = USD
+    definition_period = MONTH
+    defined_for = StateCode.IL
+    reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=56693",
+        "https://www.dhs.state.il.us/page.aspx?item=56700",
+    )
+
+    def formula(person, period, parameters):
+        return person("il_aabd_countable_income", period)
+
+    def formula_2012_05_09(person, period, parameters):
+        countable_income = person("il_aabd_countable_income", period)
+        needs = person("il_aabd_need_standard_person", period)
+        applicant = person("il_aabd_non_financial_eligible_person", period)
+        ssi = person("ssi", period)
+        exemption = parameters(period).gov.states.il.dhs.aabd.income.exemption.flat
+        countable_ssi = max_(ssi - exemption, 0)
+        non_ssi_income = max_(countable_income - countable_ssi, 0)
+        excess = min_(max_(countable_income - needs, 0), non_ssi_income)
+
+        spouse_index = _ssi_spouse_index(person, period.this_year)
+        spouse = max_(spouse_index, 0)
+        both_applying = (spouse_index >= 0) & applicant & applicant[spouse]
+        spouse_has_more_income = countable_income[spouse] > countable_income
+        return countable_income + where(
+            both_applying & spouse_has_more_income, excess[spouse], 0
+        )

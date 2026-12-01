@@ -9,6 +9,7 @@ class il_aabd_non_financial_eligible_person(Variable):
     reference = (
         "https://www.law.cornell.edu/regulations/illinois/title-89/part-113/subpart-B",
         "https://www.dhs.state.il.us/page.aspx?item=15910",
+        "https://www.dhs.state.il.us/page.aspx?item=14428",
     )
     defined_for = StateCode.IL
 
@@ -36,3 +37,10 @@ class il_aabd_non_financial_eligible_person(Variable):
         )
 
         return ssi_status_eligible & immigration_status_eligible
+
+    def formula_2020_01_22(person, period, parameters):
+        otherwise_eligible = il_aabd_non_financial_eligible_person.formula(
+            person, period, parameters
+        )
+        status = person.spm_unit("il_aabd_institutional_status", period)
+        return otherwise_eligible & (status != status.possible_values.D)

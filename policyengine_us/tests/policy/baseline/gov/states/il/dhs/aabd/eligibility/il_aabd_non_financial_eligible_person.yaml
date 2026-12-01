@@ -24,3 +24,17 @@
     state_code: IL
   output:
     il_aabd_non_financial_eligible_person: false
+
+- name: A person in a correctional facility is ineligible for AABD cash.
+  period: 2026-01
+  input:
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    il_aabd_institutional_status: D
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+  output:
+    # PM 03-10-01 excludes the resident, so the cash payment is zero.
+    il_aabd_non_financial_eligible_person: false
+    il_aabd: 0
