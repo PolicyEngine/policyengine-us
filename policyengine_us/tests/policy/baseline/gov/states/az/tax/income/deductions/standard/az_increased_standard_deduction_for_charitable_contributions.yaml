@@ -291,3 +291,43 @@
     az_standard_deduction: 16_700
     # ($60,000 - $16,100 - $600) * 0.025 - $400 = $682.50.
     az_income_tax_before_refundable_credits: 682.50
+
+- name: A 2026 election applies to 2027 payments only
+  period: 2026
+  input:
+    state_code: {'2026': AZ, '2027': AZ, '2028': AZ}
+    employment_income: {'2026': 60_000, '2027': 60_000, '2028': 60_000}
+    charitable_cash_donations: {'2026': 700, '2027': 500, '2028': 400}
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2026': 400, '2027': 0, '2028': 0}
+    az_charitable_credit_contributions_paid_after_year_end: 200
+  output:
+    az_charitable_contributions_credit: {'2026': 400, '2027': 0, '2028': 0}
+    az_increased_standard_deduction_for_charitable_contributions:
+      '2026': 500 # $700 - ($400 credit - $200 paid in 2027) = $500.
+      '2027': 300 # $500 - $200 credited in 2026 = $300.
+      '2028': 400 # $400 - $0 credited in 2027 = $400.
+
+- name: 2026 negative non-50-percent cash entry cannot create a gift
+  period: 2026
+  input: {state_code: AZ, employment_income: 60_000, charitable_cash_donations_non_50_pct_orgs: -100}
+  output:
+    # $0 gross cash - max(-$100, $0) = $0.
+    az_increased_standard_deduction_for_charitable_contributions: 0
+
+- name: 2026 negative non-50-percent noncash entry cannot create a gift
+  period: 2026
+  input: {state_code: AZ, employment_income: 60_000, charitable_non_cash_donations_non_50_pct_orgs: -100}
+  output:
+    # $0 gross noncash gifts - max(-$100, $0) = $0.
+    az_increased_standard_deduction_for_charitable_contributions: 0
+
+- name: 2026 negative non-50-percent capital gain property entry cannot increase gross gifts
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_capital_gain_donations: 300
+    charitable_capital_gain_donations_non_50_pct_orgs: -100
+  output:
+    # $300 gross capital gain property gifts - max(-$100, $0) = $300.
+    az_increased_standard_deduction_for_charitable_contributions: 300

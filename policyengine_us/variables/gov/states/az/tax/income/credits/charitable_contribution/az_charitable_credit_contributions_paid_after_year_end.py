@@ -19,3 +19,7 @@ class az_charitable_credit_contributions_paid_after_year_end(Variable):
     definition_period = YEAR
     defined_for = StateCode.AZ
     reference = "https://www.azleg.gov/ars/43/01088.htm"
+
+    def formula(tax_unit, period, parameters):
+        # A return-year election applies only to the year it was reported for.
+        return 0
