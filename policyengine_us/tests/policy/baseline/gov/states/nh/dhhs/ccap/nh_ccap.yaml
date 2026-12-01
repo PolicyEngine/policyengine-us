@@ -390,3 +390,123 @@
     # Weekly: $0 + $100 disability supplement = $100
     # Monthly: $100 * (52/12) = $433.33
     nh_ccap: 433.33
+
+- name: Case F, a license-exempt center draws no payment for a child under six.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_self_employed: true
+        self_employment_income: 0
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        is_disabled: true
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+        pre_subsidy_childcare_expenses: 6_240
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NH
+  output:
+    # He-C 6910.07(r) bars the entire payment, including the disability supplement.
+    # $0 per week yields $0 in January and $0 over the year.
+    nh_ccap_payment_rate: [0, 0]
+    nh_ccap: 0
+    nh_child_care_subsidies:
+      2026: 0
+
+- name: Case H, one enrolled child bears the full family cost share.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 30_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      enrolled_child:
+        age:
+          2026: 4
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 6_240
+      other_child:
+        age:
+          2026: 2
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 0
+    spm_units:
+      spm_unit:
+        members: [parent, enrolled_child, other_child]
+    tax_units:
+      tax_unit:
+        members: [parent, enrolled_child, other_child]
+    households:
+      household:
+        members: [parent, enrolled_child, other_child]
+        state_code:
+          2026: NH
+  output:
+    # $30,000 is 109.8% of the $27,320 guideline for three people.
+    # Step 2 charges $5/week. One enrolled child bears $5 / 1 = $5/week.
+    # ($6,240 / 52 - $5) * (52 / 12) = $498.33 for July.
+    nh_ccap_eligible_child: [false, true, true]
+    nh_ccap_cost_share: 5
+    nh_ccap: 498.33
+
+- name: Case A, zero net self-employment income and forty reported work hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_self_employed: true
+        self_employment_income: 0
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status:
+          2026-01: CITIZEN
+        pre_subsidy_childcare_expenses: 6_240
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NH
+  output:
+    # A newly self-employed parent reports 40 hours with $0 net income.
+    # The $0 cost share leaves the $120 weekly bill covered.
+    # $120 * (52 / 12) = $520 in January and $520 * 12 = $6,240 for 2026.
+    nh_ccap_authorized_activity_hours:
+      2026-01: 40
+    nh_ccap_countable_income:
+      2026-01: 0
+    nh_ccap:
+      2026-01: 520
+    nh_child_care_subsidies: 6_240

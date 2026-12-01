@@ -287,3 +287,23 @@
   output:
     # Form 2533: Licensed center, 36-78, Half Time = $216.78
     nh_ccap_payment_rate: 216.78
+
+- name: Case F2, a child who has yet to turn six cannot draw the exempt center rate.
+  period: 2026-10
+  input:
+    people:
+      child:
+        age:
+          2026: 6
+        monthly_age: 5.9
+        nh_ccap_eligible_child: true
+        nh_ccap_service_level: FULL_TIME
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+    households:
+      household:
+        members: [child]
+        state_code:
+          2026: NH
+  output:
+    # 5.9 years * 12 = 70.8 months, below the 72-month minimum.
+    nh_ccap_payment_rate: 0

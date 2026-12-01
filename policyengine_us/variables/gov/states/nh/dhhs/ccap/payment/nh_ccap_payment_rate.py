@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_child_age_category import (
-    NHCCAPChildAgeCategory,
+    _age_in_months,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_provider_type import (
     NHCCAPProviderType,
@@ -15,7 +15,7 @@ class nh_ccap_payment_rate(Variable):
     definition_period = MONTH
     defined_for = "nh_ccap_eligible_child"
     reference = (
-        "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.17",
+        "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html",
         "https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/bcdhsc-form-2533.pdf#page=1",
     )
 
@@ -24,7 +24,7 @@ class nh_ccap_payment_rate(Variable):
         provider_type = person("nh_ccap_provider_type", period)
         age_category = person("nh_ccap_child_age_category", period)
         service_level = person("nh_ccap_service_level", period)
-        age_months = person("age", period.this_year) * MONTHS_IN_YEAR
+        age_months = _age_in_months(person, period, parameters)
 
         licensed_center_rate = p.rates.licensed_center[age_category][service_level]
         licensed_family_rate = p.rates.licensed_family[age_category][service_level]
