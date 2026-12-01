@@ -407,3 +407,147 @@
     # The parent's $200,000 exceeds $168,000. The child's $6,000 is below
     # $153,000 on their own return, so their compensation caps the contribution.
     roth_ira_contributions: [0, 6_000]
+
+
+- name: A disallowed Roth contribution does not consume spousal compensation
+  period: 2026
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 7500
+        taxable_interest_income: 244500
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+        traditional_ira_contributions_desired: 7500
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # $7,500 + $244,500 = $252,000 MAGI, so the Roth cap is $0.
+    # $7,500 - $0 leaves the spouse $7,500 to contribute and deduct.
+    roth_ira_contributions: [0, 0]
+    ira_contribution_limit: [7500, 7500]
+    traditional_ira_contributions: [0, 7500]
+    traditional_ira_deduction: [0, 7500]
+    savers_credit_qualified_contributions: [0, 7500]
+
+- name: The Roth worksheet uses taxable Social Security from AGI before the IRA add-back
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    employment_income: 4000
+    social_security: 8000
+    traditional_ira_contributions: 3000
+    roth_ira_contributions_desired: 1000
+  output:
+    # Taxable benefits are 85% x ($4,000 - $3,000 + $8,000 / 2) = $4,250.
+    # AGI is $5,250. Add back $3,000 to get $8,250 MAGI.
+    # $4,000 x ($10,000 - $8,250) / $10,000 = $700.
+    traditional_ira_deduction: 3000
+    adjusted_gross_income: 5250
+    roth_ira_contributions: 700
+
+- name: A dependent includes taxable employer dependent-care benefits in their own MAGI
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 100000
+        is_tax_unit_dependent: false
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 165000
+        taxable_dependent_care_benefits: 3000
+        roth_ira_contributions_desired: 7500
+    tax_units:
+      return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # $165,000 wages + $3,000 taxable benefits = $168,000 MAGI,
+    # the single-filer cutoff. The parent has no requested contribution.
+    roth_ira_contributions: [0, 0]
+
+- name: Married separate filers in a cohabiting marital unit use the $10000 cutoff
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 12000
+        roth_ira_contributions_desired: 7500
+      second:
+        age: 40
+        employment_income: 12000
+        roth_ira_contributions_desired: 7500
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+    marital_units:
+      couple:
+        members: [first, second]
+  output:
+    # Each spouse has $12,000 MAGI, above the $10,000 cutoff.
+    roth_ira_contributions: [0, 0]
+
+- name: A partially allowed Roth contribution uses only part of the earner's compensation
+  period: 2026
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 7500
+        taxable_interest_income: 242000
+        traditional_ira_contributions_desired: 7500
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+        traditional_ira_contributions_desired: 7500
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # $7,500 splits into two $3,750 requests. The Roth cap at $249,500
+    # MAGI is $7,500 x 2,500 / 10,000 = $1,875, rounded to $1,880.
+    # $7,500 - $3,750 - $1,880 leaves $1,870 for the spouse.
+    ira_contribution_limit: [7500, 1870]
+    roth_ira_contributions: [1880, 0]
+    traditional_ira_contributions: [3750, 1870]
+    traditional_ira_deduction: [3750, 1870]
+
+- name: Joint Roth MAGI reflects the Social Security tax effect of a spousal IRA deduction
+  period: 2026
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 7500
+        taxable_interest_income: 77502
+        social_security: 300000
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+        traditional_ira_contributions_desired: 7500
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # $7,500 - $2,300 Roth leaves $5,200 deductible for the spouse.
+    # Taxable benefits are 85% x ($85,002 + $150,000 - $5,200 - $44,000)
+    # + $6,000 = $163,931.70. Roth MAGI is $85,002 + $163,931.70.
+    # $7,500 x ($252,000 - $248,933.70) / $10,000 rounds up to $2,300.
+    roth_ira_contributions: [2300, 0]
+    traditional_ira_deduction: [0, 5200]

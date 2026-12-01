@@ -1,1 +1,1 @@
-Apply the modified adjusted gross income phaseout to direct Roth IRA contributions starting in 2026.
+Applied the 2026 Roth IRA contribution phaseout using filers' and dependents' own modified AGI and the compensation remaining after each spouse's allowed contributions.
