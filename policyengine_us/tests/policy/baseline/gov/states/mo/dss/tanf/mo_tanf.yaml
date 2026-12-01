@@ -153,3 +153,33 @@
     # The printed row gives $675 + 4 x $40 = $835.
     mo_tanf_maximum_benefit: 835
     mo_tanf: 835
+
+- name: A parent earning $600 loses the grant after the twelfth disregard month
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 31}
+        employment_income_before_lsr: {2025: 7_200, 2026: 7_200}
+        mo_tanf_two_thirds_disregard_months_used: {2025-12: 11, 2026-01: 12}
+      child:
+        age: {2025: 5, 2026: 6}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026-01: true}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2025: MO, 2026: MO}
+  output:
+    # $7,200 / 12 = $600 in monthly wages. In month 12, $600 - $490
+    # leaves $110 and the grant is $234 - $110 = $124. In month 13,
+    # $600 - $90 = $510, which exceeds the $234 grant standard.
+    mo_tanf: {2025-12: 124, 2026-01: 0}
+    mo_tanf_countable_income: {2025-12: 110, 2026-01: 510}
+    mo_tanf_eligible: {2025-12: true, 2026-01: false}

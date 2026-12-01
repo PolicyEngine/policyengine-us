@@ -46,3 +46,33 @@
     mo_tanf_gross_earned_income: 900
   output:
     mo_tanf_income_for_need_test: 900
+
+- name: The need test keeps the disregard only for the earner with months left
+  period: 2026-01
+  input:
+    people:
+      first_parent:
+        age: 30
+        tanf_gross_earned_income: 600
+        mo_tanf_two_thirds_disregard_months_used: 12
+      second_parent:
+        age: 30
+        tanf_gross_earned_income: 300
+        mo_tanf_two_thirds_disregard_months_used: 11
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [first_parent, second_parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [first_parent, second_parent, child]
+    households:
+      family:
+        members: [first_parent, second_parent, child]
+        state_code: MO
+  output:
+    # $600 counts in full and $300 - ($300 x 2/3) leaves $100.
+    mo_tanf_income_for_need_test: 700

@@ -20,10 +20,6 @@ class mo_tanf_earned_income_deductions_person(Variable):
         # participant's earned income separately; DSS Manual
         # 0210.015.30.10: "If more than one person has earned income,
         # apply the $30 plus 1/3 disregard to each person's net income."
-        # Note: Missouri time-limits these disregards ($30 plus one-third
-        # for four consecutive months, $30-only for the following eight
-        # months, and the two-thirds disregard for up to 12 consecutive
-        # months). These month counts are not modeled.
         # For a self-employment loss (negative gross), both branches
         # return the negative gross unchanged, so the loss cancels exactly
         # against the same person's gross in mo_tanf_countable_income.
@@ -33,6 +29,7 @@ class mo_tanf_earned_income_deductions_person(Variable):
         p = parameters(period).gov.states.mo.dss.tanf.earned_income_disregard
         gross_earned = person("tanf_gross_earned_income", period)
         is_enrolled = person.spm_unit("is_tanf_enrolled", period)
+        # The applicant branch uses the initial deduction schedule.
         # Not an active TA participant when employment began (DSS Manual
         # 0210.015.30.10): deduct the standard work exemption first, then
         # $30, then one-third of the remainder.
@@ -47,4 +44,9 @@ class mo_tanf_earned_income_deductions_person(Variable):
         two_thirds = gross_earned * p.two_thirds_disregard.percentage
         enrolled_work_expense = min_(gross_earned - two_thirds, p.amount)
         enrolled = two_thirds + enrolled_work_expense
-        return where(is_enrolled, enrolled, new_applicant)
+        # The work exemption remains after exhaustion, including on
+        # reapplication (DSS Manual 0210.015.30.10 and 0210.015.30.20).
+        months_used = person("mo_tanf_two_thirds_disregard_months_used", period)
+        limit_reached = months_used >= p.two_thirds_disregard.max_months
+        deductions = where(is_enrolled, enrolled, new_applicant)
+        return where(limit_reached, work_expense, deductions)

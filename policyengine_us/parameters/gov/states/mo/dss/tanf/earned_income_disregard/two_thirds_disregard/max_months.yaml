@@ -1,0 +1,17 @@
+description: Missouri limits the two-thirds earned income disregard under Temporary Assistance to this number of months.
+
+values:
+  0001-01-01: .inf
+  1999-10-01: 12
+
+metadata:
+  unit: month
+  period: month
+  label: Missouri TANF maximum months of the two-thirds disregard
+  reference:
+    - title: Revised Statutes of Missouri Section 208.040.5(1)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
+    - title: Missouri DSS Temporary Assistance Manual 0210.015.30.20
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-20/
+    - title: Missouri DSS Memorandum IM-109 (August 13, 1999)
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_99/im109_99.html

@@ -1,0 +1,1 @@
+Missouri Temporary Assistance now stops applying the two-thirds earnings disregard after 12 months of use. The limit applies separately to each earner in the grant calculation and standard-of-need test.
