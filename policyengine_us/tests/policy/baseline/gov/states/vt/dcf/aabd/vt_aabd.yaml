@@ -238,3 +238,42 @@
           2026: VT
   output:
     vt_aabd: [52.9, 52.9, 55.68]
+
+- name: January 2022 Level IV rate for two eligible spouses
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 70
+        vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+      person2:
+        age:
+          2022: 70
+        vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2022: VT
+  output:
+    vt_aabd_living_arrangement: [RESIDENTIAL_CARE_LEVEL_IV, RESIDENTIAL_CARE_LEVEL_IV]
+    # DCF Bulletin 21-16, PDF p. 2: $562.06 / 2 = $281.03 each.
+    vt_aabd_federal: [281.03, 281.03]
+    vt_aabd: [281.03, 281.03]
+
+- name: January 2023 Level IV rate for an eligible individual
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+  output:
+    # DCF Bulletin 23-38, PDF p. 10: $223.94 - $0 excess income = $223.94.
+    vt_aabd_federal: 223.94
+    vt_aabd: 223.94

@@ -1,0 +1,1 @@
+Use Vermont’s dated Level IV residential care supplement rates for 2022 through 2025. Allow Vermont’s state Essential Person grant without SSI take-up when countable income exceeds the applicable SSI/AABD payment level.

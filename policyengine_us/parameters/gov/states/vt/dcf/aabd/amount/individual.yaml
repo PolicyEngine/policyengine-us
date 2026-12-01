@@ -15,9 +15,13 @@ metadata:
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B21-16.pdf#page=2
     - title: Vermont DVHA, 2024 Standards Change for Healthcare, SSI/AABD Payment Maximums (effective January 1, 2023 and 2024)
       href: https://dvha.vermont.gov/sites/dvha/files/documents/2024%20Standards%20Change%20for%20Healthcare%20FINAL%20Corrected%2012.19.pdf#page=7
+    - title: Vermont DCF Bulletin 23-38, P-2740A SSI/AABD Payment Maximums (effective January 1, 2023 and 2024)
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B23-38-Final.pdf#page=10
+    - title: Vermont DCF Bulletin 25-04, P-2740A SSI/AABD Payment Maximums (effective January 1, 2024 and 2025)
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=2
 
-# The earlier values are recorded for independent living, which the Medicaid
-# aged, blind and disabled standard also uses.
+# The Medicaid aged, blind and disabled standard also uses independent living
+# rates.
 INDEPENDENT:
   2017-01-01: 52.04
   2024-01-01: 55.68
@@ -29,6 +33,12 @@ RESIDENTIAL_CARE_LEVEL_III:
   2026-01-01: 51.77
 
 RESIDENTIAL_CARE_LEVEL_IV:
+  # Preserve the modeled rate before the January 2022 schedule.
+  2015-01-01: 239.62
+  2022-01-01: 223.94
+  2023-01-01: 223.94
+  2024-01-01: 239.62
+  2025-01-01: 239.62
   2026-01-01: 239.62
 
 CUSTODIAL_CARE:

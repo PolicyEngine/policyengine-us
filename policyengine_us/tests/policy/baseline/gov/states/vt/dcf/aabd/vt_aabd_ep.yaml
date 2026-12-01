@@ -633,3 +633,94 @@
   output:
     vt_aabd_ep_is_spouse: [false, false, false]
     vt_aabd_ep: [91.5, 91.5, 0]
+
+- name: State Essential Person grant without SSI take-up above the SSI/AABD level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 14_640
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse:
+        age: 60
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: VT
+  output:
+    ssi: [0, 0]
+    vt_aabd_federal: [0, 0]
+    vt_aabd_ep_resources_eligible: [true, true]
+    # $14,640 / 12 - $20 = $1,200, above the $1,049.68 SSI/AABD level.
+    vt_aabd_ep_countable_income: [1_200, 1_200]
+    # Rule 2780(B)(1) and Bulletin 25-26, PDF p. 12:
+    # floor($1,596.80 - $1,200) = $396 for the claimant.
+    vt_aabd_ep: [396, 0]
+    vt_aabd: [396, 0]
+
+- name: State Essential Person grant requires SSI take-up below the SSI/AABD level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 12_240
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse:
+        age: 60
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: VT
+  output:
+    ssi: [0, 0]
+    vt_aabd_federal: [0, 0]
+    vt_aabd_ep_resources_eligible: [true, true]
+    # $12,240 / 12 - $20 = $1,000, below the $1,049.68 SSI/AABD level.
+    vt_aabd_ep_countable_income: [1_000, 1_000]
+    # Rule 2780(B)(1) requires income above the level for the waiver.
+    vt_aabd_ep: [0, 0]
+    vt_aabd: [0, 0]
+
+- name: State Essential Person grant requires SSI take-up at the SSI/AABD level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 12_836.16
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse:
+        age: 60
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: VT
+  output:
+    ssi: [0, 0]
+    vt_aabd_federal: [0, 0]
+    vt_aabd_ep_resources_eligible: [true, true]
+    # $12,836.16 / 12 - $20 = $1,049.68, equal to the SSI/AABD level.
+    vt_aabd_ep_countable_income: [1_049.68, 1_049.68]
+    # Rule 2780(B)(1) requires income above the level for the waiver.
+    vt_aabd_ep: [0, 0]
+    vt_aabd: [0, 0]

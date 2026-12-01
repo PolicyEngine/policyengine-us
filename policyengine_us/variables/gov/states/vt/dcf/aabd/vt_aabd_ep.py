@@ -26,6 +26,14 @@ class vt_aabd_ep(Variable):
         other = arrangement == la.HOUSEHOLD_OF_ANOTHER
         spouse = person("vt_aabd_ep_is_spouse", period)
         valid_level = (level != levels.NONE) & ~(spouse & (level == levels.PARTIAL_34))
+        couple_combined = federal.couple + p.amount.couple.INDEPENDENT
+        individual_combined = federal.individual + p.amount.individual.INDEPENDENT
+        individual_base = where(
+            other,
+            federal.individual * (1 - federal.one_third_reduction_rate)
+            + p.amount.individual.HOUSEHOLD_OF_ANOTHER,
+            individual_combined,
+        )
         # vt_aabd_ep_resources_eligible already tests the marital unit's
         # household members.
         abd_eligible = (
@@ -33,7 +41,23 @@ class vt_aabd_ep(Variable):
             & (independent | (other & spouse))
             & person("vt_aabd_ep_resources_eligible", period)
             & ~person("is_incarcerated", period)
-            & person("takes_up_ssi_if_eligible", period.this_year)
+        )
+        spouse_index = _ssi_spouse_index(person, period.this_year)
+        spouse_row = np.maximum(spouse_index, 0)
+        couple_standard_applies = (
+            abd_eligible & (spouse_index >= 0) & abd_eligible[spouse_row]
+        )
+        ssi_aabd_level = where(
+            couple_standard_applies, couple_combined, individual_base
+        )
+        countable_income = person("vt_aabd_ep_countable_income", period)
+        # Rule 2780(B)(1) waives the SSA application above the SSI/AABD level.
+        # Compare in cents so equal income still requires an application.
+        above_level = np.round(countable_income.astype(float), 2) > np.round(
+            ssi_aabd_level, 2
+        )
+        abd_eligible &= (
+            person("takes_up_ssi_if_eligible", period.this_year) | above_level
         )
         # Rules 2780(A), 2783.1 and 2784(C): an eligible couple receives one
         # grant for a shared essential person. The rules do not address
@@ -44,10 +68,7 @@ class vt_aabd_ep(Variable):
             _ssi_couple_total(person, period.this_year, certified.astype(int)) > 0
         )
         rates = where(certified, p.ep.rate[level], 0)
-        spouse_index = _ssi_spouse_index(person, period.this_year)
-        rate = max_(
-            rates, where(spouse_index >= 0, rates[np.maximum(spouse_index, 0)], 0)
-        )
+        rate = max_(rates, where(spouse_index >= 0, rates[spouse_row], 0))
         count = _ssi_couple_total(person, period.this_year, person_eligible.astype(int))
         couple = count > 1
         # Rule 2784(B)-(C): the individual maximum is the combined couple
@@ -55,26 +76,15 @@ class vt_aabd_ep(Variable):
         # individual payment, and the couple maximum adds an increment to the
         # combined couple payment. Both 2026 geographic schedules have the
         # same amounts.
-        couple_combined = federal.couple + p.amount.couple.INDEPENDENT
-        individual_combined = federal.individual + p.amount.individual.INDEPENDENT
         maximum = where(
             other,
             individual_combined,
             couple_combined + couple * p.ep.couple_increment,
         )
-        base = where(
-            couple,
-            couple_combined,
-            where(
-                other,
-                federal.individual * (1 - federal.one_third_reduction_rate)
-                + p.amount.individual.HOUSEHOLD_OF_ANOTHER,
-                individual_combined,
-            ),
-        )
+        base = where(couple, couple_combined, individual_base)
         # Derive the partial levels from rule 2784(A) and round to cents.
         standard = np.round(base + rate * (maximum - base), 2)
-        amount = max_(standard - person("vt_aabd_ep_countable_income", period), 0)
+        amount = max_(standard - countable_income, 0)
         # NOTE: The rule 2784 application-month proration is not modeled.
         eligible = person_eligible & (independent | ~couple)
         return eligible * np.floor(amount) / max_(count, 1)
