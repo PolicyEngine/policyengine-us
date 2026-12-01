@@ -22,11 +22,15 @@ class wa_wccc_center_age_group(Variable):
         p = parameters(period).gov.states.wa.dcyf.wccc.rates.age_groups
         age_years = person("monthly_age", period)
         age_months = age_years * MONTHS_IN_YEAR
+        is_in_school = person("is_in_k12_school", period.this_year)
+        is_preschool = (age_years < p.preschool_max_years) & (
+            (age_years < p.school_age_min_years) | ~is_in_school
+        )
         return select(
             [
                 age_months < p.infant_max_months,
                 age_months < p.toddler_max_months,
-                age_years < p.preschool_max_years,
+                is_preschool,
             ],
             [
                 WAWCCCCenterAgeGroup.INFANT,

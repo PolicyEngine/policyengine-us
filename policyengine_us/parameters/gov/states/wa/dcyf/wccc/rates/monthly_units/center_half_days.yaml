@@ -1,0 +1,11 @@
+description: Washington sets this number of half-day units per month for full-time care at licensed or certified centers under the Working Connections Child Care program.
+values:
+  2023-07-01: 30
+
+metadata:
+  unit: day
+  period: month
+  label: Washington WCCC monthly half-day units for centers
+  reference:
+    - title: WAC 110-15-0190(3)(c), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190
