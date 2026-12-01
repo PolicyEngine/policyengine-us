@@ -2,6 +2,7 @@ description: Kentucky adds this amount to the monthly income limit for each fami
 values:
   2023-10-01: 186
   2025-10-01: 215
+  2026-10-01: 221
 
 metadata:
   unit: currency-USD
@@ -12,3 +13,7 @@ metadata:
       href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
     - title: DCC-113 Facts About the CCAP — over 8, add $215.00 for each (R.12/24, effective Oct 1, 2025)
       href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
+    - title: HHS FY 2027 State Median Income, Attachment 4 (pp. 2–4)
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=3
+    - title: Kentucky Operations Manual, Volume 8, MS 2505, Child Care Income Limits (effective October 1, 2026)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=33
