@@ -1,14 +1,22 @@
-description: Michigan limits countable real property to this amount under the Family Independence Program.
+description: Michigan limits the total assessed value of countable real property to this amount under the Family Independence Program.
 
 values:
-  2017-01-01: 200_000
+  2011-10-01: 500_000
+  2013-10-01: 250_000
+  2014-10-01: 200_000
 
 metadata:
   unit: currency-USD
   period: year
-  label: Michigan FIP real property limit
+  label: Michigan FIP assessed real property limit
   reference:
-    - title: "Michigan Department of Health and Human Services Bridges Eligibility Manual 400 - Assets #page 3,5,35"
-      href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=3
-    - title: Michigan Temporary Assistance for Needy Families State Plan effective January 1, 2017
-      href: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+    - title: 2011 Michigan Public Act 63, section 686(3)
+      href: https://www.legislature.mi.gov/documents/2011-2012/publicact/pdf/2011-PA-0063.pdf#page=161
+    - title: 2013 Michigan Public Act 59, section 686(3)
+      href: https://www.legislature.mi.gov/documents/2013-2014/publicact/pdf/2013-PA-0059.pdf#page=158
+    - title: 2014 Michigan Public Act 252, section 686(3)
+      href: https://www.legislature.mi.gov/documents/2013-2014/publicact/pdf/2014-PA-0252.pdf#page=177
+    - title: Michigan FY 2025 TANF Caseload Reduction Report, pages 5–7
+      href: https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/Evaluations-and-Studies/TANF_CRC_Report_2025.pdf#page=5
+    - title: 2026 Michigan Public Act 21, section 686(3)
+      href: https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0021.pdf#page=158
