@@ -1,0 +1,114 @@
+# The Texas rebate once replaced spm_unit_benefits with its own copy of the
+# program list. The copy lacked 19 state SSI supplements, and the reform
+# applies in every state, so those supplements dropped out of SPM resources
+# nationwide (#10226). The reform now adds tx_rebate to the
+# gov.household.spm_unit_benefits parameter, and every baseline program still
+# counts. One adult at $500,000 of employment income, so no other benefit fires
+# and each total isolates the supplement.
+#
+# This lives under tests/policy/reform (one subprocess per file) rather than
+# contrib/states/tx because the contrib states batches pack whole state folders
+# into one process at their memory ceiling.
+
+- name: Under the Texas rebate, Wyoming's SSI supplement counts in both benefit totals.
+  period: 2027
+  reforms: policyengine_us.reforms.states.tx.rebate.tx_rebate.tx_rebate
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    age: 70
+    employment_income: 500_000
+    wy_ssp: 240
+    state_code: WY
+  output:
+    tx_rebate: 0
+    spm_unit_benefits: 240
+    household_benefits: 240
+
+- name: Under the Texas rebate, California's SSI supplement counts in both benefit totals.
+  period: 2027
+  reforms: policyengine_us.reforms.states.tx.rebate.tx_rebate.tx_rebate
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    age: 70
+    employment_income: 500_000
+    ca_state_supplement: 2_000
+    state_code: CA
+  output:
+    tx_rebate: 0
+    spm_unit_benefits: 2_000
+    household_benefits: 2_000
+
+- name: In Texas, the rebate adds to the baseline benefits rather than replacing them.
+  period: 2027
+  reforms: policyengine_us.reforms.states.tx.rebate.tx_rebate.tx_rebate
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    age: 70
+    employment_income: 500_000
+    tx_ssi_state_supplement: 300
+    state_code: TX
+  output:
+    tx_rebate: 1_500
+    spm_unit_benefits: 1_800
+    household_benefits: 1_800
+
+# $1,500 rebate + $150 refund = $1,650. Adding $1,000 of market
+# income brings net income to the $2,650 threshold, so poverty is false.
+- name: Texas counts a property-tax refund and reaches the poverty threshold
+  period: 2027
+  reforms: &tx policyengine_us.reforms.states.tx.rebate.tx_rebate.tx_rebate
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    state_code: TX
+    age: 40
+    employment_income: 500_000
+    state_property_tax_refunds: 150
+    spm_unit_market_income: 1_000
+    spm_unit_taxes: 0
+    spm_unit_spm_expenses: 0
+    spm_unit_spm_threshold: 2_650
+  output:
+    tx_rebate: 1_500
+    household_state_benefits: 1_650
+    household_benefits: 1_650
+    spm_unit_benefits: 1_650
+    spm_unit_net_income: 2_650
+    spm_unit_is_in_spm_poverty: false
+
+# $0 rebate + $150 refund = $150 in each benefit total.
+- name: Texas rebate ends after 2027
+  period: 2028
+  reforms: *tx
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    state_code: TX
+    age: 40
+    employment_income: 500_000
+    state_property_tax_refunds: 150
+  output:
+    tx_rebate: 0
+    household_state_benefits: 150
+    household_benefits: 150
+    spm_unit_benefits: 150
+
+# One household receives $1,500. Each one-person SPM unit gets $1,500 / 2 = $750.
+- name: Two SPM units share one Texas household rebate
+  period: 2027
+  reforms: *tx
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    people:
+      a: {age: 40, employment_income: 500_000}
+      b: {age: 40, employment_income: 500_000}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    households:
+      ab: {members: [a, b], state_name: TX}
+  output:
+    tx_rebate: 1_500
+    household_benefits: 1_500
+    spm_unit_benefits: [750, 750]
