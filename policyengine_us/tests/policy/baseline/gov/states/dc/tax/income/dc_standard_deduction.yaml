@@ -357,3 +357,19 @@
   output:
     # The spouse's election bars the otherwise available 17,000 + 1,800.
     dc_standard_deduction: 0
+
+- name: 2027 DC local CPI amounts for married separate and surviving spouse
+  period: 2027
+  input:
+    people: {separate: {age: 40}, survivor: {age: 40}}
+    tax_units:
+      separate: {members: [separate], filing_status: SEPARATE}
+      survivor: {members: [survivor], filing_status: SURVIVING_SPOUSE}
+    households:
+      separate: {members: [separate], state_code: DC}
+      survivor: {members: [survivor], state_code: DC}
+  output:
+    # Using the July CPI window averages, 15,000 becomes 15,469.37 and
+    # 30,000 becomes 30,938.75 before rounding.
+    # Round each basic amount down to the next multiple of 50.
+    dc_standard_deduction: [15_450, 30_900]

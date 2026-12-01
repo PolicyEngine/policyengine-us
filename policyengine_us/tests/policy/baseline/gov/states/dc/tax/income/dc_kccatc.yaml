@@ -416,3 +416,27 @@
     dc_taxable_income_joint: 184_300
     # $500 of expenses is below the $1,225 per-child credit cap.
     dc_kccatc: 500
+
+- name: 2026 disallowed investment interest cannot qualify a parent for the DC child care credit
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        age: 32
+        employment_income: 205_000
+        taxable_interest_income: 5_000
+        investment_interest_expense: 25_700
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        state_withheld_income_tax: 20_000
+        tax_unit_childcare_expenses: 500
+    households:
+      family: {members: [parent, child], state_code: DC}
+  output:
+    # 210,000 - min(25,700, 5,000) = 205,000, above the 184,300 limit.
+    dc_taxable_income_joint: 205_000
+    dc_kccatc: 0

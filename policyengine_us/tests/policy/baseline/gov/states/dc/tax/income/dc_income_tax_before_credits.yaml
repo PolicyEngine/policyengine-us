@@ -436,3 +436,18 @@
     dc_additional_deductions: 0
     dc_itemized_deductions: 0
     dc_income_tax_before_credits: 0
+
+- name: 2025 qualifying investment interest is exempt from the DC phaseout
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 45
+    employment_income: 230_000
+    taxable_interest_income: 20_000
+    investment_interest_expense: 20_000
+  output:
+    # The allowable 20,000 is exempt. Taxable income = 250,000 - 20,000.
+    dc_itemized_deductions: 20_000
+    # 3,500 + 8.5% * (230,000 - 60,000) = 17,950.
+    dc_income_tax_before_credits: 17_950
