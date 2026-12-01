@@ -85,3 +85,28 @@
     wi_veterans_property_tax_credit_incompatible_credits_disallowed: false
     wi_property_tax_credit_potential: 300
     taxsim_state_property_tax_credit: 300
+
+# The retirement return bars School and owes $1,900. The standard return
+# applies min(12% × $3,000, $300) = $300 and owes $2,000 − $300 = $1,700.
+- name: Actual retirement and standard returns report their own School credits.
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [SINGLE, SINGLE]
+    age: [67, 67]
+    taxable_pension_income: [24_000, 24_000]
+    real_estate_taxes: [3_000, 3_000]
+    wi_income_tax_before_credits: [2_000, 2_000]
+    wi_retirement_income_exclusion_tax: [1_900, 1_900]
+    wi_homestead_income: [30_000, 30_000]
+    wi_itemized_deduction_credit: [0, 0]
+    wi_childcare_expense_credit: [0, 0]
+    wi_married_couple_credit: [0, 0]
+    wi_earned_income_credit: [0, 0]
+    wi_veterans_property_tax_credit_retirement_income_exclusion_claimed: [true, false]
+  output:
+    wi_retirement_income_exclusion_elected: [true, false]
+    wi_income_tax: [1_900, 1_700]
+    taxsim_state_property_tax_credit: [0, 300]
+    state_property_tax_credit: [0, 300]
+    wi_property_tax_credit: [0, 300]

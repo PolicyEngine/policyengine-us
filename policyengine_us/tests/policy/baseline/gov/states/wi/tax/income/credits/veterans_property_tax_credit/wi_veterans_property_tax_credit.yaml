@@ -223,3 +223,20 @@
     wi_veterans_property_tax_credit_facts_available: true
   output:
     wi_veterans_property_tax_credit: 2_000
+
+# $1,450 × 29% = $420.50, which rounds up to $421.
+# $1,449.9999999999998 × 29% = $420.499999999999942, which rounds down to $420.
+- name: A decimal rate rounds an exact half dollar up.
+  period: 2025
+  input:
+    state_code: [WI, WI]
+    wi_veterans_property_tax_credit_claimant_type: [ELIGIBLE_VETERAN, ELIGIBLE_VETERAN]
+    wi_veterans_property_tax_credit_wdva_verified: [true, true]
+    wi_veterans_property_tax_credit_property_qualified: [true, true]
+    wi_veterans_property_tax_credit_claim_permitted: [true, true]
+    wi_veterans_property_tax_credit_elected: [true, true]
+    wi_veterans_property_tax_credit_facts_available: [true, true]
+    wi_veterans_property_tax_credit_qualified_property_taxes: [1450, 1449.9999999999998]
+    gov.states.wi.tax.income.credits.veterans_property_tax_credit.rate: 0.29
+  output:
+    wi_veterans_property_tax_credit: [421, 420]

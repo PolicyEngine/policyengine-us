@@ -1,3 +1,5 @@
+from decimal import ROUND_FLOOR, Decimal, localcontext
+
 from policyengine_us.model_api import *
 
 
@@ -30,5 +32,15 @@ class wi_veterans_property_tax_credit(Variable):
             "wi_veterans_property_tax_credit_qualified_property_taxes", period
         )
         eligible = tax_unit("wi_veterans_property_tax_credit_eligible", period)
-        rounded_credit = np.floor(taxes * p.rate + p.rounding_offset)
-        return where(eligible, rounded_credit, 0)
+        rate = Decimal(str(p.rate))
+        offset = Decimal(str(p.rounding_offset))
+        credit = np.zeros_like(taxes)
+        # Keep decimal half-dollar ties and the fractions on either side distinct.
+        with localcontext(prec=40):
+            credit[eligible] = [
+                (Decimal(str(amount)) * rate + offset).to_integral_value(
+                    rounding=ROUND_FLOOR
+                )
+                for amount in taxes[eligible]
+            ]
+        return credit

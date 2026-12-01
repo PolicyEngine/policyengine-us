@@ -15,11 +15,12 @@ class wi_property_tax_credit_limit_available(Variable):
     definition_period = YEAR
     defined_for = StateCode.WI
     reference = (
+        "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=18",
         "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=18",
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/9/b",
     )
 
-    def formula_2025_01_01(tax_unit, period, parameters):
+    def formula(tax_unit, period, parameters):
         filing_status = tax_unit("filing_status", period)
         head_of_household = (
             filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
