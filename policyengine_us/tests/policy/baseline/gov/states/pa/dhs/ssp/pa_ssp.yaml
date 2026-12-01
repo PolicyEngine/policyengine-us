@@ -406,3 +406,84 @@
     # POMS SI 01415.054 K.2.b, code H: (2,218.40 - 1,261.00) / 2 = 478.70 each.
     ssi: [630.5, 630.5]
     pa_ssp: [478.7, 478.7]
+
+- name: January 2015 domiciliary care at age 18.
+  period: 2015-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2015: PA}
+    age: {2015: 18}
+    meets_ssi_disability_criteria: {2015: true}
+    pa_ssp_care_home: DOMICILIARY_CARE
+  output:
+    # POMS SI 01415.047 K.2.a, code G: 1,167.30 - 733.00 = 434.30.
+    ssi: 733
+    pa_ssp: 434.30
+
+- name: Pre-increase personal care payment around the combined standard.
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2022: PA}
+    age: {2022: 65}
+    pa_ssp_care_home:
+      2022-09: PERSONAL_CARE
+      2022-10: PERSONAL_CARE
+      2022-11: PERSONAL_CARE
+      2022-12: PERSONAL_CARE
+    ssi_countable_income_monthly:
+      2022-09: -1
+      2022-10: 1280.29
+      2022-11: 1280.30
+      2022-12: 1280.31
+  output:
+    # POMS SI 01415.054 K.2.a, code H: 1,280.30 - 841.00 = 439.30.
+    # Income below 841.00 leaves the full 439.30 (20 CFR 416.2025(b)).
+    # 1,280.30 - 1,280.29 = 0.01, raised to 1.00 (POMS SI 02001.005).
+    # At or above 1,280.30 the payment is zero.
+    pa_ssp: {2022-09: 439.30, 2022-10: 1, 2022-11: 0, 2022-12: 0}
+
+- name: Domiciliary care couple and unrelated resident across the increase.
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2022: 65, 2023: 65}
+        pa_ssp_care_home: {2022-12: DOMICILIARY_CARE, 2023-01: DOMICILIARY_CARE}
+      b:
+        age: {2022: 65, 2023: 65}
+        pa_ssp_care_home: {2022-12: DOMICILIARY_CARE, 2023-01: DOMICILIARY_CARE}
+      c:
+        age: {2022: 65, 2023: 65}
+        pa_ssp_care_home: {2022-12: DOMICILIARY_CARE, 2023-01: DOMICILIARY_CARE}
+    marital_units:
+      couple: {members: [a, b]}
+      individual: {members: [c]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    households:
+      home: {members: [a, b, c], state_code: {2022: PA, 2023: PA}}
+  output:
+    pa_ssp:
+      # POMS SI 01415.054 K.2, code G: (2,208.40 - 1,261.00) / 2 per
+      # spouse and 1,275.30 - 841.00 for the unrelated resident.
+      2022-12: [473.70, 473.70, 434.30]
+      # POMS SI 01415.055 K.2, code G: (2,718.40 - 1,371.00) / 2 per
+      # spouse and 1,548.30 - 914.00 for the unrelated resident.
+      2023-01: [673.70, 673.70, 634.30]
+
+- name: The 2022 care-home rate feeds annual property tax or rent rebate income.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: {2022-12: PERSONAL_CARE}
+  output:
+    # Handbook 387 Appendix A (2022): 11 * 22.10 + (1,280.30 - 841.00).
+    pa_ssp: 682.40
+    # PA-1000 line 4 counts half of SSI and SSP: (12 * 841.00 + 682.40) / 2.
+    pa_property_tax_or_rent_rebate_income: 5387.20
