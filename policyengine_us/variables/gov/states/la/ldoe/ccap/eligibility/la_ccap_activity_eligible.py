@@ -6,11 +6,12 @@ class la_ccap_activity_eligible(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Louisiana CCAP activity eligible"
-    reference = "https://www.doa.la.gov/media/043btqeh/28v165.docx"
+    reference = "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22"
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.la.ldoe.ccap
+        gov = parameters(period).gov
+        p = gov.states.la.ldoe.ccap
         person = spm_unit.members
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
@@ -31,7 +32,18 @@ class la_ccap_activity_eligible(Variable):
         # (§509.A.5.a) — each adult must meet the requirement per the TEMP
         # definition in §103. The 90-day job-search waiver is a time-limited
         # certification state we don't model.
-        meets = (hours >= spm_unit.project(required_hours)) | student | disabled
+        # LAC 28:CLXV.509.A.5.a.i counts work hours paid at or above the
+        # federal minimum hourly wage.
+        wages = add(person, period.this_year, p.income.wage_sources)
+        self_employment = max_(
+            add(person, period.this_year, p.income.self_employment_sources), 0
+        )
+        annual_earnings = wages + self_employment
+        minimum_annual_earnings = hours * WEEKS_IN_YEAR * gov.dol.minimum_wage
+        meets_work_requirement = (hours >= spm_unit.project(required_hours)) & (
+            annual_earnings >= minimum_annual_earnings
+        )
+        meets = meets_work_requirement | student | disabled
         failing_adults = spm_unit.sum(is_head_or_spouse & ~meets)
         # §509.A.5.b waives the requirement for homeless parents.
         homeless = spm_unit.household("is_homeless", period.this_year)

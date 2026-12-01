@@ -1,25 +1,32 @@
-# LAC 28:CLXV.509.A.5: head of household and spouse must each average at
-# least 20 hours per week of employment, training, or education, or be a
-# full-time student; waived for disabled adults and homeless families;
-# reduced to 15 hours for special needs households.
-- name: Case 1, single parent working 40 hours qualifies.
-  period: 2026-01
+# LAC 28:CLXV.509.A.5: Count work hours paid at or above the federal
+# minimum wage. The usual activity requirement is 20 hours per week,
+# reduced to 15 for households that qualify for special needs child care.
+- name: Case 1, a parent paid exactly the federal minimum wage qualifies.
+  period: 2026-02
   input:
     people:
       person1:
-        age: 30
-        weekly_hours_worked_before_lsr: 40
+        age: {2026: 30}
+        # 20 hours/week x 52 weeks x $7.25 = $7,540.
+        employment_income: {2026: 7_540}
+        weekly_hours_worked_before_lsr: {2026: 20}
       person2:
-        age: 4
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
     spm_units:
       spm_unit:
         members: [person1, person2]
     households:
       household:
         members: [person1, person2]
-        state_code: LA
+        state_code: {2026: LA}
   output:
     la_ccap_activity_eligible: true
+    la_ccap_eligible: true
+    # $7,540 / 12 is in the $0 copay band. The monthly charge is $14,400 / 12
+    # = $1,200, so the $42 daily toddler rate x 22 days caps the benefit at $924.
+    la_ccap: 924
 
 - name: Case 2, single parent with no work or school fails.
   period: 2026-01
@@ -86,6 +93,7 @@
     people:
       person1:
         age: 30
+        employment_income: 15_080  # 40 x 52 x $7.25.
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 28
@@ -108,6 +116,7 @@
     people:
       person1:
         age: 30
+        employment_income: 15_080  # 40 x 52 x $7.25.
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 28
@@ -131,6 +140,7 @@
     people:
       person1:
         age: 30
+        employment_income: 6_786  # 18 x 52 x $7.25.
         weekly_hours_worked_before_lsr: 18
       person2:
         age: 4
@@ -151,6 +161,7 @@
     people:
       person1:
         age: 30
+        employment_income: 6_786  # 18 x 52 x $7.25.
         weekly_hours_worked_before_lsr: 18
       person2:
         age: 4
@@ -183,3 +194,29 @@
         is_homeless: true
   output:
     la_ccap_activity_eligible: true
+
+- name: Case 10, a parent working 20 hours at five dollars per hour fails.
+  period: 2026-02
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        # $5,200 / (20 hours/week x 52 weeks) = $5 per hour, below $7.25.
+        employment_income: {2026: 5_200}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      person2:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: LA}
+  output:
+    la_ccap_activity_eligible: false
+    la_ccap_eligible: false
+    # An ineligible household receives $0.
+    la_ccap: 0
