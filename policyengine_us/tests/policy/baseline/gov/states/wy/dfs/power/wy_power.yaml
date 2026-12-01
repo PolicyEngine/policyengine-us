@@ -1,5 +1,5 @@
 # Wyoming POWER Benefit Amount Tests
-# Formula: max(payment_standard - countable_income, 0) if eligible else 0
+# Round the monthly grant down to whole dollars from December 2024.
 # Source: Wyoming DFS Policy Manual Section 1101
 
 - name: Case 1, eligible with income below payment standard.
@@ -56,3 +56,137 @@
   output:
     # defined_for = wy_power_eligible, so returns 0 when not eligible
     wy_power: 0
+
+- name: July shelter-qualified family receives the size-two standard.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+      child:
+        age: {"2026": 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        wy_power_shelter_qualified: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": WY}
+  output:
+    # July Table II size-two standard of $882 minus $0 income.
+    wy_power_countable_income: 0
+    wy_power_payment_standard: 882
+    wy_power: 882
+
+- name: July shelter-qualified family one dollar below the income limit.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        employment_income_before_lsr:
+          "2026": 17_772
+        bank_account_assets:
+          "2026": 5_000
+      child:
+        age: {"2026": 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        wy_power_shelter_qualified: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": WY}
+  output:
+    # $17,772 / 12 - $600 = $881, below the $882 standard.
+    # Assets of $5,000 meet the $5,000 limit. The grant is $882 - $881.
+    wy_power_countable_earned_income: 881
+    wy_power_countable_income: 881
+    wy_power_income_eligible: true
+    wy_power_resources_eligible: true
+    wy_power_eligible: true
+    wy_power: 1
+
+- name: July shelter-qualified family at the income limit.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        employment_income_before_lsr:
+          "2026": 17_784
+      child:
+        age: {"2026": 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        wy_power_shelter_qualified: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": WY}
+  output:
+    # $17,784 / 12 - $600 = $882, exactly the July standard.
+    wy_power_earned_income_disregard: 600
+    wy_power_countable_income: 882
+    wy_power_payment_standard: 882
+    wy_power_income_eligible: false
+    wy_power_eligible: false
+    wy_power: 0
+
+- name: July family of twelve with supplied shelter receives the size-twelve standard.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 40}}
+      child1: {age: {"2026": 15}}
+      child2: {age: {"2026": 14}}
+      child3: {age: {"2026": 13}}
+      child4: {age: {"2026": 12}}
+      child5: {age: {"2026": 11}}
+      child6: {age: {"2026": 10}}
+      child7: {age: {"2026": 9}}
+      child8: {age: {"2026": 8}}
+      child9: {age: {"2026": 7}}
+      child10: {age: {"2026": 6}}
+      child11: {age: {"2026": 5}}
+    spm_units:
+      family:
+        members: &family
+          [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+        wy_power_shelter_qualified: false
+    households:
+      household:
+        members: *family
+        state_code: {"2026": WY}
+  output:
+    # July Table II size-twelve supplied-shelter standard of $815 minus $0 income.
+    wy_power_payment_standard: 815
+    wy_power: 815
+
+- name: July grant rounds fractional dollars down after subtracting child support.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        child_support_received:
+          "2026": 1_206
+      child:
+        age: {"2026": 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        wy_power_shelter_qualified: true
+        wy_power_payment_standard: 882
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": WY}
+  output:
+    # $1,206 / 12 = $100.50. Round $882 - $100.50 = $781.50 down to $781.
+    wy_power_gross_unearned_income: [100.5, 0]
+    wy_power_countable_income: 100.5
+    wy_power: 781

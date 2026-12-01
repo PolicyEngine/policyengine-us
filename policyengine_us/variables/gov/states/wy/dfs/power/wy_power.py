@@ -19,3 +19,7 @@ class wy_power(Variable):
         countable_income = spm_unit("wy_power_countable_income", period)
         benefit = max_(payment_standard - countable_income, 0)
         return min_(benefit, payment_standard)
+
+    def formula_2024_12_01(spm_unit, period, parameters):
+        # Round the grant down to whole dollars under DFS Manual 1101(F)(7).
+        return np.floor(wy_power.formula(spm_unit, period, parameters))
