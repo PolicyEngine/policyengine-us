@@ -1,3 +1,27 @@
+## [2.156.7] - 2026-12-01
+
+### Fixed
+
+- Use the applicable Hawaii standard deduction to choose the default deduction method. Honor a filer's election and enforce mandatory itemization.
+
+
+## [2.156.6] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor benefits, veterans benefits, Railroad Retirement, union strike benefits and contributions from relatives as unearned income for Illinois TANF, which had treated pensions and veterans benefits as exempt and left the others out.
+- Idaho House Bill 730 ends SNAP broad-based categorical eligibility in Idaho from July 1, 2026.
+
+
+## [2.156.5] - 2026-11-30
+
+### Fixed
+
+- Count pensions, military retirement pay, survivor annuities, veterans benefits and Railroad Retirement benefits as unearned income for Illinois Aid to the Aged, Blind or Disabled (AABD), which had paid about $850 a month to pensioners whose pension alone exceeds the need standard.
+- Remove Minnesota's unsupported July 2024 change to the SNAP BBCE income tests for households with an elderly or disabled member.
+- Apply the SNAP net income test to Mississippi BBCE households from October 2015 to June 2019, and route elderly or disabled households above 130% of the poverty line to the regular tests.
+
+
 ## [2.156.4] - 2026-11-30
 
 ### Fixed
