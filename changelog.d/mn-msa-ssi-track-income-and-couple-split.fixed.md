@@ -1,0 +1,1 @@
+Base Minnesota Supplemental Aid eligibility and payments for community residents receiving SSI on the federal SSI benefit rate less the general income disregard. Require countable income to be below the applicable standard.

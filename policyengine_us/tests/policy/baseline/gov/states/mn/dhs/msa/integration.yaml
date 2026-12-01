@@ -471,3 +471,45 @@
     mn_msa_eligible_person: false
     mn_msa_person: 0
     mn_msa: 0
+
+- name: Couple at the combined gross-income limit receives no MSA
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 35784}
+      second:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 35784}
+    marital_units:
+      unit:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: {2026: MN}
+  output:
+    # $2,982 x 2 = $5,964, equal to 6 x $994, so gross income passes.
+    # ($5,964 - $20 - $65) / 2 = $2,939.50, above the $1,582 standard.
+    mn_msa_gross_income: [2982, 2982]
+    mn_msa_gross_income_eligible: [true, true]
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_eligible_person: [false, false]
+    mn_msa_person: [0, 0]
+    mn_msa: 0
