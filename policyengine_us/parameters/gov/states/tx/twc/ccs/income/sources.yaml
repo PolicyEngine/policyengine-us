@@ -4,6 +4,7 @@ values:
     - employment_income
     - self_employment_income
     - sstb_self_employment_income
+    - workers_compensation
     - dividend_income
     - interest_income 
     - rental_income
@@ -20,5 +21,5 @@ metadata:
   period: year
   label: Texas CCS countable income sources
   reference:
-    - title: SECTION 809.44. Calculating Family Income (b)
-      href: https://www.law.cornell.edu/regulations/texas/40-Tex-Admin-Code-SS-809-44
+    - title: "40 TAC 809.44(b) and (c), Calculating Family Income #page 71-72"
+      href: https://www.twc.texas.gov/sites/default/files/ogc/mtg22/commission-meeting-materials-09.13.22-item8-fr-ch809-child-care-services-twc.pdf#page=71
