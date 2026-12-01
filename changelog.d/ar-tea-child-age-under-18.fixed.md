@@ -1,1 +1,1 @@
-Apply Arkansas's under-18 child-age rule when determining Transitional Employment Assistance eligibility.
+Apply Arkansas's under-18 qualifying-child rules to Transitional Employment Assistance eligibility and grant size.

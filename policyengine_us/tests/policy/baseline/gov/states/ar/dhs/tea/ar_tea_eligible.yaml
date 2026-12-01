@@ -120,3 +120,155 @@
     # 18 is not less than 18, so zero children qualify and the grant is $0.
     ar_tea_eligible: false
     ar_tea: 0
+
+- name: July 1997 ends eligibility for an 18-year-old student
+  period: 1997-06
+  input:
+    people:
+      parent: {age: {"1997": 38}}
+      child: {age: {"1997": 18}, is_in_secondary_school: {"1997": true}}
+    households: &historical_household
+      h: {members: [parent, child], state_code: {"1997": AR}}
+    spm_units: &historical_gates
+      u:
+        members: [parent, child]
+        is_demographic_tanf_eligible: {"1997-06": true}
+        ar_tea_income_eligible: {"1997-06": true, "1997-07": true}
+        ar_tea_resources_eligible: {"1997-06": true, "1997-07": true}
+  output:
+    # June uses the supplied federal flag. In July, 18 is at the cutoff.
+    ar_tea_eligible: {"1997-06": true, "1997-07": false}
+
+- name: July 1997 includes a 17-year-old with financial gates supplied
+  period: 1997-07
+  input:
+    people:
+      parent: {age: {"1997": 38}}
+      child: {age: {"1997": 17}}
+    households: *historical_household
+    spm_units: *historical_gates
+  output:
+    # 0 <= 17 < 18, and both financial gates are true.
+    ar_tea_eligible: true
+
+- name: Newborn at both inclusive financial limits
+  period: 2026-01
+  input:
+    people: &parent_and_newborn
+      parent: {age: 38}
+      child: {age: 0}
+    households: &two_person_household
+      h: {members: [parent, child], state_code: AR}
+    spm_units:
+      u:
+        members: [parent, child]
+        ar_tea_countable_income: 513
+        spm_unit_cash_assets: 3000
+  output:
+    # 0 <= 0 < 18, $513 <= $513, and $3,000 <= $3,000.
+    ar_tea_income_eligible: true
+    ar_tea_resources_eligible: true
+    ar_tea_eligible: true
+
+- name: One cent above both financial limits
+  period: 2026-01
+  input:
+    people: *parent_and_newborn
+    households: *two_person_household
+    spm_units:
+      u:
+        members: [parent, child]
+        ar_tea_countable_income: 513.01
+        spm_unit_cash_assets: 3000.01
+  output:
+    # $513.01 > $513 and $3,000.01 > $3,000.
+    ar_tea_income_eligible: false
+    ar_tea_resources_eligible: false
+    ar_tea_eligible: false
+
+- name: A 17-year-old qualifies without school enrollment
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38}
+      child: {age: 17}
+    households: *two_person_household
+    spm_units: &two_person_spm_unit
+      u: {members: [parent, child]}
+  output:
+    # 17 < 18. With $0 gross income, 1 parent + 1 child yields $162.
+    ar_tea_eligible: true
+    ar_tea: 162
+
+- name: The only child receives SSI
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38}
+      child: {age: 17, ssi: 6000}
+    households: *two_person_household
+    spm_units: *two_person_spm_unit
+  output:
+    # $6,000 / 12 = $500 SSI in January. No child qualifies, so TEA is $0.
+    ar_tea_eligible: false
+    ar_tea: 0
+
+- name: An unrelated minor does not qualify the unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38}
+      child: {age: 17, is_related_to_head_or_spouse: false}
+    households: *two_person_household
+    spm_units: *two_person_spm_unit
+  output:
+    # 17 < 18, but the only child has no qualifying relative. TEA is $0.
+    ar_tea_eligible: false
+    ar_tea: 0
+
+- name: A minor living alone has no co-resident caretaker
+  period: 2026-01
+  input: {state_code: AR, age: 17}
+  output:
+    # 17 < 18 and zero co-resident caretakers yield zero qualifying children.
+    ar_tea_eligible: false
+    ar_tea: 0
+
+- name: Adult pregnancy with no qualifying child
+  period: 2026-01
+  input: {state_code: AR, age: 25, is_pregnant: true}
+  output:
+    # 25 >= 18 and there are zero qualifying children, so TEA is $0.
+    ar_tea_eligible: false
+    ar_tea: 0
+
+- name: Invalid negative age does not create a qualifying child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38}
+      child: {age: -1}
+    households: *two_person_household
+    spm_units: *two_person_spm_unit
+  output:
+    # -1 < 0, so there are zero qualifying children and TEA is $0.
+    ar_tea_eligible: false
+    ar_tea: 0
+
+- name: Explicit monthly age reaches 18 in February
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+        monthly_age: {"2026-01": 38, "2026-02": 38}
+      child:
+        age: 17
+        monthly_age: {"2026-01": 17, "2026-02": 18}
+    households: *two_person_household
+    spm_units: *two_person_spm_unit
+  output:
+    # January: 17 < 18, so 1 parent + 1 child yields $162.
+    # February: 18 reaches the cutoff, so zero children qualify and TEA is $0.
+    ar_tea_eligible: {"2026-01": true, "2026-02": false}
+    ar_tea: {"2026-01": 162, "2026-02": 0}

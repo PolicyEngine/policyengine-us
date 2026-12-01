@@ -18,10 +18,9 @@ class ar_tea_eligible(Variable):
         return demographic_eligible & _meets_other_requirements(spm_unit, period)
 
     def formula_1997_07_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ar.dhs.tea.eligibility
-        age = spm_unit.members("age", period.this_year)
-        is_pregnant = spm_unit.members("is_pregnant", period)
-        demographic_eligible = spm_unit.any((age < p.child_age_limit) | is_pregnant)
+        demographic_eligible = spm_unit.any(
+            spm_unit.members("ar_tea_qualifying_child", period)
+        )
         return demographic_eligible & _meets_other_requirements(spm_unit, period)
 
 
