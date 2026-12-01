@@ -11,7 +11,7 @@ class mt_investment_interest_expense_deduction_indiv(Variable):
     reference = [
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=38",
         "https://www.irs.gov/pub/irs-prior/f4952--2023.pdf",
-        "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=7",
+        "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=15",
     ]
     documentation = """
     Before 2024, Montana's Form 2 line 10 requires spouses filing separately

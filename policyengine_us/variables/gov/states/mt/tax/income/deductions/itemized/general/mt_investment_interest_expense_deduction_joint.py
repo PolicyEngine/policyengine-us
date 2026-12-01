@@ -9,9 +9,9 @@ class mt_investment_interest_expense_deduction_joint(Variable):
     definition_period = YEAR
     defined_for = StateCode.MT
     reference = [
-        # Printed pp. 20–21 and 31
+        # PDF pp. 27–28 and 38
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27",
-        "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=7",
+        "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=15",
     ]
 
     def formula(tax_unit, period, parameters):
