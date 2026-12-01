@@ -282,3 +282,79 @@
     # Tax before refundable credits: $0 × 4.7% = $0.
     mt_taxable_income_joint: [0, 0]
     mt_income_tax_before_refundable_credits_unit: 0
+
+- name: Qualifying military pay reduces taxable income for every filing status
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 40, employment_income: 35_750, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      separate: {age: 40, employment_income: 35_750, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      hoh: {age: 40, employment_income: 43_625, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      survivor: {age: 40, employment_income: 51_500, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      head: {age: 40, employment_income: 30_000, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      spouse: {age: 38, employment_income: 31_500, military_service_income: 20_000, mt_qualifying_military_pay_share: 0.5}
+      dependent: {age: 18, employment_income: 3_000, military_service_income: 3_000, mt_qualifying_military_pay_share: 1}
+    tax_units:
+      s: {members: [single], filing_status: SINGLE}
+      mfs: {members: [separate], filing_status: SEPARATE}
+      h: {members: [hoh], filing_status: HEAD_OF_HOUSEHOLD}
+      q: {members: [survivor], filing_status: SURVIVING_SPOUSE}
+      j: {members: [head, spouse, dependent], filing_status: JOINT}
+    marital_units:
+      pair: {members: [head, spouse]}
+    households:
+      home: {members: [single, separate, hoh, survivor, head, spouse, dependent], state_code: MT}
+  output:
+    # Each filer has $10,000 of qualifying pay, including $20,000 × 0.5 for the spouse.
+    # The dependent's $3,000 qualifies for the person output.
+    mt_subtractions: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 3_000]
+    # Wages minus the federal standard deduction leave $20,000 before each
+    # non-joint filer's $10,000 subtraction. Joint taxable income is
+    # $61,500 - $31,500 - $10,000 - $10,000 = $10,000, excluding the dependent.
+    mt_taxable_income_joint: [10_000, 10_000, 10_000, 10_000, 10_000, 0, 0]
+    # The first ordinary bracket applies to each return: $10,000 × 4.7% = $470.
+    mt_income_tax_before_refundable_credits_unit: [470, 470, 470, 470, 470]
+
+- name: Qualifying military pay and a separate other subtraction exhaust taxable income
+  period: 2025
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 27_750
+    military_service_income: 10_000
+    mt_qualifying_military_pay_share: 1
+    mt_other_subtractions: 2_000
+  output:
+    # Total subtractions are $10,000 × 1 + $2,000 = $12,000.
+    mt_subtractions: 12_000
+    # Taxable income is $27,750 - $15,750 - $12,000 = $0, so tax is $0.
+    mt_taxable_income_joint: 0
+    mt_income_tax_before_refundable_credits_unit: 0
+
+- name: The Montana return includes federal taxable Social Security alongside the military pay subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 62
+        employment_income: 54_000
+        military_service_income: 54_000
+        mt_qualifying_military_pay_share: 1
+        social_security: 20_000
+      spouse:
+        age: 48
+        employment_income: 20_000
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # Federal taxable Social Security reaches the cap of $20,000 × 85% = $17,000.
+    # Montana taxable income is $74,000 + $17,000 - $31,500 - $54,000 = $5,500.
+    mt_taxable_income_joint: [5_500, 0]
+    # Pre-credit tax is $5,500 × 4.7% = $258.50.
+    mt_income_tax_before_refundable_credits_unit: 258.50

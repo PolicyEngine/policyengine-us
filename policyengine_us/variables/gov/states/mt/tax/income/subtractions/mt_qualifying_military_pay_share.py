@@ -10,11 +10,15 @@ class mt_qualifying_military_pay_share(Variable):
     defined_for = StateCode.MT
     reference = "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html"
     documentation = (
-        "Fraction from 0 to 1 of military_service_income that qualifies under "
-        "MCA 15-30-2120(3)(c)(i)-(ii) and is included in federal taxable income. "
-        "For Montana residents, count regular armed forces active-duty pay if "
-        "they entered active duty from Montana, and National Guard pay under "
-        "Title 10 orders or qualifying Title 32 homeland defense or contingency "
-        "orders. Include the qualifying pay in employment_income. Reserve "
-        "mt_other_subtractions for amounts reported as other subtractions."
+        "Supply the fraction from 0 to 1 of military_service_income that qualifies "
+        "under MCA 15-30-2120(3)(c)(i)-(ii) and is included in federal taxable "
+        "income. The caller must classify the pay before setting this input. "
+        "Count regular active-duty pay only for Montana residents who entered "
+        "active duty from Montana. If all pay is regular active-duty pay and the "
+        "servicemember entered from another state, supply a share of 0. "
+        "Count Montana residents' National Guard pay under Title 10 orders or "
+        "under Title 32 homeland defense or contingency orders while serving "
+        "in a unit engaged in that activity. Include qualifying pay in "
+        "employment_income. Reserve mt_other_subtractions for amounts reported "
+        "as other subtractions."
     )

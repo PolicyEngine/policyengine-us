@@ -1,1 +1,1 @@
-Apply Montana's subtraction for qualifying active-duty military pay beginning in tax year 2024.
+Applied Montana's qualifying active-duty military pay subtraction beginning in tax year 2024 and preserved the federal taxable Social Security amount.

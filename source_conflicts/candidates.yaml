@@ -8157,6 +8157,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/tax/income/subtractions/mt_qualifying_military_pay_share.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11348
   state: ruled
 - id: us-mt:age-65-subtraction-2026-indexed-amount
   program: income-tax

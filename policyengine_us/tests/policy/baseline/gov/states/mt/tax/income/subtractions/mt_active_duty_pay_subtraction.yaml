@@ -1,0 +1,49 @@
+- name: Montana entry determines the qualifying share of regular active-duty pay
+  period: 2025
+  input:
+    people:
+      zero_pay:
+        military_service_income: 0
+        mt_qualifying_military_pay_share: 1
+      negative_pay:
+        military_service_income: -1_000
+        mt_qualifying_military_pay_share: 1
+      negative_share:
+        military_service_income: 20_000
+        mt_qualifying_military_pay_share: -0.1
+      entered_elsewhere:
+        employment_income: 20_000
+        military_service_income: 20_000
+        mt_qualifying_military_pay_share: 0
+      entered_from_montana:
+        employment_income: 20_000
+        military_service_income: 20_000
+        mt_qualifying_military_pay_share: 1
+      above_full:
+        military_service_income: 20_000
+        mt_qualifying_military_pay_share: 1.1
+      other_state:
+        military_service_income: 20_000
+        mt_qualifying_military_pay_share: 1
+    households:
+      montana:
+        members: [zero_pay, negative_pay, negative_share, entered_elsewhere, entered_from_montana, above_full]
+        state_code: MT
+      wyoming: {members: [other_state], state_code: WY}
+  output:
+    # For regular active duty, classify entry elsewhere as $20,000 × 0 = $0
+    # and entry from Montana as $20,000 × 1 = $20,000.
+    # Nonpositive pay and negative shares give $0, 1.1 is capped at 1,
+    # and the Wyoming resident receives $0 from this Montana subtraction.
+    mt_active_duty_pay_subtraction: [0, 0, 0, 0, 20_000, 20_000, 0]
+
+- name: The dedicated Schedule I subtraction starts in 2024
+  period: 2023
+  input:
+    state_code: MT
+    employment_income: 25_000
+    military_service_income: 10_000
+    mt_qualifying_military_pay_share: 1
+  output:
+    # The Schedule I subtraction is $0 before 2024, even with $10,000 × 1 in qualifying pay.
+    mt_active_duty_pay_subtraction: 0
