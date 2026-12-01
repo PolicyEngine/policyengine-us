@@ -26,10 +26,13 @@ blindness; wages or business profit a dollar under, at and over each year's
 filing threshold; and military retired pay, Social Security and a public
 pension:
 
-1. Differential: on a return whose only gross income is the retiree's wages
-   or business profit, the employment test holds exactly when
-   tax_unit_is_required_to_file does and the retiree has such income, in
-   2025 and 2026. Both also match the published thresholds: section 6012(f)
+1. Differential: on a return subject to the ordinary federal filing
+   threshold whose only gross income is the retiree's wages or business
+   profit, the employment test holds exactly when
+   tax_unit_is_required_to_file does and the retiree has such income.
+   Federal dependent-filer rules and loss of the federal joint-return
+   exception can yield different results. The grid uses the published
+   thresholds: section 6012(f)
    for 2025 (more than the standard deduction, which adds amounts for age and
    blindness) and section 6012(a)(1)(A) and (B) for 2026 (at least the basic
    standard deduction plus amounts for age alone).

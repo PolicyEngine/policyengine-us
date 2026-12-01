@@ -764,3 +764,29 @@
     # The federal exception is unavailable, but $20,000 is below $32,200.
     tax_unit_is_required_to_file: true
     id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+
+- name: A military spouse still uses the joint Idaho threshold when the head can be claimed.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 43
+      retiree:
+        age: 45
+        employment_income: 20_000
+        military_retirement_pay: 5_000
+    tax_units:
+      unit:
+        members: [head, retiree]
+        filing_status: JOINT
+        head_is_dependent_elsewhere: true
+    households:
+      household:
+        members: [head, retiree]
+        state_code: ID
+  output:
+    # Federal: $25,000 > $0 after losing the joint-return exception.
+    # Idaho: $20,000 < $32,200, so none of the $5,000 qualifies.
+    tax_unit_is_required_to_file: true
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+    id_retirement_benefits_deduction: 0

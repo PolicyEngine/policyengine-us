@@ -10,7 +10,8 @@ class id_retirement_benefits_deduction_relevant_income(Variable):
     benefits deduction (Form 39R line 8e): the benefits in Idaho Code
     63-3022A(1)(a) if the person meets that paragraph's age test, and
     military retirement benefits if the person meets the test of
-    63-3022A(1)(b).
+    63-3022A(1)(b). Subsection (3) limits the deduction to benefits
+    included in federal gross income.
     """
     unit = USD
     reference = (
@@ -23,6 +24,10 @@ class id_retirement_benefits_deduction_relevant_income(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.id.tax.income.deductions.retirement_benefits
         general_benefits = add(person, period, p.income_sources)
+        if "public_pension_income" in p.income_sources:
+            # A directly reported public pension is also a gross amount.
+            exempt_pension = person("tax_exempt_public_pension_income", period)
+            general_benefits = max_(general_benefits - exempt_pension, 0)
         general_eligible = person(
             "id_retirement_benefits_deduction_eligible_person", period
         )

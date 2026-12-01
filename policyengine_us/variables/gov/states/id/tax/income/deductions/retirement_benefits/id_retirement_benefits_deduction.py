@@ -23,8 +23,10 @@ class id_retirement_benefits_deduction(Variable):
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         railroad = person("railroad_benefits", period)
-        ss_retirement = person("social_security_retirement", period)
-        offsets = tax_unit.sum((railroad + ss_retirement) * head_or_spouse)
+        repayments = person("railroad_benefit_repayments", period)
+        net_railroad = max_(railroad - max_(repayments, 0), 0)
+        ss_retirement = max_(person("social_security_retirement", period), 0)
+        offsets = tax_unit.sum((net_railroad + ss_retirement) * head_or_spouse)
         # Line 8d: the cap after retirement benefit offsets.
         ded_amt = max_(cap - offsets, 0)
         # Line 8e
@@ -36,4 +38,4 @@ class id_retirement_benefits_deduction(Variable):
             ["id_retirement_benefits_deduction_relevant_income"],
         )
         # Line 8f
-        return min_(ded_amt, relevant_income)
+        return min_(ded_amt, max_(relevant_income, 0))

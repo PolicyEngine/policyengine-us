@@ -646,3 +646,88 @@
   output:
     # $20,000 exceeds the $15,750 threshold, and the $30,000 pay is below the cap.
     id_retirement_benefits_deduction: 30_000
+
+- name: Negative Railroad amount cannot lift a separate filer's zero cap.
+  period: 2025
+  input:
+    state_code: ID
+    filing_status: SEPARATE
+    age: 66
+    military_retirement_pay: 40_000
+    railroad_benefits: -5_000
+  output:
+    # No benefits were received from the railroad. The separate cap is $0.
+    id_retirement_benefits_deduction: 0
+
+- name: Railroad repayments reduce the line 8b offset only in the year reported.
+  period: 2025
+  input:
+    state_code: {2025: ID, 2026: ID}
+    age: {2025: 66, 2026: 67}
+    military_retirement_pay: {2025: 60_000, 2026: 60_000}
+    railroad_benefits: {2025: 20_000, 2026: 20_000}
+    railroad_benefit_repayments: {2025: 5_000}
+  output:
+    # 2025: $48,216 - (RRB-1099-R box 7 $20,000 - box 8 $5,000) = $33,216.
+    # 2026: $49,824 - $20,000 = $29,824.
+    id_retirement_benefits_deduction: {2025: 33_216, 2026: 29_824}
+
+- name: A tax-exempt pension does not qualify even with qualifying SSDI.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 10_000
+    tax_exempt_public_pension_income: 20_000
+  output:
+    # $20,000 gross public pension - $20,000 exempt = $0 eligible.
+    id_retirement_benefits_deduction: 0
+
+- name: Only the taxable part of a reported gross public pension qualifies.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 10_000
+    public_pension_income: 20_000
+    tax_exempt_public_pension_income: 5_000
+  output:
+    # $20,000 gross public pension - $5,000 exempt = $15,000 eligible.
+    id_retirement_benefits_deduction: 15_000
+
+- name: An eligible retiree with only a negative reported benefit has no deduction.
+  period: 2025
+  input:
+    state_code: ID
+    age: 62
+    military_retirement_pay: -1_000
+  output:
+    # No positive benefits qualify, so line 8f is $0.
+    id_retirement_benefits_deduction: 0
+    id_subtractions: 0
+
+- name: Railroad and Social Security offsets together exceed the single cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 62
+    military_retirement_pay: 60_000
+    railroad_benefits: 20_000
+    social_security_retirement: 30_000
+  output:
+    # $48,216 - $20,000 - $30,000 = -$1,784, floored at $0.
+    id_retirement_benefits_deduction: 0
+
+- name: Qualifying surviving spouse uses the joint federal threshold and single Idaho cap.
+  period: 2026
+  input:
+    state_code: ID
+    filing_status: SURVIVING_SPOUSE
+    age: 50
+    employment_income: 32_200
+    military_retirement_pay: 60_000
+  output:
+    # $32,200 meets the $32,200 filing threshold.
+    id_retirement_benefits_deduction_military_employment_eligible: true
+    # Idaho allows the smaller of $60,000 and $49,824.
+    id_retirement_benefits_deduction: 49_824

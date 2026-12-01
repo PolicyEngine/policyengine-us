@@ -115,6 +115,7 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "business_gross_income_reported",
     "farm_gross_income_reported",
     "foreign_earned_income_exclusion_gross_person_reported",
+    "railroad_benefit_repayments",
 }
 
 
