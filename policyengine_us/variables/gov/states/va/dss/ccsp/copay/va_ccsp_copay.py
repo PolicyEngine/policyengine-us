@@ -20,7 +20,8 @@ class va_ccsp_copay(Variable):
         countable_income = spm_unit("va_ccsp_countable_income", period)
         return _family_copay(spm_unit, period, parameters, countable_income)
 
-    def formula_2018_10_17(spm_unit, period, parameters):
+    # The October 17 rule applies to the October model month.
+    def formula_2018_10_01(spm_unit, period, parameters):
         countable_income = max_(spm_unit("va_ccsp_countable_income", period), 0)
         return _family_copay(spm_unit, period, parameters, countable_income)
 
@@ -38,15 +39,20 @@ def _family_copay(spm_unit, period, parameters, countable_income):
     )
     per_child_copay = p.per_child_scale.calc(fpg_ratio)
 
-    # Count eligible children actually in care, capped at max_children
+    # Count eligible children in paid care, capped at max_children.
     person = spm_unit.members
     eligible_child = person("va_ccsp_child_eligible", period)
-    attending = person("childcare_attending_days_per_month", period.this_year) > 0
-    n_eligible_children = spm_unit.sum(eligible_child & attending)
+    in_paid_care = person("va_ccsp_reimbursable_days", period) > 0
+    n_eligible_children = spm_unit.sum(eligible_child & in_paid_care)
     n_assessed = min_(n_eligible_children, p.max_children)
 
-    # Total from scale
-    total_from_scale = per_child_copay * n_assessed
+    household_copay = p.below_fpg_household_copay
+    uses_household_copay = (household_copay > 0) & (countable_income < fpg)
+    total_from_scale = where(
+        uses_household_copay,
+        household_copay * (n_eligible_children > 0),
+        per_child_copay * n_assessed,
+    )
 
     # Income cap
     income_cap = countable_income * p.income_cap_rate

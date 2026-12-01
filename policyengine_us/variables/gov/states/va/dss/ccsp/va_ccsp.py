@@ -19,7 +19,8 @@ class va_ccsp(Variable):
     def formula(spm_unit, period, parameters):
         return _payment(spm_unit, period, True)
 
-    def formula_2018_10_17(spm_unit, period, parameters):
+    # The October 17 rule applies to the October model month.
+    def formula_2018_10_01(spm_unit, period, parameters):
         eligible_child = spm_unit.members("va_ccsp_child_eligible", period)
         return _payment(spm_unit, period, eligible_child)
 
@@ -29,7 +30,7 @@ def _payment(spm_unit, period, eligible_child):
     copay = spm_unit("va_ccsp_copay", period)
     person = spm_unit.members
     daily_mrr = person("va_ccsp_daily_mrr", period)
-    attending_days = person("childcare_attending_days_per_month", period.this_year)
-    monthly_mrr = spm_unit.sum(daily_mrr * attending_days * eligible_child)
+    reimbursable_days = max_(person("va_ccsp_reimbursable_days", period), 0)
+    monthly_mrr = spm_unit.sum(daily_mrr * reimbursable_days * eligible_child)
     capped_expenses = min_(expenses, monthly_mrr)
     return max_(capped_expenses - copay, 0)

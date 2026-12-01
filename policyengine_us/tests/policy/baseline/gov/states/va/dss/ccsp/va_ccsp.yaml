@@ -164,6 +164,7 @@
         immigration_status: CITIZEN
       sibling:
         age: 13
+        va_ccsp_child_age_at_determination: 13
         is_tax_unit_dependent: true
         childcare_attending_days_per_month: 20
         immigration_status: CITIZEN
@@ -254,3 +255,146 @@
       2026: [true, false]
     va_ccsp_daily_mrr: [30, 50]
     va_ccsp: 1_000
+
+- name: A child who turns 13 during certification still adds to the payment cap.
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        immigration_status: {2024: CITIZEN}
+      child:
+        age: {2024: 6}
+        is_tax_unit_dependent: {2024: true}
+        childcare_attending_days_per_month: {2024: 10}
+        immigration_status: {2024: CITIZEN}
+      sibling:
+        age: {2024: 13}
+        va_ccsp_child_age_at_determination: 12
+        is_tax_unit_dependent: {2024: true}
+        childcare_attending_days_per_month: {2024: 20}
+        immigration_status: {2024: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12_000}
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: {2024: VA}
+        county: {2024: ACCOMACK_COUNTY_VA}
+  output:
+    # Both children qualify. (20 + 10) × $30 = $900, below the $1,000 bill.
+    va_ccsp: 900
+    va_ccsp_child_eligible: [false, true, true]
+
+- name: A reimbursable absence counts toward the monthly payment cap.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 19
+        va_ccsp_reimbursable_days: 20
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # (19 attended days + 1 reimbursable absence) × $30 = $600.
+    # The bill is $7,200 / 12 = $600 and the copay is $0.
+    va_ccsp: 600
+
+- name: Two children below poverty incur one FY 2026 household copay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        employment_income: 14_400
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        immigration_status: CITIZEN
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # Income is $14,400 / 12 = $1,200. The fee is min($5, 5% × $1,200) = $5.
+    # min((10 + 10) × $30, $7,200 / 12) − $5 = $595.
+    va_ccsp_copay: 5
+    va_ccsp: 595
+
+- name: The October 2018 payment cap counts the eligible child.
+  period: 2018-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2018: 30}
+        weekly_hours_worked_before_lsr: {2018: 40}
+        immigration_status: {2018: CITIZEN}
+      child:
+        age: {2018: 6}
+        is_tax_unit_dependent: {2018: true}
+        childcare_attending_days_per_month: {2018: 10}
+        immigration_status: {2018: CITIZEN}
+      sibling:
+        age: {2018: 13}
+        is_tax_unit_dependent: {2018: true}
+        childcare_attending_days_per_month: {2018: 20}
+        immigration_status: {2018: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2018: 12_000}
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: {2018: VA}
+        county: {2018: ACCOMACK_COUNTY_VA}
+  output:
+    # On the model's historical schedule, 10 eligible days × $30 = $300.
+    # The $1,000 bill and $0 copay leave a $300 payment.
+    va_ccsp: 300

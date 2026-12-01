@@ -223,7 +223,44 @@
         state_code: VA
         county: ACCOMACK_COUNTY_VA
   output:
-    # The June rate is $42 times 0.70, or $29.40. Appendix F lists $30 from July.
+    # The historical model uses $42 × 0.70 = $29.40 in June.
+    # Appendix F lists $30 starting July 1.
     va_ccsp_daily_mrr:
       2023-06: 29.4
       2023-07: 30
+
+- name: Arlington center preschool uses the locality part-day rate.
+  period: 2024-01
+  input:
+    age: 3
+    childcare_hours_per_day: 4
+    county: ARLINGTON_COUNTY_VA
+    state_code: VA
+  output:
+    # Four hours is below five. Appendix F lists Arlington preschool at $49.
+    va_ccsp_daily_mrr: 49
+
+- name: The part-day rate uses the provider's county across Ready Regions.
+  period: 2024-01
+  input:
+    age: 3
+    childcare_hours_per_day: 4
+    county: ACCOMACK_COUNTY_VA
+    state_code: VA
+    va_ccsp_provider_county: ARLINGTON_COUNTY_VA
+  output:
+    # A four-hour center day in Arlington costs up to $49 at Level 1.
+    va_ccsp_daily_mrr: 49
+
+- name: Family day home care uses the provider's standard regional rate.
+  period: 2024-01
+  input:
+    age: 3
+    childcare_hours_per_day: 4
+    county: ACCOMACK_COUNTY_VA
+    state_code: VA
+    va_ccsp_provider_county: ARLINGTON_COUNTY_VA
+    va_ccsp_provider_type: FAMILY_DAY_HOME
+  output:
+    # Four hours is below five. Appendix F lists Arlington family day homes at $43.
+    va_ccsp_daily_mrr: 43

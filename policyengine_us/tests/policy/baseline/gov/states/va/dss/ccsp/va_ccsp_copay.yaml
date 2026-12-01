@@ -246,3 +246,38 @@
     # ($12,000 - $13,200) / 12 = -$100. The copay cap is 5% of $0.
     va_ccsp_countable_income: -100
     va_ccsp_copay: 0
+
+- name: The nonnegative monthly copay starts in October 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 12_000
+        child_support_expense: 13_200
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+  output:
+    # ($12,000 − $13,200) / 12 = −$100. The historical model caps the
+    # September fee at 7% × −$100 = −$7. From October the base is floored at $0.
+    va_ccsp_countable_income:
+      2018-10: -100
+    va_ccsp_copay:
+      2018-09: -7
+      2018-10: 0
+      2018-11: 0
