@@ -342,3 +342,95 @@
     il_isbe_was_teen_parent_at_first_birth: true
     il_pi_lower_priority_score: [0, 0, 10, 0]
     il_pi_priority_score: [0, 0, 10, 0]
+    # PFAE counts the teen-parent factor once.
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1]
+
+- name: A younger spouse did not have the older child at age 17.
+  period: 2026
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 35000}
+      spouse: {age: 25, person_id: 2, is_tax_unit_spouse: true}
+      toddler: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      preschooler: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      firstborn: {age: 8, person_id: 5, parent_1_id: 1}
+    households:
+      h: {members: [head, spouse, toddler, preschooler, firstborn], state_code: IL}
+    spm_units:
+      s: {members: [head, spouse, toddler, preschooler, firstborn], il_tanf: 0}
+    tax_units:
+      t: {members: [head, spouse, toddler, preschooler, firstborn], filing_status: JOINT}
+  output:
+    # First births: 35 - 8 = 27 and 25 - 4 = 21. Both are at least 20.
+    # Income of $35,000 is above half and below the full $38,680 guideline.
+    # PI gets 10 for poverty and 25 for low income. PFAE gets 1 for low income.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pi_lower_priority_score: [0, 0, 10, 0, 0]
+    il_pi_priority_score: [0, 0, 35, 0, 0]
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1, 1]
+    il_pfae_eligible: [false, false, false, false, false]
+
+- name: An unrelated child can produce a negative age gap.
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true}
+      spouse: {age: 17, person_id: 2, is_tax_unit_spouse: true, is_parent: false}
+      child: {age: 17.5, person_id: 3, parent_1_id: 1}
+    households:
+      h: {members: [head, spouse, child], state_code: IL}
+  output:
+    # The child's only listed parent was 40 - 17.5 = 22.5 at birth.
+    # The unrelated spouse's 17 - 17.5 = -0.5 cannot count.
+    il_isbe_was_teen_parent_at_first_birth: false
+
+- name: An actual teen parent can be a tax dependent.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1, is_tax_unit_head: true}
+      parent: {age: 19, person_id: 2, parent_1_id: 1, is_tax_unit_spouse: false}
+      child: {age: 4, person_id: 3, parent_1_id: 2}
+    households:
+      h: {members: [grandparent, parent, child], state_code: IL}
+    tax_units:
+      t: {members: [grandparent, parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # The dependent was 19 - 4 = 15 at the birth, which is below 20.
+    il_isbe_was_teen_parent_at_first_birth: true
+
+- name: A modeled firstborn remains the firstborn after turning eighteen.
+  period: 2026
+  input:
+    people:
+      parent: {age: 37, person_id: 1, is_tax_unit_head: true}
+      firstborn: {age: 18, person_id: 2, parent_1_id: 1, is_tax_unit_spouse: false}
+      toddler: {age: 1, person_id: 3, parent_1_id: 1}
+    households:
+      h: {members: [parent, firstborn, toddler], state_code: IL}
+  output:
+    # The first birth was at 37 - 18 = 19, which is below 20.
+    il_isbe_was_teen_parent_at_first_birth: true
+
+- name: A parent link cannot imply a negative age at birth.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_tax_unit_head: true}
+      child: {age: 17.5, person_id: 2, parent_1_id: 1}
+    households:
+      h: {members: [parent, child], state_code: IL}
+  output:
+    # The age difference is 17 - 17.5 = -0.5, outside the model's valid range.
+    il_isbe_was_teen_parent_at_first_birth: false
+
+- name: A minor tax head cannot count as their own child.
+  period: 2026
+  input:
+    people:
+      person: {age: 17, is_tax_unit_head: true}
+    households:
+      h: {members: [person], state_code: IL}
+  output:
+    # 17 - 17 = 0 compares one person with themselves. There is no child.
+    il_isbe_was_teen_parent_at_first_birth: false
