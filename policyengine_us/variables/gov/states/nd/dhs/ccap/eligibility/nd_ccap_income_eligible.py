@@ -10,6 +10,7 @@ class nd_ccap_income_eligible(Variable):
     reference = (
         "https://www.nd.gov/dhs/policymanuals/40028/Content/400_28_25_15.htm",
         "https://www.nd.gov/dhs/policymanuals/40028/Content/400_28_20_40.htm",
+        "https://www.nd.gov/dhs/policymanuals/40028/Content/ML/2026/CCAP%20Release%2026.3%20Effective%20October.1.2026.pdf#page=2",
     )
 
     def formula(spm_unit, period, parameters):
@@ -30,3 +31,9 @@ class nd_ccap_income_eligible(Variable):
         # qualification ends, enrolled families face the ordinary 85% limit.
         workforce = spm_unit("nd_ccap_workforce_benefit_eligible", period)
         return (countable_income <= income_limit) | workforce
+
+    def formula_2026_10_01(spm_unit, period, parameters):
+        eligible = nd_ccap_income_eligible.formula(spm_unit, period, parameters)
+        diversion = spm_unit("nd_ccap_tanf_diversion_enrolled", period)
+        copay_exception = spm_unit("nd_ccap_tanf_copay_exception", period)
+        return eligible | (diversion & ~copay_exception)

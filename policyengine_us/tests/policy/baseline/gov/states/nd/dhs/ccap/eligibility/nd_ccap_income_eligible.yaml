@@ -353,3 +353,56 @@
   output:
     nd_ccap_workforce_benefit_eligible: [true, false]
     nd_ccap_income_eligible: [true, false]
+
+- name: North Dakota waives the income test for an approved Diversion family
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 32
+        employment_income:
+          2026: 78_000
+      infant:
+        age:
+          2026: 1
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 18_000
+        is_tanf_enrolled:
+          2026-09: false
+          2026-10: false
+          2026-11: false
+        nd_ccap_tanf_diversion_enrolled:
+          2026-09: true
+          2026-10: true
+          2026-11: true
+        nd_ccap_has_disqualified_alien_caretaker:
+          2026-09: false
+          2026-10: false
+          2026-11: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: ND
+  output:
+    # Wages of 78,000 / 12 = 6,500 exceed the ordinary applicant limit.
+    # From October 1, approved Diversion with a waiver passes the income test.
+    # Payment is min(18,000 / 12, 1,240) - 0 = 1,240.
+    nd_ccap_categorical_copay_waiver:
+      2026-09: true
+      2026-10: true
+      2026-11: false
+    nd_ccap_income_eligible:
+      2026-09: false
+      2026-10: true
+      2026-11: false
+    nd_ccap_eligible: true
+    nd_ccap_copay: 0
+    nd_ccap: 1_240
