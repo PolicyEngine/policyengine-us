@@ -6,10 +6,9 @@ values:
     # them "after the Medicare deduction", which
     # tn_elderly_property_tax_relief_income subtracts.
     - filer_tax_exempt_social_security
-    # Railroad Retirement benefits, which this model's federal adjusted gross
-    # income does not include. Rule 0600-03-.08(4) leaves out only benefits
-    # that must be paid to a nursing home.
-    - railroad_benefits
+    # Railroad Retirement benefits excluded from federal AGI.
+    # Rule 0600-03-.08(4) excludes benefits that must be paid to a nursing home.
+    - nontaxable_railroad_benefits
     - ssi
     # Veterans Affairs Aid and Attendance, which the rule leaves out, has no
     # separate input and stays in veterans_benefits.

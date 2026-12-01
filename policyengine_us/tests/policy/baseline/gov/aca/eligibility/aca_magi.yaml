@@ -462,3 +462,48 @@
     # 20,000 plus the child's taxable 2,500 and exempt 57,500.
     medicaid_person_is_required_to_file: [true, true]
     aca_magi: 80_000
+
+- name: A dependent with both Title II and railroad benefits must file
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        social_security_survivors: 30_000
+        railroad_social_security_equivalent_benefits: 30_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    # Half of 60,000 is 30,000. Section 86 taxes (30,000 - 25,000) / 2
+    # = 2,500, or 1,250 per source. Unearned income exceeds 1,350.
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi_person: [20_000, 60_000]
+    # The parent and child's own MAGIs sum to 80,000.
+    aca_magi: 80_000
+
+- name: ACA counts a filing dependent's wages along with railroad benefits
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        railroad_social_security_equivalent_benefits: 10_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    # The child's wages exceed the filing threshold. Provisional income is
+    # 20,000 + 10,000 / 2 = 25,000, so all 10,000 is exempt and added to MAGI.
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi_person: [20_000, 30_000]
+    aca_magi: 50_000

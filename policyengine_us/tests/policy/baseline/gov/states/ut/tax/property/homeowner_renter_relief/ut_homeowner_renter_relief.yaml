@@ -555,3 +555,30 @@
     # As in Case 19: the 4,000 carryover used against the year's gain.
     ut_homeowner_renter_relief_loss_carryforward: 4_000
     ut_homeowner_renter_relief_household_income: 14_000
+
+- name: Utah counts the full railroad benefit of an adult tax dependent
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        ssi: 0
+      adult_child:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 25_000
+        railroad_social_security_equivalent_benefits: 6_000
+        ssi: 0
+    tax_units:
+      tax_unit:
+        members: [claimant, adult_child]
+    households:
+      household:
+        members: [claimant, adult_child]
+        state_code: UT
+  output:
+    # Provisional income is 25,000 + 3,000. Half the 3,000 over the 25,000
+    # threshold is taxable. Count 26,500 of AGI plus 4,500 nontaxable.
+    dependent_adjusted_gross_income: [0, 26_500]
+    ut_homeowner_renter_relief_nontaxable_income: [0, 4_500]
+    ut_homeowner_renter_relief_household_income: 31_000

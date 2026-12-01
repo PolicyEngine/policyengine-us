@@ -41,7 +41,7 @@ class or_retirement_credit(Variable):
         # Line 6, base amount reduced by social security benefits received
         p = parameters(period).gov.states["or"].tax.income.credits.retirement_income
         filing_status = tax_unit("filing_status", period)
-        reduced_base = max_(0, p.base[filing_status] - social_security)
+        reduced_base = max_(0, p.base[filing_status] - max_(0, social_security))
 
         # Line 7, household income
         household_income = tax_unit("or_retirement_credit_household_income", period)

@@ -290,3 +290,20 @@
     # The head has none, and household income of 10,000 is below 15,000.
     # The credit before the tax limit is 9% x min(10,000, 7,500) = 675.
     or_retirement_credit: 675
+
+- name: Net railroad repayments do not raise the Oregon retirement credit base
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    age: 66
+    taxable_pension_income: 10_000
+    ssi: 0
+    railroad_social_security_equivalent_benefits: -2_000
+  output:
+    # No benefits were received. The filer has no income over 15,000.
+    # The credit is 9% of min(10,000, 7,500), or 675.
+    adjusted_gross_income: 10_000
+    or_retirement_credit_household_income: 10_000
+    or_retirement_credit: 675

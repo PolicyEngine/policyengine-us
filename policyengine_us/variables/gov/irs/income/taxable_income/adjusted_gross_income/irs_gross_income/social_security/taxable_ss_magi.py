@@ -59,4 +59,5 @@ class taxable_ss_magi(Variable):
     reference = "https://www.law.cornell.edu/uscode/text/26/86"
 
     def formula(tax_unit, period, parameters):
-        return max_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters))
+        # Include deductible losses before adding half of the benefits.
+        return taxable_ss_magi_before_floor(tax_unit, period, parameters)

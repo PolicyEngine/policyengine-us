@@ -194,6 +194,7 @@
 
 - name: Signed railroad repayments offset benefits within each return
   period: 2025
+  reforms: policyengine_us.reforms.congress.watca.working_americans_tax_cut_act.watca_reform_object
   absolute_error_margin: 0.01
   input:
     people:
@@ -238,6 +239,11 @@
     tax_unit_taxable_social_security: [1_250, 0, 0]
     tax_unit_taxable_railroad_social_security_equivalent_benefits: [0, 2_500, 0]
     adjusted_gross_income: [21_250, 22_500, 60_000]
+    # Add net non-taxable benefits of 13,750, 17,500 and zero respectively.
+    medicaid_magi: [35_000, 40_000, 60_000]
+    medicaid_magi_person: [35_000, 40_000, 60_000]
+    aca_magi: [35_000, 40_000, 60_000]
+    watca_alternative_tax_magi: [35_000, 40_000, 60_000]
 
 - name: A current business loss reduces railroad benefits provisional income
   period: 2025
@@ -261,3 +267,26 @@
     taxable_ss_magi: -10_000
     tax_unit_combined_income_for_social_security_taxability: 20_000
     tax_unit_taxable_section_86_benefits: 0
+
+- name: Joint railroad repayments offset the other spouse's benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        employment_income: 80_000
+        railroad_social_security_equivalent_benefits: 20_000
+      spouse:
+        is_tax_unit_spouse: true
+        railroad_social_security_equivalent_benefits: -5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+  output:
+    # Net benefits = 20,000 - 5,000 = 15,000. At 87,500 provisional income,
+    # the cap applies: 15,000 x 85% = 12,750. AGI is 80,000 + 12,750.
+    tax_unit_section_86_benefits: 15_000
+    tax_unit_taxable_section_86_benefits: 12_750
+    adjusted_gross_income: 92_750
+    medicaid_magi: 95_000

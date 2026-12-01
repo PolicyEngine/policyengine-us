@@ -12,14 +12,15 @@ class tax_unit_taxable_railroad_social_security_equivalent_benefits(Variable):
     documentation = (
         "Tier 1 railroad retirement benefits included in AGI: the share of "
         "tax_unit_taxable_section_86_benefits that the head's and spouse's "
-        "social security equivalent benefits make up. It is figured from the "
-        "benefits, not as the total less taxable title II benefits, so a "
-        "change to tax_unit_taxable_social_security leaves it alone."
+        "social security equivalent benefits make up. Publication 915 "
+        "Worksheet 1 gives one combined Section 86 inclusion. The model "
+        "infers the split in proportion to each benefit. A reform that "
+        "overrides only taxable Title II benefits leaves this share alone."
     )
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/86#d_1_B",
-        "https://www.law.cornell.edu/uscode/text/26/86#d_4",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partII-sec86.htm",
+        "https://www.irs.gov/pub/irs-prior/p915--2024.pdf#page=16",
     )
 
     def formula(tax_unit, period, parameters):

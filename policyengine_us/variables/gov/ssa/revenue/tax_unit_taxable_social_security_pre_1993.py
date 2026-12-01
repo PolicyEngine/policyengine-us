@@ -32,13 +32,15 @@ class tax_unit_taxable_social_security_pre_1993(Variable):
         return combined * share
 
 
-def taxable_section_86_pre_1993(tax_unit, period, parameters):
+def taxable_section_86_pre_1993(tax_unit, period, parameters, *, modified_agi=None):
     """Combined Title II and railroad inclusion under pre-1993 law."""
     p = parameters(period).gov.ssa.revenue.pre_1993
     benefits = tax_unit("tax_unit_section_86_benefits", period)
     # Section 86(b) also used one-half of benefits in provisional income.
     # Keep the historical counterfactual independent of current-law rates.
-    combined_income = tax_unit("taxable_ss_magi", period) + p.rate * benefits
+    if modified_agi is None:
+        modified_agi = tax_unit("taxable_ss_magi", period)
+    combined_income = modified_agi + p.rate * benefits
     filing_status = tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
     cohabitating = tax_unit("cohabitating_spouses", period)

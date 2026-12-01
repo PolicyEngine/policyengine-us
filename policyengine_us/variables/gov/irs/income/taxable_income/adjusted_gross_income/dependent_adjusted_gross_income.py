@@ -14,7 +14,7 @@ class dependent_adjusted_gross_income(Variable):
     The adjusted gross income of IRC 62 on a tax unit dependent's own return:
     their gross income with business, rental, farm, partnership and estate
     losses, and capital losses within the IRC 1211(b) limit, netted; less
-    their own above-the-line deductions; plus their taxable Social Security.
+    their own above-the-line deductions; plus their taxable Social Security and tier 1 railroad benefits.
     Business losses count within the IRC 461(l) limit, as for the filers.
     It starts from dependent_taxable_ss_magi's income measure and takes out
     the unemployment compensation the dependent excludes under IRC 85(c),
@@ -39,7 +39,14 @@ class dependent_adjusted_gross_income(Variable):
             for deduction in parameters(period).gov.irs.ald.deductions
             if deduction in PERSON_ABOVE_THE_LINE_DEDUCTIONS
         ]
-        taxable_social_security = person("dependent_taxable_social_security", period)
+        taxable_benefits = add(
+            person,
+            period,
+            [
+                "dependent_taxable_social_security",
+                "dependent_taxable_railroad_social_security_equivalent_benefits",
+            ],
+        )
         # The income measure counts all unemployment compensation received
         # (IRC 86(b)(2)(A)); the dependent's own return leaves out what IRC
         # 85(c) excludes, which taxable_unemployment_compensation figures.
@@ -51,5 +58,5 @@ class dependent_adjusted_gross_income(Variable):
             income
             - excluded_unemployment_compensation
             - add(person, period, deductions)
-            + taxable_social_security
+            + taxable_benefits
         )

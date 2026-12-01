@@ -7314,9 +7314,20 @@ candidates:
   - kind: instructions
     citation: 2022 Schedule M1M, line 12 worksheet, steps 2 and 4–5, PDF page 4
     url: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m-22.pdf#page=4
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subd. 26(e) (2020)
+    url: https://www.revisor.mn.gov/statutes/2020/cite/290.0132#stat.290.0132.26
+  - kind: instructions
+    citation: 2020 Schedule M1M, line 39 worksheet, steps 4–5 and 8, PDF page 8
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m_20.pdf#page=8
+  - kind: instructions
+    citation: 2020 IRS Publication 915, Worksheet 1, line 7, PDF page 16
+    url: https://www.irs.gov/pub/irs-prior/p915--2020.pdf#page=16
   readings:
-    statute: Add half of the taxable benefits to modified AGI. The section 86(d)(1) definition includes the railroad equivalent.
-    other: Schedule M1M subtracts federal line 6b from total income and adds half of gross benefits from line 6a.
+    statute: Add half of the taxable benefits to section 86 modified AGI. Section 86 includes the railroad equivalent
+      and treats the 2020 Form 1040 line 10b charitable deduction as an adjustment.
+    other: Schedule M1M adds half of gross benefits from line 6a. The 2020 worksheet subtracts Schedule 1 adjustments
+      and omits the Form 1040 line 10b deduction.
   example: In 2022 a single filer with $60,000 in wages and $50,000 in combined benefits has $42,500 in taxable benefits.
     The statutory provisional income is $81,250 and the subtraction is $944. The worksheet uses $85,000 and gives $194.
   pe_us:

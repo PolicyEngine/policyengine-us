@@ -10,7 +10,8 @@ class medicaid_magi_person(Variable):
         "Each person's MAGI-based income: their Medicaid AGI plus the MAGI "
         "additions. A person-level addition, such as tax-exempt interest, is "
         "the person's own; an addition recorded only for the tax unit is "
-        "divided equally between the head and spouse. The head's and "
+        "divided equally between the head and spouse. Dependents keep their "
+        "own Social Security and railroad benefits. The head's and "
         "spouse's amounts add up to their return's MAGI before any floor. "
         "This amount is not floored at zero, so one household member's loss "
         "offsets the others' income in medicaid_household_income, which "
@@ -27,10 +28,22 @@ class medicaid_magi_person(Variable):
         agi = person("medicaid_adjusted_gross_income_person", period)
         additions = parameters(period).gov.hhs.medicaid.income.modification
         total = agi
+        dependent = person("is_tax_unit_dependent", period)
+        social_security = person("social_security", period)
         for addition in additions:
             variable = person.entity.get_variable(addition, check_existence=True)
-            if addition == "tax_exempt_railroad_social_security_equivalent_benefits":
-                dependent = person("is_tax_unit_dependent", period)
+            if addition == "tax_exempt_social_security":
+                dependent_benefits = where(dependent, social_security, 0)
+                dependent_taxable = person("dependent_taxable_social_security", period)
+                filer_amount = person.tax_unit(addition, period) - person.tax_unit.sum(
+                    dependent_benefits
+                )
+                total = (
+                    total
+                    + max_(0, dependent_benefits - dependent_taxable)
+                    + filer_amount * filer_share(person, period, 0 * filer_amount)
+                )
+            elif addition == "tax_exempt_railroad_social_security_equivalent_benefits":
                 taxable = where(
                     dependent,
                     person(
@@ -41,8 +54,15 @@ class medicaid_magi_person(Variable):
                         "taxable_railroad_social_security_equivalent_benefits", period
                     ),
                 )
+                railroad = person(
+                    "railroad_social_security_equivalent_benefits", period
+                )
+                # Apply the repayment limit separately to each dependent's
+                # return. The tax unit add-back reconciles the filers' amount.
                 own_amount = (
-                    person("railroad_social_security_equivalent_benefits", period)
+                    where(
+                        dependent, max_(railroad, -max_(0, social_security)), railroad
+                    )
                     - taxable
                 )
                 # Reconcile any tax-unit input with the amounts on the

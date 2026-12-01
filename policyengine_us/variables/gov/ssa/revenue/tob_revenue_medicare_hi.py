@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.tob import income_tax_with_social_security_override
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.ira.ira_219g_taxable_social_security import (
+    section_86_magi_without_ira_deduction,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.tax_unit_taxable_social_security import (
     section_86_share,
 )
@@ -70,10 +73,28 @@ class tob_revenue_medicare_hi(Variable):
         title_ii_old_law_tax = tax_unit(
             "income_tax_with_pre_1993_social_security", period
         )
+        # Pub. 590-A Appendix B figures taxable benefits before the IRA
+        # deduction. Use that worksheet's income with the old section 86
+        # limit when the railroad comparison changes inclusion.
+        current_inclusion_for_ira = tax_unit("ira_219g_taxable_social_security", period)
+        pre_1993_inclusion_for_ira = taxable_section_86_pre_1993(
+            tax_unit,
+            period,
+            parameters,
+            modified_agi=section_86_magi_without_ira_deduction(
+                tax_unit, period, parameters
+            ),
+        )
+        inclusion_for_ira = where(
+            old_railroad < actual_railroad,
+            min_(current_inclusion_for_ira, pre_1993_inclusion_for_ira),
+            current_inclusion_for_ira,
+        )
         both_old_law_tax = income_tax_with_social_security_override(
             tax_unit.simulation,
             period,
             taxable_social_security=old_title_ii,
             taxable_railroad=old_railroad,
+            section_86_inclusion_for_ira=inclusion_for_ira,
         )
         return title_ii_increase + (title_ii_old_law_tax - both_old_law_tax)
