@@ -1,6 +1,6 @@
-# Montana taxable income (Form 2 line 7) from household inputs, 2024 onward.
-# Each case runs from wages, medical, mortgage, tax and interest inputs through
-# the federal model, so it also checks which federal amounts Montana reads.
+# Montana taxable income (Form 2 line 7), 2024 onward.
+# Most cases compute federal amounts from household inputs. Other cases supply
+# a federal QBI deduction or adjusted gross income to check how Montana uses it.
 # Expectations are hand computed from:
 # - 2024 Form 2 and instructions, with the revised Worksheet A (V1 1/2025):
 #   https://revenue.mt.gov/files/Forms/SALT-Cap-Instructions.pdf
@@ -192,6 +192,25 @@
     tax_unit_itemizes: false
     taxable_income: 55_400
     mt_federal_deductions: 14_600
+    mt_taxable_income: 65_400
+    mt_income_tax: 3_612.60
+
+- name: 2024 Montana adds back the federal QBI deduction calculated from S corporation profit
+  # AGI=50,000 + 30,000=80,000. Form 8995 allows 20% x 30,000=6,000.
+  # Federal taxable income=80,000 - 14,600 - 6,000=59,400.
+  # MCA 15-30-2120(2)(i): add back 6,000 to get 65,400.
+  # Montana tax=65,400 x 5.9% - 246=3,612.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_000
+    s_corp_income: 30_000
+    state_code: MT
+  output:
+    adjusted_gross_income: 80_000
+    qualified_business_income_deduction: 6_000
+    taxable_income: 59_400
     mt_taxable_income: 65_400
     mt_income_tax: 3_612.60
 
@@ -623,6 +642,40 @@
     mt_taxable_income: 30_800
     mt_income_tax: 1_447.60
 
+- name: 2024 Montana subtracts Treasury interest included in supplied federal AGI
+  # AGI includes 1,000 of Treasury interest. Form 2 Schedule I line 11=1,000.
+  # Montana taxable income=51,000 - 14,600 - 1,000=35,400.
+  # Montana tax=35,400 x 5.9% - 246=1,842.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    adjusted_gross_income: 51_000
+    us_govt_interest_person: 1_000
+    state_code: MT
+  output:
+    adjusted_gross_income: 51_000
+    mt_us_govt_interest_subtraction: 1_000
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
+- name: 2024 Montana nets the education savings-bond exclusion with supplied federal AGI
+  # AGI=50,000 + 5,000 - 3,000=52,000. Schedule I line 11=5,000 - 3,000=2,000.
+  # Montana taxable income=52,000 - 14,600 - 2,000=35,400.
+  # Montana tax=35,400 x 5.9% - 246=1,842.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    adjusted_gross_income: 52_000
+    us_govt_interest_person: 5_000
+    us_bonds_for_higher_ed: 3_000
+    state_code: MT
+  output:
+    mt_us_govt_interest_subtraction: 2_000
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
 - name: 2024 Montana caps the government interest subtraction at federally included income
   period: 2024
   absolute_error_margin: 0.01
@@ -652,6 +705,25 @@
     mt_subtractions: 1_000
     mt_taxable_income: 34_400
     mt_income_tax: 1_783.60
+
+- name: 2025 Montana subtracts 500 dollars of taxable Treasury interest
+  # AGI=60,000 + 500=60,500. Form 2 Schedule I line 9=500.
+  # Montana taxable income=60,500 - 15,750 - 500=44,250.
+  # Montana tax=44,250 x 5.9% - 253.20=2,357.55.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    taxable_interest_income: 500
+    us_govt_interest_person: 500
+    state_code: MT
+  output:
+    adjusted_gross_income: 60_500
+    standard_deduction: 15_750
+    mt_us_govt_interest_subtraction: 500
+    mt_taxable_income: 44_250
+    mt_income_tax: 2_357.55
 
 - name: 2025 Montana subtracts taxable mutual fund dividends attributable to US government interest
   period: 2025

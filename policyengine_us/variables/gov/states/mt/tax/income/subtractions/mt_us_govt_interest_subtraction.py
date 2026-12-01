@@ -18,13 +18,16 @@ class mt_us_govt_interest_subtraction(Variable):
         on_return = person("is_tax_unit_head_or_spouse", period) & ~person(
             "is_tax_unit_dependent", period
         )
-        # Match the interest and dividend sources included by irs_gross_income.
-        interest = max_(0, person("taxable_interest_income", period))
-        dividends = max_(0, person("dividend_income", period))
-        classified_interest = on_return * min_(
-            max_(0, person("us_govt_interest_person", period)),
-            interest + dividends,
-        )
+        classified_interest = max_(0, person("us_govt_interest_person", period))
+        simulation = person.simulation
+        agi_holder = simulation.get_holder("adjusted_gross_income")
+        # Supplied AGI can include interest without separate income components.
+        if period not in agi_holder.get_input_periods(simulation.branch_name):
+            # Match the interest and dividend sources included by irs_gross_income.
+            interest = max_(0, person("taxable_interest_income", period))
+            dividends = max_(0, person("dividend_income", period))
+            classified_interest = min_(classified_interest, interest + dividends)
+        classified_interest = on_return * classified_interest
 
         # Federal AGI deducts section 135 exclusions recorded on any member.
         # Apply each exclusion to that person's classified amount first.
