@@ -38,12 +38,11 @@ class sc_retirement_deduction_survivors(Variable):
         surviving_spouse = person("is_surviving_spouse", period)
         # NOAA and PHS survivor annuities get no 12-6-1171 deduction, so
         # they count here too.
+        non_armed_forces_pay = person(
+            "military_retirement_pay_survivors", period
+        ) - person("armed_forces_retirement_pay_survivors", period)
         retirement_income_survivors = (
-            (
-                person("pension_survivors", period)
-                + person("military_retirement_pay_survivors", period)
-                - person("armed_forces_retirement_pay_survivors", period)
-            )
+            (person("pension_survivors", period) + non_armed_forces_pay)
             * head_or_spouse
             * surviving_spouse
         )

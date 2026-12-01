@@ -114,3 +114,27 @@
     military_retirement_pay_survivors_is_armed_forces: false
   output:
     in_military_retirement_deduction: 0
+
+- name: Indiana deducts only the armed-forces survivor annuity when own pay is NOAA in 2024.
+  period: 2024
+  input:
+    state_code: IN
+    is_surviving_spouse: true
+    military_retirement_pay: 12_000
+    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors: 8_000
+  output:
+    # Eligible pay: 0 + 8,000. Deduction: 6,250 + 100% of (8,000 - 6,250).
+    in_military_retirement_deduction: 8_000
+
+- name: Indiana deducts both NOAA own pay and an armed-forces survivor annuity in 2025.
+  period: 2025
+  input:
+    state_code: IN
+    is_surviving_spouse: true
+    military_retirement_pay: 12_000
+    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors: 8_000
+  output:
+    # Eligible pay: 12,000 + 8,000. Deduction: 6,250 + 100% of (20,000 - 6,250).
+    in_military_retirement_deduction: 20_000
