@@ -15,7 +15,6 @@ values:
     - workers_compensation
     - veterans_benefits
     - disability_benefits
-    - capital_gains
     - farm_income
     - military_retirement_income
     # COMAR .02B(28)(b)(v) pensions and annuities are modeled through
@@ -24,6 +23,9 @@ values:
     # COMAR-listed sources we don't model at the moment: commissions, tips,
     # bonuses, estate income, and the military bonuses and allowances in
     # .02B(28)(b)(vii).
+    # COMAR .02B(28)(c)(v) excludes non-business property sales, including
+    # sales of stocks and bonds. Business sales are counted through
+    # self_employment_income.
     # COMAR .02B(28)(c) exclusions we don't model at the moment: child support
     # paid for a child outside the household, and $2,500 of child support tax
     # intercepts and arrearages.
@@ -33,7 +35,7 @@ metadata:
   period: year
   label: Maryland CCS countable income sources
   reference:
-    - title: COMAR 13A.14.06.02B(28)(b)(x) - Gross income includes alimony and child support
+    - title: COMAR 13A.14.06.02B(28)(b)(x), (c)(v) - Alimony, child support, and property sales
       href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.02
     - title: COMAR 13A.14.06.03F(8)(c) - Child support received counted as gross income
       href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.03

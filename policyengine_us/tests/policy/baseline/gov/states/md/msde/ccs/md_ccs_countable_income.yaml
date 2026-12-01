@@ -96,3 +96,30 @@
     # total annual: 36,000
     # monthly: 36,000 / 12 = 3,000
     md_ccs_countable_income: 3_000
+
+- name: A personal stock sale is excluded from CCS countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 28
+        weekly_hours_worked: 40
+        employment_income: 75_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_ccs_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county: ALLEGANY_COUNTY_MD
+  output:
+    # COMAR 13A.14.06.02B(28)(c)(v) excludes the personal stock sale.
+    # Countable income is $75,000 / 12 = $6,250 per month.
+    # The initial limit is $154,117 * 0.68 * 0.75 = $78,599.67 per year.
+    md_ccs_countable_income: 6_250
+    md_ccs_income_eligible: true

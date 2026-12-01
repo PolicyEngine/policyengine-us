@@ -9,6 +9,7 @@ class md_ccs_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MD
     reference = (
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol1/pdf/CFR-2025-title45-vol1-sec98-21.pdf#page=2",
         "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.03",
         "https://mgaleg.maryland.gov/2022RS/Chapters_noln/CH_525_hb0995E.pdf#page=1",
     )
@@ -34,4 +35,5 @@ class md_ccs_income_eligible(Variable):
             smi_value * p.smi_rate.continuation,
             smi_value * p.smi_rate.initial,
         )
-        return countable_income <= income_limit
+        # Compare monthly amounts to the cent so income at the limit qualifies.
+        return np.round(countable_income, 2) <= np.round(income_limit, 2)
