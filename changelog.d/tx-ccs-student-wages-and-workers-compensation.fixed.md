@@ -1,1 +1,1 @@
-Texas Child Care Services now excludes income from children ages 14 through 19 who attend school and counts recurring workers' compensation.
+Corrected Texas Child Care Services income and copays for students, teen-parent applicants, recurring workers' compensation, and families with losses.
