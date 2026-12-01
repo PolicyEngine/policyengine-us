@@ -18605,3 +18605,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-ma:tafdc-first-cousin-once-removed
+  program: tafdc
+  years:
+    from: 2005
+    type: calendar
+  question: Does a first cousin once removed qualify as a TAFDC caretaker?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 118, section 1, definition of parent
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1
+  - kind: regulation
+    citation: 106 CMR 703.310(A)(1)(a), PDF page 85
+    url: https://www.mass.gov/doc/chapter-703-nonfinancial-eligibility-0/download#page=85
+  - kind: guidance
+    citation: DTA Transitions, May 2005, From the Hotline, PDF page 4
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/transitions/05/may/may.pdf#page=4
+  readings:
+    statute: Section 1 excludes cousins more distantly related than first cousins from the definition of parent.
+    other: 106 CMR 703.310(A)(1)(a) includes a first cousin once removed. DTA applied the same reading under 106 CMR 203.585 in May 2005.
+  example: A six-year-old whose only caretaker relationship is through a first cousin once removed fails the statutory TAFDC relationship test and passes the regulatory test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/eligibility/non_financial/ma_tafdc_caretaker_relationship_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11332
+  state: unreviewed

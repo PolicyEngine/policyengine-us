@@ -1,0 +1,6 @@
+Source: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1
+Retrieved: 2026-11-30 (America/New_York)
+SHA256 of retrieved HTML: a0de343b204385fa3e96243a2d5e2f27d4e7793af93e471766624e8d0c11bd52
+Extraction: Verbatim excerpt from the definition of Parent in section 1.
+
+except cousins who are more distantly related than first cousins

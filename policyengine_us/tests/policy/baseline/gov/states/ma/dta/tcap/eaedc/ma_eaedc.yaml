@@ -60,7 +60,7 @@
 - name: Case 3, applicant is a household with 1 dependent child.
   period: 2022
   absolute_error_margin: 1
-  input:
+  input: &earnings_caretaker
     people:
       person1:
         age: 40
@@ -74,6 +74,7 @@
         age: 5
         is_tax_unit_dependent: true
         is_tafdc_related_to_head_or_spouse: false
+        ma_eaedc_caretaker_custody_eligible: true
         ma_tcap_gross_earned_income: 0
         ma_tcap_gross_unearned_income: 0
         pre_subsidy_childcare_expenses: 2_400
@@ -90,13 +91,6 @@
         members: [person1, person2]
         state_code: MA
   output:
-    # January income is below the standard after the one-third disregard.
-    # May income is $770 - $175 + $100 / 12 = $603.33, above $522.
-    ma_eaedc:
-      2022-05: 0
-    ma_eaedc_eligible:
-      2022-01: true
-      2022-05: false
     ma_eaedc_standard_assistance: 6_264
     ma_eaedc_dependent_care_deduction: 2_100
     ma_eaedc_countable_earned_income: 6_123.6  # 8223.6 - 2100
@@ -105,6 +99,19 @@
     # standard assistance: 522 per month
     # dependent care deduction: 175 per month 
     # 515.9 - 175 < 522 
+
+- name: Earnings caretaker has exact January and May eligibility and May grant
+  period: 2022
+  absolute_error_margin: 0
+  input: *earnings_caretaker
+  output:
+    # At the modeled 33%, January nets $770 x 0.67 - $175 + $100 / 12 = $349.23.
+    # May nets $770 - $175 + $100 / 12 = $603.33. The $522 standard lies between them.
+    ma_eaedc_eligible:
+      2022-01: true
+      2022-05: false
+    ma_eaedc:
+      2022-05: 0
 
 - name: Case 4, applicant is caring a disabled person with income higher than $1500 monthly.
   period: 2022
@@ -180,8 +187,8 @@
     ma_eaedc_non_financial_eligible: false
     ma_eaedc_income_eligible: true
     ma_eaedc_assets_limit_eligible: true
-    # Jan-Mar 2025 (pre-FY25): 522*3 = 1566; Apr-Dec 2025 (post-FY25): 574.2*9 = 5167.8
-    ma_eaedc_standard_assistance: 6_733.80
+    # Jan-Mar: $522 x 3 = $1,566. Apr-Dec: $573.90 x 9 = $5,165.10.
+    ma_eaedc_standard_assistance: 6_731.10
     ma_eaedc_net_income: 6_087.6
     ma_eaedc: 0
 
@@ -234,32 +241,65 @@
 
 - name: Unrelated legal guardian with one child receives EAEDC
   period: 2025-05
-  absolute_error_margin: 0.01
-  input:
+  input: &guardian_family
     people:
-      guardian:
-        age:
-          2025: 40
-      child:
-        age:
-          2025: 6
-        is_tafdc_related_to_head_or_spouse:
-          2025: false
+      guardian: &guardian
+        age: {2025: 40}
+        rent: {2025: 12_000}
+      child: &ward
+        age: {2025: 6}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+        ma_eaedc_caretaker_custody_eligible: true
     spm_units:
       family:
         members: [guardian, child]
         ma_eaedc_living_arrangement: A
-        # DTA's arrangement A standard for an assistance unit of two.
-        ma_eaedc_standard_assistance: 573.90
     tax_units:
       family:
         members: [guardian, child]
     households:
       family:
         members: [guardian, child]
-        state_code:
-          2025: MA
+        state_code: {2025: MA}
   output:
-    # No related dependent qualifies for TAFDC. EAEDC is $573.90 - $0.
+    # Arrangement A, row two. $573.90 - $0 income = $573.90.
+    ma_eaedc_standard_assistance: 573.90
     ma_eaedc: 573.90
     ma_tafdc_if_claimed: 0
+
+- name: EAEDC income at the published ceiling is eligible with zero grant
+  period: 2025-05
+  absolute_error_margin: 0
+  input:
+    <<: *guardian_family
+    people:
+      guardian: {<<: *guardian, ma_tcap_gross_unearned_income: 573.90}
+      child: *ward
+  output:
+    # $573.90 <= $573.90 and $573.90 - $573.90 = $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0
+
+- name: EAEDC income one cent over the published ceiling is ineligible
+  period: 2025-05
+  input:
+    <<: *guardian_family
+    people:
+      guardian: {<<: *guardian, ma_tcap_gross_unearned_income: 573.91}
+      child: *ward
+  output:
+    # $573.91 is $0.01 above the $573.90 standard.
+    ma_eaedc_income_eligible: false
+
+- name: Unrelated caretaker lacks custody and good cause when verification is due
+  period: 2025-05
+  absolute_error_margin: 0
+  input:
+    <<: *guardian_family
+    people:
+      guardian: *guardian
+      child: {<<: *ward, ma_eaedc_caretaker_custody_eligible: false}
+  output:
+    # No qualifying caretaker category makes the $573.90 standard payable.
+    ma_eaedc_eligible_caretaker_family: false
+    ma_eaedc: 0

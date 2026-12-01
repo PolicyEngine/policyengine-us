@@ -32,6 +32,7 @@
         age: 17
         is_tax_unit_dependent: true
         is_tafdc_related_to_head_or_spouse: false
+        ma_eaedc_caretaker_custody_eligible: true
     spm_units:
       spm_unit:
         members: [person1, person2]

@@ -43,3 +43,20 @@
     state_code: MA
   output:
     ma_tafdc_payment_standard: 713
+
+- name: TAFDC payment standard excludes an unrelated ward
+  period: 2025-05
+  input:
+    people:
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      own_child: {age: {2025: 6}}
+      ward: {age: {2025: 7}, is_tafdc_related_to_head_or_spouse: {2025: false}}
+    spm_units:
+      family: {members: [parent, own_child, ward]}
+    tax_units:
+      family: {members: [parent, own_child, ward]}
+    households:
+      family: {members: [parent, own_child, ward], state_code: {2025: MA}}
+  output:
+    # 3 household members - 1 unrelated ward = 2. The rent-allowance row is $753.
+    ma_tafdc_payment_standard: 753
