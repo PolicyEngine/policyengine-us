@@ -1,0 +1,1 @@
+Count nonexempt real estate equity toward Maine's TANF asset limit. Require applicants who qualify through pregnancy alone to report at least the seventh month of pregnancy as an estimate of the 90-day due-date window.

@@ -2,6 +2,61 @@
 # Tests resource limit of $10,000
 # Source: 22 M.R.S. Section 3762; P.L. 2023 Ch. 366
 
+- name: Maine counts nonexempt real estate toward the asset limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      cash_owner:
+        age: 30
+      cash_and_land_owner:
+        age: 30
+    spm_units:
+      family:
+        members: [parent, child]
+      cash_only:
+        members: [cash_owner]
+        spm_unit_cash_assets: {2026: 10_000}
+      cash_and_land:
+        members: [cash_and_land_owner]
+        spm_unit_cash_assets: {2026: 9_750}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2023: ME, 2026: ME}
+        household_other_real_estate_equity: {2023: 11_000, 2026: 11_000}
+      cash_only:
+        members: [cash_owner]
+        state_code: {2026: ME}
+        household_other_real_estate_equity: {2026: 0}
+      cash_and_land:
+        members: [cash_and_land_owner]
+        state_code: {2026: ME}
+        household_other_real_estate_equity: {2026: 250.01}
+  output:
+    spm_units:
+      family:
+        me_tanf_resources_eligible:
+          2023-10: true # The month began before October 25. $0 <= $2,000.
+          2023-11: false # $0 + $11,000 exceeds the $10,000 limit.
+          2026-01: false # $0 + $11,000 exceeds the $10,000 limit.
+        # The resource test makes the family ineligible for the January grant.
+        me_tanf_eligible: false
+        me_tanf: 0
+      cash_only:
+        # $10,000 + $0 is exactly at the limit.
+        me_tanf_resources_eligible: true
+      cash_and_land:
+        # $9,750 + $250.01 = $10,000.01, one cent above the limit.
+        me_tanf_resources_eligible: false
+
 - name: Case 1, resources exactly at limit.
   period: 2025-01
   input:

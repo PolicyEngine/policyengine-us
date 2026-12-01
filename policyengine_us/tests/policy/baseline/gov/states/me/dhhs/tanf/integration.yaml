@@ -275,6 +275,7 @@
       person1:
         age: 22
         is_pregnant: true
+        current_pregnancy_month: 7
         is_tax_unit_head_or_spouse: true
         immigration_status: CITIZEN
     spm_units:

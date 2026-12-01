@@ -16,7 +16,7 @@ class me_tanf_eligible(Variable):
         # Per 22 M.R.S. Section 3762 and 10-144 C.M.R. Chapter 331
         income_eligible = spm_unit("me_tanf_income_eligible", period)
         resources_eligible = spm_unit("me_tanf_resources_eligible", period)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        demographic_eligible = spm_unit("me_tanf_demographic_eligible", period)
         immigration_eligible = (
             add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
         )

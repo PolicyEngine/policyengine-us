@@ -8,7 +8,7 @@
     state_code: ME
     me_tanf_income_eligible: true
     me_tanf_resources_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 8
   output:
     me_tanf_eligible: true
 
@@ -18,7 +18,7 @@
     state_code: ME
     me_tanf_income_eligible: false
     me_tanf_resources_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 8
   output:
     me_tanf_eligible: false
 
@@ -28,7 +28,7 @@
     state_code: ME
     me_tanf_income_eligible: true
     me_tanf_resources_eligible: false
-    is_demographic_tanf_eligible: true
+    age: 8
   output:
     me_tanf_eligible: false
 
@@ -38,7 +38,7 @@
     state_code: ME
     me_tanf_income_eligible: true
     me_tanf_resources_eligible: true
-    is_demographic_tanf_eligible: false
+    age: 22
   output:
     me_tanf_eligible: false
 
@@ -48,7 +48,7 @@
     state_code: ME
     me_tanf_income_eligible: false
     me_tanf_resources_eligible: false
-    is_demographic_tanf_eligible: false
+    age: 22
   output:
     me_tanf_eligible: false
 
@@ -67,7 +67,6 @@
         members: [person1, person2]
         me_tanf_income_eligible: true
         me_tanf_resources_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -92,7 +91,6 @@
         members: [person1, person2]
         me_tanf_income_eligible: true
         me_tanf_resources_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -100,3 +98,52 @@
   output:
     # At least one citizen (child), so immigration eligible
     me_tanf_eligible: true
+
+- name: Pregnancy-only Maine TANF eligibility begins in month seven.
+  period: 2026-01
+  input:
+    people:
+      month_three:
+        age: 22
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: 3
+      month_seven:
+        age: 22
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: 7
+      month_unspecified:
+        age: 22
+        immigration_status: CITIZEN
+        is_pregnant: true
+    spm_units:
+      early:
+        members: [month_three]
+      near_due_date:
+        members: [month_seven]
+      unspecified:
+        members: [month_unspecified]
+    households:
+      early:
+        members: [month_three]
+        state_code: ME
+      near_due_date:
+        members: [month_seven]
+        state_code: ME
+      unspecified:
+        members: [month_unspecified]
+        state_code: ME
+  output:
+    spm_units:
+      early:
+        # Month 3 < 7. The unit has no child and receives $0.
+        me_tanf_eligible: false
+        me_tanf: 0
+      near_due_date:
+        # Month 7 meets the cutoff. The three final months span about 90 days.
+        me_tanf_eligible: true
+      unspecified:
+        # No pregnancy month establishes eligibility. The unit receives $0.
+        me_tanf_eligible: false
+        me_tanf: 0
