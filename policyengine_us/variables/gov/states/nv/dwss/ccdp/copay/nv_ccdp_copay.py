@@ -17,8 +17,8 @@ class nv_ccdp_copay(Variable):
 
     def formula(spm_unit, period, parameters):
         # Nevada's copayment has followed three dated rules:
-        # - July 1, 2022 through March 31, 2024: American Rescue Plan funds covered
-        #   every family's copayment.
+        # - July 1, 2022 through March 31, 2024: Nevada covered every family's
+        #   copayment, first by reimbursing copayments paid since July 1, 2022.
         # - April 1 through September 30, 2024: a percent of gross income, 0% to 7%,
         #   from the chart effective October 1, 2023, by household size and income.
         #   Households above fourteen people use the fourteen-person column.

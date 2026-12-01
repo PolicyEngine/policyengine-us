@@ -3318,3 +3318,2661 @@
   output:
     # 150% of the 2024 guideline, sizes 1 to 5.
     in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false]
+
+- name: FSSA's chart effective March 12, 2023 holds at every family size in June 2023.
+  period: 2023-06
+  input:
+    people:
+      p1:
+        age:
+          2023: 30
+      p2:
+        age:
+          2023: 30
+      p3:
+        age:
+          2023: 30
+      p4:
+        age:
+          2023: 30
+      p5:
+        age:
+          2023: 30
+      p6:
+        age:
+          2023: 30
+      p7:
+        age:
+          2023: 30
+      p8:
+        age:
+          2023: 30
+      p9:
+        age:
+          2023: 30
+      p10:
+        age:
+          2023: 30
+      p11:
+        age:
+          2023: 30
+      p12:
+        age:
+          2023: 30
+      p13:
+        age:
+          2023: 30
+      p14:
+        age:
+          2023: 30
+      p15:
+        age:
+          2023: 30
+      p16:
+        age:
+          2023: 30
+      p17:
+        age:
+          2023: 30
+      p18:
+        age:
+          2023: 30
+      p19:
+        age:
+          2023: 30
+      p20:
+        age:
+          2023: 30
+      p21:
+        age:
+          2023: 30
+      p22:
+        age:
+          2023: 30
+      p23:
+        age:
+          2023: 30
+      p24:
+        age:
+          2023: 30
+      p25:
+        age:
+          2023: 30
+      p26:
+        age:
+          2023: 30
+      p27:
+        age:
+          2023: 30
+      p28:
+        age:
+          2023: 30
+      p29:
+        age:
+          2023: 30
+      p30:
+        age:
+          2023: 30
+      p31:
+        age:
+          2023: 30
+      p32:
+        age:
+          2023: 30
+      p33:
+        age:
+          2023: 30
+      p34:
+        age:
+          2023: 30
+      p35:
+        age:
+          2023: 30
+      p36:
+        age:
+          2023: 30
+      p37:
+        age:
+          2023: 30
+      p38:
+        age:
+          2023: 30
+      p39:
+        age:
+          2023: 30
+      p40:
+        age:
+          2023: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2023: 1
+        in_ccdf_countable_income: 1_543
+        is_in_ccdf_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2023: 1
+        in_ccdf_countable_income: 1_544
+        is_in_ccdf_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2023: 2
+        in_ccdf_countable_income: 2_087
+        is_in_ccdf_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2023: 2
+        in_ccdf_countable_income: 2_088
+        is_in_ccdf_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2023: 3
+        in_ccdf_countable_income: 2_631
+        is_in_ccdf_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2023: 3
+        in_ccdf_countable_income: 2_632
+        is_in_ccdf_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2023: 4
+        in_ccdf_countable_income: 3_175
+        is_in_ccdf_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2023: 4
+        in_ccdf_countable_income: 3_176
+        is_in_ccdf_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2023: 5
+        in_ccdf_countable_income: 3_719
+        is_in_ccdf_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2023: 5
+        in_ccdf_countable_income: 3_720
+        is_in_ccdf_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2023: 6
+        in_ccdf_countable_income: 4_263
+        is_in_ccdf_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2023: 6
+        in_ccdf_countable_income: 4_264
+        is_in_ccdf_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2023: 7
+        in_ccdf_countable_income: 4_807
+        is_in_ccdf_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2023: 7
+        in_ccdf_countable_income: 4_808
+        is_in_ccdf_enrolled: false
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2023: 8
+        in_ccdf_countable_income: 5_351
+        is_in_ccdf_enrolled: false
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2023: 8
+        in_ccdf_countable_income: 5_352
+        is_in_ccdf_enrolled: false
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2023: 9
+        in_ccdf_countable_income: 5_895
+        is_in_ccdf_enrolled: false
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2023: 9
+        in_ccdf_countable_income: 5_896
+        is_in_ccdf_enrolled: false
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2023: 10
+        in_ccdf_countable_income: 6_439
+        is_in_ccdf_enrolled: false
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2023: 10
+        in_ccdf_countable_income: 6_440
+        is_in_ccdf_enrolled: false
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2023: 11
+        in_ccdf_countable_income: 6_983
+        is_in_ccdf_enrolled: false
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2023: 11
+        in_ccdf_countable_income: 6_984
+        is_in_ccdf_enrolled: false
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2023: 12
+        in_ccdf_countable_income: 7_527
+        is_in_ccdf_enrolled: false
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2023: 12
+        in_ccdf_countable_income: 7_528
+        is_in_ccdf_enrolled: false
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2023: 13
+        in_ccdf_countable_income: 8_071
+        is_in_ccdf_enrolled: false
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2023: 13
+        in_ccdf_countable_income: 8_072
+        is_in_ccdf_enrolled: false
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2023: 14
+        in_ccdf_countable_income: 8_615
+        is_in_ccdf_enrolled: false
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2023: 14
+        in_ccdf_countable_income: 8_616
+        is_in_ccdf_enrolled: false
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2023: 15
+        in_ccdf_countable_income: 9_159
+        is_in_ccdf_enrolled: false
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2023: 15
+        in_ccdf_countable_income: 9_160
+        is_in_ccdf_enrolled: false
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2023: 16
+        in_ccdf_countable_income: 9_703
+        is_in_ccdf_enrolled: false
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2023: 16
+        in_ccdf_countable_income: 9_704
+        is_in_ccdf_enrolled: false
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2023: 17
+        in_ccdf_countable_income: 10_247
+        is_in_ccdf_enrolled: false
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2023: 17
+        in_ccdf_countable_income: 10_248
+        is_in_ccdf_enrolled: false
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2023: 18
+        in_ccdf_countable_income: 10_614
+        is_in_ccdf_enrolled: false
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2023: 18
+        in_ccdf_countable_income: 10_615
+        is_in_ccdf_enrolled: false
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2023: 19
+        in_ccdf_countable_income: 10_804
+        is_in_ccdf_enrolled: false
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2023: 19
+        in_ccdf_countable_income: 10_805
+        is_in_ccdf_enrolled: false
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2023: 20
+        in_ccdf_countable_income: 10_994
+        is_in_ccdf_enrolled: false
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2023: 20
+        in_ccdf_countable_income: 10_995
+        is_in_ccdf_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2023: IN
+      h2:
+        members: [p2]
+        state_code:
+          2023: IN
+      h3:
+        members: [p3]
+        state_code:
+          2023: IN
+      h4:
+        members: [p4]
+        state_code:
+          2023: IN
+      h5:
+        members: [p5]
+        state_code:
+          2023: IN
+      h6:
+        members: [p6]
+        state_code:
+          2023: IN
+      h7:
+        members: [p7]
+        state_code:
+          2023: IN
+      h8:
+        members: [p8]
+        state_code:
+          2023: IN
+      h9:
+        members: [p9]
+        state_code:
+          2023: IN
+      h10:
+        members: [p10]
+        state_code:
+          2023: IN
+      h11:
+        members: [p11]
+        state_code:
+          2023: IN
+      h12:
+        members: [p12]
+        state_code:
+          2023: IN
+      h13:
+        members: [p13]
+        state_code:
+          2023: IN
+      h14:
+        members: [p14]
+        state_code:
+          2023: IN
+      h15:
+        members: [p15]
+        state_code:
+          2023: IN
+      h16:
+        members: [p16]
+        state_code:
+          2023: IN
+      h17:
+        members: [p17]
+        state_code:
+          2023: IN
+      h18:
+        members: [p18]
+        state_code:
+          2023: IN
+      h19:
+        members: [p19]
+        state_code:
+          2023: IN
+      h20:
+        members: [p20]
+        state_code:
+          2023: IN
+      h21:
+        members: [p21]
+        state_code:
+          2023: IN
+      h22:
+        members: [p22]
+        state_code:
+          2023: IN
+      h23:
+        members: [p23]
+        state_code:
+          2023: IN
+      h24:
+        members: [p24]
+        state_code:
+          2023: IN
+      h25:
+        members: [p25]
+        state_code:
+          2023: IN
+      h26:
+        members: [p26]
+        state_code:
+          2023: IN
+      h27:
+        members: [p27]
+        state_code:
+          2023: IN
+      h28:
+        members: [p28]
+        state_code:
+          2023: IN
+      h29:
+        members: [p29]
+        state_code:
+          2023: IN
+      h30:
+        members: [p30]
+        state_code:
+          2023: IN
+      h31:
+        members: [p31]
+        state_code:
+          2023: IN
+      h32:
+        members: [p32]
+        state_code:
+          2023: IN
+      h33:
+        members: [p33]
+        state_code:
+          2023: IN
+      h34:
+        members: [p34]
+        state_code:
+          2023: IN
+      h35:
+        members: [p35]
+        state_code:
+          2023: IN
+      h36:
+        members: [p36]
+        state_code:
+          2023: IN
+      h37:
+        members: [p37]
+        state_code:
+          2023: IN
+      h38:
+        members: [p38]
+        state_code:
+          2023: IN
+      h39:
+        members: [p39]
+        state_code:
+          2023: IN
+      h40:
+        members: [p40]
+        state_code:
+          2023: IN
+  output:
+    # 127% of the 2023 guideline, sizes 1 to 17. From 18 people the chart's cap
+    # binds instead: 85% of the October 2022 state median income, rounded up to
+    # the next dollar.
+    in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: FSSA's chart effective March 12, 2023 holds at every family size in October 2023.
+  period: 2023-10
+  input:
+    people:
+      p1:
+        age:
+          2023: 30
+      p2:
+        age:
+          2023: 30
+      p3:
+        age:
+          2023: 30
+      p4:
+        age:
+          2023: 30
+      p5:
+        age:
+          2023: 30
+      p6:
+        age:
+          2023: 30
+      p7:
+        age:
+          2023: 30
+      p8:
+        age:
+          2023: 30
+      p9:
+        age:
+          2023: 30
+      p10:
+        age:
+          2023: 30
+      p11:
+        age:
+          2023: 30
+      p12:
+        age:
+          2023: 30
+      p13:
+        age:
+          2023: 30
+      p14:
+        age:
+          2023: 30
+      p15:
+        age:
+          2023: 30
+      p16:
+        age:
+          2023: 30
+      p17:
+        age:
+          2023: 30
+      p18:
+        age:
+          2023: 30
+      p19:
+        age:
+          2023: 30
+      p20:
+        age:
+          2023: 30
+      p21:
+        age:
+          2023: 30
+      p22:
+        age:
+          2023: 30
+      p23:
+        age:
+          2023: 30
+      p24:
+        age:
+          2023: 30
+      p25:
+        age:
+          2023: 30
+      p26:
+        age:
+          2023: 30
+      p27:
+        age:
+          2023: 30
+      p28:
+        age:
+          2023: 30
+      p29:
+        age:
+          2023: 30
+      p30:
+        age:
+          2023: 30
+      p31:
+        age:
+          2023: 30
+      p32:
+        age:
+          2023: 30
+      p33:
+        age:
+          2023: 30
+      p34:
+        age:
+          2023: 30
+      p35:
+        age:
+          2023: 30
+      p36:
+        age:
+          2023: 30
+      p37:
+        age:
+          2023: 30
+      p38:
+        age:
+          2023: 30
+      p39:
+        age:
+          2023: 30
+      p40:
+        age:
+          2023: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2023: 1
+        in_ccdf_countable_income: 1_823
+        is_in_ccdf_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2023: 1
+        in_ccdf_countable_income: 1_824
+        is_in_ccdf_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2023: 2
+        in_ccdf_countable_income: 2_465
+        is_in_ccdf_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2023: 2
+        in_ccdf_countable_income: 2_466
+        is_in_ccdf_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2023: 3
+        in_ccdf_countable_income: 3_108
+        is_in_ccdf_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2023: 3
+        in_ccdf_countable_income: 3_109
+        is_in_ccdf_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2023: 4
+        in_ccdf_countable_income: 3_750
+        is_in_ccdf_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2023: 4
+        in_ccdf_countable_income: 3_751
+        is_in_ccdf_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2023: 5
+        in_ccdf_countable_income: 4_393
+        is_in_ccdf_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2023: 5
+        in_ccdf_countable_income: 4_394
+        is_in_ccdf_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2023: 6
+        in_ccdf_countable_income: 5_035
+        is_in_ccdf_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2023: 6
+        in_ccdf_countable_income: 5_036
+        is_in_ccdf_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2023: 7
+        in_ccdf_countable_income: 5_678
+        is_in_ccdf_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2023: 7
+        in_ccdf_countable_income: 5_679
+        is_in_ccdf_enrolled: false
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2023: 8
+        in_ccdf_countable_income: 6_320
+        is_in_ccdf_enrolled: false
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2023: 8
+        in_ccdf_countable_income: 6_321
+        is_in_ccdf_enrolled: false
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2023: 9
+        in_ccdf_countable_income: 6_963
+        is_in_ccdf_enrolled: false
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2023: 9
+        in_ccdf_countable_income: 6_964
+        is_in_ccdf_enrolled: false
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2023: 10
+        in_ccdf_countable_income: 7_605
+        is_in_ccdf_enrolled: false
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2023: 10
+        in_ccdf_countable_income: 7_606
+        is_in_ccdf_enrolled: false
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2023: 11
+        in_ccdf_countable_income: 8_248
+        is_in_ccdf_enrolled: false
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2023: 11
+        in_ccdf_countable_income: 8_249
+        is_in_ccdf_enrolled: false
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2023: 12
+        in_ccdf_countable_income: 8_890
+        is_in_ccdf_enrolled: false
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2023: 12
+        in_ccdf_countable_income: 8_891
+        is_in_ccdf_enrolled: false
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2023: 13
+        in_ccdf_countable_income: 9_533
+        is_in_ccdf_enrolled: false
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2023: 13
+        in_ccdf_countable_income: 9_534
+        is_in_ccdf_enrolled: false
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2023: 14
+        in_ccdf_countable_income: 9_856
+        is_in_ccdf_enrolled: false
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2023: 14
+        in_ccdf_countable_income: 9_857
+        is_in_ccdf_enrolled: false
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2023: 15
+        in_ccdf_countable_income: 10_046
+        is_in_ccdf_enrolled: false
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2023: 15
+        in_ccdf_countable_income: 10_047
+        is_in_ccdf_enrolled: false
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2023: 16
+        in_ccdf_countable_income: 10_235
+        is_in_ccdf_enrolled: false
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2023: 16
+        in_ccdf_countable_income: 10_236
+        is_in_ccdf_enrolled: false
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2023: 17
+        in_ccdf_countable_income: 10_425
+        is_in_ccdf_enrolled: false
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2023: 17
+        in_ccdf_countable_income: 10_426
+        is_in_ccdf_enrolled: false
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2023: 18
+        in_ccdf_countable_income: 10_614
+        is_in_ccdf_enrolled: false
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2023: 18
+        in_ccdf_countable_income: 10_615
+        is_in_ccdf_enrolled: false
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2023: 19
+        in_ccdf_countable_income: 10_804
+        is_in_ccdf_enrolled: false
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2023: 19
+        in_ccdf_countable_income: 10_805
+        is_in_ccdf_enrolled: false
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2023: 20
+        in_ccdf_countable_income: 10_994
+        is_in_ccdf_enrolled: false
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2023: 20
+        in_ccdf_countable_income: 10_995
+        is_in_ccdf_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2023: IN
+      h2:
+        members: [p2]
+        state_code:
+          2023: IN
+      h3:
+        members: [p3]
+        state_code:
+          2023: IN
+      h4:
+        members: [p4]
+        state_code:
+          2023: IN
+      h5:
+        members: [p5]
+        state_code:
+          2023: IN
+      h6:
+        members: [p6]
+        state_code:
+          2023: IN
+      h7:
+        members: [p7]
+        state_code:
+          2023: IN
+      h8:
+        members: [p8]
+        state_code:
+          2023: IN
+      h9:
+        members: [p9]
+        state_code:
+          2023: IN
+      h10:
+        members: [p10]
+        state_code:
+          2023: IN
+      h11:
+        members: [p11]
+        state_code:
+          2023: IN
+      h12:
+        members: [p12]
+        state_code:
+          2023: IN
+      h13:
+        members: [p13]
+        state_code:
+          2023: IN
+      h14:
+        members: [p14]
+        state_code:
+          2023: IN
+      h15:
+        members: [p15]
+        state_code:
+          2023: IN
+      h16:
+        members: [p16]
+        state_code:
+          2023: IN
+      h17:
+        members: [p17]
+        state_code:
+          2023: IN
+      h18:
+        members: [p18]
+        state_code:
+          2023: IN
+      h19:
+        members: [p19]
+        state_code:
+          2023: IN
+      h20:
+        members: [p20]
+        state_code:
+          2023: IN
+      h21:
+        members: [p21]
+        state_code:
+          2023: IN
+      h22:
+        members: [p22]
+        state_code:
+          2023: IN
+      h23:
+        members: [p23]
+        state_code:
+          2023: IN
+      h24:
+        members: [p24]
+        state_code:
+          2023: IN
+      h25:
+        members: [p25]
+        state_code:
+          2023: IN
+      h26:
+        members: [p26]
+        state_code:
+          2023: IN
+      h27:
+        members: [p27]
+        state_code:
+          2023: IN
+      h28:
+        members: [p28]
+        state_code:
+          2023: IN
+      h29:
+        members: [p29]
+        state_code:
+          2023: IN
+      h30:
+        members: [p30]
+        state_code:
+          2023: IN
+      h31:
+        members: [p31]
+        state_code:
+          2023: IN
+      h32:
+        members: [p32]
+        state_code:
+          2023: IN
+      h33:
+        members: [p33]
+        state_code:
+          2023: IN
+      h34:
+        members: [p34]
+        state_code:
+          2023: IN
+      h35:
+        members: [p35]
+        state_code:
+          2023: IN
+      h36:
+        members: [p36]
+        state_code:
+          2023: IN
+      h37:
+        members: [p37]
+        state_code:
+          2023: IN
+      h38:
+        members: [p38]
+        state_code:
+          2023: IN
+      h39:
+        members: [p39]
+        state_code:
+          2023: IN
+      h40:
+        members: [p40]
+        state_code:
+          2023: IN
+  output:
+    # 150% of the 2023 guideline, the limit for applications from August 1,
+    # 2023, sizes 1 to 13. From 14 people the chart's cap binds instead: 85% of
+    # the October 2022 state median income, rounded up to the next dollar.
+    in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: FSSA's chart effective March 12, 2023 holds enrolled families at every family size in June 2023.
+  period: 2023-06
+  input:
+    people:
+      p1:
+        age:
+          2023: 30
+      p2:
+        age:
+          2023: 30
+      p3:
+        age:
+          2023: 30
+      p4:
+        age:
+          2023: 30
+      p5:
+        age:
+          2023: 30
+      p6:
+        age:
+          2023: 30
+      p7:
+        age:
+          2023: 30
+      p8:
+        age:
+          2023: 30
+      p9:
+        age:
+          2023: 30
+      p10:
+        age:
+          2023: 30
+      p11:
+        age:
+          2023: 30
+      p12:
+        age:
+          2023: 30
+      p13:
+        age:
+          2023: 30
+      p14:
+        age:
+          2023: 30
+      p15:
+        age:
+          2023: 30
+      p16:
+        age:
+          2023: 30
+      p17:
+        age:
+          2023: 30
+      p18:
+        age:
+          2023: 30
+      p19:
+        age:
+          2023: 30
+      p20:
+        age:
+          2023: 30
+      p21:
+        age:
+          2023: 30
+      p22:
+        age:
+          2023: 30
+      p23:
+        age:
+          2023: 30
+      p24:
+        age:
+          2023: 30
+      p25:
+        age:
+          2023: 30
+      p26:
+        age:
+          2023: 30
+      p27:
+        age:
+          2023: 30
+      p28:
+        age:
+          2023: 30
+      p29:
+        age:
+          2023: 30
+      p30:
+        age:
+          2023: 30
+      p31:
+        age:
+          2023: 30
+      p32:
+        age:
+          2023: 30
+      p33:
+        age:
+          2023: 30
+      p34:
+        age:
+          2023: 30
+      p35:
+        age:
+          2023: 30
+      p36:
+        age:
+          2023: 30
+      p37:
+        age:
+          2023: 30
+      p38:
+        age:
+          2023: 30
+      p39:
+        age:
+          2023: 30
+      p40:
+        age:
+          2023: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2023: 1
+        in_ccdf_countable_income: 3_286
+        is_in_ccdf_enrolled: true
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2023: 1
+        in_ccdf_countable_income: 3_287
+        is_in_ccdf_enrolled: true
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2023: 2
+        in_ccdf_countable_income: 4_297
+        is_in_ccdf_enrolled: true
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2023: 2
+        in_ccdf_countable_income: 4_298
+        is_in_ccdf_enrolled: true
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2023: 3
+        in_ccdf_countable_income: 5_307
+        is_in_ccdf_enrolled: true
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2023: 3
+        in_ccdf_countable_income: 5_308
+        is_in_ccdf_enrolled: true
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2023: 4
+        in_ccdf_countable_income: 6_318
+        is_in_ccdf_enrolled: true
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2023: 4
+        in_ccdf_countable_income: 6_319
+        is_in_ccdf_enrolled: true
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2023: 5
+        in_ccdf_countable_income: 7_329
+        is_in_ccdf_enrolled: true
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2023: 5
+        in_ccdf_countable_income: 7_330
+        is_in_ccdf_enrolled: true
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2023: 6
+        in_ccdf_countable_income: 8_340
+        is_in_ccdf_enrolled: true
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2023: 6
+        in_ccdf_countable_income: 8_341
+        is_in_ccdf_enrolled: true
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2023: 7
+        in_ccdf_countable_income: 8_530
+        is_in_ccdf_enrolled: true
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2023: 7
+        in_ccdf_countable_income: 8_531
+        is_in_ccdf_enrolled: true
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2023: 8
+        in_ccdf_countable_income: 8_719
+        is_in_ccdf_enrolled: true
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2023: 8
+        in_ccdf_countable_income: 8_720
+        is_in_ccdf_enrolled: true
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2023: 9
+        in_ccdf_countable_income: 8_909
+        is_in_ccdf_enrolled: true
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2023: 9
+        in_ccdf_countable_income: 8_910
+        is_in_ccdf_enrolled: true
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2023: 10
+        in_ccdf_countable_income: 9_098
+        is_in_ccdf_enrolled: true
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2023: 10
+        in_ccdf_countable_income: 9_099
+        is_in_ccdf_enrolled: true
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2023: 11
+        in_ccdf_countable_income: 9_288
+        is_in_ccdf_enrolled: true
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2023: 11
+        in_ccdf_countable_income: 9_289
+        is_in_ccdf_enrolled: true
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2023: 12
+        in_ccdf_countable_income: 9_477
+        is_in_ccdf_enrolled: true
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2023: 12
+        in_ccdf_countable_income: 9_478
+        is_in_ccdf_enrolled: true
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2023: 13
+        in_ccdf_countable_income: 9_667
+        is_in_ccdf_enrolled: true
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2023: 13
+        in_ccdf_countable_income: 9_668
+        is_in_ccdf_enrolled: true
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2023: 14
+        in_ccdf_countable_income: 9_856
+        is_in_ccdf_enrolled: true
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2023: 14
+        in_ccdf_countable_income: 9_857
+        is_in_ccdf_enrolled: true
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2023: 15
+        in_ccdf_countable_income: 10_046
+        is_in_ccdf_enrolled: true
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2023: 15
+        in_ccdf_countable_income: 10_047
+        is_in_ccdf_enrolled: true
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2023: 16
+        in_ccdf_countable_income: 10_235
+        is_in_ccdf_enrolled: true
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2023: 16
+        in_ccdf_countable_income: 10_236
+        is_in_ccdf_enrolled: true
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2023: 17
+        in_ccdf_countable_income: 10_425
+        is_in_ccdf_enrolled: true
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2023: 17
+        in_ccdf_countable_income: 10_426
+        is_in_ccdf_enrolled: true
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2023: 18
+        in_ccdf_countable_income: 10_614
+        is_in_ccdf_enrolled: true
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2023: 18
+        in_ccdf_countable_income: 10_615
+        is_in_ccdf_enrolled: true
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2023: 19
+        in_ccdf_countable_income: 10_804
+        is_in_ccdf_enrolled: true
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2023: 19
+        in_ccdf_countable_income: 10_805
+        is_in_ccdf_enrolled: true
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2023: 20
+        in_ccdf_countable_income: 10_994
+        is_in_ccdf_enrolled: true
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2023: 20
+        in_ccdf_countable_income: 10_995
+        is_in_ccdf_enrolled: true
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2023: IN
+      h2:
+        members: [p2]
+        state_code:
+          2023: IN
+      h3:
+        members: [p3]
+        state_code:
+          2023: IN
+      h4:
+        members: [p4]
+        state_code:
+          2023: IN
+      h5:
+        members: [p5]
+        state_code:
+          2023: IN
+      h6:
+        members: [p6]
+        state_code:
+          2023: IN
+      h7:
+        members: [p7]
+        state_code:
+          2023: IN
+      h8:
+        members: [p8]
+        state_code:
+          2023: IN
+      h9:
+        members: [p9]
+        state_code:
+          2023: IN
+      h10:
+        members: [p10]
+        state_code:
+          2023: IN
+      h11:
+        members: [p11]
+        state_code:
+          2023: IN
+      h12:
+        members: [p12]
+        state_code:
+          2023: IN
+      h13:
+        members: [p13]
+        state_code:
+          2023: IN
+      h14:
+        members: [p14]
+        state_code:
+          2023: IN
+      h15:
+        members: [p15]
+        state_code:
+          2023: IN
+      h16:
+        members: [p16]
+        state_code:
+          2023: IN
+      h17:
+        members: [p17]
+        state_code:
+          2023: IN
+      h18:
+        members: [p18]
+        state_code:
+          2023: IN
+      h19:
+        members: [p19]
+        state_code:
+          2023: IN
+      h20:
+        members: [p20]
+        state_code:
+          2023: IN
+      h21:
+        members: [p21]
+        state_code:
+          2023: IN
+      h22:
+        members: [p22]
+        state_code:
+          2023: IN
+      h23:
+        members: [p23]
+        state_code:
+          2023: IN
+      h24:
+        members: [p24]
+        state_code:
+          2023: IN
+      h25:
+        members: [p25]
+        state_code:
+          2023: IN
+      h26:
+        members: [p26]
+        state_code:
+          2023: IN
+      h27:
+        members: [p27]
+        state_code:
+          2023: IN
+      h28:
+        members: [p28]
+        state_code:
+          2023: IN
+      h29:
+        members: [p29]
+        state_code:
+          2023: IN
+      h30:
+        members: [p30]
+        state_code:
+          2023: IN
+      h31:
+        members: [p31]
+        state_code:
+          2023: IN
+      h32:
+        members: [p32]
+        state_code:
+          2023: IN
+      h33:
+        members: [p33]
+        state_code:
+          2023: IN
+      h34:
+        members: [p34]
+        state_code:
+          2023: IN
+      h35:
+        members: [p35]
+        state_code:
+          2023: IN
+      h36:
+        members: [p36]
+        state_code:
+          2023: IN
+      h37:
+        members: [p37]
+        state_code:
+          2023: IN
+      h38:
+        members: [p38]
+        state_code:
+          2023: IN
+      h39:
+        members: [p39]
+        state_code:
+          2023: IN
+      h40:
+        members: [p40]
+        state_code:
+          2023: IN
+  output:
+    # The Max SMI column, sizes 1 to 20: 85% of the October 2022 state median
+    # income, rounded up to the next dollar.
+    in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: FSSA's chart effective March 31, 2024 holds at every family size in June 2024.
+  period: 2024-06
+  input:
+    people:
+      p1:
+        age:
+          2024: 30
+      p2:
+        age:
+          2024: 30
+      p3:
+        age:
+          2024: 30
+      p4:
+        age:
+          2024: 30
+      p5:
+        age:
+          2024: 30
+      p6:
+        age:
+          2024: 30
+      p7:
+        age:
+          2024: 30
+      p8:
+        age:
+          2024: 30
+      p9:
+        age:
+          2024: 30
+      p10:
+        age:
+          2024: 30
+      p11:
+        age:
+          2024: 30
+      p12:
+        age:
+          2024: 30
+      p13:
+        age:
+          2024: 30
+      p14:
+        age:
+          2024: 30
+      p15:
+        age:
+          2024: 30
+      p16:
+        age:
+          2024: 30
+      p17:
+        age:
+          2024: 30
+      p18:
+        age:
+          2024: 30
+      p19:
+        age:
+          2024: 30
+      p20:
+        age:
+          2024: 30
+      p21:
+        age:
+          2024: 30
+      p22:
+        age:
+          2024: 30
+      p23:
+        age:
+          2024: 30
+      p24:
+        age:
+          2024: 30
+      p25:
+        age:
+          2024: 30
+      p26:
+        age:
+          2024: 30
+      p27:
+        age:
+          2024: 30
+      p28:
+        age:
+          2024: 30
+      p29:
+        age:
+          2024: 30
+      p30:
+        age:
+          2024: 30
+      p31:
+        age:
+          2024: 30
+      p32:
+        age:
+          2024: 30
+      p33:
+        age:
+          2024: 30
+      p34:
+        age:
+          2024: 30
+      p35:
+        age:
+          2024: 30
+      p36:
+        age:
+          2024: 30
+      p37:
+        age:
+          2024: 30
+      p38:
+        age:
+          2024: 30
+      p39:
+        age:
+          2024: 30
+      p40:
+        age:
+          2024: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2024: 1
+        in_ccdf_countable_income: 1_883
+        is_in_ccdf_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2024: 1
+        in_ccdf_countable_income: 1_884
+        is_in_ccdf_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2024: 2
+        in_ccdf_countable_income: 2_555
+        is_in_ccdf_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2024: 2
+        in_ccdf_countable_income: 2_556
+        is_in_ccdf_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2024: 3
+        in_ccdf_countable_income: 3_228
+        is_in_ccdf_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2024: 3
+        in_ccdf_countable_income: 3_229
+        is_in_ccdf_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2024: 4
+        in_ccdf_countable_income: 3_900
+        is_in_ccdf_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2024: 4
+        in_ccdf_countable_income: 3_901
+        is_in_ccdf_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2024: 5
+        in_ccdf_countable_income: 4_573
+        is_in_ccdf_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2024: 5
+        in_ccdf_countable_income: 4_574
+        is_in_ccdf_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2024: 6
+        in_ccdf_countable_income: 5_245
+        is_in_ccdf_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2024: 6
+        in_ccdf_countable_income: 5_246
+        is_in_ccdf_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2024: 7
+        in_ccdf_countable_income: 5_918
+        is_in_ccdf_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2024: 7
+        in_ccdf_countable_income: 5_919
+        is_in_ccdf_enrolled: false
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2024: 8
+        in_ccdf_countable_income: 6_590
+        is_in_ccdf_enrolled: false
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2024: 8
+        in_ccdf_countable_income: 6_591
+        is_in_ccdf_enrolled: false
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2024: 9
+        in_ccdf_countable_income: 7_263
+        is_in_ccdf_enrolled: false
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2024: 9
+        in_ccdf_countable_income: 7_264
+        is_in_ccdf_enrolled: false
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2024: 10
+        in_ccdf_countable_income: 7_935
+        is_in_ccdf_enrolled: false
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2024: 10
+        in_ccdf_countable_income: 7_936
+        is_in_ccdf_enrolled: false
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2024: 11
+        in_ccdf_countable_income: 8_608
+        is_in_ccdf_enrolled: false
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2024: 11
+        in_ccdf_countable_income: 8_609
+        is_in_ccdf_enrolled: false
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2024: 12
+        in_ccdf_countable_income: 9_280
+        is_in_ccdf_enrolled: false
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2024: 12
+        in_ccdf_countable_income: 9_281
+        is_in_ccdf_enrolled: false
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2024: 13
+        in_ccdf_countable_income: 9_953
+        is_in_ccdf_enrolled: false
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2024: 13
+        in_ccdf_countable_income: 9_954
+        is_in_ccdf_enrolled: false
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2024: 14
+        in_ccdf_countable_income: 10_539
+        is_in_ccdf_enrolled: false
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2024: 14
+        in_ccdf_countable_income: 10_540
+        is_in_ccdf_enrolled: false
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2024: 15
+        in_ccdf_countable_income: 10_742
+        is_in_ccdf_enrolled: false
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2024: 15
+        in_ccdf_countable_income: 10_743
+        is_in_ccdf_enrolled: false
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2024: 16
+        in_ccdf_countable_income: 10_945
+        is_in_ccdf_enrolled: false
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2024: 16
+        in_ccdf_countable_income: 10_946
+        is_in_ccdf_enrolled: false
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2024: 17
+        in_ccdf_countable_income: 11_147
+        is_in_ccdf_enrolled: false
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2024: 17
+        in_ccdf_countable_income: 11_148
+        is_in_ccdf_enrolled: false
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2024: 18
+        in_ccdf_countable_income: 11_350
+        is_in_ccdf_enrolled: false
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2024: 18
+        in_ccdf_countable_income: 11_351
+        is_in_ccdf_enrolled: false
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2024: 19
+        in_ccdf_countable_income: 11_553
+        is_in_ccdf_enrolled: false
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2024: 19
+        in_ccdf_countable_income: 11_554
+        is_in_ccdf_enrolled: false
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2024: 20
+        in_ccdf_countable_income: 11_755
+        is_in_ccdf_enrolled: false
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2024: 20
+        in_ccdf_countable_income: 11_756
+        is_in_ccdf_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2024: IN
+      h2:
+        members: [p2]
+        state_code:
+          2024: IN
+      h3:
+        members: [p3]
+        state_code:
+          2024: IN
+      h4:
+        members: [p4]
+        state_code:
+          2024: IN
+      h5:
+        members: [p5]
+        state_code:
+          2024: IN
+      h6:
+        members: [p6]
+        state_code:
+          2024: IN
+      h7:
+        members: [p7]
+        state_code:
+          2024: IN
+      h8:
+        members: [p8]
+        state_code:
+          2024: IN
+      h9:
+        members: [p9]
+        state_code:
+          2024: IN
+      h10:
+        members: [p10]
+        state_code:
+          2024: IN
+      h11:
+        members: [p11]
+        state_code:
+          2024: IN
+      h12:
+        members: [p12]
+        state_code:
+          2024: IN
+      h13:
+        members: [p13]
+        state_code:
+          2024: IN
+      h14:
+        members: [p14]
+        state_code:
+          2024: IN
+      h15:
+        members: [p15]
+        state_code:
+          2024: IN
+      h16:
+        members: [p16]
+        state_code:
+          2024: IN
+      h17:
+        members: [p17]
+        state_code:
+          2024: IN
+      h18:
+        members: [p18]
+        state_code:
+          2024: IN
+      h19:
+        members: [p19]
+        state_code:
+          2024: IN
+      h20:
+        members: [p20]
+        state_code:
+          2024: IN
+      h21:
+        members: [p21]
+        state_code:
+          2024: IN
+      h22:
+        members: [p22]
+        state_code:
+          2024: IN
+      h23:
+        members: [p23]
+        state_code:
+          2024: IN
+      h24:
+        members: [p24]
+        state_code:
+          2024: IN
+      h25:
+        members: [p25]
+        state_code:
+          2024: IN
+      h26:
+        members: [p26]
+        state_code:
+          2024: IN
+      h27:
+        members: [p27]
+        state_code:
+          2024: IN
+      h28:
+        members: [p28]
+        state_code:
+          2024: IN
+      h29:
+        members: [p29]
+        state_code:
+          2024: IN
+      h30:
+        members: [p30]
+        state_code:
+          2024: IN
+      h31:
+        members: [p31]
+        state_code:
+          2024: IN
+      h32:
+        members: [p32]
+        state_code:
+          2024: IN
+      h33:
+        members: [p33]
+        state_code:
+          2024: IN
+      h34:
+        members: [p34]
+        state_code:
+          2024: IN
+      h35:
+        members: [p35]
+        state_code:
+          2024: IN
+      h36:
+        members: [p36]
+        state_code:
+          2024: IN
+      h37:
+        members: [p37]
+        state_code:
+          2024: IN
+      h38:
+        members: [p38]
+        state_code:
+          2024: IN
+      h39:
+        members: [p39]
+        state_code:
+          2024: IN
+      h40:
+        members: [p40]
+        state_code:
+          2024: IN
+  output:
+    # 150% of the 2024 guideline, sizes 1 to 13. From 14 people the chart's cap
+    # binds instead: 85% of the October 2023 state median income, rounded up to
+    # the next dollar.
+    in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: FSSA's chart effective March 31, 2024 holds enrolled families at every family size in June 2024.
+  period: 2024-06
+  input:
+    people:
+      p1:
+        age:
+          2024: 30
+      p2:
+        age:
+          2024: 30
+      p3:
+        age:
+          2024: 30
+      p4:
+        age:
+          2024: 30
+      p5:
+        age:
+          2024: 30
+      p6:
+        age:
+          2024: 30
+      p7:
+        age:
+          2024: 30
+      p8:
+        age:
+          2024: 30
+      p9:
+        age:
+          2024: 30
+      p10:
+        age:
+          2024: 30
+      p11:
+        age:
+          2024: 30
+      p12:
+        age:
+          2024: 30
+      p13:
+        age:
+          2024: 30
+      p14:
+        age:
+          2024: 30
+      p15:
+        age:
+          2024: 30
+      p16:
+        age:
+          2024: 30
+      p17:
+        age:
+          2024: 30
+      p18:
+        age:
+          2024: 30
+      p19:
+        age:
+          2024: 30
+      p20:
+        age:
+          2024: 30
+      p21:
+        age:
+          2024: 30
+      p22:
+        age:
+          2024: 30
+      p23:
+        age:
+          2024: 30
+      p24:
+        age:
+          2024: 30
+      p25:
+        age:
+          2024: 30
+      p26:
+        age:
+          2024: 30
+      p27:
+        age:
+          2024: 30
+      p28:
+        age:
+          2024: 30
+      p29:
+        age:
+          2024: 30
+      p30:
+        age:
+          2024: 30
+      p31:
+        age:
+          2024: 30
+      p32:
+        age:
+          2024: 30
+      p33:
+        age:
+          2024: 30
+      p34:
+        age:
+          2024: 30
+      p35:
+        age:
+          2024: 30
+      p36:
+        age:
+          2024: 30
+      p37:
+        age:
+          2024: 30
+      p38:
+        age:
+          2024: 30
+      p39:
+        age:
+          2024: 30
+      p40:
+        age:
+          2024: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2024: 1
+        in_ccdf_countable_income: 3_513
+        is_in_ccdf_enrolled: true
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2024: 1
+        in_ccdf_countable_income: 3_514
+        is_in_ccdf_enrolled: true
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2024: 2
+        in_ccdf_countable_income: 4_594
+        is_in_ccdf_enrolled: true
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2024: 2
+        in_ccdf_countable_income: 4_595
+        is_in_ccdf_enrolled: true
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2024: 3
+        in_ccdf_countable_income: 5_675
+        is_in_ccdf_enrolled: true
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2024: 3
+        in_ccdf_countable_income: 5_676
+        is_in_ccdf_enrolled: true
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2024: 4
+        in_ccdf_countable_income: 6_756
+        is_in_ccdf_enrolled: true
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2024: 4
+        in_ccdf_countable_income: 6_757
+        is_in_ccdf_enrolled: true
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2024: 5
+        in_ccdf_countable_income: 7_837
+        is_in_ccdf_enrolled: true
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2024: 5
+        in_ccdf_countable_income: 7_838
+        is_in_ccdf_enrolled: true
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2024: 6
+        in_ccdf_countable_income: 8_918
+        is_in_ccdf_enrolled: true
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2024: 6
+        in_ccdf_countable_income: 8_919
+        is_in_ccdf_enrolled: true
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2024: 7
+        in_ccdf_countable_income: 9_121
+        is_in_ccdf_enrolled: true
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2024: 7
+        in_ccdf_countable_income: 9_122
+        is_in_ccdf_enrolled: true
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2024: 8
+        in_ccdf_countable_income: 9_323
+        is_in_ccdf_enrolled: true
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2024: 8
+        in_ccdf_countable_income: 9_324
+        is_in_ccdf_enrolled: true
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2024: 9
+        in_ccdf_countable_income: 9_526
+        is_in_ccdf_enrolled: true
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2024: 9
+        in_ccdf_countable_income: 9_527
+        is_in_ccdf_enrolled: true
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2024: 10
+        in_ccdf_countable_income: 9_729
+        is_in_ccdf_enrolled: true
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2024: 10
+        in_ccdf_countable_income: 9_730
+        is_in_ccdf_enrolled: true
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2024: 11
+        in_ccdf_countable_income: 9_931
+        is_in_ccdf_enrolled: true
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2024: 11
+        in_ccdf_countable_income: 9_932
+        is_in_ccdf_enrolled: true
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2024: 12
+        in_ccdf_countable_income: 10_134
+        is_in_ccdf_enrolled: true
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2024: 12
+        in_ccdf_countable_income: 10_135
+        is_in_ccdf_enrolled: true
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2024: 13
+        in_ccdf_countable_income: 10_337
+        is_in_ccdf_enrolled: true
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2024: 13
+        in_ccdf_countable_income: 10_338
+        is_in_ccdf_enrolled: true
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2024: 14
+        in_ccdf_countable_income: 10_539
+        is_in_ccdf_enrolled: true
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2024: 14
+        in_ccdf_countable_income: 10_540
+        is_in_ccdf_enrolled: true
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2024: 15
+        in_ccdf_countable_income: 10_742
+        is_in_ccdf_enrolled: true
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2024: 15
+        in_ccdf_countable_income: 10_743
+        is_in_ccdf_enrolled: true
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2024: 16
+        in_ccdf_countable_income: 10_945
+        is_in_ccdf_enrolled: true
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2024: 16
+        in_ccdf_countable_income: 10_946
+        is_in_ccdf_enrolled: true
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2024: 17
+        in_ccdf_countable_income: 11_147
+        is_in_ccdf_enrolled: true
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2024: 17
+        in_ccdf_countable_income: 11_148
+        is_in_ccdf_enrolled: true
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2024: 18
+        in_ccdf_countable_income: 11_350
+        is_in_ccdf_enrolled: true
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2024: 18
+        in_ccdf_countable_income: 11_351
+        is_in_ccdf_enrolled: true
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2024: 19
+        in_ccdf_countable_income: 11_553
+        is_in_ccdf_enrolled: true
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2024: 19
+        in_ccdf_countable_income: 11_554
+        is_in_ccdf_enrolled: true
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2024: 20
+        in_ccdf_countable_income: 11_755
+        is_in_ccdf_enrolled: true
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2024: 20
+        in_ccdf_countable_income: 11_756
+        is_in_ccdf_enrolled: true
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2024: IN
+      h2:
+        members: [p2]
+        state_code:
+          2024: IN
+      h3:
+        members: [p3]
+        state_code:
+          2024: IN
+      h4:
+        members: [p4]
+        state_code:
+          2024: IN
+      h5:
+        members: [p5]
+        state_code:
+          2024: IN
+      h6:
+        members: [p6]
+        state_code:
+          2024: IN
+      h7:
+        members: [p7]
+        state_code:
+          2024: IN
+      h8:
+        members: [p8]
+        state_code:
+          2024: IN
+      h9:
+        members: [p9]
+        state_code:
+          2024: IN
+      h10:
+        members: [p10]
+        state_code:
+          2024: IN
+      h11:
+        members: [p11]
+        state_code:
+          2024: IN
+      h12:
+        members: [p12]
+        state_code:
+          2024: IN
+      h13:
+        members: [p13]
+        state_code:
+          2024: IN
+      h14:
+        members: [p14]
+        state_code:
+          2024: IN
+      h15:
+        members: [p15]
+        state_code:
+          2024: IN
+      h16:
+        members: [p16]
+        state_code:
+          2024: IN
+      h17:
+        members: [p17]
+        state_code:
+          2024: IN
+      h18:
+        members: [p18]
+        state_code:
+          2024: IN
+      h19:
+        members: [p19]
+        state_code:
+          2024: IN
+      h20:
+        members: [p20]
+        state_code:
+          2024: IN
+      h21:
+        members: [p21]
+        state_code:
+          2024: IN
+      h22:
+        members: [p22]
+        state_code:
+          2024: IN
+      h23:
+        members: [p23]
+        state_code:
+          2024: IN
+      h24:
+        members: [p24]
+        state_code:
+          2024: IN
+      h25:
+        members: [p25]
+        state_code:
+          2024: IN
+      h26:
+        members: [p26]
+        state_code:
+          2024: IN
+      h27:
+        members: [p27]
+        state_code:
+          2024: IN
+      h28:
+        members: [p28]
+        state_code:
+          2024: IN
+      h29:
+        members: [p29]
+        state_code:
+          2024: IN
+      h30:
+        members: [p30]
+        state_code:
+          2024: IN
+      h31:
+        members: [p31]
+        state_code:
+          2024: IN
+      h32:
+        members: [p32]
+        state_code:
+          2024: IN
+      h33:
+        members: [p33]
+        state_code:
+          2024: IN
+      h34:
+        members: [p34]
+        state_code:
+          2024: IN
+      h35:
+        members: [p35]
+        state_code:
+          2024: IN
+      h36:
+        members: [p36]
+        state_code:
+          2024: IN
+      h37:
+        members: [p37]
+        state_code:
+          2024: IN
+      h38:
+        members: [p38]
+        state_code:
+          2024: IN
+      h39:
+        members: [p39]
+        state_code:
+          2024: IN
+      h40:
+        members: [p40]
+        state_code:
+          2024: IN
+  output:
+    # The Max SMI column, sizes 1 to 20: 85% of the October 2023 state median
+    # income, rounded up to the next dollar.
+    in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
