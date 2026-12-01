@@ -31,7 +31,10 @@ class dc_power_head_or_spouse_eligible(Variable):
 
         # Parent of a minor child and experienced domestic violence (4-205.72a (a)(2)(A))(not modeled)
         # Pregnant or parenting teen under 19 (4-205.72a(a)(3))
-        teen_parent = (is_pregnant | is_parent) & (age < p.younger)
+        # Use secondary-school enrollment for high school or GED enrollment.
+        # There is no separate GED input.
+        in_school = person("is_in_secondary_school", period)
+        teen_parent = (is_pregnant | is_parent) & (age < p.younger) & in_school
 
         # Parent or caretaker who is 60 years of age or older (4-205.72a (a)(5))
 

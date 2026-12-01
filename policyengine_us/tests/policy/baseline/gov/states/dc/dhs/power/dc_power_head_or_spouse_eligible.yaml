@@ -28,7 +28,7 @@
   output:
     dc_power_head_or_spouse_eligible: [true, true, false]
 
-- name: Case 2, spouse is pregnant.  
+- name: Case 2, pregnant spouse attends high school.
   period: 2023-01
   absolute_error_margin: 0.5
   input:
@@ -40,6 +40,7 @@
         age: 18
         is_tax_unit_spouse: true
         is_pregnant: true
+        is_in_secondary_school: true
       person3: 
         age: 3
         is_tax_unit_dependent: true
@@ -82,3 +83,17 @@
         state_code: DC
   output:
     dc_power_head_or_spouse_eligible: [true, false, false]
+
+- name: Pregnant teen outside secondary school is ineligible for POWER.
+  # Age 18 is below 19, but school enrollment is required.
+  # No eligibility route applies, so the $504 standard yields $0 in POWER.
+  period: 2026-01
+  input:
+    age: 18
+    is_pregnant: true
+    is_in_secondary_school: false
+    state_code: DC
+  output:
+    dc_power_head_or_spouse_eligible: false
+    dc_power_eligible: false
+    dc_power: 0

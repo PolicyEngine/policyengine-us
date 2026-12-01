@@ -7,14 +7,15 @@
   output:
     dc_tanf_income_eligible: true
 
-- name: Household with income equals need standard is eligible.
+- name: Household with income equal to the payment standard is ineligible.
+  # $1 in countable income equals the $1 payment standard.
   period: 2023
   input:
     state_code: DC
     dc_tanf_standard_payment: 1
     dc_tanf_countable_income: 1
   output:
-    dc_tanf_income_eligible: true
+    dc_tanf_income_eligible: false
 
 - name: Household with income exceeding need standard is ineligible.
   period: 2023
@@ -24,3 +25,66 @@
     dc_tanf_countable_income: 2
   output:
     dc_tanf_income_eligible: false
+
+- name: Pension income equal to the payment standard disqualifies POWER.
+  # The $7,548 annual pension gives $629 per month with no deductions.
+  # $629 equals the two-person standard, so eligibility fails and POWER is $0.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        pension_income: {2026: 7_548}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+    spm_units:
+      household:
+        members: [parent, child]
+    tax_units:
+      household:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: DC}
+  output:
+    dc_tanf_countable_income: 629
+    dc_tanf_standard_payment: 629
+    dc_tanf_income_eligible: false
+    dc_power_eligible: false
+    dc_power: 0
+
+- name: Pension income equal to the payment standard disqualifies a TANF applicant.
+  # $7,548 / 12 = $629 with no deductions. A two-person unit with net
+  # income equal to the $629 standard is ineligible and receives $0.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        pension_income: {2026: 7_548}
+        weekly_hours_worked: {2026: 30}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+    spm_units:
+      household:
+        members: [parent, child]
+    tax_units:
+      household:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: DC}
+  output:
+    dc_tanf_countable_income: 629
+    dc_tanf_standard_payment: 629
+    dc_tanf_income_eligible: false
+    dc_tanf_eligible: false
+    dc_tanf: 0

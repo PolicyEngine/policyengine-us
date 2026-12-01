@@ -57,3 +57,40 @@
         state_code: DC
   output:
     dc_power_has_disqualifying_benefits: false
+
+- name: April TANF receipt only disqualifies POWER in April.
+  # In January, there is no disqualifying benefit and $629 - $0 = $629.
+  # In April, $100 of TANF disqualifies the household, so POWER is $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+    spm_units:
+      household:
+        members: [parent, child]
+        dc_tanf:
+          2026-01: 0
+          2026-04: 100
+    tax_units:
+      household:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: DC}
+  output:
+    dc_power_has_disqualifying_benefits:
+      2026-01: false
+      2026-04: true
+    dc_power_eligible:
+      2026-01: true
+      2026-04: false
+    dc_power:
+      2026-01: 629
+      2026-04: 0
