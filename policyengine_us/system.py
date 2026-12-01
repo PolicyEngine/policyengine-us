@@ -157,7 +157,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
     auto_carry_over_input_variables = True
-    source_input_variables = DATASET_SOURCE_INPUTS
+    source_input_variables = DATASET_SOURCE_INPUTS | {"county", "county_str"}
     basic_inputs = [
         "state_name",
         "employment_income",
@@ -512,14 +512,14 @@ def _rebuild_baseline_branch(simulation):
     """Branch a reformed simulation's baseline again, after the moves.
 
     Core branches the baseline while it constructs a reformed simulation,
-    before the wrappers move inputs and backfill ``state_code``. The branch
+    before the wrappers move inputs. The branch
     therefore kept ``employment_income`` and ``weekly_hours_worked`` as
     inputs, left ``employment_income_before_lsr`` and
     ``weekly_hours_worked_before_lsr`` empty, and kept the stale
     ``input_variables``. Its TANF counted no earnings, and the baseline
     marginal tax rate that labor supply responses compare against erased
-    pre-response wages. Branching again from the simulation, as core's
-    ``subsample`` does, gives the baseline the same inputs as the reform.
+    pre-response wages. Branching again gives the baseline the moved inputs.
+    Geography reconciliation then uses each arm's own formulas.
     """
     baseline = simulation.branches.pop("baseline", None)
     if baseline is None:
@@ -556,19 +556,30 @@ def _backfill_state_code_from_str(simulation):
     with any supplied ``state_fips``.
     """
     state_code = simulation.get_holder("state_code")
-    if state_code.get_known_periods():
+    if state_code.get_input_periods(simulation.branch_name):
         # An explicit state_code (e.g. from a dataset or situation) wins.
         return
     state_code_str = simulation.get_holder("state_code_str")
-    for known_period in state_code_str.get_known_periods():
-        array = state_code_str.get_array(known_period)
+    state_periods = (
+        simulation.get_holder("state_fips").get_input_periods(simulation.branch_name)
+        if simulation.is_over_dataset
+        else ()
+    )
+    for known_period in state_code_str.get_input_periods(simulation.branch_name):
+        if any(period.start <= known_period.start for period in state_periods):
+            continue
+        array = state_code_str.get_array(known_period, simulation.branch_name)
         simulation.set_input("state_code", known_period, StateCode.encode(array))
-        state_code_str.delete_arrays(known_period)
+        for branch in simulation._get_visible_branch_names():
+            state_code_str.delete_arrays(known_period, branch)
 
 
 def _prepare_geography_inputs(simulation):
     reconcile_geography_with_state(simulation)
-    _backfill_state_code_from_str(simulation)
+    for arm in (simulation, simulation.baseline):
+        if arm is not None:
+            _backfill_state_code_from_str(arm)
+            _sync_input_variables(arm)
 
 
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
@@ -614,9 +625,8 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        _prepare_geography_inputs(self)
-        _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        _prepare_geography_inputs(self)
 
 
 def _download_or_explain(dataset_str, download):
@@ -841,9 +851,8 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        _prepare_geography_inputs(self)
-        _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        _prepare_geography_inputs(self)
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

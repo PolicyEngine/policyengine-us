@@ -26,6 +26,7 @@ import pandas as pd
 from policyengine_us.model_api import STATES
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
+    map_county_string_to_enum,
 )
 from policyengine_us.variables.household.demographic.geographic.county.county import (
     county_input_period,
@@ -38,6 +39,9 @@ from policyengine_us.variables.household.demographic.geographic.county.first_cou
 )
 from policyengine_us.variables.household.demographic.geographic.state_name import (
     STATE_NAME_BY_FIPS,
+)
+from policyengine_us.variables.household.demographic.geographic.state_group import (
+    StateGroup,
 )
 
 STATE_LABELS = ("state_code", "state_name", "state_code_str")
@@ -70,7 +74,7 @@ OTHER_LOCAL_GEOGRAPHY = (
 )
 # A stored value hides its variable's formula, so a stored copy of what the
 # model derives from local geography goes with that geography, and one of what
-# it derives from the state goes whenever state_fips is in force.
+# it derives from the state goes if it disagrees with state_fips.
 DERIVED_FROM_LOCAL_GEOGRAPHY = (
     "in_ny_mctd_zone_2",
     "in_nyc",
@@ -194,38 +198,95 @@ def _align_state_labels(simulation, states):
     return corrected
 
 
-def _drop_stored_state_results(simulation, states):
-    """Remove stored copies of what the model derives from the state."""
+def _delete_geography_input(simulation, name, period):
+    holder = simulation.get_holder(name)
+    for branch in simulation._get_visible_branch_names():
+        holder.delete_arrays(period, branch)
+
+
+def _drop_stale_state_results(simulation, states):
+    """Let formulas run when a stored result disagrees with the state."""
     for name in DERIVED_FROM_STATE:
-        for period in _stored(simulation, name):
-            if _in_force(states, period) is not None:
-                simulation.get_holder(name).delete_arrays(
-                    period, simulation.branch_name
+        for period, values in _stored(simulation, name).items():
+            state = _in_force(states, period)
+            if state is None:
+                continue
+            code = STATE_CODE_LOOKUP[state]
+            if name in STATES:
+                expected = code == name
+            elif name in ("state_group", "state_group_str"):
+                expected = np.where(
+                    np.isin(code, list(StateGroup.__members__)), code, "CONTIGUOUS_US"
                 )
+            elif name == "first_county_in_state":
+                expected = _fallback_counties(code)
+            else:
+                entity = simulation.get_holder(name).variable.entity.key
+                person_values = simulation.household.project(
+                    state if name == "spm_unit_state_fips" else code
+                )
+                expected = simulation.populations[entity].value_from_first_person(
+                    person_values
+                )
+            if not np.array_equal(_as_text(values), expected):
+                _delete_geography_input(simulation, name, period)
 
 
-def _align_local_geography(simulation, inputs, period, outside, state):
-    """Keep original observations wherever they agree with the state."""
+def _fallback_counties(codes):
     first_counties = first_county_by_state()
+    return np.array([first_counties.get(code, County.UNKNOWN).name for code in codes])
+
+
+@lru_cache(maxsize=1)
+def _county_names_by_fips():
+    counties = load_county_fips_dataset()
+    encoded = map_county_string_to_enum(counties["county_name"], counties["state"])
+    return pd.Series(
+        np.asarray(County._member_names_)[encoded], index=counties["county_fips"]
+    )
+
+
+def _county_replacements(inputs, period, state, masks):
+    """Find an agreeing county observation before using a state fallback."""
+    observed = np.full(len(state), "UNKNOWN", dtype=object)
+    fips = _read_at("county_fips", inputs["county_fips"], period)
+    if fips is not None:
+        known = pd.Series(_as_text(fips)).astype(str).map(_county_names_by_fips())
+        observed = (
+            known.where(~masks["county_fips"]).fillna("UNKNOWN").to_numpy(copy=True)
+        )
+    for name in reversed(COUNTY_NAMES):
+        values = _read_at(name, inputs[name], period)
+        if values is not None:
+            text = _as_text(values)
+            known = pd.Series(text).isin(County.__members__) & (text != "UNKNOWN")
+            observed = np.where(known & ~masks[name], text, observed)
+    missing = observed == "UNKNOWN"
+    observed[missing] = _fallback_counties(STATE_CODE_LOOKUP[state[missing]])
+    return observed, missing
+
+
+def _align_local_geography(simulation, inputs, period, outside, state, masks):
+    """Keep original observations wherever they agree with the state."""
+    counties, missing = _county_replacements(inputs, period, state, masks)
     for name, arrays in inputs.items():
         if name in DERIVED_FROM_LOCAL_GEOGRAPHY:
             continue
         values = _read_at(name, arrays, period)
+        rows = masks.get(name, outside)
         if name == "county_is_imputed":
-            replaced = outside if values is None else values | outside
+            imputed = outside & missing
+            replaced = imputed if values is None else values | imputed
         elif values is None:
             continue
         elif name in COUNTY_NAMES:
             # The stored value overrides the county formula's fallback.
             replaced = _as_text(values)
-            replaced[outside] = [
-                first_counties.get(code, County.UNKNOWN).name
-                for code in STATE_CODE_LOOKUP[state[outside]]
-            ]
+            replaced[rows] = counties[rows]
         else:
             variable = simulation.tax_benefit_system.get_variable(name)
             replaced = np.array(values, copy=True)
-            replaced[outside] = variable.default_value
+            replaced[rows] = variable.default_value
         current = _read_at(name, _stored(simulation, name), period)
         if name == "county":
             current = None if current is None else _as_text(current)
@@ -239,7 +300,7 @@ def _align_local_geography(simulation, inputs, period, outside, state):
             values = inputs[name].get(period)
             if values is None:
                 continue
-            simulation.get_holder(name).delete_arrays(period, simulation.branch_name)
+            _delete_geography_input(simulation, name, period)
             if not outside.all():
                 calculated = simulation.calculate(name, period)
                 simulation.set_input(
@@ -250,7 +311,7 @@ def _align_local_geography(simulation, inputs, period, outside, state):
 def _reconcile(simulation, states):
     """Apply ``state_fips`` to one simulation and report what changed."""
     corrected_labels = _align_state_labels(simulation, states)
-    _drop_stored_state_results(simulation, states)
+    _drop_stale_state_results(simulation, states)
     inputs = {
         name: _stored(simulation, name)
         for name in dict.fromkeys(
@@ -267,6 +328,18 @@ def _reconcile(simulation, states):
     periods = set(states)
     for arrays in inputs.values():
         periods.update(arrays)
+    # Preserve what earlier years read if the latest observation is about
+    # to be replaced. The loop still checks the copy against each year's state.
+    county = inputs["county"]
+    first_state = min(states, key=lambda period: period.start, default=None)
+    if (
+        county
+        and first_state is not None
+        and first_state.start < min(period.start for period in county)
+    ):
+        latest = county_input_period(county)
+        if _outside_state("county", county[latest], _in_force(states, latest)).any():
+            simulation.set_input("county", first_state, _as_text(county[latest]))
     forgotten = {}
     conflicting = set()
     previously_outside = False
@@ -275,10 +348,12 @@ def _reconcile(simulation, states):
         if state is None:
             continue
         outside = np.zeros(len(state), dtype=bool)
+        masks = {}
         for name in STATE_NAMING_GEOGRAPHY:
             values = _read_at(name, inputs[name], period)
             if values is not None:
                 contradicts = _outside_state(name, values, state)
+                masks[name] = contradicts
                 if contradicts.any():
                     conflicting.add(name)
                 outside |= contradicts
@@ -286,7 +361,7 @@ def _reconcile(simulation, states):
         if count:
             forgotten[period] = count
         if count or previously_outside:
-            _align_local_geography(simulation, inputs, period, outside, state)
+            _align_local_geography(simulation, inputs, period, outside, state, masks)
         previously_outside = bool(count)
     return corrected_labels, conflicting, forgotten
 
@@ -348,8 +423,7 @@ def reconcile_geography_with_state(simulation):
     """Make a dataset simulation's geography agree with its ``state_fips``.
 
     Call this once the dataset has loaded, and before anything is calculated.
-    A reform's baseline gets the same treatment. Geography the reconciliation
-    rewrites stays recorded as an input, so an export of the simulation holds it.
+    Reconcile each reform arm after its baseline branch has been built.
     """
     if not simulation.is_over_dataset:
         return
@@ -384,6 +458,7 @@ def reconcile_geography_with_state(simulation):
             f"state_fips puts up to {max(forgotten.values()):,} of {households:,} "
             f"household(s) outside the {', '.join(sorted(conflicting))} read "
             f"for {_span(forgotten)}. That local geography is unknown for those "
-            "households, so county-keyed rules use the first county in the "
-            'state, and SPM thresholds need spm={"geography_kind": "national"}.'
+            "households. County-keyed rules use the first county in the state "
+            "when no county is known. Without a valid county_fips, use "
+            'spm={"geography_kind": "national"} for SPM thresholds.'
         )
