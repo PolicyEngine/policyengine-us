@@ -106,3 +106,30 @@
   output:
     # Per COMAR 07.03.17.09 and 8 USC 1641, must be citizen or qualified alien
     md_tca_eligible: false
+
+- name: A case is ineligible when countable income equals the grant standard.
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age:
+          "2025": 30
+        taxable_pension_income:
+          "2025": 7_152
+      child:
+        age:
+          "2025": 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        state_code:
+          "2025": MD
+  output:
+    # $7,152 / 12 = $596, equal to the two-person standard.
+    md_tca_countable_income: 596
+    md_tca_maximum_benefit: 596
+    md_tca_eligible: false
+    # $596 less $596 leaves a $0 grant.
+    md_tca: 0

@@ -43,3 +43,31 @@
     # Max table size is 21, so use main[21] + additional * (22 - 21)
     # 2_983 + 136 * 1 = 3_119
     md_tca_maximum_benefit: 3_119
+
+- name: A citizen child qualifies for a one-person grant with an undocumented parent.
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age:
+          "2025": 30
+        immigration_status:
+          "2025": UNDOCUMENTED
+      child:
+        age:
+          "2025": 5
+        immigration_status:
+          "2025": CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        state_code:
+          "2025": MD
+  output:
+    # Two household members less the excluded parent gives a $339 standard.
+    md_tca_maximum_benefit: 339
+    md_tca_eligible: true
+    # $339 less $0 in countable income.
+    md_tca: 339

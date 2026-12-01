@@ -6557,6 +6557,37 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify contemporaneous versions and precise years for the report editions.
+- id: us-md:tca-income-equals-grant-standard
+  program: md-tca
+  years:
+    from: 2022
+    type: calendar
+    note: The model applies the case decision from December 2022.
+  question: Is a Maryland Temporary Cash Assistance case eligible when net countable income equals the grant standard?
+  sources:
+  - kind: regulation
+    citation: COMAR 07.03.03.11 A
+    url: https://dsd.maryland.gov/regulations/Pages/07.03.03.11.aspx
+  - kind: regulation
+    citation: COMAR 07.03.03.13 E(1) and E(2)
+    url: https://dsd.maryland.gov/regulations/Pages/07.03.03.13.aspx
+  - kind: manual
+    citation: Maryland Temporary Cash Assistance Manual 903.3 B, page 4
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc
+  - kind: manual
+    citation: Maryland Temporary Cash Assistance Manual 904.3 C(2), page 2
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0904%20Deductions%20and%20Expenses%20rev%2011.22.1.doc
+  readings:
+    statute: COMAR .11 A disqualifies cases above the grant standard. A case at the standard passes that screen.
+    other: The DHS manual directs denial or closure when net countable income meets or exceeds the standard.
+  example: In December 2025 a two-person unit with $596 of net countable income is ineligible and receives $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/md/tca/eligibility/md_tca_eligible.py
+    prs: []
+  state: ruled
+  note: The regulatory disqualifier and minimum payment rule leave the case decision at equality open. The model follows the manual for that decision.
 - id: us-md:unmarried-childless-eitc-filing-status
   program: income-tax
   question: Does the statutory term individual permit married separate filers, or may instructions limit this Maryland
