@@ -1,0 +1,75 @@
+- name: Three-person payment standard rises in October 2026
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+      child_1:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+      child_2:
+        age: {2026: 7}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: &three_members [parent, child_1, child_2]
+    tax_units:
+      tax_unit:
+        members: *three_members
+    households:
+      household:
+        members: *three_members
+        state_code: {2026: NM}
+  output:
+    nm_works_maximum_benefit:
+      2026-09: 549
+      2026-10: 550
+    nm_works:
+      2026-09: 549 # $549 - $0 = $549
+      2026-10: 550 # $550 - $0 = $550
+
+- name: Nine-person payment standard includes the additional person amount
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+      child_1:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+      child_2:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+      child_3:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      child_4:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+      child_5:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+      child_6:
+        age: {2026: 7}
+        is_tax_unit_dependent: {2026: true}
+      child_7:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+      child_8:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: &nine_members [parent, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+    tax_units:
+      tax_unit:
+        members: *nine_members
+    households:
+      household:
+        members: *nine_members
+        state_code: {2026: NM}
+  output:
+    nm_works_maximum_benefit: 1_246 # $1,134 + (9 - 8) × $112 = $1,246
+    nm_works: 1_246 # $1,246 - $0 = $1,246
