@@ -1,0 +1,13 @@
+description: Connecticut updates its TFA need and payment standards using the current year's federal poverty guideline in this month. Zero retains the general TANF guideline schedule for statewide standards.
+values:
+  1997-01-01: 0
+  2025-03-01: 3
+metadata:
+  unit: month
+  period: month
+  label: Connecticut TFA standards update month
+  reference:
+    - title: Connecticut DSS Program Standards Chart, TFA standards effective March 1, 2025
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart.pdf#page=1
+    - title: Connecticut DSS Program Standards Chart, TFA standards effective March 1, 2026
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf#page=1

@@ -2,13 +2,19 @@ description: Connecticut requires recipients' countable unearned income to be be
 
 values:
   1997-01-01: false
-  2020-10-01: true
+  2011-10-01: true
 
 metadata:
   unit: bool
   period: month
   label: Connecticut TFA recipient unearned income test
   reference:
+    - title: Connecticut TANF State Plan 2011–2014, Objective Criteria
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/tanfplan033114.pdf?rev=bf6e83ad05ba4e6b99d235ab71d83b76&hash=AA208D54BB68E5E9EE87E3F3D97D9E25#page=72
+    - title: Connecticut TANF State Plan 2014–2017, Objective Criteria
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/tanfplan2015.pdf?rev=c9bd08500ab146e1a44e69e6d56b254d&hash=4FAD852B2A77898F896168A89AEE9F21#page=55
+    - title: Connecticut TANF State Plan 2018–2020, Objective Criteria
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/cttanfplan.pdf?rev=b86137e125474e028f685a34ccbb478b&hash=2FAA6D639D5AD448B16DEF5DB39F8B9E#page=47
     - title: State of Connecticut TANF State Plan 2021-2023, Objective Criteria
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/ct-tanf-plan-2021-2023--draft.pdf#page=46
     - title: State of Connecticut TANF State Plan 2024-2026, Objective Criteria

@@ -1,6 +1,6 @@
 # Tests for CT TFA income eligibility
 # From October 2023, applicants need countable income below the standard of need.
-# From October 2020, recipients need countable unearned income below that standard.
+# Recipients in modeled years need countable unearned income below the standard of need.
 # Existing recipients 2024+: gross earned income <= 230% FPG
 # Existing recipients pre-2024: gross earned income <= 100% FPG
 
@@ -150,7 +150,6 @@
       family:
         members: [parent, child]
         is_tanf_enrolled: false
-        ct_tfa_need_standard: 970
     tax_units:
       family:
         members: [parent, child]
@@ -210,7 +209,6 @@
       family:
         members: [parent, child]
         is_tanf_enrolled: true
-        ct_tfa_need_standard: 970
     tax_units:
       family:
         members: [parent, child]
@@ -252,3 +250,127 @@
     # $6,000 in savings equals the inclusive $6,000 limit.
     ct_tfa_countable_income_at_application: 0
     ct_tfa_resources_eligible: true
+
+- name: January applicant just below the published need standard
+  period: 2026-01
+  input:
+    state_code: CT
+    spm_unit_size: 2
+    ct_tfa_countable_income_at_application: 969.50
+  output:
+    # $969.50 < $970.
+    ct_tfa_income_eligible: true
+
+- name: January recipient just below the published need standard
+  period: 2026-01
+  input:
+    state_code: CT
+    spm_unit_size: 2
+    is_tanf_enrolled: true
+    ct_tfa_countable_unearned_income: 969.50
+  output:
+    # $969.50 < $970.
+    ct_tfa_income_eligible: true
+
+- name: March applicant below the new standard and above the old one
+  period: 2026-03
+  input:
+    state_code: {2026: CT}
+    spm_unit_size: {2026: 2}
+    ct_tfa_countable_income_at_application: 980
+  output:
+    # $970 < $980 < $993.
+    ct_tfa_income_eligible: true
+
+- name: March recipient below the new standard and above the old one
+  period: 2026-03
+  input:
+    state_code: {2026: CT}
+    spm_unit_size: {2026: 2}
+    is_tanf_enrolled: true
+    ct_tfa_countable_unearned_income: 980
+  output:
+    # $970 < $980 < $993.
+    ct_tfa_income_eligible: true
+
+- name: Recipient at the need threshold under the 2014–2017 plan
+  period: 2017-01
+  input:
+    state_code: CT
+    is_tanf_enrolled: true
+    ct_tfa_need_standard: 700
+    ct_tfa_countable_unearned_income: 700
+  output:
+    # $700 equals the supplied standard, so it fails the strict comparison.
+    ct_tfa_income_eligible: false
+
+- name: October 2020 Region B recipient at the published regional need standard
+  period: 2020-10
+  input:
+    state_code: {2020: CT}
+    spm_unit_size: {2020: 2}
+    is_tanf_enrolled: true
+    tanf_fpg: 1_500
+    ct_tfa_countable_unearned_income: 627
+  output:
+    # UPM 8562.15 A.6 lists $627 for a two-person unit in Region B.
+    # $627 equals that standard. The later FPG calculation gives $825.
+    ct_tfa_need_standard: 627
+    ct_tfa_income_eligible: false
+
+- name: Child-only recipient excludes a nonrecipient guardian's unearned income
+  period: 2026-01
+  input:
+    people:
+      guardian:
+        age: 62
+        is_parent: false
+        ct_tfa_nonrecipient_caretaker: true
+        social_security: 12_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [guardian, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [guardian, child]
+    households:
+      home:
+        members: [guardian, child]
+        state_code: CT
+  output:
+    # The guardian's $12,000 / 12 = $1,000 is excluded.
+    # The child has $0 countable unearned income and passes the need test.
+    ct_tfa_countable_unearned_income: 0
+    ct_tfa_income_eligible: true
+
+- name: Recipient counts the unearned income of a caretaker receiving assistance
+  period: 2026-01
+  input:
+    people:
+      guardian:
+        age: 62
+        ct_tfa_nonrecipient_caretaker: false
+        social_security: 7_800
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 4_200
+    spm_units:
+      family:
+        members: [guardian, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [guardian, child]
+    households:
+      home:
+        members: [guardian, child]
+        state_code: CT
+  output:
+    # $7,800 / 12 + $4,200 / 12 = $650 + $350 = $1,000, above $970.
+    ct_tfa_countable_unearned_income: 1_000
+    ct_tfa_income_eligible: false
