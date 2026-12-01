@@ -10,7 +10,7 @@ Kansas: Before 2024, count one ordinary exemption per filer who cannot be claime
 Louisiana: Neutralize dependent exemptions
 Maryland: Keep the filers’ own exemptions, including $3,200 for a low-income single filer who can be claimed.
 Massachusetts: Remove the dependent exemption structure from `ma_income_tax_exemption_threshold`
-Michigan: Keep the filers’ own exemptions and the qualified disabled veteran allowance. Remove dependent exemptions that the claimant filing exception restores.
+Michigan: Keep the filers’ own exemptions and the special disability and qualified disabled veteran allowances. Remove ordinary dependent exemptions that the claimant filing exception restores.
 Minnesota: Neutralize dependent exemptions
 Mississippi: Neutralize dependent exemptions
 Montana: Neutralize the dependent exemptions person
@@ -24,7 +24,7 @@ Oklahoma: Remove the dependents from the total exemptions
 Rhode Island: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
 South Carolina: Neutralize dependent exemptions
 Utah: Neutralize the personal exemption amount
-Vermont: Remove the dependents from the personal exemptions, counting `head_spouse_count_not_dependent_elsewhere`
+Vermont: Keep the taxpayer’s exemption when eligible. On a joint return, also keep the spouse’s exemption when eligible.
 Virginia: Only apply the personal exemptions to a head or spouse who cannot be claimed as a dependent
 West Virginia: Keep $2,000 per independent filer and $500 per filer who can be claimed as a dependent.
 Wisconsin: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`

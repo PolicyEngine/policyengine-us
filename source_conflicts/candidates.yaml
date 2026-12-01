@@ -9427,8 +9427,35 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10134
   state: unreviewed
-  note: The model defaults to general dependency eligibility when the filer does not supply credit-specific
-    eligibility on the other return.
+  note: The default uses general dependency eligibility and taxpayer identification when the filer does not
+    supply credit-specific eligibility on the other return.
+- id: us-ne:personal-exemption-credit-dependent-count
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Nebraska count a dependent when the federal child or dependent credit is fully phased out?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 77-2716.01(1)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: instructions
+    citation: 2025 Nebraska Form 1040N booklet, line 4c, PDF page 12
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+  readings:
+    statute: Count federal child and dependent credits taken on the return.
+    other: Count dependents who qualify for either credit before the federal phaseout or tax-liability limit.
+  example: In 2025 a head of household with $1 million in wages and one qualifying child receives $171
+    under the statute and $342 under the eligibility reading of the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: Schedule 8812 reports a combined credit. The model counts credit-eligible dependents when the
+    federal return takes any of that credit.
 - id: us-nh:fanf-resource-limit-equality
   program: tanf
   years:

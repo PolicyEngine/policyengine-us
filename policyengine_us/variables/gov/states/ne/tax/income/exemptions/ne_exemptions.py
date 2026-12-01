@@ -30,10 +30,12 @@ class ne_exemptions(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ne.tax.income.exemptions
         filer_count = ne_personal_exemption_filer_count(tax_unit, period)
-        # Form 1040N line 4c counts dependents who qualify for either credit
-        # on this return. Use the individual federal entitlement before
-        # the tax unit's phaseout and liability limits.
-        dependents_with_credits = tax_unit.sum(
+        # Schedule 8812 lists eligible dependents and reports a combined
+        # credit. Use those counts only if the return takes a federal credit.
+        eligible_dependents = tax_unit.sum(
             tax_unit.members("ctc_individual_maximum", period) > 0
+        )
+        dependents_with_credits = eligible_dependents * (
+            tax_unit("ctc_value", period) > 0
         )
         return (filer_count + dependents_with_credits) * p.amount

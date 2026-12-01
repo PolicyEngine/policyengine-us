@@ -240,16 +240,16 @@ def create_repeal_state_dependent_exemptions() -> Reform:
         unit = USD
         definition_period = YEAR
         defined_for = StateCode.VT
-        reference = "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2022.pdf"
+        reference = "https://legislature.vermont.gov/statutes/section/32/151/05811"
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.vt.tax.income.exemption
-            # The filers' own exemptions: one for each head or spouse who
-            # cannot be claimed as a dependent, whichever spouse is head.
-            eligible_count = tax_unit(
-                "head_spouse_count_not_dependent_elsewhere", period
-            )
-            return eligible_count * p.personal
+            eligible_head = ~tax_unit("head_is_dependent_elsewhere", period)
+            eligible_spouse = ~tax_unit("spouse_is_dependent_elsewhere", period)
+            is_joint = tax_unit("tax_unit_is_joint", period)
+            return (
+                eligible_head.astype(int) + (eligible_spouse & is_joint)
+            ) * p.personal
 
     class va_personal_exemption_person(Variable):
         value_type = float

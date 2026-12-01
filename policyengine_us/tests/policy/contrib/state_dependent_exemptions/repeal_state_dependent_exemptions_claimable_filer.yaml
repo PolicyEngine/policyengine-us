@@ -1526,3 +1526,31 @@
     # The baseline counts the spouse and child. The repeal counts only the
     # spouse, so the potential personal credit is 1 × $110.
     de_personal_credit_potential: 110
+
+- name: Vermont - a separate return keeps the taxpayer exemption only
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    tax_units: {tax_unit: {members: [head, spouse], filing_status: SEPARATE}}
+    households: {household: {members: [head, spouse], state_code: VT}}
+  output:
+    # 32 V.S.A. § 5811(21)(C)(i): one taxpayer × $5,300 = $5,300.
+    vt_personal_exemptions: 5_300
+
+- name: Nebraska - a claimable filer with no TIN keeps the own credit under repeal
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    age: 20
+    state_code: NE
+    claimable_as_dependent_on_another_return: true
+    has_tin: false
+    ssn_card_type: NONE
+  output:
+    # No TIN means no federal credit elsewhere. One filer × $171 = $171.
+    ne_exemptions: 171
