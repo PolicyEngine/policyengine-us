@@ -1,3 +1,31 @@
+## [2.160.0] - 2026-12-01
+
+### Added
+
+- Use named northern utilities, Avista gas and Rocky Mountain Power provider columns for Idaho LIHEAP heating benefits and historical heating-cost estimates.
+
+
+## [2.159.0] - 2026-12-01
+
+### Added
+
+- Add a Rhode Island LIHEAP electricity provider input (`ri_liheap_electricity_provider`) and exclude Block Island and Clear River electric accounts from the utility enhancement.
+
+
+## [2.158.1] - 2026-12-01
+
+### Changed
+
+- Alaska Heating Assistance Program community heating points now fall back to `zip_code`, and then to the borough or census area from `county`, for a household with no listed `place_fips`.
+
+
+## [2.158.0] - 2026-12-01
+
+### Added
+
+- Add `liheap_eligible`, a national output that is true when a household is eligible for its state's regular LIHEAP heating or cooling benefit, with `ak_hap_eligible` for Alaska and `wv_lieap_eligible` for West Virginia.
+
+
 ## [2.157.1] - 2026-12-01
 
 ### Fixed
