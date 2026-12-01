@@ -487,10 +487,10 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         filer_gross = filer_premiums + sum(other)
         supplied = case["subtotal_mode"] != "derived"
         # Caller subtotals are independent of their component inputs and SE
-        # deduction. New Mexico uses the supplied amount, while North Dakota
-        # includes dependent premiums.
+        # deduction. North Dakota restores dependent premiums only on
+        # the computed path; the supplied path uses the legacy paid subtotal.
         filer_base = case["subtotal"] if supplied else filer_gross
-        nd_base = filer_base + dependent_premiums
+        nd_base = case["subtotal"] if supplied else filer_gross + dependent_premiums
         senior_eligible = case["age"] >= 65 and filer_base >= 28_000
         senior_exemption_eligible = case["age"] >= 65 and filer_base > 28_000
         denominator = 2 if case["filing_status"] == "SEPARATE" else 1

@@ -293,7 +293,7 @@ def _situation(units, year, mode, unit_inputs=None):
                 }
             # Supplied for every tax unit, so none falls back to 0.
             for name, values in (unit_inputs or {}).items():
-                tax_unit[name] = {year: float(values[unit_index])}
+                tax_unit[name] = {year: values[unit_index].item()}
             unit_index += 1
             groups["tax_units"][f"{tag}_tax_unit"] = tax_unit
             groups["households"][f"{tag}_household"] = {
@@ -638,6 +638,9 @@ def _check_net_subtotal(run, units, year, mode):
         mode,
         {
             "itemized_medical_expenses": run["itemized_medical_expenses"],
+            "itemized_medical_expenses_filer_only": np.ones_like(
+                run["itemized_medical_expenses"], dtype=bool
+            ),
             "itemized_medical_expenses_applied_exclusion": run[
                 "itemized_medical_expenses_applied_exclusion"
             ],

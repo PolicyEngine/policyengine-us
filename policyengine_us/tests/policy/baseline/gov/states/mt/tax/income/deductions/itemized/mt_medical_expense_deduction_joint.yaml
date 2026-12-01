@@ -714,6 +714,7 @@
         # 400 of long-term care were taken as the self-employed deduction,
         # and the dependent's own 1,000 is not an expense the head paid.
         itemized_medical_expenses: 10_000
+        itemized_medical_expenses_filer_only: true
         itemized_medical_expenses_applied_exclusion: 6_400
         mt_agi_joint: 40_000
     households:
@@ -818,3 +819,26 @@
     mt_premium_deduction_joint: [2_000, 2_000]
     # Line 1: 7,800 - 2,000 = 5,800 - 7.5% x 50,000 = 2,050; plus line 2.
     mt_medical_expense_deduction_joint: [4_050, 0, 0, 0, 4_050, 0]
+
+- name: Montana removes dependent premiums included in a legacy supplied subtotal
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        health_insurance_premiums: 6000
+        long_term_health_insurance_premiums: 400
+        self_employed_health_insurance_ald_person: 6400
+      child: {age: 17, health_insurance_premiums: 1000}
+    tax_units:
+      family:
+        members: [parent, child]
+        itemized_medical_expenses: 11000
+        itemized_medical_expenses_applied_exclusion: 6400
+        mt_agi_joint: 40000
+    households:
+      home: {members: [parent, child], state_code: MT}
+  output:
+    # The filer's 6,000 + 400 was already excluded. Remove the child's
+    # 1,000 from 11,000. Line 1 is 10,000 - 7.5% x 40,000 = 7,000.
+    mt_medical_expense_deduction_joint: [7000, 0]

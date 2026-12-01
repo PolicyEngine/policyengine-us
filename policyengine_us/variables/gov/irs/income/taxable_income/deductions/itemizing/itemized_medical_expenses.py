@@ -32,10 +32,9 @@ class itemized_medical_expenses(Variable):
         "filers' deducted premiums up to their premium pool. Long-term care "
         "premiums are recorded on the insured person and included net of "
         "deducted premiums. Other medical expenses are recorded on the "
-        "person cared for, including payments made on their behalf, so "
-        "every member's expenses count. A supplied value "
-        "inputs with an ALD exceeding that pool are inconsistent with this contract "
-        "and cannot establish conservation of the supplied ALD. A supplied value "
+        "person cared for. That input does not identify who paid, so the "
+        "calculation includes every member's reported costs and cannot "
+        "exclude nonpremium expenses a dependent paid. A supplied value "
         "bypasses this formula and is used as given. By default it is taken as "
         "medical costs paid before any self-employed exclusion "
         "(itemized_medical_expenses_applied_exclusion is 0). If it is a Schedule "
@@ -46,7 +45,10 @@ class itemized_medical_expenses(Variable):
         "from the head's and spouse's medical insurance premiums first, as this "
         "formula does. Report any long-term care premiums still inside the "
         "supplied value, by that same split, in "
-        "itemized_medical_expenses_long_term_care_premiums."
+        "itemized_medical_expenses_long_term_care_premiums. For North Dakota "
+        "renter refunds and Montana's 2021–2023 joint deduction, set "
+        "itemized_medical_expenses_filer_only when the supplied subtotal "
+        "excludes dependent-paid health premiums."
     )
 
     def formula(tax_unit, period, parameters):
@@ -68,8 +70,7 @@ class itemized_medical_expenses(Variable):
         long_term_care_premiums = tax_unit(
             "itemized_medical_expenses_long_term_care_premiums", period
         )
-        # Other medical expenses sit on the person cared for, including
-        # amounts household members paid on a dependent's behalf, so count
-        # every member's.
+        # The beneficiary input cannot distinguish filers' payments
+        # for dependents from dependents' own out-of-pocket costs.
         other_expenses = add(tax_unit, period, ["other_medical_expenses"])
         return premiums - excluded_premiums + long_term_care_premiums + other_expenses

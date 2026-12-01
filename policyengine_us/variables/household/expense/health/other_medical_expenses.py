@@ -14,8 +14,8 @@ class other_medical_expenses(Variable):
         "Out-of-pocket costs of this person's own medical care other than "
         "insurance premiums and over-the-counter products, such as copays for "
         "doctor and dentist visits, diagnostic tests, prescription medicine, "
-        "glasses and contacts, and medical supplies. Unlike premium inputs, "
-        "which sit on the person who paid, these sit on the person cared for "
-        "and include amounts other household members paid on that person's "
-        "behalf, as the CPS ASEC question asks."
+        "glasses and contacts, and medical supplies. The CPS ASEC reports "
+        "these expenses for the person cared for, including payments by "
+        "other household members on that person's behalf. This input "
+        "does not identify who paid."
     )

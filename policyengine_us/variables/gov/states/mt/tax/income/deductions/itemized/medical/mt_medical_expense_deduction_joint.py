@@ -22,36 +22,68 @@ class mt_medical_expense_deduction_joint(Variable):
         if p.state_specific_deduction_applies:
             tax_unit = person.tax_unit
             floor = parameters(period).gov.irs.deductions.itemized.medical.floor
-            # Itemized Deductions Schedule line 1 takes the medical and dental
-            # expenses allowed under the Internal Revenue Code other than the
-            # insurance premiums deducted in full on lines 2 and 3. Start
-            # from the federal subtotal and take out the premiums still in
-            # it: the head's and spouse's medical insurance premiums (the
-            # subtotal leaves out a dependent's own payments) less the part
-            # of the self-employed exclusion applied to them, which is
-            # bounded by those premiums (any excess covered long-term care
-            # premiums, which are not in the subtotal), and the long-term care
-            # premiums the subtotal includes. For a computed subtotal this
-            # leaves the members' other medical expenses.
+            # Lines 2 and 3 account for premiums separately. Take only the
+            # medical and long-term care premiums still in the subtotal out
+            # of the line 1 base.
             filer_premiums = tax_unit_non_dep_sum(
                 "medical_expense_health_insurance_premiums", tax_unit, period
             )
-            if has_input_for_period(
-                tax_unit.simulation, "itemized_medical_expenses", period
-            ) or has_input_for_period(
-                tax_unit.simulation,
-                "itemized_medical_expenses_applied_exclusion",
-                period,
-            ):
-                excluded = tax_unit(
-                    "itemized_medical_expenses_applied_exclusion", period
+            simulation = tax_unit.simulation
+            supplied_subtotal = has_input_for_period(
+                simulation, "itemized_medical_expenses", period
+            )
+            supplied_exclusion = has_input_for_period(
+                simulation, "itemized_medical_expenses_applied_exclusion", period
+            )
+            dependent_premiums_in_subtotal = 0
+            dependent_exclusion_in_subtotal = 0
+            if supplied_subtotal:
+                # A legacy subtotal includes dependent premiums. The part
+                # of its applied exclusion above the filers' own exclusion
+                # can also include premiums a dependent already deducted.
+                filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
+                all_premiums = add(
+                    tax_unit, period, ["medical_expense_health_insurance_premiums"]
+                )
+                filer_exclusion = add(
+                    tax_unit,
+                    period,
+                    [
+                        "itemized_medical_expenses_excluded_premiums",
+                        "itemized_medical_expenses_excluded_long_term_care_premiums",
+                    ],
+                )
+                dependent_exclusion = min_(
+                    tax_unit(
+                        "itemized_medical_expenses_excluded_dependent_premiums", period
+                    ),
+                    max_(
+                        0,
+                        tax_unit("itemized_medical_expenses_applied_exclusion", period)
+                        - filer_exclusion,
+                    ),
+                )
+                dependent_exclusion_in_subtotal = where(
+                    filer_only, 0, dependent_exclusion
+                )
+                dependent_premiums_in_subtotal = (
+                    where(filer_only, 0, all_premiums - filer_premiums)
+                    - dependent_exclusion_in_subtotal
+                )
+
+            if supplied_subtotal or supplied_exclusion:
+                applied_exclusion = max_(
+                    0, tax_unit("itemized_medical_expenses_applied_exclusion", period)
+                )
+                medical_exclusion = min_(
+                    filer_premiums, applied_exclusion - dependent_exclusion_in_subtotal
                 )
             else:
-                excluded = tax_unit(
+                medical_exclusion = tax_unit(
                     "itemized_medical_expenses_excluded_premiums", period
                 )
-            premiums_in_subtotal = filer_premiums - min_(
-                filer_premiums, max_(0, excluded)
+            premiums_in_subtotal = (
+                filer_premiums - medical_exclusion + dependent_premiums_in_subtotal
             )
             expense = max_(
                 0,

@@ -531,3 +531,22 @@
     itemized_medical_expenses_long_term_care_premiums: 1_000
   output:
     itemized_medical_expenses: 3_000
+
+- name: Other medical expenses are recorded on the person receiving care.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        health_insurance_premiums: 0
+      child:
+        age: 17
+        health_insurance_premiums: 0
+        other_medical_expenses: 4_000
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    # 0 in premiums + 4,000 in other costs = 4,000. The same input applies
+    # whether the parent or the child paid, since it records the recipient.
+    itemized_medical_expenses: 4_000

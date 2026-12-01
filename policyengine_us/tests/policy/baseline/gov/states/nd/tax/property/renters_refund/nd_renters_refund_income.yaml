@@ -1063,6 +1063,7 @@
         members: [parent, student]
         # Schedule A line 1 covers only what the parent paid.
         itemized_medical_expenses: 500
+        itemized_medical_expenses_filer_only: true
     households:
       household:
         members: [parent, student]
@@ -1070,3 +1071,19 @@
   output:
     # 30,000 - (500 + the student's 1,200).
     nd_renters_refund_income: 28_300
+
+- name: North Dakota uses a supplied paid-cost total that already includes dependent premiums
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 30000}
+      child: {age: 17, health_insurance_premiums: 1200}
+    tax_units:
+      family: {members: [parent, child], itemized_medical_expenses: 1700}
+    spm_units:
+      family: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # 30,000 - 1,700 = 28,300. The 1,700 already includes the child's 1,200.
+    nd_renters_refund_income: 28300
