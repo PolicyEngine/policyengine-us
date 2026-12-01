@@ -263,6 +263,7 @@
   output:
     # $27,324 / 12 = $2,277, below the three-person first paid band at $2,278.
     # $2,277 * 0 * 52 / 12 = $0/month.
+    in_ccdf_eligible: true
     in_ccdf_copay: 0
 
 - name: Two-person family at the start of the second paid band in 2027.
@@ -292,3 +293,64 @@
     # $23,604 / 12 = $1,967, at the start of the two-person second paid band.
     # $1,967 * 0.0140 * 52 / 12 = $119.33/month.
     in_ccdf_copay: 119.33
+
+- name: Year 4 authorization at the top of the first paid band.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN}
+    spm_unit_size: {2026: 2}
+    in_ccdf_eligible: true
+    is_in_ccdf_enrolled: true
+    in_ccdf_program_year: 4
+    in_ccdf_countable_income: 1966
+  output:
+    # Year 4 first paid band: $1,966 * 0.0140 * 52 / 12 = $119.27.
+    in_ccdf_copay: 119.27
+
+- name: Later program years use their published factors, including Year 10+.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN, IN, IN]}
+    spm_unit_size: {2026: [2, 2, 2, 2, 2, 2, 2]}
+    in_ccdf_eligible: [true, true, true, true, true, true, true]
+    in_ccdf_program_year: [5, 6, 7, 8, 9, 10, 11]
+    in_ccdf_countable_income: [1967, 1967, 1967, 1967, 1967, 1967, 1967]
+  output:
+    # Each result is $1,967 * the second paid band factor * 52 / 12.
+    # Years 5–10+ use 0.0186, 0.0209, 0.0233, 0.0256, 0.0279 and 0.0302.
+    in_ccdf_copay: [158.54, 178.14, 198.60, 218.21, 237.81, 257.41, 257.41]
+
+- name: Year 1 to 3 family crosses a band during the same authorization.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN, 2027: IN}
+    spm_unit_size: {2026: 2, 2027: 2}
+    in_ccdf_eligible: {2026-11: true, 2026-12: true, 2027-01: true}
+    is_in_ccdf_enrolled: {2026-11: true, 2026-12: true, 2027-01: true}
+    in_ccdf_copay_assessment_date:
+      2026-12: "2026-11-15"
+      2027-01: "2026-11-15"
+    in_ccdf_countable_income: {2026-11: 1966, 2026-12: 1967, 2027-01: 1803}
+  output:
+    # November assessment: $1,966 * 0.0116 * 52 / 12 = $98.82.
+    # At a new assessment, December would be $1,967 * 0.0140 * 52 / 12
+    # = $119.33, and January would be $1,803 * 0 = $0.
+    in_ccdf_copay: {2026-11: 98.82, 2026-12: 98.82, 2027-01: 98.82}
+
+- name: Family-size boundaries, unavailable bands and size-21 fallback.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN]}
+    spm_unit_size: {2026: [1, 9, 20, 21]}
+    in_ccdf_eligible: [true, true, true, true]
+    in_ccdf_countable_income: [1331, 10400, 12183, 11300]
+  output:
+    # Sizes 1, 9 and 20: multiply $1,331, $10,400 and $12,183 by their
+    # respective factors (0.0116, 0.0372 and 0.0163) and by 52 / 12.
+    # Size 21: the FPG ratio $11,300 / ($129,560 / 12) is about 1.047.
+    # Its legacy fee is $11,300 * 0.0116 * 52 / 12 = $568.01.
+    in_ccdf_copay: [66.90, 1676.48, 860.53, 568.01]

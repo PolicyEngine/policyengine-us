@@ -1,7 +1,7 @@
-description: Indiana sets the weekly copayment as this share of monthly countable income, by income as a percentage of the federal poverty guideline, for new enrollees under the Child Care and Development Fund program.
+description: Indiana sets the weekly copayment as this share of monthly countable income, by income as a percentage of the federal poverty guideline, for families in Years 1 through 3 of the Child Care and Development Fund program.
 
-# Year 1-3 (new enrollee) tier of the Sliding Fee Schedule. PolicyEngine does not
-# track years-on-program at the moment, so only the new-enrollee tier is modeled.
+# Year 1–3 of the sliding fee schedule. The published dollar lookup also
+# uses these fee amounts for its first tier.
 # Brackets are keyed on income as a ratio of the federal poverty guideline. The
 # published dollar bands span (prior band's ceiling, own ceiling], so each
 # threshold sits just above the prior band's ceiling (+0.0001); an income exactly
