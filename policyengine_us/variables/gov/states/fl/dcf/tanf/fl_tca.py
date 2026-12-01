@@ -10,6 +10,8 @@ class fl_tca(Variable):
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-4-220",
+        "https://ffic.myflfamilies.com/manual/2400.pdf#page=33",
+        "https://ffic.myflfamilies.com/manual/2600.pdf#page=21",
     )
     defined_for = "fl_tca_eligible"
 
@@ -23,7 +25,9 @@ class fl_tca(Variable):
         # standard when countable income is negative).
         benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
 
-        # Per DCF 2620.0111.01 Step 6, a benefit is issued only when the deficit
-        # is at least $10; the Note confirms "Cash benefits are not issued for
-        # amounts less than $10." Deficits from $0.01 to $9.99 produce $0.
+        # Drop cents from the deficit (DCF 2420.0602). Round to cents first
+        # to preserve whole-dollar deficits affected by floating-point noise.
+        benefit = np.floor(np.round(benefit, 2))
+
+        # Issue only grants that meet the minimum (DCF 2620.0111.01, Step 6).
         return where(benefit >= p.minimum_benefit, benefit, 0)

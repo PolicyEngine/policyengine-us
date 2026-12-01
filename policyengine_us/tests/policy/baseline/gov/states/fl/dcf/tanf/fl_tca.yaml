@@ -1,6 +1,6 @@
-# Tests Florida TCA final benefit amount
-# Formula: Benefit = max(Payment Standard - Net Countable Income, 0)
-# Source: Florida Statutes 414.095(12), FAC 65A-4.220
+# Tests Florida TCA final benefit amounts.
+# The grant drops cents from the deficit and must meet the $10 minimum.
+# Sources: Florida DCF ESS Program Policy Manual 2420.0602 and 2620.0111.01.
 #
 # NOTE: Basic scenarios (zero income, earned income, shelter tiers, eligibility)
 # are covered in integration.yaml. This file tests edge cases of the benefit formula.
@@ -269,3 +269,90 @@
     # earners get the $200 and 1/2 disregard.
     # Countable earned income: 2 x (230 - 90 - 110) / 2 = 30.
     # Benefit: 303 - 30 = $273.
+
+- name: Monthly grants drop cents before applying the minimum.
+  period: 2026-04
+  input:
+    people:
+      fractional_grant_parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_412}
+        dividend_income: {2026: 240}
+        pre_subsidy_rent: {2026: 12_000}
+      fractional_grant_child:
+        age: {2026: 10}
+      at_minimum_parent:
+        age: {2026: 30}
+        dividend_income: {2026: 2_772}
+        pre_subsidy_rent: {2026: 12_000}
+      at_minimum_child:
+        age: {2026: 10}
+      below_minimum_parent:
+        age: {2026: 30}
+        dividend_income: {2026: 2_772.12}
+        pre_subsidy_rent: {2026: 12_000}
+      below_minimum_child:
+        age: {2026: 10}
+      no_income_parent:
+        age: {2026: 30}
+        pre_subsidy_rent: {2026: 12_000}
+      no_income_child:
+        age: {2026: 10}
+      whole_dollar_parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 4_098.72}
+        dividend_income: {2026: 842.64}
+        pre_subsidy_rent: {2026: 12_000}
+      whole_dollar_child:
+        age: {2026: 10}
+    spm_units:
+      fractional_grant:
+        members: [fractional_grant_parent, fractional_grant_child]
+      at_minimum:
+        members: [at_minimum_parent, at_minimum_child]
+      below_minimum:
+        members: [below_minimum_parent, below_minimum_child]
+      no_income:
+        members: [no_income_parent, no_income_child]
+      whole_dollar:
+        members: [whole_dollar_parent, whole_dollar_child]
+        is_tanf_enrolled: true
+    households:
+      fractional_grant:
+        members: [fractional_grant_parent, fractional_grant_child]
+        state_code: {2026: FL}
+      at_minimum:
+        members: [at_minimum_parent, at_minimum_child]
+        state_code: {2026: FL}
+      below_minimum:
+        members: [below_minimum_parent, below_minimum_child]
+        state_code: {2026: FL}
+      no_income:
+        members: [no_income_parent, no_income_child]
+        state_code: {2026: FL}
+      whole_dollar:
+        members: [whole_dollar_parent, whole_dollar_child]
+        state_code: {2026: FL}
+  output:
+    spm_units:
+      fractional_grant:
+        # Gross income: $201 wages + $20 dividends = $221.
+        # Countable income: ($201 - $200) / 2 + $20 = $20.50.
+        # Drop the cents from $241 - $20.50 = $220.50 to issue $220.
+        fl_tca_gross_income: 221
+        fl_tca_countable_earned_income: 0.50
+        fl_tca_countable_income: 20.50
+        fl_tca: 220
+      at_minimum:
+        # $241 - $231 = $10, which meets the minimum.
+        fl_tca: 10
+      below_minimum:
+        # $241 - $231.01 = $9.99. The whole-dollar deficit is below $10.
+        fl_tca: 0
+      no_income:
+        # $241 - $0 = $241.
+        fl_tca: 241
+      whole_dollar:
+        # Countable income: ($341.56 - $200) / 2 + $70.22 = $141.
+        # $241 - $141 = $100, even with float32 noise in the income.
+        fl_tca: 100
