@@ -101,9 +101,10 @@
     # Copay: FPL ratio 3,000 / 1,803.33 = 1.66 (100-200% tier); one
     # full-time child (40 hours) -> 2% first-child rate before March 2026:
     # $3,000 * 0.02 = $60.
-    # CC-230 (02/25), p. 1: base full-time school-age ceiling = $1,190.56.
-    # Expenses: $12,000 / 12 = $1,000, below the monthly ceiling.
-    # Benefit: $1,000 - $60 = $940.
+    # The state plan (p. 20) extends eligibility through age 18.
+    # The model uses the ordinary school-age rate for this child.
+    # CC-230 (02/25), p. 1 lists that rate for ages 5–13.
+    # With that fallback, the payment is $1,190.56 - $60 = $1,130.56.
     nj_ccap_eligible_child: [false, true]
     nj_ccap_countable_income: 3_000
     nj_ccap_income_eligible: true
@@ -111,7 +112,7 @@
     nj_ccap_eligible: true
     nj_ccap_maximum_weekly_benefit: [0, 274.96]
     nj_ccap_copay: 60
-    nj_ccap: 940
+    nj_ccap: 1_130.56
 
 - name: Case 7, over-income family with a court-supervised child gets no benefit.
   period: 2026-01

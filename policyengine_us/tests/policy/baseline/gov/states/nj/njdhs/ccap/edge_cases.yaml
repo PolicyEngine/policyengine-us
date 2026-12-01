@@ -721,12 +721,8 @@
     # Rates: infant FT base = 366.67; preschool FT base = 291.57; school age FT base = 274.96
     nj_ccap_maximum_weekly_benefit: [0, 0, 366.67, 291.57, 274.96]
 
-    # max annual = (366.67 + 291.57 + 274.96) * 52 = 933.20 * 52 = 48_526.40
-    # annual copay = 50_000 * 0.03 = 1_500
-    # uncapped = max(30_000 - 1_500, 0) = 28_500
-    # annual benefit = min(28_500, 48_526.40) = 28_500
-    # monthly = 28_500 / 12 = 2_375
-    nj_ccap: 2_375
+    # CC-230 (02/25), p. 1: 1_587.69 + 1_262.50 + 1_190.56 - 125 = 3_915.75.
+    nj_ccap: 3_915.75
 
 # === Activity requirement: hours exactly at boundary ===
 

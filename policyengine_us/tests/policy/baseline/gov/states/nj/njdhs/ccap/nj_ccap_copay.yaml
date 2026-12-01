@@ -488,7 +488,7 @@
     # monthly copay = 40_000 * 0.01 / 12 = 33.33
     nj_ccap_copay: 33.33
 
-- name: The monthly copay is capped for the smaller of two care bills.
+- name: Different private-pay prices leave the scheduled copay and total provider payment unchanged.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -538,11 +538,35 @@
         state_code: NJ
   output:
     # CC-236 (03/26), p. 1: 30_000 * 0.04 / 12 = 100 for each family.
+    nj_ccap_scheduled_copay:
+      2026-04: [100, 100]
     # The monthly bills are 300 / 12 = 25 and 12_000 / 12 = 1_000.
     # N.J.A.C. 10:15-9.2(a)(4)(iii): min(100, 25) and min(100, 1_000).
     nj_ccap_copay:
       2026-04: [25, 100]
-    # Both bills are below the 1_591.66 ceiling (CC-230 (03/26), p. 1).
-    # The subsidies are 25 - 25 = 0 and 1_000 - 100 = 900.
+    # CCDF state plan, pp. 40 and 56: both providers receive the established rate.
+    # CC-230 (03/26), p. 1: 1_591.66 - 25 = 1_566.66 and 1_591.66 - 100 = 1_491.66.
     nj_ccap:
-      2026-04: [0, 900]
+      2026-04: [1_566.66, 1_491.66]
+
+- name: Actual monthly bills override the annual average for collection and payment.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: {2026: NJ}
+    age: {2026: 0}
+    childcare_hours_per_week: {2026: 30}
+    nj_ccap_eligible: {2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    nj_ccap_eligible_child: {2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    nj_ccap_countable_income: {2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500}
+    spm_unit_fpg: {2026: 21640}
+    spm_unit_pre_subsidy_childcare_expenses: {2026: 1200}
+    nj_ccap_monthly_care_bill: {2026-04: 25, 2026-05: 0, 2026-06: -25}
+  output:
+    # The March fallback is 1_200 / 12 = 100. The other months use actual bills.
+    # The scheduled copay is 2_500 * 0.04 = 100. Collectible amounts are
+    # min(100, max(bill, 0)), including a bill equal to the scheduled copay.
+    nj_ccap_copay: {2026-03: 100, 2026-04: 25, 2026-05: 0, 2026-06: 0}
+    # March: 1_587.69 - 100 = 1_487.69. April: 1_591.66 - 25 = 1_566.66.
+    # Nonpositive bills produce no payment in May and June.
+    nj_ccap: {2026-03: 1_487.69, 2026-04: 1_566.66, 2026-05: 0, 2026-06: 0}

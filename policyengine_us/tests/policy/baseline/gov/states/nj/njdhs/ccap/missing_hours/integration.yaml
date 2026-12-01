@@ -101,7 +101,8 @@
     nj_ccap_maximum_weekly_benefit:
     - 0
     - 366.67
-    nj_ccap: 1531.67
+    # CC-230 (02/25), p. 1: 1_587.69 - 31_000 * 0.02 / 12 = 1_536.02.
+    nj_ccap: 1_536.02
 - name: No care hours, days, or expenses produces no subsidy, including provider bonuses.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -172,6 +173,8 @@
         members: [receiving_care, outside_care]
         state_code: NJ
   output:
-    # CC-230 (02/25), p. 2: the participating child's ceiling is 1_435.80.
-    # min(24_000 / 12, 1_435.80) - 0 = 1_435.80.
+    # With weekly hours missing, the model uses its full-time fallback.
+    nj_ccap_time_category: [FULL_TIME, FULL_TIME]
+    # CC-230 (02/25), p. 2: full-time toddler rate at five stars = 1_435.80.
+    # Only the child with reported care contributes: 1_435.80 - 0 = 1_435.80.
     nj_ccap: 1_435.80

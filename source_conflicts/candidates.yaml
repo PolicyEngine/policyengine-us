@@ -9752,6 +9752,39 @@ candidates:
   state: unreviewed
   note: PE-US counts TANF under the handbook; obtain the plan URL, verify the anchor and General Assistance treatment,
     and do not infer a contrary handbook rule for strike pay.
+- id: us-nj:ccap-copay-cost-of-care
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Does the child care bill change the sliding-scale fee, the voucher collection amount, or neither?
+  sources:
+  - kind: regulation
+    citation: 45 CFR 98.45(l)(2)
+    url: https://www.ecfr.gov/on/2026-04-01/title-45/subtitle-A/subchapter-A/part-98/subpart-E/section-98.45#p-98.45(l)(2)
+  - kind: regulation
+    citation: N.J.A.C. 10:15-9.2(a)(4)(iii) (PDF p. 87)
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_15%20CHILD%20CARE%20SERVICES.PDF#page=87
+  - kind: plan
+    citation: New Jersey FFY 2025-2027 CCDF Plan, section 3.1 (PDF p. 40)
+    url: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=40
+  readings:
+    one_fee: A single co-payment output must either change with the cost of care or exceed a low voucher bill.
+    separate_amounts: The federal rule sets the sliding-scale amount independently of the bill. The state voucher
+      rule limits what the family pays. The state plan preserves the provider's total when the family pays less.
+  example: In April 2026, a family earning $30,000 with one full-time infant has a $100 scheduled monthly fee.
+    On a $25 bill, the collectible fee is $25 and the provider payment from the state is $1,591.66 - $25 = $1,566.66.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nj/njdhs/ccap/copay/nj_ccap_scheduled_copay.py
+    - policyengine_us/variables/gov/states/nj/njdhs/ccap/copay/nj_ccap_copay.py
+    - policyengine_us/variables/gov/states/nj/njdhs/ccap/nj_ccap.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11577
+  state: unreviewed
+
 - id: us-nj:medicaid-abd-income-limit-rounding
   program: medicaid
   years:

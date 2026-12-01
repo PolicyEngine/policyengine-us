@@ -1,1 +1,1 @@
-Use New Jersey's published monthly child care payment ceilings and cap family copays at the cost of care.
+Used New Jersey's published monthly CCAP provider rates and distinguished scheduled copays from the amounts families pay.
