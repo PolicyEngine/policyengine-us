@@ -36,3 +36,39 @@
   output:
     # Gross income $321 <= $321
     nj_wfnj_gross_income_eligible: true
+
+- name: A three-person applicant at the Schedule I limit passes
+  period: 2026-01
+  input:
+    state_code: NJ
+    spm_unit_size: 3
+    is_tanf_enrolled: false
+    employment_income_before_lsr: 10_068
+  output:
+    # $10,068 / 12 = $839, the Schedule I limit for three people.
+    nj_wfnj_gross_income: 839
+    nj_wfnj_gross_income_eligible: true
+
+- name: The July 2019 Schedule I limit for three people is $839
+  period: 2019-07
+  input:
+    state_code: {2019: NJ}
+    spm_unit_size: {2019: 3}
+    is_tanf_enrolled: false
+    employment_income_before_lsr: {2019: 10_068}
+  output:
+    # $10,068 / 12 = $839, the Schedule I limit effective July 1, 2019.
+    nj_wfnj_gross_income: 839
+    nj_wfnj_gross_income_eligible: true
+
+- name: A nine-person applicant at the Schedule I limit passes
+  period: 2026-01
+  input:
+    state_code: NJ
+    spm_unit_size: 9
+    is_tanf_enrolled: false
+    employment_income_before_lsr: 18_492
+  output:
+    # $18,492 / 12 = $1,541, the eight-person limit of $1,442 plus $99.
+    nj_wfnj_gross_income: 1_541
+    nj_wfnj_gross_income_eligible: true

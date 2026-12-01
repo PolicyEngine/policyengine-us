@@ -188,3 +188,81 @@
     # Ineligible due to immigration status
     nj_wfnj_eligible: false
     nj_wfnj: 0
+
+- name: Unearned income, the Schedule II limit, and the savings limit
+  period: 2026-08
+  input:
+    people:
+      compensation_parent:
+        age: {2026: 30}
+        is_citizen_or_legal_immigrant: {2026: true}
+        workers_compensation: {2026: 1_200}
+        child_support_received: {2026: 1_200}
+        pension_income: {2026: 240}
+      compensation_child:
+        age: {2026: 5}
+      pension_parent:
+        age: {2026: 30}
+        is_citizen_or_legal_immigrant: {2026: true}
+        pension_income: {2026: 5_100}
+      pension_child:
+        age: {2026: 5}
+      savings_parent:
+        age: {2026: 30}
+        is_citizen_or_legal_immigrant: {2026: true}
+        bank_account_assets: {2026: 2_000}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 6}
+      child3:
+        age: {2026: 7}
+      child4:
+        age: {2026: 8}
+      child5:
+        age: {2026: 9}
+      child6:
+        age: {2026: 10}
+      child7:
+        age: {2026: 11}
+    spm_units:
+      compensation:
+        members: [compensation_parent, compensation_child]
+        is_tanf_enrolled: true
+      pension:
+        members: [pension_parent, pension_child]
+        is_tanf_enrolled: true
+      savings:
+        members: [savings_parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      compensation:
+        members: [compensation_parent, compensation_child]
+        state_code: {2026: NJ}
+      pension:
+        members: [pension_parent, pension_child]
+        state_code: {2026: NJ}
+      savings:
+        members: [savings_parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2026: NJ}
+  output:
+    spm_units:
+      compensation:
+        # ($1,200 + $1,200 + $240) / 12 = $220 gross.
+        # $220 - $100 child support disregard = $120 countable.
+        # $425 - $120 = $305 from Schedule II.
+        nj_wfnj_gross_income: 220
+        nj_wfnj_countable_unearned_income: 120
+        nj_wfnj_countable_income: 120
+        nj_wfnj: 305
+      pension:
+        # $5,100 / 12 = $425 gross and countable. $425 = the Schedule II limit.
+        nj_wfnj_gross_income: 425
+        nj_wfnj_countable_income: 425
+        nj_wfnj_income_eligible: false
+        nj_wfnj: 0
+      savings:
+        # $2,000 in savings meets the resource limit. $961 - $0 = $961.
+        nj_wfnj_gross_income: 0
+        nj_wfnj_countable_income: 0
+        nj_wfnj_resources_eligible: true
+        nj_wfnj: 961

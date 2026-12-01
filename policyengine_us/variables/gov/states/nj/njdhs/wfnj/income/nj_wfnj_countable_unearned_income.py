@@ -9,12 +9,15 @@ class nj_wfnj_countable_unearned_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.NJ
     reference = (
-        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-1",
+        # N.J.A.C. 10:90-3.8(h) and 3.9(e), PDF pages 96 and 99.
+        "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=96",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj.income
-        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        gross_unearned = add(
+            spm_unit, period, ["tanf_gross_unearned_income", "workers_compensation"]
+        )
         child_support = add(spm_unit, period, ["child_support_received"])
         num_children = spm_unit("spm_unit_count_children", period.this_year)
         max_disregard = p.child_support_disregard.calc(num_children)

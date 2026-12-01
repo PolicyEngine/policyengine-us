@@ -1,0 +1,10 @@
+description: New Jersey increases the Work First New Jersey TANF initial income limit by this amount for each person beyond the Schedule I table.
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Jersey WFNJ Schedule I income limit increase per additional person
+  reference:
+    - title: N.J.A.C. 10:90-3.3(a), WFNJ/TANF Schedule I
+      href: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
+values:
+  2019-07-01: 99

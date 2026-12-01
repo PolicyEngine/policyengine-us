@@ -134,3 +134,12 @@
     # Gross: $300, 3 children -> max $200 disregard (same as 2+)
     # Disregard: min(300, 200) = $200, Countable: $300 - $200 = $100
     nj_wfnj_countable_unearned_income: 100
+
+- name: Temporary workers' compensation is countable unearned income
+  period: 2026-08
+  input:
+    state_code: {2026: NJ}
+    workers_compensation: {2026: 1_200}
+  output:
+    # $1,200 / 12 = $100 in unearned income, with no child support to disregard.
+    nj_wfnj_countable_unearned_income: 100
