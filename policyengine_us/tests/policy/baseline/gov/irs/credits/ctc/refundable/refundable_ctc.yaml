@@ -595,3 +595,65 @@
     ctc: 450
     refundable_ctc: 0
     non_refundable_ctc: 450
+
+- name: Other-dependent credit does not increase the 2025 refundable credit
+  # Head of household tax: 10% x ($40,000 - $23,625) = $1,637.50.
+  # Section 24(h)(5): min($2,200 - $1,637.50, $1,700, $5,625) = $562.50.
+  # Earned income limit: 15% x ($40,000 - $2,500) = $5,625.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 40_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      other_dependent:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child, other_dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child, other_dependent]
+        state_code: TX
+  output:
+    refundable_ctc: 562.50
+    # The combined credit before refundability and the tax limit is $2,200 + $500.
+    ctc: 2_700
+
+- name: Other-dependent credit does not increase the 2026 refundable credit
+  # Head of household tax: 10% x ($40,000 - $24,150) = $1,585.
+  # Section 24(h)(5): min($2,200 - $1,585, $1,700, $5,625) = $615.
+  # Earned income limit: 15% x ($40,000 - $2,500) = $5,625.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 40_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      other_dependent:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child, other_dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child, other_dependent]
+        state_code: TX
+  output:
+    refundable_ctc: 615
+    # The combined credit before refundability and the tax limit is $2,200 + $500.
+    ctc: 2_700

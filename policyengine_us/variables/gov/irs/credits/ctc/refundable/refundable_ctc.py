@@ -16,15 +16,10 @@ class refundable_ctc(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2021-title26/pdf/USCODE-2021-title26-subtitleA.pdf#page=57",
         "https://www.irs.gov/pub/irs-prior/f1040s8--2021.pdf#page=1",
         "https://www.irs.gov/pub/irs-prior/i1040s8--2021.pdf#page=4",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=91",
     )
 
     def formula(tax_unit, period, parameters):
-        # This line corresponds to "the credit which would be allowed under this section [the CTC section]"
-        # without regard to this subsection [the refundability section] and the limitation under
-        # section 26(a) [the section that limits the amount of the non-refundable CTC to tax liability].
-        # This is the full CTC. This is then limited to the maximum refundable amount per child as per the
-        # TCJA provision.
-
         ctc = parameters(period).gov.irs.credits.ctc
 
         maximum_amount = tax_unit("ctc_refundable_maximum", period)
@@ -42,12 +37,22 @@ class refundable_ctc(Variable):
             reduced_max_amount = max_(0, maximum_amount - reduction)
             return min_(reduced_max_amount, total_ctc)
 
-        maximum_refundable_ctc = min_(maximum_amount, total_ctc)
+        # Section 24(h)(5) excludes the credit for other dependents when
+        # calculating unused credit for tax years beginning after 2024.
+        other_dependent_credit = tax_unit.sum(
+            tax_unit.members("ctc_adult_individual_maximum", period)
+        )
+        credit_for_refund = where(
+            ctc.refundable.exclude_other_dependents_from_unused_credit,
+            max_(0, total_ctc - other_dependent_credit),
+            total_ctc,
+        )
+        maximum_refundable_ctc = min_(maximum_amount, credit_for_refund)
 
         phase_in = tax_unit("ctc_phase_in", period)
         limiting_tax = tax_unit("ctc_limiting_tax_liability", period)
-        ctc_capped_by_tax = min_(total_ctc, limiting_tax)
-        ctc_capped_by_increased_tax = min_(total_ctc, limiting_tax + phase_in)
+        ctc_capped_by_tax = min_(credit_for_refund, limiting_tax)
+        ctc_capped_by_increased_tax = min_(credit_for_refund, limiting_tax + phase_in)
         amount_ctc_would_increase = ctc_capped_by_increased_tax - ctc_capped_by_tax
         refundable_amount = min_(maximum_refundable_ctc, amount_ctc_would_increase)
         # Section 24(d)(3): the CTC is not refundable for a filer who elects to

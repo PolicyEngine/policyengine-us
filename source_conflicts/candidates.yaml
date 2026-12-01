@@ -18605,3 +18605,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us:actc-unused-credit-other-dependents
+  program: income-tax
+  question: Does the credit for other dependents count toward the unused credit available for the additional child tax credit?
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  sources:
+  - kind: statute
+    citation: Pub. L. 119-21, section 70104(d) and (f), 139 Stat. 161 (PDF p. 91)
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=91
+  - kind: form
+    citation: 2025 Schedule 8812, lines 5–14 and 16a (pp. 1–2)
+    url: https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf
+  readings:
+    statute: Apply section 24(d) without the section 24(h)(4) credit for other dependents when calculating unused credit.
+    other: Line 16a subtracts the nonrefundable amount on line 14 from the combined credit on line 12, which includes
+      the credit for other dependents.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/irs/credits/ctc/refundable/exclude_other_dependents_from_unused_credit.yaml
+    - policyengine_us/variables/gov/irs/credits/ctc/refundable/refundable_ctc.py
+    prs: []
+  state: ruled
+  note: Section 70104(f) applies the amended section 24(h)(5) to tax years beginning after December 31, 2024.
+    The 2025 form text is captured in source_conflicts/sources/us/schedule-8812-2025-p1-2.txt.
