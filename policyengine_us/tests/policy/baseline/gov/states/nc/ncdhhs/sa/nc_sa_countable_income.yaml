@@ -108,3 +108,26 @@
     ssi: [44.5, 44.5]
     # 711 - 20 = 691 + SSI 44.50 = 735.50; no restoration to 994 for a couple.
     nc_sa_countable_income: [735.5, 735.5]
+
+- name: Case 8, impairment-related work expenses reduce earned income.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: NC
+    age:
+      2026: 55
+    meets_ssi_disability_criteria:
+      2026: true
+    employment_income:
+      2026: 7_200
+    social_security_disability:
+      2026: 11_040
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # SA-3210 IV: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # SA-3220 III: 1,397 + 70 - 1,142.50 = 324.50, rounded up to 325.
+    nc_sa: 325
