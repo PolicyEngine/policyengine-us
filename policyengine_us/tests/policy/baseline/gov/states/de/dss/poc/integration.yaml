@@ -485,3 +485,214 @@
 
     # Benefit = 0 due to ineligibility
     de_poc: 0
+
+- name: Case 8, a minor K-12 student's wages are excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 36_000
+      student:
+        age: 16
+        employment_income: 20_000
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child, student]
+    spm_units:
+      spm_unit:
+        members: [parent, child, student]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household:
+        members: [parent, child, student]
+        state_code: DE
+  output:
+    # DSSM 11003.9.1(6)(E) excludes the student's $20,000.
+    # $36,000 / 12 = $3,000 < 150% of the three-person FPG ($3,415/month).
+    # The $500 monthly expense is below the modeled $190 weekly rate cap.
+    de_poc_countable_income: 3_000
+    de_poc_income_eligible: true
+    de_poc_eligible: true
+    de_poc_copay: 0
+    de_poc: 500
+
+- name: Case 9, an active DFS referral and a matched ordinary applicant.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_referred:
+        age: 35
+        employment_income: 72_000
+      child_referred:
+        age: 8
+        receives_or_needs_protective_services: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+      parent_ordinary:
+        age: 35
+        employment_income: 72_000
+      child_ordinary:
+        age: 8
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+    tax_units:
+      referred:
+        members: [parent_referred, child_referred]
+      ordinary:
+        members: [parent_ordinary, child_ordinary]
+    spm_units:
+      referred:
+        members: [parent_referred, child_referred]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      ordinary:
+        members: [parent_ordinary, child_ordinary]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      referred:
+        members: [parent_referred, child_referred]
+        state_code: DE
+      ordinary:
+        members: [parent_ordinary, child_ordinary]
+        state_code: DE
+  output:
+    # DSSM 11003.7.8(1)(D), 11003.9.2 and 11004.7(2)(C).
+    # Referred: $6,000 / 12 in care costs, with no countable income or fee.
+    # Ordinary: $72,000 / 12 = $6,000 > 200% FPG ($3,606.67/month).
+    # Its ordinary fee calculation is $6,000 * 0.07 = $420.
+    de_poc_eligible_child: [false, true, false, true]
+    de_poc_activity_eligible: [true, true]
+    de_poc_countable_income: [0, 6_000]
+    de_poc_income_eligible: [true, false]
+    de_poc_eligible: [true, false]
+    de_poc_copay: [0, 420]
+    de_poc: [500, 0]
+
+- name: Case 10, only the DFS referral qualifies in a mixed household over the income limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 72_000
+      referred:
+        age: 8
+        is_tax_unit_dependent: false
+        receives_or_needs_protective_services: true
+        childcare_hours_per_day: 8
+      sibling:
+        age: 9
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit:
+        members: [parent, referred, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, referred, sibling]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, referred, sibling]
+        state_code: DE
+  output:
+    # The sibling's $6,000 monthly income test exceeds 200% FPG ($4,553.33).
+    # Split $12,000 / 12 evenly between the children. Pay $500 for the
+    # referred child, whose fee is waived, and $0 for the sibling.
+    de_poc_countable_income: 6_000
+    de_poc_income_eligible: false
+    de_poc_eligible: true
+    de_poc_copay: 0
+    de_poc_age_group: [NONE, SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_FULL_TIME]
+    de_poc: 500
+
+- name: Case 11, a mixed household's ordinary fee applies only to the sibling's care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 48_000
+      referred:
+        age: 8
+        receives_or_needs_protective_services: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 6_000
+      sibling:
+        age: 9
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, referred, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, referred, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [parent, referred, sibling]
+        state_code: DE
+  output:
+    # $48,000 / 12 = $4,000, between 150% and 200% FPG for three people.
+    # The sibling's $100 monthly expense less the $280 fee yields $0.
+    # The referred child's $500 monthly expense is below the rate cap.
+    de_poc_countable_income: 4_000
+    de_poc_income_eligible: true
+    de_poc_eligible: true
+    de_poc_copay: 280
+    de_poc: 500
+
+- name: Case 12, the student exclusion covers both types of self-employment income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 36_000
+      student:
+        age: 17
+        is_in_k12_school: false
+        is_full_time_student: true
+        self_employment_income: 6_000
+        sstb_self_employment_income: 6_000
+        social_security_survivors: 1_200
+      adult_student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income: 12_000
+      nonstudent:
+        age: 16
+        is_in_k12_school: false
+        is_full_time_student: false
+        employment_income: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, student, adult_student, nonstudent]
+    spm_units:
+      spm_unit:
+        members: [parent, student, adult_student, nonstudent]
+    households:
+      household:
+        members: [parent, student, adult_student, nonstudent]
+        state_code: DE
+  output:
+    # Exclude the 17-year-old student's $12,000 in self-employment earnings.
+    # Count the parent's wages, the 18-year-old's wages, the nonstudent's
+    # wages and the student's survivor benefits: $50,400 / 12 = $4,200.
+    de_poc_countable_income: 4_200
