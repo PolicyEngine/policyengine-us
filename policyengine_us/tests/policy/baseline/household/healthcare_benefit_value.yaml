@@ -501,3 +501,67 @@
   output:
     assigned_ri_rimap: 0
     healthcare_benefit_value: 0
+
+- name: California household health value uses the same six coverage months for both credits
+  # Federal: 6 * (688 - 180.348) = 3,045.912.
+  # California: 6 * (688 - 140.448 - 507.652) = 239.40.
+  # Health value is their sum, 3,285.312. Net income already includes
+  # the federal credit, so it increases by the state subsidy only.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: &california_marketplace
+      state_code: CA
+      tax_unit_is_filer: true
+      is_aca_ptc_eligible: true
+      aca_fpg: 15_960
+      aca_magi: 31_920
+      medicaid_cost: 0
+      msp_cost: 0
+      chip: 0
+      basic_health_program: 0
+      takes_up_aca_if_eligible: true
+      takes_up_ca_premium_subsidy_if_eligible: true
+      household_net_income: 10_000
+    aca_ptc_slcsp: &six_california_months
+      2027-01: 688
+      2027-02: 688
+      2027-03: 688
+      2027-04: 688
+      2027-05: 688
+      2027-06: 688
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+    monthly_selected_marketplace_plan_premium_proxy: *six_california_months
+  output:
+    aca_ptc: 3_045.912
+    assigned_aca_ptc: 3_045.912
+    assigned_ca_premium_subsidy: 239.40
+    healthcare_benefit_value: 3_285.312
+    household_net_income_including_health_benefits: 10_239.40
+
+- name: A low benchmark month does not reduce another month's household health value
+  # Neither credit pays in the $100 month. The $688 month pays
+  # $507.652 federal plus $39.90 state, totaling $547.552.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *california_marketplace
+    aca_ptc_slcsp: &uneven_california_months
+      <<: *six_california_months
+      2027-01: 100
+      2027-03: 0
+      2027-04: 0
+      2027-05: 0
+      2027-06: 0
+    monthly_selected_marketplace_plan_premium_proxy: *uneven_california_months
+  output:
+    aca_ptc: 507.652
+    assigned_aca_ptc: 507.652
+    assigned_ca_premium_subsidy: 39.90
+    healthcare_benefit_value: 547.552
+    household_net_income_including_health_benefits: 10_039.90
