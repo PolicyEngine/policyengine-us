@@ -18,8 +18,9 @@
       household:
         state_code: MD
   output:
-    # $1,000 * (1 - 0.4) - $0 = $600
-    md_tca_countable_earned_income: 600
+    # $12,000 / 52, drop cents, then multiply by 4 = $920.
+    # $920 * 60% = $552.
+    md_tca_countable_earned_income: 552
 
 - name: Case 2, applicant with no childcare.
   period: 2024-01
@@ -37,8 +38,9 @@
       household:
         state_code: MD
   output:
-    # $1,000 * (1 - 0.2) - $0 = $800
-    md_tca_countable_earned_income: 800
+    # $12,000 / 52, drop cents, then multiply by 4 = $920.
+    # $920 * 80% = $736.
+    md_tca_countable_earned_income: 736
 
 - name: Case 3, enrolled with childcare deduction.
   period: 2024-01
@@ -56,8 +58,9 @@
       household:
         state_code: MD
   output:
-    # $1,000 * (1 - 0.4) - $200 = $600 - $200 = $400
-    md_tca_countable_earned_income: 400
+    # $12,000 / 52, drop cents, then multiply by 4 = $920.
+    # $920 * 60% - $200 = $352.
+    md_tca_countable_earned_income: 352
 
 - name: Case 4, childcare exceeds after-disregard amount.
   period: 2024-01
@@ -75,7 +78,8 @@
       household:
         state_code: MD
   output:
-    # $500 * (1 - 0.4) - $400 = $300 - $400 = max(-$100, 0) = $0
+    # $6,000 / 52, drop cents, then multiply by 4 = $460.
+    # max($460 * 60% - $400, 0) = $0.
     md_tca_countable_earned_income: 0
 
 - name: Case 5, zero income.
@@ -94,3 +98,98 @@
         state_code: MD
   output:
     md_tca_countable_earned_income: 0
+
+- name: Case 6, convert annual wages to a four-week budget for a recipient.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+        employment_income_before_lsr: {2025: 7_800}
+      person2:
+        age: {2025: 16}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # COMAR 07.03.03.13 B(2)(d): $7,800 / 52 * 4 = $600.
+    # Countable earnings = $600 * 60% = $360. Grant = $596 - $360.
+    md_tca_countable_earned_income: 360
+    md_tca_gross_earned_income: 600
+    md_tca: 236
+
+- name: Case 7, drop cents from the weekly amount before multiplying by four.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+        employment_income_before_lsr: {2025: 6_600}
+      person2:
+        age: {2025: 16}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # TCA Manual 902.3: $6,600 / 52 = $126.92, then $126 * 4 = $504.
+    # $504 * 60% = $302.40. Under COMAR E(1), the grant is $596 - $302.
+    md_tca_countable_earned_income: 302.4
+    md_tca_gross_earned_income: 504
+    md_tca: 294
+
+- name: Case 8, exclude all wages of a 16-year-old child.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+      person2:
+        age: {2025: 16}
+        employment_income_before_lsr: {2025: 7_800}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # COMAR 07.03.03.13 D(1): exclude the child's $7,800 in annual wages.
+    # The parent has $0 in earnings, so the grant is $596 - $0.
+    md_tca_countable_earned_income: 0
+    md_tca_gross_earned_income: 0
+    md_tca: 596
+
+- name: Case 9, exclude a secondary school student's wages at age 18.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+        tanf_gross_earned_income: 300
+      person2:
+        age: {2025: 18}
+        is_in_secondary_school: {2025: true}
+        is_full_time_student: {2025: true}
+        tanf_gross_earned_income: 600
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # COMAR 07.03.03.07 C(2) and 07.03.03.13 D(1): exclude the student's $600.
+    # Only the parent's $300 remains. $300 * 80% = $240 for the initial test.
+    # Payment subtracts $300 * 60% = $180 from $596.
+    md_tca_countable_earned_income: 240
+    md_tca_gross_earned_income: 300
+    md_tca: 416

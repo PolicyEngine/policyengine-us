@@ -25,23 +25,21 @@
     # Expenses = $500/month, min($500, $200) = $200
     md_tca_childcare_deduction: 200
 
-    # Countable earned income (enrolled = 60% kept)
-    # $1,000 * 0.6 - $200 = $400
-    md_tca_countable_earned_income: 400
-
-    # Countable income = $400 earned + $0 unearned = $400
-    md_tca_countable_income: 400
+    # $12,000 / 52, drop cents, then multiply by 4 = $920.
+    # $920 * 60% - $200 = $352. Unearned income is $0.
+    md_tca_countable_earned_income: 352
+    md_tca_countable_income: 352
 
     # Maximum benefit (2-person household)
     md_tca_maximum_benefit: 575
 
-    # Income eligibility ($400 <= $575)
+    # Income eligibility ($352 <= $575)
     md_tca_income_eligible: true
 
     md_tca_eligible: true
 
-    # max($575 - $400, 0) = $175
-    md_tca: 175
+    # $575 - $352 = $223
+    md_tca: 223
 
 - name: Case 2, single parent with child, not enrolled, with childcare expenses.
   period: 2024-01
@@ -66,22 +64,21 @@
     # Expenses = $500/month, min($500, $200) = $200
     md_tca_childcare_deduction: 200
 
-    # Countable earned income (not enrolled = 80% kept)
-    # $1,000 * 0.8 - $200 = $600
-    md_tca_countable_earned_income: 600
-
-    # Countable income = $600 earned + $0 unearned = $600
-    md_tca_countable_income: 600
+    # $12,000 / 52, drop cents, then multiply by 4 = $920.
+    # $920 * 80% - $200 = $536. Unearned income is $0.
+    md_tca_countable_earned_income: 536
+    md_tca_countable_income: 536
 
     # Maximum benefit
     md_tca_maximum_benefit: 575
 
-    # Income eligibility ($600 > $575 = false)
-    md_tca_income_eligible: false
+    # Income eligibility ($536 <= $575)
+    md_tca_income_eligible: true
 
-    md_tca_eligible: false
+    md_tca_eligible: true
 
-    md_tca: 0
+    # Payment uses $920 * 60% - $200 = $352. The grant is $575 - $352.
+    md_tca: 223
 
 - name: Case 3, multiple earners with child, with childcare expenses.
   period: 2024-01
@@ -106,25 +103,22 @@
       household:
         state_code: MD
   output:
-    # Person1: $24,000/12 = $2,000/month
-    # Person2: $12,000/12 = $1,000/month
-    # Total: $3,000/month
+    # Divide each earner's annual wages by 52, drop cents, and multiply by 4.
+    # The first earner has $461 * 4 = $1,844 and the second has $230 * 4 = $920.
+    # Total monthly earned income is $2,764.
 
     # 1 child * $200/child (160 hrs full-time) = $200 cap
     # Expenses = $500/month, min($500, $200) = $200
     md_tca_childcare_deduction: 200
 
-    # Countable earned income (enrolled = 60% kept)
-    # $3,000 * 0.6 - $200 = $1,600
-    md_tca_countable_earned_income: 1_600
-
-    # Countable income = $1,600 earned + $0 unearned = $1,600
-    md_tca_countable_income: 1_600
+    # $2,764 * 60% - $200 = $1,458.40. Unearned income is $0.
+    md_tca_countable_earned_income: 1_458.4
+    md_tca_countable_income: 1_458.4
 
     # 3-person household
     md_tca_maximum_benefit: 727
 
-    # $1,600 > $727 = false
+    # $1,458.40 exceeds the $727 grant standard.
     md_tca_income_eligible: false
 
     md_tca_eligible: false

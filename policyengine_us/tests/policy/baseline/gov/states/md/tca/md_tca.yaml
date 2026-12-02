@@ -154,3 +154,26 @@
     # Net countable income $200.75 is rounded down to $200.
     # Benefit = $727 - $200 = $527
     md_tca: 527
+
+- name: Case 9, use the payment disregard after an applicant passes the initial test.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+        tanf_gross_earned_income: 300
+      person2:
+        age: {2025: 16}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: false
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # TCA Manual 902.5–902.6: $300 * 80% = $240, below the $596 standard.
+    # After approval, $300 * 60% = $180. The grant is $596 - $180.
+    md_tca_countable_earned_income: 240
+    md_tca_income_eligible: true
+    md_tca: 416
