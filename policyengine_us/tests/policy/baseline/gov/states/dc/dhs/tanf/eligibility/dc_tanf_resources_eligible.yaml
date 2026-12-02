@@ -35,3 +35,27 @@
     bank_account_assets: 2_001
   output:
     dc_tanf_resources_eligible: false
+
+- name: Three accounts totaling exactly $4,750 pass
+  period: 2026-10
+  input:
+    age: {2026: 60}
+    state_code: {2026: DC}
+    bank_account_assets: {2026: 4218.49}
+    stock_assets: {2026: 460.64}
+    bond_assets: {2026: 70.87}
+  output:
+    # $4,218.49 + $460.64 + $70.87 = $4,750.00, which meets the limit.
+    dc_tanf_resources_eligible: true
+
+- name: Three accounts totaling $4,750.01 fail
+  period: 2026-10
+  input:
+    age: {2026: 60}
+    state_code: {2026: DC}
+    bank_account_assets: {2026: 4218.49}
+    stock_assets: {2026: 460.64}
+    bond_assets: {2026: 70.88}
+  output:
+    # $4,218.49 + $460.64 + $70.88 = $4,750.01, one cent over the limit.
+    dc_tanf_resources_eligible: false
