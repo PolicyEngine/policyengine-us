@@ -125,6 +125,8 @@ def charitable_deduction_before_floor_given_contribution_base(
     positive_agi,
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
+    *,
+    cash_50_variable="federal_scholarship_charitable_cash_donations",
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
@@ -138,7 +140,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
-    cash_50 = add(tax_unit, period, ["resolved_charitable_cash_donations_50_pct"])
+    cash_50 = add(tax_unit, period, [cash_50_variable])
     cash_non_50 = add(
         tax_unit, period, ["resolved_charitable_cash_donations_non_50_pct"]
     )
@@ -186,12 +188,21 @@ def charitable_deduction_before_floor_given_contribution_base(
 
 
 def charitable_deduction_given_contribution_base(
-    tax_unit, period, parameters, positive_agi
+    tax_unit,
+    period,
+    parameters,
+    positive_agi,
+    *,
+    cash_50_variable="federal_scholarship_charitable_cash_donations",
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
-        tax_unit, period, parameters, positive_agi
+        tax_unit,
+        period,
+        parameters,
+        positive_agi,
+        cash_50_variable=cash_50_variable,
     )
     p = parameters(period).gov.irs.deductions.itemized.charity
 
@@ -211,7 +222,7 @@ class charitable_deduction(Variable):
     unit = USD
     documentation = "Deduction from taxable income for charitable donations."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/170"
+    reference = "https://uscode.house.gov/us/usc/t26/s170/"
 
     def formula(tax_unit, period, parameters):
         positive_agi = tax_unit("positive_agi", period)

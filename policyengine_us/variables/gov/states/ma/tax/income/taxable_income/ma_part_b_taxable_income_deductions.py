@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction import (
+    charitable_deduction_before_floor_given_contribution_base,
+)
 
 
 class ma_part_b_taxable_income_deductions(Variable):
@@ -7,7 +10,10 @@ class ma_part_b_taxable_income_deductions(Variable):
     label = "MA Part B taxable income deductions"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.mass.gov/info-details/mass-general-laws-c62-ss-3"
+    reference = (
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3",
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section1",
+    )
     defined_for = StateCode.MA
 
     def formula(tax_unit, period, parameters):
@@ -49,8 +55,16 @@ class ma_part_b_taxable_income_deductions(Variable):
             rent_deduction,
             tax.deductions.rent.cap[filing_status],
         )
-        # (B)(a)(13): Charitable contributions deduction.
-        charitable_deduction = tax_unit("charitable_deduction_before_floor", period)
+        # (B)(a)(13): Charitable contributions under the January 1, 2024 Code.
+        charitable_deduction = (
+            charitable_deduction_before_floor_given_contribution_base(
+                tax_unit,
+                period,
+                parameters,
+                tax_unit("positive_agi", period),
+                cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
+            )
+        )
         # (B)(a)(14): Claim of right deduction.
         claim_of_right_deduction = tax_unit("ma_claim_of_right_deduction", period)
         # (B)(a)(19): 529 plan contribution deduction.

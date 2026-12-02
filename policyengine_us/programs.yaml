@@ -21,6 +21,18 @@ programs:
       source-based historical provision tests. See docs/gov/irs/historical-validation.md
       for the validation scope and limitations.
 
+  - id: federal_scholarship_tax_credit
+    name: Federal Scholarship Tax Credit
+    full_name: Federal Scholarship Tax Credit for qualified elementary and secondary education scholarships
+    category: Taxes
+    agency: IRS
+    status: partial
+    coverage: US
+    variable: federal_scholarship_tax_credit
+    parameter_prefix: gov.irs.credits.federal_scholarship
+    verified_start_year: 2027
+    notes: Donor credit with supplied SGO qualification and state-credit facts; historical balances require explicit annual vintage rollover with fixed TaxUnit membership. For mixed payments or designations, supply the total receipt-level state-credit deduction reduction, including the nondesignated part of each gift. SGO administration and scholarship awards are not modeled.
+
   - id: state_income_tax
     name: State income taxes
     full_name: State income taxes (including credits)

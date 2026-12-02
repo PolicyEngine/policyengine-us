@@ -83,6 +83,7 @@ def create_fisc_act() -> Reform:
             self.modify_parameters(modify_parameters)
             self.neutralize_variable("refundable_ctc")
             self.neutralize_variable("non_refundable_ctc")
+            self.neutralize_variable("ctc_reserved_for_scholarship_credit")
 
     return reform
 

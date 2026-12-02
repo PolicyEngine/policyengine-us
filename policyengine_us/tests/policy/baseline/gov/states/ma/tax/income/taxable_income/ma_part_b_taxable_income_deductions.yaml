@@ -87,3 +87,39 @@
     ma_part_b_taxable_income_deductions: 3_000
     # Part B tax: (75,000 - 2,000 FICA - 1,000 gift - 4,400 exemption) x 5%.
     ma_income_tax: 3_380
+
+- name: Massachusetts retains the gift credited only under federal law
+  period: 2027
+  input:
+    state_code: MA
+    employment_income: 100_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    # The federal credit is 1,000. Massachusetts adds the 1,000 gift
+    # to the 2,000 payroll contribution deduction for 3,000.
+    federal_scholarship_tax_credit: 1_000
+    ma_part_b_taxable_income_deductions: 3_000
+
+- name: Massachusetts allows an ordinary cash gift under the same state inputs
+  period: 2027
+  input:
+    state_code: MA
+    employment_income: 100_000
+    charitable_cash_donations: 1_000
+  output:
+    # The 2,000 payroll contribution deduction plus the 1,000 gift is 3,000.
+    ma_part_b_taxable_income_deductions: 3_000
+
+- name: Massachusetts reduces the gift by the 40 percent state credit
+  period: 2027
+  input:
+    state_code: MA
+    employment_income: 100_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    federal_scholarship_state_tax_credit: 400
+  output:
+    # The 400 state credit exceeds 15% x 1,000 = 150.
+    # Part B deductions are 2,000 + (1,000 - 400) = 2,600.
+    ma_part_b_taxable_income_deductions: 2_600

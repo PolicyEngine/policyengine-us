@@ -1,0 +1,1 @@
+Added the federal scholarship tax credit under IRC section 25F from 2027, with per-donor caps, state-credit offsets, five-year carryforwards, federal and state charitable-deduction coordination, and tax-liability limits that account for refundable child tax credits.
