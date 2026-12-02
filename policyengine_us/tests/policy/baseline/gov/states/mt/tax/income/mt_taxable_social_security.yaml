@@ -77,3 +77,34 @@
     state_code: MT
   output:
     mt_taxable_social_security: 85
+
+- name: Montana uses federal taxable Social Security with qualifying military pay in 2024
+  period: 2024
+  input: &military_and_social_security
+    people:
+      head:
+        age: 62
+        employment_income: 54_000
+        military_service_income: 54_000
+        mt_qualifying_military_pay_share: 1
+        social_security: 20_000
+      spouse:
+        age: 48
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output: &federal_taxable_social_security
+    # Provisional income is $54,000 + 50% × $20,000 = $64,000.
+    # Taxable benefits are min(85% × $20,000, $6,000 + 85% × ($64,000 - $44,000)).
+    # The head received all benefits, so $17,000 is allocated to the head.
+    taxable_social_security: [17_000, 0]
+    mt_taxable_social_security: [17_000, 0]
+    mt_taxable_social_security_joint: 17_000
+
+- name: Montana uses federal taxable Social Security with qualifying military pay in 2025
+  period: 2025
+  input: *military_and_social_security
+  output: *federal_taxable_social_security
