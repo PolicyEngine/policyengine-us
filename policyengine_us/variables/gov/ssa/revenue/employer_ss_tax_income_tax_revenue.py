@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.branched_simulation import get_branch_to_change
 
 
 class employer_ss_tax_income_tax_revenue(Variable):
@@ -38,22 +37,25 @@ class employer_ss_tax_income_tax_revenue(Variable):
         tax_full = tax_unit("income_tax", period)
 
         # === Branch: Tax WITHOUT employer SS (neutralize source) ===
-        branch = get_branch_to_change(sim, "without_employer_ss", clone_system=True)
+        # The branch is part of this simulation for the length of the block,
+        # with its own copy of the tax-benefit system; temporary_branch
+        # removes it afterwards, even when the calculation in it raises.
+        with sim.temporary_branch("without_employer_ss", clone_system=True) as branch:
+            # Neutralize the source variable - reform formula will pick up 0 for SS
+            branch.tax_benefit_system.neutralize_variable(
+                "employer_social_security_tax"
+            )
 
-        # Neutralize the source variable - reform formula will pick up 0 for SS
-        branch.tax_benefit_system.neutralize_variable("employer_social_security_tax")
+            # Clear cached calculations
+            input_vars = set(branch.input_variables)
+            for var_name in list(branch.tax_benefit_system.variables.keys()):
+                if var_name not in input_vars:
+                    try:
+                        branch.delete_arrays(var_name)
+                    except:
+                        pass
 
-        # Clear cached calculations
-        input_vars = set(branch.input_variables)
-        for var_name in list(branch.tax_benefit_system.variables.keys()):
-            if var_name not in input_vars:
-                try:
-                    branch.delete_arrays(var_name)
-                except:
-                    pass
-
-        tax_without_ss = branch.tax_unit("income_tax", period)
-        sim.branches.pop("without_employer_ss", None)
+            tax_without_ss = branch.tax_unit("income_tax", period)
 
         # SS revenue = tax with full reform - tax without SS
         return max_(tax_full - tax_without_ss, 0)
