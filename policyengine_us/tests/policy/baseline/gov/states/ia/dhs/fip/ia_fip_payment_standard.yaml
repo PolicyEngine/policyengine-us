@@ -194,3 +194,70 @@
   output:
     # defined_for StateCode.IA, other states return 0
     ia_fip_payment_standard: 0
+
+- name: An SSI recipient is excluded from the payment standard
+  # The parent gets $600 of SSI. 2 - 1 = 1 eligible member.
+  # The grant is the one-person standard of $183 minus $0 countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        ssi: 600
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_payment_standard: 183
+    ia_fip: 183
+
+- name: An ineligible immigrant is excluded from the payment standard
+  # The parent is undocumented. 2 - 1 = 1 eligible member.
+  # The grant is the one-person standard of $183 minus $0 countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        years_since_us_entry: 2
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_payment_standard: 183
+    ia_fip: 183
+
+- name: A child receiving SSI can qualify the family for a parent-only grant
+  # The child gets $600 of SSI. 2 - 1 = 1 eligible member.
+  # The grant is the one-person standard of $183 minus $0 countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        ssi: 600
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_payment_standard: 183
+    ia_fip: 183

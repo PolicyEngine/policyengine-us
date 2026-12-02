@@ -1,0 +1,190 @@
+- name: An aged-out sibling is outside the eligible group
+  # The parent and five-year-old make 2. Need is $719 and $361 - $0 = $361.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+      child:
+        age: 5
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: 24
+        person_id: 3
+        parent_1_id: 1
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: {2026-01: 2}
+    ia_fip_standard_of_need: {2026-01: 719}
+    ia_fip_payment_standard: {2026-01: 361}
+    ia_fip: {2026-01: 361}
+
+- name: Medical-only SSI excludes the parent
+  # The child is the only member. $183 - $0 = $183.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        receives_ssi:
+          2026-01: true
+        ssi:
+          2026-01: 0
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: {2026-01: 1}
+    ia_fip: {2026-01: 183}
+
+- name: SSI excludes all of the recipient's income before and after recodification
+  # The child is the only member. Of $250 Social Security, $0 counts.
+  # The grant is $183 - $0 = $183 in each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        ssi: 6000
+        social_security: 3000
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_eligible_group_size:
+      2025-06: 1
+      2025-07: 1
+    ia_fip_gross_income:
+      2025-06: 0
+      2025-07: 0
+    ia_fip_countable_income:
+      2025-06: 0
+      2025-07: 0
+    ia_fip:
+      2025-06: 183
+      2025-07: 183
+
+- name: A barred sibling's wages are exempt
+  # The citizen parent and child make 2. Of $450 wages, $0 counts. $361 - $0 = $361.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      sibling:
+        age: 14
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        employment_income_before_lsr: 5400
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: {2026-01: 2}
+    ia_fip_gross_income: {2026-01: 0}
+    ia_fip_countable_income: {2026-01: 0}
+    ia_fip: {2026-01: 361}
+
+- name: A barred parent can retain basic needs from Social Security
+  # $200 < $365 x 1.85. Deduct $361 - $183 = $178. $183 - ($200 - $178) = $161.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        social_security: 2400
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 200}
+    ia_fip_gross_income_eligible: {2026-01: true}
+    ia_fip_countable_income: {2026-01: 22}
+    ia_fip: {2026-01: 161}
+
+- name: A barred parent's earned diversion precedes the work disregard
+  # $400 wages x 0.8 - $178 diversion = $142.
+  # $142 x 0.42 = $59.64 countable earnings, plus $100 Social Security.
+  # $183 - $159.64 = $23.36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        employment_income_before_lsr: 4800
+        social_security: 1200
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 500}
+    ia_fip_countable_earned_income: {2026-01: 59.64}
+    ia_fip_countable_income: {2026-01: 159.64}
+    ia_fip: {2026-01: 23.36}
+
+- name: Reported supplementary assistance and retroactive-only SSI affect membership differently
+  # The parent's reported supplementary assistance excludes the parent in
+  # January. In February the parent has only a retroactive SSI payment.
+  # The child-only grant is $183 in January and both qualify for $361 in February.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        ia_fip_excluded_for_ssi:
+          2026-01: true
+          2026-02: false
+        ssi:
+          2026-02: 500
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip:
+      2026-01: 183
+      2026-02: 361
+
+- name: A specified relative can care for a child outside the grant
+  # The relative meets the residence requirement. The child's one-person
+  # group receives $183 - $0 = $183 despite the relative's $500 in wages.
+  period: 2026
+  input:
+    people:
+      aunt:
+        age: 30
+        ia_fip_caretaker_role:
+          2026-01: EXCLUDED_RELATIVE
+        employment_income_before_lsr: 6_000
+      child: {age: 5}
+    spm_units:
+      family: {members: [aunt, child]}
+    households:
+      home: {members: [aunt, child], state_code: IA}
+  output:
+    ia_fip: {2026-01: 183}

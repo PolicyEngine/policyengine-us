@@ -11,6 +11,30 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-ia:fip-secondary-school-completion-deadline
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: Can an 18-year-old qualify if the school expects completion after the nineteenth birthday but within that birthday month?
+  sources:
+  - kind: statute
+    citation: Iowa Code section 239B.1(3), page 1
+    url: https://www.legis.iowa.gov/docs/code/239B.1.pdf#page=1
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 4-C, page 144 (PDF page 149)
+    url: https://hhs.iowa.gov/media/3968/download#page=149
+  readings:
+    statute: The student must reasonably be expected to complete secondary school or its equivalent before reaching age 19.
+    other: The manual accepts expected completion later in the nineteenth-birthday month if the birthday is after the first day.
+  example: A full-time student turns 19 on May 2 and expects to complete school on May 23. With no other child, the family is ineligible under the statute. The manual accepts the student's completion date.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/dhs/fip/eligibility/ia_fip_is_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11398
+  state: ruled
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:
