@@ -185,3 +185,86 @@
     # Young parent age 21 (25) + single parent (10) + poverty (10) = 45 pts (below 50 threshold)
     il_pi_priority_score: [0, 45]
     il_pi_eligible: [false, false]
+
+- name: A, zero-income toddler receives the FY2024 funding proxy.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 32
+      toddler:
+        age: 1
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: IL
+    spm_units:
+      spm_unit:
+        members: [parent, toddler]
+        il_tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, toddler]
+  output:
+    il_isbe_countable_income: 0
+    # Deep poverty (50) + low income (25) + single parent (10) + poverty (10) = 95.
+    # The toddler qualifies for the modeled FY2024 amount of $13,383.
+    il_pi: [0, 13_383]
+
+- name: D, income above half the 2025 guideline.
+  period: 2025
+  input: &eight_person_household
+    people:
+      parent:
+        age: 35
+        employment_income: 20_000
+        child_support_received: 7_860
+        is_tax_unit_head: true
+      spouse:
+        age: 34
+        is_tax_unit_spouse: true
+      toddler:
+        age: 1
+        wic:
+          2025-01: 50
+          2026-01: 50
+      child_2:
+        age: 3
+      child_3:
+        age: 5
+      child_4:
+        age: 7
+      child_5:
+        age: 9
+      child_6:
+        age: 11
+    households:
+      household:
+        members: [parent, spouse, toddler, child_2, child_3, child_4, child_5, child_6]
+        state_code: IL
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, toddler, child_2, child_3, child_4, child_5, child_6]
+        il_tanf: 0
+        snap:
+          2025-01: 300
+          2026-01: 300
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, toddler, child_2, child_3, child_4, child_5, child_6]
+  output:
+    # Wages ($20,000) + child support ($7,860) = $27,860. SNAP and WIC are excluded.
+    # $27,860 > $54,150 / 2. Low income (25) + poverty (10) = 35.
+    il_isbe_countable_income: 27_860
+    il_pi_priority_score: [0, 0, 35, 0, 0, 0, 0, 0]
+    il_pi_eligible: [false, false, false, false, false, false, false, false]
+
+- name: E, income at half the 2026 guideline.
+  period: 2026
+  input: *eight_person_household
+  output:
+    # Wages ($20,000) + child support ($7,860) = $27,860. SNAP and WIC are excluded.
+    # $27,860 = $55,720 / 2. Deep poverty adds 50 to the 2025 score.
+    il_isbe_countable_income: 27_860
+    il_pi_priority_score: [0, 0, 85, 0, 0, 0, 0, 0]
+    il_pi_eligible: [false, false, true, false, false, false, false, false]
