@@ -6,7 +6,7 @@ class ok_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Oklahoma TANF"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/oklahoma/title-340/chapter-10"
+    reference = "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2024-perms/24-10%20tanf%20circulation.pdf#page=22"
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
@@ -25,3 +25,9 @@ class ok_tanf_eligible(Variable):
             & income_eligible
             & resources_eligible
         )
+
+    def formula_2023_07_01(spm_unit, period, parameters):
+        has_member = spm_unit("ok_tanf_assistance_unit_size", period) > 0
+        income_eligible = spm_unit("ok_tanf_income_eligible", period)
+        resources_eligible = spm_unit("ok_tanf_resources_eligible", period)
+        return has_member & income_eligible & resources_eligible

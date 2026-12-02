@@ -1,0 +1,30 @@
+Source: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
+Retrieved (UTC): 2026-12-01
+Native PDF SHA-256: f4fdfd4924b1f3193fecd195ac4a2fbea4dbb752a82b69ed2e09092c5f6aea67
+Extraction: pdftotext -layout, July 2026, PDF pages 4-5, Schedule IX.A-B excerpt.
+
+   A. Adult only or adults and children included in the assistance payment.
+
+         Number of persons            1            2        3           4       5           6            7         8     9 or more
+
+      Need standard                  $398        $499     $645         $798   $933       $1,068        $1,203   $1,323    $1,436
+      Monthly maximum gross
+                                     $736        $923    $1,193    $1,476     $1,726     $1,975        $2,225   $2,447    $2,656
+      income cannot exceed
+      Payment standard
+                                     $180        $225     $292         $361   $422        $483         $544       $598     $650
+      (45% need standard)
+      EA payment standard            $90         $113     $146         $181   $211        $242         $272       $299     $325
+
+   B. Children only (no adults) included in the assistance payment.
+
+         Number of children            1         2         3         4            5        6        7          8        9 or more
+
+     Need standard                 $193         $380     $535      $691       $830        $974    $1,098    $1,219       $1,333
+     Monthly maximum gross
+                                   $357         $703     $987      $1,270    $1,522      $1,788   $2,020    $2,240       $2,449
+     income cannot exceed
+     Payment standard
+                                   $104         $205     $289      $373       $448        $526    $593       $658         $720
+     (54% need standard)
+     EA payment standard            $52         $103     $145      $187       $224        $263    $297       $329         $360
