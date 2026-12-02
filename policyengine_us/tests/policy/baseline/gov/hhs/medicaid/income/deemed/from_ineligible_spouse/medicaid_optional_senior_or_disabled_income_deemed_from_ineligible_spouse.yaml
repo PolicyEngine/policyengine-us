@@ -363,7 +363,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 60
-        taxable_interest_income: 8_000
+        taxable_pension_income: 8_000
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -382,7 +382,7 @@
 # AHCCCS MA611 A budgets the customer and spouse together and, in step 4, subtracts a
 # child allocation "for each of the customer's children and the customer's spouse's
 # children living in the home". The child's allocation is 12 x 497 = 5,964, so the
-# spouse's 6,000 of interest leaves 36: 16,000 + 36 - 240 = 15,796, within the
+# spouse's 6,000 of pension leaves 36: 16,000 + 36 - 240 = 15,796, within the
 # two-person 21,640. With no allocation, 16,000 + 6,000 - 240 = 21,760 would be above it.
 - name: Case 7, Arizona subtracts a child allocation from spouse income budgeted together.
   period: 2026
@@ -396,7 +396,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 6_000
+        taxable_pension_income: 6_000
       person3:
         is_tax_unit_dependent: true
         age: 10

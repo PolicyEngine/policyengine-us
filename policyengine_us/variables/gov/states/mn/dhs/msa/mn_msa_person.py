@@ -58,7 +58,7 @@ class mn_msa_person(Variable):
             person,
             period,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
@@ -97,7 +97,7 @@ class mn_msa_person(Variable):
             person,
             period.this_year,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],

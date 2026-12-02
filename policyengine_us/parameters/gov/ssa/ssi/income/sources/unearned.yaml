@@ -21,7 +21,8 @@ values:
     - alimony_income
     - child_support_received
     - financial_assistance
-    # (c) Dividends, interest, and certain royalties.
+    # (c) Dividends, interest, and certain royalties. exclusions.unearned_sources
+    # takes interest and dividends back out of ssi_unearned_income.
     - dividend_income
     - interest_income
     # (d) Rents.

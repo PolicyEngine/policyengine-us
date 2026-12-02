@@ -11,7 +11,8 @@
     dividend_income: 3
     gi_cash_assistance: 4
   output:
-    ssi_unearned_income: 1 + 2 + 3 + 4
+    # 42 U.S.C. 1382a(b)(23) excludes the interest and dividends.
+    ssi_unearned_income: 1 + 4
 
 - name: SSI unearned income ignores taxable Roth conversions.
   period: 2022

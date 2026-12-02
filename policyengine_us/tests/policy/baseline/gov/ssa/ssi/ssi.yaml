@@ -56,3 +56,22 @@
     # 11,928 - 43,392 = -31,464.
     uncapped_ssi: -31_464
     ssi: 0
+
+- name: Interest on savings within the resource limit does not reduce an aged person's SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    # 600 a month of Social Security.
+    social_security_retirement: 7_200
+    # 1,800 of savings, under the 2,000 resource limit, at 4% pays 72 a year.
+    bank_account_assets: 1_800
+    taxable_interest_income: 72
+  output:
+    # 42 U.S.C. 1382a(b)(23) excludes the interest.
+    ssi_unearned_income: 7_200
+    # (600 - 20 general exclusion) x 12 = 6,960.
+    ssi_countable_income: 6_960
+    # 11,928 - 6,960 = 4,968. Counting the interest would give 4,896.
+    uncapped_ssi: 4_968
+    ssi: 4_968

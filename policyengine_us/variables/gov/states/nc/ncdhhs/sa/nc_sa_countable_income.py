@@ -23,7 +23,12 @@ class nc_sa_countable_income(Variable):
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
-        unearned = max_(person("ssi_unearned_income", period), 0)
+        # SA-3210 III.A lists interest and dividends as countable unearned
+        # income, so the amount before SSI's exclusion of them is read.
+        # NOTE: 10A NCAC 71P .0905 adopts SSI's income rules (42 U.S.C.
+        # 1382a). Whether that reaches SSI's interest and dividend exclusion
+        # (42 U.S.C. 1382a(b)(23)) is unresolved; they stay counted.
+        unearned = max_(person("ssi_gross_unearned_income", period), 0)
         other_income = (
             _apply_ssi_exclusions(
                 earned * MONTHS_IN_YEAR, unearned * MONTHS_IN_YEAR, parameters, period

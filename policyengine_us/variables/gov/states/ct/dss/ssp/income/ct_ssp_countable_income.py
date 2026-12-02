@@ -16,12 +16,13 @@ class ct_ssp_countable_income(Variable):
 
     def formula(person, period, parameters):
         # Per UPM 5030.10/5030.15: Countable = (unearned - disregard) + (earned - disregard).
-        # SSI payments are included in unearned income.
+        # SSI payments are included in unearned income, as are interest and
+        # dividends (UPM 5050.21 A), which SSI excludes.
         total_unearned = add(
             person,
             period,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
             ],

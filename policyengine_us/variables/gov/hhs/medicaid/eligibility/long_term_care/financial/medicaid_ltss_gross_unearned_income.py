@@ -26,7 +26,10 @@ class medicaid_ltss_gross_unearned_income(Variable):
         use_annual = reported == -1
         if not use_annual.any():
             return max_(reported, 0)
+        # The amount before SSI's interest and dividend exclusion (20 CFR
+        # 416.1124(c)(22)): Texas and Washington take those off in their own
+        # exclusions, and Delaware counts them (16 Del. Admin. Code 20210.1).
         annual_default = max_(
-            person("ssi_unearned_income", period.this_year) / MONTHS_IN_YEAR, 0
+            person("ssi_gross_unearned_income", period.this_year) / MONTHS_IN_YEAR, 0
         )
         return where(use_annual, annual_default, max_(reported, 0))

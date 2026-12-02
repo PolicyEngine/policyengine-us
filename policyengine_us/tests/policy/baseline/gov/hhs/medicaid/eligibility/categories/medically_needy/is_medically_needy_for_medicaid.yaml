@@ -1550,7 +1550,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 3_000
+        taxable_pension_income: 3_000
         takes_up_medicare_if_eligible: false
     marital_units:
       marital_unit:
