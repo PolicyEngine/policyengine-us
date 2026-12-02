@@ -293,3 +293,37 @@
   output:
     ok_liheap_gross_income: 12_000
     ok_liheap_net_income: 9_120
+
+- name: Case 9, FY2027 deducts only the January copayment when assets preclude renewal in February.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 24_000
+        ok_liheap_income_deductions: 0
+      child:
+        age: 3
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 12
+        ok_liheap_income_deductions: 0
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-02: 999_999, 2027-02: 1_000_001}
+        tanf: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      family: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # January pays 12 * $31.50 - $142 = $236 (C-4 and C-4-B).
+    # At renewal, $1,000,001 > $1,000,000, so February onward pays $0.
+    ok_ccs: {2027-01: 236, 2027-02: 0}
+    ok_child_care_subsidies: 236
+    # OAC 340:20-1-11(c)(5): $24,000 gross - one $142 copayment = $23,858.
+    ok_liheap_gross_income: 24_000
+    ok_liheap_net_income: 23_858

@@ -313,3 +313,73 @@
   output:
     ok_ccs_eligible: false
     ok_ccs: 0
+
+- name: Case 12, the asset limit includes its boundary and exempts foster families.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_limit: &working_parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 30_000}
+      child_at_limit: &preschooler
+        age: {2026: 3}
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+      parent_over_limit:
+        <<: *working_parent
+      child_over_limit:
+        <<: *preschooler
+      foster_parent:
+        <<: *working_parent
+      foster_child:
+        <<: *preschooler
+        is_in_foster_care: true
+    spm_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        spm_unit_assets: {2026: 1_000_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        spm_unit_assets: {2026: 1_000_001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      foster_family:
+        members: [foster_parent, foster_child]
+        spm_unit_assets: {2026: 1_000_001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    tax_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+      foster_family:
+        members: [foster_parent, foster_child]
+    households:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        state_code: {2026: OK}
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        state_code: {2026: OK}
+      foster_family:
+        members: [foster_parent, foster_child]
+        state_code: {2026: OK}
+  output:
+    spm_units:
+      at_limit:
+        # $1,000,000 is within the limit. C-4 and C-4-B give a $169 copay
+        # at $2,500/month and a $31.50 daily rate.
+        # min($1,000, 12 * $31.50) - $169 = $209.
+        ok_ccs_eligible: true
+        ok_ccs: 209
+      over_limit:
+        # $1,000,001 > $1,000,000, so the benefit is $0.
+        ok_ccs_eligible: false
+        ok_ccs: 0
+      foster_family:
+        # The foster family remains eligible with $1,000,001 in assets.
+        ok_ccs_eligible: true

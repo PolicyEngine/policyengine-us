@@ -1,0 +1,186 @@
+- name: September 2024 determination applies the existing asset ceiling
+  period: 2024-09
+  input: &historical
+    people:
+      parent:
+        age: {2024: 30}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        employment_income: {2024: 30_000}
+      child: {age: {2024: 3}}
+    households:
+      family: {members: [parent, child], state_code: {2024: OK}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2024: 1_000_001}
+        ok_ccs_income_eligible: true
+  output:
+    ok_ccs_activity_eligible: true
+    # $1,000,001 > $1,000,000, so the benefit is $0.
+    ok_ccs_eligible: false
+    ok_ccs: 0
+
+- name: October 2024 determination applies the same ceiling
+  period: 2024-10
+  input: *historical
+  output:
+    ok_ccs_activity_eligible: true
+    # $1,000,001 > $1,000,000, so the benefit is $0.
+    ok_ccs_eligible: false
+    ok_ccs: 0
+
+- name: One cent above the asset ceiling fails
+  period: 2026-10
+  input:
+    people:
+      parent: &parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 30_000}
+      child: &child
+        age: {2026: 3}
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+    households: &households
+      family: {members: [parent, child], state_code: {2026: OK}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2026: 1_000_000.01}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+  output:
+    # $1,000,000.01 > $1,000,000, so the benefit is $0.
+    ok_ccs_eligible: false
+    ok_ccs: 0
+
+- name: Each household uses its own certification through the next renewal
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other_parent: *parent
+      other_child: *child
+    households:
+      family: {members: [parent, child], state_code: {2025: OK, 2026: OK}}
+      other: {members: [other_parent, other_child], state_code: {2025: OK, 2026: OK}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2025: 999_999, 2026: 1_000_001}
+        ok_ccs_certified_assets: {2025-10: 999_999, 2026-10: 1_000_000.01}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      other:
+        members: [other_parent, other_child]
+        spm_unit_assets: {2026: 999_999}
+        ok_ccs_certified_assets: {2026-01: 1_000_001}
+  output:
+    spm_units:
+      family:
+        # The $999,999 certification passes through September. C-4 and C-4-B
+        # give min($1,000, 12 * $31.50) - $169 = $209. The renewal exceeds
+        # the $1,000,000 ceiling by one cent, so October pays $0.
+        ok_ccs_eligible: {2026-01: true, 2026-09: true, 2026-10: false}
+        ok_ccs: {2026-01: 209, 2026-09: 209, 2026-10: 0}
+      other:
+        # $1,000,001 certified in January exceeds the ceiling for this family.
+        ok_ccs_eligible: {2026-01: false, 2026-09: false}
+        ok_ccs: {2026-01: 0, 2026-09: 0}
+
+- name: Certification excludes primary home equity from countable assets
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, home_equity: {2026: 900_000}}
+      child: *child
+    households: *households
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2026: 1_100_000}
+        ok_ccs_certified_assets: {2026-10: 200_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+  output:
+    # $1,100,000 - $900,000 home equity = $200,000 countable.
+    # With assets within the ceiling, min($1,000, 12 * $31.50) - $169 = $209.
+    ok_ccs_eligible: true
+    ok_ccs: 209
+
+- name: A qualifying adoption from foster care exempts the family from both tests
+  period: 2026-10
+  input:
+    people:
+      parent: &high_income_parent {<<: *parent, employment_income: {2026: 72_000}}
+      child: {<<: *child, ok_ccs_financial_exemption: ADOPTED_FROM_FOSTER_CARE}
+    households: *households
+    spm_units: &over_limit_units
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2026: 1_000_001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+  output: &income_and_asset_exempt
+    # $72,000 / 12 = $6,000 and $1,000,001 in assets. Both tests are waived.
+    ok_ccs_income_eligible: false
+    ok_ccs_eligible: true
+
+- name: A qualifying nonparent caretaker exempts the family from both tests
+  period: 2026-10
+  input:
+    people:
+      parent: *high_income_parent
+      child: {<<: *child, ok_ccs_financial_exemption: NONPARENT_CARETAKER}
+    households: *households
+    spm_units: *over_limit_units
+  output: *income_and_asset_exempt
+
+- name: An approved protective services asset waiver passes the asset test
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, ok_ccs_financial_exemption: PROTECTIVE_SERVICES_ASSET_WAIVER}
+    households: *households
+    spm_units: *over_limit_units
+  output:
+    # The waiver permits $1,000,001 in assets. At $30,000 / 12 = $2,500
+    # monthly, the ordinary income test passes and 12 * $31.50 - $169 = $209.
+    ok_ccs_eligible: true
+    ok_ccs: 209
+
+- name: An asset-only waiver leaves the income test in place
+  period: 2026-10
+  input:
+    people:
+      parent: *high_income_parent
+      child: {<<: *child, ok_ccs_financial_exemption: PROTECTIVE_SERVICES_ASSET_WAIVER}
+    households: *households
+    spm_units: *over_limit_units
+  output:
+    # $72,000 / 12 = $6,000 exceeds the two-person income ceiling, so payment is $0.
+    ok_ccs_eligible: false
+    ok_ccs: 0
+
+- name: An eligible foster child exempts the family from both tests
+  period: 2026-10
+  input:
+    people:
+      parent: *high_income_parent
+      child: {<<: *child, is_in_foster_care: true}
+    households: *households
+    spm_units: *over_limit_units
+  output: *income_and_asset_exempt
+
+- name: A foster flag on an ineligible person gives no family exemption
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, is_in_foster_care: true}
+      child: *child
+    households: *households
+    spm_units: *over_limit_units
+  output:
+    # $1,000,001 > $1,000,000 and the eligible child has no exemption.
+    ok_ccs_eligible: false
+    ok_ccs: 0
