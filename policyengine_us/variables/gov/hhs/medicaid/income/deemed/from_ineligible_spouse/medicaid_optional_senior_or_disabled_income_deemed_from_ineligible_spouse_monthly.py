@@ -46,7 +46,11 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
         )
         individual_earned = person("ssi_earned_income", period)
-        individual_unearned = person("ssi_unearned_income", period)
+        # Holds the interest and dividends SSI excludes where the state counts
+        # them.
+        individual_unearned = person(
+            "medicaid_senior_or_disabled_unearned_income", period
+        )
 
         p = parameters(
             period
@@ -76,9 +80,19 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             _ssi_couple_total(person, period, ineligible_spouse * individual_unearned)
             - ineligible_spouse * individual_unearned
         )
+        # SSI's deemed amount leaves out the spouse's interest and dividends
+        # that SSI excludes. A state that counts them counts the spouse's too.
+        excluded_by_ssi = ineligible_spouse * (
+            individual_unearned - person("ssi_unearned_income", period)
+        )
+        spouse_excluded_by_ssi = (
+            _ssi_couple_total(person, period, excluded_by_ssi) - excluded_by_ssi
+        )
         is_mo = state == "MO"
         spouse_earned = where(is_mo, spouse_gross_earned, spouse_earned)
-        spouse_unearned = where(is_mo, spouse_gross_unearned, spouse_unearned)
+        spouse_unearned = where(
+            is_mo, spouse_gross_unearned, spouse_unearned + spouse_excluded_by_ssi
+        )
         has_ineligible_spouse = _ssi_couple_total(person, period, ineligible_spouse) > 0
         # A couple split by a facility counts no spouse income under either method
         # (42 USC 1396r-5(b)(1)).

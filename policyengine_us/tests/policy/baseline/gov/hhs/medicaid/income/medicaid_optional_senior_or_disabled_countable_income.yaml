@@ -1239,3 +1239,21 @@
     # (36,000 + 24,000 - 240 - 12,000) / 2 = 23,880 each: the second spouse's
     # half also deducts the child claimed in the first spouse's tax unit.
     medicaid_optional_senior_or_disabled_countable_income: [23_880, 0, 23_880]
+
+# The household that showed the gap in review: $16,930 of Social Security and $56 of
+# interest on $1,400 of savings. Monthly, 1,410.83 + 4.67 - 562 = 853.50, above the
+# 851.20 limit; without the interest 848.83 would be within it.
+- name: Connecticut counts interest that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    taxable_interest_income: 56
+    state_code: CT
+  output:
+    ssi_unearned_income: 16_930
+    # 16,930 + 56 - 12 x 562 = 10,242.
+    medicaid_optional_senior_or_disabled_countable_income: 10_242
+    medicaid_optional_senior_or_disabled_income_limit: 10_214.40
+    is_optional_senior_or_disabled_income_eligible: false

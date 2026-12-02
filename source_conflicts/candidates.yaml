@@ -19300,3 +19300,86 @@ candidates:
     dividends. The gross income test in mn_msa_gross_income keeps them, as subdivision 1 starts from the gross amount
     and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C. 1382b(a) can stay
     countable, and the inputs do not identify those resources.
+- id: us-il:medicaid-aabd-savings-interest
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Illinois count interest on a savings account as unearned income for aged, blind and disabled medical
+    assistance when the person's assets are within the asset limit?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.330(a) and (b)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.330
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.335
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.335
+  - kind: manual
+    citation: Illinois DHS Cash, SNAP, and Medical Policy Manual, PM 08-02-06-i, Interest Income
+    url: https://www.dhs.state.il.us/page.aspx?item=15429
+  readings:
+    statute: Section 120.330(a) says "All currently available, unearned income which is not specified as exempt shall
+      be considered in the determination of eligibility." Subsection (b) adds "Unearned income includes any amount of
+      interest earned from assets disregarded by Section 120.382(a)(3) and (a)(4)." Section 120.335, Exempt Unearned
+      Income, lists no interest or dividend exemption.
+    other: PM 08-02-06-i says "Interest earned on a savings account, or on any assets exempted by Federal Law (see PM
+      07-02-18), is exempt unearned income if total nonexempt assets are less than the asset limit. If nonexempt assets
+      exceed the asset limit, the interest on a savings account or federally exempt assets is nonexempt income."
+  example: In 2026 a person aged 70 living alone with $1,350 a month of Social Security and $50 a month of interest on
+    $15,000 of savings has $1,375 of countable income under the rule, $45 over the $1,330 limit, so a spenddown
+    applies. The manual counts $1,325, within the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: ruled
+  note: PolicyEngine counts interest and dividends for Illinois, as the rule does. Section 120.382(a) now holds only
+    paragraphs (1) and (2), so the cross-reference in 120.330(b) points at paragraphs that no longer exist. Neither
+    text addresses dividends. No statute was read for this entry.
+- id: us-va:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia count interest and dividends from countable resources as unearned income for aged, blind and
+    disabled Medicaid, although 12VAC30-40-100 applies the methods of the SSI program, which exclude them?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 12VAC30-40-100 E, F and G
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
+  - kind: regulation
+    citation: 12VAC30-40-240
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section240/
+  - kind: manual
+    citation: Virginia Medical Assistance Eligibility Manual, chapter M08 (file m08-1-1-26), M0830.500 B and G (pages 62
+      and 67, PDF pages 186 and 191)
+    url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
+  readings:
+    statute: 12VAC30-40-100 E.1 says of aged individuals "The methods of the SSI program, any more liberal methods
+      described in 12VAC30-40-280, or both apply", and F and G say the same of blind and disabled individuals.
+      12VAC30-40-240 lists the state's "More restrictive methods of treating resources than those of the SSI
+      program", and none of them treats income. 42 U.S.C. 1382a(b)(23) excludes "interest or dividend income from
+      resources" that are countable or are excluded under another federal law.
+    other: M0830.500 B, on a page dated November 1995, says "Dividends and interest are unearned income at the earlier
+      of" the month they are credited to an account and available, set aside or received. Its reference list in G
+      names exclusions for burial funds, disaster assistance and certain reparation payments, and none for countable
+      resources.
+  example: In 2026 a person aged 70 living alone with $1,080 a month of Social Security and $5 a month of interest on
+    $1,500 of savings has $1,060 of countable income under SSI methods, within the $1,064 limit of the group at 80
+    percent of the poverty guideline. The manual counts $1,065, $1 over the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: ruled
+  note: PolicyEngine leaves interest and dividends out for Virginia, as SSI does. Virginia's approved state plan was
+    not read for this entry.
