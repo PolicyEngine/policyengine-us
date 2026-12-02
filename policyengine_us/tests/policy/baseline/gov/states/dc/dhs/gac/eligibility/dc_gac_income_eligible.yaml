@@ -24,3 +24,167 @@
     dc_gac_countable_income: 2
   output:
     dc_gac_income_eligible: false
+
+- name: Gross earnings one dollar above the standard make the child ineligible
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 6_060
+        dc_gac_is_full_time_employed: true
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # $6,060 / 12 = $505, above the $504 standard before any disregards.
+    dc_gac_income_eligible: false
+    dc_gac_eligible: false
+    dc_gac: 0
+
+- name: A business loss cannot offset a sibling's gross wages
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        dc_gac_eligible_child: true
+        employment_income: 7_800
+      sibling:
+        dc_gac_eligible_child: true
+        self_employment_income: -1_200
+    spm_units:
+      unit:
+        members: [caretaker, child, sibling]
+    households:
+      household:
+        members: [caretaker, child, sibling]
+        state_code: DC
+  output:
+    # $7,800 / 12 + $0 in business receipts = $650, above $629.
+    dc_gac_income_eligible: false
+
+- name: The gross screen uses business receipts before expenses
+  period: 2026-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    self_employment_income: 1_200
+    dc_gac_gross_self_employment_receipts: 505
+  output:
+    # $505 receipts exceed $504 even though profit is $1,200 / 12 = $100.
+    dc_gac_income_eligible: false
+
+- name: FY2024 gross earnings are compared with the need standard
+  period: 2024-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: true
+    employment_income: 5_400
+  output:
+    # $5,400 / 12 = $450, exactly the need standard and above the $437 payment.
+    dc_gac_standard_payment: 437
+    dc_gac_need_standard: 450
+    dc_gac_income_eligible: true
+
+- name: December 2000 gross earnings above the supplied need standard
+  period: 2000-12
+  input:
+    people:
+      child:
+        dc_gac_eligible_child:
+          2000-12: true
+        employment_income:
+          2000: 6_060
+    spm_units:
+      unit:
+        members: [child]
+        dc_gac_standard_payment:
+          2000-12: 504
+        dc_gac_countable_income:
+          2000-12: 0
+    households:
+      household:
+        members: [child]
+        state_code:
+          2000: DC
+  output:
+    # $6,060 / 12 = $505, greater than the supplied $504 standard.
+    dc_gac_income_eligible: false
+
+- name: December 2000 gross earnings equal the supplied need standard
+  period: 2000-12
+  input:
+    people:
+      child:
+        dc_gac_eligible_child:
+          2000-12: true
+        employment_income:
+          2000: 6_048
+    spm_units:
+      unit:
+        members: [child]
+        dc_gac_standard_payment:
+          2000-12: 504
+        dc_gac_countable_income:
+          2000-12: 0
+    households:
+      household:
+        members: [child]
+        state_code:
+          2000: DC
+  output:
+    # $6,048 / 12 = $504, equal to the supplied $504 standard.
+    dc_gac_income_eligible: true
+
+- name: FY2022 gross earnings can exceed the payment without exceeding need
+  period: 2022-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    is_full_time_student: true
+    employment_income: 5_280
+  output:
+    # $5,280 / 12 = $440, below the $450 need standard and above the $418 payment.
+    dc_gac_standard_payment: 418
+    dc_gac_need_standard: 450
+    dc_gac_income_eligible: true
+
+- name: Direct monthly inputs for a caretaker do not count as GAC child income
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        dc_gac_monthly_wages: 500
+        dc_gac_gross_self_employment_receipts: 500
+      child:
+        dc_gac_eligible_child: true
+        is_full_time_student: true
+        employment_income: 4_800
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The child's $4,800 / 12 = $400 is below the $504 standard.
+    # Neither of the caretaker's $500 inputs enters the screen.
+    dc_gac_income_eligible: true
+    dc_gac: 504

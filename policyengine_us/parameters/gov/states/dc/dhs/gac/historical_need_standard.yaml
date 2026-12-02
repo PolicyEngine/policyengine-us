@@ -1,0 +1,16 @@
+description: The District of Columbia uses these standards of assistance for GAC before fiscal year 2025.
+values:
+  2014-10-01: [0, 450, 560, 712, 870, 1002, 1178, 1352, 1494, 1642, 1786, 1884, 2024, 2116, 2232, 2316, 2432, 2668, 2730, 2786]
+metadata:
+  unit: list
+  period: month
+  label: DC GAC standard of assistance before FY2025
+  reference:
+    - title: D.C. Code § 4-205.52(c)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(c)
+    - title: 29 DCMR § 7200.2, adopted rule R0016802, effective October 2014
+      href: https://dcregs.dc.gov/Common/DCMR/RuleDetail.aspx?RuleId=R0016802
+    - title: 29 DCMR § 7200.1, adopted rule R0052462
+      href: https://dcregs.dc.gov/Common/DCMR/RuleDetail.aspx?RuleId=R0052462
+    - title: FY2025 final rule, which replaces the FY2023 schedule starting October 2024
+      href: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N142377
