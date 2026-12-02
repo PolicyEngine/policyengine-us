@@ -9,15 +9,17 @@ class ms_liheap(Variable):
     label = "Mississippi LIHEAP regular energy assistance"
     documentation = (
         "Regular assistance with the main heating fuel bill and, for homes not "
-        "heated by electricity, the electric bill. Verified for FY2026. Earlier "
-        "years use model parameter backfilling and are unverified historical "
-        "estimates."
+        "heated by electricity, the electric bill. Verified for FY2026 and "
+        "FY2027. Earlier years use model parameter backfilling and are "
+        "unverified historical estimates."
     )
     defined_for = "ms_liheap_eligible"
     reference = (
         # Rule 7.4 A (page 36), Rule 7.8 A-D (page 39) and the Appendix benefit
         # matrix (pages 59-64).
         "https://www.sos.ms.gov/adminsearch/ACCode/00000693c.pdf#page=39",
+        # FY2027 benefit matrix, Revision 1. PDF pages 49-52
+        "https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=49",
     )
 
     def formula(spm_unit, period, parameters):
@@ -25,9 +27,11 @@ class ms_liheap(Variable):
         size = spm_unit("ms_liheap_household_size", period)
         income = spm_unit("ms_liheap_income", period)
         # Rule 7.8 A pays from the attached matrix (manual PDF pages 59-64). The
-        # income bands are encoded as published: the matrix prints a $31,313
-        # fifth-band top for size 3, a $35,325 second-band top for size 10, five
-        # bands for size 8 and four for size 12.
+        # income bands are encoded as published: the FY2026 matrix prints a
+        # $31,313 fifth-band top for size 3, a $35,325 second-band top for size
+        # 10, five bands for size 8 and four for size 12. The FY2027 matrix
+        # (state plan PDF pages 49-52) prints seven bands for size 1 and three to
+        # six for the other sizes.
         band = 0
         for table_size in range(1, int(p.maximum_table_size) + 1):
             band = where(
@@ -40,8 +44,9 @@ class ms_liheap(Variable):
         reductions = max_(band - 1, 0)
         # Each column steps down by a fixed amount per income band, so a
         # first-band cap and a reduction per fuel reproduce the published cells.
-        # The one exception is propane at size 16, band 4: the matrix prints
-        # $350; encoded as published.
+        # The one exception is propane at size 16, band 4: the FY2026 matrix
+        # prints $350; encoded as published. The FY2027 matrix prints three
+        # bands for size 16, so the exception does not arise.
         fuel_cap = p.maximum_payment[fuel] - reductions * p.payment_reduction[fuel]
         exception = (
             (fuel == types.PROPANE)
@@ -78,6 +83,7 @@ class ms_liheap(Variable):
         # charge itemized in the lease and Rule 6.4 B pays $100 per intake up to
         # the matrix amount, and neither the itemized charge nor the number of
         # intakes is an input.
-        # Source gaps (sizes 11/15 and upper ranges for 10/18/20) and sizes above
-        # 20 also return zero as coverage gaps, not legal ineligibility.
+        # FY2026 source gaps (sizes 11/15 and upper ranges for 10/18/20) and
+        # sizes above 20 also return zero as coverage gaps, not legal
+        # ineligibility. The FY2027 matrix has no gaps through size 20.
         return where(band > 0, heating_payment + electric_payment, 0)
