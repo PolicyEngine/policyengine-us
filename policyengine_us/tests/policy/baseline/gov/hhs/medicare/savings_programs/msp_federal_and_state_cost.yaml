@@ -43,3 +43,33 @@
   output:
     msp_federal_cost: 0
     msp_state_cost: 0
+
+# Texas FY2027 begins October 1, 2026. $100 x 0.5854 = $58.54 federal
+# and $100 - $58.54 = $41.46 state.
+- name: Texas MSP uses FY2027 FMAP on October 2026 spending
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    medicaid_enrolled: false
+    msp_category: {"2026-10": SLMB}
+    msp_benefit_value: {"2026-10": 100}
+    qmb_cost_sharing: {"2026-10": 0}
+  output:
+    msp_federal_cost: 58.54
+    msp_state_cost: 41.46
+
+# September still uses FY2026. $100 x 0.5983 + $100 x 0.5854 = $118.37
+# federal and $200 - $118.37 = $81.63 state.
+- name: Texas MSP combines FY2026 September and FY2027 October spending
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    medicaid_enrolled: false
+    msp_category: {"2026-09": SLMB, "2026-10": SLMB}
+    msp_benefit_value: {"2026-09": 100, "2026-10": 100}
+    qmb_cost_sharing: {"2026-09": 0, "2026-10": 0}
+  output:
+    msp_federal_cost: 118.37
+    msp_state_cost: 81.63
