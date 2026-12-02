@@ -123,3 +123,49 @@
     # taxable benefits are half of 8,300.
     taxable_ss_magi: -2_200
     tax_unit_taxable_social_security: 4_150
+
+- name: Taxable basic income offsets a loss before section 86
+  period: 2026
+  input:
+    gov.contrib.ubi_center.basic_income.taxable: true
+    age: 68
+    state_code: TX
+    basic_income: 3_000
+    long_term_capital_gains: -3_000
+    social_security_retirement: 60_000
+  output:
+    # 3,000 of basic income less the 3,000 loss. Combined income 30,000,
+    # so (30,000 - 25,000) x 50% = 2,500 of benefits are taxable.
+    taxable_ss_magi: 0
+    tax_unit_taxable_social_security: 2_500
+    ira_219g_taxable_social_security: 2_500
+
+- name: Section 86 disregards the tuition and fees deduction in 2020
+  period: 2020
+  input:
+    age: 68
+    state_code: TX
+    qualified_tuition_expenses: 3_000
+    social_security_retirement: 60_000
+  output:
+    # Section 86(b)(2)(A) listed section 222 until it was struck for taxable
+    # years beginning after 2020 (Pub. L. 116-260, div. EE, section 104(b)).
+    capped_qualified_tuition_expenses_ald: 3_000
+    taxable_ss_magi: 0
+    tax_unit_taxable_social_security: 2_500
+    # 2,500 of benefits less the 3,000 deduction.
+    adjusted_gross_income: -500
+
+- name: Section 86 disregards the domestic production deduction in 2017
+  period: 2017
+  input:
+    age: 68
+    state_code: TX
+    domestic_production_ald: 3_000
+    social_security_retirement: 60_000
+  output:
+    # Section 86(b)(2)(A) listed section 199 from 2005 until it was struck
+    # for taxable years beginning after 2017 (Pub. L. 115-97, section 13305(b)).
+    taxable_ss_magi: 0
+    tax_unit_taxable_social_security: 2_500
+    adjusted_gross_income: -500

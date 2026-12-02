@@ -28,6 +28,9 @@ def taxable_ss_magi_amount(tax_unit, period, parameters):
     # inputs are net of the section 911 amounts; add them back in full
     # (Form 2555 lines 45 and 50).
     gross_income += tax_unit("section_911_excluded_income", period)
+    # Taxable basic income is in adjusted gross income, so it is in MAGI too.
+    if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+        gross_income += add(tax_unit, period, ["basic_income"])
     above_the_line_deductions = irs.ald.deductions
     revoked_deductions = ss_magi.revoked_deductions
     deductions = [
@@ -53,8 +56,8 @@ class taxable_ss_magi(Variable):
     documentation = "Income used to determine taxability of Social Security."
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/86#b_2",
-        "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=32",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partII-sec86.pdf#page=2",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=32",
     )
 
     def formula(tax_unit, period, parameters):
