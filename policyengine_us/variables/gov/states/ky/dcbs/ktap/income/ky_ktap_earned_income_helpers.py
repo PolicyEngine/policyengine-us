@@ -7,7 +7,7 @@ def ky_ktap_dependent_care_share(person, period):
     Per MS 2840 B.2.c, the disregard applies to only one parent's income, so
     it goes to the member with the most gross earnings (split evenly on ties).
     """
-    gross_earned = person("tanf_gross_earned_income", period)
+    gross_earned = person("ky_ktap_gross_earned_income", period)
     max_earned = person.spm_unit.max(gross_earned)
     is_recipient = (gross_earned == max_earned) & (gross_earned > 0)
     n_recipients = person.spm_unit.sum(is_recipient * 1.0)

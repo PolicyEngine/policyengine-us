@@ -19,7 +19,7 @@ class ky_ktap_countable_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ky.dcbs.ktap.income.deductions
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("ky_ktap_gross_earned_income", period)
         dep_care = person("ky_ktap_dependent_care_disregard_person", period)
         countable = ky_ktap_countable_earnings(gross_earned, dep_care, p, period)
         return spm_unit.sum(countable)
