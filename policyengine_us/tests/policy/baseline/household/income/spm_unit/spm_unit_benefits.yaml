@@ -44,6 +44,20 @@
   output:
     spm_unit_benefits: 0
 
+- name: DC POWER cash reaches annual spm unit benefits once
+  period: 2026
+  input:
+    state_code: DC
+    age: 30
+    dc_power:
+      2026-01: 100
+      2026-12: 200
+    snap: 0
+  output:
+    tanf: 0
+    # January and December POWER payments sum to 100 + 200 = 300.
+    spm_unit_benefits: 300
+
 - name: Benefits include Missouri State Supplementary Payments.
   period: 2026
   input:
@@ -302,3 +316,50 @@
   output:
     spm_unit_benefits: [1_000, 1_000]
     household_benefits: 2_000
+
+- name: Computed DC POWER and SNAP each enter annual benefit totals once.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1: {age: 30, is_parent: true, employment_income: 0, weekly_hours_worked: 0}
+      person2: {age: 3, is_tax_unit_dependent: true, is_incapable_of_self_care: true}
+    tax_units:
+      family: {members: [person1, person2]}
+    spm_units:
+      family: {members: [person1, person2], is_tanf_enrolled: false}
+    households:
+      home: {members: [person1, person2], state_code: DC}
+  output:
+    # POWER pays $629 x 12 = $7,548. SNAP subtracts the rounded-up
+    # 30% of $629 less the standard deduction ($209 or $217).
+    # SNAP pays 9 x ($546 - $126) + 3 x ($562 - $124) = $5,094.
+    # Both totals include $7,548 + $5,094 + $729.21 of WIC = $13,371.21.
+    dc_power: 7_548
+    tanf: 0
+    snap: 5_094
+    household_state_benefits: 7_548
+    spm_unit_benefits: 13_371.21
+    household_benefits: 13_371.21
+
+- name: Two SPM units carry each DC POWER payment into the household once.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 25}
+      person3: {age: 40}
+    tax_units:
+      first: {members: [person1, person2], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [person3], filing_status: SINGLE}
+    spm_units:
+      first: {members: [person1, person2], dc_power: {2026-01: 100, 2026-12: 200}, snap: 0}
+      second: {members: [person3], dc_power: {2026-06: 70}, snap: 0}
+    households:
+      home: {members: [person1, person2, person3], state_code: DC}
+  output:
+    # The two units receive $100 + $200 = $300 and $70.
+    # The household receives $300 + $70 = $370.
+    spm_unit_benefits: [300, 70]
+    household_state_benefits: 370
+    household_benefits: 370

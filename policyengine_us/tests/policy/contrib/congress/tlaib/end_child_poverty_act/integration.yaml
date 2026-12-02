@@ -159,3 +159,18 @@
   output:
     household_benefits: 0
     spm_unit_benefits: 0
+
+- name: The End Child Poverty Act preserves DC POWER in annual benefits.
+  # The January and December POWER payments total $100 + $200 = $300.
+  period: 2026
+  reforms: policyengine_us.reforms.congress.tlaib.end_child_poverty_act.end_child_poverty_act
+  input:
+    gov.contrib.congress.tlaib.end_child_poverty_act.in_effect: true
+    state_code: DC
+    age: 30
+    dc_power: {2026-01: 100, 2026-12: 200}
+    snap: 0
+  output:
+    household_state_benefits: 300
+    household_benefits: 300
+    spm_unit_benefits: 300

@@ -181,3 +181,18 @@
     # not recur -- neither directly nor through the spm_unit_benefits path.
     tx_rebate: 0
     spm_unit_benefits: 0
+
+- name: Texas rebate reform preserves DC POWER outside Texas.
+  # The January and December POWER payments total $100 + $200 = $300.
+  period: 2027
+  reforms: policyengine_us.reforms.states.tx.rebate.tx_rebate.tx_rebate
+  input:
+    gov.contrib.states.tx.rebate.in_effect: true
+    state_code: DC
+    age: 30
+    dc_power: {2027-01: 100, 2027-12: 200}
+    snap: 0
+  output:
+    household_state_benefits: 300
+    household_benefits: 300
+    spm_unit_benefits: 300

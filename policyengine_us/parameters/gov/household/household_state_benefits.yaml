@@ -90,6 +90,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -199,6 +200,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -308,6 +310,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -417,6 +420,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -441,3 +445,6 @@ metadata:
   unit: list
   period: year
   label: Household state benefits
+  reference:
+    - title: TANF, POWER, or GAC
+      href: https://oah.dc.gov/page/tanf-power-or-gac
