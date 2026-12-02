@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def taxable_ss_magi_before_floor(tax_unit, period, parameters):
+def taxable_ss_magi_amount(tax_unit, period, parameters):
     irs = parameters(period).gov.irs
     gross_income_sources = irs.gross_income.sources
     ss_magi = irs.social_security.taxability.income
@@ -63,4 +63,4 @@ class taxable_ss_magi(Variable):
         # Security Benefits Worksheet in the Form 1040 instructions combines
         # the income lines (capital loss on line 7a included) without one.
         # Income below zero therefore lowers combined income.
-        return taxable_ss_magi_before_floor(tax_unit, period, parameters)
+        return taxable_ss_magi_amount(tax_unit, period, parameters)
