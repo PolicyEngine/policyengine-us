@@ -1,0 +1,15 @@
+description: Illinois exempts up to this amount of petty income per client per calendar quarter under the Temporary Assistance for Needy Families program.
+
+values:
+  0000-01-01: 0
+  2021-06-30: 50
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Illinois TANF quarterly petty income exemption
+  reference:
+    - title: Ill. Admin. Code tit. 89, § 112.110(cc)
+      href: https://www.ilsos.gov/content/dam/departments/index/register/volume45/register_volume45_issue_29.pdf#page=420
+    - title: IDHS PM 08-01-07-q - Petty Income
+      href: https://www.dhs.state.il.us/page.aspx?item=15315
