@@ -1,3 +1,84 @@
+- name: One-time workers compensation settlement
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income: {2026: 61_200}
+        workers_compensation: {2026: 2_400}  # One-time insurance settlement.
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: TX}
+        county: {2026: DALLAS_COUNTY_TX}
+  output:
+    # $61,200 / 12 = $5,100, below the $5,216 limit for two.
+    tx_ccs_countable_income: 5_100
+    tx_ccs_income_eligible: true
+    # $5,100 * 7% = $357. min($1,200, 20 * $45.80) - $357 = $559.
+    tx_ccs_copay: 357
+    tx_ccs: 559
+
+- name: Ongoing monthly workers compensation starts in July
+  period: 2026-09
+  input:
+    state_code: {2026: TX}
+    employment_income: {2026: 18_000}
+    workers_compensation: {2026: 4_800}
+    tx_ccs_recurring_workers_compensation: {2026-07: 800, 2026-08: 800, 2026-09: 800}
+  output:
+    # $18,000 / 12 = $1,500 in June. Add $800 per month from July.
+    tx_ccs_countable_income: {2026-06: 1_500, 2026-07: 2_300, 2026-09: 2_300}
+
+- name: A 19-year-old qualifying relative attends college part time
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}, employment_income: {2026: 12_000}}
+      student:
+        age: {2026: 19}
+        parent_1_id: {2026: 1}
+        is_part_time_college_student: {2026: true}
+        employment_income: {2026: 1_200}
+    tax_units:
+      tax: {members: [parent, student], filing_status: {2026: HEAD_OF_HOUSEHOLD}}
+    households:
+      home: {members: [parent, student], state_code: {2026: TX}}
+  output:
+    # $12,000 / 12 = $1,000 after excluding the dependent student's $100 per month.
+    tx_ccs_countable_income: 1_000
+
+- name: A college student taking one class is excluded only during attendance
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income: {2026: 12_000}
+      student:
+        age: {2026: 19}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 1_200}
+        tx_ccs_school_attendance: {2026-08: NONE, 2026-09: OTHER}
+    households:
+      home: {members: [parent, student], state_code: {2026: TX}}
+  output:
+    # August: ($12,000 + $1,200) / 12 = $1,100. September: $12,000 / 12 = $1,000.
+    tx_ccs_countable_income: {2026-08: 1_100, 2026-09: 1_000}
+
 - name: Family below 85% SMI is income eligible
   period: 2024-01
   input:
@@ -63,3 +144,145 @@
         state_code: TX
   output:
     tx_ccs_income_eligible: true
+
+- name: A 16-year-old student's wages do not disqualify the younger child
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 75_600}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+      teenager:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      spm_unit:
+        members: [parent, child, teenager]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      household:
+        members: [parent, child, teenager]
+        state_code: {2026: TX}
+        county: {2026: DALLAS_COUNTY_TX}
+  output:
+    # $75,600 / 12 = $6,300, below the BCY 2026 limit of $6,443.
+    tx_ccs_countable_income: 6_300
+    tx_ccs_income_eligible: true
+    # 7% * $6,300 = $441.
+    tx_ccs_copay: 441
+    # min($14,400 / 12, 20 * $45.80) - $441 = $475.
+    tx_ccs: 475
+
+- name: Recurring workers' compensation counts as family income
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 18_000}
+        tx_ccs_recurring_workers_compensation: {2026-09: 200}
+      child:
+        age: {2026: 4}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: TX}
+  output:
+    # $18,000 / 12 + $200 = $1,700.
+    tx_ccs_countable_income: 1_700
+
+- name: Wages and interest count with unemployment compensation and child support
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 12_000}
+        interest_income: {2026: 600}
+        unemployment_compensation: {2026: 3_600}
+        child_support_received: {2026: 2_400}
+    households:
+      household:
+        members: [parent]
+        state_code: {2026: TX}
+  output:
+    # Wages and interest only: ($12,000 + $600) / 12 = $1,050.
+    tx_ccs_countable_income: 1_050
+
+- name: A 16-year-old who does not attend school has countable wages
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 75_600}
+      child:
+        age: {2026: 4}
+      teenager:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        employment_income: {2026: 6_000}
+    households:
+      household:
+        members: [parent, child, teenager]
+        state_code: {2026: TX}
+  output:
+    # ($75,600 + $6,000) / 12 = $6,800, above $6,443.
+    tx_ccs_countable_income: 6_800
+    tx_ccs_income_eligible: false
+
+- name: The school income exclusion applies at ages 14 and 19, including a teen parent who is not applying
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+      student_13:
+        age: {2026: 13}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 1_200}
+      student_14:
+        age: {2026: 14}
+        is_full_time_student: {2026: false}
+        is_in_secondary_school: {2026: true}
+        employment_income: {2026: 2_400}
+      teen_parent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 2_400}
+      young_child:
+        age: {2026: 1}
+      student_19:
+        age: {2026: 19}
+        is_tax_unit_dependent: {2026: true}
+        is_part_time_college_student: {2026: true}
+        interest_income: {2026: 4_800}
+      student_20:
+        age: {2026: 20}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 9_600}
+    households:
+      household:
+        members: [parent, student_13, student_14, teen_parent, young_child, student_19, student_20]
+        state_code: {2026: TX}
+  output:
+    # Count the 13-year-old and the 20-year-old: ($1,200 + $9,600) / 12 = $900.
+    tx_ccs_countable_income: 900

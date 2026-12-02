@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_school_attendance import (
+    TXCCSSchoolAttendance,
+)
 
 
 class tx_ccs_work_requirement_eligible(Variable):
@@ -6,9 +9,7 @@ class tx_ccs_work_requirement_eligible(Variable):
     entity = SPMUnit
     label = "Texas CCS work requirement eligible"
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/texas/40-Tex-Admin-Code-SS-809-56"
-    )
+    reference = "https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=32"
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
@@ -17,10 +18,20 @@ class tx_ccs_work_requirement_eligible(Variable):
         person = spm_unit.members
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_exempt = person("tx_ccs_work_exempt", period)
+        teen_applicant = person("tx_ccs_teen_parent_applicant", period)
+        teen_family = person.spm_unit.any(teen_applicant)
+        teen_family_parent = person.marital_unit.any(teen_applicant) & person(
+            "tx_ccs_family_member", period
+        )
+        is_parent = where(teen_family, teen_family_parent, is_head_or_spouse)
+        school = person("tx_ccs_school_attendance", period)
+        is_exempt = is_exempt | (
+            teen_applicant & (school == TXCCSSchoolAttendance.SECONDARY)
+        )
         work_hours = person("weekly_hours_worked", period.this_year)
 
         # Count non-exempt parents and calculate their total work hours
-        is_non_exempt_parent = is_head_or_spouse & ~is_exempt
+        is_non_exempt_parent = is_parent & ~is_exempt
         num_non_exempt_parents = spm_unit.sum(is_non_exempt_parent)
         total_work_hours = spm_unit.sum(where(is_non_exempt_parent, work_hours, 0))
 

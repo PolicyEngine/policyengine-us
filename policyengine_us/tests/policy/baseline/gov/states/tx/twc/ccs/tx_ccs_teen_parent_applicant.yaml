@@ -1,0 +1,102 @@
+- name: Teen applying for their own child
+  period: 2026-09
+  input:
+    people:
+      grandparent: {age: {2026: 40}, person_id: {2026: 1}, employment_income: {2026: 72_000}}
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        employment_income: {2026: 12_000}
+      child: {age: {2026: 2}, parent_1_id: {2026: 2}}
+    spm_units:
+      family: {members: [grandparent, teen, child]}
+    households:
+      home: {members: [grandparent, teen, child], state_code: {2026: TX}}
+  output:
+    # Teen and child = 2. $12,000 / 12 = $1,000, below $5,216.
+    tx_ccs_family_size: 2
+    tx_ccs_countable_income: 1_000
+    tx_ccs_income_eligible: true
+    tx_ccs_eligible: true
+    # One child. $1,000 * (2% + (6.93% - 2%) * ($1,000 / $6,136.09 - 1%) / 74%).
+    tx_ccs_copay: 30.19
+  absolute_error_margin: 0.01
+
+- name: A 19-year-old high school applicant uses the limit for two
+  period: 2026-09
+  input:
+    people:
+      grandparent: {age: {2026: 40}, person_id: {2026: 1}, employment_income: {2026: 72_000}}
+      teen:
+        age: {2026: 19}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        employment_income: {2026: 63_000}
+      child: {age: {2026: 2}, parent_1_id: {2026: 2}}
+    spm_units:
+      family: {members: [grandparent, teen, child]}
+    households:
+      home: {members: [grandparent, teen, child], state_code: {2026: TX}}
+  output:
+    # $63,000 / 12 = $5,250, above $5,216 for two and below $6,443 for three.
+    tx_ccs_countable_income: 5_250
+    tx_ccs_income_eligible: false
+
+- name: A 19-year-old college student is not a teen parent for CCS
+  period: 2026-09
+  input:
+    people:
+      grandparent: {age: {2026: 40}, person_id: {2026: 1}, employment_income: {2026: 72_000}}
+      teen:
+        age: {2026: 19}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 12_000}
+      child: {age: {2026: 2}, parent_1_id: {2026: 2}}
+    spm_units:
+      family: {members: [grandparent, teen, child]}
+    households:
+      home: {members: [grandparent, teen, child], state_code: {2026: TX}}
+  output:
+    # The dependent student's $12,000 is excluded. $72,000 / 12 = $6,000.
+    tx_ccs_countable_income: 6_000
+
+- name: An explicit teen applicant is assessed for their child in a shared home
+  period: 2026-09
+  input:
+    people:
+      grandparent: {age: {2026: 40}, person_id: {2026: 1}, employment_income: {2026: 72_000}}
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        tx_ccs_teen_parent_applicant: {2026-09: true}
+        is_disabled: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: true}
+        employment_income: {2026: 12_000}
+      teens_child:
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        is_citizen_or_legal_immigrant: {2026: true}
+      grandparents_child:
+        age: {2026: 4}
+        parent_1_id: {2026: 1}
+        is_citizen_or_legal_immigrant: {2026: true}
+    households:
+      home:
+        members: [grandparent, teen, teens_child, grandparents_child]
+        state_code: {2026: TX}
+  output:
+    # Only the teen and their child count: 2 members, $12,000 / 12 = $1,000.
+    tx_ccs_family_size: 2
+    tx_ccs_countable_income: 1_000
+    # The applicant is not a child in care, even with a disability.
+    tx_ccs_eligible_child: [false, false, true, false]
