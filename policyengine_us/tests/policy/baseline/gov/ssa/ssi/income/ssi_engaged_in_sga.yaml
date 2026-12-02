@@ -53,3 +53,163 @@
     # Only 12,000 of excluded wages is restored, below the SGA threshold.
     ssi_earned_income: 0
     ssi_engaged_in_sga: false
+
+- name: Farm profit alone above the SGA amount is substantial gainful activity.
+  period: 2026
+  input:
+    farm_operations_income: 24_000
+    is_blind: false
+  output:
+    # 20 CFR 416.975 evaluates self-employment, and POMS DI 10510.012 B
+    # starts from net earnings from self-employment, which include a farm
+    # business (20 CFR 416.1110(b)): 24,000 / 12 = 2,000 monthly, above the
+    # 1,690 non-blind SGA amount for 2026.
+    # SSI: $24,000 net business profit × 0.9235.
+    ssi_earned_income: 22_164
+    ssi_engaged_in_sga: true
+
+- name: Partnership self-employment earnings alone above the SGA amount are substantial gainful activity.
+  period: 2026
+  input:
+    partnership_self_employment_net_earnings: 24_000
+    is_blind: false
+  output:
+    # A partner's distributive share is net earnings from self-employment
+    # (20 CFR 416.1110(b)): 24,000 / 12 = 2,000 monthly, above 1,690.
+    # SSI: $24,000 net business profit × 0.9235.
+    ssi_earned_income: 22_164
+    ssi_engaged_in_sga: true
+
+# POMS DI 10505.015 D.3: with wages, a self-employment loss does not reduce
+# total earnings. Losses still net between businesses (20 CFR 404.1081(c),
+# POMS DI 10510.012 B). 2026 non-blind SGA amount: $1,690 a month.
+- name: A farm loss does not bring wages above the SGA amount below it.
+  period: 2026
+  input:
+    employment_income: 21_600
+    farm_operations_income: -6_000
+    is_blind: false
+  output:
+    # SSI payment earnings net the loss: 21,600 - 6,000 = 15,600.
+    ssi_earned_income: 15_600
+    # SGA earnings: wages 1,800 a month + max(-500, 0) = 1,800 > 1,690.
+    ssi_engaged_in_sga: true
+
+- name: A Schedule C loss does not bring wages above the SGA amount below it.
+  period: 2026
+  input:
+    employment_income: 21_600
+    self_employment_income: -6_000
+    is_blind: false
+  output:
+    ssi_earned_income: 15_600
+    # 1,800 + max(-500, 0) = 1,800 > 1,690.
+    ssi_engaged_in_sga: true
+
+- name: A partnership loss does not bring wages above the SGA amount below it.
+  period: 2026
+  input:
+    employment_income: 21_600
+    partnership_self_employment_net_earnings: -6_000
+    is_blind: false
+  output:
+    ssi_earned_income: 15_600
+    # 1,800 + max(-500, 0) = 1,800 > 1,690.
+    ssi_engaged_in_sga: true
+
+- name: Farm profit and a partnership loss net above the SGA amount.
+  period: 2026
+  input:
+    farm_operations_income: 30_000
+    partnership_self_employment_net_earnings: -6_000
+    is_blind: false
+  output:
+    # Businesses net: (30,000 - 6,000) / 12 = 2,000 > 1,690.
+    # SSI: $24,000 net business profit × 0.9235.
+    ssi_earned_income: 22_164
+    ssi_engaged_in_sga: true
+
+- name: Farm profit and a partnership loss net below the SGA amount.
+  period: 2026
+  input:
+    farm_operations_income: 24_000
+    partnership_self_employment_net_earnings: -6_000
+    is_blind: false
+  output:
+    # (24,000 - 6,000) / 12 = 1,500, not above 1,690. Flooring each business
+    # separately would give 24,000 / 12 = 2,000 and wrongly find SGA.
+    # SSI: $18,000 net business profit × 0.9235.
+    ssi_earned_income: 16_623
+    ssi_engaged_in_sga: false
+
+- name: A business loss with no wages is not substantial gainful activity.
+  period: 2026
+  input:
+    farm_operations_income: -6_000
+    is_blind: false
+  output:
+    ssi_earned_income: -6_000
+    # 0 + max(-6,000, 0) = 0.
+    ssi_engaged_in_sga: false
+
+- name: Pretax premiums stay in SGA wages when the worker also has a business loss.
+  period: 2026
+  input:
+    employment_income: 21_600
+    pre_tax_health_insurance_premiums: 2_400
+    self_employment_income: -3_000
+    is_blind: false
+  output:
+    # SSI payment earnings: 21,600 - 2,400 - 3,000 = 16,200.
+    ssi_earned_income: 16_200
+    # SGA earnings keep gross wages, premiums included: 21,600 / 12 = 1,800
+    # > 1,690. Dropping the premiums (19,200 / 12 = 1,600) or netting the
+    # loss (18,600 / 12 = 1,550) would each fall below the SGA amount.
+    ssi_engaged_in_sga: true
+
+- name: Supplied SSI earnings do not get a business loss added back.
+  period: 2026
+  input:
+    age: 40
+    ssi_earned_income: 18_000
+    self_employment_income: -6_000
+  output:
+    # $18,000 / 12 = $1,500, below the $1,690 nonblind threshold.
+    ssi_engaged_in_sga: false
+
+- name: Wages and business profit exactly at the SGA limit do not exceed it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    meets_ssi_disability_criteria: true
+    takes_up_ssi_if_eligible: true
+    employment_income: 16_908
+    self_employment_income: 3_372
+    pre_tax_health_insurance_premiums: 0.06
+  output:
+    # SGA uses gross earnings: ($16,908 + $3,372)/12 = $1,690.
+    ssi_engaged_in_sga: false
+    # SSI counts (($16,908 + $3,372 × 0.9235 − $0.06)/12 − $85)/2
+    # = $791.74925. $994 − $791.74925 = $202.25075.
+    ssi:
+      2026-01: 202.25075
+
+- name: Three earnings sources total one monthly cent below, exactly at, and one cent above SGA.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    meets_ssi_disability_criteria: [true, true, true]
+    takes_up_ssi_if_eligible: [true, true, true]
+    employment_income: [2_273.19, 2_273.31, 2_273.43]
+    self_employment_income: [8_642.49, 8_642.49, 8_642.49]
+    farm_operations_income: [9_364.20, 9_364.20, 9_364.20]
+  output:
+    # ($2,273.31 + $8,642.49 + $9,364.20)/12 = $1,690.
+    # A $0.12 change to annual wages changes monthly earnings by $0.01.
+    ssi_engaged_in_sga: [false, false, true]
+    # $994 − (($2,273.31 + $18,006.69 × 0.9235)/12 − $85)/2
+    # = $248.896324375. Lower wages by $0.01/month add $0.005 to SSI.
+    ssi:
+      2026-01: [248.901324375, 248.896324375, 0]

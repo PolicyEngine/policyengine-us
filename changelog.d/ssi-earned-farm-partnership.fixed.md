@@ -1,0 +1,1 @@
+Counted active farm and qualifying partnership earnings for SSI, applied state-specific earnings rules, carried student exclusions across facility budget changes, used own earnings when Maryland imputes SSI in separate facility budgets, and compared earnings precisely in the substantial gainful activity and Medicaid long-term care income screens.

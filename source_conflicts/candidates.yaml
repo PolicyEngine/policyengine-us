@@ -18282,6 +18282,43 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10630
   state: ruled
   note: "Keeps the regulation's order. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10630#issuecomment-6840530008"
+- id: us:ssi-sga-self-employment-loss
+  program: ssi
+  years:
+    from: 1975
+    type: calendar
+  question: In the SSI substantial gainful activity test, does a self-employment loss reduce the wages of a person
+    who has both wages and a business?
+  sources:
+  - kind: regulation
+    citation: 20 CFR 416.971 to 416.975
+    url: https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-I
+  - kind: regulation
+    citation: 20 CFR 404.1081(c)
+    url: https://www.ssa.gov/OP_Home/cfr20/404/404-1081.htm
+  - kind: manual
+    citation: POMS DI 10505.015 D.3
+    url: https://secure.ssa.gov/poms.nsf/lnx/0410505015
+  - kind: manual
+    citation: POMS DI 10510.012 B
+    url: https://secure.ssa.gov/poms.nsf/lnx/0410510012
+  readings:
+    statute: No statute or regulation settles it. One reading sums wages and net self-employment earnings, so a
+      business loss reduces wages.
+    other: 'POMS DI 10505.015 D.3: "When an individual has wages and has a loss from self-employment, do not use the
+      loss to reduce total earnings." Losses still net between businesses (20 CFR 404.1081(c), POMS DI 10510.012 B).'
+  example: With $21,600 of 2026 wages ($1,800 a month) and a $6,000 farm loss, SGA earnings stay $1,800 a month,
+    above the $1,690 SGA amount, so the person is engaged in SGA; netting the loss would leave $1,300 and no SGA.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_engaged_in_sga.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: 'The regulations do not settle the question, so the administering agency''s reading governs. SGA earnings are
+    wages plus the net of the business earned-income sources floored at zero; ssi_earned_income keeps the signed
+    amount for SSI payment income. Code not yet on main: the floor in ssi_engaged_in_sga.py.'
 - id: us:ssi-spousal-deeming-child-scope
   program: ssi
   years:
@@ -19185,6 +19222,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us:ssi-nese-tax-paid
+  program: ssi
+  years:
+    from: 1990
+    type: calendar
+  question: Does the employer-equivalent deduction from net self-employment earnings depend on whether a person paid self-employment Social Security tax?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. §§ 411(a)(11) and 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Apply the deduction to positive net business profit regardless of whether self-employment tax was paid. The separate tax floor does not define net earnings under Title XVI.
+    other: Apply the deduction only if Social Security tax is paid.
+  example: Annual farm profit of $300 is $277.05 of net self-employment earnings under the statute and $300 under the POMS condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The SI 00820.210 A.3 excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
+    The statutory formula uses the rates in force for each year, including the 2011–2012 payroll tax holiday.
 
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax

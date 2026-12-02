@@ -1,6 +1,7 @@
 # Unit tests for SSI variable (final benefit calculation)
-# The first tests only use the direct inputs to the ssi variable; the railroad
-# retirement cases at the end run the full income calculation.
+# The first tests only use the direct inputs to the ssi variable; the Texas
+# self-employment and railroad retirement cases after them run the full income
+# calculation.
 
 # Note: The 'abolish_ssi' parameter test would need a reform, which is not
 # supported in the current test framework for YAML tests. This would need to be
@@ -26,6 +27,85 @@
     uncapped_ssi: -100
   output:
     ssi: 0
+
+- name: Texas senior with Schedule C profit receives no SSI or MSP premium coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: TX
+    self_employment_income: 60_000
+  output:
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
+    ssi: 0
+    msp_eligible: false
+    msp_part_b_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Texas senior with farm profit receives no SSI or MSP premium coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: TX
+    farm_operations_income: 60_000
+  output:
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
+    ssi: 0
+    msp_eligible: false
+    msp_part_b_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Texas senior with partnership earnings receives no SSI or MSP premium coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: TX
+    partnership_self_employment_net_earnings: 60_000
+  output:
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
+    ssi: 0
+    msp_eligible: false
+    msp_part_b_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Farm income of an ineligible spouse is deemed to a Texas senior.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 67
+      spouse:
+        age: 60
+        farm_operations_income: 60_000
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: TX
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    spm_units:
+      spm_unit:
+        members: [applicant, spouse]
+  output:
+    # The spouse has $60,000 × 0.9235 = $55,410 to deem before exclusions.
+    # ($55,410 − 12 × $85)/2 = $27,195 after exclusions.
+    ssi_earned_income: [0, 55_410]
+    ssi_earned_income_deemed_from_ineligible_spouse: [55_410, 0]
+    ssi_income_deemed_from_ineligible_spouse: [27_195, 0]
+    ssi: [0, 0]
 
 - name: A railroad retirement annuity reduces an aged divorced spouse's SSI.
   period: 2026
@@ -56,3 +136,42 @@
     # 11,928 - 43,392 = -31,464.
     uncapped_ssi: -31_464
     ssi: 0
+
+- name: Farm earnings that lift a spouse's wages over the SGA amount end the couple computation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        is_tax_unit_head: true
+      spouse:
+        age: 50
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        farm_operations_income: 6_000
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    # Wages alone are $1,500 a month, under $1,690; with farm earnings the
+    # spouse's work earnings are $2,000, so the spouse is engaged in SGA and is
+    # an ineligible spouse. The SSI budget counts
+    # ($18,000 + $6,000 × 0.9235)/12 = $1,961.75 of monthly earnings.
+    # The head receives $1,491 − ($1,961.75 − $85)/2 = $552.625 monthly.
+    # Counting wages only, the spouses were an eligible couple with
+    # ($1,500 - $85) / 2 = $707.50 of combined countable income, each
+    # receiving ($1,491 - $707.50) / 2 = $391.75 a month, or $4,701 a year.
+    # The individual payment cap of $994 exceeds $552.625.
+    is_ssi_disabled: [false, false]
+    is_ssi_ineligible_spouse: [false, true]
+    ssi: [6_631.50, 0]

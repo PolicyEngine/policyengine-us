@@ -2,6 +2,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    ssi_spouse_deeming_applies,
+)
 
 
 class is_ssi_spousal_deeming_applies_monthly(Variable):
@@ -30,23 +33,4 @@ class is_ssi_spousal_deeming_applies_monthly(Variable):
         if supplied is not None:
             return supplied
 
-        # NOTE: We do not model 416.1163(f)(5) (issue 10455).
-        # Get spouse's deemed income (after child allocations)
-        spouse_deemed_income = add(
-            person,
-            period,
-            [
-                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-            ],
-        )
-
-        # Compare to FBR differential (couple rate - individual rate)
-        p = parameters(period).gov.ssa.ssi.amount
-        diff = p.couple - p.individual
-
-        # Deeming applies when spouse's deemed income exceeds the differential
-        # Note: regulation says "not more than" means ≤, so we use > for deeming
-        return person("is_ssi_aged_blind_disabled", period) & (
-            spouse_deemed_income > diff
-        )
+        return ssi_spouse_deeming_applies(person, period, parameters)

@@ -53,6 +53,7 @@ def make_small_system(parameters):
         "is_ssi_eligible_individual",
         "is_ssi_ineligible_spouse",
         "ssi_earned_income",
+        "ssi_earned_income_after_spousal_loss",
         "ssi_unearned_income",
         "ssi_spousal_deeming_child_allocations",
         *ANNUAL_INPUT_VARIABLES,

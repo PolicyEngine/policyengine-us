@@ -51,6 +51,8 @@
         members: [person1]
         state_code: KY
   output:
+    ky_ssp_earned_income:
+      2026: [0]
     ky_ssp_countable_income: [0]
 
 - name: Case 4, ineligible person — countable income is zero.
@@ -89,3 +91,502 @@
     ky_ssp_countable_income:
       2026-01: 500
       2026-02: 1_000
+
+- name: Case 6, active farming profit is earned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        farm_operations_income: 6_000
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [6_000]
+    # MS 2450 C (unverified): active farm income is earned; ($500 - $65) / 2.
+    ky_ssp_countable_income: [217.50]
+
+- name: Case 7, qualifying partnership profit is earned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        partnership_self_employment_net_earnings: 6_000
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [6_000]
+    ky_ssp_countable_income: [217.50]
+
+- name: Case 8, a farm loss cannot reduce wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 12_000
+        farm_operations_income: -6_000
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [12_000]
+    # Disallowed business losses do not reduce the $1,000 monthly wage.
+    ky_ssp_countable_income: [467.50]
+
+- name: Case 9, a Schedule C loss cannot reduce another business's farm profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        self_employment_income: -6_000
+        farm_operations_income: 6_000
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [6_000]
+    # MS 2450 C.8(b) (unverified) disallows loss from one business to another.
+    ky_ssp_countable_income: [217.50]
+
+- name: Case 10, a partnership loss cannot reduce positive SSTB income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        sstb_self_employment_income: 6_000
+        partnership_self_employment_net_earnings: -6_000
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [6_000]
+    ky_ssp_countable_income: [217.50]
+
+- name: Case 11, pretax wage premiums cannot reduce business income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 1_200
+        pre_tax_health_insurance_premiums: 2_400
+        farm_operations_income: 6_000
+    marital_units:
+      marital_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [6_000]
+    ky_ssp_countable_income: [217.50]
+
+- name: Case 12, existing eligible-couple computation pools Kentucky own earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 6_000
+        is_tax_unit_head: true
+      person2:
+        age: 70
+        farm_operations_income: 6_000
+        is_tax_unit_spouse: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [6_000, 6_000]
+    ssi_couple_computation_applies: [true, true]
+    # Combined ($1,000 - $65) / 2, then half attributed to each person.
+    ky_ssp_countable_income: [233.75, 233.75]
+
+- name: Case 13, applicant farm loss cannot reduce ineligible spouse wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 67
+        farm_operations_income: -6_000
+        is_tax_unit_head: true
+      spouse:
+        age: 60
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [0, 20_000]
+    # Before this fix SSI-based deemed earnings were $14,000; now $20,000.
+    ky_ssp_earned_income_deemed_from_ineligible_spouse:
+      2026: [20_000, 0]
+    # ($20,000 / 12 − $65) / 2 = $800.83.
+    ky_ssp_countable_income: [800.83, 0]
+
+- name: Case 14, ineligible spouse business loss cannot reduce that spouse wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 67
+        farm_operations_income: 0
+        is_tax_unit_head: true
+      spouse:
+        age: 60
+        employment_income: 20_000
+        self_employment_income: -6_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    ky_ssp_earned_income:
+      2026: [0, 20_000]
+    # Before: $14,000 deemed earnings and $540.83 monthly countable income.
+    ky_ssp_earned_income_deemed_from_ineligible_spouse:
+      2026: [20_000, 0]
+    ky_ssp_countable_income: [800.83, 0]
+
+- name: Case 15, combine applicant and spouse earnings before the earned disregard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 67
+        employment_income: 600
+        is_tax_unit_head: true
+      spouse:
+        age: 60
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    ky_ssp_earned_income_deemed_from_ineligible_spouse:
+      2026: [20_000, 0]
+    # Section 8(6): retained deeming combines $600 + $20,000 before exclusions.
+    ky_ssp_countable_income: [825.83, 0]
+
+- name: Case 16, an eligible couple leaves out a dependent child's wages.
+  period: 2026-01
+  reforms: policyengine_us.tests.core.test_ssi_earned_sources_properties.CoreDefaultMaritalUnits
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+      child:
+        age: 17
+        employment_income: 12_000
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [applicant, spouse, child]
+    households:
+      household:
+        members: [applicant, spouse, child]
+        state_code: KY
+  output:
+    # Each spouse counts half of ($3,000 / 12 - $65) / 2.
+    ky_ssp_countable_income: [46.25, 46.25, 0]
+
+- name: Case 17, an eligible couple leaves out an unrelated adult's wages.
+  period: 2026-01
+  reforms: policyengine_us.tests.core.test_ssi_earned_sources_properties.CoreDefaultMaritalUnits
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+      other_adult:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+      other_tax_unit:
+        members: [other_adult]
+    households:
+      household:
+        members: [applicant, spouse, other_adult]
+        state_code: KY
+  output:
+    ky_ssp_countable_income: [46.25, 46.25, 0]
+
+- name: Case 18, each applicant counts the wages of their own ineligible spouse.
+  period: 2026-01
+  reforms: policyengine_us.tests.core.test_ssi_earned_sources_properties.CoreDefaultMaritalUnits
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_applicant:
+        age: 70
+        is_tax_unit_head: true
+      first_spouse:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+      second_applicant:
+        age: 70
+        is_tax_unit_head: true
+      second_spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_spouse: true
+    tax_units:
+      first_couple:
+        members: [first_applicant, first_spouse]
+      second_couple:
+        members: [second_applicant, second_spouse]
+    households:
+      household:
+        members: [first_applicant, first_spouse, second_applicant, second_spouse]
+        state_code: KY
+  output:
+    ky_ssp_earned_income_deemed_from_ineligible_spouse:
+      2026: [20_000, 0, 30_000, 0]
+    # ($20,000 / 12 − $65)/2 = $800.83; ($30,000 / 12 − $65)/2 = $1,217.50.
+    ky_ssp_countable_income: [800.83, 0, 1_217.50, 0]
+
+- name: Case 19, spouse earnings at the deeming threshold do not count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 5_964
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # The spouse earns $497 a month, the difference between $1,491 and $994.
+    ky_ssp_countable_income: [0, 0]
+
+- name: Case 20, Kentucky deems income only to an eligible individual.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+        # Supply the spouse label to reach the countable-income formula
+        # without the individual label or the couple computation.
+        is_ssi_eligible_spouse: true
+      spouse:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    is_ssi_eligible_individual:
+      2026: [false, false]
+    ssi_couple_computation_applies: [false, false]
+    ky_ssp_countable_income: [0, 0]
+
+- name: Case 21, monthly child allocations and in-kind support affect deeming.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+        ssi_in_kind_support_and_maintenance_monthly:
+          2026-01: 100
+          2026-02: 100
+      spouse:
+        age: 40
+        employment_income: 6_000
+        is_tax_unit_spouse: true
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_ineligible_child_allocation_monthly:
+          2026-01: 10
+          2026-02: 0
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      family:
+        members: [applicant, spouse, child]
+    households:
+      household:
+        members: [applicant, spouse, child]
+        state_code: KY
+  output:
+    # In January, $500 - $10 falls below $497, so Kentucky counts just $100.
+    # In February, Kentucky adds ($500 − $65) / 2 to the $100.
+    ky_ssp_countable_income:
+      2026-01: [100, 0, 0]
+      2026-02: [317.50, 0, 0]
+
+- name: Case 22, Kentucky uses supplied monthly and annual SSI deeming inputs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_head: true
+        is_ssi_spousal_deeming_applies: false
+        is_ssi_spousal_deeming_applies_monthly:
+          2026-02: true
+        ssi_earned_income_deemed_from_ineligible_spouse_monthly:
+          2026-02: 600
+        ssi_income_deemed_from_ineligible_spouse_monthly:
+          2026-03: 400
+      spouse:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # The February flag overrides the annual flag and ($600 − $65) / 2
+    # leaves $267.50. The March amount supplies the whole deemed budget.
+    ky_ssp_countable_income:
+      2026-01: [0, 0]
+      2026-02: [267.50, 0]
+      2026-03: [400, 0]
+
+- name: Kentucky applies the earned disregard once to combined earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 600
+      spouse:
+        age: 40
+        employment_income: 20_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # With deeming in force, ($20,600 / 12 − $65) / 2 = $825.83.
+    ky_ssp_countable_income: [825.8333, 0]

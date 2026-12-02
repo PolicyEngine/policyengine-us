@@ -4,17 +4,28 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 
 
-def ssi_countable_income(person, period, parameters, parent_deemed=None):
-    """Apply SSI exclusions with an optional parental-deeming override."""
-    # Apply the student exclusion to the individual's earned income.
-    pre_reduction_earned_income = person("ssi_marital_earned_income", period)
-    blind_disabled_working_student_income = person(
-        "ssi_blind_or_disabled_working_student_exclusion", period
+def ssi_countable_income(
+    person, period, parameters, parent_deemed=None, *, earned=None, spousal_deemed=None
+):
+    """Apply SSI exclusions to the budget, with optional state-program inputs."""
+    if earned is None:
+        earned = person("ssi_marital_earned_income", period)
+    both_eligible = person("ssi_couple_computation_applies", period)
+    student_exclusion = person(
+        "ssi_blind_or_disabled_working_student_exclusion_monthly", period
     )
+    if np.any(both_eligible & (student_exclusion > 0)):
+        couple_exclusion = _ssi_couple_total(
+            person, period.this_year, student_exclusion
+        )
+        student_exclusion = where(both_eligible, couple_exclusion, student_exclusion)
     earned_income = max_(
-        pre_reduction_earned_income - blind_disabled_working_student_income,
+        earned - student_exclusion,
         0,
     )
 
@@ -38,11 +49,11 @@ def ssi_countable_income(person, period, parameters, parent_deemed=None):
         monthly=True,
     )
 
-    # Each eligible spouse takes half the couple's countable income.
-    both_eligible = person("ssi_couple_computation_applies", period)
-
     # Add deemed spouse income after excluding the individual's own income.
-    spousal_deemed = person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
+    if spousal_deemed is None:
+        spousal_deemed = person(
+            "ssi_income_deemed_from_ineligible_spouse_monthly", period
+        )
 
     # State programs can apply SSI income rules with different immigration tests.
     is_aged_blind_disabled = person("is_ssi_aged_blind_disabled", period)

@@ -1,4 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+    supplied_budget_value,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    ssi_spouse_deemed_income,
+    ssi_spouse_deeming_applies,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+)
+from policyengine_us.variables.gov.states.ky.dcbs.ssp.ky_ssp_earned_income_deemed_from_ineligible_spouse import (
+    _ky_ssp_spouse_deemed_earned_income,
+)
 
 
 class ky_ssp_countable_income(Variable):
@@ -19,10 +33,10 @@ class ky_ssp_countable_income(Variable):
     )
 
     def formula(person, period, parameters):
-        # Mirror ssi_countable_income but skip the $20 general exclusion per
-        # §8(8). The $65 earned exclusion and 50% earned share still apply.
+        # Kentucky applies the $65 and half-earnings exclusions to its own
+        # earnings under 921 KAR 2:015 §8. It skips the $20 general exclusion.
         earned = max_(
-            person("ssi_marital_earned_income", period)
+            _ssi_couple_income(person, period, "ky_ssp_earned_income")
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
@@ -37,16 +51,17 @@ class ky_ssp_countable_income(Variable):
         countable_earned = max_(earned - p.earned, 0) * (1 - p.earned_share)
         personal_countable = unearned + countable_earned
 
-        both_eligible = person("ssi_couple_computation_applies", period)
-        spousal_deemed = person(
-            "ssi_income_deemed_from_ineligible_spouse_monthly", period
+        year = period.this_year
+        is_eligible_individual = person("is_ssi_eligible_individual", year)
+        spousal_deemed = _ky_ssp_spouse_deemed_income(
+            person, period, parameters, is_eligible_individual
         )
+
+        both_eligible = person("ssi_couple_computation_applies", period)
         # NOTE: ssi_countable_income now zeroes only people who are not aged,
         # blind or disabled. This keeps SSI's eligibility gate, which changes
         # nothing because KY SSP requires is_ssi_eligible.
-        is_eligible = person("is_ssi_eligible_individual", period.this_year) | person(
-            "is_ssi_eligible_spouse", period.this_year
-        )
+        is_eligible = is_eligible_individual | person("is_ssi_eligible_spouse", year)
         return where(
             ~is_eligible,
             0,
@@ -56,3 +71,51 @@ class ky_ssp_countable_income(Variable):
                 personal_countable + spousal_deemed,
             ),
         )
+
+
+def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individual):
+    supplied = supplied_budget_value(
+        person,
+        period,
+        "ssi_income_deemed_from_ineligible_spouse_monthly",
+        "ssi_income_deemed_from_ineligible_spouse",
+    )
+    if supplied is not None:
+        return supplied
+
+    # Apply the monthly SSI deeming steps to both spouses' Kentucky
+    # earnings. Section 8(6) combines earnings before the earned disregard.
+    supplied_earned = annual_input(
+        person, period, "ky_ssp_earned_income_deemed_from_ineligible_spouse"
+    )
+    spouse_earned = (
+        _ky_ssp_spouse_deemed_earned_income(person, period)
+        if supplied_earned is None
+        else supplied_earned / MONTHS_IN_YEAR
+    )
+    spouse_unearned = person(
+        "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
+    )
+    deeming_applies = supplied_budget_value(
+        person, period, "is_ssi_spousal_deeming_applies_monthly"
+    )
+    if deeming_applies is None:
+        deeming_applies = annual_input(person, period, "is_ssi_spousal_deeming_applies")
+    if deeming_applies is None:
+        deeming_applies = ssi_spouse_deeming_applies(
+            person,
+            period,
+            parameters,
+            spouse_earned=spouse_earned,
+            spouse_unearned=spouse_unearned,
+        )
+    return ssi_spouse_deemed_income(
+        person,
+        period,
+        parameters,
+        individual_earned=person("ky_ssp_earned_income", period),
+        spouse_earned=spouse_earned,
+        spouse_unearned=spouse_unearned,
+        deeming_applies=deeming_applies & is_eligible_individual,
+        general_exclusion=0,
+    )

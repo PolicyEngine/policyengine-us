@@ -32,7 +32,7 @@ def ssi_income_deemed_from_ineligible_spouse_without_ism(person, period, paramet
     # amount covers the year, so it takes the year's comparison or a supplied
     # flag, as the benefit rate in is_ssi_ineligible_parent does.
     deeming_applies = ssi_budget_spousal_deeming_applies(person, period, parameters)
-    own_earned = person("ssi_earned_income", period)
+    own_earned = person("ssi_earned_income_after_spousal_loss", period)
     own_unearned = person("ssi_unearned_income", period)
     spouse_earned = person("ssi_earned_income_deemed_from_ineligible_spouse", period)
     spouse_unearned = person(

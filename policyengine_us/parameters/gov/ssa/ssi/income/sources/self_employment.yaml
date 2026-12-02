@@ -1,0 +1,12 @@
+description: These sources measure net profit or loss from self-employment for SSI and state supplements.
+values:
+  0000-01-01:
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+    - partnership_self_employment_net_earnings
+metadata:
+  label: SSI self-employment income sources
+  reference:
+    - title: POMS SI 00820.210 - How to Determine Net Earnings from Self-Employment
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500820210

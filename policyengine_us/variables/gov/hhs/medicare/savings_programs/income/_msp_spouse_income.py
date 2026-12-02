@@ -40,7 +40,7 @@ def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> 
     spouse_earned = where(
         spouse_eligible_for_ssi,
         0,
-        msp_spouse_value(person("ssi_earned_income", year), spouse),
+        msp_spouse_value(person("ssi_earned_income_after_spousal_loss", year), spouse),
     )
     spouse_unearned = where(
         spouse_eligible_for_ssi,
@@ -63,7 +63,7 @@ def msp_countable_amounts(
     # a couple. msp_countable_income picks one; msp_tests_as_couple compares the
     # first two (20 CFR 416.1163(e)(2)).
     year = period.this_year
-    earned_income = person("ssi_earned_income", year)
+    earned_income = person("ssi_earned_income_after_spousal_loss", year)
     unearned_income = person("ssi_unearned_income", year)
     is_medicare_eligible = person("is_medicare_eligible", year)
     both_medicare_eligible = is_medicare_eligible & msp_spouse_value(

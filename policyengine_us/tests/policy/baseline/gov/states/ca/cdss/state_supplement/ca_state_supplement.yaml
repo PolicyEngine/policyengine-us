@@ -945,3 +945,33 @@
     ssi: [707.50, 0]
     # SSP = 1,182.94 - 707.50 - 0 = 475.44.
     ca_state_supplement_person: [475.44, 0]
+
+- name: Case 22, 2026 aged individual with Social Security and farm profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: true
+        immigration_status: CITIZEN
+        social_security_retirement: 13_200 # 1,100 a month
+        farm_operations_income: 30_000 # 2,500 a month
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: false
+  output:
+    # The federally administered supplement uses SSI countable income
+    # (20 CFR 416.2025(b)), which counts farm net earnings as earned income.
+    # Countable unearned is $1,100 − $20 = $1,080. Countable earnings are
+    # ($2,500 × 0.9235 − $65)/2 = $1,121.875. The total exceeds both the
+    # 994 federal benefit rate and the 1,362.81 no-cooking payment standard,
+    # so SSI and the supplement are 0. Counting only the Social Security,
+    # the supplement would be (1,362.81 - 1,080) * 12 = 3,393.72.
+    ssi: 0
+    ca_state_supplement: 0

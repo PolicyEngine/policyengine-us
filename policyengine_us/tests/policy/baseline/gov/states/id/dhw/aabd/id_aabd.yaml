@@ -106,3 +106,340 @@
     # Per 501.02: COUPLE requires both to be AABD participants
     # Person1 gets individual rate ($53), not couple rate ($10)
     id_aabd: [53, 0]
+
+- name: Case 7, wages and Social Security with no business loss.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security: 6_000
+        employment_income: 1_800
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # Unearned $500 - $20 = $480; earned ($150 - $65) / 2 = $42.50.
+    # $545 − $522.50 = $22.50, rounded up to $23 under §514.
+    id_aabd: 23
+
+- name: Case 8, a farm loss does not reduce wages (IDAPA 16.03.05.403.06).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security: 6_000
+        employment_income: 1_800
+        farm_operations_income: -1_200
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # SSI nets the $100 monthly farm loss against $150 wages, but Idaho
+    # counts the farm loss as zero. $545 − $522.50 = $22.50, rounded up to $23.
+    id_aabd: 23
+
+- name: Case 9, a partnership loss still nets against wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security: 6_000
+        employment_income: 1_800
+        partnership_self_employment_net_earnings: -1_200
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # Only farm losses are barred. Earned $150 - $100 = $50 < $65, so
+    # countable is $480; $545 - $480 = $65, capped at the $53 maximum.
+    id_aabd: 53
+
+- name: Case 10, a Schedule C loss still nets against wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security: 6_000
+        employment_income: 1_800
+        self_employment_income: -1_200
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # Same as the partnership case: countable $480, payment capped at $53.
+    id_aabd: 53
+
+- name: Case 11, a working student's restored farm earnings stay inside the student exclusion.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 19
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        social_security: 6_000
+        employment_income: 1_800
+        farm_operations_income: -1_200
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # The 2026 blind or disabled working student exclusion (20 CFR
+    # 416.1112(c)(3)) is up to $2,410 a month. It takes all $50 of
+    # earnings after the loss, and all $150 with the farm loss counted as
+    # zero, so countable income is $500 - $20 = $480 either way.
+    # $545 - $480 = $65, capped at the $53 maximum.
+    id_aabd: 53
+
+- name: Case 12, Idaho restores the ineligible spouse's farm loss before deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        social_security_retirement: 3_600
+        id_aabd_living_arrangement: SINGLE
+      spouse:
+        age: 40
+        employment_income: 12_000
+        farm_operations_income: -6_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: ID
+  output:
+    # Idaho counts $280 of Social Security and ($1,000 - $65) / 2
+    # of deemed wages. The $747.50 total exceeds the $545 allowance.
+    id_aabd: [0, 0]
+
+- name: Case 13, the applicant's farm loss cannot reduce the spouse's deemed wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        social_security_retirement: 3_600
+        employment_income: 1_200
+        farm_operations_income: -2_400
+        id_aabd_living_arrangement: SINGLE
+      spouse:
+        age: 40
+        employment_income: 7_800
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: ID
+  output:
+    # Idaho counts $280 of Social Security and ($750 - $65) / 2
+    # of combined wages. The $622.50 total exceeds the $545 allowance.
+    id_aabd: [0, 0]
+
+- name: Case 14, Idaho restores one spouse's residual farm loss before pooling a couple's earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        social_security_retirement: 8_550
+        farm_operations_income: -1_200
+        id_aabd_living_arrangement: COUPLE
+      second:
+        age: 70
+        employment_income: 2_400
+        id_aabd_living_arrangement: COUPLE
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: ID
+  output:
+    # Each spouse receives $384 - ($712.50 - $20 + ($200 - $65) / 2) / 2.
+    id_aabd: [4, 4]
+
+- name: Case 15, both spouses share the restored earnings in Idaho's couple budget.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        employment_income: 6_000
+        farm_operations_income: -2_400
+        id_aabd_living_arrangement: COUPLE
+      second:
+        age: 70
+        social_security_retirement: 6_510
+        id_aabd_living_arrangement: COUPLE
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: ID
+  output:
+    # Each spouse counts ($542.50 - $20 + ($500 - $65) / 2) / 2 = $370.
+    # $384 - $370 = $14, and Idaho pays up to $10 to each spouse.
+    id_aabd: [10, 10]
+
+- name: Case 16, Idaho restores a parent's farm loss before deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        employment_income: 37_644
+        farm_operations_income: -7_200
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        id_aabd_living_arrangement: SINGLE
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # The child counts ($3,137 - $85) / 2 - $994 - $20 = $512.
+    # Idaho pays $545 - $512 = $33.
+    id_aabd: [0, 33]
+
+- name: Case 17, Idaho caps the working student exclusion after restoring a farm loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 19
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        employment_income: 19_200
+        farm_operations_income: -6_000
+        social_security_retirement: 2_160
+        id_aabd_living_arrangement: SINGLE
+    households:
+      household:
+        members: [student]
+        state_code: ID
+  output:
+    # January: Idaho excludes all $1,600 of wages. $545 − ($180 − $20)
+    # exceeds the $53 maximum. The first six months use $9,600 of the cap.
+    # July: $160 + ($1,600 − $130 − $65)/2 = $862.50, which exceeds $545.
+    id_aabd:
+      2026-01: 53
+      2026-07: 0
+
+- name: Idaho deducts 7.65 percent from net farm income subject to self-employment tax.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # Countable: ($300 − $20) + ($600 × 0.9235 − $65)/2 = $524.55.
+    # $545 − $524.55 = $20.45, which rounds up to $21.
+    id_aabd: 21
+
+- name: Idaho keeps the full net business profit when the applicant owes no SE tax.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    self_employment_tax: 0
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # Federal SSI counts $524.55 after its deduction. Idaho counts
+    # ($300 − $20) + ($600 − $65)/2 = $547.50. This exceeds $545.
+    ssi_countable_income_monthly: 524.55
+    id_aabd: 0
+
+- name: Idaho preserves supplied SSI earnings that already reflect the farm deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    ssi_earned_income: 6_649.20
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # The input is $7,200 × 0.9235. Countable income is
+    # ($300 − $20) + ($6,649.20/12 − $65)/2 = $524.55.
+    # $545 − $524.55 = $20.45, rounded up to $21.
+    id_aabd: 21
+
+- name: Idaho deducts 7.65 percent of taxed net farm income in January 2023.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # ($300 − $20) + ($600 × 0.9235 − $65)/2 = $524.55.
+    # $545 − $524.55 = $20.45, rounded up to $21.
+    id_aabd: 21
+
+- name: Idaho allows no deduction on exactly $400 of annual net business income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    employment_income: 6_000
+    farm_operations_income: 400
+    self_employment_tax: 50
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # ($300 − $20) + ($6,400/12 − $65)/2 = $514.1667.
+    # $545 − $514.1667 = $30.8333, rounded up to $31.
+    id_aabd: 31

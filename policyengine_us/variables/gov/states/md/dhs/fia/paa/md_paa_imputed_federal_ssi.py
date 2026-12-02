@@ -1,6 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
+)
+
+from policyengine_us.variables.gov.ssa.ssi.ssi_couple_computation_applies import (
+    ssi_facility_separates_spouses,
 )
 
 
@@ -20,9 +27,37 @@ class md_paa_imputed_federal_ssi(Variable):
     )
 
     def formula(person, period, parameters):
-        amount = person("ssi_amount_if_eligible", period)
-        countable_income = person("md_paa_countable_income", period)
-        imputed_ssi = max_(amount - countable_income, 0)
+        # The prospective federal benefit uses the federal countable income,
+        # deeming and payment cap. PAA applies its own income budget separately.
+        imputed_ssi = person("ssi_if_takes_up", period)
+        # The fallbacks start with the applicant's own federal earnings,
+        # including the SSI self-employment deduction and student exclusion.
+        separate = person("ssi_claim_is_joint", period.this_year) & (
+            ssi_facility_separates_spouses(person, period)
+        )
+        earned = where(
+            separate,
+            person("ssi_earned_income", period),
+            person("ssi_earned_income_after_spousal_loss", period),
+        )
+        student_exclusion = person(
+            "ssi_blind_or_disabled_working_student_exclusion_monthly", period
+        )
+        unearned = person("ssi_unearned_income", period) + person(
+            "ssi_in_kind_support_and_maintenance_monthly", period
+        )
+        countable_income = _apply_ssi_exclusions_monthly(
+            max_(earned - student_exclusion, 0), unearned, parameters, period
+        )
+        # An SSDI award supplies disability status when the SSI flag is absent.
+        ssdi_only = (person("social_security_disability", period) > 0) & ~person(
+            "is_ssi_aged_blind_disabled", period.this_year
+        )
+        imputed_ssi = where(
+            ssdi_only,
+            max_(person("ssi_amount_if_eligible", period) - countable_income, 0),
+            imputed_ssi,
+        )
         # SSA cannot pay SSI to people who fail its citizen or
         # qualified-noncitizen test, so there is no federal SSI to impute.
         # PAA then pays allowable needs less net countable income
@@ -35,9 +70,9 @@ class md_paa_imputed_federal_ssi(Variable):
         meets_ssi_immigration_test = is_citizen | is_qualified_noncitizen
         # A person who reports SSI receipt although they fail the model's test
         # (for example one SSA pays under 8 U.S.C. 1612(a)(2)(E), which the
-        # model does not encode) gets the SSI SSA pays. PAA counts only their
-        # own income, so impute the individual rate for the living arrangement
-        # less that income, and under spouse deeming the lesser of that and
+        # model does not encode) gets the SSI SSA pays. Impute the individual
+        # rate for the living arrangement less their own federal countable
+        # income, and under spouse deeming the lesser of that and
         # the couple rate less own and deemed income (20 CFR 416.1163(d)-(e);
         # POMS SI 01320.430).
         p = parameters(period).gov.ssa.ssi.amount

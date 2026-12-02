@@ -104,3 +104,40 @@
     # 20 CFR 416.1163(b)(1)-(2): (1,450 - 967) * 12 - 1,200 = 4,596.
     ssi_earned_income: 1_200
     ssi_ineligible_child_allocation: 4_596
+
+- name: Case 11, an ineligible child's excess farm loss cannot offset their unearned income.
+  period: 2026
+  input:
+    age: 14
+    employment_income: 2_000
+    farm_operations_income: -5_000
+    ssi_unearned_income: 600
+  output:
+    # 416.1111(b) permits loss offsets only against earned income.
+    # 416.1163(b): (1,491 - 994) * 12 - 600 = 5,364.
+    ssi_earned_income: -3_000
+    ssi_ineligible_child_allocation: 5_364
+
+- name: Case 12, an ineligible child's Schedule C loss cannot increase the allocation above the federal rate difference.
+  period: 2026
+  input:
+    age: 14
+    self_employment_income: -5_000
+  output:
+    # The same loss rule applies to the existing Schedule C source.
+    ssi_ineligible_child_allocation: 5_964
+
+- name: Case 13, an ineligible child's farm loss offsets wages before reducing the child allocation.
+  period: 2026
+  input:
+    age: 14
+    # Isolate the loss offset from the student exclusion, which would
+    # exclude all $250 a month of net earnings.
+    is_in_k12_school: false
+    employment_income: 5_000
+    farm_operations_income: -2_000
+  output:
+    # 416.1163(b): ($1,491 - $994 - $3,000 / 12) * 12 = 2,964. Without the
+    # offset, $5,000 of wages would leave 964.
+    ssi_earned_income: 3_000
+    ssi_ineligible_child_allocation: 2_964

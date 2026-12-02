@@ -76,3 +76,79 @@
     ssi_engaged_in_sga: false
   output:
     is_ssi_disabled: false
+
+- name: A spouse whose farm profit exceeds the SGA amount is an ineligible spouse whose income is deemed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        is_tax_unit_head: true
+      spouse:
+        age: 50
+        meets_ssi_disability_criteria: true
+        farm_operations_income: 24_000
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    # The spouse's $2,000 of monthly farm earnings exceed $1,690, so the spouse
+    # is engaged in SGA and not disabled (20 CFR 416.905(a), 416.971). Not
+    # aged, blind or disabled, the spouse is an ineligible spouse
+    # (416.1160(d)), and the head is an eligible individual.
+    is_ssi_disabled: [false, false]
+    is_ssi_ineligible_spouse: [false, true]
+    # SSI budgets $24,000 × 0.9235 / 12 = $1,847, above the $497 threshold.
+    # ($1,847 − $85)/2 = $881 countable; $1,491 − $881 = $610/month.
+    # The claimant gets $7,320 for the year. Without farm earnings each
+    # spouse would receive $745.50/month as a member of an eligible couple.
+    # The $994 individual payment cap exceeds $610.
+    ssi: [7_320, 0]
+
+- name: A spouse's farm loss does not take wages above the SGA amount below it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        is_tax_unit_head: true
+      spouse:
+        age: 50
+        meets_ssi_disability_criteria: true
+        employment_income: 21_600
+        farm_operations_income: -6_000
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    # Wages are $1,800 a month, above $1,690. POMS DI 10505.015 D.3 bars the
+    # $500 monthly farm loss from reducing them, so the spouse is engaged in
+    # SGA and not disabled (20 CFR 416.905(a), 416.971). Netting the loss
+    # would leave $1,300, under the SGA amount, and make the spouse disabled.
+    # For the head's payment the loss does net against wages (POMS SI
+    # 00820.210): the spouse's $1,300 is deemed, ($1,300 - $85) / 2 = $607.50,
+    # so the head receives $1,491 - $607.50 = $883.50 a month, or $10,602 a
+    # year. 416.1163(e)(2) cannot bind: $883.50 is below $994.
+    is_ssi_disabled: [false, false]
+    is_ssi_ineligible_spouse: [false, true]
+    ssi: [10_602, 0]

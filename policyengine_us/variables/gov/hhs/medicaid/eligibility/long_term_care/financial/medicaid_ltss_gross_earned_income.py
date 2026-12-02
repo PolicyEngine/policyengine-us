@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_earnings_precision import (
+    exact_earned_sources,
+    wage_limited_pretax_premiums,
+)
 
 
 class medicaid_ltss_gross_earned_income(Variable):
@@ -10,9 +17,8 @@ class medicaid_ltss_gross_earned_income(Variable):
     documentation = (
         "Each person's own monthly work income before Medicaid LTSS income "
         "exclusions or qualified income trust deposits. Defaults to one "
-        "twelfth of the existing gross SSI earned-income sources, which "
-        "include wages and self-employment income without SSI exclusions "
-        "or spousal deeming. A nonnegative "
+        "twelfth of the annual SSI earnings base before the federal "
+        "self-employment deduction or spousal deeming. A nonnegative "
         "medicaid_ltss_reported_gross_earned_income supplies the actual "
         "month's amount for that person, including work income outside "
         "those sources. Unspecified people retain the annual-source "
@@ -27,7 +33,16 @@ class medicaid_ltss_gross_earned_income(Variable):
         use_annual = reported == -1
         if not use_annual.any():
             return max_(reported, 0)
-        annual_default = max_(
-            person("ssi_earned_income", period.this_year) / MONTHS_IN_YEAR, 0
+        year = period.this_year
+        annual_earnings = annual_input(person, year, "ssi_earned_income")
+        if annual_earnings is None:
+            # Sum the source amounts before any SSI self-employment deduction
+            # or monthly conversion. A float32 annual sum can cross the limit.
+            sources = parameters(year).gov.ssa.ssi.income.sources.earned
+            annual_earnings = exact_earned_sources(person, year, sources)
+            if "employment_income" in sources:
+                annual_earnings -= wage_limited_pretax_premiums(person, year)
+        annual_default = max_(annual_earnings / MONTHS_IN_YEAR, 0)
+        return where(
+            use_annual, np.asarray(annual_default, dtype=float), max_(reported, 0)
         )
-        return where(use_annual, annual_default, max_(reported, 0))
