@@ -1,0 +1,200 @@
+- name: Enrolled parent qualifies using the earned income disregard
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        is_tax_unit_head_or_spouse:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+        employment_income_before_lsr:
+          2026: 14_400 # $1,200 per month
+      child:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: IL
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-10: true
+  output:
+    # PM 10-02-04 and MR 26.25: $1,200 × 25% = $300.
+    # The size-two payment level is $631. $631 - $300 = $331.
+    il_tanf_gross_earned_income: [1_200, 0]
+    il_tanf_countable_income_for_grant_calculation: 300
+    il_tanf_income_eligible: true
+    il_tanf_eligible: true
+    il_tanf: 331
+
+- name: Active one-child case with less than a dollar left
+  period: 2026-10
+  input:
+    people:
+      caretaker:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        il_tanf_payment_eligible_parent: {2026-10: false}
+        immigration_status: {2026: CITIZEN}
+        interest_income: {2026: 4_194}
+      child:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [caretaker, child]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [caretaker, child]
+    spm_units:
+      spm:
+        members: [caretaker, child]
+        receives_tanf: {2026-10: true}
+  output:
+    # MR 26.25 and PM 10-01-02: $350 - ($4,194 / 12) = $0.50.
+    # The case is ineligible because the minimum grant is $1.
+    il_tanf_payment_level_for_grant_calculation: 350
+    il_tanf_countable_income_for_grant_calculation: 349.50
+    il_tanf_income_eligible: false
+    il_tanf: 0
+
+- name: Active size three qualifies at the published one-dollar margin
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        interest_income: {2026: 9552}
+      child1:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+      child2:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [parent, child1, child2]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [parent, child1, child2]
+    spm_units:
+      spm:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: {2026-10: true}
+  output:
+    # MR 26.25: $797 - ($9,552 / 12) = $1.
+    il_tanf_income_eligible: true
+    il_tanf: 1
+
+- name: Active case drops cents from the earnings disregard
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 5256}
+      child1:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [parent, child1]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [parent, child1]
+    spm_units:
+      spm:
+        members: [parent, child1]
+        is_tanf_enrolled: {2026-10: true}
+  output:
+    # WAG 10-02-04: Drop cents from the $438 × 75% = $328.50 exemption.
+    # $438 - $328 = $110, leaving a grant of $631 - $110 = $521.
+    il_tanf_countable_earned_income_for_grant_calculation: 110
+    il_tanf: 521
+
+- name: Active case deducts allowed care after the earned income disregard
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 33600}
+      child1:
+        age: {2026: 13}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [parent, child1]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [parent, child1]
+    spm_units:
+      spm:
+        members: [parent, child1]
+        is_tanf_enrolled: {2026-10: true}
+        childcare_expenses:
+          '2026': 1200
+  output:
+    # PM 08-01-02-d: $2,800 - $2,100 (75%) - $100 care = $600.
+    # MR 26.25: $631 - $600 = $31.
+    il_tanf_countable_earned_income_for_grant_calculation: 600
+    il_tanf_income_eligible: true
+    il_tanf: 31
+
+- name: Active four-child case uses the October release's payment level
+  period: 2026-10
+  input:
+    people:
+      child1: &eligible_child
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+      child2: *eligible_child
+      child3: *eligible_child
+      child4: *eligible_child
+    households:
+      hh:
+        members: [child1, child2, child3, child4]
+        state_code: {2026: IL}
+    spm_units:
+      spm:
+        members: [child1, child2, child3, child4]
+        is_tanf_enrolled: {2026-10: true}
+  output:
+    # MR 26.25 and WAG 25-03-02 (3): 75% × $963 = $722.25, rounded to $722.
+    il_tanf_payment_level_for_grant_calculation: 722
+    il_tanf: 722

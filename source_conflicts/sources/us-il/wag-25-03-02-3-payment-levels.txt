@@ -1,0 +1,26 @@
+Source: https://www.dhs.state.il.us/page.aspx?item=138862
+Retrieved: 2026-12-01
+SHA-256 (source HTML): 02848fdf69e8d2be6b745c8db4306ebec37343cb44623df195e2ef9391a4b6ca
+Extraction: Official table cells in row order, separated by |.
+
+WAG 25-03-02 (3) TANF
+TANF Payment Levels and Initial Employment Deduction (IED) as of 10/01/2026
+ | Child-Only | Adult and Child | IED
+1 in Unit | $350 | $466 | $199
+2 in Unit | 473 | 631 | 271
+3 in Unit | 598 | 797 | 342
+4 in Unit | 722 | 963 | 412
+5 in Unit | 846 | 1128 | 484
+6 in Unit | 971 | 1294 | 555
+7 in Unit | 1095 | 1460 | 625
+8 in Unit | 1219 | 1625 | 697
+9 in Unit | 1343 | 1791 | 768
+10 in Unit | 1468 | 1957 | 838
+11 in Unit | 1592 | 2122 | 910
+12 in Unit | 1716 | 2288 | 981
+13 in Unit | 1841 | 2454 | 1051
+14 in Unit | 1964 | 2619 | 1123
+15 in Unit | 2089 | 2785 | 1194
+16 in Unit | 2213 | 2951 | 1264
+17 in Unit | 2337 | 3116 | 1336
+18 in Unit | 2462 | 3282 | 1407

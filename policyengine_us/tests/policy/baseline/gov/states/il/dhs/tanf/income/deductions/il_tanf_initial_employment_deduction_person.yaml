@@ -144,3 +144,65 @@
   output:
     # https://www.dhs.state.il.us/page.aspx?item=82780
     il_tanf_initial_employment_deduction_person: [463, 0, 0, 0]
+
+- name: Excluded spouse uses a one-person IED
+  period: 2026-10
+  input: &ied_household
+    people: &ied_people
+      excluded_spouse: &excluded_spouse
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 9600}
+        il_tanf_payment_eligible_parent: {2026-10: false}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_spouse: {2026: true}
+      parent: &applicant
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 9600}
+        il_tanf_payment_eligible_parent: {2026-10: true}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_spouse: {2026: false}
+      child1: &ied_child
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+      child2: *ied_child
+      child3: *ied_child
+      child4: *ied_child
+    households:
+      hh:
+        members: [excluded_spouse, parent, child1, child2, child3, child4]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [excluded_spouse, parent, child1, child2, child3, child4]
+    spm_units:
+      spm:
+        members: [excluded_spouse, parent, child1, child2, child3, child4]
+  output:
+    # WAG 08-01-02-b and MR 26.25: The excluded spouse has IED size one ($199).
+    # The applicant and four children have IED size five ($484).
+    # Both deductions are less than the respective $800 monthly wages.
+    il_tanf_initial_employment_deduction_person: [199, 484, 0, 0, 0, 0]
+
+- name: Excluded spouse uses a one-person IED when filing as tax-unit head
+  period: 2026-10
+  input:
+    <<: *ied_household
+    people:
+      <<: *ied_people
+      excluded_spouse:
+        <<: *excluded_spouse
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_spouse: {2026: false}
+      parent:
+        <<: *applicant
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_spouse: {2026: true}
+  output:
+    # MR 26.25: min($800, $199) and min($800, $484), independent of tax roles.
+    il_tanf_initial_employment_deduction_person: [199, 484, 0, 0, 0, 0]
