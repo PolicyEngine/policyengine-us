@@ -1,0 +1,10 @@
+Source: https://revenue.iowa.gov/media/4435/download?inline
+Pages 10 and 13, excerpts extracted with pdftotext.
+Retrieved: 2026-11-30
+SHA256 (source PDF): e7cf068dbcafb5319afa6efbebde5120d8850811d4ff4d66654e1ba5687af343
+
+Page 10
+Any amount of lump-sum distribution separately taxed on federal form 4972
+
+Page 13
+Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older
