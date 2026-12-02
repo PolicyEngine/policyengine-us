@@ -5,6 +5,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
       person2:
         age: 8
     spm_units:
@@ -43,6 +44,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 2
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
         age: 8
@@ -91,6 +93,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 2
         child_support_received: 4_800  # $400/month
       person2:
         age: 10
@@ -139,6 +142,7 @@
     people:
       person1:
         age: 32
+        own_children_in_household: 1
         employment_income_before_lsr: 9_600  # $800/month
         child_support_received: 3_000  # $250/month
       person2:
@@ -188,6 +192,7 @@
     people:
       person1:
         age: 35
+        own_children_in_household: 1
       person2:
         age: 12
     spm_units:
@@ -216,6 +221,7 @@
     people:
       person1:
         age: 40
+        own_children_in_household: 1
         employment_income_before_lsr: 48_000  # $4,000/month
       person2:
         age: 15
@@ -248,24 +254,42 @@
     people:
       person1:
         age: 38
+        person_id: 1
       person2:
         age: 36
+        person_id: 2
       person3:
         age: 17
+        parent_1_id: 1
+        parent_2_id: 2
       person4:
         age: 15
+        parent_1_id: 1
+        parent_2_id: 2
       person5:
         age: 13
+        parent_1_id: 1
+        parent_2_id: 2
       person6:
         age: 11
+        parent_1_id: 1
+        parent_2_id: 2
       person7:
         age: 9
+        parent_1_id: 1
+        parent_2_id: 2
       person8:
         age: 7
+        parent_1_id: 1
+        parent_2_id: 2
       person9:
         age: 5
+        parent_1_id: 1
+        parent_2_id: 2
       person10:
         age: 3
+        parent_1_id: 1
+        parent_2_id: 2
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
@@ -304,6 +328,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         general_assistance: 2_400
       person2:
         age: 8
@@ -334,6 +359,7 @@
     people:
       person1:
         age: 30
+        own_children_in_household: 1
         general_assistance: 24_000
       person2:
         age: 8
@@ -364,6 +390,7 @@
     people:
       adult:
         age: 30
+        own_children_in_household: 1
         workers_compensation: 2400
       child:
         age: 8
@@ -384,6 +411,7 @@
     people:
       adult:
         age: 30
+        own_children_in_household: 1
         taxable_interest_income: 1200
         dividend_income: 1200
       child:
