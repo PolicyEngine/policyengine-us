@@ -11,7 +11,7 @@ class ia_529_plan_subtraction(Variable):
         "https://www.legis.iowa.gov/docs/code/422.7.pdf",
         "https://www.isave529.com/save/tax-benefits",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.subtractions.plan_529
