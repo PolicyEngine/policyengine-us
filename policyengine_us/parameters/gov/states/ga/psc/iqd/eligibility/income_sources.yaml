@@ -1,49 +1,47 @@
 description: Georgia Power counts these income sources as combined household income under the Income-Qualified Discount program.
 # Rider IQD-1 says only that the household's "combined income" must be less
-# than or equal to 200% of the federal poverty level, and Georgia Power
-# publishes no income definition. This list is the model's reading of that
-# phrase as the gross cash income of every household member.
+# than or equal to 200% of the federal poverty level. The Public Service
+# Commission's order approving the expansion uses the same two words, and
+# Georgia Power publishes no income definition.
+#
+# The list therefore follows the sources Georgia counts for the Low Income
+# Home Energy Assistance Program: that program's person and household lists,
+# plus Social Security and interest, which its formula counts separately.
+# Rules specific to that program are not applied here: the exclusion of
+# children's income, the Medicare premium and interest disregards, and the
+# zero floor on each source.
 #
 # Georgia Power's portal lists Social Security, unemployment insurance,
 # pension funds, disability, a pay stub and employment income as documents
-# that show household income. It also lists a food stamp award letter. SNAP
-# benefits are left out here because they are not cash income. Housing
-# subsidies and capital gains are left out as well.
+# that show household income. It also lists a food stamp award letter; SNAP
+# benefits are not on the list.
 values:
   2024-05-01:
-    # Wages and salaries
     - employment_income
-    # Self-employment
     - self_employment_income
     - sstb_self_employment_income
-    - partnership_s_corp_income
     - farm_operations_income
-    # Social Security, including disability benefits
+    - partnership_s_corp_income
+    - total_unemployment_compensation
     - social_security
-    # Public assistance
     - ssi
     - tanf
-    # Unemployment insurance
-    - total_unemployment_compensation
-    # Disability and workers' compensation
-    - workers_compensation
-    - disability_benefits
-    # Pensions and retirement accounts
     - pension_income
-    - retirement_distributions
     - military_retirement_income
     - railroad_benefits
-    # Survivor benefits other than Social Security
     - survivor_benefits
-    # Veterans benefits
     - veterans_benefits
-    # Interest and dividends
-    - interest_income
-    - ordinary_dividend_income
-    # Rental income
+    - disability_benefits
+    - workers_compensation
+    - strike_benefits
+    - general_assistance
     - rental_income
     - farm_rent_income
-    # Spousal and child support
+    - interest_income
+    - ordinary_dividend_income
+    - capital_gains
+    - gambling_winnings
+    - financial_assistance
     - alimony_income
     - child_support_received
 
@@ -54,5 +52,9 @@ metadata:
   reference:
     - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Applicability, qualification (a)'
       href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
+    - title: Georgia Public Service Commission, Docket No. 29849, Order Adopting Stipulation, December 19, 2023, stipulated item 16
+      href: https://psc.ga.gov/search/facts-document/?documentId=216707
+    - title: "Georgia LIHEAP Policy Manual, January 2022, sections 1200.1-1200.7 #page 62-69"
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=62
     - title: Georgia Power, Financial Support for Georgia Power Customers, How do I prove my household income?
       href: https://www.georgiapower.com/iqportal
