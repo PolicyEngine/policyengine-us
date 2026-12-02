@@ -669,3 +669,70 @@
     ar_tea: 81
     # Gross income 447 >= 446, so 50% reduction
     # 162 * 0.5 = 81 (no subtraction when above trigger)
+
+- name: An applicant's 16-year-old child earns $700 a month.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        own_children_in_household: 1
+      child:
+        age: 16
+        employment_income_before_lsr: 8_400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+  output:
+    # $8,400 / 12 = $700. Disregard all $700 before the 20% deduction.
+    tanf_gross_earned_income: [0, 700]
+    ar_tea_countable_earned_income: 0
+    ar_tea_countable_income: 0
+    # $0 <= $513. Gross income of $0 is below $1,026.
+    ar_tea_income_eligible: true
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: One parent receives both SSI and Social Security disability benefits.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        own_children_in_household: 2
+      parent_with_ssi:
+        age: 34
+        own_children_in_household: 2
+        ssi: 300
+        social_security_disability: 7_200
+      child_1:
+        age: 10
+      child_2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, parent_with_ssi, child_1, child_2]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, parent_with_ssi, child_1, child_2]
+        state_code: AR
+  output:
+    # $7,200 / 12 = $600 in SSDI. Exclude it along with the $300 SSI.
+    tanf_gross_unearned_income: [0, 600, 0, 0]
+    ar_tea_countable_earned_income: 0
+    ar_tea_countable_income: 0
+    # $0 <= $513. Four members minus one SSI recipient gives $204 at size three.
+    ar_tea_income_eligible: true
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 204
+    # Gross income of $0 is below $1,026, so pay the full $204.
+    ar_tea: 204
