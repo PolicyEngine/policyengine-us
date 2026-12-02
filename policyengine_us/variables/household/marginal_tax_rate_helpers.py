@@ -74,12 +74,12 @@ class Perturbation:
         raised_values: The raised value of each raised input variable.
     """
 
-    input_variables: set
-    responses: dict
-    raised_values: dict
+    input_variables: set[str]
+    responses: dict[str, np.ndarray]
+    raised_values: dict[str, np.ndarray]
 
 
-def prepare_perturbation(simulation, period, increments):
+def prepare_perturbation(simulation, period, increments) -> Perturbation:
     """Read from ``simulation`` what a branch raising ``increments`` needs.
 
     Simulations store an aggregate such as ``employment_income`` on its
@@ -110,7 +110,7 @@ def prepare_perturbation(simulation, period, increments):
     return Perturbation(input_variables, responses, raised_values)
 
 
-def apply_perturbation(branch, period, perturbation):
+def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
     """Give ``branch`` the inputs ``perturbation`` describes.
 
     The branch keeps its simulation's inputs and recomputes everything else,
@@ -171,11 +171,14 @@ def perturbed_branch(simulation, period, branch_name, increments):
 
 
 def create_perturbed_branch(simulation, period, branch_name, increments):
-    """The branch ``perturbed_branch`` gives, kept until the caller removes it.
+    """A branch raised as ``perturbed_branch`` raises it, kept after the call.
 
     Formulas use ``perturbed_branch``, which removes its branch itself. This
-    returns the same branch made with ``get_branch``, for code that needs it
-    after the call; the caller removes it from ``simulation.branches``.
+    makes the branch with ``get_branch`` and returns it, for tests that need
+    it after the call; the caller removes it from ``simulation.branches``.
+    Unlike ``perturbed_branch`` it doesn't refuse the simulation's own branch
+    name or a name it holds: ``get_branch`` then returns that simulation or
+    branch, whose inputs this changes.
     """
     perturbation = prepare_perturbation(simulation, period, increments)
     branch = simulation.get_branch(branch_name)

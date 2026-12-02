@@ -162,6 +162,7 @@ def test_formulas_give_their_plain_values_on_a_read_only_simulation(
 )
 def test_formulas_remove_their_branch_when_its_calculation_raises(
     monkeypatch,
+    temporary_branch_names,
     situation,
     parameter_changes,
     branch_name_of_variable,
@@ -177,6 +178,8 @@ def test_formulas_remove_their_branch_when_its_calculation_raises(
     for variable, branch_name in branch_name_of_variable.items():
         with pytest.raises(FailureInsideTheBranch):
             simulation.calculate(variable, YEAR)
+        # The failure came from inside the formula's branch.
+        assert branch_name in temporary_branch_names, variable
         assert branch_name not in simulation.branches, variable
 
 
