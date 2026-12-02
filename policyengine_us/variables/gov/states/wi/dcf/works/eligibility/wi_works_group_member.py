@@ -1,0 +1,50 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works.eligibility._wi_works_family import (
+    children_of,
+    parents_of,
+    resident_parents,
+)
+
+
+class wi_works_group_member(Variable):
+    value_type = bool
+    entity = Person
+    label = "Member of the Wisconsin Works group modeled in this SPM unit"
+    documentation = (
+        "Supply membership for every person in the situation when the inference "
+        "does not describe the applicant's group. Each SPM unit can model one "
+        "W-2 group."
+    )
+    definition_period = YEAR
+    reference = "https://docs.legis.wisconsin.gov/document/statutes/49.141(1)(s)"
+    defined_for = StateCode.WI
+
+    def formula(person, period, parameters):
+        dependent = person("wi_works_dependent_child", period)
+        parents = resident_parents(person, period, dependent)
+        adult = person("is_adult", period)
+        custodial = parents_of(dependent, parents)
+        parent = parents_of(np.ones(person.count, dtype=bool), parents)
+        # Pick a custodial parent, another parent, or the oldest member, in
+        # that order. The last two cases let a single person use the financial
+        # test even when no dependent child qualifies.
+        priority = where(adult & custodial, 2, adult & parent)
+        unit = person.spm_unit
+        first = (
+            person.get_rank(
+                unit, -person("age", period), priority == unit.max(priority)
+            )
+            == 0
+        )
+
+        spouse = person.marital_unit.any(first) & (
+            person.marital_unit.min(unit.reference_entity.members_entity_id)
+            == person.marital_unit.max(unit.reference_entity.members_entity_id)
+        )
+        # Inferred marital units can pair adults without a reported spouse.
+        spouse = spouse & ~children_of(first, parents) & ~parents_of(first, parents)
+        coparent = parents_of(dependent & children_of(first, parents), parents)
+        applicants = first | spouse | coparent
+        children = dependent & children_of(applicants, parents)
+        grandchildren = dependent & children_of(children, parents)
+        return applicants | children | grandchildren

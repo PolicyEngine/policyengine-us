@@ -1,0 +1,7 @@
+Source: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145
+Retrieved: 2026-12-01
+Source SHA-256: 9a066a936928f7b830d2d4b02a1ea93be553de35468e6b1c5c82a6222ac1f560
+Extraction: Visible text in the paragraph with data-path /statutes/statutes/49/iii/145/3/b.
+
+49.145(3)(b) Income limitations.
+The individual is a member of a Wisconsin works group whose gross income is at or below 115 percent of the poverty line.
