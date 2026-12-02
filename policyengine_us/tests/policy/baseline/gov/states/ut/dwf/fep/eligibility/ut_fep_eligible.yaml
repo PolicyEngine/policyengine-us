@@ -1,7 +1,7 @@
 # Unit tests for ut_fep_eligible (final eligibility determination)
 # Utah TANF eligibility requires:
-#   - Demographic eligibility (uses federal baseline)
-#   - Income eligibility (gross and net tests)
+#   - Utah demographic eligibility
+#   - Income eligibility (gross, net, and payment standard tests)
 #   - Resource eligibility
 # Reference: Utah Admin. Code R986-200
 
@@ -9,7 +9,7 @@
   period: 2024-01
   input:
     state_code: UT
-    is_demographic_tanf_eligible: true
+    ut_fep_demographic_eligible: true
     ut_fep_income_eligible: true
     ut_fep_resources_eligible: true
   output:
@@ -19,7 +19,7 @@
   period: 2024-01
   input:
     state_code: UT
-    is_demographic_tanf_eligible: false
+    ut_fep_demographic_eligible: false
     ut_fep_income_eligible: true
     ut_fep_resources_eligible: true
   output:
@@ -29,7 +29,7 @@
   period: 2024-01
   input:
     state_code: UT
-    is_demographic_tanf_eligible: true
+    ut_fep_demographic_eligible: true
     ut_fep_income_eligible: false
     ut_fep_resources_eligible: true
   output:
@@ -39,7 +39,7 @@
   period: 2024-01
   input:
     state_code: UT
-    is_demographic_tanf_eligible: true
+    ut_fep_demographic_eligible: true
     ut_fep_income_eligible: true
     ut_fep_resources_eligible: false
   output:
@@ -49,7 +49,7 @@
   period: 2024-01
   input:
     state_code: UT
-    is_demographic_tanf_eligible: false
+    ut_fep_demographic_eligible: false
     ut_fep_income_eligible: false
     ut_fep_resources_eligible: false
   output:
