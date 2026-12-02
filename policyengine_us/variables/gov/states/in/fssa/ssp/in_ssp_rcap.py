@@ -9,7 +9,7 @@ class in_ssp_rcap(Variable):
     definition_period = MONTH
     defined_for = "in_ssp_rcap_eligible"
     reference = (
-        "https://www.law.cornell.edu/regulations/indiana/455-IAC-1-3-3",
+        "https://iar.iga.in.gov/code/2026/455/1#455-1-3-3",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/in.html",
     )
 
