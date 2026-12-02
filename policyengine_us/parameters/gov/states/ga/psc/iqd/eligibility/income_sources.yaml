@@ -1,4 +1,4 @@
-description: Georgia Power counts these income sources as combined household income under the Income-Qualified Discount program.
+description: PolicyEngine counts these income sources as combined household income under the Georgia Power Income-Qualified Discount program.
 # Rider IQD-1 says only that the household's "combined income" must be less
 # than or equal to 200% of the federal poverty level. The Public Service
 # Commission's order approving the expansion uses the same two words, and
@@ -52,8 +52,8 @@ metadata:
   reference:
     - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Applicability, qualification (a)'
       href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
-    - title: Georgia Public Service Commission, Docket No. 29849, Order Adopting Stipulation, December 19, 2023, stipulated item 16
-      href: https://psc.ga.gov/search/facts-document/?documentId=216707
+    - title: Georgia Public Service Commission, Docket No. 29849, Order Adopting Stipulation, decided December 19, 2023 and filed January 31, 2024, item 16
+      href: https://psc.ga.gov/search/facts-document/?documentId=217284
     - title: "Georgia LIHEAP Policy Manual, January 2022, sections 1200.1-1200.7 #page 62-69"
       href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=62
     - title: Georgia Power, Financial Support for Georgia Power Customers, How do I prove my household income?

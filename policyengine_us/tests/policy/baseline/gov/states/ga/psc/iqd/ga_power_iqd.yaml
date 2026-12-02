@@ -81,3 +81,28 @@
   output:
     ga_power_iqd_eligible: false
     ga_power_iqd: 0
+
+# The household of Case 1 with no electricity bill reported. The retiree is still
+# eligible, and min($33.50, $0.00) = $0.00.
+- name: Case 4, household with no reported electricity bill receives no discount.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_eligible: true
+    ga_power_iqd: 0

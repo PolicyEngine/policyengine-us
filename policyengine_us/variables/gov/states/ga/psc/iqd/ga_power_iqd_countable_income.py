@@ -9,7 +9,7 @@ class ga_power_iqd_countable_income(Variable):
     unit = USD
     reference = (
         "https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf",
-        "https://psc.ga.gov/search/facts-document/?documentId=216707",
+        "https://psc.ga.gov/search/facts-document/?documentId=217284",
     )
     defined_for = StateCode.GA
 
