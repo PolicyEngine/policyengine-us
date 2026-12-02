@@ -19256,3 +19256,47 @@ candidates:
     dividends. Interest and dividends from a resource excluded under 42 U.S.C. 1382b(a) can stay countable, and the
     inputs do not identify those resources. The rule is served only over http, at
     http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/10a%20ncac%2071p%20.0905.pdf.
+- id: us-mn:msa-interest-and-dividends
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Does Minnesota Supplemental Aid count interest and dividends from countable resources in net income,
+    although Minn. Stat. 256D.435, subdivision 4a, gives it the income exclusions of Supplemental Security Income,
+    which exclude them?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.435, subdivisions 1 and 4a
+    url: https://www.revisor.mn.gov/statutes/cite/256D.435
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0017.15.42, Interest and Dividend Income (issued March 2026), and 0018,
+      Determining Net Income (issued March 2026)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_00171542
+  readings:
+    statute: Subdivision 1 sets countable income for a person denied Supplemental Security Income for excess income
+      at "the gross amount of earned and unearned income, minus the exclusions and disregards listed in subdivisions
+      4a, 5, and 6". Subdivision 4a says "The income exclusions used to determine eligibility for Minnesota
+      supplemental aid are those used to determine benefits for Supplemental Security Income." 42 U.S.C. 1382a(b)(23)
+      excludes "interest or dividend income from resources" that are countable or are excluded under another federal
+      law.
+    other: Combined Manual 0017.15.42 says "MFIP, SNAP, MSA, GA, HSP" and then "Count interest or dividends as unearned
+      income." The net income steps for MSA in 0018 subtract the standard disregard, the earned income disregards,
+      work expenses and income used for a Plan to Achieve Self-Support, and no interest or dividend exclusion.
+  example: In January 2026 a person aged 70 living alone with $1,000 a month of Social Security and $16.67 a month
+    of interest on $5,000 of savings has $980 of countable income under subdivision 4a and a $75 payment against the
+    $1,055 standard. The manual counts $996.67 and pays $58.33, a difference of $16.67 a month.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: ruled
+  note: PolicyEngine reads net-income unearned income from ssi_unearned_income, which leaves out interest and
+    dividends. The gross income test in mn_msa_gross_income keeps them, as subdivision 1 starts from the gross amount
+    and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C. 1382b(a) can stay
+    countable, and the inputs do not identify those resources.

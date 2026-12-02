@@ -54,11 +54,14 @@ class mn_msa_person(Variable):
         receives_ssi = ssi > 0
         ssi_fbr = person("ssi_amount_if_eligible", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
+        # Net income uses SSI's income exclusions (Minn. Stat. 256D.435 subd.
+        # 4a), so interest and dividends stay out, as in
+        # mn_msa_net_income_eligible.
         raw_unearned = add(
             person,
             period,
             [
-                "ssi_gross_unearned_income",
+                "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
@@ -97,7 +100,7 @@ class mn_msa_person(Variable):
             person,
             period.this_year,
             [
-                "ssi_gross_unearned_income",
+                "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
