@@ -884,3 +884,75 @@
     # Combined: (3_467 - 498 - 85) / 2 = 1_442 + 297.17 = 1_739.17 > 1_532.
     # Allocating for the student too gave 1_193 + 297.17 = 1_490.17 and $40.
     ok_ssp: [0, 0, 0, 0]
+
+- name: A parent's cafeteria-plan deductions do not reduce Oklahoma wages
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 40}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 33_612}
+        pre_tax_health_insurance_premiums: {"2026": 2_880}
+      claimant:
+        age: {"2026": 9}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        meets_ssi_disability_criteria: {"2026": true}
+    marital_units:
+      parent_unit:
+        members: [parent]
+      claimant_unit:
+        members: [claimant]
+    families:
+      family:
+        members: [parent, claimant]
+    households:
+      home:
+        members: [parent, claimant]
+        state_code: {"2026": OK}
+  output:
+    # Oklahoma deems (33_612 / 12 - 20 - 65) / 2 - 994 = 364.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 364]
+    # Federal SSI deems ((33_612 - 2_880) / 12 - 20 - 65) / 2 - 994
+    # = 244. SSI pays 994 - (244 - 20) = 770.
+    ssi: [0, 770]
+    people:
+      claimant:
+        # Oklahoma counts 364 - 20 + 770 = 1_114, above 1_034.
+        ok_ssp_own_countable_income: 1_114
+    ok_ssp: [0, 0]
+
+- name: A child receiving TANF gets no Oklahoma spousal allocation
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: {"2026": 45}
+        meets_ssi_disability_criteria: {"2026": true}
+      spouse:
+        age: {"2026": 43}
+        employment_income: {"2026": 12_000}
+      child:
+        age: {"2026": 10}
+        ssi_receives_public_income_maintenance: {"2026": true}
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: {"2026": OK}
+  output:
+    ok_ssp_ineligible_child: [false, false, true]
+    # TANF bars the entire 498 allocation. Countable earnings rise by
+    # 498 / 2 = 249, from (1_000 - 498 - 85) / 2 to (1_000 - 85) / 2.
+    ok_ssp_spouse_child_allocation: [0, 0, 0]
+    ok_ssp: [40, 0, 0]

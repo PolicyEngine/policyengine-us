@@ -14,7 +14,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 
 
 def ssi_parental_deemed_income(
-    person, period, parameters, allocations=None, recipients=None
+    person, period, parameters, allocations=None, recipients=None, *, earned_income=None
 ):
     """Income deemed to each eligible child from ineligible parents in a month.
 
@@ -23,6 +23,7 @@ def ssi_parental_deemed_income(
     define an ineligible child more narrowly passes its own allocations, so
     its parental budget follows its rules while SSI's stays unchanged.
     `recipients` can replace the SSI recipient set for a state program.
+    `earned_income` lets a state supply its own monthly earnings per person.
     """
     if recipients is None:
         immigration_status = person("immigration_status", period)
@@ -44,7 +45,9 @@ def ssi_parental_deemed_income(
     spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
         person, period, ineligible_parent
     )
-    earned = person("ssi_earned_income", period)
+    earned = (
+        person("ssi_earned_income", period) if earned_income is None else earned_income
+    )
     unearned = person("ssi_unearned_income", period)
 
     prereduction_parental_earned_income = eligible_child * tax_unit.sum(

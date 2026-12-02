@@ -36,9 +36,7 @@ def ok_ssp_income(person, period, parameters, *, combined):
     # (OAC 340:15-1-2, 340:15-1-6(b)(1)).
     # NOTE: it keeps the federal allocation amount (couple FBR minus
     # individual FBR, 497 in 2026); Appendix C-1 Schedule VIII.C lists 498,
-    # so a sibling's allocation can be $1 lower. It also uses SSI's earned
-    # income, which excludes the parents' pre-tax health premiums that
-    # 317:35-5-42(b)(9)(A) counts as wages.
+    # so a sibling's allocation can be $1 lower.
     unearned = unearned + person(
         "ok_ssp_unearned_income_deemed_from_ineligible_parent", period
     )

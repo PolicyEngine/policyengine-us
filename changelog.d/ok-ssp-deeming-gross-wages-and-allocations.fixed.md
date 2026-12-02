@@ -1,0 +1,1 @@
+Corrected Oklahoma State Supplemental Payments by counting rounded gross parental wages and excluding children who received public income-maintenance payments from the ineligible spouse’s child allocation.
