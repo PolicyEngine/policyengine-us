@@ -10,11 +10,12 @@ class pa_tanf(Variable):
     defined_for = "pa_tanf_eligible"
     reference = (
         "https://www.pa.gov/agencies/dhs/resources/cash-assistance/tanf",
-        "http://services.dpw.state.pa.us/oimpolicymanuals/cash/137_Cash_Initiatives/137.4_Work_Expense_Reimbursement.htm",
+        "http://services.dpw.state.pa.us/oimpolicymanuals/cash/168_Determining_Eligibility_and_Payment_Amount/168.3_Computing_the_Monthly_Assistance_Payment_Amount.htm",
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter183/s183.107.html",
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.pa.dhs.tanf.income.work_expense
+        p = parameters(period).gov.states.pa.dhs.tanf
 
         maximum_benefit = spm_unit("pa_tanf_maximum_benefit", period)
         countable_income = spm_unit("pa_tanf_countable_income", period)
@@ -22,15 +23,8 @@ class pa_tanf(Variable):
         # Cap benefit at maximum to prevent negative income
         # from inflating benefits above the maximum.
         base_grant = min_(base_grant, maximum_benefit)
-
-        # Work Expense Reimbursement (WER): $50/month bonus for families with earned income
-        # Active 2009-2020, before Work Expense Deduction (WED) replaced it
-        gross_earned_income = add(spm_unit, period, ["tanf_gross_earned_income"])
-        has_earned_income = gross_earned_income > 0
-        wer_amount = where(
-            (not p.deduction_applies) & has_earned_income,
-            p.reimbursement,
-            0,
-        )
-
-        return base_grant + wer_amount
+        # Remove float32 noise while preserving half cents from the 50% disregard.
+        base_grant = np.floor(np.round(base_grant.astype(np.float64), 3))
+        base_grant = where(base_grant >= p.minimum_payment, base_grant, 0)
+        reimbursement = spm_unit("pa_tanf_work_expense_reimbursement", period)
+        return base_grant + reimbursement

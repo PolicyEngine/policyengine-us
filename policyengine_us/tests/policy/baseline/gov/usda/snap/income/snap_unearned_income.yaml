@@ -67,3 +67,21 @@
         state_code: TX
   output:
     snap_unearned_income: 1_000
+
+- name: SNAP counts modeled Pennsylvania cash in the month it is payable.
+  period: 2019
+  input:
+    people:
+      parent: {age: 30, tanf_gross_earned_income: {2019-01: 788}}
+      child1: {age: 4}
+      child2: {age: 2}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: PA, county: PHILADELPHIA_COUNTY_PA}
+  output:
+    # January: $403 - $788 / 2 = $9, withheld. SNAP excludes the $50 reimbursement.
+    # February: $403 - $0 = $403 in regular TANF, all countable for SNAP.
+    pa_tanf: {2019-01: 50, 2019-02: 403}
+    snap_unearned_income: {2019-01: 0, 2019-02: 403}
+    snap_gross_test_income: {2019-01: 0, 2019-02: 403}
