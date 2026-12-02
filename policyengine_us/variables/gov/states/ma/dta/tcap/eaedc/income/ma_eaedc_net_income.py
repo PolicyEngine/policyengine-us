@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class ma_eaedc_net_income(Variable):
@@ -8,9 +11,39 @@ class ma_eaedc_net_income(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.MA
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-500"  # (B) step 2
+    reference = (
+        "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=56",
+        "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=61",
+        "https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/EAEDC/Financial_Req/Inc_Deemed.htm",
+    )
 
-    adds = [
-        "ma_tcap_gross_unearned_income",
-        "ma_eaedc_countable_earned_income",
-    ]
+    def formula(spm_unit, period, parameters):
+        return add(
+            spm_unit,
+            period,
+            ["ma_tcap_gross_unearned_income", "ma_eaedc_countable_earned_income"],
+        )
+
+    def formula_2025_04_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        member = person("ma_eaedc_assistance_unit_member", period)
+        spouse = _ssi_spouse_index(person, period.this_year)
+        spouse_row = max_(spouse, 0)
+        unit_id = spm_unit.members_entity_id
+        filing_only_spouse = (
+            ~member
+            & (spouse >= 0)
+            & member[spouse_row]
+            & (unit_id == unit_id[spouse_row])
+        )
+
+        unearned = person("ma_tcap_gross_unearned_income", period)
+        gross_earnings = person("ma_tcap_gross_earned_income", period)
+        work_expenses = person("ma_tafdc_work_related_expense_deduction", period)
+        p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
+        deemed = max_(max_(gross_earnings - work_expenses, 0) + unearned - p.base.H, 0)
+        countable_unearned = where(
+            member, unearned, where(filing_only_spouse, deemed, 0)
+        )
+        earned = spm_unit("ma_eaedc_countable_earned_income", period)
+        return earned + spm_unit.sum(countable_unearned)

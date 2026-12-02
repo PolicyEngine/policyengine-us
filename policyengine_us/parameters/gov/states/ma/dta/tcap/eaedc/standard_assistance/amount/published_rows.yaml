@@ -1,0 +1,94 @@
+description: Massachusetts publishes these monthly EAEDC standards of assistance for multi-person units by living arrangement.
+
+last_size:
+  description: Last published assistance unit size by Massachusetts EAEDC living arrangement.
+  metadata:
+    propagate_metadata_to_children: true
+    unit: person
+    label: Massachusetts EAEDC last published assistance unit size
+    breakdown:
+      - ma_eaedc_living_arrangement
+    reference: &sources
+      - title: DTA Online Guide - EAEDC Benefit Determination
+        href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/EAEDC/Financial_Req/EAEDC_Benefit_Determination.htm
+      - title: DTA Online Guide Transmittal 2025-10 - TAFDC and EAEDC Grant Increase
+        href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/olgtm/2025/10.pdf#page=1
+      - title: DTA Helpful Charts and Figures
+        href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/guides/Helpful%20Charts%20and%20Figures.pdf#page=2
+  A: &six {2025-04-01: 6}
+  B: {2025-04-01: 2}
+  C: &one {2025-04-01: 1}
+  D: *six
+  E: *one
+  F: *one
+  H: *six
+  NONE: *one
+
+amount:
+  description: Published Massachusetts EAEDC monthly standard for each multi-person assistance unit size and living arrangement.
+  metadata:
+    propagate_metadata_to_children: true
+    unit: currency-USD
+    period: month
+    label: Massachusetts EAEDC published multi-person standard
+    breakdown:
+      - range(1, 7)
+      - ma_eaedc_living_arrangement
+    reference: *sources
+
+  # Zero fills unused cells. The formula uses the base for size one and
+  # caps the lookup at the last published size for each living arrangement.
+  1:
+    A: &unused {2025-04-01: 0}
+    B: *unused
+    C: *unused
+    D: *unused
+    E: *unused
+    F: *unused
+    H: *unused
+    NONE: *unused
+  2:
+    A: &size_two {2025-04-01: 573.90}
+    B: {2025-04-01: 266.10}
+    C: *unused
+    D: *size_two
+    E: *unused
+    F: *unused
+    H: {2025-04-01: 382.60}
+    NONE: *unused
+  3:
+    A: &size_three {2025-04-01: 706.70}
+    B: *unused
+    C: *unused
+    D: *size_three
+    E: *unused
+    F: *unused
+    H: {2025-04-01: 471.20}
+    NONE: *unused
+  4:
+    A: &size_four {2025-04-01: 839.70}
+    B: *unused
+    C: *unused
+    D: *size_four
+    E: *unused
+    F: *unused
+    H: {2025-04-01: 559.80}
+    NONE: *unused
+  5:
+    A: &size_five {2025-04-01: 972.70}
+    B: *unused
+    C: *unused
+    D: *size_five
+    E: *unused
+    F: *unused
+    H: {2025-04-01: 648.60}
+    NONE: *unused
+  6:
+    A: &size_six {2025-04-01: 1105.30}
+    B: *unused
+    C: *unused
+    D: *size_six
+    E: *unused
+    F: *unused
+    H: {2025-04-01: 736.80}
+    NONE: *unused

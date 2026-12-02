@@ -69,8 +69,8 @@
     state_code: MA
   output:
     # Jan-Mar 2025 (pre-FY25): (401 + 121) * 3 = 1566
-    # Apr-Dec 2025 (post-FY25): (441.1 + 133.1) * 9 = 5167.8
-    ma_eaedc_standard_assistance: 6_733.80
+    # Apr-Dec 2025: published two-person standard of 573.90 * 9 = 5165.10
+    ma_eaedc_standard_assistance: 6_731.10
 
 - name: Case 9, living arrangement A size of 2, post-FY25.
   period: 2026-01
@@ -79,4 +79,359 @@
     spm_unit_size: 2
     state_code: MA
   output:
-    ma_eaedc_standard_assistance: 574.2 # 441.1 + 133.1
+    ma_eaedc_standard_assistance: 573.90 # Published two-person row.
+
+- name: Arrangement A, six-person published standard
+  period: 2025-04
+  input:
+    ma_eaedc_living_arrangement: A
+    spm_unit_size:
+      2025: 6
+    state_code:
+      2025: MA
+  output:
+    ma_eaedc_standard_assistance: 1_105.30 # Published six-person row.
+
+- name: Arrangement A, increment after the six-person row
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: A
+    spm_unit_size:
+      2026: 7
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 1_238.40 # 1,105.30 + 133.10.
+
+- name: Arrangement B, two-person published standard
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: B
+    spm_unit_size:
+      2026: 2
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 266.10 # Published two-person row.
+
+- name: Arrangement B, increment after the two-person row
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: B
+    spm_unit_size:
+      2026: 3
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 399.20 # 266.10 + 133.10.
+
+- name: Arrangement D, three-person published standard
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: D
+    spm_unit_size:
+      2026: 3
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 706.70 # Published three-person row.
+
+- name: Arrangement H, six-person published standard
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: H
+    spm_unit_size:
+      2026: 6
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 736.80 # Published six-person row.
+
+- name: Arrangement H, increment after the six-person row
+  period: 2026-05
+  input:
+    ma_eaedc_living_arrangement: H
+    spm_unit_size:
+      2026: 7
+    state_code:
+      2026: MA
+  output:
+    ma_eaedc_standard_assistance: 825.70 # 736.80 + 88.90.
+
+- name: March and April use their own standards
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_eaedc_living_arrangement: A
+  output:
+    # March: 401 + 121 = 522 in the model. April: published two-person row.
+    ma_eaedc_standard_assistance: {2025-03: 522, 2025-04: 573.90}
+
+- name: Mixed sizes and arrangements use their own row
+  period: 2026-05
+  input:
+    people:
+      d: {}
+      h: {}
+      f: {}
+    households:
+      mixed: {members: [d, h, f], state_code: {2026: MA}}
+    spm_units:
+      d:
+        members: [d]
+        ma_eaedc_reported_assistance_unit_size: 7
+        ma_eaedc_living_arrangement: D
+      h: {members: [h], spm_unit_size: {2026: 4}, ma_eaedc_living_arrangement: H}
+      f: {members: [f], ma_eaedc_living_arrangement: F}
+  output:
+    spm_units:
+      d: {ma_eaedc_standard_assistance: 1238.40} # 1,105.30 + 133.10.
+      h: {ma_eaedc_standard_assistance: 559.80} # Published four-person row.
+      f: {ma_eaedc_standard_assistance: 284.70} # Published one-person row.
+
+- name: H six-person unit at the exact cutoff with split income
+  period: 2026-05
+  input: &cutoff
+    people:
+      p1: {ma_tcap_gross_earned_income: 966.40}
+      p2: {ma_tcap_gross_unearned_income: 0.40}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+    households:
+      h: {members: &members [p1, p2, p3, p4, p5, p6], state_code: {2026: MA}}
+    spm_units:
+      u:
+        members: *members
+        ma_eaedc_living_arrangement: H
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_standard_assistance: 736.80 # Published six-person row.
+    ma_eaedc_net_income: 736.80 # 966.40 - 200 - 30 + 0.40.
+    ma_eaedc_income_eligible: true
+    ma_eaedc_financial_eligible: true
+    ma_eaedc_eligible: true
+    ma_eaedc_if_claimed: 0 # 736.80 - 736.80.
+    ma_tafdc_exceeds_eaedc: false # Both grants are zero.
+
+- name: H six-person unit one cent below the cutoff
+  period: 2026-05
+  absolute_error_margin: 0.000001
+  input:
+    <<: *cutoff
+    people:
+      p1: {ma_tcap_gross_earned_income: 966.40}
+      p2: {ma_tcap_gross_unearned_income: 0.39}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+  output:
+    ma_eaedc_income_eligible: true
+    ma_eaedc_if_claimed: 0.01 # 736.80 - (736.40 + 0.39).
+
+- name: H six-person unit one cent above the cutoff
+  period: 2026-05
+  input:
+    <<: *cutoff
+    people:
+      p1: {ma_tcap_gross_earned_income: 966.40}
+      p2: {ma_tcap_gross_unearned_income: 0.41}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+  output:
+    ma_eaedc_income_eligible: false # 736.40 + 0.41 > 736.80.
+    ma_eaedc_if_claimed: 0
+
+- name: Negative earnings cannot increase a zero-income grant
+  period: 2026-05
+  input:
+    people:
+      p: {ma_tcap_gross_earned_income: -1}
+    households:
+      h: {members: [p], state_code: {2026: MA}}
+    spm_units:
+      u:
+        members: [p]
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_net_income: 0 # Negative earnings are floored at zero.
+    ma_eaedc_if_claimed: 441.10 # 441.10 - 0.
+
+- name: A filing-only spouse does not increase the EAEDC standard
+  period: 2026-05
+  input: &filing_only_spouse
+    people:
+      applicant: {age: {2026: 67}}
+      spouse: {age: {2026: 55}}
+    households:
+      household: {members: &couple [applicant, spouse], state_code: {2026: MA}}
+    tax_units:
+      married: {members: *couple, tax_unit_is_joint: {2026: true}}
+    spm_units:
+      u:
+        members: *couple
+        ma_eaedc_living_arrangement: A
+        ma_tafdc_if_claimed: 500
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_standard_assistance: 441.10 # One-person arrangement A row.
+    ma_eaedc_if_claimed: 441.10 # 441.10 - 0.
+    ma_tafdc_exceeds_eaedc: true # 500 > 441.10.
+
+- name: A filing-only spouse does not raise the income ceiling
+  period: 2026-05
+  input:
+    <<: *filing_only_spouse
+    people:
+      applicant: {age: {2026: 67}, ma_tcap_gross_unearned_income: 500}
+      spouse: {age: {2026: 55}}
+  output:
+    ma_eaedc_net_income: 500 # 500 of unearned income + 0 of earnings.
+    ma_eaedc_income_eligible: false # 500 > 441.10.
+    ma_eaedc_if_claimed: 0
+
+- name: Filing-only spouse income is deemed after the H allowance
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input: &deeming_couple
+    people:
+      elder: {age: {2026: 65}}
+      spouse: {age: {2026: 55}, ma_tcap_gross_unearned_income: 500}
+    households:
+      h: {members: &pair [elder, spouse], state_code: {2026: MA}}
+    spm_units:
+      u:
+        members: *pair
+        ma_eaedc_living_arrangement: A
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+    marital_units:
+      m: {members: *pair}
+    tax_units:
+      t: {members: *pair, filing_status: {2026: JOINT}}
+  output: &deemed
+    ma_eaedc_standard_assistance: 441.10 # One applicant, arrangement A.
+    ma_eaedc_net_income: 205.90 # 500 - 294.10 (one-person H allowance).
+    ma_eaedc_income_eligible: true # 205.90 <= 441.10.
+    ma_eaedc_if_claimed: 235.20 # 441.10 - 205.90.
+
+- name: The same deeming applies to spouses filing separate returns
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    tax_units:
+      elder: {members: [elder], filing_status: {2026: SEPARATE}}
+      spouse: {members: [spouse], filing_status: {2026: SEPARATE}}
+  output: *deemed
+
+- name: Deem a filing-only spouse's mixed income after work expenses
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    people:
+      elder: {age: {2026: 65}}
+      spouse:
+        age: {2026: 55}
+        ma_tcap_gross_earned_income: 600
+        ma_tcap_gross_unearned_income: 100
+  # 600 - 200 work expenses + 100 - 294.10 = 205.90.
+  output: *deemed
+
+- name: A filing-only spouse's unused allowance cannot offset applicant income
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    people:
+      elder: {age: {2026: 65}, ma_tcap_gross_unearned_income: 100}
+      spouse: {age: {2026: 55}, ma_tcap_gross_unearned_income: 200}
+  output:
+    ma_eaedc_net_income: 100 # 100 + max(200 - 294.10, 0).
+    ma_eaedc_if_claimed: 341.10 # 441.10 - 100.
+
+- name: A filing-only spouse also stays outside arrangement D's standard
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    people: {elder: {age: {2026: 65}}, spouse: {age: {2026: 55}}}
+    spm_units:
+      u:
+        members: *pair
+        ma_eaedc_living_arrangement: D
+        ma_eaedc_non_financial_eligible: true
+        ma_eaedc_assets_limit_eligible: true
+  output:
+    ma_eaedc_standard_assistance: 441.10 # One applicant, arrangement D.
+    ma_eaedc_if_claimed: 441.10 # 441.10 - 0.
+
+- name: An elderly applicant's nonapplicant adult child stays outside the unit
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      elder: {age: {2026: 65}}
+      adult_child:
+        age: {2026: 35}
+        ma_tcap_gross_earned_income: 650
+        ma_tcap_gross_unearned_income: 500
+    households:
+      h: {members: &family [elder, adult_child], state_code: {2026: MA}}
+    spm_units:
+      u: {members: *family, ma_eaedc_living_arrangement: A}
+    tax_units:
+      elder: {members: [elder], filing_status: {2026: SINGLE}}
+      child: {members: [adult_child], filing_status: {2026: SINGLE}}
+  output:
+    ma_eaedc_standard_assistance: 441.10 # One applicant, arrangement A.
+    ma_eaedc_net_income: 0 # Neither 650 of wages nor 500 of unearned income counts.
+
+- name: A reported size takes precedence over inference
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    <<: *deeming_couple
+    spm_units:
+      u:
+        members: *pair
+        ma_eaedc_living_arrangement: A
+        ma_eaedc_reported_assistance_unit_size: 3
+  output:
+    ma_eaedc_standard_assistance: 706.70 # Published three-person A row.
+    ma_eaedc_net_income: 205.90 # The size input leaves 500 - 294.10 deemed.
+
+- name: Preserve the March eligibility comparison for sub-cent income
+  period: 2025-03
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2025: MA}
+    ma_eaedc_living_arrangement: A
+    ma_eaedc_net_income: 401.004
+  output:
+    ma_eaedc_standard_assistance: 401 # Legacy one-person A amount.
+    ma_eaedc_income_eligible: false # 401.004 > 401.00.
+
+- name: A partial SPM-size input preserves the other unit's one-person standard
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    people: {a: {}, b: {}}
+    households:
+      h: {members: [a, b], state_code: {2026: MA}}
+    spm_units:
+      explicit: {members: [a], spm_unit_size: {2026: 2}, ma_eaedc_living_arrangement: D}
+      unreported: {members: [b], ma_eaedc_living_arrangement: D}
+  output:
+    spm_units:
+      explicit: {ma_eaedc_standard_assistance: 573.90} # Published two-person D row.
+      unreported: {ma_eaedc_standard_assistance: 441.10} # 441.10 + 0 increments.
