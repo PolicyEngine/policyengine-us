@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    calculate_itemized_deduction_before_rounding,
+)
 
 
 class id_itemized_deductions(Variable):
@@ -34,24 +37,30 @@ class id_itemized_deductions(Variable):
         # claimed as part of the Idaho itemized deduction, if allowable")
         # are consistent with no unconditional addback here.
         id_salt_ded = tax_unit("id_salt_deduction", period)
-        itemized_ded = tax_unit("itemized_taxable_income_deductions", period)
+        p = parameters(period).gov.irs.deductions.itemized.limitation
         if supplied_itemized:
+            itemized = "itemized_taxable_income_deductions"
+            if p.applies and p.obbb.applies:
+                itemized_ded = calculate_itemized_deduction_before_rounding(
+                    tax_unit, period, parameters, itemized
+                )
+            else:
+                itemized_ded = tax_unit(itemized, period)
             return max_(0, itemized_ded - id_salt_ded)
         federal_medical = tax_unit("medical_expense_deduction", period)
         claimant_medical = tax_unit(
             "id_health_insurance_premiums_medical_deduction", period
         )
-        medical_adjustment = federal_medical - claimant_medical
 
         # Correct the medical component of derived itemized totals as well as
         # premium overlap, so dependent-paid costs do not remain deducted here.
-        limitation_adjustment = 0
-        p = parameters(period).gov.irs.deductions.itemized.limitation
         if p.applies and p.obbb.applies:
             # IRC 68 applies after the medical deduction is limited. Removing
             # invalid medical costs can also reduce the 2/37 limitation.
-            total = tax_unit("total_itemized_taxable_income_deductions", period)
-            corrected_total = max_(0, total - medical_adjustment)
+            total = tax_unit("total_itemized_taxable_income_deductions", period).astype(
+                np.float64
+            )
+            corrected_total = max_(0, total - federal_medical + claimant_medical)
             filing_status = tax_unit("filing_status", period)
             threshold = parameters(period).gov.irs.income.bracket.thresholds["6"][
                 filing_status
@@ -60,12 +69,17 @@ class id_itemized_deductions(Variable):
                 "taxable_income_before_itemized_deductions", period
             )
             excess = max_(0, taxable_income - threshold)
-            limitation_adjustment = p.obbb.rate * (
-                min_(total, excess) - min_(corrected_total, excess)
-            )
+            reduction = p.obbb.rate * min_(corrected_total, excess)
+            # Preserve any supplied federal reduction, adjusted for the
+            # change in the deduction base.
+            reduction_name = "itemized_taxable_income_deductions_reduction"
+            if has_input_for_period(tax_unit.simulation, reduction_name, period):
+                reduction += tax_unit(reduction_name, period) - p.obbb.rate * min_(
+                    max_(0, total), excess
+                )
+            return max_(0, corrected_total - reduction - id_salt_ded)
         # The legacy Pease ceiling excludes medical deductions, so its
         # reduction does not change when this medical component is corrected.
-        return max_(
-            0,
-            itemized_ded - medical_adjustment + limitation_adjustment - id_salt_ded,
-        )
+        itemized_ded = tax_unit("itemized_taxable_income_deductions", period)
+        medical_adjustment = federal_medical - claimant_medical
+        return max_(0, itemized_ded - medical_adjustment - id_salt_ded)

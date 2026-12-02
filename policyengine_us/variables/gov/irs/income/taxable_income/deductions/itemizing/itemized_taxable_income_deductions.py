@@ -1,6 +1,27 @@
 from policyengine_us.model_api import *
 
 
+def calculate_itemized_deduction_before_rounding(tax_unit, period, parameters, name):
+    # Core stores each result as float32. Evaluate the active formula directly
+    # when its result is an intermediate in another section 68 calculation.
+    # Read the stored value through Core so overrides stay dependencies.
+    stored = tax_unit(name, period)
+    simulation = tax_unit.simulation
+    variable = simulation.get_holder(name).variable
+    formula = variable.get_formula(period)
+    if (
+        formula is None
+        or variable.is_neutralized
+        or parameters(period).gov.abolitions[name]
+        or variable.defined_for is not None
+        or has_input_for_period(simulation, name, period)
+    ):
+        return stored
+    if formula.__code__.co_argcount == 2:
+        return formula(tax_unit, period)
+    return formula(tax_unit, period, parameters)
+
+
 class itemized_taxable_income_deductions(Variable):
     value_type = float
     entity = TaxUnit
@@ -10,5 +31,12 @@ class itemized_taxable_income_deductions(Variable):
 
     def formula(tax_unit, period, parameters):
         total_deductions = tax_unit("total_itemized_taxable_income_deductions", period)
-        reduction = tax_unit("itemized_taxable_income_deductions_reduction", period)
+        limitation = parameters(period).gov.irs.deductions.itemized.limitation
+        reduction_name = "itemized_taxable_income_deductions_reduction"
+        if limitation.applies and limitation.obbb.applies:
+            reduction = calculate_itemized_deduction_before_rounding(
+                tax_unit, period, parameters, reduction_name
+            )
+        else:
+            reduction = tax_unit(reduction_name, period)
         return max_(0, total_deductions - reduction)
