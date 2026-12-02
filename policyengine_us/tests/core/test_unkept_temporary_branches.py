@@ -1,34 +1,34 @@
-"""Formulas that remove a temporary branch calculate when it was never kept.
+"""Formulas that need a changed copy of their simulation use a temporary branch.
 
 ``marginal_tax_rate`` and its component rates (through
 ``marginal_earnings_change``), ``marginal_tax_rate_on_capital_gains``,
 ``employer_ss_tax_income_tax_revenue`` and
-``employer_medicare_tax_income_tax_revenue`` each create a branch of the
-simulation with ``get_branch``, calculate in it, then remove it from
-``simulation.branches``. policyengine-core's read-only simulations
-(``Simulation.make_read_only``, not yet released) give a new branch for a name
-they have not registered and do not keep it in ``branches``, so
-``del simulation.branches[name]`` raised ``KeyError`` on them.
+``employer_medicare_tax_income_tax_revenue`` each calculate in a branch of the
+simulation with changed inputs or a neutralized variable, then must leave no
+branch behind. They create the branch with policyengine-core's
+``Simulation.temporary_branch``, which keeps it in a plain simulation's
+``branches`` only while the block runs, removes it even when the calculation
+inside raises, and never keeps it in a read-only simulation
+(``Simulation.make_read_only``). Removing the branch by name instead raised
+``KeyError`` on a read-only simulation, and left the branch registered after
+an error.
 
-The released core keeps every branch ``get_branch`` creates, so these tests
-give chosen simulations a ``get_branch`` that removes each new branch from
-``branches`` before returning it, as a read-only simulation keeps none. Each
-formula must give the value it gives on a plain simulation of the same
-household, after creating its branch on the simulation that keeps none.
-
-Cost: the file builds seven one-person simulations: two per case for the
-plain-value test, one per case for the refusal test, and one to check the
-replacement ``get_branch``. Most of the time goes to the employer revenue
+Cost: the file builds eight one-person simulations, four of them with the
+employer payroll tax reform. Most of the time goes to the employer revenue
 formulas, each of which copies the tax-benefit system for its branch, and to
 building the reformed simulations.
 """
+
+from contextlib import contextmanager
 
 import numpy as np
 import pytest
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
+from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
 from policyengine_us import Simulation
+from policyengine_us.variables.household import marginal_tax_rate_helpers
 
 YEAR = 2024
 
@@ -61,58 +61,18 @@ EMPLOYER_PAYROLL_TAX_IN_INCOME = {
 }
 
 
-@pytest.fixture
-def stop_keeping_new_branches(monkeypatch):
-    """Return a function that stops a simulation keeping branches it creates.
-
-    After ``stop_keeping_new_branches(simulation)``, ``simulation.get_branch``
-    with a name it has not registered still creates and returns a branch, but
-    removes it from ``simulation.branches`` first, as a read-only simulation
-    keeps no branch it creates. The branch itself keeps the branches it
-    creates, as a read-only simulation's branches do. The function returns the
-    list of names of branches the simulation created and did not keep, which
-    grows as it calculates.
-    """
-    unkept_branch_names = []
-    simulations_keeping_no_new_branches = []
-    core_get_branch = CoreSimulation.get_branch
-
-    def get_branch_keeping_none(self, name="branch", clone_system=False):
-        creating = name != self.branch_name and name not in self.branches
-        branch = core_get_branch(self, name, clone_system)
-        keeps_none = any(
-            self is simulation for simulation in simulations_keeping_no_new_branches
-        )
-        if creating and keeps_none:
-            del self.branches[name]
-            unkept_branch_names.append(name)
-        return branch
-
-    monkeypatch.setattr(CoreSimulation, "get_branch", get_branch_keeping_none)
-
-    def stop_keeping(simulation):
-        simulations_keeping_no_new_branches.append(simulation)
-        return unkept_branch_names
-
-    return stop_keeping
+class FailureInsideTheBranch(Exception):
+    """Raised by a test from a step a formula takes inside its branch."""
 
 
-def test_the_test_simulation_keeps_no_branch_it_creates(stop_keeping_new_branches):
-    simulation = Simulation(situation=one_person_household(employment_income=50_000))
-    registered_before = dict(simulation.branches)
-    unkept_branch_names = stop_keeping_new_branches(simulation)
-    first = simulation.get_branch("temporary")
-    second = simulation.get_branch("temporary")
-    assert first is not second
-    assert first.parent_branch is simulation
-    assert simulation.branches == registered_before
-    assert unkept_branch_names == ["temporary", "temporary"]
-    nested = first.get_branch("nested")
-    assert first.branches == {"nested": nested}
+def fail_inside_the_branch(*arguments, **keyword_arguments):
+    raise FailureInsideTheBranch()
 
 
-# Each case: the household, the parameter changes it is simulated under, and
-# for each formula the name it gives the branch it creates.
+# Each case: the household, the parameter changes it is simulated under, for
+# each formula the name it gives the branch it creates, and a step each of
+# those formulas takes inside its branch (an object and the attribute a test
+# replaces with ``fail_inside_the_branch``).
 CASES = [
     pytest.param(
         one_person_household(employment_income=50_000, long_term_capital_gains=20_000),
@@ -121,6 +81,7 @@ CASES = [
             "marginal_tax_rate": "mtr_for_adult_1",
             "marginal_tax_rate_on_capital_gains": "adult_1_cg_rise",
         },
+        (marginal_tax_rate_helpers, "drop_inherited_values"),
         id="current law",
     ),
     pytest.param(
@@ -130,6 +91,7 @@ CASES = [
             "employer_ss_tax_income_tax_revenue": "without_employer_ss",
             "employer_medicare_tax_income_tax_revenue": "without_employer_medicare",
         },
+        (TaxBenefitSystem, "neutralize_variable"),
         id="employer payroll tax in income",
     ),
 ]
@@ -142,35 +104,88 @@ def build_simulation(situation, parameter_changes):
     return Simulation(situation=situation, reform=reform)
 
 
-@pytest.mark.parametrize("situation, parameter_changes, branch_name_of_variable", CASES)
-def test_formulas_give_their_plain_values_when_their_branches_are_not_kept(
-    stop_keeping_new_branches, situation, parameter_changes, branch_name_of_variable
+@pytest.fixture
+def temporary_branch_names(monkeypatch):
+    """Record the name of every branch opened with ``temporary_branch``."""
+    names = []
+    core_temporary_branch = CoreSimulation.temporary_branch
+
+    @contextmanager
+    def recording_temporary_branch(self, name="branch", clone_system=False):
+        names.append(name)
+        with core_temporary_branch(self, name, clone_system) as branch:
+            yield branch
+
+    monkeypatch.setattr(CoreSimulation, "temporary_branch", recording_temporary_branch)
+    return names
+
+
+@pytest.mark.parametrize(
+    "situation, parameter_changes, branch_name_of_variable, step_inside_the_branch",
+    CASES,
+)
+def test_formulas_give_their_plain_values_on_a_read_only_simulation(
+    temporary_branch_names,
+    situation,
+    parameter_changes,
+    branch_name_of_variable,
+    step_inside_the_branch,
 ):
     plain = build_simulation(situation, parameter_changes)
     plain_values = {
         variable: plain.calculate(variable, YEAR)
         for variable in branch_name_of_variable
     }
-    # A simulation that keeps its branches still has each formula's branch
-    # removed once the formula is done.
     for variable, branch_name in branch_name_of_variable.items():
-        assert branch_name not in plain.branches, variable
-
-    simulation = build_simulation(situation, parameter_changes)
-    registered_before = dict(simulation.branches)
-    unkept_branch_names = stop_keeping_new_branches(simulation)
-    for variable, branch_name in branch_name_of_variable.items():
-        value = simulation.calculate(variable, YEAR)
         # A zero would also come from a formula that returned before branching.
         assert np.all(plain_values[variable] != 0), variable
-        np.testing.assert_array_equal(value, plain_values[variable], err_msg=variable)
-        assert branch_name in unkept_branch_names, variable
-    assert simulation.branches == registered_before
+        # A simulation that keeps its branches holds none after the formula.
+        assert branch_name not in plain.branches, variable
+        # The formula opened its branch with temporary_branch.
+        assert branch_name in temporary_branch_names, variable
+
+    read_only = build_simulation(situation, parameter_changes)
+    registered_before = dict(read_only.branches)
+    read_only.make_read_only()
+    for variable in branch_name_of_variable:
+        np.testing.assert_array_equal(
+            read_only.calculate(variable, YEAR),
+            plain_values[variable],
+            err_msg=variable,
+        )
+    assert read_only.branches == registered_before
 
 
-@pytest.mark.parametrize("situation, parameter_changes, branch_name_of_variable", CASES)
+@pytest.mark.parametrize(
+    "situation, parameter_changes, branch_name_of_variable, step_inside_the_branch",
+    CASES,
+)
+def test_formulas_remove_their_branch_when_its_calculation_raises(
+    monkeypatch,
+    situation,
+    parameter_changes,
+    branch_name_of_variable,
+    step_inside_the_branch,
+):
+    simulation = build_simulation(situation, parameter_changes)
+    # Calculate what the formulas read before branching, so the replaced step
+    # can only be reached inside a formula's branch.
+    for name in ("household_net_income", "income_tax"):
+        simulation.calculate(name, YEAR)
+    owner, attribute = step_inside_the_branch
+    monkeypatch.setattr(owner, attribute, fail_inside_the_branch)
+    for variable, branch_name in branch_name_of_variable.items():
+        with pytest.raises(FailureInsideTheBranch):
+            simulation.calculate(variable, YEAR)
+        assert branch_name not in simulation.branches, variable
+
+
+@pytest.mark.parametrize(
+    "situation, parameter_changes, branch_name_of_variable, step_inside_the_branch",
+    CASES,
+)
 def test_formulas_refuse_to_calculate_in_a_branch_with_their_branch_name(
-    situation, parameter_changes, branch_name_of_variable
+    situation, parameter_changes, branch_name_of_variable, step_inside_the_branch
 ):
     """In a branch with the name a formula gives its branch, it changes nothing.
 
