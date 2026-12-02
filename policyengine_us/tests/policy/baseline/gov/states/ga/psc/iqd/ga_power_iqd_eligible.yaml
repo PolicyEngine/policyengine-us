@@ -11,7 +11,9 @@
 #      the federal poverty level for its size;
 #  (b) receipt of Social Security Disability or Supplemental Security Income; or
 #  (c) participation in the Housing Choice Voucher Program (HUD Section 8).
-# Any household member can meet (a) or (b). Only (a) has an income test.
+# The tests in (a) and (b) apply to the customer. The model has no account holder
+# input, so a tax unit head or spouse stands in; a child or other dependent does
+# not qualify the household. Only (a) has an income test.
 #
 # Income limits for January 2026 (2026 HHS poverty guidelines, $15,960 for the first
 # person plus $5,680 for each further person):
@@ -153,12 +155,12 @@
   output:
     ga_power_iqd_eligible: true
 
-# Qualification (b), SSI reported for a child. The parent earns a $36,000 salary and
-# meets no qualification alone. The child is the only qualifying member. Modeled SSI
-# is zero because the child is not flagged as disabled in the model, so the
-# household qualifies through the reported receipt. Earnings of $3,000 a month are
-# far above Georgia's TANF gross income ceiling, so modeled TANF is zero.
-- name: Case 6, child with reported SSI qualifies the household.
+# Qualification (b) applies to the customer, not to a child. The parent earns a
+# $36,000 salary and meets no qualification. The child's reported SSI does not
+# qualify the household, because the child is a dependent and cannot hold the
+# account. Earnings of $3,000 a month are far above Georgia's TANF gross income
+# ceiling, so modeled TANF is zero.
+- name: Case 6, child with reported SSI does not qualify the household.
   period: 2026-01
   input:
     people:
@@ -184,7 +186,7 @@
         members: [person1, person2]
         state_code: GA
   output:
-    ga_power_iqd_eligible: true
+    ga_power_iqd_eligible: false
 
 # Qualification (c). A voucher holder working full time at $17.50 an hour:
 # $17.50 x 2,080 hours = $36,400 > $31,920. Nobody is 65 and nobody receives SSDI
@@ -314,3 +316,86 @@
     ga_power_iqd:
       2024-04: 0
       2024-05: 33.5
+
+# The worker of Case 7 living in public housing instead of holding a voucher.
+# Public housing is not the Housing Choice Voucher Program, so qualification (c)
+# does not apply, and nobody is 65 or receives SSDI or SSI.
+- name: Case 12, public housing tenant without a voucher is ineligible.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 36_400
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        receives_housing_assistance: true
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+        is_in_public_housing: true
+  output:
+    ga_power_iqd_eligible: false
+
+# Qualification (b), SSI reported by an adult. The model computes no SSI here,
+# because the disability flag is not sent, so the household qualifies through the
+# reported receipt alone.
+- name: Case 13, adult with reported SSI qualifies.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 58
+        receives_ssi: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_eligible: true
+
+# Qualification (a) applies to the customer, not to a dependent. A worker earning
+# $26,000 claims a 70-year-old parent, who has $1,200 a month in Social Security,
+# as a dependent. Combined income is $26,000 + $14,400 = $40,400, within the
+# two-person limit of $43,280, but the parent is not a tax unit head or spouse.
+# The parent's income is above the SSI payment rate, so modeled SSI is zero.
+- name: Case 14, senior claimed as a dependent does not qualify the household.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 26_000
+      person2:
+        age: 70
+        social_security_retirement: 14_400
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: true
+    ga_power_iqd_eligible: false
