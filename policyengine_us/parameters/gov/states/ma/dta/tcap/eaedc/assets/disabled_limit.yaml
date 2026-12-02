@@ -1,0 +1,11 @@
+description: Massachusetts limited countable assets of a disabled person receiving care from an EAEDC applicant to this amount before July 2021.
+values:
+  2018-03-01: 2_000
+metadata:
+  unit: currency-USD
+  label: Massachusetts EAEDC care recipient asset limit
+  reference:
+    - title: March 2018 regulation, 106 CMR 704.340(B)
+      href: https://www.mass.gov/files/documents/2018/02/26/704.pdf#page=62
+    - title: 2021 Massachusetts Acts Chapter 71, Sections 1 and 2
+      href: https://malegislature.gov/Laws/SessionLaws/Acts/2021/Chapter71

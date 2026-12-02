@@ -41,7 +41,7 @@ values:
     - ma_state_supplement
     - tanf
     # Massachusetts cash assistance (EAEDC), counted for the SPM unit like TANF.
-    - ma_eaedc
+    - ma_scb_eaedc_income
     - military_retirement_income
     # Schedule CB line 6: "disability income, gifts, sick pay, worker's
     # compensation and return of capital".

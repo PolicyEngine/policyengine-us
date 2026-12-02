@@ -57,6 +57,7 @@
     state_code: MA
     age: 67
     is_ssi_eligible: false
+    ma_eaedc_ssi_application_pending_or_denied: true
     ma_eaedc_living_arrangement: A
     ma_tcap_gross_earned_income: 0
     ma_tcap_gross_unearned_income: 0

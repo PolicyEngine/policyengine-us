@@ -15,3 +15,23 @@
     state_code: MA
   output:
     ma_eaedc_immigration_status_eligible: true
+
+- name: The caregiver applicant must meet the immigration requirement
+  period: 2026-06
+  input:
+    people:
+      applicant:
+        ma_eaedc_caregiver_applicant: true
+        immigration_status: {2026: UNDOCUMENTED}
+      recipient:
+        ma_eaedc_care_recipient: true
+        immigration_status: {2026: CITIZEN}
+    households:
+      home: {members: [applicant, recipient], state_code: {2026: MA}}
+    spm_units:
+      unit: {members: [applicant, recipient]}
+    tax_units:
+      filer: {members: [applicant]}
+      care: {members: [recipient]}
+  output:
+    ma_eaedc_immigration_status_eligible: false

@@ -24,9 +24,15 @@ class ma_eaedc_non_financial_eligible(Variable):
             "ma_eaedc_immigration_status_eligible", period
         )
 
-        return (
+        caregiver_application = spm_unit.any(
+            spm_unit.members("ma_eaedc_caregiver_applicant", period)
+        )
+        categorical_eligible = where(
+            caregiver_application,
+            disabled_dependent_present,
             elderly_present
             | disabled_head_or_spouse_present
             | disabled_dependent_present
-            | caretaker_family_eligible
-        ) & immigration_status_eligible
+            | caretaker_family_eligible,
+        )
+        return categorical_eligible & immigration_status_eligible

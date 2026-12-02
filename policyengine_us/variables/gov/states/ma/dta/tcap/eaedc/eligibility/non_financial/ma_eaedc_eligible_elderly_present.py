@@ -7,14 +7,10 @@ class ma_eaedc_eligible_elderly_present(Variable):
     label = "Eligible elderly present for the Massachusetts EAEDC"
     definition_period = MONTH
     defined_for = StateCode.MA
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-600"
+    reference = (
+        "https://www.mass.gov/doc/106-cmr-703-transitional-cash-assistance-program-nonfinancial-eligibility/download#page=58",
+        "https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/EAEDC/EAEDC.htm",
+    )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
-        person = spm_unit.members
-        age = person("monthly_age", period)
-        is_ssi_eligible = person("is_ssi_eligible", period)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        elderly = age >= p.elderly
-
-        return spm_unit.any(elderly & is_head_or_spouse & ~is_ssi_eligible)
+        return spm_unit.any(spm_unit.members("ma_eaedc_elderly_applicant", period))
