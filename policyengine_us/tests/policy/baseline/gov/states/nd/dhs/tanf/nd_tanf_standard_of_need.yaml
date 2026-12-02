@@ -340,3 +340,108 @@
     # 3 caretakers capped at 2, 11 children capped at 10
     # 2 caretakers (capped), 10 children (capped) → $2,922
     nd_tanf_standard_of_need: 2_922
+
+- name: The only child receives SSI and the caretaker remains eligible.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        ssi:
+          2026: 1_200
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2026: ND
+  output:
+    # $1,200 / 12 = $100 SSI per month, leaving one caretaker and zero
+    # children in the chart. The April grant is $523 - $0 = $523.
+    nd_tanf_standard_of_need: 523
+    nd_tanf_countable_income: 0
+    nd_tanf_eligible: true
+    nd_tanf: 523
+
+- name: Reported SSI excludes a child only in the month of receipt.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        receives_ssi:
+          2026-03: false
+          2026-04: true
+      sibling:
+        age:
+          2026: 6
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code:
+          2026: ND
+  output:
+    # One caretaker and two children in March gives $962. One caretaker
+    # and one child in April gives $739. Countable income is $0 both months.
+    nd_tanf_standard_of_need:
+      2026-03: 962
+      2026-04: 739
+    nd_tanf:
+      2026-03: 962
+      2026-04: 739
+
+- name: Monthly SSI payment boundary and cessation
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child:
+        age: {2026: 8}
+        ssi: {2026-03: 0, 2026-04: 1, 2026-05: 0, 2026-06: -1}
+        receives_ssi: {2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # One caretaker: $739 with one child, $523 with zero children.
+    nd_tanf_standard_of_need: {2026-03: 739, 2026-04: 523, 2026-05: 739, 2026-06: 739}
+    nd_tanf: {2026-03: 739, 2026-04: 523, 2026-05: 739, 2026-06: 739}
+
+- name: Affirmative flag with a known zero SSI award
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, ssi: 0, receives_ssi: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # A zero award keeps one child in the unit: $739 - $0 = $739.
+    nd_tanf_standard_of_need: 739
+    nd_tanf: 739
+
+- name: A reported zero and a flag-only report can coexist
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      zero_award_child: {age: {2026: 8}, ssi: {2026: 0}, receives_ssi: true}
+      flag_only_child: {age: {2026: 6}, receives_ssi: true}
+    households:
+      home: {members: [parent, zero_award_child, flag_only_child], state_code: {2026: ND}}
+  output:
+    # One of the two children counts: $739 - $0 = $739.
+    nd_tanf_standard_of_need: 739
+    nd_tanf: 739

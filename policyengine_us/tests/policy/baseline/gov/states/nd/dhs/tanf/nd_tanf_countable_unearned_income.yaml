@@ -134,3 +134,18 @@
   output:
     # Gross $200 GA + $300 child support; existing child support rules apply.
     nd_tanf_countable_unearned_income: 200
+
+- name: The SSI child's own survivor benefit is unavailable to the caretaker
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, ssi: 100, survivor_benefits: {2026: 6600}}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # Exclude the child's $6,600 / 12 = $550. The grant is $523 - $0 = $523.
+    nd_tanf_standard_of_need: 523
+    nd_tanf_countable_income: 0
+    nd_tanf_income_eligible: true
+    nd_tanf: 523

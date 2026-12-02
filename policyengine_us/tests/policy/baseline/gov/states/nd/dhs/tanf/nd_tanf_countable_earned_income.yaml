@@ -1,0 +1,20 @@
+- name: The SSI child's own earnings are unavailable to the caretaker
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child:
+        age: {2026: 16}
+        ssi: 100
+        employment_income_before_lsr: {2026: 4800}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # The child's $4,800 / 12 = $400 per month gives ($400 - $180) * 50% = $110.
+    # The child's earnings are excluded from the household budget.
+    # The caretaker has $0 countable earnings and receives $523 - $0 = $523.
+    people:
+      child:
+        nd_tanf_countable_earned_income_person: 110
+    nd_tanf_countable_earned_income: 0
+    nd_tanf: 523

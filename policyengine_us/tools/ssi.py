@@ -10,6 +10,34 @@ https://www.ssa.gov/oact/ssir/SSI24/IV_C_Payments.html
 
 from datetime import date, timedelta
 
+from policyengine_core.periods import MONTH, YEAR, period
+
+
+def record_nd_tanf_ssi_amounts(situation, default_period):
+    """Preserve which people reported SSI before Core fills missing amounts with zero."""
+    people = situation.get("people", {})
+    if not isinstance(people, dict):
+        return
+    for person in people.values():
+        if not isinstance(person, dict) or person.get("ssi") is None:
+            continue
+        amounts = person["ssi"]
+        if not isinstance(amounts, dict):
+            amounts = {default_period: amounts}
+        reported = {}
+        for input_period, amount in amounts.items():
+            if input_period is None or amount is None:
+                continue
+            try:
+                months = period(input_period)
+            except ValueError:
+                continue
+            if months.unit in (MONTH, YEAR):
+                for month in months.get_subperiods(MONTH):
+                    reported[str(month)] = True
+        if reported:
+            person.setdefault("nd_tanf_ssi_amount_reported", reported)
+
 
 def _as_fiscal_year(year) -> int:
     return int(str(year)[:4])
