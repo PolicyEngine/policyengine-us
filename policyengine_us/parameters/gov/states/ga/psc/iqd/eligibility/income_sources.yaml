@@ -1,0 +1,58 @@
+description: Georgia Power counts these income sources as combined household income under the Income-Qualified Discount program.
+# Rider IQD-1 says only that the household's "combined income" must be less
+# than or equal to 200% of the federal poverty level, and Georgia Power
+# publishes no income definition. This list is the model's reading of that
+# phrase as the gross cash income of every household member.
+#
+# Georgia Power's portal lists Social Security, unemployment insurance,
+# pension funds, disability, a pay stub and employment income as documents
+# that show household income. It also lists a food stamp award letter. SNAP
+# benefits are left out here because they are not cash income. Housing
+# subsidies and capital gains are left out as well.
+values:
+  2024-05-01:
+    # Wages and salaries
+    - employment_income
+    # Self-employment
+    - self_employment_income
+    - sstb_self_employment_income
+    - partnership_s_corp_income
+    - farm_operations_income
+    # Social Security, including disability benefits
+    - social_security
+    # Public assistance
+    - ssi
+    - tanf
+    # Unemployment insurance
+    - total_unemployment_compensation
+    # Disability and workers' compensation
+    - workers_compensation
+    - disability_benefits
+    # Pensions and retirement accounts
+    - pension_income
+    - retirement_distributions
+    - military_retirement_income
+    - railroad_benefits
+    # Survivor benefits other than Social Security
+    - survivor_benefits
+    # Veterans benefits
+    - veterans_benefits
+    # Interest and dividends
+    - interest_income
+    - ordinary_dividend_income
+    # Rental income
+    - rental_income
+    - farm_rent_income
+    # Spousal and child support
+    - alimony_income
+    - child_support_received
+
+metadata:
+  unit: list
+  period: year
+  label: Georgia Power IQD income sources
+  reference:
+    - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Applicability, qualification (a)'
+      href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
+    - title: Georgia Power, Financial Support for Georgia Power Customers, How do I prove my household income?
+      href: https://www.georgiapower.com/iqportal

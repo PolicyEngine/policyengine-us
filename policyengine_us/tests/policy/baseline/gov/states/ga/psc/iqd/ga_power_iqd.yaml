@@ -1,0 +1,83 @@
+# Georgia Power Income Qualified Discount, rider IQD-1, monthly discount rate:
+# non-fuel discount $24.00 + fuel discount $9.50 = $33.50 a month. The discount is
+# up to these amounts: a credit cannot make the bill negative, and unused credit
+# does not carry over. The model caps the discount at the month's electricity bill.
+#
+# Every case uses the same retiree, age 70, with $1,500 a month in Social Security
+# and a $500 monthly pension: $18,000 + $6,000 = $24,000 a year. That is within the
+# one-person limit of 2 x $15,960 = $31,920, so the retiree qualifies as a senior.
+# The retiree's own income is above the SSI payment rate, so modeled SSI is zero.
+
+# Electricity bill: $1,800 a year, $150.00 a month. min($33.50, $150.00) = $33.50.
+- name: Case 1, monthly bill above the discount receives the full discount.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd: 33.5
+
+# Electricity bill: $360 a year, $30.00 a month. min($33.50, $30.00) = $30.00.
+- name: Case 2, monthly bill below the discount caps the discount at the bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 360
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd: 30
+
+# The household of Case 1 in Alabama. The rider is available only in Georgia Power
+# Company's service area, so there is no discount.
+- name: Case 3, household outside Georgia receives no discount.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    ga_power_iqd_eligible: false
+    ga_power_iqd: 0

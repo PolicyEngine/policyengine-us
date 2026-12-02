@@ -1,0 +1,316 @@
+# Georgia Power Income Qualified Discount, rider IQD-1, effective with the May
+# 2024 billing month.
+#
+# Availability: customers in Georgia Power's service area. The model uses Georgia
+# residence and the electricity provider input; a provider that is not reported
+# counts as Georgia Power.
+# Applicability: the account must be individually metered and in the customer's
+# name. The model uses tenant_pays_utilities.
+# A customer must meet at least one qualification:
+#  (a) age 65 or older, in a household with combined income at or below 200% of
+#      the federal poverty level for its size;
+#  (b) receipt of Social Security Disability or Supplemental Security Income; or
+#  (c) participation in the Housing Choice Voucher Program (HUD Section 8).
+# Any household member can meet (a) or (b). Only (a) has an income test.
+#
+# Income limits for January 2026 (2026 HHS poverty guidelines, $15,960 for the first
+# person plus $5,680 for each further person):
+#   One person: 2 x $15,960 = $31,920 a year.
+#   Two people: 2 x ($15,960 + $5,680) = $43,280 a year.
+#
+# No case sends the provider except Cases 8 and 9, so the others also cover the
+# unreported provider. Unless a case says otherwise, modeled SSI and TANF are zero.
+
+# Qualification (a) at the youngest qualifying age. A retiree with $1,500 a month in
+# Social Security and a $500 monthly pension: $18,000 + $6,000 = $24,000 <= $31,920.
+# The retiree's own income is above the SSI payment rate, so modeled SSI is zero and
+# only qualification (a) applies.
+- name: Case 1, age 65 with income under the limit qualifies as a senior.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: true
+    ga_power_iqd_eligible: true
+
+# A retiree with $2,000 a month in Social Security and a $1,500 monthly pension:
+# $24,000 + $18,000 = $42,000 > $31,920. No disability benefit and no voucher.
+- name: Case 2, senior over the income limit with no other qualification is ineligible.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 24_000
+        taxable_private_pension_income: 18_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: false
+    ga_power_iqd_eligible: false
+
+# A full-time worker at $12 an hour: $12 x 2,080 hours = $24,960 <= $31,920. The
+# income is within the limit, but nobody is 65, nobody receives SSDI or SSI and
+# there is no voucher. The $150 monthly bill shows the zero comes from eligibility.
+- name: Case 3, age 64 worker under the income limit meets no qualification.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 64
+        employment_income_before_lsr: 24_960
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: true
+    ga_power_iqd_eligible: false
+    ga_power_iqd: 0
+
+# Qualification (b), SSDI. One spouse receives $1,500 a month in SSDI and the other
+# works full time at $20 an hour: $18,000 + $41,600 = $59,600 > $43,280. The
+# household is over the income limit and still qualifies, because (b) has no income
+# test. Modeled SSI is zero: neither spouse is flagged as meeting the SSI disability
+# criteria.
+- name: Case 4, SSDI recipient qualifies with household income over the limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 52
+        social_security_disability: 18_000
+      person2:
+        age: 50
+        employment_income_before_lsr: 41_600
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: false
+    ga_power_iqd_eligible: true
+
+# Qualification (b), SSI computed by the model. A disabled adult with no other
+# income receives the full 2026 federal SSI payment of $994 a month. SSI receipt is
+# not reported, so the household qualifies through the modeled payment alone.
+- name: Case 5, modeled SSI payment qualifies a disabled adult.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_eligible: true
+
+# Qualification (b), SSI reported for a child. The parent earns a $36,000 salary and
+# meets no qualification alone. The child is the only qualifying member. Modeled SSI
+# is zero because the child is not flagged as disabled in the model, so the
+# household qualifies through the reported receipt. Earnings of $3,000 a month are
+# far above Georgia's TANF gross income ceiling, so modeled TANF is zero.
+- name: Case 6, child with reported SSI qualifies the household.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 36_000
+      person2:
+        age: 10
+        receives_ssi: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_eligible: true
+
+# Qualification (c). A voucher holder working full time at $17.50 an hour:
+# $17.50 x 2,080 hours = $36,400 > $31,920. Nobody is 65 and nobody receives SSDI
+# or SSI. The household is over the income limit and still qualifies, because (c)
+# has no income test.
+- name: Case 7, housing voucher holder qualifies with income over the limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 36_400
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        receives_housing_assistance: true
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: false
+    ga_power_iqd_eligible: true
+
+# The retiree of Case 1 at age 70 ($24,000 <= $31,920), with Georgia Power reported
+# as the provider.
+- name: Case 8, Georgia Power customer is eligible.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+        ga_power_iqd_electricity_provider: GEORGIA_POWER
+  output:
+    ga_power_iqd_eligible: true
+
+# The household of Case 8 served by another company, such as an electric membership
+# cooperative or a city utility.
+- name: Case 9, customer of another electricity provider is ineligible.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+        ga_power_iqd_electricity_provider: OTHER
+  output:
+    ga_power_iqd_eligible: false
+
+# The household of Case 8 with electricity included in the rent, so the account is
+# not in the household's name.
+- name: Case 10, household with utilities included in rent is ineligible.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+        tenant_pays_utilities: false
+  output:
+    ga_power_iqd_eligible: false
+
+# The rider takes effect with the May 2024 billing month. The retiree's $24,000 is
+# within the 2024 one-person limit of 2 x $15,060 = $30,120. The bill is $1,800 a
+# year, $150.00 a month, so the May discount is min($33.50, $150.00) = $33.50.
+- name: Case 11, discount starts with the May 2024 billing month.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_eligible:
+      2024-04: false
+      2024-05: true
+    ga_power_iqd:
+      2024-04: 0
+      2024-05: 33.5

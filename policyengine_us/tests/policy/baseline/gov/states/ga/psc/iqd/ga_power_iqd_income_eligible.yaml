@@ -1,0 +1,91 @@
+# Georgia Power Income Qualified Discount, rider IQD-1, qualification (a): the
+# household's combined income must be at or below 200% of the federal poverty
+# level for its size.
+#
+# January 2026 uses the 2026 HHS poverty guidelines for the contiguous states:
+# $15,960 for the first person plus $5,680 for each further person.
+#   One person: 2 x $15,960 = $31,920 a year, $2,660.00 a month.
+#   Two people: 2 x ($15,960 + $5,680) = $43,280 a year, $3,606.67 a month.
+# These match the income table on Georgia Power's program page.
+#
+# The test compares annual countable income with the annual limit, which is the
+# same as comparing the monthly amounts. In every case modeled SSI and TANF are zero: income is above the 2026 SSI payment
+# rate ($994 a month for one person, $1,491 for a couple), and no household has a
+# child.
+
+# At-the-limit boundary case. Social Security $24,000 + pension $7,920 = $31,920,
+# exactly the one-person limit: $2,660.00 <= $2,660.00.
+- name: Case 1, one-person household with income exactly at the limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 24_000
+        taxable_private_pension_income: 7_920
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: true
+
+# At-the-limit boundary case, one dollar a year more than Case 1.
+# $24,000 + $7,921 = $31,921 > $31,920 ($2,660.08 > $2,660.00 a month).
+- name: Case 2, one-person household one dollar over the limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 24_000
+        taxable_private_pension_income: 7_921
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: false
+
+# A married couple with Social Security of $1,700 and $1,000 a month and a $500
+# monthly pension: $20,400 + $12,000 + $6,000 = $38,400 a year, $3,200.00 a month.
+# That is over the one-person limit ($2,660.00) and within the two-person limit
+# ($3,606.67), so the result depends on the additional-person amount.
+- name: Case 3, two-person household between the one-person and two-person limits.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 68
+        social_security_retirement: 20_400
+        taxable_private_pension_income: 6_000
+      person2:
+        age: 66
+        social_security_retirement: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: true
