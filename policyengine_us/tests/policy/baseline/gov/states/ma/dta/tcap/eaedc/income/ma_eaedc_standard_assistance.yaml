@@ -69,8 +69,8 @@
     state_code: MA
   output:
     # Jan-Mar 2025 (pre-FY25): (401 + 121) * 3 = 1566
-    # Apr-Dec 2025 (post-FY25): (441.1 + 133.1) * 9 = 5167.8
-    ma_eaedc_standard_assistance: 6_733.80
+    # Apr-Dec 2025: published two-person row, $573.90 x 9 = $5,165.10.
+    ma_eaedc_standard_assistance: 6_731.10
 
 - name: Case 9, living arrangement A size of 2, post-FY25.
   period: 2026-01
@@ -79,4 +79,14 @@
     spm_unit_size: 2
     state_code: MA
   output:
-    ma_eaedc_standard_assistance: 574.2 # 441.1 + 133.1
+    ma_eaedc_standard_assistance: 573.90  # Published two-person row.
+
+- name: Arrangement A adds the increment above the six-person row
+  period: 2025-05
+  input:
+    ma_eaedc_living_arrangement: A
+    spm_unit_size: {2025: 7}
+    state_code: {2025: MA}
+  output:
+    # $1,105.30 + (7 - 6) x $133.10 = $1,238.40.
+    ma_eaedc_standard_assistance: 1_238.40
