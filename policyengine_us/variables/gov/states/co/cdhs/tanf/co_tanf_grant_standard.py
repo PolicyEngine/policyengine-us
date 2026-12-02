@@ -11,7 +11,7 @@ class co_tanf_grant_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         children = spm_unit("co_tanf_count_children", period)
-        adults = spm_unit("spm_unit_count_adults", period)
+        adults = spm_unit("co_tanf_count_caretakers", period)
         count_pregnant_people = add(spm_unit, period, ["is_pregnant"])
         p = parameters(period).gov.states.co.cdhs.tanf.grant_standard
         capped_children = min_(children, 10).astype(int)
