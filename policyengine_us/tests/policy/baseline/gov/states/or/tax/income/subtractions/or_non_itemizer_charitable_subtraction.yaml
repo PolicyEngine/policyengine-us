@@ -1,0 +1,65 @@
+# 2026 Publication OR-17, "Federal deduction for charitable contributions by
+# nonitemizers" (subtraction code 393).
+- name: 2026 single filer on the federal and Oregon standard deductions subtracts a $1,000 cash gift
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # The smaller of the $1,000 gift and the $1,000 federal limit.
+    charitable_deduction_for_non_itemizers: 1_000
+    # As an Oregon itemized deduction the gift would be 1,000 - 0.5% x 75,000
+    # = 625, below the $2,910 standard deduction.
+    or_non_itemizer_charitable_subtraction: 1_000
+    # Federal taxable income is 75,000 - 16,100 - 1,000 = 57,900, and the tax
+    # is 1,240 + 4,560 + 22% x 7,500 = 7,450, under the $8,750 limit.
+    or_federal_tax_liability_subtraction: 7_450
+    # 75,000 - 7,450 - 1,000 - 2,910.
+    or_taxable_income: 63_640
+
+- name: 2026 federal itemizer who takes the Oregon standard deduction has no subtraction
+  period: 2026
+  input:
+    state_code: OR
+    tax_unit_itemizes: true
+    charitable_deduction_for_non_itemizers: 1_000
+    or_itemized_deductions: 625
+    or_standard_deduction: 2_910
+  output:
+    # A federal itemizer claims no nonitemizer deduction on the federal return.
+    or_non_itemizer_charitable_subtraction: 0
+
+- name: 2026 filer who itemizes on Schedule OR-A has no subtraction
+  period: 2026
+  input:
+    state_code: OR
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+    or_itemized_deductions: 9_625
+    or_standard_deduction: 2_910
+  output:
+    or_non_itemizer_charitable_subtraction: 0
+
+- name: 2026 filer whose Oregon itemized deductions equal the standard deduction has no subtraction
+  period: 2026
+  input:
+    state_code: OR
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+    or_itemized_deductions: 2_910
+    or_standard_deduction: 2_910
+  output:
+    # The standard deduction applies only if it is larger than the Oregon
+    # itemized deductions.
+    or_non_itemizer_charitable_subtraction: 0
