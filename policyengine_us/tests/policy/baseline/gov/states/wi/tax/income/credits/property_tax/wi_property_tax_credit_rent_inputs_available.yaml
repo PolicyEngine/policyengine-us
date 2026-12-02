@@ -1,0 +1,139 @@
+- name: Case 1, generic positive rent alone has unknown heat classification.
+  period: 2025
+  input:
+    state_code: WI
+    rent: 6_000
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+
+- name: Case 2, complete mixed rent classification is available.
+  period: 2025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 3_000
+    wi_property_tax_credit_rent_without_heat: 3_000
+  output:
+    wi_property_tax_credit_rent_inputs_available: true
+
+- name: Case 3, a known zero in both categories is available.
+  period: 2025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 0
+    wi_property_tax_credit_rent_without_heat: 0
+  output:
+    wi_property_tax_credit_rent_inputs_available: true
+
+- name: Case 4, the existing zero generic rent default needs no heat allocation.
+  period: 2025
+  input:
+    state_code: WI
+    real_estate_taxes: 1_000
+  output:
+    wi_property_tax_credit_rent_inputs_available: true
+
+- name: Case 5, a partial positive split is unavailable even with zero generic rent.
+  period: 2025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 3_000
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+
+- name: Case 6, a partial zero split is still unavailable.
+  period: 2025
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 0
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+
+- name: Case 7, one member with an incomplete classification makes the tax unit unavailable.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        wi_property_tax_credit_rent_with_heat: 3_000
+        wi_property_tax_credit_rent_without_heat: 0
+      person2:
+        age: 38
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        rent: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+
+- name: Case 8, complete and fallback payments both count in the same tax unit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        rent: 8_000
+        wi_property_tax_credit_rent_with_heat: 0
+        wi_property_tax_credit_rent_without_heat: 3_000
+      person2:
+        age: 38
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        rent: 3_000
+        wi_property_tax_credit_rent_without_heat: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+    # $3,000 × 25% for the complete split + $3,000 × 20% for the fallback.
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_350
+
+# The only filer has both categories known: $3,000 × 20% + $0 × 25% = $600.
+# The dependent's $6,000 of unclassified rent is outside this return's credit.
+- name: A dependent's unclassified rent does not affect the filer's heat classification.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        wi_property_tax_credit_rent_with_heat: 3_000
+        wi_property_tax_credit_rent_without_heat: 0
+      dependent:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        rent: 6_000
+    tax_units:
+      return:
+        members: [filer, dependent]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer, dependent]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_inputs_available: true
+    wi_property_tax_credit_rent_constituting_property_taxes: 600
