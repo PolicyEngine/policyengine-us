@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_county_group import (
     ILTANFCountyGroup,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
+    il_tanf_regional_with_adult_payment_level,
+)
 
 
 class il_tanf_payment_level_for_grant_calculation(Variable):
@@ -10,7 +13,11 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
     label = "Illinois Temporary Assistance for Needy Families (TANF) payment level for grant calculation"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.251"
+    reference = (
+        "https://www.ilga.gov/commission/jcar/admincode/089/089001120D02510R.html",
+        "https://www.dhs.state.il.us/page.aspx?item=12673",
+        "https://www.dhs.state.il.us/page.aspx?item=24040",
+    )
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):
@@ -24,13 +31,8 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
             county_group = spm_unit("il_tanf_county_group", period)
             is_group_i = county_group == ILTANFCountyGroup.GROUP_I
             is_group_iii = county_group == ILTANFCountyGroup.GROUP_III
-            with_adult = select(
-                [is_group_i, is_group_iii],
-                [
-                    p.regional.group_i.amount.calc(unit_size),
-                    p.regional.group_iii.amount.calc(unit_size),
-                ],
-                default=p.regional.group_ii.amount.calc(unit_size),
+            with_adult = il_tanf_regional_with_adult_payment_level(
+                spm_unit, period, p.regional, unit_size
             )
             child_only_amount = select(
                 [is_group_i, is_group_iii],
@@ -48,7 +50,10 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         parent_and_child_present = (parent_count > 0) & (child_count > 0)
         base_payment = p.rate * fpg
         parent_only_payment = p.parent_only_rate * base_payment
-        child_only_payment = p.child_only_rate * base_payment
+        # The child-only schedule applies 75% to the whole-dollar adult
+        # and child standard, then rounds the result to a whole dollar.
+        whole_base_payment = np.floor(base_payment + 0.5)
+        child_only_payment = np.floor(p.child_only_rate * whole_base_payment + 0.5)
 
         return select(
             [parent_only, child_only, parent_and_child_present],

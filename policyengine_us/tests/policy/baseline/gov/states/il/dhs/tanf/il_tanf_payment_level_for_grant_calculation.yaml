@@ -71,7 +71,8 @@
         state_code: IL
   output:
     il_tanf_assistance_unit_fpg: 1_132.5
-    il_tanf_payment_level_for_grant_calculation: 254.81
+    # WAG 25-06-02, October 2022 schedule: round($340 x 75%) = $255.
+    il_tanf_payment_level_for_grant_calculation: 255
 
 - name: Case 4, only parent eligible for payment. 
   period: 2023-01
@@ -279,3 +280,33 @@
     # FPG 2018 for size 3 = $20,780/yr => $1,731.67/mo
     # 30% * $1,731.67 = $519.50
     il_tanf_payment_level_for_grant_calculation: 519.5
+
+- name: Illinois TANF uses the published $350 payment level for one eligible child
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+    households:
+      household:
+        members: &members [parent, child]
+        state_code: {2026: IL}
+    spm_units:
+      unit:
+        members: *members
+    tax_units:
+      unit:
+        members: *members
+  output:
+    # Round($15,960 / 12 x 35%) = $466. Round($466 x 75%) = $350.
+    # With $0 countable income, $350 - $0 = $350.
+    il_tanf_payment_level_for_grant_calculation: 350
+    il_tanf: 350

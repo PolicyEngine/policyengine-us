@@ -86,3 +86,36 @@
     is_medicare_eligible: [false]
     il_smib_categorical_eligible: [true]
     il_smib_eligible: [false]
+
+- name: Illinois SMIB TANF category covers the child in the TANF case
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+        il_aabd_eligible_person: false
+        is_ssi_eligible: false
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        il_aabd_eligible_person: false
+        is_ssi_eligible: false
+    households:
+      household:
+        members: &members [parent, child]
+        state_code: {2026: IL}
+    spm_units:
+      unit:
+        members: *members
+    tax_units:
+      unit:
+        members: *members
+  output:
+    # 1 < 5 years excludes the parent. Only 1 member gets the TANF category.
+    il_tanf_eligible: true
+    il_smib_categorical_eligible: [false, true]
