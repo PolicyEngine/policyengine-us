@@ -7,17 +7,19 @@ class meets_wic_categorical_eligibility(Variable):
     definition_period = MONTH
     documentation = "Meets the program participation eligibility criteria for WIC"
     label = "Meets WIC categorical (program participation) eligibility"
-    reference = "https://www.law.cornell.edu/uscode/text/42/1786#d_2_A"
+    reference = (
+        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(vi)(A)"
+    )
 
     def formula(person, period, parameters):
         spm_unit = person.spm_unit
-        # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii
-        receives_snap_or_tanf = (
+        # 7 CFR 246.7(d)(2)(vi)(A) recognizes documented TANF eligibility.
+        meets_snap_or_tanf_route = (
             (add(spm_unit, period, ["snap", "tanf"]) > 0)
             | spm_unit("receives_snap", period)
             | spm_unit("receives_tanf", period)
+            | spm_unit("nd_tanf_certified_eligible", period)
         )
-        # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_iii
         receives_medicaid = person("medicaid_enrolled", period)
         # "is a member of a family in which a pregnant woman or an infant receives [Medicaid]."
         pregnant = person("is_pregnant", period)
@@ -27,7 +29,7 @@ class meets_wic_categorical_eligibility(Variable):
             receives_medicaid & (pregnant | infant)
         )
         return (
-            receives_snap_or_tanf
+            meets_snap_or_tanf_route
             | receives_medicaid
             | pregnant_or_infant_medicaid_in_spmu
         )

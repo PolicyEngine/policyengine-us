@@ -1,9 +1,6 @@
 # North Dakota TANF Benefit Amount Unit Tests
 #
-# Benefit = max(Standard of Need - Countable Income, 0)
-#
-# NOTE: Tests must include people and proper entity structure for
-# defined_for = StateCode.ND to work correctly.
+# Round the calculated benefit down and issue it if it is at least $10.
 
 - name: Case 1, not eligible receives zero.
   period: 2024-01
@@ -43,8 +40,8 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $1,035.83 - $0 = $1,035.83
-    nd_tanf: 1_035.83
+    # $1,035.83 - $0 = $1,035.83, rounded down to $1,035.
+    nd_tanf: 1_035
 
 - name: Case 3, eligible with partial income receives reduced benefit.
   period: 2024-01
@@ -109,7 +106,7 @@
     # Benefit = max($850 - $900, 0) = $0
     nd_tanf: 0
 
-- name: Case 6, small benefit is issued.
+- name: Case 6, eligible but below the issuance minimum.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
@@ -127,5 +124,229 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $850 - $845 = $5
-    nd_tanf: 5
+    # $850 - $845 = $5, below the $10 issuance minimum.
+    nd_tanf: 0
+
+- name: Eligible family receives zero below the minimum and a rounded payment at the minimum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        nd_tanf_gross_unearned_income:
+          2026-01: 730
+          2026-04: 728.50
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_countable_income:
+      2026-01: 730
+      2026-04: 728.50
+    nd_tanf_income_eligible:
+      2026-01: true
+      2026-04: true
+    nd_tanf_eligible:
+      2026-01: true
+      2026-04: true
+    nd_tanf:
+      # $739 - $730 = $9, below the $10 issuance minimum.
+      2026-01: 0
+      # $739 - $728.50 = $10.50, rounded down to $10 and issued.
+      2026-04: 10
+
+- name: Work-related child care reduces income for the payment calculation.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+        employment_income_before_lsr:
+          "2026": 12_000
+      child:
+        age:
+          "2026": 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses:
+          2026-04: 120
+          2026-05: 20  # The family pays $20 of the $120 bill.
+          2026-06: 120
+        nd_tanf_ccap_pays_for_care:
+          2026-05: true  # CCAP pays the other $100.
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+  output:
+    # ($1,000 - $270 work expense disregard) x 50% = $365.
+    nd_tanf_countable_earned_income: 365
+    nd_tanf_eligible: true
+    nd_tanf:
+      # $739 - ($365 - $120) = $494.
+      2026-04: 494
+      # $739 - $365 = $374 when CCAP pays a share of the cost.
+      2026-05: 374
+      # CCAP does not pay in June. $739 - ($365 - $120) = $494.
+      2026-06: 494
+
+- name: Exact ten after the wage disregard
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        employment_income_before_lsr: {"2026": 23808}
+        nd_tanf_gross_unearned_income: 4.84
+      child: {age: {"2026": 8}}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households: &nd_home
+      household: {members: [parent, child], state_code: {"2026": ND}}
+  output:
+    nd_tanf_eligible: true
+    # $739 - [($1,984 x 0.73 x 0.50) + $4.84] = $10 exactly.
+    nd_tanf: 10
+
+- name: Ten dollars issues and any tested amount below it does not
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        nd_tanf_gross_unearned_income: {2026-04: 729, 2026-05: 729.01, 2026-06: 729.001}
+      child: {age: {"2026": 8}}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households: *nd_home
+  output:
+    nd_tanf_eligible: {2026-04: true, 2026-05: true, 2026-06: true}
+    # $739 less each month's income gives $10, $9.99 and $9.999.
+    nd_tanf: {2026-04: 10, 2026-05: 0, 2026-06: 0}
+
+- name: July child care changes only the July TANF budget
+  period: 2026-04
+  input: &nd_work_care
+    people: &nd_workers
+      parent: {age: {"2026": 30}, employment_income_before_lsr: {"2026": 12000}}
+      child: {age: {"2026": 8}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        childcare_expenses: {"2026": 120}
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+    households: *nd_home
+  output:
+    nd_tanf:
+      # $739 - ($730 x 50%) = $374 without an April expense.
+      2026-04: 374
+      # $739 - ($730 x 65% - $120) = $384.50, rounded down to $384.
+      2026-07: 384
+      # $739 - ($730 x 65%) = $264.50, rounded down to $264.
+      2026-08: 264
+
+- name: Education-only care does not reduce TANF income
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    people:
+      <<: *nd_workers
+      parent:
+        age: {"2026": 30}
+        employment_income_before_lsr: {"2026": 12000}
+        is_full_time_student: {"2026": true}
+    spm_units:
+      spm_unit: {members: [parent, child], childcare_expenses: {"2026": 1440}}
+  output:
+    # $739 - $365 = $374 because the $120 bill is solely for education.
+    nd_tanf: 374
+
+- name: Designated caretaker can claim care while a tax dependent
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 20}
+        is_full_time_student: {"2026": true}
+        employment_income_before_lsr: {"2026": 12000}
+        is_tax_unit_head_or_spouse: {"2026": false}
+      child: {age: {"2026": 2}}
+      relative: {age: {"2026": 45}, is_tax_unit_head_or_spouse: {"2026": true}}
+    spm_units:
+      spm_unit:
+        members: [parent, child, relative]
+        nd_tanf_standard_of_need: 739
+        nd_tanf_work_child_care_expenses: 120
+    households:
+      household: {members: [parent, child, relative], state_code: {"2026": ND}}
+  output:
+    # $739 - ($365 - $120) = $494 with the verified caretaker's claim.
+    nd_tanf: 494
+
+- name: A May CCAP payment leaves April TANF care intact
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 1440}
+        nd_ccap: {2026-05: 120}
+        nd_tanf_work_child_care_expenses: {2026-04: 120}
+        nd_tanf_ccap_pays_for_care: {2026-05: true}
+  output:
+    nd_tanf:
+      # April's whole bill qualifies. $739 - ($365 - $120) = $494.
+      2026-04: 494
+      # CCAP pays the May bill. $739 - $365 = $374.
+      2026-05: 374
+
+- name: TANF care election applies despite a potential CCAP award
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    people:
+      <<: *nd_workers
+      child:
+        age: {"2026": 8}
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week: {"2026": 20}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 1440}
+        nd_tanf_work_child_care_expenses: 120
+        nd_tanf_ccap_pays_for_care: false
+  output:
+    nd_ccap: 120
+    # Potential CCAP = $120 but the family elects TANF. $739 - ($365 - $120) = $494.
+    nd_tanf: 494
+
+- name: April qualifying child care above the former CCAP cap
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    people:
+      <<: *nd_workers
+      parent:
+        age: {"2026": 30}
+        employment_income_before_lsr: {"2026": 12000}
+        nd_tanf_gross_unearned_income: 350
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses: 500
+  output:
+    # $739 - ($365 + $350 - $500) = $524 using the full cost.
+    nd_tanf: 524

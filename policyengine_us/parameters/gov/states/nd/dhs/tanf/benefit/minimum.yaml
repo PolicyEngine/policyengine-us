@@ -1,0 +1,12 @@
+description: North Dakota issues a Temporary Assistance for Needy Families payment if it is at least this amount.
+values:
+  1996-12-09: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Dakota TANF minimum payment
+  reference:
+    - title: N.D. Admin. Code 75-02-01.2-43, Benefits Less Than Ten Dollars, page 31
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=31
+    - title: North Dakota TANF Policy Manual 400-19-105-35, Payments in Whole Dollars
+      href: https://www.nd.gov/dhs/policymanuals/40019/400_19_105_35.htm

@@ -239,3 +239,26 @@
     # Income too high for computed TANF/SSI/SNAP, but reported SNAP receipt
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
+
+- name: Certified North Dakota TANF family with no cash grant
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0, medicaid_enrolled: false, miscellaneous_income: 8784}
+      child: {age: 3, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nd_tanf_certified_eligible: {2026-04: true}
+        takes_up_tanf_if_eligible: true
+        receives_tanf: {2026-04: false}
+        snap: 0
+        receives_snap: {2026-04: false}
+    households:
+      household: {members: [parent, child], state_code: ND}
+  output:
+    # $8,784 / 12 = $732 and $739 - $732 = $7, so annual cash is $0.
+    nd_tanf_eligible: {2026-04: true}
+    tanf: 0
+    # Documented eligibility qualifies the family even with a $0 payment.
+    is_head_start_categorically_eligible: [true, true]
