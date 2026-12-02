@@ -4,6 +4,24 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
+def _ma_state_supplement_rate(person, period, parameters, claim_size):
+    """Look up one recipient's rate by living arrangement and claim size."""
+    living_arrangement = person.household("ma_state_living_arrangement", period)
+    amounts = parameters(period).gov.states.ma.dta.ssp.amount[living_arrangement]
+    categories = person("ssi_category", period.this_year).possible_values
+    qualifying_categories = (
+        (categories.AGED, person("is_ssi_aged", period.this_year)),
+        (categories.BLIND, person("is_blind", period.this_year)),
+        (categories.DISABLED, person("is_ssi_disabled", period.this_year)),
+    )
+    return np.maximum.reduce(
+        [
+            amounts[np.array([category] * person.count)][claim_size] * qualifies
+            for category, qualifies in qualifying_categories
+        ]
+    )
+
+
 class ma_maximum_state_supplement(Variable):
     value_type = float
     entity = Person
@@ -13,81 +31,11 @@ class ma_maximum_state_supplement(Variable):
     defined_for = "is_ssi_eligible"
 
     def formula(person, period, parameters):
-        """
-        Returns the maximum monthly state supplement for an SSI-eligible individual,
-        before subtracting any leftover income. Depends on:
-          - The person's state of residence
-          - Living arrangement (e.g. FULL_COST, REST_HOME, etc.)
-          - Category (Aged, Blind, or Disabled)
-          - Single vs. Joint claim (couple)
-        """
-
-        # 1. Get state and living arrangement from the person's household.
-        living_arrangement = person.household("ma_state_living_arrangement", period)
-
-        # 2. Load the state's parameter dictionary. This is structured like:
-        # p[living_arrangement][category][("1" or "2")] = monthly rate
-        p = parameters(period).gov.states.ma.dta.ssp.amount
-        # For example: p["FULL_COST"]["AGED"]["1"] = 128.82
-
-        # 3. Retrieve the sub-dict for this person's state & living arrangement
-        # e.g. amounts = p["FULL_COST"]
-        amounts_for_state_la = p[living_arrangement]
-
-        # 4. Identify whether the person is aged, blind, or disabled.
-        #    (It's possible to be both aged+blind, so we might pick whichever rate is higher.)
-        is_blind = person("is_blind", period.this_year)
-        is_aged = person("is_ssi_aged", period.this_year)
-        is_disabled = person("is_ssi_disabled", period.this_year)
-
-        # 5. We'll build an array of the single or double (couple) label: e.g. "1" or "2".
-        #    This matches the structure in the parameter file.
         joint_claim = person("ssi_claim_is_joint", period.this_year)
-        # Convert True -> "2", False -> "1"
-        single_or_double_str = where(joint_claim, 2, 1).astype(str)
+        claim_size = where(joint_claim, "2", "1")
+        rate = _ma_state_supplement_rate(person, period, parameters, claim_size)
 
-        # 6. For vectorization, we note how many people are in the array dimension.
-        #    We do the same trick for categories. For each person, we might pick
-        #    'AGED', 'BLIND', or 'DISABLED' monthly rate. This code uses np arrays:
-        ssi_categories = person("ssi_category", period.this_year).possible_values
-        count_persons = len(is_blind)  # number of entries in the vector
-
-        # 7. Create arrays for each category's monthly rate. For each person, we do:
-        #    amounts_for_state_la["AGED"]["1"], amounts_for_state_la["AGED"]["2"], etc.
-        #    Then multiply by the boolean (is_aged, is_blind, is_disabled).
-        #    We use max_() to pick whichever is relevant if more than one category is true.
-
-        monthly_aged_rate = (
-            amounts_for_state_la[np.array([ssi_categories.AGED] * count_persons)][
-                single_or_double_str
-            ]
-            * is_aged
-        )
-
-        monthly_blind_rate = (
-            amounts_for_state_la[np.array([ssi_categories.BLIND] * count_persons)][
-                single_or_double_str
-            ]
-            * is_blind
-        )
-
-        monthly_disabled_rate = (
-            amounts_for_state_la[np.array([ssi_categories.DISABLED] * count_persons)][
-                single_or_double_str
-            ]
-            * is_disabled
-        )
-
-        # 8. We'll pick the maximum, so if someone's "is_aged" is True and "is_blind" is False,
-        #    the first product is nonzero, second is zero, etc.
-        #    If they're both true, we pick whichever is higher.
-        monthly_rate = np.maximum.reduce(
-            [monthly_aged_rate, monthly_blind_rate, monthly_disabled_rate]
-        )
-
-        # 9. For a joint claim, combine the two spouses' amounts and split
-        #    them evenly; otherwise keep the person's own amount. Combining the
-        #    spouses rather than the marital unit keeps a third adult in a
-        #    default marital unit out of the couple's amount.
-        couple_amount = _ssi_couple_total(person, period.this_year, monthly_rate)
-        return where(joint_claim, couple_amount / 2, monthly_rate)
+        # For joint claims, average the two spouses' rates, even when a
+        # default marital unit also contains another adult.
+        couple_amount = _ssi_couple_total(person, period.this_year, rate)
+        return where(joint_claim, couple_amount / 2, rate)

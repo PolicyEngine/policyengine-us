@@ -254,3 +254,59 @@
   output:
     # 374.40 * 12 = 4492.80
     ma_maximum_state_supplement: 4_493
+
+# DTA 2026 table, p. 1: $1,143.74 - $662.67 = $481.07.
+- name: A blind individual in another household uses the 2026 state rate.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      claimant: {age: 45, is_blind: true}
+    households:
+      home: {members: [claimant], state_code: MA, ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER}
+  output: {ma_maximum_state_supplement: 481.07}
+
+# DTA 2026 table, p. 1: $1,143.74 - $497 = $646.74 per spouse.
+- name: Blind spouses in another household use the 2026 state rate.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people: &blind_spouses
+      claimant: {age: 45, is_blind: true, is_tax_unit_head: true}
+      spouse: {age: 45, is_blind: true, is_tax_unit_spouse: true}
+    households:
+      home: {members: [claimant, spouse], state_code: MA, ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER}
+  output: {ma_maximum_state_supplement: [646.74, 646.74]}
+
+# DTA 2026 table, p. 1: $1,287 - $745.50 = $541.50 per aged spouse.
+- name: Aged spouses in a rest home use the 2026 state rate.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_head: true}
+      spouse: {age: 70, is_tax_unit_spouse: true}
+    households: &rest_home
+      home: {members: [claimant, spouse], state_code: MA, ma_state_living_arrangement: REST_HOME}
+  output: {ma_maximum_state_supplement: [541.50, 541.50]}
+
+# DTA 2026 table, p. 1: $1,287 - $745.50 = $541.50 per disabled spouse.
+- name: Disabled spouses in a rest home use the 2026 state rate.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      claimant: {age: 45, is_ssi_disabled: true, is_tax_unit_head: true}
+      spouse: {age: 45, is_ssi_disabled: true, is_tax_unit_spouse: true}
+    households: *rest_home
+  output: {ma_maximum_state_supplement: [541.50, 541.50]}
+
+# DTA 2026 table, p. 1: The blind row is $1,143.74 - $745.50 = $398.24.
+# This case supplies only the blind category to exercise that table row.
+- name: The blind category's rest-home spouse rate uses the 2026 table.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people: *blind_spouses
+    households: *rest_home
+  output: {ma_maximum_state_supplement: [398.24, 398.24]}
