@@ -8,7 +8,7 @@ class mt_tanf_demographic_eligible_person(Variable):
     label = "Eligible person for Montana Temporary Assistance for Needy Families (TANF) based on demographics"
     reference = (
         "https://dphhs.mt.gov/HCSD/tanf",
-        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=1",
     )
     defined_for = StateCode.MT
 
@@ -22,6 +22,6 @@ class mt_tanf_demographic_eligible_person(Variable):
             "mt_tanf_immigration_status_eligible_person", period
         )
 
-        return (tanf_eligible_child & related_to_head_or_spouse) | (
-            pregnant & immigration_status_eligible
+        return immigration_status_eligible & (
+            (tanf_eligible_child & related_to_head_or_spouse) | pregnant
         )
