@@ -1,0 +1,12 @@
+description: Utah FEP excludes qualifying part-time students' earnings in the grant calculation when their monthly work hours are below this limit.
+values:
+  2009-03-01: 100
+metadata:
+  unit: hour
+  period: month
+  label: Utah FEP part-time student monthly work hours limit
+  reference:
+    - title: Utah Administrative Code, March 1, 2009, R986-200-239(5)(b)(ii)
+      href: https://rules.utah.gov/wp-content/uploads/uac09_03.pdf#page=270
+    - title: Utah State Bulletin, September 15, 2022, R986-200-239(5)(b)(ii)
+      href: https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=125
