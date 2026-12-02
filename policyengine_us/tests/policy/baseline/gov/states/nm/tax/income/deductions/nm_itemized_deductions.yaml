@@ -82,3 +82,22 @@
     itemized_taxable_income_deductions_reduction: 0
     nm_itemized_deductions: 37_000
     nm_salt_add_back: 0
+
+- name: Negative raw SALT cannot restore a positive itemized deduction
+  period: 2026
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    tax_unit_itemizes: true
+    state_and_local_sales_or_income_tax: 0
+    real_estate_taxes: -1_000
+  output:
+    # Allowed SALT and the federal itemized total both floor at $0.
+    # The $0 restoration leaves $0 of deductions and $100,000 of taxable income.
+    nm_schedule_a_salt: 0
+    itemized_taxable_income_deductions: 0
+    nm_itemized_deductions: 0
+    nm_salt_add_back: 0
+    nm_taxable_income: 100_000
