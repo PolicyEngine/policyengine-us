@@ -30,6 +30,7 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
     immigration_status: CITIZEN
     state_code: DC
   output:
@@ -41,7 +42,107 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
     immigration_status: UNDOCUMENTED
     state_code: DC
   output:
     dc_pap_eligible_child: false
+
+- name: A part-time secondary student aged 18 is ineligible for PAP
+  period: 2026-01
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_student: false
+    immigration_status: CITIZEN
+    state_code: DC
+  output:
+    # The ordinary limit applies: 18 < 18 is false.
+    dc_pap_eligible_child: false
+
+- name: Full-time secondary enrollment was required before April 20, 1999
+  period: 1999
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_student: false
+    dc_pap_expected_to_graduate_by_19: true
+    immigration_status: CITIZEN
+    state_code: DC
+  output:
+    # Without full-time enrollment, 18 < 18 is false in each month.
+    dc_pap_eligible_child: {1999-01: false, 1999-04: false, 1999-05: false}
+    dc_tanf_demographic_eligible_person: {1999-01: false, 1999-04: false, 1999-05: false}
+
+- name: Full-time college does not qualify part-time secondary training
+  period: 2026-01
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_in_k12_school: false
+    is_full_time_college_student: true
+    state_code: DC
+  output:
+    # Full-time college leaves the ordinary age limit in place: 18 < 18 is false.
+    dc_pap_eligible_child: false
+
+- name: Full-time secondary training qualifies alongside full-time college
+  period: 2026-01
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_full_time_college_student: true
+    dc_pap_full_time_secondary_student: true
+    state_code: DC
+  output:
+    # The secondary training independently qualifies for the higher limit: 18 < 19.
+    dc_pap_eligible_child: true
+
+- name: Secondary enrollment changes from full-time to part-time
+  period: 2026
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_student: true
+    dc_pap_full_time_secondary_student: {2026-01: true, 2026-02: false}
+    state_code: DC
+  output:
+    # January: 18 < 19. February: 18 < 18 is false.
+    dc_pap_eligible_child: {2026-01: true, 2026-02: false}
+
+- name: Historical full-time students must expect to graduate by 19
+  period: 2010-05
+  input:
+    people:
+      graduates_late:
+        age: {2010: 18}
+        is_tax_unit_dependent: {2010: true}
+        dc_pap_full_time_secondary_student: true
+        dc_pap_expected_to_graduate_by_19: false
+      graduates_on_time:
+        age: {2010: 18}
+        is_tax_unit_dependent: {2010: true}
+        dc_pap_full_time_secondary_student: true
+        dc_pap_expected_to_graduate_by_19: true
+    households:
+      unit: {members: [graduates_late, graduates_on_time], state_code: {2010: DC}}
+  output:
+    # At the ordinary limit 18 < 18 is false. At the student limit 18 < 19 is true.
+    dc_pap_eligible_child: [false, true]
+
+- name: Graduation by 19 stops being required in October 2013
+  period: 2013
+  input:
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_student: true
+    dc_pap_expected_to_graduate_by_19: false
+    state_code: DC
+  output:
+    # September: 18 < 18 is false. October: 18 < 19 is true.
+    dc_pap_eligible_child: {2013-09: false, 2013-10: true}
