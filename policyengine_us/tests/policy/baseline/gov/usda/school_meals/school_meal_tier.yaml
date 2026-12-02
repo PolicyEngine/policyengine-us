@@ -149,8 +149,8 @@
 # read parameters on January 1, so coverage that starts or ends between July 1
 # and December 31 first changes the next calendar year. Every case lists:
 # AR, AZ, CT, DC, DE, GA, HI, LA, MD, NE, NJ, NM, OH, PA, RI, SC, SD, TX, WA,
-# VA and FL. GA (left out for now) and VA are intentionally not covered, and
-# FL has no coverage.
+# VA and FL. Georgia waivers apply at the student level. VA
+# stays false as a modeling choice, and FL has no coverage.
 # Calendar 2010 cannot be tested: the federal income limits start 2011-01-01.
 
 # DC: D.C. Law 18-209, Title II applies from 2010-08-01.
@@ -210,7 +210,8 @@
     school_meal_tier: [REDUCED, FREE, FREE, FREE, REDUCED, REDUCED, REDUCED, REDUCED, FREE, REDUCED, FREE, FREE, REDUCED, REDUCED, REDUCED, REDUCED, REDUCED, REDUCED, FREE, REDUCED, REDUCED]
 
 # AR from 2023-08-01; LA and PA from 2023-07-01; OH from 2023-10-03; CT
-# STABLE for SY 2023-24. DE, RI and SC start 2024-07-01.
+# STABLE for SY 2023-24.
+# DE, RI and SC start 2024-07-01.
 - name: Arkansas, Connecticut, Louisiana, Ohio and Pennsylvania cover the reduced-price copay from 2024.
   period: 2024
   input:
@@ -243,7 +244,7 @@
     school_meal_tier: [FREE, FREE, REDUCED, FREE, FREE, REDUCED, FREE, FREE, FREE, REDUCED, FREE, FREE, FREE, FREE, FREE, FREE, REDUCED, FREE, FREE, REDUCED, REDUCED]
 
 # CT RISE (SY 2026-27), NE LB966 and SD HB 1082 start 2026-07-01.
-- name: All 18 covered jurisdictions in this matrix give the free tier in 2027, while Georgia, Virginia and Florida do not.
+- name: Eighteen jurisdictions give the common free tier in 2027.
   period: 2027
   input:
     state_code: [AR, AZ, CT, DC, DE, GA, HI, LA, MD, NE, NJ, NM, OH, PA, RI, SC, SD, TX, WA, VA, FL]
@@ -1187,3 +1188,382 @@
   output:
     spm_unit_fpg: [0, 0, 0]
     school_meal_tier: [FREE, REDUCED, PAID]
+
+# For these synthetic cases, 16,000 / 10,000 = 1.60, between the
+# federal free limit of 1.30 and reduced-price limit of 1.85.
+- name: Georgia retains reduced-price charges at the start of 2023.
+  period: 2023
+  input:
+    state_code: GA
+    ga_school_meal_breakfast_copay_covered: true
+    ga_school_meal_lunch_copay_covered: true
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 16_000
+    meets_school_meal_categorical_eligibility: false
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_breakfast_tier: REDUCED
+    school_meal_child_lunch_tier: REDUCED
+
+# Gwinnett advertised $0 breakfast and $0.40 reduced-price lunch in
+# SY2023-24. $31,000 is between the federal limits of $25,636 and
+# $36,482. The Georgia waiver window starts on July 1, 2024.
+# https://www.gcpsk12.org/get-connected/district-news-and-communication/all-news/gcps-full-news-article/~board/news-releases/post/back-to-school-2023-school-nutrition-in-gwinnett-schools-for-2023-2024
+- name: Gwinnett reduced-price lunch still has a copay in January 2024.
+  period: 2024
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 10}
+    spm_units:
+      unit:
+        members: [parent, child]
+        school_meal_countable_income: 31_000
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household: {members: [parent, child], state_code: GA, county_fips: "13135"}
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_lunch_tier: [REDUCED, REDUCED]
+
+# Even explicit school coverage inputs do not activate the Georgia waiver
+# before FY2025. The synthetic federal limit is 1.85 * 10,000 = 18,500.
+- name: Georgia's upper income boundary before the modeled waiver starts.
+  period: 2024
+  input:
+    state_code: [GA, GA]
+    ga_school_meal_breakfast_copay_covered: [true, true]
+    ga_school_meal_lunch_copay_covered: [true, true]
+    spm_unit_fpg: [10_000, 10_000]
+    school_meal_countable_income: [18_500, 18_501]
+    meets_school_meal_categorical_eligibility: [false, false]
+  output:
+    school_meal_tier: [REDUCED, PAID]
+    school_meal_child_breakfast_tier: [REDUCED, PAID]
+    school_meal_child_lunch_tier: [REDUCED, PAID]
+
+# Georgia funds both copays from July 1, 2024 under HB 916 (FY2025),
+# program 24.13, line 1871.
+# https://opb.georgia.gov/document/appropriations-bills/hb-916-fy-2025-appropriations-bill/download#page=66
+- name: Georgia waives both copays at a covered school in 2025.
+  period: 2025
+  input:
+    state_code: GA
+    ga_school_meal_breakfast_copay_covered: true
+    ga_school_meal_lunch_copay_covered: true
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 16_000
+    meets_school_meal_categorical_eligibility: false
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_breakfast_tier: FREE
+    school_meal_child_lunch_tier: FREE
+
+# Georgia funds both copays from July 1, 2025 under HB 68 (FY2026),
+# item 155.4.
+# https://opb.georgia.gov/document/appropriations-bills-prior-years/hb-68-fy-2026-appropriations-bill/download#page=106
+- name: Georgia waives both copays at a covered school in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    ga_school_meal_breakfast_copay_covered: true
+    ga_school_meal_lunch_copay_covered: true
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 16_000
+    meets_school_meal_categorical_eligibility: false
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_breakfast_tier: FREE
+    school_meal_child_lunch_tier: FREE
+
+# HB 974 provides general Nutrition funding for FY2027. Explicit school
+# coverage inputs distinguish different meal prices in the same county.
+# $34,624 is between $28,132 and $40,034. Barrow lists $0 breakfast
+# and $0.40 reduced-price lunch. With the SY2026-27 rates, the net value is
+# 180 * ((2.54 - 0.42) + (4.36 - 0.45)) = 1,085.40.
+# https://www.barrow.k12.ga.us/school-nutrition-home
+# https://www.govinfo.gov/content/pkg/FR-2026-07-16/pdf/2026-14252.pdf#page=3
+- name: Barrow reduced-price student gets free breakfast and pays for lunch.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_in_k12_school: false}
+      child:
+        age: 10
+        is_in_k12_school: true
+        ga_school_meal_breakfast_copay_covered: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_fpg: 21_640
+        school_meal_countable_income: 34_624
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household: {members: [parent, child], state_code: GA, county_fips: "13013"}
+  output:
+    school_meal_tier: REDUCED
+    school_meal_breakfast_tier: REDUCED
+    school_meal_lunch_tier: REDUCED
+    school_meal_child_breakfast_tier: [REDUCED, FREE]
+    school_meal_child_lunch_tier: [REDUCED, REDUCED]
+    school_meal_net_subsidy: 1_085.40
+    free_school_meals: 381.60
+    reduced_price_school_meals: 703.80
+
+# In SY2026-27 a covered child gets both meals at no charge. The other
+# child has no school coverage inputs. $42,000 / $27,320 is in the
+# reduced-price band for three.
+# Both children together get 180 * [(2.54 + 4.76) + (2.24 + 4.36)
+# - 2 * (0.42 + 0.45)] = 2,188.80.
+- name: Georgia siblings can attend different schools.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_in_k12_school: false}
+      covered:
+        age: 10
+        is_in_k12_school: true
+        ga_school_meal_breakfast_copay_covered: true
+        ga_school_meal_lunch_copay_covered: true
+      unverified: {age: 12, is_in_k12_school: true}
+    spm_units:
+      unit:
+        members: [parent, covered, unverified]
+        spm_unit_fpg: 27_320
+        school_meal_countable_income: 42_000
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household: {members: [parent, covered, unverified], state_code: GA}
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_breakfast_tier: [REDUCED, FREE, REDUCED]
+    school_meal_child_lunch_tier: [REDUCED, FREE, REDUCED]
+    school_meal_net_subsidy: 2_188.80
+
+- name: Georgia retains reduced-price charges outside the modeled school years.
+  period: 2028
+  input:
+    state_code: GA
+    ga_school_meal_breakfast_copay_covered: true
+    ga_school_meal_lunch_copay_covered: true
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 16_000
+    meets_school_meal_categorical_eligibility: false
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_breakfast_tier: REDUCED
+    school_meal_child_lunch_tier: REDUCED
+
+# Federal limits: ceil(1.30 * 10,000) = 13,000 and
+# ceil(1.85 * 10,000) = 18,500. Test $1 below, at and above each limit.
+# Georgia waives both copays for covered students in this band.
+# Florida retains the federal tiers at the same incomes.
+- name: Georgia covers the reduced-price band and preserves its upper boundary.
+  period: 2026
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, FL, FL, FL, FL, FL, FL]
+    ga_school_meal_breakfast_copay_covered: [true, true, true, true, true, true, true, true, true, true, true, true]
+    ga_school_meal_lunch_copay_covered: [true, true, true, true, true, true, true, true, true, true, true, true]
+    spm_unit_fpg: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000]
+    school_meal_countable_income: [12_999, 13_000, 13_001, 18_499, 18_500, 18_501, 12_999, 13_000, 13_001, 18_499, 18_500, 18_501]
+    meets_school_meal_categorical_eligibility: [false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    school_meal_tier: [FREE, FREE, REDUCED, REDUCED, REDUCED, PAID, FREE, FREE, REDUCED, REDUCED, REDUCED, PAID]
+    school_meal_child_breakfast_tier: [FREE, FREE, FREE, FREE, FREE, PAID, FREE, FREE, REDUCED, REDUCED, REDUCED, PAID]
+    school_meal_child_lunch_tier: [FREE, FREE, FREE, FREE, FREE, PAID, FREE, FREE, REDUCED, REDUCED, REDUCED, PAID]
+
+# Categorical eligibility provides free meals regardless of state copay
+# funding or income: 30,000 / 10,000 = 3.00, above the income limits.
+- name: Georgia keeps categorical eligibility before the first funded school year.
+  period: 2023
+  input:
+    state_code: GA
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 30_000
+    meets_school_meal_categorical_eligibility: true
+  output:
+    school_meal_tier: FREE
+    school_meal_breakfast_tier: FREE
+    school_meal_lunch_tier: FREE
+
+- name: Georgia keeps categorical eligibility during state copay funding.
+  period: 2026
+  input:
+    state_code: GA
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 30_000
+    meets_school_meal_categorical_eligibility: true
+  output:
+    school_meal_tier: FREE
+    school_meal_breakfast_tier: FREE
+    school_meal_lunch_tier: FREE
+
+- name: Georgia keeps categorical eligibility after the modeled waiver window.
+  period: 2028
+  input:
+    state_code: GA
+    spm_unit_fpg: 10_000
+    school_meal_countable_income: 30_000
+    meets_school_meal_categorical_eligibility: true
+  output:
+    school_meal_tier: FREE
+    school_meal_breakfast_tier: FREE
+    school_meal_lunch_tier: FREE
+
+# For two people, the model's 2026 guideline equals 15,960 + 5,680 =
+# 21,640. Income of 34,624 / 21,640 = 1.60 falls in the reduced-price band.
+# The January 1 rates give 4.60 lunch + 2.46 breakfast = 7.06 a day.
+# Paid reimbursement equals 0.44 + 0.40 = 0.84 a day.
+# One child * 180 days * (7.06 - 0.84) = 1,119.60 of net meal value.
+# USDA lunch rates: https://www.govinfo.gov/content/pkg/FR-2025-07-24/pdf/2025-13879.pdf#page=3
+# USDA breakfast rates: https://www.govinfo.gov/content/pkg/FR-2025-07-24/pdf/2025-13879.pdf#page=4
+- name: Georgia gives both meals at no charge to a child in the reduced-price band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 10
+        ga_school_meal_breakfast_copay_covered: true
+        ga_school_meal_lunch_copay_covered: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        school_meal_countable_income: 34_624
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    spm_unit_fpg: 21_640
+    school_meal_fpg_ratio: 1.6
+    school_meal_tier: REDUCED
+    school_meal_breakfast_tier: REDUCED
+    school_meal_lunch_tier: REDUCED
+    school_meal_child_breakfast_tier: [REDUCED, FREE]
+    school_meal_child_lunch_tier: [REDUCED, FREE]
+    school_meal_daily_subsidy: 7.06
+    school_meal_paid_daily_subsidy: 0.84
+    school_meal_net_subsidy: 1_119.60
+    free_school_meals: 1_119.60
+    reduced_price_school_meals: 0
+
+# USDA's January 2026 limit for two is ceil(21,150 * 1.85) = 39,128.
+# The common federal tier uses 21,640 * 1.85 = 40,034. The waiver stops
+# above 39,128, so at $39,500 the net stays at
+# 180 * ((2.16 - 0.40) + (4.20 - 0.44)) = 993.60.
+# https://www.govinfo.gov/content/pkg/FR-2025-03-13/pdf/2025-03821.pdf#page=2
+- name: Georgia withholds both copay waivers above the January USDA cutoff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_in_k12_school: false}
+      child:
+        age: 10
+        is_in_k12_school: true
+        ga_school_meal_breakfast_copay_covered: true
+        ga_school_meal_lunch_copay_covered: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        school_meal_countable_income: 39_500
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household: {members: [parent, child], state_code: GA}
+  output:
+    school_meal_tier: REDUCED
+    school_meal_child_breakfast_tier: [REDUCED, REDUCED]
+    school_meal_child_lunch_tier: [REDUCED, REDUCED]
+    school_meal_net_subsidy: 993.60
+
+# The January limit includes $39,128 and excludes $39,129. USDA starts
+# with ceil(54,150 * 1.85) = 100,178 for eight and adds $10,175 for each
+# additional person: the limit for nine is $110,353.
+- name: Georgia uses inclusive January USDA limits for two and nine people.
+  period: 2026
+  input:
+    state_code: [GA, GA, GA, GA]
+    spm_unit_size: [2, 2, 9, 9]
+    school_meal_countable_income: [39_128, 39_129, 110_353, 110_354]
+    meets_school_meal_categorical_eligibility: [false, false, false, false]
+    ga_school_meal_breakfast_copay_covered: [true, true, true, true]
+    ga_school_meal_lunch_copay_covered: [true, true, true, true]
+  output:
+    school_meal_child_breakfast_tier: [FREE, REDUCED, FREE, REDUCED]
+    school_meal_child_lunch_tier: [FREE, REDUCED, FREE, REDUCED]
+
+# With the $32,150 January guideline for four, $50,000 is reduced price
+# (ceil(1.30 * 32,150) = 41,795 and ceil(1.85 * 32,150) = 59,478).
+# The preschooler adds zero. Two covered K-12 children receive
+# 2 * 180 * (2.46 + 4.60 - 0.40 - 0.44) = 2,239.20.
+- name: Georgia counts two covered K-12 pupils and excludes their preschool sibling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 50_000, is_in_k12_school: false}
+      school_child_1:
+        age: 7
+        is_in_k12_school: true
+        ga_school_meal_breakfast_copay_covered: true
+        ga_school_meal_lunch_copay_covered: true
+      school_child_2:
+        age: 10
+        is_in_k12_school: true
+        ga_school_meal_breakfast_copay_covered: true
+        ga_school_meal_lunch_copay_covered: true
+      preschooler: {age: 3, is_in_k12_school: false}
+    spm_units:
+      unit:
+        members: [parent, school_child_1, school_child_2, preschooler]
+        tanf: 0
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household:
+        members: [parent, school_child_1, school_child_2, preschooler]
+        state_code: GA
+  output:
+    school_meal_countable_income: 50_000
+    spm_unit_fpg: 33_000
+    school_meal_tier: REDUCED
+    school_meal_net_subsidy: 2_239.20
+    free_school_meals: 2_239.20
+    reduced_price_school_meals: 0
+
+# At 16,000 / 10,000 = 1.60, coverage can waive both copays. With either
+# zero K-12 pupils or no take-up, the annual meal value is zero.
+- name: Georgia has no meal value without enrollment or take-up.
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    spm_unit_fpg: [10_000, 10_000]
+    school_meal_countable_income: [16_000, 16_000]
+    meets_school_meal_categorical_eligibility: [false, false]
+    ga_school_meal_breakfast_copay_covered: [true, true]
+    ga_school_meal_lunch_copay_covered: [true, true]
+    is_in_k12_school: [false, true]
+    takes_up_school_meals_if_eligible: [true, false]
+  output:
+    school_meal_child_breakfast_tier: [FREE, FREE]
+    school_meal_child_lunch_tier: [FREE, FREE]
+    school_meal_net_subsidy: [0, 0]
+    free_school_meals: [0, 0]
+    reduced_price_school_meals: [0, 0]
+
+# A loss is floored at zero. In both cases 0 / 10,000 = 0 <= 1.30.
+- name: Georgia students with zero income or a business loss remain federally free.
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    spm_unit_fpg: [10_000, 10_000]
+    self_employment_income: [0, -100]
+    meets_school_meal_categorical_eligibility: [false, false]
+  output:
+    school_meal_countable_income: [0, 0]
+    school_meal_tier: [FREE, FREE]
