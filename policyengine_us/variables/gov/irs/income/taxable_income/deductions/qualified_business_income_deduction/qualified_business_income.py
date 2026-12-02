@@ -13,7 +13,10 @@ class qualified_business_income(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#c"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=101",
+        "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf#page=3",
+    )
     defined_for = "business_is_qualified"
 
     def formula(person, period, parameters):
@@ -39,4 +42,5 @@ class qualified_business_income(Variable):
             where=positive_gross_total > 0,
         )
         # Preserve losses for tax-unit netting in qbid_amount (Form 8995-A Schedule C).
-        return non_sstb_gross - qbi_deductions * non_sstb_share
+        non_sstb_qbi = non_sstb_gross - qbi_deductions * non_sstb_share
+        return non_sstb_qbi - person("qbi_tip_income_exclusion", period)
