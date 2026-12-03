@@ -1,5 +1,121 @@
 from policyengine_us.model_api import *
 
+# A finite sentinel keeps omitted wages distinct from zero or negative wages.
+MISSING_PAYROLL_WAGES = -1e30
+
+_PAYROLL_OVERRIDE_NAMES = {
+    name: f"_{name}_override"
+    for name in (
+        "ma_paid_leave_2019_q4_wages",
+        "employer_total_ma_paid_leave_taxable_wages",
+        "ny_paid_family_leave_weekly_capped_wages",
+        "or_employee_statewide_transit_tax_rate",
+        "or_statewide_transit_taxable_wages",
+        "vt_child_care_contribution_wages",
+        "employer_total_vt_child_care_contribution_wages",
+    )
+}
+
+
+def route_payroll_overrides(situation):
+    # Core fills the rest of a person input array with one static default.
+    # Store those inputs separately so the public formula can resolve each
+    # worker's missing value while preserving a reported zero.
+    people = situation.get("people", {})
+    if isinstance(people, dict):
+        for person in people.values():
+            if isinstance(person, dict):
+                for name in person.keys() & _PAYROLL_OVERRIDE_NAMES.keys():
+                    person[_PAYROLL_OVERRIDE_NAMES[name]] = person.pop(name)
+    axes = situation.get("axes")
+    if isinstance(axes, list):
+        for parallel in axes:
+            for axis in parallel:
+                name = axis["name"]
+                axis["name"] = _PAYROLL_OVERRIDE_NAMES.get(name, name)
+
+
+def payroll_value(person, period, name, estimate):
+    supplied = person(_PAYROLL_OVERRIDE_NAMES[name], period)
+    return where(supplied == MISSING_PAYROLL_WAGES, estimate, supplied)
+
+
+def missing_payroll_override(person, period, parameters):
+    # An override in one year must never carry forward to another.
+    return MISSING_PAYROLL_WAGES
+
+
+class _ma_paid_leave_2019_q4_wages_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported Massachusetts PFML wages for the fourth quarter of 2019"
+    definition_period = YEAR
+    unit = USD
+    end = "2019-12-31"
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
+
+class _employer_total_ma_paid_leave_taxable_wages_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported Massachusetts employer PFML taxable wages"
+    definition_period = YEAR
+    unit = USD
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
+
+class _ny_paid_family_leave_weekly_capped_wages_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported New York PFL wages after the 2018 weekly cap"
+    definition_period = YEAR
+    unit = USD
+    end = "2018-12-31"
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
+
+class _or_employee_statewide_transit_tax_rate_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported Oregon statewide transit tax rate"
+    definition_period = YEAR
+    unit = "/1"
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
+
+class _or_statewide_transit_taxable_wages_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported Oregon statewide transit taxable wages"
+    definition_period = YEAR
+    unit = USD
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
+
+class _vt_child_care_contribution_wages_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported Vermont Child Care Contribution wages"
+    definition_period = YEAR
+    unit = USD
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
+
+class _employer_total_vt_child_care_contribution_wages_override(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported Vermont employer Child Care Contribution wages"
+    definition_period = YEAR
+    unit = USD
+    default_value = MISSING_PAYROLL_WAGES
+    formula = missing_payroll_override
+
 
 class employer_state_unemployment_tax_rate_override(Variable):
     value_type = float

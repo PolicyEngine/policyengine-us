@@ -25,6 +25,7 @@ from policyengine_us.tools.parameters import (
     backdate_parameters,
 )
 from policyengine_us.reforms import create_structural_reforms_from_parameters
+from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
 from policyengine_us.parameters.uprating_extensions import (
     CURRENT_LAW_PAYROLL_CAP_COPIES,
 )
@@ -165,6 +166,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        route_payroll_overrides(situation)
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(

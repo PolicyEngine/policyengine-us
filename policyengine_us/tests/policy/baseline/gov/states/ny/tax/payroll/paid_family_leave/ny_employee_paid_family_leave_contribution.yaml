@@ -63,3 +63,178 @@
   output:
     # 0.452% * 100,000 = 452.00, capped at 451.81.
     ny_employee_paid_family_leave_contribution: 451.81
+
+# Contributions began January 1, 2018. DFS set the rate and annual maximum for
+# each year: 0.126% and 85.56 in 2018, 0.153% and 107.97 in 2019, 0.270% and
+# 196.72 in 2020, 0.511% and 385.34 in 2021, 0.511% and 423.71 in 2022, and
+# 0.455% and 399.43 in 2023.
+
+- name: New York collects no Paid Family Leave contribution in 2017, before the program began.
+  period: 2017
+  input:
+    employment_income: 60_000
+    state_code: NY
+  output:
+    ny_employee_paid_family_leave_contribution: 0
+    # Disability Benefits: min(0.5% * 60,000, 31.20) = 31.20.
+    ny_employee_state_payroll_tax: 31.20
+    employee_state_payroll_tax: 31.20
+
+- name: New York Paid Family Leave 2018 contribution is 0.126% of wages.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    state_code: NY
+  output:
+    # 0.126% * 60,000 = 75.60, below the 2018 cap of 85.56.
+    ny_employee_paid_family_leave_contribution: 75.60
+    # 75.60 + 31.20 Disability Benefits = 106.80.
+    ny_employee_state_payroll_tax: 106.80
+    employee_state_payroll_tax: 106.80
+
+- name: New York Paid Family Leave 2018 caps weekly wages over 52 equal paid weeks.
+  period: 2018
+  input:
+    employment_income: 100_000
+    state_code: NY
+  output:
+    # 0.126% * min(100,000, 52 * 1,305.92) = 85.5638784 before rounding.
+    ny_employee_paid_family_leave_contribution: 85.5638784
+
+- name: New York Paid Family Leave 2019 contribution is 0.153% of wages.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    state_code: NY
+  output:
+    # 0.153% * 60,000 = 91.80, below the 2019 cap of 107.97.
+    ny_employee_paid_family_leave_contribution: 91.80
+
+- name: New York Paid Family Leave 2020 contribution is 0.270% of wages.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    state_code: NY
+  output:
+    # 0.270% * 60,000 = 162.00, below the 2020 cap of 196.72.
+    ny_employee_paid_family_leave_contribution: 162.00
+
+- name: New York Paid Family Leave 2021 contribution is 0.511% of wages.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    state_code: NY
+  output:
+    # 0.511% * 60,000 = 306.60, below the 2021 cap of 385.34.
+    ny_employee_paid_family_leave_contribution: 306.60
+
+- name: New York Paid Family Leave 2021 contribution stops at the 385.34 annual maximum.
+  period: 2021
+  input:
+    employment_income: 100_000
+    state_code: NY
+  output:
+    # 0.511% * 100,000 = 511.00, capped at 385.34.
+    ny_employee_paid_family_leave_contribution: 385.34
+
+- name: New York Paid Family Leave 2022 contribution stops at the 423.71 annual maximum.
+  period: 2022
+  input:
+    employment_income: 100_000
+    state_code: NY
+  output:
+    # 0.511% * 100,000 = 511.00, capped at 423.71.
+    ny_employee_paid_family_leave_contribution: 423.71
+
+- name: New York Paid Family Leave 2023 contribution is 0.455% of wages.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    state_code: NY
+  output:
+    # 0.455% * 60,000 = 273.00, below the 2023 cap of 399.43.
+    ny_employee_paid_family_leave_contribution: 273.00
+    # 273.00 + 31.20 Disability Benefits = 304.20.
+    ny_employee_state_payroll_tax: 304.20
+    employee_state_payroll_tax: 304.20
+
+- name: New York PFL caps each of 26 equal paid weeks in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 52_000
+    weeks_worked: 26
+  output:
+    # 26 * min(2,000, 1,305.92) * 0.126% = 42.78 before paycheck rounding.
+    ny_employee_paid_family_leave_contribution: 42.78
+
+- name: New York PFL accepts the sum of individually capped paid weeks in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 4_000
+    weeks_worked: 2
+    ny_paid_family_leave_weekly_capped_wages: 2_305.92
+  output:
+    # Week 1 pays 3,000 and week 2 pays 1,000: (1,305.92 + 1,000) * 0.126% = 2.91.
+    ny_employee_paid_family_leave_contribution: 2.91
+
+- name: New York estimates 2018 capped wages for each worker with missing wages.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 52_000, weeks_worked: 26, ny_paid_family_leave_weekly_capped_wages: 33_953.92}
+      b: {employment_income: 52_000, weeks_worked: 26}
+    households:
+      ny: {members: [a, b], state_code: NY}
+  output:
+    # A supplies 33,953.92. B has 26 * min(2,000, 1,305.92) = 33,953.92.
+    # Both pay 33,953.92 * 0.126% = 42.78 to the nearest cent.
+    ny_employee_paid_family_leave_contribution: [42.78, 42.78]
+
+- name: New York applies the 2018 OSC annual cap to covered pay after the May switch.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 52_000, weeks_worked: 26, ny_paid_family_leave_2018_osc_annual_cap_applies: true}
+      b: {employment_income: 100_000, weeks_worked: 26, ny_paid_family_leave_2018_osc_annual_cap_applies: true}
+    households:
+      ny: {members: [a, b], state_code: NY}
+  output:
+    # OSC Bulletin 1619. min(52,000 * 0.126%, 85.56) = 65.52.
+    # min(100,000 * 0.126%, 85.56) = 85.56.
+    ny_employee_paid_family_leave_contribution: [65.52, 85.56]
+
+- name: New York reports estimated and explicitly zero weekly capped wages.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: 52_000, weeks_worked: 26}
+      b: {employment_income: 52_000, weeks_worked: 26, ny_paid_family_leave_weekly_capped_wages: 0}
+    households:
+      ny: {members: [a, b], state_code: NY}
+  output:
+    # A has 26 * min(52,000 / 26, 1,305.92) = 33,953.92. B reports zero.
+    ny_paid_family_leave_weekly_capped_wages: [33_953.92, 0]
+
+- name: New York accepts the combined wage base for OSC pay spanning the May switch.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 10_000
+    ny_paid_family_leave_2018_osc_annual_cap_applies: true
+    ny_paid_family_leave_weekly_capped_wages: 6_611.84
+  output:
+    # (2,611.84 capped before the switch + 4,000 after) * 0.126% = 8.33.
+    ny_employee_paid_family_leave_contribution: 8.33
