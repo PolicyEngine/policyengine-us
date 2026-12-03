@@ -27,3 +27,15 @@
     spm_unit_cash_assets: 0
   output:
     me_tanf_resources_eligible: true
+
+- name: A retroactive workers' compensation payment is an asset in its receipt month.
+  period: 2026-01
+  input:
+    state_code: ME
+    spm_unit_cash_assets: 7_000
+    workers_compensation: 3_600
+    me_tanf_workers_compensation_lump_sum: {2026-01: 3_600}
+  output:
+    # January: $7,000 + $3,600 = $10,600, above the $10,000 limit.
+    # February has no new payment and the supplied asset balance is $7,000.
+    me_tanf_resources_eligible: {2026-01: false, 2026-02: true}

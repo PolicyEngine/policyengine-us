@@ -1,0 +1,15 @@
+description: Maine excludes up to this amount of cash gifts per household in the three months ending with the month of receipt under the Temporary Assistance for Needy Families program.
+values:
+  2013-11-01: 0
+  # The Rule 119 report dates the increase; Rule 118A gives the amount.
+  2022-12-10: 150
+metadata:
+  unit: currency-USD
+  label: Maine TANF three-month household cash gift exclusion
+  reference:
+    - title: Maine Secretary of State, 2022 rulemaking report, Rule 119 effective date
+      href: https://legislature.maine.gov/doc/9647#page=72
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 118A, Chapter III, B(2)(k)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=101
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 126A, Chapter III, B(2)(k)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=8
