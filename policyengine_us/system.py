@@ -72,13 +72,15 @@ from policyengine_us.data.dataset_schema import (
 )
 
 from typing import Annotated
-from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
+    SPM_UNIVERSE_STATUS,
     SPMSimulationMixin,
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    country_spm_variables,
+    normalize_spm_situation,
     plain_policy_copy,
 )
 
@@ -165,6 +167,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
+        scope = self.variables.get(SPM_UNIVERSE_STATUS)
+        if scope is not None:
+            situation = normalize_spm_situation(situation, scope, default_period)
         return infer_missing_marital_units(situation, default_period, self)
 
     def __init__(
@@ -177,7 +182,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     ):
         super().__init__(entities, reform=reform)
         self.spm_forecast_provider = create_spm_provider(spm)
-        self.add_variables(*build_policyengine_variables())
+        self.add_variables(*country_spm_variables())
         self.load_parameters(COUNTRY_DIR / "parameters")
         self.add_abolition_parameters()
         self.parameters = set_irs_uprating_parameter(self.parameters)
@@ -716,21 +721,28 @@ def _verify_default_dataset(file_path):
         )
 
 
-def _is_hdfstore_format(file_path):
-    """Check if an HDF5 file uses entity-level HDFStore format.
+def _hdfstore_dataset_type(file_path):
+    """Identify the country reader for an entity-level HDF5 file.
 
-    Entity-level files have top-level keys like 'person', 'household', etc.
-    Variable-centric h5py files have variable names as top-level keys.
+    Annual bundles store the person table under /person/<year>.
+    Single-year files store tables at /person, /household, and similar keys.
     """
     import pandas as pd
 
-    entity_names = set(US_ENTITIES)
     try:
         with pd.HDFStore(file_path, mode="r") as store:
-            keys = {k.strip("/").split("/")[0] for k in store.keys()}
-            return bool(entity_names & keys)
+            keys = store.keys()
     except (OSError, IOError, KeyError, ValueError):
-        return False
+        return None
+    if any(key.startswith("/person/") for key in keys):
+        return USMultiYearDataset
+    if set(US_ENTITIES).intersection(key.strip("/").split("/")[0] for key in keys):
+        return USSingleYearDataset
+    return None
+
+
+def _is_hdfstore_format(file_path):
+    return _hdfstore_dataset_type(file_path) is not None
 
 
 class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulation):
@@ -750,7 +762,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         dataset_end_year(int | None): Optional; The final year to create when
         automatically extending an entity-level single-year dataset. Defaults
         to the latest supported economic-assumption year. This option applies
-        only to the default dataset, entity-level HDFStore paths, and
+        only to single-year entity-level HDFStore paths and
         USSingleYearDataset instances.
     """
 
@@ -780,8 +792,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         if dataset is None:
             # Route the class default through the same interception below as an
             # explicit dataset, so an entity-level (HDFStore) default such as
-            # Microcosm is loaded via USSingleYearDataset rather than core's
-            # variable-centric loader.
+            # Microcosm is loaded with the country dataset schema.
             dataset = self.default_dataset
             kwargs["dataset"] = dataset
         if dataset is not None and isinstance(dataset, str) and "cps_2023" in dataset:
@@ -800,20 +811,10 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 # A subclass may point `default_dataset` elsewhere; only the
                 # shipped default is certified by DEFAULT_DATASET_SHA256.
                 _verify_default_dataset(local_path)
-            if _is_hdfstore_format(local_path):
-                from policyengine_us.data.economic_assumptions import (
-                    extend_single_year_dataset,
-                )
-
-                single = USSingleYearDataset(file_path=local_path)
-                multi = extend_single_year_dataset(single, end_year=dataset_end_year)
-                kwargs["dataset"] = multi
-            elif dataset_end_year is not None:
-                raise ValueError(
-                    "dataset_end_year applies only to entity-level "
-                    "single-year datasets."
-                )
-        elif isinstance(dataset, USSingleYearDataset):
+            dataset_type = _hdfstore_dataset_type(local_path)
+            if dataset_type is not None:
+                dataset = kwargs["dataset"] = dataset_type(file_path=local_path)
+        if isinstance(dataset, USSingleYearDataset):
             from policyengine_us.data.economic_assumptions import (
                 extend_single_year_dataset,
             )

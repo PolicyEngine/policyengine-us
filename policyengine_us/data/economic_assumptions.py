@@ -20,6 +20,9 @@ DEFAULT_MICRODATA_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 )
 
+# Each annual scope declaration requires an explicit source decision.
+ANNUAL_SPM_SOURCE_DECLARATIONS = ("spm_unit_spm_universe_status",)
+
 # These controls describe a decision for one supplied payment year, rather
 # than a characteristic to project. Legacy COLA-withheld booleans retain
 # their existing carry-forward behavior.
@@ -114,6 +117,7 @@ def extend_single_year_dataset(
     except the four component COLA overrides and ``ss_calculator_cola_override``.
     Those exact-year decisions become automatic (``-1``) in generated rows;
     the supplied base year and legacy COLA-withheld booleans are preserved.
+    Annual SPM scope is omitted from generated years and must be supplied explicitly.
     """
     if system is None:
         from policyengine_us.system import system as _system
@@ -136,6 +140,13 @@ def extend_single_year_dataset(
     for year in range(start_year + 1, end_year + 1):
         next_year = dataset.copy(deep=False)
         next_year.time_period = str(year)
+        # The loader accepts source columns across entity-table layouts.
+        for table in next_year.tables:
+            table.drop(
+                columns=list(ANNUAL_SPM_SOURCE_DECLARATIONS),
+                errors="ignore",
+                inplace=True,
+            )
         for name in _EXACT_YEAR_COLA_OVERRIDES:
             if name in next_year.person:
                 next_year.person[name] = -1

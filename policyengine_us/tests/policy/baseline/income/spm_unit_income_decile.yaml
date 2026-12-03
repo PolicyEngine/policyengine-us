@@ -55,3 +55,62 @@
         state_code: CA
   output:
     spm_unit_income_decile: 10
+
+- name: Monthly equivalised income and decile retain their annual values.
+  period: 2027
+  input:
+    people:
+      adult1: {age: 40}
+      adult2: {age: 40}
+      child1: {age: 10}
+      child2: {age: 8}
+    spm_units:
+      unit:
+        members: [adult1, adult2, child1, child2]
+        spm_unit_net_income: 80_000
+        spm_unit_weight: 1
+  output:
+    # 80,000 / sqrt(4) = 40,000. The sole unit has cumulative weight 4 / 4.
+    spm_unit_oecd_equiv_net_income:
+      2027: 40_000
+      2027-02: 40_000
+    spm_unit_income_decile:
+      2027-02: 10
+
+- name: Positive included weight defines deciles alongside zero and outside weights.
+  period: 2024
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+      d: {age: 40}
+    households:
+      home: {members: [a, b, c, d]}
+    spm_units:
+      lower:
+        members: [a]
+        spm_unit_spm_universe_status: INCLUDED
+        spm_unit_oecd_equiv_net_income: 10_000
+        spm_unit_weight: 2
+      upper:
+        members: [b]
+        spm_unit_spm_universe_status: INCLUDED
+        spm_unit_oecd_equiv_net_income: 20_000
+        spm_unit_weight: 2
+      zero:
+        members: [c]
+        spm_unit_spm_universe_status: INCLUDED
+        spm_unit_oecd_equiv_net_income: 20_000
+        spm_unit_weight: 0
+      outside:
+        members: [d]
+        spm_unit_spm_universe_status: OUTSIDE
+        spm_unit_oecd_equiv_net_income: 15_000
+        spm_unit_weight: 100
+  output:
+    spm_units:
+      # The lower rank is 10 × 2 / 4 = 5. The upper tie is 10 × 4 / 4 = 10.
+      lower: {spm_unit_income_decile: 5}
+      upper: {spm_unit_income_decile: 10}
+      zero: {spm_unit_income_decile: 10}

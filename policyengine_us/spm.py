@@ -12,6 +12,8 @@ from copy import copy, deepcopy
 from functools import lru_cache
 from inspect import ismethod, signature
 
+import numpy as np
+
 from policyengine_core import periods as periods_
 from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.simulations import Simulation as CoreSimulation
@@ -20,6 +22,7 @@ from spm_calculator.errors import SPMInputError
 from spm_calculator.policyengine_adapter import (
     FORMULA_OWNED_INPUTS,
     PolicyEngineSPMProvider,
+    build_policyengine_variables,
 )
 from spm_calculator.rolling_forecast import load_forecast
 
@@ -41,10 +44,11 @@ CONFIG_FIELDS = frozenset(
 # SPM resource total, and the canonical indicators ``poverty_line``,
 # ``poverty_gap``, ``spm_unit_is_in_spm_poverty`` and
 # ``spm_unit_is_in_deep_spm_poverty``. These names are country-side functions
-# of those same values - ``in_poverty`` of ``poverty_gap``,
+# of those same values - ``in_poverty`` of the canonical poverty indicator,
 # ``deep_poverty_line`` of ``poverty_line``, ``deep_poverty_gap`` of
 # ``deep_poverty_line`` and ``spm_unit_net_income``, ``in_deep_poverty`` of
-# ``deep_poverty_gap``, and ``person_in_poverty`` of ``in_poverty`` - so a
+# the canonical deep-poverty indicator, and ``person_in_poverty`` of
+# ``in_poverty`` - so a
 # dataset column for any of them is an alias for a formula-owned output under a
 # name the calculator does not police. Accepting one lets the poverty
 # calculation documented in ``docs/usage/microsimulation.md`` and the canonical
@@ -71,16 +75,28 @@ SPM_ALLOCATION_OUTPUTS = frozenset(
     }
 )
 
+# Distribution outputs inherit the same source universe as SPM resources.
+SPM_DISTRIBUTION_OUTPUTS = frozenset(
+    {"spm_unit_oecd_equiv_net_income", "spm_unit_income_decile"}
+)
+
 # Every name a dataset must not store, from either side of the boundary.
 REJECTED_DATASET_INPUTS = (
-    frozenset(FORMULA_OWNED_INPUTS) | DERIVED_POVERTY_OUTPUTS | SPM_ALLOCATION_OUTPUTS
+    frozenset(FORMULA_OWNED_INPUTS)
+    | DERIVED_POVERTY_OUTPUTS
+    | SPM_ALLOCATION_OUTPUTS
+    | SPM_DISTRIBUTION_OUTPUTS
 )
 
 # This source role has a head/spouse fallback for household situations. A
 # population producer must retain its observed boolean instead of treating the
 # fallback formula as ownership of the input. This declaration permits source
 # delivery; it does not permit synthesizing a default value when data are absent.
-DATASET_SOURCE_INPUTS = frozenset({"is_spm_independent_minor_role"})
+# Annual measurement scope is also source-owned despite its household fallback.
+SPM_UNIVERSE_STATUS = "spm_unit_spm_universe_status"
+DATASET_SOURCE_INPUTS = frozenset(
+    {"is_spm_independent_minor_role", SPM_UNIVERSE_STATUS}
+)
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
 
@@ -94,6 +110,177 @@ COUNTY_INPUT_FIX = (
     'send county_fips as a five-digit string (for example "06037"), or select '
     'geography_kind="national" in the spm configuration'
 )
+
+
+def default_spm_universe_status(unit):
+    """Household requests describe included units; datasets must declare scope.
+
+    Data origin is a scalar construction contract, not a demographic inference.
+    In particular, missing age or tenure never makes a unit outside the universe.
+    """
+    values = unit.simulation.tax_benefit_system.variables[
+        SPM_UNIVERSE_STATUS
+    ].possible_values
+    status = values.UNRESOLVED if unit.simulation.is_over_dataset else values.INCLUDED
+    return unit.filled_array(status.index)
+
+
+def _spm_universe_required():
+    return SPMInputError(
+        "SPM_UNIVERSE_REQUIRED",
+        "Declare INCLUDED or OUTSIDE for every SPM unit from the source "
+        "measurement universe; an unresolved or unreadable declaration "
+        "cannot be measured.",
+    )
+
+
+def _spm_universe_index(value, statuses):
+    if isinstance(value, statuses):
+        return value.index
+    if isinstance(value, (int, np.integer)) and not isinstance(value, bool):
+        return int(value) if 0 <= value < len(statuses) else statuses.UNRESOLVED.index
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    if isinstance(value, str) and value in statuses.__members__:
+        return statuses[value].index
+    raise _spm_universe_required()
+
+
+def _normalize_spm_universe_input(value, statuses):
+    # Keep mixed Python sequences as objects so names cannot turn indices into
+    # strings, and compare integer columns before Core casts them to int16.
+    array = np.asarray(
+        value, dtype=object if isinstance(value, (list, tuple)) else None
+    )
+    if array.dtype.kind in "iu":
+        valid = (array >= 0) & (array < len(statuses))
+        return np.where(valid, array, statuses.UNRESOLVED.index)
+    if array.dtype.kind in "SU":
+        try:
+            return statuses.encode(np.atleast_1d(array))
+        except ValueError as error:
+            raise _spm_universe_required() from error
+    return np.array(
+        [_spm_universe_index(item, statuses) for item in array.flat], dtype=np.intp
+    ).reshape(array.shape)
+
+
+def normalize_spm_situation(situation, variable, default_period):
+    # Core's explicit entity builder checks and narrows scalar inputs before
+    # calling a holder directly. Validate scope before it enters that buffer.
+    def normalize_value(value):
+        if value is None:
+            return None
+        index = _spm_universe_index(value, variable.possible_values)
+        return index if isinstance(value, (int, np.integer)) else value
+
+    def normalize_period(period):
+        try:
+            return str(periods_.period(period))
+        except (TypeError, ValueError):
+            return period  # Let Core report invalid periods with their input path.
+
+    def normalize_unit(unit):
+        if not isinstance(unit, dict) or variable.name not in unit:
+            return unit
+        value = unit[variable.name]
+        if isinstance(value, dict):
+            value = {
+                normalize_period(period): normalize_value(status)
+                for period, status in value.items()
+            }
+        else:
+            value = normalize_value(value)
+            if default_period is not None:
+                value = {normalize_period(default_period): value}
+        return {**unit, variable.name: value}
+
+    plural = variable.entity.plural
+    if isinstance(situation.get(plural), dict):
+        units = {key: normalize_unit(unit) for key, unit in situation[plural].items()}
+        declarations = {
+            key: unit.get(variable.name, {})
+            for key, unit in units.items()
+            if isinstance(unit, dict)
+        }
+        # One supplied value makes Core fill the rest of that period's
+        # input buffer with the dataset default. Supply the household
+        # fallback only for slots without an explicit declaration.
+        declared_periods = dict.fromkeys(
+            period
+            for annual in declarations.values()
+            if isinstance(annual, dict)
+            for period, status in annual.items()
+            if status is not None
+        )
+        for key, annual in declarations.items():
+            if declared_periods and isinstance(annual, dict):
+                fallback = {
+                    period: "INCLUDED"
+                    for period in declared_periods
+                    if annual.get(period) is None
+                }
+                units[key] = {**units[key], variable.name: {**annual, **fallback}}
+        return {**situation, plural: units}
+    return situation
+
+
+def spm_universe_mask(unit, period):
+    """Require a resolved source decision and return included unit positions."""
+    status = unit(SPM_UNIVERSE_STATUS, period).decode_to_str()
+    included = status == "INCLUDED"
+    if not np.all(included | (status == "OUTSIDE")):
+        raise _spm_universe_required()
+    return included
+
+
+def scoped_spm_amount(unit, period, field):
+    """Keep outside amounts missing and never pass those units to the provider."""
+    included = spm_universe_mask(unit, period)
+    amounts = masked_policyengine_amount(unit, period, field, included)
+    return np.where(included, amounts, np.nan)
+
+
+def country_spm_variables():
+    """Apply country-owned scope to the calculator's registered amount fields."""
+    fields = {
+        "spm_unit_reference_spm_threshold": "reference_threshold",
+        "spm_unit_unadjusted_spm_threshold": "unadjusted_threshold",
+        "spm_unit_geographic_adjustment": "geographic_factor",
+        "spm_unit_spm_threshold": "threshold",
+        "spm_unit_spm_threshold_housing_portion": "housing_portion",
+    }
+
+    def formula_for(field):
+        def formula(unit, period, parameters):
+            return scoped_spm_amount(unit, period, field)
+
+        return formula
+
+    variables = build_policyengine_variables()
+    for variable in variables:
+        if variable.__name__ in fields:
+            # The calculator creates fresh classes for each system. Only the
+            # selection changes; its provider still owns every final amount.
+            variable.formula = formula_for(fields[variable.__name__])
+    return variables
+
+
+def nullable_spm_indicator(unit, period, income, threshold):
+    """Return 0/1 for measured units, NaN outside, and reject invalid inputs."""
+    included = spm_universe_mask(unit, period)
+    if (
+        not np.isfinite(income[included]).all()
+        or not np.isfinite(threshold[included]).all()
+        or np.any(threshold[included] <= 0)
+    ):
+        raise SPMInputError(
+            "SPM_MEASUREMENT_INVALID",
+            "Included units require finite resources and positive finite thresholds.",
+        )
+    result = np.full(included.shape, np.nan)
+    result[included] = income[included] < threshold[included]
+    return result
 
 
 def is_county_fips(value):
@@ -178,6 +365,19 @@ class CountyRequiringSPMProvider(PolicyEngineSPMProvider):
             if not isinstance(value, (str, bytes)):
                 untyped[(year, str(value))] = repr(value)
 
+    def with_county_input_types(self, year, values):
+        """Validate selected inputs without replacing simulation-wide receipts.
+
+        An excluded numeric county can spell the same FIPS as an included text
+        county. Only the selected raw inputs constrain this measurement. Share
+        the canonical amount cache and provenance with the simulation, while
+        keeping this view's typing receipt private.
+        """
+        selected = copy(self)
+        object.__setattr__(selected, "_untyped_counties", self._untyped_counties.copy())
+        selected.record_county_input_types(year, values)
+        return selected
+
     def require_county_input(self, year, county_fips):
         """Reject a county this provider cannot honour as a five-digit string."""
         if self.geography_kind != "county":
@@ -257,6 +457,7 @@ def masked_policyengine_amount(unit, period, field, mask):
     tenures = np.asarray(unit("spm_unit_tenure_type", period).decode_to_str())[mask]
     if bound.geography_kind == "county":
         counties = np.asarray(unit.household("county_fips", period))[mask]
+        bound = bound.with_county_input_types(int(period.start.year), counties)
     else:
         counties = [None] * len(adults)
     rows = [
@@ -978,7 +1179,6 @@ class SPMSimulationMixin:
         if config is not None:
             chosen.spm_forecast_provider = create_spm_provider(config)
         arguments.arguments["tax_benefit_system"] = chosen
-
         # Core constructs a baseline branch for policy reforms. It must use the
         # same SPM selection while retaining baseline tax/benefit policy.
         if reform is not None:
@@ -1161,6 +1361,9 @@ class SPMSimulationMixin:
                 f"Dataset supplies formula-owned SPM output {variable_name}. "
                 "Use primitive inputs and retain observed outputs under report-only names."
             )
+        if variable_name == SPM_UNIVERSE_STATUS:
+            statuses = self.tax_benefit_system.variables[variable_name].possible_values
+            value = _normalize_spm_universe_input(value, statuses)
         result = super().set_input(variable_name, period, value)
         # Core snapshots input_variables during construction, but later
         # explicit inputs must also survive counterfactual branches. Keep
@@ -1181,6 +1384,10 @@ class SPMSimulationMixin:
                 # Core shallow-copies metadata when branching. Assign a new
                 # list so this input cannot change another branch's registry.
                 self.input_variables = [*input_variables, variable_name]
+        if variable_name in DATASET_SOURCE_INPUTS:
+            # Scope and observed roles govern cached measurements and summaries.
+            # Core preserves explicit inputs while clearing dependent results.
+            self._invalidate_all_caches()
         if variable_name == "county_fips":
             self._record_county_input_types(period)
         return result
