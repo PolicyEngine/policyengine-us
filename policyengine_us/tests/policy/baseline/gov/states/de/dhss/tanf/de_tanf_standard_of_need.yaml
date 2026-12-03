@@ -115,3 +115,26 @@
     # FPG size 5 = $37,650/year = $3,137.50/month
     # 75% = $2,353.125
     de_tanf_standard_of_need: 2_353.125
+
+- name: October 2026 standard of need for four people
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child1:
+        age: {2026: 12}
+      child2:
+        age: {2026: 8}
+      child3:
+        age: {2026: 4}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2026: DE}
+  output:
+    # $2,750 x 75% = $2,062.50. The DHSS table gives $2,063.
+    de_tanf_standard_of_need: 2_063

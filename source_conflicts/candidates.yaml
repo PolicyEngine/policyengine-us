@@ -3097,6 +3097,42 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-de:tanf-ten-person-payment-standard
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Which monthly payment standard and applicant net income limit apply to a ten-person TANF budget group?
+  sources:
+  - kind: statute
+    citation: 31 Del. C. § 503(d), Eligibility for assistance
+    url: https://delcode.delaware.gov/title31/c005/index.html#503
+  - kind: plan
+    citation: Delaware TANF State Plan 2026–2029, printed page 10 (PDF page 12)
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+  - kind: guidance
+    citation: Delaware DHSS TANF Income Limits and Payment Amounts, October 2026 through September 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000-4008, Determining Financial Eligibility and Grant Amounts in TANF
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=11
+  readings:
+    statute: 31 Del. C. § 503(d) delegates TANF eligibility and amounts to DHSS rules. It sets no dollar amounts.
+    other: The State Plan gives $817 for eight people and adds $83 per additional person, yielding $983 for ten.
+      The DHSS schedule explicitly gives $982 for both ten-person thresholds.
+  example: With no income, ten people receive $982 under the schedule or $983 under the plan formula.
+    An applicant with $982.50 in net income fails the schedule's test and passes the plan formula's test.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/payment_standard/ten_person_amount.yaml
+    - policyengine_us/variables/gov/states/de/dhss/tanf/de_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11425
+  state: ruled
+  note: Section 4008 directs readers to current income standards. The specific DHSS schedule governs both
+    ten-person thresholds for its stated dates. The State Plan formula fills periods and sizes without a listed amount.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
