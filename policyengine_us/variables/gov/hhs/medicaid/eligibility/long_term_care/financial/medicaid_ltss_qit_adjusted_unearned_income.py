@@ -44,10 +44,13 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
 
     def formula(person, period, parameters):
         income = max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        deposits = min_(
-            max_(person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0),
-            income,
+        raw_deposits = max_(
+            person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0
         )
+        exempt_deposits = max_(
+            person("medicaid_ltss_exempt_unearned_income_deposited_to_qit", period), 0
+        )
+        deposits = min_(max_(raw_deposits - exempt_deposits, 0), income)
         covered = min_(
             max_(person("medicaid_ltss_qit_covered_unearned_income", period), 0),
             income,

@@ -15,14 +15,18 @@ class medicaid_ltss_csra(Variable):
         "(42 USC 1396r-5(c)(1)(A) and (f)(2); N.J.A.C. 10:71-4.8(a)1, "
         "modeling post-September 30, 1989 institutionalizations; "
         "N.J.A.C. 10:71-4.8(a) excludes stays begun before September 30, "
-        "1989). Florida allocates the flat federal maximum regardless of "
+        "1989, which return zero when flagged via "
+        "nj_medicaid_ltss_pre_october_1989_institutionalization). "
+        "Florida allocates the flat federal maximum regardless of "
         "snapshot (Fla. Admin. Code Ann. R. 65A-1.712(4)(c) and "
-        "65A-1.716(5)(c)1). Colorado establishes the CSRA at intake only "
-        "as the couple's countable resources up to the federal maximum "
-        "(10 CCR 2505-10 § 8.100.7.M.1.a): continuing months preserve the "
-        "intake snapshot allowance rather than recalculating from later "
-        "community-spouse balances (returning zero if no intake snapshot "
-        "is supplied). Washington selects its statutory branch from the "
+        "65A-1.716(5)(c)1). Colorado establishes the CSRA at initial "
+        "eligibility from application-date countable resources up to the "
+        "federal maximum (10 CCR 2505-10 § 8.100.7.L and M.1.a); continuing "
+        "months return any explicit prior intake award "
+        "(co_medicaid_ltss_prior_csra_award) without recalculating from "
+        "later community-spouse balances or inflating a prior award with "
+        "a later year's federal maximum (returning zero when unspecified). "
+        "Washington selects its statutory branch from the "
         "actual year and month in which the most recent continuous "
         "institutionalization began: before October 1989 there is no CSRA "
         "allocation; October 1989 through July 2003 uses the federal "
@@ -87,15 +91,20 @@ class medicaid_ltss_csra(Variable):
             + person("medicaid_ltss_community_spouse_countable_resources", period),
             0,
         )
-        # 10 CCR 2505-10 § 8.100.7.M.1 establishes Colorado's CSRA at intake
-        # only; continuing months retain the intake snapshot rather than
-        # recalculating from later community-spouse balances.
-        co_intake_resources = where(
-            snapshot > 0,
-            snapshot,
-            where(is_initial, current_couple_resources, 0),
+        # 10 CCR 2505-10 § 8.100.7.L–M establishes Colorado's CSRA at initial
+        # eligibility from application-date combined countable resources (capped
+        # at the federal maximum), not from an earlier snapshot. Continuing
+        # months preserve only an explicit prior intake award rather than
+        # recalculating from later balances or a later year's higher maximum.
+        co_prior_award = person("co_medicaid_ltss_prior_csra_award", period)
+        colorado_allowance = where(
+            is_initial,
+            min_(current_couple_resources, p.federal.csra.maximum),
+            where(co_prior_award >= 0, co_prior_award, 0),
         )
-        colorado_allowance = min_(max_(co_intake_resources, 0), p.federal.csra.maximum)
+        nj_pre_1989 = (state == states.NJ) & person(
+            "nj_medicaid_ltss_pre_october_1989_institutionalization", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -109,10 +118,11 @@ class medicaid_ltss_csra(Variable):
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
+                nj_pre_1989,
                 florida,
                 colorado,
             ],
-            [0, p.federal.csra.maximum, p.federal.csra.maximum, colorado_allowance],
+            [0, p.federal.csra.maximum, 0, p.federal.csra.maximum, colorado_allowance],
             default=modern,
         )
         has_spouse = person("medicaid_ltss_has_community_spouse", period)

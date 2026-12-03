@@ -362,21 +362,22 @@ def _individual_countable_income(earned, unearned, needs, community_spouse):
 
 def test_raw_components_determine_income_in_the_statutory_order(population):
     people, _, base, shifted = population
-    # Without an explicit county, PolicyEngine defaults Colorado households to
-    # Adams County (Region I).
-    co_region_1_ceiling = FINANCIAL.co.income_trust.regional_limit.region_1(
+    # Without an explicit county, Colorado resolves conservatively to the
+    # lowest regional nursing-facility ceiling (Region III).
+    co_lowest_ceiling = FINANCIAL.co.income_trust.regional_limit.region_3(
         f"{PERIOD}-01"
     )
     expected = []
     for person in people:
         # Washington has no qualified income trust exception. Colorado
-        # restricts QIT funding to unearned income and invalidates QITs when
-        # pre-trust gross income reaches the regional nursing-facility ceiling.
+        # restricts QIT funding to unearned income and invalidates the entire
+        # trust if any earned income is deposited or pre-trust gross income
+        # reaches the regional nursing-facility ceiling.
         has_qit_exception = person["state"] != "WA"
-        co_invalid_qit = (
-            person["state"] == "CO"
-            and person["earned_income"] + person["unearned_income"]
-            >= co_region_1_ceiling
+        co_invalid_qit = person["state"] == "CO" and (
+            round(float(person["earned_income"]) + float(person["unearned_income"]), 2)
+            >= round(float(co_lowest_ceiling), 2)
+            or person["earned_qit"] > 0
         )
         earned_qit = (
             person["earned_qit"]
@@ -1323,17 +1324,15 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
     )
 
     co_spouse = (state == "CO") & has_spouse
-    co_snapshot = column("snapshot")[co_spouse]
     co_initial = column("initial_determination")[co_spouse]
     co_couple_resources = np.maximum(
         base["medicaid_ltss_countable_resources"][co_spouse]
         + column("spouse_resources")[co_spouse],
         0,
     )
-    co_intake = np.where(
-        co_snapshot > 0, co_snapshot, np.where(co_initial, co_couple_resources, 0)
+    expected_co_csra = np.where(
+        co_initial, np.minimum(co_couple_resources, csra_max), 0
     )
-    expected_co_csra = np.minimum(np.maximum(co_intake, 0), csra_max)
     np.testing.assert_allclose(
         base["medicaid_ltss_csra"][co_spouse], expected_co_csra, rtol=1e-6, atol=0.01
     )

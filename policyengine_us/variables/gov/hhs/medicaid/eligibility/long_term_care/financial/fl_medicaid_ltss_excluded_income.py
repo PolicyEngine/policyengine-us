@@ -9,20 +9,19 @@ class fl_medicaid_ltss_excluded_income(Variable):
     definition_period = MONTH
     documentation = (
         "Derives the Fla. Admin. Code Ann. R. 65A-1.713(2) and DCF ESS "
-        "Manual §1840.1000 income exclusions represented by the screen's "
-        "source facts for Florida Institutional Care Program eligibility: "
-        "interest and dividends on countable resources and federally "
-        "excluded resources do not count toward the income eligibility cap "
-        "(they are counted only in post-eligibility patient responsibility). "
-        "The exclusion is capped at unearned income remaining after valid "
-        "qualified income trust deposits; valid QIT deposits must exclude "
-        "already-exempt investment receipts to avoid counting the same "
-        "exclusion twice. Other 65A-1.713(2) exclusions not separately "
-        "classified in the monthly gross input contract (such as quarterly "
-        "$30/$60 infrequent or irregular income and qualifying VA Aid and "
-        "Attendance, Housebound, or Unreimbursed Medical Expense payments) "
-        "are outside this derived variable and must be excluded upstream "
-        "when reporting gross income."
+        "Manual §§1840.1000-1840.1006 income exclusions for Florida "
+        "Institutional Care Program eligibility: interest and dividends on "
+        "countable and federally excluded resources (less countable "
+        "investment income such as interest on an asset-excluded mortgage "
+        "reported in fl_medicaid_ltss_countable_interest_and_dividends), "
+        "plus other statutory exclusions reported in "
+        "fl_medicaid_ltss_other_excluded_income (such as qualifying "
+        "infrequent/irregular income and VA Aid and Attendance, Housebound, "
+        "or Unreimbursed Medical Expense payments). Exclusions are capped at "
+        "unearned income remaining after valid non-exempt QIT deposits; "
+        "already-exempt income deposited into a QIT must be reported in "
+        "medicaid_ltss_exempt_unearned_income_deposited_to_qit (or excluded "
+        "from QIT deposits) so it is never deducted twice."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713",
@@ -34,11 +33,18 @@ class fl_medicaid_ltss_excluded_income(Variable):
         investment = max_(person("medicaid_ltss_interest_income", period), 0) + max_(
             person("medicaid_ltss_dividend_income", period), 0
         )
+        countable_investment = max_(
+            person("fl_medicaid_ltss_countable_interest_and_dividends", period), 0
+        )
+        exempt_investment = max_(investment - countable_investment, 0)
+        other_excluded = max_(
+            person("fl_medicaid_ltss_other_excluded_income", period), 0
+        )
         remaining = max_(
             person("medicaid_ltss_qit_adjusted_unearned_income", period), 0
         )
         return where(
             state == state.possible_values.FL,
-            min_(investment, remaining),
+            min_(exempt_investment + other_excluded, remaining),
             0,
         )

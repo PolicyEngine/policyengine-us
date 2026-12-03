@@ -467,6 +467,12 @@
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_hospital_inpatient:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
     marital_units:
       m_nj1: {members: [nj_inst]}
       m_fl1: {members: [fl_inst]}
@@ -477,9 +483,11 @@
       m_nj_same:
         members: [nj_same_a, nj_same_b]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_nj_hosp: {members: [nj_hospital_inpatient]}
     households:
       h_nj:
-        members: [nj_inst, nj_unit_two, nj_same_a, nj_same_b]
+        members:
+          [nj_inst, nj_unit_two, nj_same_a, nj_same_b, nj_hospital_inpatient]
         state_code: {2026: NJ}
       h_fl:
         members: [fl_inst, fl_hcbs]
@@ -492,6 +500,7 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME
+      - UNMODELED
       - UNMODELED
       - UNMODELED
       - UNMODELED

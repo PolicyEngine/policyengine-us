@@ -98,11 +98,15 @@ class medicaid_ltss_financial_pathway(Variable):
                 period,
             )
         )
+        nj_hospital_inpatient = (state == states.NJ) & person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        )
         individual_income_cap_institutional = (
             institutional
             & aged_blind_disabled
             & ((state == states.NJ) | (state == states.FL) | (state == states.CO))
             & ~nj_same_facility_couple
+            & ~nj_hospital_inpatient
             & (assistance_unit_size == 1)
         )
         washington_modeled_setting = (
