@@ -171,3 +171,183 @@
       2026: [OH, OH]
   output:
     oh_owf_payment_standard: [640, 2_475]
+
+- name: January 2026 payment standards by citizenship eligibility
+  period: 2026-01
+  input:
+    people:
+      undocumented_parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      citizen_child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      citizen_parent:
+        age: 35
+        immigration_status: CITIZEN
+      second_citizen_child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      second_undocumented_parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      undocumented_child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+    spm_units:
+      mixed_status:
+        members: [undocumented_parent, citizen_child]
+      all_citizens:
+        members: [citizen_parent, second_citizen_child]
+      no_eligible_members:
+        members: [second_undocumented_parent, undocumented_child]
+    households:
+      mixed_status:
+        members: [undocumented_parent, citizen_child]
+        state_code: OH
+      all_citizens:
+        members: [citizen_parent, second_citizen_child]
+        state_code: OH
+      no_eligible_members:
+        members: [second_undocumented_parent, undocumented_child]
+        state_code: OH
+  output:
+    # OAC 5101:1-23-10(E)(1) and ACT 297, page 1.
+    # 2 - 1 = 1 member ($382), 2 - 0 = 2 members ($521),
+    # and 2 - 2 = 0 members ($0). Each group's countable income is $0.
+    oh_owf_payment_standard: [382, 521, 0]
+    oh_owf_eligible: [true, true, false]
+    oh_owf: [382, 521, 0]
+
+- name: Ohio excludes an LPR with no qualifying quarters
+  period: 2026-01
+  input: &ohio_immigration_household
+    people:
+      parent:
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        snap_alien_qualifying_quarters: 0
+      child: &ohio_citizen_child
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # OAC 5101:1-2-30(A)(2)(c)(ix) and ACT 297, p. 1.
+    # 0 < 40 quarters, so only the child counts. $382 - $0 = $382.
+    oh_owf_payment_standard: 382
+    oh_owf: 382
+
+- name: Ohio citizenship exceptions are applied to the payment standard
+  period: 2026-01
+  input:
+    <<: *ohio_immigration_household
+    people:
+      parent:
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 12
+        snap_alien_qualifying_quarters: 40
+      child: *ohio_citizen_child
+  output:
+    # OAC 5101:1-2-30(A)(2)(c)(ix) and ACT 297, p. 1.
+    # 40 qualifying quarters admit the parent. Two people get $521.
+    oh_owf_payment_standard: 521
+
+- name: Refugee eligibility expires at five years
+  period: 2026-01
+  input:
+    <<: *ohio_immigration_household
+    people:
+      parent:
+        age: 35
+        immigration_status: {2026: REFUGEE, 2027: REFUGEE}
+        years_since_us_entry: {2026: 4.99, 2027: 5}
+      child: *ohio_citizen_child
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: OH, 2027: OH}
+  output:
+    # OAC 5101:1-2-30(A)(2)(c)(i). At 4.99 < 5 years both qualify,
+    # so the January 2026 two-person standard from ACT 297 is $521.
+    oh_owf_immigration_status_eligible:
+      2026-01: [true, true]
+      2027-01: [false, true]
+    oh_owf_payment_standard: 521
+
+- name: December 2022 exclusion already in force
+  period: 2022-12
+  absolute_error_margin: 0.01
+  input:
+    <<: *ohio_immigration_household
+    people:
+      parent: {age: {2022: 35}, immigration_status: {2022: UNDOCUMENTED}}
+      child: {age: {2022: 5}, immigration_status: {2022: CITIZEN}}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2022: OH}
+  output:
+    # July 2022 OAC 5101:1-23-10(E)(1) excludes one of the two people.
+    # On the model schedule, 1 person gets $283 * 1.1429 = $323.4407.
+    oh_owf_payment_standard: 323.4407
+
+- name: An oversized input does not create a citizen or eligible noncitizen
+  period: 2026-01
+  input:
+    <<: *ohio_immigration_household
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 5, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: 3
+  output:
+    # Both modeled members are excluded under OAC 5101:1-23-10(E)(1).
+    # Zero eligible members gives a $0 standard even though 3 - 2 = 1.
+    oh_owf_payment_standard: 0
+    oh_owf_eligible: false
+    oh_owf: 0
+
+- name: Direct size inputs still account for an observed exclusion
+  period: 2026-01
+  input:
+    <<: *ohio_immigration_household
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED}
+      child: *ohio_citizen_child
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: 3
+  output:
+    # With a qualifying modeled member, 3 - 1 = 2 and ACT 297 gives $521.
+    oh_owf_payment_standard: 521
+
+- name: Ohio accepts a monthly citizenship determination
+  period: 2026-01
+  input:
+    <<: *ohio_immigration_household
+    people:
+      parent:
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        oh_owf_immigration_status_eligible_override: {2026-02: ELIGIBLE}
+      child: *ohio_citizen_child
+  output:
+    # OAC 5101:1-2-30(A)(2)(a) checks status at application or receipt.
+    # ACT 297 gives $382 for one in January and $521 for two in February.
+    oh_owf_payment_standard: {2026-01: 382, 2026-02: 521}
