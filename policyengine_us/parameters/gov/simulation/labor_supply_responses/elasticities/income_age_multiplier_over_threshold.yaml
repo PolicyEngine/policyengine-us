@@ -2,5 +2,5 @@ description: Multiplier applied to income elasticity for people at or above the 
 values:
   2020-01-01: 2.0
 metadata:
-  unit: /1
+  unit: float
   label: income elasticity multiplier for people at or above the age threshold

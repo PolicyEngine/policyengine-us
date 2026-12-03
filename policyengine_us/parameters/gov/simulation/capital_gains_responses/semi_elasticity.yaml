@@ -26,7 +26,7 @@ documentation: >-
 values:
   2000-01-01: 0
 metadata:
-  unit: /1
+  unit: float
   label: capital gains semi-elasticity
   reference:
     - title: "Joint Committee on Taxation, Explanation of Methodology Used to Estimate Proposals Affecting the Taxation of Income from Capital Gains (JCS-12-90) #page 62,67"

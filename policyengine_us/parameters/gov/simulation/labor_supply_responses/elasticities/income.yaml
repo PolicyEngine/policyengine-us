@@ -1,6 +1,6 @@
-description: Percent change (of the change in disposable income) in labor supply given a 1% change in disposable income.
+description: Income elasticity of labor supply, as a decimal (not a percentage), the percent change in labor supply for each 1% change in disposable income; for example, -0.05 means a 1% rise in disposable income lowers labor supply by 0.05%.
 values:
   2020-01-01: 0
 metadata:
-  unit: /1
+  unit: float
   label: income elasticity of labor supply

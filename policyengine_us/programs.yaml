@@ -2976,8 +2976,8 @@ programs:
     agency: Local
     status: complete
     coverage: Montgomery County, MD
-    variable: md_montgomery_eitc_refundable
-    parameter_prefix: gov.local.md.montgomery.tax.income.credits.eitc.refundable
+    variable: md_montgomery_eitc
+    parameter_prefix: gov.local.md.montgomery_county.tax.income.credits.eitc.refundable
     notes: Refundable local EITC supplement
 
   - id: chapter_7_bankruptcy
