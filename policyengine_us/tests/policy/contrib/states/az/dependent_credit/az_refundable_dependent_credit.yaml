@@ -124,3 +124,39 @@
     # The contrib's $100 flat amount overrides the age-based $125 schedule.
     az_dependent_tax_credit_potential: 200
     az_refundable_dependent_tax_credit: 200
+
+- name: The dependent credit takes liability before the charitable credit, so nothing is stranded.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.az.dependent_credit.az_refundable_dependent_credit_reform
+  input:
+    gov.contrib.states.az.dependent_credit.refundable.in_effect: true
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, child1]
+        # AGI above the family and excise credit limits isolates the
+        # dependent and charitable credits.
+        filing_status: SINGLE
+        adjusted_gross_income: 50_000
+        az_income_tax_before_non_refundable_credits: 300
+        az_charitable_contributions_credit_potential: 300
+    households:
+      household:
+        members: [person1, child1]
+        state_code: AZ
+  output:
+    # Form 140 applies the $125 dependent credit (line 49) before the
+    # Form 301 credits (line 51), so it is used in full and the charitable
+    # credit takes the remaining $175. No dependent credit is stranded.
+    az_dependent_tax_credit_potential: 125
+    az_dependent_tax_credit: 125
+    az_charitable_contributions_credit: 175
+    az_refundable_dependent_tax_credit: 0
+    az_income_tax: 0
