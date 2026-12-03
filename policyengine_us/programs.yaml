@@ -34,6 +34,18 @@ programs:
     verified_start_year: 2021
     notes: Validated against NBER TAXSIM for 2021+
 
+  - id: wi_blind_worker_transportation_credit
+    name: Wisconsin blind worker transportation credit
+    full_name: Wisconsin Qualifying Transportation Services Credit
+    category: Taxes
+    agency: Wisconsin Department of Revenue
+    status: partial
+    coverage: WI
+    variable: wi_blind_worker_transportation_credit
+    parameter_prefix: gov.states.wi.tax.income.credits.blind_worker_transportation
+    verified_years: "2024-2025"
+    notes: Uses claimant-supplied qualified net expenses on the standard tax path and the model's single-state geography.
+
   - id: payroll_taxes
     name: Payroll taxes
     full_name: Payroll taxes
