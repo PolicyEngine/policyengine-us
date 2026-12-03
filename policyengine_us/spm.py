@@ -95,6 +95,14 @@ COUNTY_INPUT_FIX = (
     'geography_kind="national" in the spm configuration'
 )
 
+SPM_COMPOSITION_ERROR = (
+    "SPM unit has no classified adult. Each unit needs someone aged 18 or over "
+    "or an independent minor aged 15 to 17. Supply a source-backed "
+    "is_spm_independent_minor_role for the minor. The model uses "
+    "is_household_head or is_household_spouse only when the source role is absent. "
+    "Keep the __ETERNITY columns for these inputs when filtering an export by year."
+)
+
 
 def is_county_fips(value):
     """Accept only a five-digit county FIPS code, supplied as text.
@@ -252,7 +260,7 @@ def masked_policyengine_amount(unit, period, field, mask):
     if np.any(adults < 1):
         raise SPMInputError(
             "SPM_COMPOSITION_REQUIRED",
-            "SPM unit has no classified adult: supply source-backed independence or household head/spouse structure",
+            SPM_COMPOSITION_ERROR,
         )
     tenures = np.asarray(unit("spm_unit_tenure_type", period).decode_to_str())[mask]
     if bound.geography_kind == "county":
@@ -784,6 +792,18 @@ class SPMSimulationMixin:
         # Every input path - situation builder, dataset loader, direct
         # set_input - has landed in the holder by now.
         self._record_county_input_types()
+
+    def calculate(self, *args, **kwargs):
+        try:
+            return super().calculate(*args, **kwargs)
+        except SPMInputError as error:
+            # The calculator names what is missing, in a release this model
+            # pins. Name the columns, once, for a caller holding a flat file.
+            if error.code != "SPM_COMPOSITION_REQUIRED" or (
+                str(error) == SPM_COMPOSITION_ERROR
+            ):
+                raise
+            raise SPMInputError(error.code, SPM_COMPOSITION_ERROR) from error
 
     @property
     def trace(self):

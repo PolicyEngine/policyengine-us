@@ -1,0 +1,80 @@
+# The situation cases give the expected post-load geography. The dataset
+# tests in test_state_assignment.py load the corresponding raw columns.
+- name: Nassau survives a stale California tract
+  period: 2025
+  input:
+    state_fips: 36
+    county_fips: "36059"
+  output:
+    # 36 (NY) + 059 (Nassau) selects IRS Table B.
+    county_fips: "36059"
+    tract_geoid: [""]
+    county_str: NASSAU_COUNTY_NY
+    local_sales_tax_table: B
+
+- name: A later replacement preserves an earlier county
+  period: 2025
+  input:
+    state_fips: {"2024": 36, "2025": 28}
+    county: {"2024": KINGS_COUNTY_NY, "2025": ADAMS_COUNTY_MS}
+  output:
+    # Kings is one of NYC's five counties. Adams is Mississippi's first.
+    county_str: {"2024": KINGS_COUNTY_NY, "2025": ADAMS_COUNTY_MS}
+    in_nyc: {"2024": true, "2025": false}
+
+- name: An Alameda fallback gives zero assistance
+  period: 2024
+  input:
+    state_fips: 6
+    county: ALAMEDA_COUNTY_CA
+    county_is_imputed: true
+    age: 40
+    is_tax_unit_head_or_spouse: true
+  output:
+    # An imputed county supplies zero evidence of residency. The grant is
+    # $336 multiplied by zero eligibility.
+    county_str: ALAMEDA_COUNTY_CA
+    county_is_imputed: true
+    in_ala: false
+    ca_ala_general_assistance_eligible_person: {"2024-01": false}
+    ca_ala_general_assistance: {"2024-01": 0}
+
+- name: Mixed geography uses baseline policy for the baseline
+  period: 2025
+  input:
+    state_fips: [28, 36]
+    county: [ADAMS_COUNTY_MS, KINGS_COUNTY_NY]
+  output:
+    # NYC membership is 0 for Adams and 1 for Kings.
+    in_nyc: [false, true]
+
+- name: An exported Kings observation keeps NYC geography
+  period: 2025
+  input:
+    state_fips: 36
+    county: KINGS_COUNTY_NY
+    county_fips: "36047"
+  output:
+    # 36 (NY) + 047 (Kings) qualifies for NYC's IRS Table A.
+    county_str: KINGS_COUNTY_NY
+    in_nyc: true
+    local_sales_tax_table: A
+
+- name: An agreeing state group stays recorded
+  period: 2025
+  input:
+    state_fips: 6
+    state_group: CONTIGUOUS_US
+    state_code_str: CA
+  output:
+    # FIPS 06 is California, a contiguous state.
+    state_group: CONTIGUOUS_US
+    state_code_str: CA
+
+- name: The year between observations uses the earlier county
+  period: 2025
+  input:
+    county: [MONTGOMERY_COUNTY_MD, KINGS_COUNTY_NY, LOS_ANGELES_COUNTY_CA]
+  output:
+    # 2024 <= 2025 < 2026. Select the three 2024 observations.
+    county: [MONTGOMERY_COUNTY_MD, KINGS_COUNTY_NY, LOS_ANGELES_COUNTY_CA]

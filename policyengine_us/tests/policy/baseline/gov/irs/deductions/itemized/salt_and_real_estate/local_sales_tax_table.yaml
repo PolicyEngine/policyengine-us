@@ -1884,3 +1884,26 @@
     place_fips: "04000"
   output:
     local_sales_tax_table: C
+
+- name: A fallback county does not select a locality table
+  # 2025 Schedule A instructions, PDF page 18: observed Albany selects B.
+  # The imputed row supplies no locality evidence, so the NY fallback is D.
+  period: 2025
+  input:
+    people:
+      imputed:
+        age: 40
+      observed:
+        age: 40
+    households:
+      imputed:
+        members: [imputed]
+        state_code: NY
+        county: ALBANY_COUNTY_NY
+        county_is_imputed: true
+      observed:
+        members: [observed]
+        state_code: NY
+        county: ALBANY_COUNTY_NY
+  output:
+    local_sales_tax_table: [D, B]

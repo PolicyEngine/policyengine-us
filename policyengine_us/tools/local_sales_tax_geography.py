@@ -129,7 +129,10 @@ def sales_tax_location(household, period):
                 .map(_county_fips_by_enum())
                 .fillna("")
             )
-            enum_county = enum_county.where(enum_county.str[:2] == state_fips, "")
+            imputed = household("county_is_imputed", period)
+            enum_county = enum_county.where(
+                (enum_county.str[:2] == state_fips) & ~imputed, ""
+            )
             county = county.where(county != "", enum_county)
 
     place = pd.Series(household("place_fips", period)).astype(str)
