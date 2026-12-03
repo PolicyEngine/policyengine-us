@@ -27,18 +27,28 @@ class medicaid_ltss_financial_pathway(Variable):
         "routes qualifying Ohio institutional applicants directly through "
         "the special-income threshold). "
         "Institutional pathways are modeled for Texas, Delaware, Washington, "
-        "New Jersey, Florida, Colorado, Ohio, Oregon, and Alabama. "
-        "New Jersey, Florida, Colorado, Ohio, Oregon, and Alabama "
-        "evaluate institutionalized applicants under individual budgets "
-        "(assistance unit size 1) through the 300% special income limit "
-        "(N.J.A.C. 10:71-5.6(c)5 Table B Row V; Fla. Admin. Code Ann. "
-        "R. 65A-1.713(1)(d) and 65A-1.716(5)(b); 10 CCR 2505-10 § 8.100.7.A "
-        "and 8.100.7.C.2.a; Ohio Admin. Code 5160:1-6-03.1(B); OAR "
-        "461-155-0250(2), 461-135-0745, and 461-135-0750; Ala. Admin. Code "
-        "r. 560-X-25-.10(1) and .11(2)). Ohio, Oregon, and Alabama cover "
-        "both nursing-facility and hospital stays of at least 30 consecutive "
-        "days (Ohio Admin. Code 5160:1-6-01.1(A)(4), (20); OAR 461-135-0745; "
-        "Ala. Admin. Code r. 560-X-25-.11(2)). For New Jersey and Colorado, "
+        "New Jersey, Florida, Colorado, Ohio, Oregon, Alabama, Georgia, "
+        "Indiana, and Idaho. New Jersey, Florida, Colorado, Ohio, Oregon, "
+        "Alabama, Georgia, Indiana, and Idaho evaluate institutionalized "
+        "applicants under individual budgets (assistance unit size 1) "
+        "through the 300% special income limit (N.J.A.C. 10:71-5.6(c)5 "
+        "Table B Row V; Fla. Admin. Code Ann. R. 65A-1.713(1)(d) and "
+        "65A-1.716(5)(b); 10 CCR 2505-10 § 8.100.7.A and 8.100.7.C.2.a; "
+        "Ohio Admin. Code 5160:1-6-03.1(B); OAR 461-155-0250(2), "
+        "461-135-0745, and 461-135-0750; Ala. Admin. Code r. "
+        "560-X-25-.10(1) and .11(2); GA DHS Medicaid Policy Manual §§ 2141 "
+        "and 2510; 405 IAC 2-1.1-5(g) and 2-1-1(6); IDAPA 16.03.05.720). "
+        "Ohio, Oregon, Alabama, Georgia, and Indiana cover both "
+        "nursing-facility and hospital stays of at least 30 consecutive "
+        "days (Ohio Admin. Code 5160:1-6-01.1(A)(4), (20); OAR "
+        "461-135-0745; Ala. Admin. Code r. 560-X-25-.11(2); GA DHS § 2510; "
+        "405 IAC 2-1-1(6)). Idaho restricts the 300% long-term care "
+        "pathway to nursing facilities and ICF/IIDs and does not start the "
+        "30-day period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
+        "hospital inpatient stays fail closed. Georgia's same-facility "
+        "Couple Medicaid CAP fallback (§ 2510) and Idaho's 6-month "
+        "same-room couple election (IDAPA 16.03.05.720.01) are unmodeled "
+        "(assistance unit size 2 fails closed). For New Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
         "N.J.A.C. 10:71-3.14 and hospital stays outside Colorado's over-cap "
@@ -80,6 +90,11 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=313642",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2141/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1-1",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -119,6 +134,9 @@ class medicaid_ltss_financial_pathway(Variable):
         nj_hospital_inpatient = (state == states.NJ) & person(
             "medicaid_ltss_is_hospital_inpatient", period
         )
+        id_hospital_inpatient = (state == states.ID) & person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        )
         individual_income_cap_institutional = (
             institutional
             & (
@@ -130,12 +148,16 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.CO)
                         | (state == states.OR)
                         | (state == states.AL)
+                        | (state == states.GA)
+                        | (state == states.IN)
+                        | (state == states.ID)
                     )
                 )
                 | (state == states.OH)
             )
             & ~nj_same_facility_couple
             & ~nj_hospital_inpatient
+            & ~id_hospital_inpatient
             & (assistance_unit_size == 1)
         )
         washington_modeled_setting = (

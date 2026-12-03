@@ -14,10 +14,12 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "medicaid_ltss_reported_gross_unearned_income or via the annual "
         "veterans_benefits fallback in ssi_unearned_income). Under 20 CFR "
         "416.1103(b)(1), Ohio Admin. Code 5160:1-6-03.1(H)(1)(a), OAR "
-        "461-145-0580, and Ala. Admin. Code r. 560-X-25-.10(3), VA Aid and "
-        "Attendance payments are excluded from countable income for "
-        "institutional Medicaid LTSS eligibility. Any portion also deposited "
-        "into a qualified income trust must be reported in "
+        "461-145-0580, Ala. Admin. Code r. 560-X-25-.10(3), GA DHS Medicaid "
+        "Policy Manual § 2499, 405 IAC 2-1.1-5(g) (Indiana), and IDAPA "
+        "16.03.05.720.04.c (Idaho), VA Aid and Attendance payments are "
+        "excluded from countable income for institutional Medicaid LTSS "
+        "eligibility. Any portion also deposited into a qualified income "
+        "trust must be reported in "
         "medicaid_ltss_exempt_unearned_income_deposited_to_qit so it is not "
         "deducted twice."
     )
@@ -26,4 +28,7 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0580",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2499/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
     )

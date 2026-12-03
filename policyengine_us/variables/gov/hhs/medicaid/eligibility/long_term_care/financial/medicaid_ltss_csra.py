@@ -54,6 +54,10 @@ class medicaid_ltss_csra(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -66,9 +70,18 @@ class medicaid_ltss_csra(Variable):
         oregon = state == states.OR
         ohio = state == states.OH
         alabama = state == states.AL
+        georgia = state == states.GA
+        indiana = state == states.IN
+        idaho = state == states.ID
         floor = select(
             [
-                (state == states.TX) | (state == states.NJ) | ohio | oregon | alabama,
+                (state == states.TX)
+                | (state == states.NJ)
+                | ohio
+                | oregon
+                | alabama
+                | indiana
+                | idaho,
                 state == states.DE,
                 washington,
             ],
@@ -131,7 +144,7 @@ class medicaid_ltss_csra(Variable):
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
                 nj_pre_1989,
-                florida,
+                florida | georgia,
                 colorado,
             ],
             [
@@ -154,6 +167,9 @@ class medicaid_ltss_csra(Variable):
             | ohio
             | oregon
             | alabama
+            | georgia
+            | indiana
+            | idaho
         )
         valid_onset = (
             (start_year >= 1)

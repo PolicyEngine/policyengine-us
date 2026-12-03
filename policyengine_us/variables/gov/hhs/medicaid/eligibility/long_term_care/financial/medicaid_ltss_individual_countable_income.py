@@ -39,7 +39,18 @@ class medicaid_ltss_individual_countable_income(Variable):
         "Income Cap Trust after excluding bank-account and security interest "
         "and dividends (OAR 461-145-0030(4), 461-145-0108(1)(a), "
         "461-155-0250(2)) and VA Aid and Attendance payments (OAR "
-        "461-145-0580)."
+        "461-145-0580). Georgia evaluates gross income remaining outside a "
+        "QIT after excluding interest and dividends on countable resources "
+        "(GA DHS Medicaid Policy Manual §§ 2499 and 2504) and VA Aid and "
+        "Attendance payments (§ 2499), without § 2505 SSI disregards "
+        "(§ 2510 Step 2). Indiana evaluates gross income remaining outside "
+        "a QIT (405 IAC 2-1.1-5(g)(2), (4)) after excluding VA Aid and "
+        "Attendance (20 CFR 416.1103(b)(1)). Idaho excludes VA Aid and "
+        "Attendance (IDAPA 16.03.05.720.04.c) and QIT deposits (§ 872.02), "
+        "and applies AABD cash disregards ($20 standard disregard on "
+        "non-needs-based unearned income carrying over to earned income, "
+        "$65 earned disregard, IRWE, and half of remaining earned income "
+        "under IDAPA 16.03.05.720.04.a and §§ 540-544)."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -59,6 +70,11 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://www.oregon.gov/odhs/rules-policy/ssprules/ssp-31-2026.pdf#page=21",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0580",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2499/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2504/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -98,26 +114,52 @@ class medicaid_ltss_individual_countable_income(Variable):
         florida_excluded = person("fl_medicaid_ltss_excluded_income", period)
         colorado_excluded = person("co_medicaid_ltss_excluded_income", period)
         oregon_excluded = person("or_medicaid_ltss_excluded_income", period)
+        georgia_excluded = person("ga_medicaid_ltss_excluded_income", period)
         states = state.possible_values
-        va_aa_state = (state == states.OH) | (state == states.OR) | (state == states.AL)
+        va_aa_raw = max_(
+            person("medicaid_ltss_va_aid_and_attendance_income", period), 0
+        )
+        va_aa_state = (
+            (state == states.OH)
+            | (state == states.OR)
+            | (state == states.AL)
+            | (state == states.GA)
+            | (state == states.IN)
+        )
         va_aa_excluded = where(
             va_aa_state,
             min_(
-                max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0),
-                max_(unearned - oregon_excluded, 0),
+                va_aa_raw,
+                max_(unearned - oregon_excluded - georgia_excluded, 0),
             ),
             0,
         )
-        return where(
-            state == states.DE,
-            delaware_budget,
-            max_(
+        # Idaho (IDAPA 16.03.05.720.04.a, .c, §§ 540-544): exclude VA Aid and
+        # Attendance first, then apply the $20 general disregard (excluding
+        # needs-based unearned income), $65 earned disregard, IRWE, and half
+        # of remaining earned income.
+        id_unearned = max_(unearned - min_(va_aa_raw, unearned), 0)
+        id_needs_based = min_(needs_based, id_unearned)
+        id_unearned_disregard = min_(
+            max_(id_unearned - id_needs_based, 0), ssi_exclusions.general
+        )
+        id_unused_general = max_(ssi_exclusions.general - id_unearned_disregard, 0)
+        id_countable_earned = max_(
+            earned - id_unused_general - ssi_exclusions.earned - impairment_expenses,
+            0,
+        ) * (1 - ssi_exclusions.earned_share)
+        idaho_budget = id_unearned - id_unearned_disregard + id_countable_earned
+        return select(
+            [state == states.DE, state == states.ID],
+            [delaware_budget, idaho_budget],
+            default=max_(
                 gross
                 - washington_excluded
                 - texas_excluded
                 - florida_excluded
                 - colorado_excluded
                 - oregon_excluded
+                - georgia_excluded
                 - va_aa_excluded,
                 0,
             ),

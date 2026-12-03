@@ -406,7 +406,8 @@ programs:
       countable-resource inventory; asset classification remains caller-supplied.
       The screen does not feed Medicaid eligibility, enrollment, or benefit
       values, and states other than Texas, Delaware, Washington, New Jersey,
-      Florida, Colorado, Ohio, Oregon, and Alabama are unmodeled.
+      Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, and Idaho
+      are unmodeled.
     state_implementations:
       - state: TX
         status: partial
@@ -480,6 +481,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.al
         verified_years: "2026"
         notes: Institutional (nursing-home and hospital) 300% special income limit with QIT and VA Aid and Attendance exclusion, federal-range 50%-snapshot CSRA with spousal-refusal/undue-hardship exception and 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: GA
+        status: partial
+        name: Georgia Medicaid LTSS financial screen
+        full_name: Georgia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ga
+        verified_years: "2026"
+        notes: Institutional (nursing-home, institutionalized hospice, and hospital LA-D) strict less-than-300% Medicaid CAP with QIT, interest/dividend exclusion on countable resources, and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and same-facility couple CAP fallback are unmodeled.
+      - state: IN
+        status: partial
+        name: Indiana Medicaid LTSS financial screen
+        full_name: Indiana Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.in
+        verified_years: "2026"
+        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT and VA Aid and Attendance exclusion, $2,000 individual resource limit (IC 12-15-3-1.5), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and support-assignment exception, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: ID
+        status: partial
+        name: Idaho Medicaid LTSS financial screen
+        full_name: Idaho Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.id
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit with Miller Trust, VA Aid and Attendance exclusion, and AABD cash disregards ($20 general, $65 + 1/2 earned, IRWE), $2,000 individual resource limit, federal-range 50%-snapshot CSRA with 60-day RTA transfer-window protection and support-assignment exception, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and 6-month same-room couple election are unmodeled.
 
   - id: chip
     name: CHIP

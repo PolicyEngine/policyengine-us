@@ -19891,3 +19891,51 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. The screen consumes the caller-supplied first-period snapshot under 42 U.S.C. section 1396r-5(c)(1)(A) without reconstructing daily intra-month balance changes.
+- id: us-in:medicaid-ltss-individual-resource-limit
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Indiana's individual countable resource limit for institutional ABD Medicaid $2,000 under Indiana's 1634 statutory framework (IC 12-15-3-1.5 and IC 12-15-2-3.5 / 20 CFR 416.1205) or $1,500 as still printed in 405 IAC 2-3-15(a)(1)?
+  sources:
+  - kind: statute
+    citation: Ind. Code sections 12-15-3-1.5 and 12-15-2-3.5 (1634 SSI alignment; 20 CFR 416.1205)
+    url: https://www.in.gov/medicaid/members/apply-for-medicaid/eligibility-guide/
+  - kind: regulation
+    citation: 405 IAC 2-3-15(a)(1)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15
+  readings:
+    statute: Following Indiana's June 2014 transition from 209(b) to 1634 status under IC 12-15-3-1.5 and IC 12-15-2-3.5, Indiana aligns individual ABD and institutional Medicaid resource limits with the SSI standard ($2,000 individual), as published in FSSA's current Medicaid eligibility guide.
+    other: 405 IAC 2-3-15(a)(1) still prints the legacy pre-2014 209(b) limit of $1,500 for an individual.
+  example: In 2026, an Indiana nursing-facility applicant with $2,000 in countable resources passes under IC 12-15-3-1.5 and FSSA's published $2,000 limit versus failing under the legacy $1,500 text of 405 IAC 2-3-15(a)(1).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs: []
+  state: ruled
+  note: Statute-first rule applies. Indiana's statutory transition to 1634 SSI alignment ($2,000 individual limit) supersedes the legacy $1,500 figure printed in 405 IAC 2-3-15(a)(1).
+- id: us-id:medicaid-ltss-home-equity-federal-minimum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Idaho's long-term care home-equity limit track the CPI-indexed federal statutory minimum ($752,000 in 2026 under 42 U.S.C. section 1396p(f)(1)(B)-(C)) or remain frozen at the unindexed $750,000 printed in IDAPA 16.03.05.238.02?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: regulation
+    citation: IDAPA 16.03.05.238.02
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) sets an indexed federal floor ($752,000 in 2026 per CMS CIB 11/18/2025) below which no state may bar Medicaid LTSS payment based on home equity.
+    other: IDAPA 16.03.05.238.02 (effective 7-1-24) prints a static $750,000 home-equity limit without an annual CPI indexing clause.
+  example: In 2026, an Idaho nursing-facility applicant with $752,000 in home equity passes under the federal statutory floor (42 U.S.C. section 1396p(f)) versus failing under the static $750,000 printed in IDAPA 16.03.05.238.02.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs: []
+  state: ruled
+  note: Statute-first rule applies. Federal statute prohibits barring LTSS payment for home equity at or below the CPI-indexed federal minimum ($752,000 in 2026).

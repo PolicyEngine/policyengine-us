@@ -16,7 +16,7 @@ from policyengine_us.system import system
 
 PERIOD = "2026-07"
 YEAR = "2026"
-STATES = ["TX", "DE", "WA", "NJ", "FL", "CO", "OH", "OR", "AL", "CA"]
+STATES = ["TX", "DE", "WA", "NJ", "FL", "CO", "OH", "OR", "AL", "GA", "IN", "ID", "CA"]
 PEOPLE_PER_STATE = 120
 SEED = 9184
 
@@ -306,7 +306,10 @@ def test_mmmna_stays_within_federal_bounds(population):
     assert ((mmmna == 0) == ~receives).all()
     assert (mmmna[receives] >= minimum - 1e-9).all()
     assert (mmmna[receives] <= maximum + 1e-9).all()
-    assert (mmmna[receives & (column("state") == "TX")] == maximum).all()
+    assert (
+        mmmna[receives & ((column("state") == "TX") | (column("state") == "GA"))]
+        == maximum
+    ).all()
 
 
 def test_home_equity_floor_and_exceptions_always_pass(population):
@@ -414,9 +417,12 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
         needs = min(max(needs - deposited_needs, 0), unearned)
         expected.append(
             _individual_countable_income(
-                earned, unearned, needs, person["has_community_spouse"]
+                earned,
+                unearned,
+                needs,
+                person["has_community_spouse"] if person["state"] == "DE" else False,
             )
-            if person["state"] == "DE"
+            if person["state"] in ("DE", "ID")
             else earned + unearned
         )
     np.testing.assert_allclose(
@@ -878,6 +884,10 @@ def test_special_income_limit_matches_rate_times_ssi_federal_benefit_rate(
         ("OR", 1): getattr(FINANCIAL, "or").special_income_limit.rate(instant)
         * individual,
         ("AL", 1): FINANCIAL.al.special_income_limit.rate(instant) * individual,
+        ("GA", 1): FINANCIAL.ga.special_income_limit.rate(instant) * individual,
+        ("IN", 1): getattr(FINANCIAL, "in").special_income_limit.rate(instant)
+        * individual,
+        ("ID", 1): FINANCIAL.id.special_income_limit.rate(instant) * individual,
     }
     actual = base["medicaid_ltss_special_income_limit"]
     for index, (state, size) in enumerate(
@@ -1316,7 +1326,7 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
     home_min = HOME_EQUITY.minimum_limit(f"{YEAR}-01-01")
     home_max = HOME_EQUITY.limit(f"{YEAR}-01-01")
 
-    for st in ("NJ", "FL", "CO", "OH", "OR", "AL"):
+    for st in ("NJ", "FL", "CO", "OH", "OR", "AL", "GA", "IN", "ID"):
         mask = state == st
         assert (base["medicaid_ltss_financial_pathway"][mask] == "SPECIAL_INCOME").any()
         assert (base["medicaid_ltss_financial_pathway"][mask] == "UNMODELED").any()
@@ -1329,7 +1339,7 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         )
         assert (base["medicaid_ltss_special_income_limit"][mask & ~unit_one] == 0).all()
 
-    for st in ("NJ", "OH", "OR", "AL"):
+    for st in ("NJ", "OH", "OR", "AL", "IN", "ID"):
         st_spouse = (state == st) & has_spouse
         expected_st_csra = np.minimum(
             np.maximum(column("snapshot")[st_spouse] / 2, csra_min), csra_max
@@ -1341,9 +1351,9 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
             atol=0.01,
         )
 
-    fl_spouse = (state == "FL") & has_spouse
+    flat_max_spouse = ((state == "FL") | (state == "GA")) & has_spouse
     np.testing.assert_allclose(
-        base["medicaid_ltss_csra"][fl_spouse], csra_max, rtol=1e-6, atol=0.01
+        base["medicaid_ltss_csra"][flat_max_spouse], csra_max, rtol=1e-6, atol=0.01
     )
 
     co_spouse = (state == "CO") & has_spouse
@@ -1376,6 +1386,9 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         ("OH", home_min),
         ("OR", home_min),
         ("AL", home_min),
+        ("GA", home_min),
+        ("IN", home_min),
+        ("ID", home_min),
     ):
         mask = state == st
         expected_home = exception[mask] | (valid_share[mask] & (equity[mask] <= limit))
