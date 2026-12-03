@@ -785,6 +785,30 @@ class SPMSimulationMixin:
         # set_input - has landed in the holder by now.
         self._record_county_input_types()
 
+    def _build_current_law_simulation(self):
+        """Give a reform's current-law copy what construction gave its arm.
+
+        From core 3.41 a reform simulation no longer branches its baseline arm
+        while core constructs it: core builds the current-law copy through
+        this hook the first time something asks for it (in this package,
+        ``migrate_social_security_inputs`` reading ``baseline``, after
+        ``__init__`` above has run), from the inputs the simulation holds
+        then. ``__init__`` therefore never sees the copy, so do here what it
+        did for a baseline arm branched during construction: drop holders
+        built for the reform's variables, bind the rest to the copy's policy,
+        prime that policy's parameter tracing, and record, on the provider
+        ``_prepare_spm_system`` created for the copy before any input
+        arrived, the counties the copy reads that were not supplied as text.
+        A copy core builds again in ``subsample`` comes through here too.
+        Core before 3.41 has no such hook and never calls this.
+        """
+        copy = super()._build_current_law_simulation()
+        copy._drop_holders_built_for_another_policy()
+        copy._rebind_holders()
+        copy._isolate_parameter_tracing()
+        copy._record_county_input_types()
+        return copy
+
     @property
     def trace(self):
         return CoreSimulation.trace.fget(self)

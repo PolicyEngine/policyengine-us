@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import inspect
 import json
 import logging
 import operator
@@ -430,6 +431,19 @@ class Backend:
             def _cast_formula_result(self, array, variable):
                 return np.asarray(array, dtype=float)
 
+        # The selected Core bodies also read the class-level defaults Core
+        # declares on Simulation, such as _supplied_current_law, which Core
+        # 3.41.0's get_branch reads. Take each one the fixture does not set
+        # itself, so a default a later Core adds needs no change here.
+        for name, value in vars(core_simulation.Simulation).items():
+            if (
+                not name.startswith("__")
+                and name not in vars(Simulation)
+                and not callable(value)
+                and not inspect.isdatadescriptor(value)
+            ):
+                setattr(Simulation, name, value)
+
         class DelegatingSimulation(Simulation):
             def set_input(self, name, period, value):
                 super().set_input(name, period, value)
@@ -547,6 +561,10 @@ class Backend:
             # have neither name and never look them up.
             refuse_on_read_only=getattr(core_simulation, "refuse_on_read_only", None),
             make_non_writable=getattr(core_simulation, "make_non_writable", None),
+            # Core 3.41.0 builds a reform's current-law copy on demand: clone
+            # and get_branch read the record of where a simulation's
+            # current-law values come from. Earlier releases have no record.
+            _CurrentLawSource=getattr(core_simulation, "_CurrentLawSource", None),
         )
         holder_methods = (
             "clone",
@@ -667,6 +685,10 @@ class Backend:
                 "_set_fallback_cache_status",
                 "_fallback_is_uncached",
                 "_uncached_fallback",
+                # From Core 3.41.0 clone and get_branch look up the record
+                # through this method, which creates one for a simulation
+                # Core's __init__ did not build, as this fixture's.
+                "_current_law_source",
             )
             if hasattr(core_simulation.Simulation, name)
         )
