@@ -1,0 +1,96 @@
+# 26 U.S.C. 22(c)(3)(A) reduces the section 22 amount only by pensions,
+# annuities and disability benefits that are excluded from gross income and
+# payable under title II of the Social Security Act, the Railroad Retirement
+# Act of 1974 or a law the Department of Veterans Affairs administers, or
+# that are excluded "under any provision of law not contained in this title".
+# The tax-free part of an employer pension or annuity is excluded by section
+# 72, which is in title 26, so it is not a reduction. The 2026 Schedule R
+# instructions for line 13b say "Don't include amounts that are treated as a
+# return of your cost of a pension or annuity."
+
+- name: The tax-free return of cost in a pension does not reduce the section 22 amount.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        taxable_private_pension_income: 6_000
+        # The retiree's own after-tax contributions coming back (section 72).
+        tax_exempt_private_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    adjusted_gross_income: 6_000
+    # 22(c)(2)(A)(i): $5,000. No reduction under 22(c)(3), since the $3,000
+    # is excluded by section 72. AGI 6,000 is under the $7,500 threshold of
+    # 22(d), so no phase-out. 5,000.
+    section_22_income: 5_000
+    # 22(a): 15% x 5,000 = 750.
+    elderly_disabled_credit_potential: 750
+
+- name: Nontaxable social security still reduces the amount but the return of cost does not.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        taxable_public_pension_income: 6_000
+        tax_exempt_public_pension_income: 3_000
+        social_security_retirement: 4_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    # Provisional income 6,000 + 0.5 x 4,000 = 8,000 is under the $25,000
+    # base amount, so all $4,000 of benefits is nontaxable (26 U.S.C. 86).
+    tax_unit_taxable_social_security: 0
+    adjusted_gross_income: 6_000
+    # 5,000 - 4,000 nontaxable benefits (22(c)(3)(A)(i)(I)) = 1,000.
+    section_22_income: 1_000
+    elderly_disabled_credit_potential: 150
+
+- name: A disabled filer under 65 with an annuity owes the law's tax after the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 60
+        retired_on_total_disability: true
+        # Disability retirement pay from the employer's plan, reported as wages.
+        employment_income: 10_000
+        total_disability_payments: 10_000
+        taxable_private_pension_income: 7_000
+        tax_exempt_private_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    adjusted_gross_income: 17_000
+    # 22(c)(2)(B)(i): min(5,000, 10,000 disability income) = 5,000. No
+    # 22(c)(3) reduction. 22(d): 0.5 x (17,000 - 7,500) = 4,750.
+    # 5,000 - 4,750 = 250.
+    section_22_income: 250
+    # 15% x 250 = 37.50.
+    elderly_disabled_credit_potential: 37.5
+    # Rev. Proc. 2025-32 section 4.14: 2026 standard deduction $16,100.
+    # Taxable income 17,000 - 16,100 = 900. Tax 10% x 900 = 90.
+    income_tax_before_credits: 90
+    # The credit limit is 90, so the full 37.50 is allowed.
+    elderly_disabled_credit: 37.5

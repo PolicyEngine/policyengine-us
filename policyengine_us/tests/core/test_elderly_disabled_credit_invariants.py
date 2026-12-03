@@ -9,8 +9,10 @@
    model's count of qualifying members (which, like the model, includes
    dependents): zero if the spouses lived together at any time in the
    year (22(e)(1)); otherwise min($3,750 if any member qualifies, the
-   22(c)(2)(B) cap), less nontaxable pensions and social security
-   (22(c)(3)), less half of AGI over $5,000 (22(d)), floored at zero.
+   22(c)(2)(B) cap), less nontaxable social security (22(c)(3); the
+   tax-free part of a pension is a return of cost under section 72 and
+   is not a reduction), less half of AGI over $5,000 (22(d)), floored at
+   zero.
 
 Units may carry a dependent, who can qualify by age, so a separate filer
 can count two qualified individuals.
@@ -112,17 +114,14 @@ def reduction_and_cap_inputs(sim):
     num_elderly = sim.map_result(elderly & ~dependent, "person", "tax_unit")
     young_disability = sim.map_result(disability_pay * ~elderly, "person", "tax_unit")
     cap = num_elderly * ONE_QUALIFIED + young_disability
-    pensions = sim.map_result(
-        sim.calculate("pension_income", YEAR)
-        - sim.calculate("taxable_pension_income", YEAR),
-        "person",
-        "tax_unit",
-    )
+    # 22(c)(3)(A): the tax-free part of a pension is a return of cost under
+    # section 72 and does not reduce the amount; only nontaxable social
+    # security does here.
     social_security = sim.calculate("tax_unit_social_security", YEAR) - sim.calculate(
         "tax_unit_taxable_social_security", YEAR
     )
     agi = sim.calculate("adjusted_gross_income", YEAR)
-    return n, cap, pensions + social_security, agi
+    return n, cap, social_security, agi
 
 
 def pre_change_section_22(n, filing_status, cap, nontaxable, agi):

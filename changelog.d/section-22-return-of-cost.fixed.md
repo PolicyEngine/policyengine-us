@@ -1,0 +1,1 @@
+Stop reducing the Schedule R section 22 amount by the tax-free part of a pension or annuity. That part is a return of cost excluded by section 72, which 26 U.S.C. 22(c)(3)(A) and the Schedule R line 13b instructions leave out of the reduction.

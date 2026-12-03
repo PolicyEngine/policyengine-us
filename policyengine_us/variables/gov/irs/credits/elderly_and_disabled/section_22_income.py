@@ -11,6 +11,8 @@ class section_22_income(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/22#c",
         "https://www.law.cornell.edu/uscode/text/26/22#e_1",
+        # 2026 Instructions for Schedule R, lines 13a and 13b.
+        "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf#page=4",
     )
 
     def formula(tax_unit, period, parameters):
@@ -56,15 +58,20 @@ class section_22_income(Variable):
         )
 
         capped_amount = min_(initial_amount, cap)
-        total_pensions = add(tax_unit, period, ["pension_income"])
-        taxable_pensions = add(tax_unit, period, ["taxable_pension_income"])
-        non_taxable_pensions = total_pensions - taxable_pensions
+        # Section 22(c)(3)(A) reduces the amount by nontaxable pensions,
+        # annuities and disability benefits payable under title II of the
+        # Social Security Act, the Railroad Retirement Act or a law the
+        # Department of Veterans Affairs administers, or excluded "under any
+        # provision of law not contained in this title". The tax-free part of
+        # an employer pension or annuity (tax_exempt_pension_income) is a
+        # return of the employee's cost, excluded by section 72 of this
+        # title, so it is not a reduction. Schedule R, line 13b: "Don't
+        # include amounts that are treated as a return of your cost of a
+        # pension or annuity."
         total_social_security = tax_unit("tax_unit_social_security", period)
         taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)
         non_taxable_social_security = total_social_security - taxable_social_security
-        capped_reduced_amount = (
-            capped_amount - non_taxable_pensions - non_taxable_social_security
-        )
+        capped_reduced_amount = capped_amount - non_taxable_social_security
         agi = tax_unit("adjusted_gross_income", period)
 
         amount_over_phase_out = max_(
