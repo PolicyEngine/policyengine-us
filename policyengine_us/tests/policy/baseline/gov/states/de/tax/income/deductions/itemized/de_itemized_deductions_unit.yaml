@@ -26,7 +26,7 @@
     medical_expense_deduction: 16_250
     de_itemized_deductions_unit: 16_250
 
-- name: Delaware medical expense deduction flows into combined-separate proration and taxable income.
+- name: Delaware medical expense deduction flows into combined-separate proration.
   absolute_error_margin: 0.01
   period: 2026
   input:
