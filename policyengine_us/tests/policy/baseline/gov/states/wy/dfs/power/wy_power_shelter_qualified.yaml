@@ -1,0 +1,109 @@
+- name: Shelter overrides apply to each unit sharing an address.
+  period: 2026-07
+  input:
+    people: {a: {}, b: {}, c: {}, d: {}}
+    households:
+      home: {members: [a, b, c, d], state_code: {2026: WY}}
+    spm_units:
+      subsidized: {members: [a], receives_housing_assistance: {2026: true}}
+      explicit_qualified:
+        members: [b]
+        receives_housing_assistance: {2026: true}
+        wy_power_shelter_qualified: {2026-07: true}
+      omitted: {members: [c]}
+      explicit_supplied:
+        members: [d]
+        wy_power_shelter_qualified: {2026-07: false}
+  output:
+    spm_units:
+      # Table II size 1: code R or supplied shelter = $310, qualified = $533.
+      subsidized: {wy_power_shelter_qualified: false, wy_power_payment_standard: 310}
+      explicit_qualified: {wy_power_shelter_qualified: true, wy_power_payment_standard: 533}
+      omitted: {wy_power_shelter_qualified: true, wy_power_payment_standard: 533}
+      explicit_supplied: {wy_power_shelter_qualified: false, wy_power_payment_standard: 310}
+
+- name: Prior shelter overrides persist independently across months.
+  period: 2026-07
+  input:
+    people: {a: {}, b: {}, c: {}}
+    households:
+      home: {members: [a, b, c], state_code: {2026: WY}}
+    spm_units:
+      furnished:
+        members: [a]
+        receives_housing_assistance: {2026: false}
+        wy_power_shelter_qualified: {2026-06: false}
+      qualified:
+        members: [b]
+        receives_housing_assistance: {2026: true}
+        wy_power_shelter_qualified: {2026-06: true}
+      changes:
+        members: [c]
+        wy_power_shelter_qualified: {2026-07: false}
+  output:
+    spm_units:
+      # June code Y persists in July, with size 1 rates of $298 then $310.
+      furnished:
+        wy_power_shelter_qualified: {2026-06: false, 2026-07: false}
+        wy_power_payment_standard: {2026-06: 298, 2026-07: 310}
+      # June qualified status persists in July, with size 1 rates of $512 then $533.
+      qualified:
+        wy_power_shelter_qualified: {2026-06: true, 2026-07: true}
+        wy_power_payment_standard: {2026-06: 512, 2026-07: 533}
+      changes: {wy_power_shelter_qualified: {2026-06: true, 2026-07: false}}
+
+- name: A reported government subsidy starts in July and ends in September.
+  period: 2026-07
+  input:
+    people: {adult: {}, child: {}}
+    households:
+      home: {members: [adult, child], state_code: {2026: WY}}
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_housing_assistance: {2026: true}
+        wy_power_shelter_status: {2026-06: QUALIFIED, 2026-07: SUBSIDIZED, 2026-09: QUALIFIED}
+  output:
+    # For size 2, code N uses $847 in June and $882 in September.
+    # Code R uses $563 in July and August.
+    wy_power_shelter_qualified: {2026-06: true, 2026-07: false, 2026-08: false, 2026-09: true}
+    wy_power_payment_standard: {2026-06: 847, 2026-07: 563, 2026-08: 563, 2026-09: 882}
+
+- name: A same-month shelter flag takes precedence over a reported subsidy.
+  period: 2026-07
+  input:
+    people: {adult: {}}
+    households:
+      home: {members: [adult], state_code: {2026: WY}}
+    spm_units:
+      unit:
+        members: [adult]
+        wy_power_shelter_status: {2026-07: SUBSIDIZED}
+        wy_power_shelter_qualified: {2026-07: true}
+  output:
+    # The explicit qualified flag selects the size 1 qualified standard of $533.
+    wy_power_shelter_qualified: true
+    wy_power_payment_standard: 533
+
+- name: Annual assistance supplies the default in its reported year.
+  period: 2026-12
+  input: &subsidy
+    state_code: {2026: WY, 2027: WY}
+    receives_housing_assistance: {2026: true}
+  output:
+    # December uses code R ($310). January with no report defaults to qualified ($533).
+    wy_power_shelter_qualified: {2026-12: false, 2027-01: true}
+    wy_power_payment_standard: {2026-12: 310, 2027-01: 533}
+
+- name: An explicit new annual report replaces the prior year's default.
+  period: 2026-12
+  input: {<<: *subsidy, receives_housing_assistance: {2026: true, 2027: false}}
+  output:
+    wy_power_shelter_qualified: {2026-12: false, 2027-01: true}
+
+- name: POWER payment standards are zero outside Wyoming.
+  period: 2026-07
+  input:
+    state_code: {2026: CO}
+    receives_housing_assistance: {2026: true}
+  output: {wy_power_shelter_qualified: true, wy_power_payment_standard: 0}
