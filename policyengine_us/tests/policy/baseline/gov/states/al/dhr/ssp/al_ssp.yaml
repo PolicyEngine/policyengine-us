@@ -53,3 +53,412 @@
     al_ssp_payment_category: IHC_LEVEL_A
   output:
     al_ssp: 0
+
+- name: Cerebral palsy supplement falls by excess income
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,054 - $20 - $994) = $156.
+    al_ssp: 156
+    al_ssp_eligible: true
+
+- name: Cerebral palsy supplement pays the last dollar
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 14_508
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,209 - $20 - $994) = $1.
+    al_ssp: 1
+    al_ssp_eligible: true
+
+- name: Cerebral palsy supplement ends at the income cutoff
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 14_520
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,210 - $20 - $994) = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Cerebral palsy supplement ends above the resource limit
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_001
+  output:
+    # $2,001 exceeds the $2,000 SSI resource limit, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Non-SSI home care supplement falls by excess income
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,054 - $20 - $994) = $20.
+    al_ssp: 20
+    al_ssp_eligible: true
+
+- name: Non-SSI home care supplement pays the last dollar
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_876
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,073 - $20 - $994) = $1.
+    al_ssp: 1
+    al_ssp_eligible: true
+
+- name: Non-SSI home care supplement ends at the income cutoff
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_888
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,074 - $20 - $994) = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Non-SSI home care supplement ends above the resource limit
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_001
+  output:
+    # $2,001 exceeds the $2,000 SSI resource limit, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: December 1973 OAP recipient in nursing care with SSI only
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 120
+    al_ssp_care_setting: NURSING_FACILITY
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    al_ssp_1973_nursing_program: OAP
+  output:
+    # $30 SSI is below the $48 OAP limit. The mandatory award is $23.
+    al_ssp: 23
+    al_ssp_eligible: true
+    ssi: 30
+
+- name: Certified temporary nursing stay while maintaining and paying for home care
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: NURSING_FACILITY
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    ssi: 994
+    al_ssp_temporary_nursing_stay_amount: 60
+  output:
+    # The $60 prior optional grant continues during the certified stay.
+    al_ssp: 60
+    al_ssp_eligible: true
+
+- name: Specialized home care during administrative SSI suspension
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    ssi: 0
+    al_ssp_ssi_payment_suspended: true
+  output:
+    # SSI in suspense meets the receipt rule. Specialized home care pays $60.
+    al_ssp: 60
+    al_ssp_eligible: true
+
+- name: Cerebral palsy cohort member with unclaimed SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_grandfathered: true
+    takes_up_ssi_if_eligible: false
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+  output:
+    # Zero income at a $994 FBR means SSI was available, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+    ssi: 0
+
+- name: March 1986 home care cohort without SSI for a non-income reason
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_grandfathered: true
+    takes_up_ssi_if_eligible: false
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+  output:
+    # Zero income at a $994 FBR means SSI was available, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+    ssi: 0
+
+- name: Alabama deems thirteen dollars from an ineligible spouse
+  period: 2026-01
+  input:
+    people:
+      wife:
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        age: 80
+        social_security_retirement: 12480
+      husband:
+        age: 60
+        social_security_retirement: 6840
+    marital_units:
+      couple:
+        members:
+        - wife
+        - husband
+    tax_units:
+      couple:
+        members:
+        - wife
+        - husband
+    households:
+      home:
+        members:
+        - wife
+        - husband
+        state_code: AL
+  output:
+    # Deem $570 - $497 - $60 = $13. Pay $60 - ($1,040 - $20 + $13 - $994) = $21.
+    al_ssp:
+    - 21
+    - 0
+    al_ssp_eligible:
+    - true
+    - false
+
+- name: Needs-based VA pension receives no general exclusion
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    veterans_benefits: 12360
+    al_ssp_needs_based_income: 1030
+  output:
+    # Count all $1,030. Pay $60 - ($1,030 - $994) = $24.
+    al_ssp: 24
+    al_ssp_eligible: true
+
+- name: Half-dollar excess is rounded before subtracting from the grant
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_grandfathered: true
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    social_security_retirement: 12882
+  output:
+    # $1,073.50 - $20 - $994 = $59.50, rounded to $60. Pay $60 - $60 = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: An odd dollar of combined excess produces unequal grants
+  period: 2026-01
+  input:
+    people:
+      wife:
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        age: 80
+        is_male: false
+        social_security_retirement: 18144
+      husband:
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        age: 80
+        is_male: true
+    marital_units:
+      couple:
+        members:
+        - wife
+        - husband
+    tax_units:
+      couple:
+        members:
+        - wife
+        - husband
+    households:
+      home:
+        members:
+        - wife
+        - husband
+        state_code: AL
+  output:
+    # ($1,512 - $20) - $1,491 = $1. Split $119 into $60 and $59.
+    al_ssp:
+    - 60
+    - 59
+    al_ssp_eligible:
+    - true
+    - true
+
+- name: January 1995 gross monthly income exceeds the own-home ceiling
+  period: 1995-01
+  input:
+    people:
+      applicant:
+        age:
+          '1995': 80
+        al_ssp_care_setting:
+          1995-01: PRIVATE_HOME_IHC
+        al_ssp_grandfathered:
+          1995-01: true
+        social_security_retirement:
+          '1995': 16500
+        al_ssp_countable_income:
+          1995-01: 498
+    households:
+      home:
+        members:
+        - applicant
+        state_code:
+          '1995': AL
+  output:
+    # $1,375 exceeds $1,374 even though $60 - ($498 - $458) would be $20.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Explicit Level B cannot reduce the specialized care rate
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    al_ssp_living_arrangement: IHC_LEVEL_B
+  output:
+    # The specialized home care standard is $60 for the SSI recipient.
+    al_ssp: 60
+    al_ssp_eligible: true
+
+- name: December 1973 AB recipient in nursing care with SSI only
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: AB
+    ssi: 30
+  output:
+    # $30 is below $32. The AB mandatory award is $7.
+    al_ssp: 7
+    al_ssp_eligible: true
+
+- name: December 1973 AB recipient at the nursing income limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: AB
+    ssi: 30
+    social_security_retirement: 24
+  output:
+    # $30 SSI + $2 Social Security equals the $32 limit. The award is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: December 1973 APTD recipient in nursing care with SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: APTD
+    ssi: 10
+  output:
+    # $10 is below $22. The APTD mandatory rate for SSI recipients is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: December 1973 non-SSI nursing award determined by the state
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: APTD
+    al_ssp_1973_non_ssi_nursing_award: 12
+    ssi: 0
+  output:
+    # The Family Assistance Division's approved $12 is the award.
+    al_ssp: 12
+    al_ssp_eligible: true
+
+- name: March 1986 cohort recipient starts to receive SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+  output:
+    # $994 SSI ends the March non-SSI route. No other home care route applies.
+    ssi: 994
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: September 1986 home care recipient keeps the Level B rate
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_september_1986_recipient: true
+  output:
+    # An SSI recipient still qualified for legacy Level B gets the full $56.
+    al_ssp: 56
+    al_ssp_eligible: true
