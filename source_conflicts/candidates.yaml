@@ -19912,7 +19912,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first rule applies. Indiana's statutory transition to 1634 SSI alignment ($2,000 individual limit) supersedes the legacy $1,500 figure printed in 405 IAC 2-3-15(a)(1).
 - id: us-id:medicaid-ltss-home-equity-federal-minimum
@@ -19936,6 +19937,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first rule applies. Federal statute prohibits barring LTSS payment for home equity at or below the CPI-indexed federal minimum ($752,000 in 2026).
