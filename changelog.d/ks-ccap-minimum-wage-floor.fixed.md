@@ -1,0 +1,1 @@
+Apply the federal minimum wage to each caretaker on Kansas CCAP's ordinary employment route. Use reported weeks worked and Kansas business deductions when available, and honor approved new self-employment exceptions.
