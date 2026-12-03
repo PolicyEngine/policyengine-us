@@ -1,0 +1,14 @@
+from policyengine_us.model_api import *
+
+
+class or_erdc_monthly_billed_hours(Variable):
+    value_type = float
+    entity = Person
+    definition_period = MONTH
+    set_input = None
+    unit = "hour"
+    label = "Oregon ERDC hours of care billed for the month"
+    # One million hours is outside the range of a monthly bill and denotes
+    # missing input. Zero is a valid bill.
+    default_value = 1_000_000.0
+    reference = "https://www.oregon.gov/delc/providers/CCLD_Library/CCLD-1039-ERDC-Provider-Guide-EN.pdf#page=35"

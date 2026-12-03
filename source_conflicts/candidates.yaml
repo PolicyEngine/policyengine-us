@@ -12093,6 +12093,31 @@ candidates:
     the statute, and the code follows ORS 316.685(1)(b). The formula subtracts every federal refundable credit except
     the EITC, and gov.irs.credits.refundable lists the section 1341 credit, so that credit reduces the subtraction.
     The worksheet's list conflicts with the statute.
+- id: us-or:erdc-payable-billed-hours
+  program: erdc
+  years:
+    from: 2026
+    type: calendar
+  question: Does Oregon ERDC cap ordinary payable billed hours at 125 percent or 100 percent of authorized hours?
+  sources:
+  - kind: regulation
+    citation: OAR 414-175-0075(6)(b) and (8)(a)(A)
+    url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075
+  - kind: instructions
+    citation: DELC Calculating Payments for ERDC, PTA-1070, pages 1 and 2
+    url: https://www.oregon.gov/delc/providers/CCLD_Library/PTA-1070-Calculating-Payments-for-ERDC-EN.pdf
+  readings:
+    statute: OAR 414-175-0075(8)(a)(A) limits ordinary payable billed hours to 125 percent of the hours authorized.
+    other: DELC instructs providers to report all billed hours and limits payment to 100 percent of authorized hours.
+  example: A certified center in Area A bills 129 hours for a preschooler with 108 authorized hours. At $11 an hour, the rule gives a $1,419 ceiling and the DELC instructions give $1,188.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/or/delc/erdc/rates/or_erdc_maximum_monthly_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11496
+  state: unreviewed
+  note: The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours.
 - id: us-or:federal-tax-subtraction-niit
   program: income-tax
   years:
