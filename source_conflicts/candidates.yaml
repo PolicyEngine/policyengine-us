@@ -18364,6 +18364,7 @@ candidates:
     - policyengine_us/variables/gov/ed/student_loans/standard_repayment/combined_standard_repayment_payment.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10599
+    - https://github.com/PolicyEngine/policyengine-us/pull/11696
   state: ruled
   note: combined_standard_repayment_payment adds standard_repayment_payment and parent_plus_standard_repayment_payment
     where exactly one of federal_student_loan_is_consolidated and federal_parent_plus_loan_is_consolidated is true, so
