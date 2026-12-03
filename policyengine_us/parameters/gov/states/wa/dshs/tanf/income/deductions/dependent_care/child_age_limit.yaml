@@ -1,0 +1,14 @@
+description: Washington applies the cash assistance child age limit below this age without a schooling requirement.
+
+values:
+  1998-09-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Washington cash assistance child age limit without qualifying schooling
+  reference:
+    - title: WAC 388-404-0005(1)(a)
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-404-0005&pdf=true#page=1
+    - title: WSR 98-16-044 - WAC 388-404-0005
+      href: https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm

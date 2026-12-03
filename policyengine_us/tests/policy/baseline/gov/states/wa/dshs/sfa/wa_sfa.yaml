@@ -93,3 +93,31 @@
     # Confirms 2025 coverage (parameter values may differ; the test pins
     # the calculation, not a specific payment-standard amount).
     wa_sfa: 750
+
+- name: Case 9, SFA deducts pre-approval care for a qualifying student.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 40}, employment_income_before_lsr: {2026: 19_200}}
+      student:
+        age: {2026: 20}
+        is_in_secondary_school: {2026: true}
+        wa_cash_assistance_care_student_eligible: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_recipient: {2026-11: true, 2026-12: true}
+        # December repeats the pre-approval payments reported in November.
+        wa_cash_assistance_care_paid_before_approval: {2026-11: 100, 2026-12: 100}
+        wa_cash_assistance_care_provider_eligible: {2026-11: true, 2026-12: true}
+        wa_cash_assistance_care_expense_verified: {2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: {2026-11: false, 2026-12: false}
+        wa_cash_assistance_care_work_hours: {2026-11: 121, 2026-12: 121}
+        # SFA was approved in November. December has no applicant deduction.
+        wa_cash_assistance_care_share: {2026-11: 1, 2026-12: 0}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # $570 - [($1,600 - $500) / 2 - min($100, $175)] = $120.
+    # After approval, $570 - ($1,600 - $500) / 2 = $20.
+    wa_sfa: {2026-11: 120, 2026-12: 20}

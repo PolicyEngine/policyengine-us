@@ -1,0 +1,43 @@
+description: Washington caps the monthly dependent care deduction for an older child or incapacitated adult at these amounts under TANF, SFA, and RCA.
+
+metadata:
+  type: single_amount
+  threshold_unit: hour
+  amount_unit: currency-USD
+  period: month
+  label: Washington TANF dependent care deduction cap for an older child or incapacitated adult
+  reference:
+    - title: WAC 388-450-0170(4)(a)(iii) - Dependent Care Maximum Deductions
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0170&pdf=true#page=1
+    - title: WSR 98-16-044 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm
+    - title: WSR 02-17-030 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2002/19/02-17-030.htm
+    - title: WSR 04-03-051 - WAC 388-450-0170
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2004/03/04-03-051.htm
+
+brackets:
+  - threshold:
+      1998-09-01: 0
+    amount:
+      1998-09-01: 43.75
+      2002-09-12: 50
+      2004-02-15: 43.75
+  - threshold:
+      1998-09-01: 41
+    amount:
+      1998-09-01: 87.5
+      2002-09-12: 100
+      2004-02-15: 87.5
+  - threshold:
+      1998-09-01: 81
+    amount:
+      1998-09-01: 131.25
+      2002-09-12: 150
+      2004-02-15: 131.25
+  - threshold:
+      1998-09-01: 121
+    amount:
+      1998-09-01: 175
+      2002-09-12: 200
+      2004-02-15: 175
