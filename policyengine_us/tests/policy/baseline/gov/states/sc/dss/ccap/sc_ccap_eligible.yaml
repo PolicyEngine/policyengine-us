@@ -1,6 +1,6 @@
 # SC CCAP overall eligibility tests
 # sc_ccap_eligible is SPMUnit, MONTH
-# Combines: income eligible, asset eligible, activity eligible, has eligible child, residency
+# Standard pathway: child eligibility, care hours, income, assets, activity, residency
 
 - name: Case 1, eligible family in SC.
   period: 2025
@@ -14,6 +14,7 @@
       person2:
         age: 5
         is_tax_unit_dependent: true
+        childcare_hours_per_week: 15
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -144,6 +145,7 @@
       person2:
         age: 2
         is_tax_unit_dependent: true
+        childcare_hours_per_week: 15
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -317,3 +319,152 @@
     # Head Start path requires the SAME child to be both enrolled
     # and CCDF-eligible, so unit is ineligible.
     sc_ccap_eligible: false
+
+- name: Standard applicant needs 10 hours of child care per week.
+  period: 2025-11
+  input: &ten_hour_application
+    people:
+      parent: &working_parent_20_hours
+        age: {2022: 28, 2024: 28, 2025: 28}
+        employment_income: {2022: 24_000, 2024: 24_000, 2025: 24_000}
+        weekly_hours_worked: {2022: 20, 2024: 20, 2025: 20}
+      child: &one_year_old_10_hours
+        age: {2022: 1, 2024: 1, 2025: 1}
+        is_tax_unit_dependent: {2022: true, 2024: true, 2025: true}
+        childcare_hours_per_week: {2022: 10, 2024: 10, 2025: 10}
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2022: 12_000, 2024: 12_000, 2025: 12_000}
+        tanf: {2022: 0, 2024: 0, 2025: 0}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2022: SC, 2024: SC, 2025: SC}
+        sc_ccap_geography: {2022: URBAN, 2024: URBAN, 2025: URBAN}
+  output:
+    # 20 work hours >= 15, but 10 care hours < 15 in each month.
+    sc_ccap_activity_eligible: true
+    sc_ccap_eligible: {2022-10: false, 2024-10: false, 2025-01: false, 2025-11: false}
+    sc_ccap: {2022-10: 0, 2024-10: 0, 2025-01: 0, 2025-11: 0}
+
+- name: Standard care eligibility starts at 15 hours per child.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: &working_parent
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 20}
+      child_below:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_day: {2025: 2}
+        childcare_days_per_week: {2025: 7}
+      parent_at: *working_parent
+      child_at:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_day: {2025: 3}
+        childcare_days_per_week: {2025: 5}
+    tax_units:
+      below:
+        members: [parent_below, child_below]
+      at:
+        members: [parent_at, child_at]
+    spm_units:
+      below:
+        members: [parent_below, child_below]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+      at:
+        members: [parent_at, child_at]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+    households:
+      below:
+        members: [parent_below, child_below]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+      at:
+        members: [parent_at, child_at]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output:
+    # 2 * 7 = 14 < 15. 3 * 5 = 15 meets the minimum.
+    # At 15 hours, the $140 weekly rate caps the $1,000 monthly bill
+    # at $140 * 52 / 12 = $606.67, with a $0 copay.
+    sc_ccap_eligible: [false, true]
+    sc_ccap: [0, 606.67]
+
+- name: Reported zero weekly hours do not qualify with attendance.
+  period: 2025-11
+  input:
+    <<: *ten_hour_application
+    people:
+      parent: *working_parent_20_hours
+      child:
+        <<: *one_year_old_10_hours
+        childcare_hours_per_week: {2025: 0}
+        childcare_days_per_week: {2025: 5}
+  output: &no_standard_award
+    # 0 reported weekly hours < 15, so the weekly rate and award are $0.
+    sc_ccap_eligible: false
+    sc_ccap_maximum_weekly_benefit: [0, 0]
+    sc_ccap: 0
+
+- name: Monthly attendance does not make two daily hours eligible.
+  period: 2025-11
+  input:
+    <<: *ten_hour_application
+    people:
+      parent: *working_parent_20_hours
+      child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_day: {2025: 2}
+        childcare_attending_days_per_month: {2025: 22}
+  # Even 2 hours * 7 days = 14 hours < 15, so the award is $0.
+  output: *no_standard_award
+
+- name: TANF Family Plan care can qualify at 10 hours.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *ten_hour_application
+    spm_units:
+      family:
+        members: [parent, child]
+        tanf: {2025: 1_200}
+        is_tanf_enrolled: {2025-11: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+  output:
+    # The TANF Family Plan authorizes 10 hours at the $140 half-time rate.
+    # min($12,000 / 12, $140 * 52 / 12) - $0 TANF copay = $606.67.
+    sc_ccap_eligible: true
+    sc_ccap_maximum_weekly_benefit: [0, 140]
+    sc_ccap_copay: 0
+    sc_ccap: 606.67
+
+- name: A protected 15-hour award continues after a temporary reduction to 10 hours.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *ten_hour_application
+    people:
+      parent:
+        <<: *working_parent_20_hours
+        weekly_hours_worked: {2025: 10}
+      child:
+        <<: *one_year_old_10_hours
+        sc_ccap_protected_care_hours: {2025-11: 15}
+  output:
+    # The prior authorization keeps 15 hours at $140 per week in November.
+    # min($1,000, $140 * 52 / 12) - $0 = $606.67. December has no protection.
+    sc_ccap_eligible: {2025-11: true, 2025-12: false}
+    sc_ccap_maximum_weekly_benefit: {2025-11: [0, 140], 2025-12: [0, 0]}
+    sc_ccap: {2025-11: 606.67, 2025-12: 0}
