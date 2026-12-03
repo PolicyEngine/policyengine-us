@@ -1,0 +1,17 @@
+description: Oregon updates the income standards for Employment Related Day Care in this month each year.
+values:
+  # Zero uses the calculation month through February 2024.
+  2015-01-01: 0
+  2024-03-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Oregon ERDC income standards update month
+  reference:
+    - title: OAR 414-175-0050(1)(b), Income Limits and Copay Amounts
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050
+    - title: DELC 11-2024, effective March 1, 2024, PDF pages 1 and 24
+      href: https://secure.sos.state.or.us/oard/viewReceiptPDF.action?filingRsn=56628#page=24
+    - title: Oregon Eligibility Partnership Transmittal OEP-PT-25-004, PDF pages 1 and 7
+      href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt25004.pdf#page=7
