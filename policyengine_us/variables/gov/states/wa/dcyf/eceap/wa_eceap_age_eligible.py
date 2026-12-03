@@ -5,7 +5,7 @@ class wa_eceap_age_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Age-eligible for Washington ECEAP"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",
@@ -19,6 +19,6 @@ class wa_eceap_age_eligible(Variable):
         # at age 4 and turns 5 mid-year. PolicyEngine evaluates age annually
         # without an Aug-31 anchor, so we take the generous reading and treat
         # ages 3-5 as eligible to capture the mid-year carry-over case.
-        age = person("age", period)
+        age = person("age", period.this_year)
         p = parameters(period).gov.states.wa.dcyf.eceap
         return p.age_range.calc(age)
