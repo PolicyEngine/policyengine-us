@@ -21,7 +21,7 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "transfer period from initial approval under Ohio Admin. Code "
         "5160:1-6-04(E)(8); Oregon's 90-day transfer period with good-cause "
         "extensions under OAR 461-160-0580(3); and Alabama's 12-month "
-        "transfer period under Ala. Admin. Code r. 560-X-25-.16(9)(d)). "
+        "transfer period under Ala. Admin. Code r. 560-X-25-.16(12)). "
         "Eligibility for the transfer window assumes any state procedural "
         "prerequisites are met (such as New Jersey's written intent-to-"
         "transfer attestation under N.J.A.C. 10:71-4.8(a)3, Oregon's intent-"

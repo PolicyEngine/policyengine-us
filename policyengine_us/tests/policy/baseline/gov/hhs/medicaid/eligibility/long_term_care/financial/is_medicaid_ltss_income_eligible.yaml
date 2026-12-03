@@ -2556,6 +2556,18 @@
         taxable_pension_income: {2026: 35_400}
         veterans_benefits: {2026: 1_200}
         medicaid_ltss_va_aid_and_attendance_income: 100
+      al_va_aa_qit_overlap_flagged_fails:
+        # $3,600 pension + $350 VA A&A ($3,950 gross), $950 QIT deposit
+        # containing $350 VA A&A -> flagging exempt overlap yields $3,000
+        # countable (fails $2,982 cap) and prevents double deduction.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_950
+        medicaid_ltss_va_aid_and_attendance_income: 350
+        medicaid_ltss_unearned_income_deposited_to_qit: 950
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 350
       or_partial_qit_rejected:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2620,19 +2632,26 @@
       m4: {members: [al_at_cap]}
       m5: {members: [al_qit_passes]}
       m6: {members: [al_va_aa_annual_fallback]}
-      m7: {members: [or_partial_qit_rejected]}
-      m8: {members: [or_all_income_qit_passes]}
-      m9: {members: [or_qit_withholding_bank_interest_fails]}
-      m10: {members: [or_qit_all_income_including_bank_interest_passes]}
-      m11: {members: [or_bank_interest_excluded]}
-      m12: {members: [or_contract_interest_countable]}
-      m13: {members: [or_va_aa_annual_fallback]}
+      m7: {members: [al_va_aa_qit_overlap_flagged_fails]}
+      m8: {members: [or_partial_qit_rejected]}
+      m9: {members: [or_all_income_qit_passes]}
+      m10: {members: [or_qit_withholding_bank_interest_fails]}
+      m11: {members: [or_qit_all_income_including_bank_interest_passes]}
+      m12: {members: [or_bank_interest_excluded]}
+      m13: {members: [or_contract_interest_countable]}
+      m14: {members: [or_va_aa_annual_fallback]}
     households:
       h_oh:
         members: [oh_at_cap, oh_partial_qit_passes, oh_va_aa_annual_fallback]
         state_code: {2026: OH}
       h_al:
-        members: [al_at_cap, al_qit_passes, al_va_aa_annual_fallback]
+        members:
+          [
+            al_at_cap,
+            al_qit_passes,
+            al_va_aa_annual_fallback,
+            al_va_aa_qit_overlap_flagged_fails,
+          ]
         state_code: {2026: AL}
       h_or:
         members:
@@ -2655,6 +2674,7 @@
         2_982,
         2_900,
         2_950,
+        3_000,
         3_500,
         0,
         3_500,
@@ -2671,6 +2691,7 @@
         true,
         true,
         true,
+        false,
         false,
         true,
         false,

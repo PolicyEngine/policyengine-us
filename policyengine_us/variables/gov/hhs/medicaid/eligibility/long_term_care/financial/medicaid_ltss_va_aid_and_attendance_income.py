@@ -13,7 +13,7 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "included within gross monthly unearned income (either via "
         "medicaid_ltss_reported_gross_unearned_income or via the annual "
         "veterans_benefits fallback in ssi_unearned_income). Under 20 CFR "
-        "416.1103(a)(7), Ohio Admin. Code 5160:1-6-03.1(H)(1)(a), OAR "
+        "416.1103(b)(1), Ohio Admin. Code 5160:1-6-03.1(H)(1)(a), OAR "
         "461-145-0580, and Ala. Admin. Code r. 560-X-25-.10(3), VA Aid and "
         "Attendance payments are excluded from countable income for "
         "institutional Medicaid LTSS eligibility. Any portion also deposited "

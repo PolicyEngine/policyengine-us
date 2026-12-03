@@ -2259,7 +2259,8 @@
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 100_000
       oh_spousal_refusal_passes:
         # OAC 5160:1-6-04(E)(6) / 42 USC 1396r-5(c)(3): applicant with $2,000
-        # own resources and refusing spouse with $200,000 passes on support assignment.
+        # solely owned/titled resources ($5,000 total attributed including
+        # joint balance) and refusing spouse with $200,000 passes on support assignment.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2267,8 +2268,9 @@
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_community_spouse_refusal_exception: true
-        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 202_000
-        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 205_000
+        medicaid_ltss_individual_countable_resources: 5_000
+        oh_medicaid_ltss_solely_owned_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 200_000
       oh_continuing_transfer:
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2317,6 +2319,33 @@
         or_medicaid_ltss_csra_annuity_amount: 60_000
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 48_000
+      or_annuity_capped_at_federal_max:
+        # 42 USC 1396r-5(e)(2)(C), (f)(2)(A): administrative annuity amount
+        # ($200,000) is capped at the $162,660 federal CSRA maximum before a
+        # fair hearing or court order, so $190,000 combined resources fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
+        or_medicaid_ltss_csra_annuity_amount: 200_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 188_000
+      or_support_assignment_passes:
+        # 42 USC 1396r-5(c)(3): Oregon applicant with $2,000 own resources and
+        # $100,000 spouse resources passes when support-assignment exception applies.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 102_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 100_000
       or_continuing_transfer:
         # Active 90-day (or good-cause extended) transfer window with intent to transfer.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2349,6 +2378,30 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 32_532
+      al_readmission_first_period_snapshot:
+        # 42 USC 1396r-5(c)(1)(A) retains the $200,000 first-period snapshot
+        # ($100,000 CSRA) on readmission rather than re-snapshotting lower resources.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 80_000
+      al_support_assignment_passes:
+        # Ala. Admin. Code r. 560-X-25-.16(10)-(11) / 42 USC 1396r-5(c)(3).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 102_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 100_000
       al_continuing_transfer:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2377,11 +2430,15 @@
       m4: {members: [oh_expired_transfer_fails]}
       m5: {members: [or_first_period_snapshot]}
       m6: {members: [or_annuity_csra_passes]}
-      m7: {members: [or_continuing_transfer]}
-      m8: {members: [or_expired_transfer_fails]}
-      m9: {members: [al_initial_floor]}
-      m10: {members: [al_continuing_transfer]}
-      m11: {members: [al_expired_transfer_fails]}
+      m7: {members: [or_annuity_capped_at_federal_max]}
+      m8: {members: [or_support_assignment_passes]}
+      m9: {members: [or_continuing_transfer]}
+      m10: {members: [or_expired_transfer_fails]}
+      m11: {members: [al_initial_floor]}
+      m12: {members: [al_readmission_first_period_snapshot]}
+      m13: {members: [al_support_assignment_passes]}
+      m14: {members: [al_continuing_transfer]}
+      m15: {members: [al_expired_transfer_fails]}
     households:
       h_oh:
         members:
@@ -2397,6 +2454,8 @@
           [
             or_first_period_snapshot,
             or_annuity_csra_passes,
+            or_annuity_capped_at_federal_max,
+            or_support_assignment_passes,
             or_continuing_transfer,
             or_expired_transfer_fails,
           ]
@@ -2405,6 +2464,8 @@
         members:
           [
             al_initial_floor,
+            al_readmission_first_period_snapshot,
+            al_support_assignment_passes,
             al_continuing_transfer,
             al_expired_transfer_fails,
           ]
@@ -2413,16 +2474,36 @@
     medicaid_ltss_csra:
       [
         100_000,
-        101_000,
+        102_500,
         100_000,
         100_000,
         100_000,
         60_000,
+        162_660,
+        51_000,
         60_000,
         60_000,
         32_532,
         100_000,
+        51_000,
+        100_000,
         100_000,
       ]
     medicaid_ltss_csra_resource_eligible:
-      [true, true, true, false, true, true, true, false, true, true, false]
+      [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+      ]

@@ -53,12 +53,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "(medicaid_ltss_csra_resources_awaiting_transfer, capped at the "
         "modeled CSRA) are disregarded during continuing eligibility before "
         "testing the remaining applicant resources against the individual "
-        "limit. In Ohio (Ohio Admin. Code 5160:1-6-04(E)(6)) and Alabama "
-        "(Ala. Admin. Code r. 560-X-25-.16(10)-(11)), setting "
+        "limit. In Ohio (Ohio Admin. Code 5160:1-6-04(E)(6)), Oregon, and "
+        "Alabama (Ala. Admin. Code r. 560-X-25-.16(10)-(11)), setting "
         "medicaid_ltss_community_spouse_refusal_exception to true at initial "
-        "eligibility applies the 42 USC 1396r-5(c)(3) spousal-refusal / "
-        "support-assignment exception, testing only the applicant's own "
-        "resources against the individual limit. Court and "
+        "eligibility applies the 42 USC 1396r-5(c)(3) support-assignment / "
+        "incapacity / undue-hardship exception, testing only the applicant's "
+        "own resources (or solely owned/titled resources in Ohio when "
+        "oh_medicaid_ltss_solely_owned_countable_resources is supplied) "
+        "against the individual limit. Court and "
         "fair-hearing adjustments, resource-hardship overrides, and "
         "detailed state asset exclusions are not modeled."
     )
@@ -150,13 +152,23 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             0,
         )
         continuing_applicant_resources = max_(resources - awaiting_transfer, 0)
-        spousal_refusal_state = (state == states.OH) | (state == states.AL)
+        spousal_refusal_state = (
+            (state == states.OH) | (state == states.OR) | (state == states.AL)
+        )
         spousal_refusal_exception = spousal_refusal_state & person(
             "medicaid_ltss_community_spouse_refusal_exception", period
         )
+        oh_solely_owned = person(
+            "oh_medicaid_ltss_solely_owned_countable_resources", period
+        )
+        refusal_tested_resources = where(
+            (state == states.OH) & (oh_solely_owned >= 0),
+            oh_solely_owned,
+            resources,
+        )
         initial_community_spouse_eligible = where(
             spousal_refusal_exception,
-            resources <= resource_limit,
+            refusal_tested_resources <= resource_limit,
             current_couple_resources <= csra + resource_limit,
         )
         community_spouse_eligible = (assistance_unit_size == 1) & where(

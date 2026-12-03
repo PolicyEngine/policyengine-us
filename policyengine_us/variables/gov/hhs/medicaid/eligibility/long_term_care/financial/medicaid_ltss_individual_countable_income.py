@@ -34,7 +34,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         "560-X-25-.10(3) and .16(2)(e)) evaluate gross income remaining "
         "outside a QIT without SSI disregards or investment exclusions, "
         "excluding Veterans Affairs Aid and Attendance payments reported in "
-        "medicaid_ltss_va_aid_and_attendance_income (20 CFR 416.1103(a)(7)). "
+        "medicaid_ltss_va_aid_and_attendance_income (20 CFR 416.1103(b)(1)). "
         "Oregon evaluates gross income remaining outside a valid all-income "
         "Income Cap Trust after excluding bank-account and security interest "
         "and dividends (OAR 461-145-0030(4), 461-145-0108(1)(a), "

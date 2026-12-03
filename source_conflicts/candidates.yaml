@@ -19749,8 +19749,8 @@ candidates:
     url: https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16
   readings:
     statute: 42 U.S.C. section 1396r-5(c)(1)(A) and (f)(2) anchor the CSRA snapshot at the beginning of the first continuous period of institutionalization and set the CSRA floor at the indexed federal minimum ($32,532 in 2026). Ala. Admin. Code r. 560-X-25-.16(2)(h) also defines Spousal Share as the greater of the Minimum Protected Resource Amount or half of combined countable resources.
-    other: Ala. Admin. Code r. 560-X-25-.16(9)(c)2-4 prints calculation steps that omit the federal minimum floor (yielding $20,000 on a $40,000 snapshot), and .16(3)(i)-(j) and (9)(c)7 provide for later-period assessments after marriage or a 30-day discharge and readmission.
-  example: In 2026, an Alabama couple with $40,000 at first institutionalization receives a $32,532 CSRA under federal statute and .16(2)(h) versus $20,000 under the literal calculation steps in .16(9)(c)2-4.
+    other: Ala. Admin. Code r. 560-X-25-.16(9)(c)2-4 prints calculation steps that omit the federal minimum floor (yielding $20,000 on a $40,000 snapshot), and .16(3)(i)-(j) and (9)(c)7 provide for later-period assessments upon readmission after a 30-day discharge, separately from first marriage occurring during an ongoing stay where no prior community spouse existed.
+  example: In 2026, an Alabama couple with $40,000 at first institutionalization receives a $32,532 CSRA under federal statute and .16(2)(h) versus $20,000 under the literal calculation steps in .16(9)(c)2-4; a readmitted couple with $200,000 at first institutionalization retains its $100,000 spousal share under federal statute.
   pe_us:
     follows: statute
     code:
@@ -19801,8 +19801,8 @@ candidates:
     citation: Or. Admin. R. 461-160-0580(2)(a)
     url: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896
   readings:
-    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and (f)(2) anchor the spousal share snapshot at the beginning of the first continuous period of institutionalization beginning on or after September 30, 1989.
-    other: OAR 461-160-0580(2)(a) computes the resource snapshot as of the first day of the month of the most recent continuous period of care or the date of legal marriage, whichever is later.
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and (f)(2) anchor the spousal share snapshot at the beginning of the first continuous period of institutionalization beginning on or after September 30, 1989 (assuming a community spouse exists under section 1396r-5(h)).
+    other: OAR 461-160-0580(2)(a) computes the resource snapshot as of the first day of the month of the most recent continuous period of care (on readmission) or the date of legal marriage (when first marrying during a stay), whichever is later.
   example: In 2026, an Oregon couple with $200,000 at first institutionalization and $120,000 at readmission receives a $100,000 CSRA under 42 U.S.C. section 1396r-5 (passing $82,000 in current combined resources) versus $60,000 under OAR 461-160-0580(2)(a) (failing $82,000).
   pe_us:
     follows: statute
@@ -19812,3 +19812,79 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Same federal statutory ruling as us-nj:medicaid-ltss-csra-snapshot-period.
+- id: us-or:medicaid-ltss-csra-annuity-above-federal-max
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Oregon's administrative annuity-based CSRA calculation under OAR 461-160-0580(2)(c)(D) and (2)(f)(D) exceed the federal CSRA maximum ($162,660 in 2026) without a fair-hearing determination or court order under 42 U.S.C. section 1396r-5(e)(2)(C) and (f)(2)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(e)(2)(C), (f)(2)(A)(ii)-(iv), and (f)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: regulation
+    citation: Or. Admin. R. 461-160-0580(2)(c)(D) and (2)(f)(D)
+    url: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) caps the ordinary CSRA at the indexed federal maximum ($162,660 in 2026) and permits a higher resource allowance to generate MMMNA income only through a fair-hearing revision under section 1396r-5(e)(2)(C) or a court support order under section 1396r-5(f)(3).
+    other: OAR 461-160-0580(2)(c)(D) and (2)(f)(D) include the cost of a single-premium immediate annuity to bridge an MMMNA shortfall directly in the administrative CSRA calculation without stating the federal maximum cap.
+  example: In 2026, an Oregon couple with a $200,000 qualifying annuity cost and $190,000 in combined resources is capped at the $162,660 federal CSRA maximum before a fair hearing or court order (failing the initial screen), whereas an uncapped administrative calculation would return $200,000 and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11740
+  state: ruled
+  note: Statute-first rule applies. Cap Oregon's administrative annuity-based CSRA at the federal CSRA maximum because medicaid_ltss_csra models allowances before court or fair-hearing revisions.
+- id: us-oh:medicaid-ltss-mmmna-shelter-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Ohio's community spouse MMMNA round qualifying monthly shelter expenses down to whole dollars under Ohio Admin. Code 5160:1-6-07(I)(4)(a)(i)(a), or use actual qualifying shelter expenses to satisfy the federal statutory minimum under 42 U.S.C. section 1396r-5(d)(3)-(4)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-6-07(I)(4)(a)(i)(a)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-07
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) establish a federal minimum MMMNA using actual qualifying community-spouse shelter expenses above 30 percent of 150 percent of FPL.
+    other: Ohio Admin. Code 5160:1-6-07(I)(4)(a)(i)(a) instructs agencies to total and round down community-spouse shelter expenses to the nearest dollar before subtracting the excess shelter standard.
+  example: In July 2026, an Ohio community spouse with $1,000.90 in rent and no utilities receives a federal-minimum MMMNA of $2,894.40 under 42 U.S.C. section 1396r-5(d)(3)-(4) versus $2,893.50 after rounding rent down to $1,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11740
+  state: ruled
+  note: Statute-first rule applies. Rounding shelter expenses down drops the allowance below the federal statutory minimum MMMNA.
+- id: us-oh:medicaid-ltss-csra-snapshot-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Ohio measure the CSRA resource snapshot as of the first day of the month of institutionalization under Ohio Admin. Code 5160:1-6-04(E)(2) or as of the start of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-6-04(E)(2)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) measures the couple's total countable resources as of the beginning of the first continuous period of institutionalization.
+    other: Ohio Admin. Code 5160:1-6-04(E)(2) computes the snapshot as of the first day of the month in which the institutionalized spouse entered a continuous period of institutionalization.
+  example: If a couple spends $20,000 between the first day of the month and mid-month admission, measuring on the first of the month yields a $10,000 higher spousal share than measuring on the admission date.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11740
+  state: ruled
+  note: Statute-first rule applies. The screen consumes the caller-supplied first-period snapshot under 42 U.S.C. section 1396r-5(c)(1)(A) without reconstructing daily intra-month balance changes.

@@ -27,11 +27,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "pre-January 1, 2006 under OAR 461-145-0220(2)(a)) are unmodeled. "
         "Oregon also exempts homes occupied by a dependent relative under "
         "OAR 461-145-0220(2)(a)(B)(i) "
-        "(or_medicaid_ltss_home_occupied_by_dependent_relative) for acute-care "
-        "hospital-only determinations (medicaid_ltss_is_hospital_inpatient); "
-        "under 42 USC 1396p(f) and CMS SMD-14-001, that state exception cannot "
-        "bypass the federal LTSS home-equity payment bar for nursing-facility "
-        "applicants. "
+        "(or_medicaid_ltss_home_occupied_by_dependent_relative) only for "
+        "acute-care-only coverage determinations "
+        "(or_medicaid_ltss_is_acute_care_only_determination); under 42 USC "
+        "1396p(f), CMS SMD-14-001, and Oregon SPA OR-23-0040, that state "
+        "exception cannot bypass the federal LTSS home-equity payment bar "
+        "for nursing-facility or hospital swing-bed LTSS requests. "
         "Elections in other states are unmodeled: equity at or below the "
         "federal minimum passes, because no state may bar payment below "
         "that amount, and higher equity fails closed. This screen is not "
@@ -64,6 +65,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-02.1",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0220",
+        "https://www.medicaid.gov/medicaid/spa/downloads/OR-23-0040.pdf#page=4",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
     )
 
@@ -109,13 +111,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
         applicant_home_equity = max_(home_value - encumbrances, 0) * ownership_share
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
-        # on a valid ownership share. Under 42 USC 1396p(f) and CMS SMD-14-001
-        # p. 5, Oregon's dependent-relative exemption under OAR
-        # 461-145-0220(2)(a)(B)(i) can govern only acute-care-only hospital
-        # determinations and never bypasses the federal LTSS payment bar.
+        # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001
+        # p. 5, and Oregon SPA OR-23-0040 p. 4 (covering hospital swing-bed
+        # NF care), Oregon's dependent-relative exemption under OAR
+        # 461-145-0220(2)(a)(B)(i) requires an explicit acute-care-only
+        # determination and never bypasses the federal LTSS payment bar.
         or_dependent_relative = (
             (state == states.OR)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & person("or_medicaid_ltss_is_acute_care_only_determination", period)
             & person("or_medicaid_ltss_home_occupied_by_dependent_relative", period)
         )
         exception = (

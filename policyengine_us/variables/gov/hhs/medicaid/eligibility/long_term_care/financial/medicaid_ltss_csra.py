@@ -21,7 +21,9 @@ class medicaid_ltss_csra(Variable):
         "560-X-25-.16(2)(h) and (9)). Oregon also includes the qualifying "
         "single-premium immediate annuity cost when greater than the "
         "ordinary allowance (or_medicaid_ltss_csra_annuity_amount; OAR "
-        "461-160-0580(2)(c)(D) and (2)(f)(D)). "
+        "461-160-0580(2)(c)(D) and (2)(f)(D)), capped at the federal CSRA "
+        "maximum before court or fair-hearing revision under 42 USC "
+        "1396r-5(e)(2)(C) and (f)(2)(A). "
         "Florida allocates the flat federal maximum regardless of "
         "snapshot (Fla. Admin. Code Ann. R. 65A-1.712(4)(c) and "
         "65A-1.716(5)(c)1). Colorado establishes the CSRA at initial "
@@ -95,8 +97,9 @@ class medicaid_ltss_csra(Variable):
             max_(snapshot * p.federal.csra.snapshot_share, floor),
             p.federal.csra.maximum,
         )
-        or_annuity_amount = max_(
-            person("or_medicaid_ltss_csra_annuity_amount", period), 0
+        or_annuity_amount = min_(
+            max_(person("or_medicaid_ltss_csra_annuity_amount", period), 0),
+            p.federal.csra.maximum,
         )
         oregon_allowance = max_(modern, or_annuity_amount)
         is_initial = person(
