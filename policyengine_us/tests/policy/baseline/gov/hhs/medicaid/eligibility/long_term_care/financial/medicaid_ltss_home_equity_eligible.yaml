@@ -655,3 +655,46 @@
       h_co: {members: [co_at, co_over], state_code: {2026: CO}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]
+
+- name: Case 18, Ohio, Oregon, and Alabama federal-minimum ($752,000) home-equity limit and Oregon dependent-relative exemption.
+  period: 2026-01
+  input:
+    people:
+      oh_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      oh_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      or_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      or_dependent_relative_pass:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        or_medicaid_ltss_home_occupied_by_dependent_relative: true
+      al_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      al_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [oh_pass]}
+      m2: {members: [oh_fail]}
+      m3: {members: [or_fail]}
+      m4: {members: [or_dependent_relative_pass]}
+      m5: {members: [al_pass]}
+      m6: {members: [al_fail]}
+    households:
+      h_oh:
+        members: [oh_pass, oh_fail]
+        state_code: {2026: OH}
+      h_or:
+        members: [or_fail, or_dependent_relative_pass]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_pass, al_fail]
+        state_code: {2026: AL}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, false, true, true, false]

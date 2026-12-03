@@ -506,3 +506,79 @@
       - UNMODELED
       - UNMODELED
       - UNMODELED
+
+- name: Case 23, Ohio, Oregon, and Alabama institutional pathways and unmodeled fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      oh_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      oh_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      or_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      or_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      al_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      oh_hcbs:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      or_unit_two:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      al_non_abd:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [oh_nf]}
+      m2: {members: [oh_hospital]}
+      m3: {members: [or_nf]}
+      m4: {members: [or_hospital]}
+      m5: {members: [al_nf]}
+      m6: {members: [oh_hcbs]}
+      m7: {members: [or_unit_two]}
+      m8: {members: [al_non_abd]}
+    households:
+      h_oh:
+        members: [oh_nf, oh_hospital, oh_hcbs]
+        state_code: {2026: OH}
+      h_or:
+        members: [or_nf, or_hospital, or_unit_two]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_nf, al_non_abd]
+        state_code: {2026: AL}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED

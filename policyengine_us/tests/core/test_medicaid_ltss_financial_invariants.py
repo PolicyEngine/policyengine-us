@@ -16,7 +16,7 @@ from policyengine_us.system import system
 
 PERIOD = "2026-07"
 YEAR = "2026"
-STATES = ["TX", "DE", "WA", "NJ", "FL", "CO", "CA"]
+STATES = ["TX", "DE", "WA", "NJ", "FL", "CO", "OH", "OR", "AL", "CA"]
 PEOPLE_PER_STATE = 120
 SEED = 9184
 
@@ -379,13 +379,28 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
             >= round(float(co_lowest_ceiling), 2)
             or person["earned_qit"] > 0
         )
+        or_deposited_any = person["earned_qit"] > 0 or person["unearned_qit"] > 0
+        or_invalid_qit = (
+            person["state"] == "OR"
+            and or_deposited_any
+            and round(
+                min(float(person["earned_qit"]), float(person["earned_income"]))
+                + min(float(person["unearned_qit"]), float(person["unearned_income"])),
+                2,
+            )
+            < round(
+                float(person["earned_income"]) + float(person["unearned_income"]), 2
+            )
+        )
         earned_qit = (
             person["earned_qit"]
-            if (has_qit_exception and person["state"] != "CO")
+            if (has_qit_exception and person["state"] != "CO" and not or_invalid_qit)
             else 0
         )
         unearned_qit = (
-            person["unearned_qit"] if (has_qit_exception and not co_invalid_qit) else 0
+            person["unearned_qit"]
+            if (has_qit_exception and not co_invalid_qit and not or_invalid_qit)
+            else 0
         )
         earned = max(person["earned_income"] - earned_qit, 0)
         unearned = max(person["unearned_income"] - unearned_qit, 0)
@@ -859,6 +874,10 @@ def test_special_income_limit_matches_rate_times_ssi_federal_benefit_rate(
         ("NJ", 1): FINANCIAL.nj.special_income_limit.rate(instant) * individual,
         ("FL", 1): FINANCIAL.fl.special_income_limit.rate(instant) * individual,
         ("CO", 1): FINANCIAL.co.special_income_limit.rate(instant) * individual,
+        ("OH", 1): FINANCIAL.oh.special_income_limit.rate(instant) * individual,
+        ("OR", 1): getattr(FINANCIAL, "or").special_income_limit.rate(instant)
+        * individual,
+        ("AL", 1): FINANCIAL.al.special_income_limit.rate(instant) * individual,
     }
     actual = base["medicaid_ltss_special_income_limit"]
     for index, (state, size) in enumerate(
@@ -1297,7 +1316,7 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
     home_min = HOME_EQUITY.minimum_limit(f"{YEAR}-01-01")
     home_max = HOME_EQUITY.limit(f"{YEAR}-01-01")
 
-    for st in ("NJ", "FL", "CO"):
+    for st in ("NJ", "FL", "CO", "OH", "OR", "AL"):
         mask = state == st
         assert (base["medicaid_ltss_financial_pathway"][mask] == "SPECIAL_INCOME").any()
         assert (base["medicaid_ltss_financial_pathway"][mask] == "UNMODELED").any()
@@ -1310,13 +1329,17 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         )
         assert (base["medicaid_ltss_special_income_limit"][mask & ~unit_one] == 0).all()
 
-    nj_spouse = (state == "NJ") & has_spouse
-    expected_nj_csra = np.minimum(
-        np.maximum(column("snapshot")[nj_spouse] / 2, csra_min), csra_max
-    )
-    np.testing.assert_allclose(
-        base["medicaid_ltss_csra"][nj_spouse], expected_nj_csra, rtol=1e-6, atol=0.01
-    )
+    for st in ("NJ", "OH", "OR", "AL"):
+        st_spouse = (state == st) & has_spouse
+        expected_st_csra = np.minimum(
+            np.maximum(column("snapshot")[st_spouse] / 2, csra_min), csra_max
+        )
+        np.testing.assert_allclose(
+            base["medicaid_ltss_csra"][st_spouse],
+            expected_st_csra,
+            rtol=1e-6,
+            atol=0.01,
+        )
 
     fl_spouse = (state == "FL") & has_spouse
     np.testing.assert_allclose(
@@ -1346,7 +1369,14 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         | column("disabled_child")
         | column("hardship")
     )
-    for st, limit in (("NJ", home_max), ("CO", home_max), ("FL", home_min)):
+    for st, limit in (
+        ("NJ", home_max),
+        ("CO", home_max),
+        ("FL", home_min),
+        ("OH", home_min),
+        ("OR", home_min),
+        ("AL", home_min),
+    ):
         mask = state == st
         expected_home = exception[mask] | (valid_share[mask] & (equity[mask] <= limit))
         np.testing.assert_array_equal(

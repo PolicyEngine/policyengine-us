@@ -29,7 +29,14 @@ class medicaid_ltss_individual_countable_income(Variable):
         "DCF ESS §1840.1000). Colorado evaluates gross income remaining "
         "outside a valid Income Trust without SSI exclusions, excluding "
         "long-term care insurance benefit receipts (10 CCR 2505-10 "
-        "§ 8.100.7.A.1 and § 8.100.7.C.3)."
+        "§ 8.100.7.A.1 and § 8.100.7.C.3). Ohio (Ohio Admin. Code "
+        "5160:1-6-03.1(H)(1)) and Alabama (Ala. Admin. Code r. "
+        "560-X-25-.10(3) and .16(2)(e)) evaluate gross income remaining "
+        "outside a QIT without SSI disregards or investment exclusions. "
+        "Oregon evaluates gross income remaining outside a valid all-income "
+        "Income Cap Trust after excluding bank-account and security interest "
+        "and dividends (OAR 461-145-0030(4), 461-145-0108(1)(a), "
+        "461-155-0250(2))."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -43,6 +50,10 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713",
         "https://ffic.myflfamilies.com/manual/1830.pdf#page=35",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0030",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0108",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -81,6 +92,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         )
         florida_excluded = person("fl_medicaid_ltss_excluded_income", period)
         colorado_excluded = person("co_medicaid_ltss_excluded_income", period)
+        oregon_excluded = person("or_medicaid_ltss_excluded_income", period)
         return where(
             state == state.possible_values.DE,
             delaware_budget,
@@ -89,7 +101,8 @@ class medicaid_ltss_individual_countable_income(Variable):
                 - washington_excluded
                 - texas_excluded
                 - florida_excluded
-                - colorado_excluded,
+                - colorado_excluded
+                - oregon_excluded,
                 0,
             ),
         )

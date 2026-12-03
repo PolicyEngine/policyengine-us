@@ -25,7 +25,10 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "its exclusions, so deposits leave Washington income unchanged. "
         "Colorado restricts Income Trust funding to monthly unearned "
         "income under C.R.S. § 15-14-412.7(3), so purported earned-income "
-        "deposits leave Colorado earned income unchanged."
+        "deposits leave Colorado earned income unchanged. Oregon requires "
+        "an Income Cap Trust to contain all of the individual's countable "
+        "income under OAR 461-145-0540(9)(c); partial deposits invalidate "
+        "both streams."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -34,6 +37,8 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://olls.info/crs/crs2026-title-15.htm",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.2",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
     )
 
     def formula(person, period, parameters):
@@ -62,10 +67,14 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         invalid_opening_deposit = person(
             "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
         )
+        or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
         states = state.possible_values
         return where(
-            invalid_opening_deposit | (state == states.WA) | (state == states.CO),
+            invalid_opening_deposit
+            | or_invalid_trust
+            | (state == states.WA)
+            | (state == states.CO),
             income,
             max_(income - deposits - additional_exclusion, 0),
         )

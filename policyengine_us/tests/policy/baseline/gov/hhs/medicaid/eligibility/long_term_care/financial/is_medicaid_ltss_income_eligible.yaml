@@ -2504,3 +2504,94 @@
         false,
         false,
       ]
+
+- name: Case 48, Ohio, Oregon, and Alabama 300% SIL, QIT rules (including Oregon all-income QIT), and Oregon bank/security investment exclusions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      oh_at_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      oh_partial_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      al_at_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      al_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      or_partial_qit_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      or_all_income_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+      or_bank_interest_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_reported_interest_income: 25
+      or_contract_interest_countable:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_reported_interest_income: 25
+        or_medicaid_ltss_countable_interest_and_dividends: 25
+    marital_units:
+      m1: {members: [oh_at_cap]}
+      m2: {members: [oh_partial_qit_passes]}
+      m3: {members: [al_at_cap]}
+      m4: {members: [al_qit_passes]}
+      m5: {members: [or_partial_qit_rejected]}
+      m6: {members: [or_all_income_qit_passes]}
+      m7: {members: [or_bank_interest_excluded]}
+      m8: {members: [or_contract_interest_countable]}
+    households:
+      h_oh:
+        members: [oh_at_cap, oh_partial_qit_passes]
+        state_code: {2026: OH}
+      h_al:
+        members: [al_at_cap, al_qit_passes]
+        state_code: {2026: AL}
+      h_or:
+        members:
+          [
+            or_partial_qit_rejected,
+            or_all_income_qit_passes,
+            or_bank_interest_excluded,
+            or_contract_interest_countable,
+          ]
+        state_code: {2026: OR}
+  output:
+    medicaid_ltss_countable_income:
+      [2_982, 2_900, 2_982, 2_900, 3_500, 0, 2_975, 3_000]
+    is_medicaid_ltss_income_eligible:
+      [true, true, true, true, false, true, true, false]
