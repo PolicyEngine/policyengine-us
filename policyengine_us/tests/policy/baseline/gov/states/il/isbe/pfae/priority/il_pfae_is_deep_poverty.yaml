@@ -13,3 +13,32 @@
     employment_income: 30_000
   output:
     il_pfae_is_deep_poverty: false
+
+- name: Tax unit head's income qualifies the child for deep poverty.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 10_000
+      child:
+        age: 4
+      sibling:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 25_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    # $10,000 ≤ 0.5 × $27,320 = $13,660 < $10,000 + $25,000.
+    il_pfae_is_deep_poverty: [false, true, false]
+    il_pfae_eligible: [false, true, false]
