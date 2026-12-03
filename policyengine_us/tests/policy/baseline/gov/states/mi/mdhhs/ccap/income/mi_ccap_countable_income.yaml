@@ -1,0 +1,25 @@
+- name: Michigan CDC floors nonfarm self-employment and rental losses in June 2024.
+  period: 2024
+  input:
+    state_code: MI
+    employment_income: 42_000
+    self_employment_income: -6_000
+    sstb_self_employment_income: -2_400
+    rental_income: -6_000
+  output:
+    mi_ccap_countable_income:
+      # Before the modeled floor, (42,000 - 6,000 - 2,400 - 6,000) / 12 = 2,300.
+      2024-05: 2_300
+      # BEM 502 p. 3 and BEM 504 p. 4: (42,000 + 0 + 0 + 0) / 12 = 3,500.
+      2024-06: 3_500
+
+- name: Michigan CDC floors ordinary and SSTB nonfarm losses throughout 2026.
+  period: 2026
+  input:
+    state_code: MI
+    employment_income: 50_400
+    self_employment_income: -6_000
+    sstb_self_employment_income: -2_400
+  output:
+    # BEM 502 p. 3: (50,400 + 0 + 0) / 12 = 4,200 each month.
+    mi_ccap_countable_income: {2026-01: 4_200, 2026-09: 4_200, 2026-10: 4_200}
