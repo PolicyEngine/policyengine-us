@@ -8,8 +8,13 @@ class nj_njhps_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.NJ
     reference = (
+        # PDF pages 8-9, 12: Treasury OTA 1332 addendum (Nov 2021), eligibility
+        # criteria (p.8), enhanced schedule bullets (p.9), and Table 2 (p.12).
         "https://www.cms.gov/files/document/1332-ota-methodology-addendum-nj-pass-through.pdf#page=8",
         "https://pub.njleg.gov/bills/2020/AL20/61_.HTM",
+        # DOBI FY2026-2027 budget response, p.4: NJHPS continued to 600% FPL
+        # in 2026 after the enhanced federal credits lapsed.
+        "https://pub.njleg.state.nj.us/publications/budget/governors-budget/2027/dobi_response_2027.pdf#page=4",
     )
     documentation = (
         "A tax unit is eligible for New Jersey Health Plan Savings when the "
