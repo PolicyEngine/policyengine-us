@@ -31,7 +31,6 @@ values:
     - nj_non_refundable_credits  # New Jersey.
     - nm_non_refundable_credits  # New Mexico.
     - ny_non_refundable_credits  # New York.
-    - nyc_non_refundable_credits  # New York City.
     - oh_non_refundable_credits  # Ohio.
     - ok_non_refundable_credits  # Oklahoma.
     - or_non_refundable_credits  # Oregon.
@@ -40,7 +39,7 @@ values:
     - ut_non_refundable_credits  # Utah.
     - va_non_refundable_credits  # Virginia.
     - vt_non_refundable_credits  # Vermont.
-    - wi_non_refundable_credits  # Wisconsin.
+    - wi_non_refundable_credits_claimed  # Wisconsin.
     - wv_non_refundable_credits  # West Virginia.
 
 metadata:

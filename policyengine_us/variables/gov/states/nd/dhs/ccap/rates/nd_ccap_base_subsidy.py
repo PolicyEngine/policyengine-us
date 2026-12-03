@@ -23,7 +23,11 @@ class nd_ccap_base_subsidy(Variable):
         # 400-28-130-15-15) are not modeled: they are a separate provider
         # payment outside the monthly care subsidy, and we don't track whether a
         # provider charges a registration fee or its amount at the moment.
-        maximum_monthly_rate = add(spm_unit, period, ["nd_ccap_state_max_rate"])
+        person = spm_unit.members
+        in_care = person("nd_ccap_child_in_care", period)
+        maximum_monthly_rate = spm_unit.sum(
+            person("nd_ccap_state_max_rate", period) * in_care
+        )
         pre_subsidy_childcare_expenses = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
         )

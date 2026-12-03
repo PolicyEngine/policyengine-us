@@ -11,13 +11,16 @@ shipped exactly this shape for SEPARATE filers (bracket 5 top $541,550
 above bracket 6 top $305,875), worth a flat −$82,486 per
 married-filing-separately filer under TCJA-expiration counterfactuals.
 
-Three code sites carry the same loop and all must clamp together:
-`income_tax_main_rates`, the AMT regular-tax worksheet
-(`regular_tax_before_credits`, taken when the unit has qualified
-dividends or long-term gains), and the `additional_tax_bracket` contrib
-reform's copies of both. Clamping only the first diverges the AMT
-comparator from the corrected main-rates tax and manufactures phantom
-AMT for any affected filer with $1 of preferential income.
+Every code site that runs the schedule must clamp: `income_tax_main_rates`,
+`tax_on_taxable_income_at_main_rates` (the tax on all taxable income,
+which caps the regular tax under section 1(h)(1)), and the
+`additional_tax_bracket` contrib reform's copies of both. The AMT used to
+compare against a second worksheet copy of the schedule, and clamping only
+`income_tax_main_rates` then manufactured phantom AMT for any affected
+filer with $1 of preferential income; Form 6251 line 10 is now
+`regular_tax_before_credits`, the main-rates tax plus the capital gains
+tax. The sites share one loop, `tax_at_main_rates`, which carries the
+clamp.
 
 Note the fixture detail that makes these tests real: situation values
 must be period-keyed (`{"2026": ...}`). An undated `filing_status`
@@ -26,11 +29,14 @@ recomputes the status — SINGLE for a lone adult — silently bypassing
 the SEPARATE-specific reform under test.
 """
 
+import gc
+
 import numpy as np
+import pytest
 
 from policyengine_core.reforms import Reform
 
-from policyengine_us import Simulation
+from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.reforms.additional_tax_bracket.additional_tax_bracket_reform import (
     additional_tax_bracket,
 )
@@ -45,6 +51,12 @@ INVERTED_BRACKET_REFORM = Reform.from_dict(
     },
     country_id="us",
 )
+
+
+@pytest.fixture(scope="module")
+def inverted_bracket_system():
+    """Reuse the read-only reform while each test builds its own household."""
+    return CountryTaxBenefitSystem(reform=INVERTED_BRACKET_REFORM)
 
 
 def separate_filer(employment_income, qualified_dividends=0):
@@ -71,19 +83,24 @@ def test_fixture_actually_creates_a_separate_filer():
     assert sim.calculate("filing_status", 2026).decode_to_str()[0] == ("SEPARATE")
 
 
-def test_zero_income_filer_owes_zero_under_inverted_brackets():
+def test_zero_income_filer_owes_zero_under_inverted_brackets(inverted_bracket_system):
     # Sharpest symptom of the bug: a no-income filer of the affected
     # status owed a flat negative amount.
-    sim = Simulation(reform=INVERTED_BRACKET_REFORM, situation=separate_filer(0))
+    sim = Simulation(
+        tax_benefit_system=inverted_bracket_system, situation=separate_filer(0)
+    )
     assert sim.calculate("income_tax_main_rates", 2026)[0] == 0
+    assert sim.calculate("tax_on_taxable_income_at_main_rates", 2026)[0] == 0
 
 
-def test_low_income_filer_unaffected_by_inversion_above_their_income():
+def test_low_income_filer_unaffected_by_inversion_above_their_income(
+    inverted_bracket_system,
+):
     # Income far below every modified threshold: the inversion must not
     # change the filer's tax at all.
     baseline = Simulation(situation=separate_filer(50_000))
     reformed = Simulation(
-        reform=INVERTED_BRACKET_REFORM, situation=separate_filer(50_000)
+        tax_benefit_system=inverted_bracket_system, situation=separate_filer(50_000)
     )
     base_val = baseline.calculate("income_tax_main_rates", 2026)[0]
     reform_val = reformed.calculate("income_tax_main_rates", 2026)[0]
@@ -91,33 +108,53 @@ def test_low_income_filer_unaffected_by_inversion_above_their_income():
     assert np.isclose(reform_val, base_val)
 
 
-def test_main_rates_never_negative_across_incomes():
-    for income in [0, 10_000, 100_000, 300_000, 500_000, 1_000_000]:
-        sim = Simulation(
-            reform=INVERTED_BRACKET_REFORM, situation=separate_filer(income)
-        )
-        assert sim.calculate("income_tax_main_rates", 2026)[0] >= 0
+def test_main_rates_never_negative_across_incomes(inverted_bracket_system):
+    incomes = [0, 10_000, 100_000, 300_000, 500_000, 1_000_000]
+    situation = {"people": {}, "tax_units": {}, "households": {}}
+    for i, income in enumerate(incomes):
+        person = f"person_{i}"
+        situation["people"][person] = {
+            "age": {"2026": 40},
+            "employment_income": {"2026": income},
+        }
+        situation["tax_units"][f"tu_{i}"] = {
+            "members": [person],
+            "filing_status": {"2026": "SEPARATE"},
+        }
+        situation["households"][f"hh_{i}"] = {
+            "members": [person],
+            "state_code": {"2026": "TX"},
+        }
+    sim = Simulation(tax_benefit_system=inverted_bracket_system, situation=situation)
+    assert np.all(sim.calculate("filing_status", 2026).decode_to_str() == "SEPARATE")
+    taxes = sim.calculate("income_tax_main_rates", 2026)
+    assert len(taxes) == len(incomes)
+    assert np.all(taxes >= 0)
 
 
-def test_amt_comparator_stays_consistent_with_preferential_income():
-    # One dollar of qualified dividends routes the AMT regular-tax
-    # comparison through the duplicate worksheet schedule. If that copy
-    # is not clamped identically, the corrected main-rates tax minus a
-    # still-corrupted comparator manufactures tens of thousands of
-    # dollars of phantom AMT.
+def test_amt_comparator_stays_consistent_with_preferential_income(
+    inverted_bracket_system,
+):
+    # One dollar of qualified dividends brings in the capital gains tax
+    # and its section 1(h)(1) cap at the tax on all taxable income. If
+    # either schedule were not clamped identically, Form 6251 line 10
+    # would diverge from the corrected main-rates tax and manufacture tens
+    # of thousands of dollars of phantom AMT.
     sim = Simulation(
-        reform=INVERTED_BRACKET_REFORM,
+        tax_benefit_system=inverted_bracket_system,
         situation=separate_filer(300_000, qualified_dividends=1),
     )
     amt = sim.calculate("alternative_minimum_tax", 2026)[0]
     main = sim.calculate("income_tax_main_rates", 2026)[0]
     before_credits = sim.calculate("income_tax_before_credits", 2026)[0]
+    regular = sim.calculate("regular_tax_before_credits", 2026)[0]
     assert amt == 0
     assert main > 0
     assert abs(before_credits - main) < 2  # only the $1 dividend's tax
+    assert before_credits == pytest.approx(regular)
 
 
-def test_mixed_statuses_only_the_separate_row_responds():
+def test_mixed_statuses_only_the_separate_row_responds(inverted_bracket_system):
     def four_status_situation():
         statuses = {
             "single": "SINGLE",
@@ -143,7 +180,7 @@ def test_mixed_statuses_only_the_separate_row_responds():
 
     baseline = Simulation(situation=four_status_situation())
     reformed = Simulation(
-        reform=INVERTED_BRACKET_REFORM, situation=four_status_situation()
+        tax_benefit_system=inverted_bracket_system, situation=four_status_situation()
     )
     statuses = baseline.calculate("filing_status", 2026).decode_to_str()
     base = baseline.calculate("income_tax_main_rates", 2026)
@@ -159,15 +196,14 @@ def test_mixed_statuses_only_the_separate_row_responds():
 
 
 def test_shipped_additional_tax_bracket_reform_is_clamped():
-    # The contrib reform replaces both bracket loops and its parameter
-    # tree still carries the expiration projection's inverted SEPARATE
-    # thresholds (bracket 5 top 541,550 above bracket 6 top 305,875),
-    # so it must clamp too: before the fix a zero-income 2026 MFS filer
-    # owed a flat −$82,486 under this shipped reform. The reform's
-    # user-supplied extra bracket is filled as in its own yaml tests;
-    # brackets 1–6 stay at the shipped (inverted) values.
+    # Inject a SEPARATE bracket-5 top of 541,550 above bracket 6's 305,875
+    # to exercise the contrib reform's shared bracket clamp. Fill the
+    # user-supplied extra bracket as in the reform's YAML tests.
     fill_extra_bracket = Reform.from_dict(
         {
+            "gov.contrib.additional_tax_bracket.bracket.thresholds.5.SEPARATE": {
+                "2026-01-01.2026-12-31": 541_550
+            },
             "gov.contrib.additional_tax_bracket.bracket.thresholds.7.SEPARATE": {
                 "2026-01-01.2026-12-31": 800_000
             },
@@ -185,3 +221,19 @@ def test_shipped_additional_tax_bracket_reform_is_clamped():
     before_credits = sim.calculate("income_tax_before_credits", 2026)[0]
     assert main == 0
     assert before_credits == 0
+    del sim
+    gc.collect()
+
+    # A zero-income filer owes nothing under any non-negative loop, so also
+    # check a filer inside the inverted band. Clamped, bracket 6 is empty and
+    # 151,625-400,000 is all taxed at bracket 5's 33%: 115,896.25. Without
+    # the inversion the tax is 122,810.50, and an unclamped loop gives yet
+    # another figure.
+    situation = separate_filer(0)
+    situation["tax_units"]["tu"]["taxable_income"] = {"2026": 400_000}
+    sim = Simulation(
+        reform=(fill_extra_bracket, additional_tax_bracket), situation=situation
+    )
+    assert sim.calculate("income_tax_main_rates", 2026)[0] == pytest.approx(
+        115_896.25, abs=0.01
+    )

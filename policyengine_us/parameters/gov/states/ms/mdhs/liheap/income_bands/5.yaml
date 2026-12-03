@@ -1,0 +1,42 @@
+description: Mississippi sets these income bands for an eligible household of 5 members under the Low Income Home Energy Assistance Program.
+brackets:
+  - threshold:
+      2025-10-01: -.inf
+    amount:
+      2025-10-01: 1
+  - threshold:
+      2025-10-01: 9_413
+      2026-10-01: 9_670
+    amount:
+      2025-10-01: 2
+  - threshold:
+      2025-10-01: 18_825
+      2026-10-01: 19_340
+    amount:
+      2025-10-01: 3
+  - threshold:
+      2025-10-01: 28_238
+      2026-10-01: 29_010
+    amount:
+      2025-10-01: 4
+  - threshold:
+      2025-10-01: 37_650
+      2026-10-01: 38_680
+    amount:
+      2025-10-01: 5
+  - threshold:
+      2025-10-01: 47_063
+      2026-10-01: 48_350
+    amount:
+      2025-10-01: 6
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  amount_unit: /1
+  period: year
+  label: Mississippi LIHEAP income bands for household size 5
+  reference:
+    - title: Mississippi FY2026 benefit matrix, household size 5, page 2
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/MS_BenefitMatrix_Heat-Cool_2026.pdf#page=2
+    - title: "Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix, household size 5 #page 49-50"
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=49

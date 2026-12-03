@@ -9,18 +9,14 @@ class mn_renters_credit_household_income(Variable):
     definition_period = YEAR
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0693",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1rent-25.pdf",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1rent-25.pdf",
     )
     defined_for = StateCode.MN
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mn.tax.income
         minimum_age = p.credits.renters.age_threshold
-        filing_status = tax_unit("filing_status", period)
-        separate = filing_status == filing_status.possible_values.SEPARATE
-        household_agi = tax_unit.spm_unit("mn_renters_credit_household_agi", period) + (
-            tax_unit("spouse_separate_adjusted_gross_income", period) * separate
-        )
+        household_agi = tax_unit("mn_renters_credit_household_agi", period)
         exemption_amount = p.exemptions.amount
 
         people = tax_unit.members

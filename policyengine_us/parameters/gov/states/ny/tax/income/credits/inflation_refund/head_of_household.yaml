@@ -1,4 +1,8 @@
-description: New York provides the following inflation refund amount for head of household filers, modeled in tax year 2023 based on adjusted gross income.
+description: >-
+  New York provides the following inflation refund amount for head of household filers,
+  modeled in tax year 2023 based on adjusted gross income. The refund was paid in 2025;
+  PolicyEngine attributes it to eligibility tax year 2023, determined from the 2023
+  return.
 metadata:
   type: single_amount
   threshold_unit: currency-USD
@@ -9,7 +13,7 @@ metadata:
     - title: New York Tax Law § 606(qqq)(3)(b) – Inflation refund credit
       href: https://www.nysenate.gov/legislation/laws/TAX/606#QQQ
     - title: 2025 NYS inflation refund checks (eligibility based on 2023 returns)
-      href: https://www.tax.ny.gov/pit/inflation-refund-checks.htm
+      href: https://web.archive.org/web/20260617073750/https://www.tax.ny.gov/pit/inflation-refund-checks.htm
 brackets:
   - threshold:
       2023-01-01: -.inf
