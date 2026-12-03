@@ -1,3 +1,26 @@
+## [2.162.4] - 2026-12-03
+
+### Fixed
+
+- Corrected the refundable Child Tax Credit payroll subtotal from 2017 and accounted for unreported Medicare wages and tips when supplied.
+- Corrected the federal and state split for Qualified Medicare Beneficiary and Specified Low-Income Medicare Beneficiary costs using each month's regular FMAP and the temporary FFCRA increases through December 2023. FY 2027 regular rates are tracked in #10891.
+
+
+## [2.162.3] - 2026-12-03
+
+### Fixed
+
+- Include DC General Assistance for Children in baseline and reform SPM unit benefits and in household state benefits.
+
+
+## [2.162.2] - 2026-12-03
+
+### Fixed
+
+- Without Form 2555 inputs, the foreign earned income exclusion uprates every tax unit's amount directly from one shared, supplied input period. It uses the latest earlier period visible to the active branch. If periods start together, it uses the one that ends later.
+- SSI state supplements honor Medicaid enrollment through a supplied SNAP or TANF community engagement exclusion, regardless of calculation order. When the exclusion needs to be calculated, the supplement's Medicaid calculation avoids the SNAP dependency.
+
+
 ## [2.162.1] - 2026-12-01
 
 ### Changed
