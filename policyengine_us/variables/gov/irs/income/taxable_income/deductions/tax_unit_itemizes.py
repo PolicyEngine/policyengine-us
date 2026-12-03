@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
+from policyengine_us.tools.state_itemization import (
+    joint_federal_itemizes,
+    joint_itemization_is_enabled,
+)
 
 
 class tax_unit_itemizes(Variable):
@@ -10,6 +15,10 @@ class tax_unit_itemizes(Variable):
     definition_period = YEAR
 
     def formula(tax_unit, period, parameters):
+        if joint_itemization_is_enabled(period, parameters):
+            return joint_federal_itemizes(
+                tax_unit("tax_unit_joint_itemization", period)
+            )
         p = parameters(period).gov.irs
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:
@@ -81,10 +90,20 @@ class tax_unit_itemizes(Variable):
             # deduction comparison. This matches the non-branching path below and
             # the IRS / TaxAct / TAXSIM-comparison default of itemizing whenever
             # itemized deductions exceed the standard deduction.
-            return where(
-                federal_tax_equal,
-                itemized_deductions > standard_deduction,
-                tax_liability_if_itemizing < tax_liability_if_not_itemizing,
+            return apply_partial_input(
+                tax_unit,
+                period,
+                "tax_unit_itemizes",
+                where(
+                    federal_tax_equal,
+                    itemized_deductions > standard_deduction,
+                    tax_liability_if_itemizing < tax_liability_if_not_itemizing,
+                ),
             )
         # determine federal itemization behavior by comparing deductions
-        return itemized_deductions > standard_deduction
+        return apply_partial_input(
+            tax_unit,
+            period,
+            "tax_unit_itemizes",
+            itemized_deductions > standard_deduction,
+        )

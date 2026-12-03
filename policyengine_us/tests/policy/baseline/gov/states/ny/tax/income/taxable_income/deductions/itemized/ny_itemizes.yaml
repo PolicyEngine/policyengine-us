@@ -20,7 +20,7 @@
   output:
     ny_itemizes: false
 
-- name: Case 3, not itemzies. 
+- name: Case 3, NY itemizes independently of the federal method.
   period: 2021
   absolute_error_margin: 0
   input:
@@ -29,4 +29,5 @@
     ny_itemized_deductions: 500
     state_code: NY
   output:
-    ny_itemizes: false
+    # NY itemizes $500 because it exceeds the $300 state standard.
+    ny_itemizes: true

@@ -66,6 +66,17 @@
     hi_itemized_deductions_eligible: true
     hi_itemizes: true
 
+- name: Head of household itemization starts above the updated regular standard
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: HEAD_OF_HOUSEHOLD
+    hi_itemized_deductions: 6_425
+  output:
+    hi_standard_deduction: 6_424
+    hi_itemized_deductions_eligible: true
+    hi_itemizes: true
+
 - name: Separate filer required to itemize on Hawaii's return may deduct less than the usual threshold
   period: 2025
   input:
@@ -274,3 +285,65 @@
     standard_deduction_worksheet_earned_income: 5_000
     hi_standard_deduction: 4_400
     hi_deductions: 4_400
+
+- name: A Hawaii resident can use the shared election to take the state standard deduction
+  period: 2025
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    hi_itemized_deductions: 7_000
+    state_deduction_method: STANDARD
+  output:
+    # The filer elects the $4,400 standard deduction.
+    hi_itemizes_effective: false
+    hi_deductions: 4_400
+
+- name: The joint calculation accepts a filed Hawaii itemized deduction below the standard
+  period: 2025
+  input:
+    gov.simulation.joint_federal_state_itemization: true
+    state_code: HI
+    filing_status: SINGLE
+    age: 40
+    employment_income: 30_000
+    hi_itemized_deductions: 1_000
+    state_deduction_method: ITEMIZED
+  output:
+    tax_unit_itemizes: false
+    hi_itemizes_effective: true
+    hi_deductions: 1_000
+
+- name: A filed Hawaii election applies to one tax unit and mandatory itemization still controls
+  period: 2025
+  input:
+    gov.simulation.joint_federal_state_itemization: true
+    people:
+      first_filer:
+        age: 40
+        employment_income: 30_000
+      second_filer:
+        age: 40
+        employment_income: 30_000
+    tax_units:
+      required_filer:
+        members: [first_filer]
+        filing_status: SEPARATE
+        hi_required_to_itemize: true
+        hi_itemizes: false
+        hi_itemized_deductions: 275
+      other_filer:
+        members: [second_filer]
+        filing_status: SINGLE
+        hi_itemized_deductions: 7_000
+    households:
+      first_household:
+        members: [first_filer]
+        state_code: HI
+      second_household:
+        members: [second_filer]
+        state_code: HI
+  output:
+    hi_itemizes: [false, true]
+    hi_itemizes_effective: [true, true]
+    state_deduction_method: [ITEMIZED, ITEMIZED]
+    hi_deductions: [275, 7_000]

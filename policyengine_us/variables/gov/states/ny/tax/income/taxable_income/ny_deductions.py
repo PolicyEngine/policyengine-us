@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 
+from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
+    ny_uses_itemized_deductions,
+)
+
 
 class ny_deductions(Variable):
     value_type = float
@@ -14,4 +18,13 @@ class ny_deductions(Variable):
         return max_(
             tax_unit("ny_itemized_deductions", period),
             tax_unit("ny_standard_deduction", period),
+        )
+
+    def formula_2018(tax_unit, period, parameters):
+        itemized = tax_unit("ny_itemized_deductions", period)
+        standard = tax_unit("ny_standard_deduction", period)
+        return where(
+            ny_uses_itemized_deductions(tax_unit, period, parameters),
+            max_(itemized, standard),
+            standard,
         )

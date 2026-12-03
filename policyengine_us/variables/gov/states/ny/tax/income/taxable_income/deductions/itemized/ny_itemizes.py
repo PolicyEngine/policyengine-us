@@ -1,11 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.itemization_inputs import apply_partial_input
+from policyengine_us.tools.state_itemization import (
+    joint_itemization_is_enabled,
+    state_itemization_uses_itemized,
+)
 
 
 class ny_itemizes(Variable):
     value_type = bool
     entity = TaxUnit
     label = "Itemizes New York deductions"
-    documentation = "Tax units who itemize their federal deductions can opt to itemize their New York deductions. However, if a standard deduction causes a lower tax liability, they must choose that."
+    documentation = (
+        "New York allows an independent state election from 2018. Under Tax "
+        "Law section 613 the department recomputes a smaller itemized "
+        "deduction using the standard deduction."
+    )
     definition_period = YEAR
     defined_for = StateCode.NY
     reference = "https://www.nysenate.gov/legislation/laws/TAX/613"
@@ -14,4 +23,29 @@ class ny_itemizes(Variable):
         federal_itemizes = tax_unit("tax_unit_itemizes", period)
         standard_deduction = tax_unit("ny_standard_deduction", period)
         itemized_deductions = tax_unit("ny_itemized_deductions", period)
-        return federal_itemizes & (itemized_deductions >= standard_deduction)
+        itemizes = federal_itemizes & (itemized_deductions >= standard_deduction)
+        return apply_partial_input(tax_unit, period, "ny_itemizes", itemizes)
+
+    def formula_2018(tax_unit, period, parameters):
+        standard = tax_unit("ny_standard_deduction", period)
+        itemized = tax_unit("ny_itemized_deductions", period)
+        method = tax_unit("state_deduction_method", period)
+        elects_itemized = state_itemization_uses_itemized(method, True)
+        elects_itemized = apply_partial_input(
+            tax_unit, period, "ny_itemizes", elects_itemized
+        )
+        return elects_itemized & (itemized >= standard)
+
+
+def ny_uses_itemized_deductions(tax_unit, period, parameters):
+    itemizes = tax_unit("ny_itemizes", period)
+    if period.start.year < 2018:
+        return itemizes
+    if not joint_itemization_is_enabled(period, parameters):
+        method = tax_unit("state_deduction_method", period)
+        itemizes = state_itemization_uses_itemized(method, itemizes)
+    # A filed election can bypass the variable's formula.
+    return itemizes & (
+        tax_unit("ny_itemized_deductions", period)
+        >= tax_unit("ny_standard_deduction", period)
+    )

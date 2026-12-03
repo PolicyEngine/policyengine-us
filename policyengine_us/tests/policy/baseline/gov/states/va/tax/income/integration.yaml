@@ -140,10 +140,17 @@
       household:
         members: [person1, person2, person3, person4]
         state_fips: 51  # VA
-  output:  # expected results from patched TAXSIM35 2024-05-07 version
-    va_reduced_itemized_deductions: 37_049.81
-    va_itemized_deductions: 37_049.81
-    va_income_tax: 18175.545
+  output:
+    # Schedule A: $24,000 of property tax + $14,000 of interest +
+    # $10,000 of capped income taxes. The limitation is
+    # 3% x ($365,822.79 - $334,150) = $950.18. The fraction
+    # $950.18 / $48,000 rounds to .020, so line 18 subtracts $9,800.
+    # $48,000 - $950.18 - $9,800 = $37,249.82.
+    va_reduced_itemized_deductions: 37_249.82
+    va_itemized_deductions: 37_249.82
+    # Taxable income is $365,822.79 - $37,249.82 - 4 x $930 = $324,852.97.
+    # Tax is $720 + 5.75% x ($324,852.97 - $17,000) - $257.50.
+    va_income_tax: 18_164.05
 
 - name: MFJ both age 70 - Social Security recipient spouse does not trigger Spouse Tax Adjustment
   # Regression test for https://github.com/PolicyEngine/policyengine-us/issues/8743.
