@@ -1,0 +1,1 @@
+Corrected Missouri Temporary Assistance's grant and standard-of-need calculations for the per-earner two-thirds earnings disregard, including its 12-month limit, employment and reinstatement rules, and the need test's treatment of business losses.
