@@ -50,6 +50,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=3",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.2",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
+        "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
         "https://www.medicaid.alabama.gov/documents/9.0_Resources/9.4_Forms_Library/9.4.1_Applicant-Recipient_Forms/9.4.1_Form_262_QIT_Packet.pdf#page=2",
     )
 

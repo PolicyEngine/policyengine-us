@@ -19611,23 +19611,26 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Same federal statutory ruling as us-nj:medicaid-ltss-csra-snapshot-period.
-- id: us-or:medicaid-ltss-csra-annuity-above-federal-max
+- id: us-or:medicaid-ltss-csra-annuity-administrative
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Can Oregon's administrative annuity-based CSRA calculation under OAR 461-160-0580(2)(c)(D) and (2)(f)(D) exceed the federal CSRA maximum ($162,660 in 2026) without a fair-hearing determination or court order under 42 U.S.C. section 1396r-5(e)(2)(C) and (f)(2)(A)?
+  question: Can Oregon's administrative annuity-based CSRA calculation under OAR 461-160-0580(2)(c)(D) and (2)(f)(D) raise the initial pre-hearing CSRA above Oregon's State Plan minimum and statutory spousal share without a fair-hearing determination or court order under 42 U.S.C. section 1396r-5(e)(2)(C) and (f)(2)(A)?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(e)(2)(C), (f)(2)(A)(ii)-(iv), and (f)(3)
+    citation: 42 U.S.C. section 1396r-5(e)(2)(C), (f)(2)(A)(i)-(iv), and (f)(3)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
   - kind: regulation
     citation: Or. Admin. R. 461-160-0580(2)(c)(D) and (2)(f)(D)
     url: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896
+  - kind: guidance
+    citation: Oregon Medicaid State Plan, page 307
+    url: https://www.oregon.gov/oha/HSD/Medicaid-Policy/StatePlans/Medicaid-State-Plan.pdf#page=307
   readings:
-    statute: 42 U.S.C. section 1396r-5(f)(2)(A) caps the ordinary CSRA at the indexed federal maximum ($162,660 in 2026) and permits a higher resource allowance to generate MMMNA income only through a fair-hearing revision under section 1396r-5(e)(2)(C) or a court support order under section 1396r-5(f)(3).
-    other: OAR 461-160-0580(2)(c)(D) and (2)(f)(D) include the cost of a single-premium immediate annuity to bridge an MMMNA shortfall directly in the administrative CSRA calculation without stating the federal maximum cap.
-  example: In 2026, an Oregon couple with a $200,000 qualifying annuity cost and $190,000 in combined resources is capped at the $162,660 federal CSRA maximum before a fair hearing or court order (failing the initial screen), whereas an uncapped administrative calculation would return $200,000 and pass.
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) sets the initial pre-hearing CSRA at the greater of the state-elected minimum ($32,532 in 2026) or half the first-period snapshot capped at $162,660, and permits an upward resource revision to bridge a community-spouse MMMNA income shortfall only via a fair-hearing decision under section 1396r-5(e)(2)(C) or a court order under section 1396r-5(f)(3).
+    other: OAR 461-160-0580(2)(c)(D) and (2)(f)(D) list the single-premium immediate annuity cost to bridge an MMMNA shortfall directly in the administrative CSRA calculation without requiring a fair hearing or applying the $162,660 cap.
+  example: In 2026, an Oregon couple with a $50,000 snapshot and $50,000 in current combined resources receives a $32,532 initial pre-hearing CSRA under 42 U.S.C. section 1396r-5 and Oregon's State Plan (leaving $17,468 countable against the $2,000 limit and failing initial eligibility before any fair hearing), whereas an administrative $60,000 annuity allowance would pass.
   pe_us:
     follows: statute
     code:
@@ -19635,7 +19638,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
-  note: Statute-first rule applies. Cap Oregon's administrative annuity-based CSRA at the federal CSRA maximum because medicaid_ltss_csra models allowances before court or fair-hearing revisions.
+  note: Statute-first rule applies. Apply the statutory initial calculation before any fair-hearing revision or court order; court and fair-hearing CSRA revisions remain unmodeled.
 - id: us-oh:medicaid-ltss-mmmna-shelter-rounding
   program: medicaid-ltss
   years:
@@ -19666,17 +19669,17 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Ohio measure the CSRA resource snapshot as of the first day of the month of institutionalization under Ohio Admin. Code 5160:1-6-04(E)(2) or as of the start of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)?
+  question: Does Ohio measure the CSRA resource snapshot as of the first day of the month of institutionalization under Ohio Admin. Code 5160:1-6-04(E)(4)(a)(i)-(ii) or as of the start of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(c)(1)(A)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1
   - kind: regulation
-    citation: Ohio Admin. Code 5160:1-6-04(E)(2)
+    citation: Ohio Admin. Code 5160:1-6-04(E)(4)(a)(i)-(ii)
     url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04
   readings:
     statute: 42 U.S.C. section 1396r-5(c)(1)(A) measures the couple's total countable resources as of the beginning of the first continuous period of institutionalization.
-    other: Ohio Admin. Code 5160:1-6-04(E)(2) computes the snapshot as of the first day of the month in which the institutionalized spouse entered a continuous period of institutionalization.
+    other: Ohio Admin. Code 5160:1-6-04(E)(4)(a)(i)-(ii) computes the snapshot as of the first day of the month in which the institutionalized spouse entered a continuous period of institutionalization.
   example: If a couple spends $20,000 between the first day of the month and mid-month admission, measuring on the first of the month yields a $10,000 higher spousal share than measuring on the admission date.
   pe_us:
     follows: statute

@@ -2306,9 +2306,10 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 80_000
-      or_annuity_csra_passes:
-        # OAR 461-160-0580(2)(c)(D), (2)(f)(D): $60,000 qualifying annuity cost
-        # overrides $32,532 ordinary floor and passes $50,000 current resources.
+      or_initial_floor_pre_hearing_fails:
+        # 42 USC 1396r-5(f)(2)(A) & Oregon State Plan p. 307: on a $50,000
+        # snapshot, the initial pre-hearing CSRA is Oregon's $32,532 floor
+        # (leaving $17,468 countable against $2,000 -> fails before any fair hearing).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2316,23 +2317,8 @@
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
-        or_medicaid_ltss_csra_annuity_amount: 60_000
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 48_000
-      or_annuity_capped_at_federal_max:
-        # 42 USC 1396r-5(e)(2)(C), (f)(2)(A): administrative annuity amount
-        # ($200,000) is capped at the $162,660 federal CSRA maximum before a
-        # fair hearing or court order, so $190,000 combined resources fails.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_has_community_spouse: true
-        medicaid_ltss_is_initial_eligibility_determination: true
-        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
-        or_medicaid_ltss_csra_annuity_amount: 200_000
-        medicaid_ltss_individual_countable_resources: 2_000
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: 188_000
       or_support_assignment_passes:
         # 42 USC 1396r-5(c)(3): Oregon applicant with $2,000 own resources and
         # $100,000 spouse resources passes when support-assignment exception applies.
@@ -2429,16 +2415,15 @@
       m3: {members: [oh_continuing_transfer]}
       m4: {members: [oh_expired_transfer_fails]}
       m5: {members: [or_first_period_snapshot]}
-      m6: {members: [or_annuity_csra_passes]}
-      m7: {members: [or_annuity_capped_at_federal_max]}
-      m8: {members: [or_support_assignment_passes]}
-      m9: {members: [or_continuing_transfer]}
-      m10: {members: [or_expired_transfer_fails]}
-      m11: {members: [al_initial_floor]}
-      m12: {members: [al_readmission_first_period_snapshot]}
-      m13: {members: [al_support_assignment_passes]}
-      m14: {members: [al_continuing_transfer]}
-      m15: {members: [al_expired_transfer_fails]}
+      m6: {members: [or_initial_floor_pre_hearing_fails]}
+      m7: {members: [or_support_assignment_passes]}
+      m8: {members: [or_continuing_transfer]}
+      m9: {members: [or_expired_transfer_fails]}
+      m10: {members: [al_initial_floor]}
+      m11: {members: [al_readmission_first_period_snapshot]}
+      m12: {members: [al_support_assignment_passes]}
+      m13: {members: [al_continuing_transfer]}
+      m14: {members: [al_expired_transfer_fails]}
     households:
       h_oh:
         members:
@@ -2453,8 +2438,7 @@
         members:
           [
             or_first_period_snapshot,
-            or_annuity_csra_passes,
-            or_annuity_capped_at_federal_max,
+            or_initial_floor_pre_hearing_fails,
             or_support_assignment_passes,
             or_continuing_transfer,
             or_expired_transfer_fails,
@@ -2478,8 +2462,7 @@
         100_000,
         100_000,
         100_000,
-        60_000,
-        162_660,
+        32_532,
         51_000,
         60_000,
         60_000,
@@ -2495,7 +2478,6 @@
         true,
         true,
         false,
-        true,
         true,
         false,
         true,

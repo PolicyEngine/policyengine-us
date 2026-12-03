@@ -706,7 +706,7 @@
         medicaid_ltss_home_market_value: 750_000
         medicaid_ltss_home_ownership_share: 1
       oh_non_abd_child_eligible:
-        # OAC 5160:1-6-03.1(B) & SPA OH-24-0013 p. 50: non-ABD institutional
+        # OAC 5160:1-6-03.1(B) & SPA OH-24-0013 p. 51: non-ABD institutional
         # child passes the composite financial threshold screen.
         age: {2026: 17}
         medicaid_ltss_setting: INSTITUTIONAL
