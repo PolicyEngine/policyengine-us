@@ -19709,3 +19709,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11731
   state: ruled
   note: Statute-first rule applies. Exact 42 U.S.C. section 1396r-5(d)(3)-(4) arithmetic matches the text of both federal statute and state regulations.
+- id: us-al:medicaid-ltss-mmmna-excess-shelter-allowance
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Alabama's community spouse minimum monthly maintenance needs allowance include the federal excess shelter allowance above 30 percent of 150 percent of FPL?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: regulation
+    citation: Ala. Admin. Code r. 560-X-25-.16(7)
+    url: https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4) require every state that does not pay the flat federal maximum MMMNA to add an excess shelter allowance for shelter expenses exceeding 30 percent of the 150 percent FPL base, capped at the federal maximum.
+    other: Ala. Admin. Code r. 560-X-25-.16(7) describes only the 150 percent FPL base standard without printing the excess shelter allowance step in the rule text.
+  example: In July 2026, an Alabama community spouse with $1,000 in monthly shelter expenses receives an MMMNA of $2,893.50 under federal statutory arithmetic versus $2,705.00 without the excess shelter allowance.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11740
+  state: ruled
+  note: Statute-first rule applies. Federal MCCA mandates the excess shelter allowance for non-flat-maximum states under 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4).

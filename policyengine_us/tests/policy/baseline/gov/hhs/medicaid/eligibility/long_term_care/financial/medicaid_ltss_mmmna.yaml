@@ -461,3 +461,46 @@
       h_co: {members: [co_jul_cap], state_code: {2026: CO}}
   output:
     medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.5]
+
+- name: Case 12, Ohio, Oregon, and Alabama federal-formula MMMNA in July 2026.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      oh_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      or_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      al_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [oh_spouse]}
+      m2: {members: [or_spouse]}
+      m3: {members: [al_spouse]}
+    households:
+      h_oh:
+        members: [oh_spouse]
+        state_code: {2026: OH}
+      h_or:
+        members: [or_spouse]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_spouse]
+        state_code: {2026: AL}
+  output:
+    medicaid_ltss_mmmna: [2_893.5, 2_893.5, 2_893.5]

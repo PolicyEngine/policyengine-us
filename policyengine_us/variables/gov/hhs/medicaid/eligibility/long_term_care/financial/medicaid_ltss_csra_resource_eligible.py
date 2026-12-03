@@ -74,6 +74,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://ffic.myflfamilies.com/manual/1630.pdf#page=16",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-3-05.1",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0015",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0580",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -87,8 +93,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         ssi_resource_limit = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         texas_or_delaware = (state == states.TX) | (state == states.DE)
-        nj_fl_or_co = (state == states.NJ) | (state == states.FL) | (state == states.CO)
-        individual_ssi_resource_state = texas_or_delaware | nj_fl_or_co
+        transfer_window_state = (
+            (state == states.NJ)
+            | (state == states.FL)
+            | (state == states.CO)
+            | (state == states.OH)
+            | (state == states.OR)
+            | (state == states.AL)
+        )
+        individual_ssi_resource_state = texas_or_delaware | transfer_window_state
         resource_limit = select(
             [
                 individual_ssi_resource_state & (assistance_unit_size == 1),
@@ -120,7 +133,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             csra,
         )
         awaiting_transfer = where(
-            nj_fl_or_co,
+            transfer_window_state,
             min_(
                 max_(
                     person("medicaid_ltss_csra_resources_awaiting_transfer", period),

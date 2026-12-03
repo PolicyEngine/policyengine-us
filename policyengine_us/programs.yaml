@@ -406,7 +406,7 @@ programs:
       countable-resource inventory; asset classification remains caller-supplied.
       The screen does not feed Medicaid eligibility, enrollment, or benefit
       values, and states other than Texas, Delaware, Washington, New Jersey,
-      Florida, and Colorado are unmodeled.
+      Florida, Colorado, Ohio, Oregon, and Alabama are unmodeled.
     state_implementations:
       - state: TX
         status: partial
@@ -456,6 +456,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.co
         verified_years: "2026"
         notes: Institutional 300% special income limit with unearned-only regional-ceiling Income Trust (nursing facilities only; over-cap hospital Income Trusts excluded under 8.100.7.A.2.e while under-cap hospital stays pass) and LTCI exclusion, application-date couple-resources-up-to-federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: OH
+        status: partial
+        name: Ohio Medicaid LTSS financial screen
+        full_name: Ohio Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.oh
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and hospital) 300% special income level with QIT, federal-range 50%-snapshot CSRA, 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and PACE are unmodeled.
+      - state: OR
+        status: partial
+        name: Oregon Medicaid LTSS financial screen
+        full_name: Oregon Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.or
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and acute-care hospital) 300% OSIPM special income standard with all-income Income Cap Trust and bank/security investment-income exclusion, federal-range most-recent-period CSRA, 90-day CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit (with dependent-relative exemption) for individual budgets; HCBS waivers are unmodeled.
+      - state: AL
+        status: partial
+        name: Alabama Medicaid LTSS financial screen
+        full_name: Alabama Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.al
+        verified_years: "2026"
+        notes: Institutional (nursing-home and hospital) 300% special income limit with QIT, federal-range 50%-snapshot CSRA, 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
 
   - id: chip
     name: CHIP
