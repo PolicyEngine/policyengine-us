@@ -413,17 +413,60 @@
     id_agi: 74_700
     id_deductions: 12_400
 
-- name: Idaho 2026 floors negative AGI and negative cash overrides separately
+- name: Idaho 2025 ignores direct federal charitable non-itemizer deduction override
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_deduction_for_non_itemizers: 300
+  output:
+    id_deductions: 15_750
+
+- name: Idaho 2026 floors negative AGI with positive charitable cash donations
   period: 2026
   input:
-    state_code: [ID, ID, ID]
-    age: [40, 40, 40]
-    filing_status: [SINGLE, SINGLE, SINGLE]
-    adjusted_gross_income: [-1_000, 75_000, 75_000]
-    charitable_cash_donations: [1_000, -500, 0]
-    resolved_charitable_cash_donations_50_pct: [0, 0, -100]
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    adjusted_gross_income: -1_000
+    charitable_cash_donations: 1_000
   output:
-    id_deductions: [16_100, 16_100, 16_100]
+    id_deductions: 16_100
+
+- name: Idaho 2026 floors negative raw charitable cash donations
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: -500
+  output:
+    id_deductions: 16_100
+
+- name: Idaho 2026 floors negative resolved charitable cash donations
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    resolved_charitable_cash_donations_50_pct: -100
+  output:
+    id_deductions: 16_100
+
+- name: Idaho 2026 floors negative direct non-itemizer deduction override
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_deduction_for_non_itemizers: -100
+  output:
+    id_deductions: 16_100
 
 - name: Idaho 2026 joint filers save 106 dollars in income tax with gifts
   period: 2026

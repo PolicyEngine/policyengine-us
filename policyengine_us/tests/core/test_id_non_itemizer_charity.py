@@ -4,8 +4,8 @@ from policyengine_core.reforms import Reform
 from policyengine_us import Simulation
 
 
-def test_2020_direct_non_itemizer_override_ignored():
-    sim = Simulation(
+def test_2020_and_2025_direct_non_itemizer_overrides_ignored():
+    sim_2020 = Simulation(
         situation={
             "people": {
                 "adult": {
@@ -24,8 +24,28 @@ def test_2020_direct_non_itemizer_override_ignored():
             "households": {"hh": {"members": ["adult"], "state_code": {"2020": "ID"}}},
         }
     )
-    assert sim.calculate("id_agi", 2020)[0] == pytest.approx(74_700.0)
-    assert sim.calculate("id_deductions", 2020)[0] == pytest.approx(12_400.0)
+    assert sim_2020.calculate("id_agi", 2020)[0] == pytest.approx(74_700.0)
+    assert sim_2020.calculate("id_deductions", 2020)[0] == pytest.approx(12_400.0)
+
+    sim_2025 = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {"2025": 40},
+                    "employment_income": {"2025": 75_000},
+                }
+            },
+            "tax_units": {
+                "tu": {
+                    "members": ["adult"],
+                    "filing_status": {"2025": "SINGLE"},
+                    "charitable_deduction_for_non_itemizers": {"2025": 300},
+                }
+            },
+            "households": {"hh": {"members": ["adult"], "state_code": {"2025": "ID"}}},
+        }
+    )
+    assert sim_2025.calculate("id_deductions", 2025)[0] == pytest.approx(15_750.0)
 
 
 def test_missing_head_fallback_skips_supplied_dependent_role():
@@ -35,16 +55,19 @@ def test_missing_head_fallback_skips_supplied_dependent_role():
                 "head": {
                     "age": {"2026": 40},
                     "is_tax_unit_head": {"2026": False},
+                    "is_tax_unit_spouse": {"2026": False},
                     "tax_unit_role_input": {"2026": "HEAD"},
                 },
                 "spouse": {
                     "age": {"2026": 39},
                     "is_tax_unit_head": {"2026": False},
+                    "is_tax_unit_spouse": {"2026": False},
                     "tax_unit_role_input": {"2026": "SPOUSE"},
                 },
                 "elder_dependent": {
-                    "age": {"2026": 70},
+                    "age": {"2026": 50},
                     "is_tax_unit_head": {"2026": False},
+                    "is_tax_unit_spouse": {"2026": True},
                     "tax_unit_role_input": {"2026": "DEPENDENT"},
                     "charitable_cash_donations": {"2026": 1_000},
                 },
@@ -74,11 +97,13 @@ def test_missing_head_fallback_handles_input_dependent_and_neutralization():
             "people": {
                 "adult": {
                     "age": {"2026": 40},
+                    "is_tax_unit_head": {"2026": False},
                     "employment_income": {"2026": 75_000},
                     "charitable_cash_donations": {"2026": 400},
                 },
                 "child": {
-                    "age": {"2026": 20},
+                    "age": {"2026": 70},
+                    "is_tax_unit_head": {"2026": False},
                     "is_tax_unit_dependent": {"2026": True},
                     "charitable_cash_donations": {"2026": 600},
                 },
@@ -99,6 +124,10 @@ def test_missing_head_fallback_handles_input_dependent_and_neutralization():
     )
     assert sim.calculate("id_deductions", 2026)[0] == pytest.approx(16_500.0)
 
+    class NeutralizeCharityReform(Reform):
+        def apply(self):
+            self.neutralize_variable("charitable_deduction_for_non_itemizers")
+
     neutralized = Reform.from_dict(
         {
             "gov.irs.deductions.deductions_if_not_itemizing": {
@@ -107,26 +136,31 @@ def test_missing_head_fallback_handles_input_dependent_and_neutralization():
         },
         country_id="us",
     )
-    sim_neutral = Simulation(
-        reform=neutralized,
-        situation={
-            "people": {
-                "adult": {
-                    "age": {"2026": 40},
-                    "employment_income": {"2026": 75_000},
-                    "charitable_cash_donations": {"2026": 1_000},
-                }
+    for reform in (neutralized, NeutralizeCharityReform):
+        sim_neutral = Simulation(
+            reform=reform,
+            situation={
+                "people": {
+                    "adult": {
+                        "age": {"2026": 40},
+                        "employment_income": {"2026": 75_000},
+                        "charitable_cash_donations": {"2026": 1_000},
+                    }
+                },
+                "tax_units": {
+                    "tu": {
+                        "members": ["adult"],
+                        "filing_status": {"2026": "SINGLE"},
+                    }
+                },
+                "households": {
+                    "hh": {"members": ["adult"], "state_code": {"2026": "ID"}}
+                },
             },
-            "tax_units": {
-                "tu": {
-                    "members": ["adult"],
-                    "filing_status": {"2026": "SINGLE"},
-                }
-            },
-            "households": {"hh": {"members": ["adult"], "state_code": {"2026": "ID"}}},
-        },
-    )
-    assert sim_neutral.calculate("id_deductions", 2026)[0] == pytest.approx(16_100.0)
+        )
+        assert sim_neutral.calculate("id_deductions", 2026)[0] == pytest.approx(
+            16_100.0
+        )
 
 
 def test_direct_overrides_and_resolved_inputs_in_active_year():
@@ -201,7 +235,7 @@ def test_election_flip_retains_health_premium_subtraction():
                     "members": ["a"],
                     "filing_status": {"2026": "SINGLE"},
                     "medical_expense_deduction": {"2026": 2_000},
-                    "itemized_taxable_income_deductions": {"2026": 18_000},
+                    "itemized_taxable_income_deductions": {"2026": 18_500},
                     "id_salt_deduction": {"2026": 0},
                 }
             },

@@ -31,6 +31,9 @@ def id_non_itemizer_charitable_deduction(tax_unit, period, parameters):
     """
     simulation = tax_unit.simulation
     p_ded = parameters(period).gov.irs.deductions
+    p_charity = p_ded.itemized.charity
+    filing_status = tax_unit("filing_status", period)
+    dollar_cap = p_charity.non_itemizers_amount[filing_status]
     non_item_var = simulation.tax_benefit_system.variables.get(
         "charitable_deduction_for_non_itemizers"
     )
@@ -43,21 +46,32 @@ def id_non_itemizer_charitable_deduction(tax_unit, period, parameters):
     if has_input_for_period(
         simulation, "charitable_deduction_for_non_itemizers", period
     ):
-        return max_(0, tax_unit("charitable_deduction_for_non_itemizers", period))
+        return where(
+            dollar_cap > 0,
+            max_(0, tax_unit("charitable_deduction_for_non_itemizers", period)),
+            0,
+        )
 
     person = tax_unit.members
     head = person("is_tax_unit_head", period)
-    filing_status = tax_unit("filing_status", period)
+    role = person("tax_unit_role_input", period)
+    not_supplied_dependent = role != role.possible_values.DEPENDENT
     joint = filing_status == filing_status.possible_values.JOINT
-    joint_spouse = tax_unit.project(joint) & person("is_tax_unit_spouse", period)
+    joint_spouse = (
+        tax_unit.project(joint)
+        & person("is_tax_unit_spouse", period)
+        & not_supplied_dependent
+    )
     dependent = person("is_tax_unit_dependent", period)
     one_person = tax_unit.nb_persons() == 1
-    eligible = ((head | joint_spouse) & ~dependent) | tax_unit.project(one_person)
+    eligible = (
+        (head | joint_spouse) & ~dependent & not_supplied_dependent
+    ) | tax_unit.project(one_person)
     missing_head = ~tax_unit.any(head) & ~one_person
     if missing_head.any():
-        candidates = tax_unit.project(missing_head) & ~joint_spouse
-        role = person("tax_unit_role_input", period)
-        candidates &= role != role.possible_values.DEPENDENT
+        candidates = (
+            tax_unit.project(missing_head) & ~joint_spouse & not_supplied_dependent
+        )
         holder = simulation.get_holder("is_tax_unit_dependent")
         if not holder.is_derived(period, simulation.branch_name):
             candidates &= ~dependent
@@ -73,8 +87,6 @@ def id_non_itemizer_charitable_deduction(tax_unit, period, parameters):
 
     cash_50 = _non_negative_cash_50_pct(person, period)
     eligible_cash = tax_unit.sum(where(eligible, cash_50, 0))
-    p_charity = p_ded.itemized.charity
-    dollar_cap = p_charity.non_itemizers_amount[filing_status]
     contribution_base = max_(0, tax_unit("positive_agi", period))
     return min_(
         min_(dollar_cap, eligible_cash),
