@@ -89,3 +89,76 @@
   output:
     tn_child_care_subsidies: 0
     child_care_subsidies: 0
+
+- name: Case 4, Families First pays a single provider charge below the cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &one_provider
+    people: &one_provider_people
+      parent:
+        age: 30
+        employment_income_before_lsr: 0
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 35
+        tn_ccap_max_weekly_benefit:
+          {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200,
+           2026-05: 200, 2026-06: 200, 2026-07: 200, 2026-08: 200,
+           2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}
+    spm_units:
+      spm_unit: &one_provider_unit
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      household: &one_provider_home
+        members: [parent, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    # The $6,000 / 12 = $500 monthly charge is below $200 * 52 / 12.
+    # The annual award is $500 * 12 = $6,000.
+    tn_ccap: {2026-01: 500}
+    tn_child_care_subsidies: 6_000
+
+- name: Case 5, a sibling without paid care leaves the annual charge covered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &provider_and_sibling
+    <<: *one_provider
+    people:
+      <<: *one_provider_people
+      sibling:
+        age: 3
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 0
+    spm_units:
+      spm_unit: &siblings_unit
+        <<: *one_provider_unit
+        members: &siblings_members [parent, child, sibling]
+    households:
+      household:
+        <<: *one_provider_home
+        members: *siblings_members
+  output:
+    # One provider still charges $500 per month, so $500 * 12 = $6,000.
+    tn_child_care_subsidies: 6_000
+
+- name: Case 6, the weekly cap limits the full annual provider charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *provider_and_sibling
+    spm_units:
+      spm_unit:
+        <<: *siblings_unit
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+  output:
+    # The $1,000 monthly charge exceeds $200 * 52 / 12.
+    # The annual award is $200 * 52 = $10,400.
+    tn_child_care_subsidies: 10_400
