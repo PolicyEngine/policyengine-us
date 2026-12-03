@@ -221,3 +221,33 @@ def test_formulas_refuse_to_calculate_in_a_branch_with_their_branch_name(
             np.testing.assert_array_equal(
                 branch.calculate(name, YEAR), value, err_msg=f"{variable}: {name}"
             )
+
+
+@pytest.mark.parametrize(
+    "variable, branch_name",
+    [
+        ("employer_ss_tax_income_tax_revenue", "without_employer_ss"),
+        ("employer_medicare_tax_income_tax_revenue", "without_employer_medicare"),
+    ],
+)
+def test_employer_revenues_drop_their_branchs_calculated_values(
+    monkeypatch, variable, branch_name
+):
+    """The branch neutralizes a variable in its own copy of the system, so it
+    must recalculate everything but its inputs: core's drop_computed_arrays,
+    which keeps exactly the values stored with set_input."""
+    simulation = build_simulation(
+        one_person_household(employment_income=50_000), EMPLOYER_PAYROLL_TAX_IN_INCOME
+    )
+    dropped_in = []
+    core_drop_computed_arrays = CoreSimulation.drop_computed_arrays
+
+    def recording_drop_computed_arrays(self):
+        dropped_in.append(self.branch_name)
+        return core_drop_computed_arrays(self)
+
+    monkeypatch.setattr(
+        CoreSimulation, "drop_computed_arrays", recording_drop_computed_arrays
+    )
+    assert simulation.calculate(variable, YEAR)[0] > 0
+    assert dropped_in == [branch_name]
