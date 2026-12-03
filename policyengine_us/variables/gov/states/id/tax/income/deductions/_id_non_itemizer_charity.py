@@ -30,10 +30,6 @@ def id_non_itemizer_charitable_deduction(tax_unit, period, parameters):
     excluding dependent gifts.
     """
     simulation = tax_unit.simulation
-    if has_input_for_period(
-        simulation, "charitable_deduction_for_non_itemizers", period
-    ):
-        return max_(0, tax_unit("charitable_deduction_for_non_itemizers", period))
     p_ded = parameters(period).gov.irs.deductions
     non_item_var = simulation.tax_benefit_system.variables.get(
         "charitable_deduction_for_non_itemizers"
@@ -44,6 +40,10 @@ def id_non_itemizer_charitable_deduction(tax_unit, period, parameters):
         or (non_item_var is not None and non_item_var.is_neutralized)
     ):
         return 0 * tax_unit("standard_deduction", period)
+    if has_input_for_period(
+        simulation, "charitable_deduction_for_non_itemizers", period
+    ):
+        return max_(0, tax_unit("charitable_deduction_for_non_itemizers", period))
 
     person = tax_unit.members
     head = person("is_tax_unit_head", period)
@@ -56,10 +56,20 @@ def id_non_itemizer_charitable_deduction(tax_unit, period, parameters):
     missing_head = ~tax_unit.any(head) & ~one_person
     if missing_head.any():
         candidates = tax_unit.project(missing_head) & ~joint_spouse
+        role = person("tax_unit_role_input", period)
+        candidates &= role != role.possible_values.DEPENDENT
         holder = simulation.get_holder("is_tax_unit_dependent")
         if not holder.is_derived(period, simulation.branch_name):
             candidates &= ~dependent
-        eligible |= person.get_rank(tax_unit, -person("age", period), candidates) == 0
+        supplied_head = role == role.possible_values.HEAD
+        rank_candidates = where(
+            tax_unit.project(tax_unit.any(candidates & supplied_head)),
+            candidates & supplied_head,
+            candidates,
+        )
+        eligible |= (
+            person.get_rank(tax_unit, -person("age", period), rank_candidates) == 0
+        )
 
     cash_50 = _non_negative_cash_50_pct(person, period)
     eligible_cash = tax_unit.sum(where(eligible, cash_50, 0))

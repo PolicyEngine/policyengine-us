@@ -398,3 +398,72 @@
   output:
     id_agi: 74_700
     id_deductions: 12_400
+
+- name: Idaho 2020 ignores direct federal charitable non-itemizer deduction override
+  period: 2020
+  # Period gate excludes non-itemizer deductions even when directly supplied.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 300
+    charitable_deduction_for_non_itemizers: 300
+  output:
+    id_agi: 74_700
+    id_deductions: 12_400
+
+- name: Idaho 2026 floors negative AGI and negative cash overrides separately
+  period: 2026
+  input:
+    state_code: [ID, ID, ID]
+    age: [40, 40, 40]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [-1_000, 75_000, 75_000]
+    charitable_cash_donations: [1_000, -500, 0]
+    resolved_charitable_cash_donations_50_pct: [0, 0, -100]
+  output:
+    id_deductions: [16_100, 16_100, 16_100]
+
+- name: Idaho 2026 joint filers save 106 dollars in income tax with gifts
+  period: 2026
+  absolute_error_margin: 0.01
+  # Model projection: 2026 Idaho joint bracket thresholds uprate 2025 statutory amounts
+  # using federal C-CPI-U until Idaho publishes 2026 Form 40 tax tables.
+  # Statutory effect: the $2,000 deduction saves $2,000 x 5.3% = $106 ($5,421.59 -> $5,315.59).
+  input:
+    people:
+      head_without:
+        age: 40
+        employment_income: 75_000
+        is_tax_unit_head: true
+      spouse_without:
+        age: 39
+        employment_income: 75_000
+        is_tax_unit_spouse: true
+      head_with:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      spouse_with:
+        age: 39
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_spouse: true
+    tax_units:
+      return_without_gift:
+        members: [head_without, spouse_without]
+        filing_status: JOINT
+      return_with_gift:
+        members: [head_with, spouse_with]
+        filing_status: JOINT
+    households:
+      household_without_gift:
+        members: [head_without, spouse_without]
+        state_code: ID
+      household_with_gift:
+        members: [head_with, spouse_with]
+        state_code: ID
+  output:
+    id_income_tax: [5_421.59, 5_315.59]
