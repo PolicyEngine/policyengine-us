@@ -1,3 +1,10 @@
+## [2.162.3] - 2026-12-03
+
+### Fixed
+
+- Include DC General Assistance for Children in baseline and reform SPM unit benefits and in household state benefits.
+
+
 ## [2.162.2] - 2026-12-03
 
 ### Fixed
