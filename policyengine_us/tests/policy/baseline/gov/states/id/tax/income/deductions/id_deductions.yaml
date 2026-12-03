@@ -339,3 +339,62 @@
     charitable_cash_donations_non_50_pct_orgs: -100
   output:
     id_deductions: 16_100
+
+- name: Idaho 2026 omits dependent gift even when head flag is omitted
+  period: 2026
+  # Oldest non-dependent adult acts as head when is_tax_unit_head is unset.
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 400
+      dependent:
+        age: 20
+        charitable_cash_donations: 600
+        is_tax_unit_dependent: true
+    tax_units:
+      return:
+        members: [adult, dependent]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [adult, dependent]
+        state_code: ID
+  output:
+    id_deductions: 16_500
+
+- name: Idaho 2026 honors explicit resolved 50-percent cash donation override
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    resolved_charitable_cash_donations_50_pct: 500
+  output:
+    id_deductions: 16_600
+
+- name: Idaho 2026 uses explicit 50-percent-org donation input when provided
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations_50_pct_orgs: 300
+  output:
+    id_deductions: 16_400
+
+- name: Idaho 2020 standard deduction does not duplicate above-the-line CARES charitable gift
+  period: 2020
+  # In 2020 the $300 CARES charitable deduction reduces AGI above the line ($12,400 standard deduction unchanged).
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 300
+  output:
+    id_agi: 74_700
+    id_deductions: 12_400
