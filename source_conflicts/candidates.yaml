@@ -8292,10 +8292,13 @@ candidates:
   note: 'Changed by #10279: PE-US now follows the statute. A household with income below 110% of the prior year''s
     poverty guideline is income-eligible even above the manual''s 60% SMI limit, which the comment finds below that
     floor from size 11 in FY2026 and FY2027 (ms_liheap_eligible.py, gov/hhs/liheap/fpg_floor.yaml, ms/mdhs/liheap/fpg_year_lag.yaml).
-    Ruled 2026-12-02 for FY2027: the floor still governs where the FY2027 matrix prints $0 above each size''s top, and
-    a household that qualifies only through the floor is paid from the last printed band, because no other amount is
-    published for it (PR 11665). From FY2027 this also pays sizes 18 and 20, where the FY2026 matrix printed no band
-    above $84,849 and $60,075.'
+    Eligibility is ruled for both years by the 2026-10-19 statute-first rule, which PR 10279 applied to FY2026. The
+    payment amount is a gap-fill, because the statute sets none. Ruled 2026-12-02 by the PR author for FY2027 (PR
+    11665): the floor still governs where the FY2027 matrix prints $0 above each size''s top, and a household that
+    qualifies only through the floor is paid from the last printed band, which extends PR 10279''s last-band
+    treatment, because no other amount is published for it. From FY2027 this also pays sizes 18 and 20, where the
+    FY2026 matrix printed no band above $84,849 and $60,075. The FY2026 amounts stay as PR 10279 set them and were
+    not ruled separately.'
 - id: us-ms:liheap-income-limit-matrix-top-rounding
   program: liheap
   years:
@@ -8336,10 +8339,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11665
   state: ruled
-  note: 'Ruled 2026-12-02: keep the limit at HHS''s amounts. ms_liheap_income_limit floors each product, which reproduces
-    HHS''s FY2027 Attachment 4 for sizes 1 to 12 and the manual''s 20 FY2026 rows. For sizes 1 to 6, 60% of state median
-    income is the federal maximum, so the statute bars the extra dollar; for sizes 8 and 10 the plan''s own limit does.
-    At sizes 13 and above the 110% poverty floor makes the printed top eligible in any case.'
+  note: 'Ruled 2026-12-02 by the PR author: keep the limit at HHS''s amounts. For sizes 1 to 6 this follows the
+    2026-10-19 statute-first rule: 60% of state median income is the federal maximum there, so the statute bars the
+    extra dollar. For sizes 8 and 10, 150% of the poverty guideline is the higher federal maximum, so the statute
+    allows either amount and the plan''s "at or below 60% of the State Median Income guidelines" text sets the
+    limit; the matrix''s own size-8 cutoff row, "Over $74,540.49", agrees with HHS. At sizes 13 and above the 110%
+    poverty floor makes the printed top eligible in any case. ms_liheap_income_limit floors each product, which
+    reproduces HHS''s FY2027 Attachment 4 for sizes 1 to 12 and the manual''s 20 FY2026 rows.'
 - id: us-ms:liheap-unearned-income-sources
   program: liheap
   years:
