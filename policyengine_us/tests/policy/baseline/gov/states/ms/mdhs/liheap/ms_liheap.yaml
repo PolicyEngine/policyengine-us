@@ -466,3 +466,42 @@
     # printed Propane 350 for 78,000.
     # The 2,000 bill exceeds every cap.
     ms_liheap: [1_500, 1_300, 1_100, 1_300, 1_400, 700]
+- name: Case 24, FY2027 last bands for sizes that print one band fewer run through the income limit.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS, MS]
+    age: [40, 40, 40, 40, 40]
+    ms_liheap_household_size: [7, 9, 13, 14, 17]
+    ms_liheap_income: [72_920, 76_161, 82_642, 84_263, 89_124]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    heating_expense: [2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    # Each income is the size's FY2027 60% state median income limit.
+    ms_liheap_eligible: [true, true, true, true, true]
+    # FY2027 matrix last bands: size 7, 50,041-72,920 is band 5; size 9,
+    # 46,051-76,161 is band 4; sizes 13, 14 and 17 end in band 3 (42,061-82,643,
+    # 44,901-84,263 and 53,421-89,125). The FY2026 matrix printed one more band
+    # for each size, from 60,814, 59,651, 61,239, 65,364 and 77,739.
+    # Total Electric column: 1,100, 1,200, 1,300, 1,300, 1,300.
+    # The 2,000 bill exceeds every cap.
+    ms_liheap: [1_100, 1_200, 1_300, 1_300, 1_300]
+- name: Case 25, FY2027 household of eighteen that qualifies only through the federal 110% poverty floor is paid from the last income band.
+  period: 2027
+  input:
+    state_code: [MS, MS]
+    age: [40, 40]
+    ms_liheap_household_size: [18, 18]
+    ms_liheap_income: [100_000, 123_772]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    heating_expense: [2_000, 2_000]
+  output:
+    # Both incomes exceed the 90,745 size-18 limit. The floor is 110% of the
+    # 2026 guideline: 1.1 x (15,960 + 5,680 x 17) = 123,772. Household 1 is
+    # below the floor and qualifies under 42 U.S.C. 8624(b)(2)(B). Household 2
+    # is at the floor and does not qualify.
+    ms_liheap_eligible: [true, false]
+    # The FY2027 matrix prints 0 above 90,745.49 for a household of 18. The
+    # floor keeps household 1 eligible, and it is paid from the last printed
+    # band, 56,261-90,745: Total Electric 1,300. A 2,000 bill exceeds the cap.
+    # The FY2026 matrix printed no band above 84,849 for this size.
+    ms_liheap: [1_300, 0]

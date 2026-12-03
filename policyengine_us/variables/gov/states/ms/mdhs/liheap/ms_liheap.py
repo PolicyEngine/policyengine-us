@@ -86,4 +86,11 @@ class ms_liheap(Variable):
         # FY2026 source gaps (sizes 11/15 and upper ranges for 10/18/20) and
         # sizes above 20 also return zero as coverage gaps, not legal
         # ineligibility. The FY2027 matrix has no gaps through size 20.
+        # A household above its size's 60% SMI limit that qualifies only through
+        # the federal 110% poverty floor (sizes 11 to 20) is paid from the last
+        # printed band. The FY2027 matrix prints a $0 row above each size's top
+        # ("Over $90,745.49 for HH of 18"); 42 U.S.C. 8624(b)(2)(B) keeps such a
+        # household eligible, and no other payment amount is published for it.
+        # From FY2027 this also pays sizes 18 and 20, where the FY2026 matrix
+        # printed no band above 84,849 and 60,075.
         return where(band > 0, heating_payment + electric_payment, 0)
