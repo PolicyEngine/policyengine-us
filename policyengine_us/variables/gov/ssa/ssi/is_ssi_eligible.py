@@ -6,6 +6,7 @@ class is_ssi_eligible(Variable):
     entity = Person
     label = "Is SSI eligible person"  # without income test
     definition_period = MONTH
+    reference = "https://www.ecfr.gov/current/title-20/section-416.211"
 
     def formula(person, period, parameters):
         abd_person = person("is_ssi_aged_blind_disabled", period)
@@ -15,4 +16,12 @@ class is_ssi_eligible(Variable):
         is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
         meets_immigration_status = is_qualified_noncitizen | is_citizen
 
-        return abd_person & meets_resource_test & meets_immigration_status
+        institutional_exclusion = person(
+            "ssi_public_institution_exclusion_applies", period
+        )
+        return (
+            abd_person
+            & meets_resource_test
+            & meets_immigration_status
+            & ~institutional_exclusion
+        )

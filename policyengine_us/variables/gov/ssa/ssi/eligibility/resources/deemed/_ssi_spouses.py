@@ -70,7 +70,24 @@ def _ssi_established_spouse_indices(person, period, first, second):
 def _ssi_spouse_index(person, period):
     """The row of each person's co-resident spouse, or -1."""
     first, second = co_resident_parent_indices(person, period)
-    return _ssi_established_spouse_indices(person, period, first, second)
+    spouse = _ssi_established_spouse_indices(person, period, first, second)
+    if period.unit == MONTH:
+        separated = _ssi_public_institution_separates_spouses(person, period, spouse)
+        return where(separated, -1, spouse)
+    return spouse
+
+
+def _ssi_public_institution_separates_spouses(person, period, spouse):
+    excluded = person("ssi_public_institution_exclusion_applies", period)
+    return excluded | ((spouse >= 0) & excluded[np.maximum(spouse, 0)])
+
+
+def _ssi_monthly_joint_claim(person, period, spouse):
+    # An inmate barred for the month is neither an eligible spouse nor a
+    # member of the spouse's household (20 CFR 416.1801(c)).
+    return person(
+        "ssi_claim_is_joint", period.this_year
+    ) & ~_ssi_public_institution_separates_spouses(person, period, spouse)
 
 
 def _ssi_eligible_apart_from_means(person, period):
@@ -98,8 +115,12 @@ def _ssi_resource_couple(person, period):
     deemed under 416.1202(a), with the ineligible-spouse exclusions.
     """
     eligible = _ssi_eligible_apart_from_means(person, period)
-    spouse = np.maximum(_ssi_spouse_index(person, period), 0)
-    return person("ssi_claim_is_joint", period) & eligible & eligible[spouse]
+    spouse = _ssi_spouse_index(person, period.this_year)
+    return (
+        _ssi_monthly_joint_claim(person, period, spouse)
+        & eligible
+        & eligible[np.maximum(spouse, 0)]
+    )
 
 
 def _ssi_couple_total(person, period, values):
