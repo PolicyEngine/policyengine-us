@@ -48,9 +48,10 @@ class school_meal_tier(Variable):
     definition_period = YEAR
     documentation = (
         "Common SPM-unit tier for both breakfast and lunch: federal "
-        "eligibility plus state coverage of both meals (universal free meals, "
-        "reduced-price copay coverage and free-meal income limits above the "
-        "federal limit). The federal free (130%) and reduced-price (185%) "
+        "eligibility plus federal and state coverage of both meals (the "
+        "federal pandemic universal free meal waivers, state universal free "
+        "meals, reduced-price copay coverage and free-meal income limits "
+        "above the federal limit). The federal free (130%) and reduced-price (185%) "
         "income limits apply at the whole-dollar values USDA publishes: the "
         "poverty guideline times each limit, rounded up to the next whole "
         "dollar. State free-meal income limits are percentages of the poverty "
@@ -103,6 +104,9 @@ class school_meal_tier(Variable):
         # States with universal free meal policies provide the free tier
         # to all students regardless of household income.
         state_universal = spm_unit("state_has_universal_free_school_meals", period)
+        # Federal pandemic waivers let schools serve free meals to all
+        # students through June 30, 2022.
+        federal_universal = spm_unit("federal_universal_free_school_meals", period)
         # States that cover the reduced-price copay provide the free tier
         # to students who qualify for reduced-price meals.
         reduced_income_eligible = fpg_ratio <= reduced_income_limit
@@ -114,6 +118,7 @@ class school_meal_tier(Variable):
                 (fpg_ratio <= free_income_limit)
                 | categorical_eligibility
                 | state_universal
+                | federal_universal
                 | (reduced_income_eligible & state_covers_reduced_copay),
                 reduced_income_eligible,
             ],
