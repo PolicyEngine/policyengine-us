@@ -131,3 +131,31 @@
     state_code_str: PR
   output:
     hhs_smi: 1.35 * 29_598
+
+- name: Virginia four-person state median income for FY2026.
+  period: 2026
+  input:
+    spm_unit_size: 4
+    state_code_str: VA
+  output:
+    # From HHS FY2026 SMI table p. 3, $139,167 * 100% = $139,167.
+    hhs_smi: 139_167
+
+- name: Virginia seven-person state median income for FY2026.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    spm_unit_size: 7
+    state_code_str: VA
+  output:
+    # Under 45 CFR 96.85(b), $139,167 * (1.32 + 0.03) = $187,875.45.
+    hhs_smi: 187_875.45
+
+- name: Washington four-person state median income for FY2026.
+  period: 2026
+  input:
+    spm_unit_size: 4
+    state_code_str: WA
+  output:
+    # From HHS FY2026 SMI table p. 3, $139,313 * 100% = $139,313.
+    hhs_smi: 139_313
