@@ -14,14 +14,20 @@ class medicaid_ltss_special_income_limit(Variable):
         "federal benefit rate. Texas applies 300% of the individual rate, "
         "and twice that for a couple (1 TAC 358.433). Delaware applies 250% "
         "of the individual or couple rate (DSSM 20100.2.2). Washington "
-        "applies 300% of the individual rate (WAC 182-513-1100); Washington "
-        "couples and all other states are unmodeled and receive zero."
+        "(WAC 182-513-1100), New Jersey (N.J.A.C. 10:71-5.6(c)5 Table B "
+        "Row V), Florida (Fla. Admin. Code Ann. R. 65A-1.716(5)(b)), and "
+        "Colorado (10 CCR 2505-10 § 8.100.7.A) apply 300% of the individual "
+        "rate; couples in those states and all other states are unmodeled "
+        "and receive zero."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.1005",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-358-433",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=1",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1100",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716",
+        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -39,6 +45,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.DE) & (assistance_unit_size == 1),
                 (state == states.DE) & (assistance_unit_size == 2),
                 (state == states.WA) & (assistance_unit_size == 1),
+                (state == states.NJ) & (assistance_unit_size == 1),
+                (state == states.FL) & (assistance_unit_size == 1),
+                (state == states.CO) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -46,6 +55,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.de.special_income_limit.rate * fbr.individual,
                 p.de.special_income_limit.rate * fbr.couple,
                 p.wa.special_income_limit.rate * fbr.individual,
+                p.nj.special_income_limit.rate * fbr.individual,
+                p.fl.special_income_limit.rate * fbr.individual,
+                p.co.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

@@ -16,7 +16,7 @@ from policyengine_us.system import system
 
 PERIOD = "2026-07"
 YEAR = "2026"
-STATES = ["TX", "DE", "WA", "CA"]
+STATES = ["TX", "DE", "WA", "NJ", "FL", "CO", "CA"]
 PEOPLE_PER_STATE = 120
 SEED = 9184
 
@@ -837,6 +837,9 @@ def test_special_income_limit_matches_rate_times_ssi_federal_benefit_rate(
         ("DE", 1): FINANCIAL.de.special_income_limit.rate(instant) * individual,
         ("DE", 2): FINANCIAL.de.special_income_limit.rate(instant) * couple,
         ("WA", 1): FINANCIAL.wa.special_income_limit.rate(instant) * individual,
+        ("NJ", 1): FINANCIAL.nj.special_income_limit.rate(instant) * individual,
+        ("FL", 1): FINANCIAL.fl.special_income_limit.rate(instant) * individual,
+        ("CO", 1): FINANCIAL.co.special_income_limit.rate(instant) * individual,
     }
     actual = base["medicaid_ltss_special_income_limit"]
     for index, (state, size) in enumerate(
@@ -1263,3 +1266,67 @@ def test_irwe_allocation_preserves_the_payment_month_rule_after_a_duration_reduc
         [400, 800],
     )
     assert system.parameters.get_child(path)(f"{assessment}-01") == 12
+
+
+def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
+    _, column, base, _ = population
+    state = column("state")
+    has_spouse = column("has_community_spouse")
+    fbr = SSI.amount.individual(f"{PERIOD}-01")
+    csra_min = FINANCIAL.federal.csra.minimum(f"{PERIOD}-01")
+    csra_max = FINANCIAL.federal.csra.maximum(f"{PERIOD}-01")
+    home_min = HOME_EQUITY.minimum_limit(f"{YEAR}-01-01")
+    home_max = HOME_EQUITY.limit(f"{YEAR}-01-01")
+
+    for st in ("NJ", "FL", "CO"):
+        mask = state == st
+        assert (base["medicaid_ltss_financial_pathway"][mask] == "SPECIAL_INCOME").any()
+        assert (base["medicaid_ltss_financial_pathway"][mask] == "UNMODELED").any()
+        unit_one = mask & (base["medicaid_ltss_assistance_unit_size"] == 1)
+        np.testing.assert_allclose(
+            base["medicaid_ltss_special_income_limit"][unit_one],
+            3 * fbr,
+            rtol=1e-6,
+            atol=0.01,
+        )
+        assert (base["medicaid_ltss_special_income_limit"][mask & ~unit_one] == 0).all()
+
+    nj_spouse = (state == "NJ") & has_spouse
+    expected_nj_csra = np.minimum(
+        np.maximum(column("snapshot")[nj_spouse] / 2, csra_min), csra_max
+    )
+    np.testing.assert_allclose(
+        base["medicaid_ltss_csra"][nj_spouse], expected_nj_csra, rtol=1e-6, atol=0.01
+    )
+
+    fl_spouse = (state == "FL") & has_spouse
+    np.testing.assert_allclose(
+        base["medicaid_ltss_csra"][fl_spouse], csra_max, rtol=1e-6, atol=0.01
+    )
+
+    co_spouse = (state == "CO") & has_spouse
+    co_couple_resources = np.maximum(
+        base["medicaid_ltss_countable_resources"][co_spouse]
+        + column("spouse_resources")[co_spouse],
+        0,
+    )
+    expected_co_csra = np.minimum(co_couple_resources, csra_max)
+    np.testing.assert_allclose(
+        base["medicaid_ltss_csra"][co_spouse], expected_co_csra, rtol=1e-6, atol=0.01
+    )
+
+    share = column("ownership_share")
+    valid_share = (share >= 0) & (share <= 1)
+    equity = np.maximum(column("market_value") - column("encumbrances"), 0) * share
+    exception = (
+        column("spouse_in_home")
+        | column("child_under_21")
+        | column("disabled_child")
+        | column("hardship")
+    )
+    for st, limit in (("NJ", home_max), ("CO", home_max), ("FL", home_min)):
+        mask = state == st
+        expected_home = exception[mask] | (valid_share[mask] & (equity[mask] <= limit))
+        np.testing.assert_array_equal(
+            base["medicaid_ltss_home_equity_eligible"][mask], expected_home
+        )

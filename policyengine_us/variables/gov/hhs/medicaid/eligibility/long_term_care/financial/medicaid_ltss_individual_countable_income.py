@@ -20,7 +20,11 @@ class medicaid_ltss_individual_countable_income(Variable):
         "WAC 182-513-1340 source exclusions before the SIL comparison "
         "and income budget. Texas uses income remaining outside the "
         "qualified income trust, excluding qualifying interest and dividends "
-        "under MEPD E-3331.1 and E-3331.2."
+        "under MEPD E-3331.1 and E-3331.2. New Jersey (N.J.A.C. 10:71-5.6(d)1), "
+        "Florida (Fla. Admin. Code Ann. R. 65A-1.713(2)(e) and (5)(b)1), and "
+        "Colorado (10 CCR 2505-10 § 8.100.7.A.1) evaluate gross income "
+        "remaining outside the qualified income trust without SSI income "
+        "exclusions."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -30,6 +34,9 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=5",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-713",
+        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
     )
 
     def formula_2026_01_01(person, period, parameters):

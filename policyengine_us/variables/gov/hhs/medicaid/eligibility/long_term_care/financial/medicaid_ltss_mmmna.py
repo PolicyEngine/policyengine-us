@@ -12,7 +12,10 @@ class medicaid_ltss_mmmna(Variable):
         "Calculates the community spouse minimum monthly maintenance needs "
         "allowance standard for the modeled states. Texas pays the federal "
         "maximum as a flat spousal allowance (TX Appendix XXXI; MEPD "
-        "J-7200). Delaware uses the federal minimum and shelter threshold, "
+        "J-7200). Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
+        "Medicaid Communication No. 26-05), Florida (Fla. Admin. Code Ann. "
+        "R. 65A-1.716(5)(c)2-5), and Colorado (10 CCR 2505-10 § 8.100.7.Q) "
+        "use the federal minimum and shelter threshold, "
         "while Washington uses its published state standards under WAC "
         "182-513-1385(2). The allowance adds allowable community-spouse "
         "shelter expenses above the shelter threshold to the minimum in "
@@ -44,6 +47,10 @@ class medicaid_ltss_mmmna(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1385",
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3",
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260701.pdf#page=3",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-7",
+        "https://www.state.nj.us/humanservices/dmahs/info/resources/medicaid/medcom/26/mc_26-05.pdf",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716",
+        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
     )
 
     def formula_2026_01_01(person, period, parameters):
