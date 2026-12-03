@@ -314,6 +314,8 @@
     people:
       person1:
         age: 70
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         social_security_retirement: 18_000
         taxable_pension_income: 6_000
       person2:
@@ -1046,3 +1048,75 @@
   output:
     # 15,000 - 500 = 14,500. The student's 2,000 is left out.
     wi_homestead_income: 14_500
+
+- name: Case 34, Medicare premiums lower household income through the medical care insurance subtraction (line 8c).
+  # Adapted from the 2025 Schedule H instructions, page 12, Example 1:
+  # "You received $500 of taxable interest, $10,000 of gross social security
+  # benefits, and a $2,000 pension distribution in 2025. Medicare Part B
+  # premiums of $1,735 were deducted from the social security benefits
+  # received." The example elects a $765 retirement income subtraction so the
+  # full medical care insurance subtraction fits within Wisconsin income. The
+  # model takes the full retirement income subtraction, so this case raises
+  # taxable interest to 2,000, which leaves room for the full 1,735 with the
+  # whole 2,000 pension subtracted.
+  # Household income starts from Wisconsin adjusted gross income (71.52(6)),
+  # which is net of the medical care insurance subtraction; nothing adds it
+  # back.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 70
+    state_code: WI
+    taxable_interest_income: 2_000
+    social_security_retirement: 10_000
+    taxable_pension_income: 2_000
+    health_insurance_premiums: 1_735
+    # Countable unearned income (14,000 - 240) is above the SSI federal
+    # benefit rate (967 x 12 = 11,604); pinned so the case does not depend on
+    # SSI modeling.
+    ssi: 0
+  output:
+    # Retirement income subtraction 2,000 leaves Wisconsin income of 2,000
+    # before the medical care insurance subtraction, so all 1,735 is taken.
+    wi_medical_care_insurance_subtraction: 1_735
+    # Line 8a: 2,000. Line 8b: 2,000 - 2,000 = 0. Line 8c: -1,735.
+    # Line 9b: 10,000. Line 9d: 2,000.
+    # 2,000 + 0 - 1,735 + 10,000 + 2,000 = 12,265.
+    wi_homestead_income: 12_265
+
+- name: Case 35, the medical care insurance subtraction is limited to Wisconsin income (line 8c).
+  # Adapted from the 2025 Schedule H instructions, page 12, Example 2, without
+  # its railroad retirement benefits: $2,000 of self-employment income, $141 of
+  # self-employment tax deduction, $100 of interest and $3,000 of medical
+  # insurance premiums. "Since your medical care insurance subtraction is
+  # limited to your taxable income, you may not claim the full amount".
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 45
+    state_code: WI
+    is_self_employed: true
+    self_employment_income: 2_000
+    taxable_interest_income: 100
+    health_insurance_premiums: 3_000
+  output:
+    # Self-employment tax deduction 141.2955; the federal self-employed
+    # health insurance deduction takes 2,000 - 141.2955 = 1,858.7045, so
+    # federal AGI is 100 + 2,000 - 141.2955 - 1,858.7045 = 100.
+    adjusted_gross_income: 100
+    # Smaller of 3,000 - 1,858.7045 = 1,141.2955 and 100.
+    wi_medical_care_insurance_subtraction: 100
+    # The example's lines: 100 + 1,859 - 1,959 = 0.
+    wi_homestead_income: 0
+
+- name: Case 36, an employee's after-tax premiums lower household income.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 45
+    state_code: WI
+    employment_income: 15_000
+    health_insurance_premiums: 1_200
+  output:
+    # 15,000 - 1,200 = 13,800.
+    wi_homestead_income: 13_800

@@ -9,6 +9,8 @@
     people:
       person1:
         age: 85
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         taxable_interest_income: 18_145
         short_term_capital_gains: 11_677
         long_term_capital_gains: 85_655
@@ -36,6 +38,8 @@
     people:
       head:
         age: 79
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         employment_income: 0
         bank_account_assets: 152100
         farm_income: -1127.2940673828125
@@ -151,10 +155,15 @@
         members: [head]
         state_code: WI
   output:
-    state_income_tax_before_refundable_credits: 878.52
+    # The 1,800 of after-tax premiums is subtracted on Schedule SB line 6.
+    # Lower Wisconsin income raises the phased-out standard deduction by
+    # 12% x 1,800 = 216, so taxable income falls by 2,016; at 4.4% that is
+    # 88.70: 878.52 - 88.70 = 789.82.
+    wi_medical_care_insurance_subtraction: 1_800
+    state_income_tax_before_refundable_credits: 789.82
     wi_capital_gain_loss_subtraction: 351
     state_refundable_credits: 0
-    state_income_tax: 878.52
+    state_income_tax: 789.82
 
 - name: Minimal retirement election is reflected before refundable credits
   absolute_error_margin: 0.01

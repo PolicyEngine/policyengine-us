@@ -49,6 +49,8 @@
     people:
       person1:
         age: 70
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         social_security_retirement: 18_000
         taxable_pension_income: 6_000
         rent: 9_000
@@ -113,3 +115,31 @@
     # (1,000 - 873.229) x 80% = 101.4168. Without the veterans' benefits:
     # (12,000 - 8,060) x 8.785% = 346.129; (1,000 - 346.129) x 80% = 523.0968.
     wi_homestead_credit: 101.4168
+
+- name: Case 8, a homeowner's Medicare premiums raise the credit through household income.
+  # 2025 Schedule H instructions, page 12, line 8c: the medical care insurance
+  # subtraction reduces household income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 70
+    social_security_retirement: 12_000
+    taxable_interest_income: 3_000
+    health_insurance_premiums: 1_735
+    real_estate_taxes: 1_000
+    # Countable unearned income (15,000 - 240) is above the SSI federal
+    # benefit rate (11,604); pinned so the case does not depend on SSI.
+    ssi: 0
+  output:
+    # No Social Security is taxable; Wisconsin income before the subtraction
+    # is 3,000, so all 1,735 is subtracted.
+    wi_medical_care_insurance_subtraction: 1_735
+    # 3,000 - 1,735 + 12,000 = 13,265.
+    wi_homestead_income: 13_265
+    wi_homestead_eligible: true
+    wi_homestead_property_tax: 1_000
+    # (13,265 - 8,060) x 8.785% = 457.25925 phase-out;
+    # (1,000 - 457.25925) x 80% = 434.1926. Without the subtraction:
+    # (15,000 - 8,060) x 8.785% = 609.679; (1,000 - 609.679) x 80% = 312.2568.
+    wi_homestead_credit: 434.1926

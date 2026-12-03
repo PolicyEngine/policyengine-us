@@ -102,10 +102,14 @@
     people:
       person1:
         age: 70
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         taxable_pension_income: 90_000
         is_tax_unit_head: true
       person2:
         age: 70
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         taxable_pension_income: 30_000
         is_tax_unit_spouse: true
     tax_units:
@@ -175,6 +179,8 @@
   period: 2025
   input:
     age: 68
+    # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+    medicare_part_b_enrolled: false
     taxable_pension_income: 140_000
     is_tax_unit_head: true
     filing_status: SINGLE
@@ -231,6 +237,8 @@
   absolute_error_margin: 0.01
   input:
     age: 70
+    # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+    medicare_part_b_enrolled: false
     employment_income: 4000
     taxable_pension_income: 20000
     taxable_ira_distributions: 10000

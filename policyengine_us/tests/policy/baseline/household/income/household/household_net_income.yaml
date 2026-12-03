@@ -148,6 +148,8 @@
     people:
       person1:
         age: 68
+        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
+        medicare_part_b_enrolled: false
         taxable_private_pension_income: 41_250
     tax_units:
       tax_unit:

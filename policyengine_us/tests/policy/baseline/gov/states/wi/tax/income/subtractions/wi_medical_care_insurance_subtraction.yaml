@@ -1,0 +1,188 @@
+# Wis. Stat. 71.05(6)(b)19, 35, 38 and 42: 100 percent of the amount paid for
+# medical care insurance, less premiums deducted in computing federal adjusted
+# gross income, limited to Wisconsin income. 2025 Schedule SB instructions,
+# line 6 and Worksheets 1 and 2 (pages 2-3).
+
+- name: Case 1, Medicare premiums deducted from Social Security are subtracted.
+  # Line 6: "the amount paid for medical care insurance includes the amount
+  # deducted from your monthly benefit for Medicare insurance (for example,
+  # Parts B and D)".
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 70
+    taxable_interest_income: 2_000
+    taxable_pension_income: 2_000
+    social_security_retirement: 10_000
+    health_insurance_premiums: 1_735
+  output:
+    # No Social Security is taxable: federal AGI = 2,000 + 2,000 = 4,000.
+    adjusted_gross_income: 4_000
+    # $5,000 retirement income subtraction (age 65+, AGI under 15,000): 2,000.
+    wi_retirement_income_subtraction: 2_000
+    # Worksheet 2: line 5 = 1,735; line 6 = 4,000 - 2,000 = 2,000.
+    # Smaller of the two: 1,735.
+    wi_medical_care_insurance_subtraction: 1_735
+    wi_income_subtractions: 3_735
+    wi_agi: 265
+
+- name: Case 2, the subtraction is limited to Wisconsin income before it.
+  # Worksheet 2, line 6: "Fill in the amount from line 5 of Form 1 less the
+  # amount on line 50 of Schedule SB without considering the subtraction for
+  # medical care insurance. If zero or less, enter 0 (zero)".
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 50
+    taxable_interest_income: 500
+    health_insurance_premiums: 1_735
+  output:
+    # Smaller of 1,735 and 500.
+    wi_medical_care_insurance_subtraction: 500
+    wi_agi: 0
+
+- name: Case 3, premiums equal to Wisconsin income are subtracted in full.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 50
+    taxable_interest_income: 1_735
+    health_insurance_premiums: 1_735
+  output:
+    wi_medical_care_insurance_subtraction: 1_735
+    wi_agi: 0
+
+- name: Case 4, an employee's after-tax premiums are subtracted.
+  # 71.05(6)(b)42.a: an employee whose employer pays a portion of the cost
+  # subtracts "One hundred percent of the amount paid by the individual".
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+    health_insurance_premiums: 2_400
+  output:
+    wi_medical_care_insurance_subtraction: 2_400
+    # 40,000 - 2,400 = 37,600.
+    wi_agi: 37_600
+
+- name: Case 5, premiums paid through pretax payroll deductions are not subtracted.
+  # Line 6: amounts that may not be included are "Medical care insurance
+  # premiums that are deducted pre-tax".
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+    pre_tax_health_insurance_premiums: 3_000
+  output:
+    # The pretax premiums are already outside federal AGI: 40,000 - 3,000.
+    adjusted_gross_income: 37_000
+    wi_medical_care_insurance_subtraction: 0
+    wi_agi: 37_000
+
+- name: Case 6, premiums fully deducted as self-employed health insurance are not subtracted again.
+  # Line 6: "If you are self-employed and deducted 100% of your medical care
+  # insurance cost on line 17 of your federal Schedule 1 (Form 1040) as a
+  # self-employed health insurance deduction, do not complete Worksheet 1 or
+  # 2. No additional deduction is allowed."
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 45
+    is_self_employed: true
+    self_employment_income: 30_000
+    health_insurance_premiums: 6_000
+  output:
+    self_employed_health_insurance_ald: 6_000
+    # Worksheet 1: line 1 = 6,000; line 2 = 6,000; line 6 = 0.
+    wi_medical_care_insurance_subtraction: 0
+
+- name: Case 7, premiums above the self-employed health insurance deduction are subtracted.
+  # 71.05(6)(b)19.b: "subtract the amounts deducted from gross income for
+  # medical care insurance in the calculation of federal adjusted gross
+  # income".
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 45
+    is_self_employed: true
+    self_employment_income: 2_000
+    taxable_interest_income: 3_000
+    health_insurance_premiums: 3_000
+  output:
+    # Self-employment tax deduction: 2,000 x 92.35% x 15.3% / 2 = 141.2955.
+    # The federal deduction is limited to 2,000 - 141.2955 = 1,858.7045.
+    self_employed_health_insurance_ald: 1_858.7045
+    # Federal AGI: 3,000 + 2,000 - 141.2955 - 1,858.7045 = 3,000.
+    adjusted_gross_income: 3_000
+    # Worksheet 1: line 6 = 3,000 - 1,858.7045 = 1,141.2955; line 9 = 3,000.
+    wi_medical_care_insurance_subtraction: 1_141.2955
+    # 3,000 - 1,141.2955 = 1,858.7045.
+    wi_agi: 1_858.7045
+
+- name: Case 8, a dependent's own premiums are not on the filer's subtraction.
+  # The subtraction is for "the amount paid by the individual" for the
+  # individual, spouse and dependents (71.05(6)(b)35, 38 and 42).
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 40_000
+        health_insurance_premiums: 1_200
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 500
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # Only the filer's 1,200 counts.
+    wi_medical_care_insurance_subtraction: 1_200
+
+- name: Case 9, the modeled Medicare Part B premium counts when no premiums are entered.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    age: 70
+    social_security_retirement: 30_000
+    taxable_pension_income: 20_000
+  output:
+    # 2025 standard Part B premium: 185 x 12 = 2,220.
+    medicare_part_b_premium: 2_220
+    # Provisional income: 20,000 + 50% x 30,000 = 35,000. Taxable Social
+    # Security: 85% x (35,000 - 34,000) + min(50% x (35,000 - 25,000),
+    # 50% x (34,000 - 25,000)) = 850 + 4,500 = 5,350.
+    # Federal AGI: 20,000 + 5,350 = 25,350, so no $5,000 retirement income
+    # subtraction (AGI is not under 15,000).
+    adjusted_gross_income: 25_350
+    wi_medical_care_insurance_subtraction: 2_220
+    # 25,350 - 5,350 taxable Social Security - 2,220 = 17,780.
+    wi_agi: 17_780
+
+- name: Case 10, no subtraction outside Wisconsin.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 40_000
+    health_insurance_premiums: 2_400
+  output:
+    wi_medical_care_insurance_subtraction: 0
