@@ -1,0 +1,86 @@
+- name: Regular unemployment reduces the grant for an otherwise eligible applicant.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        unemployment_compensation: 2_400
+      older_child:
+        age: 10
+        immigration_status: CITIZEN
+      younger_child:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        is_tanf_enrolled: false
+    households:
+      home:
+        members: [parent, older_child, younger_child]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      family:
+        members: [parent, older_child, younger_child]
+  output:
+    # MPP 44-103.121 and 44-113.217 count ordinary UI as unearned income.
+    ca_tanf_db_unearned_income: 0
+    ca_tanf_other_unearned_income: 2_400
+    ca_tanf_countable_income_applicant: 2_400
+    ca_tanf_countable_income_recipient: 2_400
+    # ACL 24-55: Region 1 nonexempt MAP is $1,175/month for three people.
+    # Under the annual model, $1,175 × 12 − $2,400 = $11,700.
+    ca_tanf: 11_700
+
+- name: An enrolled family counts the parent's UI and excludes the SSI recipient's UI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        unemployment_compensation: 1_200
+      child:
+        age: 10
+        immigration_status: CITIZEN
+      grandmother:
+        age: 67
+        immigration_status: CITIZEN
+        unemployment_compensation: 2_600
+        takes_up_ssi_if_eligible: true
+    spm_units:
+      family:
+        # They pool living expenses. The grandmother makes no other
+        # voluntary contributions to the CalWORKs assistance unit.
+        members: [parent, child, grandmother]
+        is_tanf_enrolled: true
+    households:
+      home:
+        members: [parent, child, grandmother]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      family:
+        members: [parent, child]
+      grandmother:
+        members: [grandmother]
+  output:
+    # MPP 44-133.21 and .25 exclude the grandmother's own UI.
+    ca_tanf_other_unearned_income: 1_200
+    ca_tanf_countable_income_applicant: 1_200
+    ca_tanf_countable_income_recipient: 1_200
+    ca_tanf_recipient_financial_test: true
+
+- name: The 2022 UI calculation preserves the legacy treatment for pandemic years.
+  period: 2020
+  input:
+    state_code: CA
+    interest_income: 100
+    # $600 regular UI and $2,400 of exempt federal pandemic supplements.
+    unemployment_compensation: 3_000
+  output:
+    ca_tanf_other_unearned_income: 100

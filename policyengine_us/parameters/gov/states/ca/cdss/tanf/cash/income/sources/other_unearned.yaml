@@ -5,10 +5,8 @@ metadata:
   period: month
   label: California CalWORKs other unearned income breakdown
   reference:
-    - title: 'CDSS Manual of Policies and Procedures, Eligibility and Assistance Standards, Section 44-101(f)-(g) #page 11-12'
-      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11
-    - title: California Welfare and Institutions Code Section 11451.5(b)
-      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11451.5
+    - title: Los Angeles Department of Public Social Services E-Policy | Income Definitions
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=9
 
 values:
   2017-12-20:
@@ -18,7 +16,3 @@ values:
     - interest_income
     - dividend_income
     - capital_gains
-    # Unearned income is any income that is neither earned nor
-    # disability-based. Unemployment insurance is not on the
-    # disability-based list, so it counts here with no disregard.
-    - total_unemployment_compensation
