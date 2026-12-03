@@ -479,3 +479,35 @@
     # rounded down to 1,607. Alone: 1,430. Deemed: 177.
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [2_124, 0]
     medicaid_optional_senior_or_disabled_countable_income: [19_284, 0]
+
+# Virginia applies "the methods of the SSI program" to income (12VAC30-40-100 E to G),
+# and SSI leaves an ineligible spouse's interest out of deeming (20 CFR
+# 416.1161(a)(26)). The spouse's $750 a month of pension is above the $497 difference
+# between the couple and individual SSI rates, so it is deemed: 9,000 a year, without
+# the $120 of interest. Countable income: 12,240 + 9,000 - 240 = 21,000.
+- name: Case 10, Virginia leaves an ineligible spouse's interest out of deemed income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 12_240
+      person2:
+        age: 60
+        taxable_private_pension_income: 9_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    medicaid_senior_or_disabled_unearned_income: [12_240, 9_000]
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [9_000, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [21_000, 0]
