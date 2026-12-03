@@ -1,3 +1,10 @@
+## [2.163.0] - 2026-12-03
+
+### Added
+
+- Allow North Carolina taxpayers to itemize wagering losses under the state's adopted federal rules starting in tax year 2025.
+
+
 ## [2.162.5] - 2026-12-03
 
 ### Changed
