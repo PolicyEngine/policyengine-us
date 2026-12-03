@@ -10520,6 +10520,31 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:nm-works-standalone-vocational-training
+  program: nm-works
+  years:
+    from: 2024
+    type: calendar
+  question: Does standalone high-school-equivalent vocational or technical training qualify an 18-year-old for the New Mexico Works dependent-child route?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 Section 27-2B-3(E)(2), PDF page 135
+    url: https://www.nmlegis.gov/Sessions/24%20Regular/final/SB0014.pdf#page=135
+  - kind: regulation
+    citation: 8.102.420.9(B)(2) NMAC
+    url: https://www.srca.nm.gov/parts/title08/08.102.0420.html
+  readings:
+    statute: Age 18 requires high-school enrollment or the separately defined regulated special-education route.
+    other: An 18-year-old may also qualify in standalone high-school-equivalent vocational or technical training.
+  example: In January 2026, a parent and an 18-year-old in standalone vocational training with no qualifying special education get $0 under the statute or $439 at zero countable income under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/hca/nm_works/eligibility/nm_works_dependent_child_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11468
+  state: unreviewed
+  note: The candidate covers the replacement regulation effective July 1, 2024.
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:
