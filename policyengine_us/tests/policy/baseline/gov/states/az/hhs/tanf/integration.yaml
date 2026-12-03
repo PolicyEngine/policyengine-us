@@ -266,7 +266,7 @@
     az_tanf: 0
 
 - name: Scenario 7, large family of 5 with partial benefit.
-  # Tests larger family size payment standard
+  # Tests larger family size payment standard with documented parental incapacity.
   period: 2024-01
   absolute_error_margin: 1
   input:
@@ -282,10 +282,13 @@
         own_children_in_household: 1
       person3:
         age: 14
+        az_tanf_child_has_parental_deprivation: true
       person4:
         age: 10
+        az_tanf_child_has_parental_deprivation: true
       person5:
         age: 5
+        az_tanf_child_has_parental_deprivation: true
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5]
@@ -318,7 +321,7 @@
     az_tanf: 273
 
 - name: Scenario 8, two working adults with childcare.
-  # Multi-earner household with dependent care deduction
+  # Multi-earner household with dependent care deduction and documented parental incapacity.
   period: 2024-01
   absolute_error_margin: 1
   input:
@@ -335,9 +338,11 @@
         own_children_in_household: 1
       person3:
         age: 1
+        az_tanf_child_has_parental_deprivation: true
         is_child: true
       person4:
         age: 4
+        az_tanf_child_has_parental_deprivation: true
         is_child: true
     spm_units:
       spm_unit:
@@ -517,7 +522,7 @@
     az_tanf: 128.7
 
 - name: Scenario 12, large family of 6 members.
-  # Tests payment standard extrapolation for family size > 5
+  # Tests payment standard extrapolation for family size > 5 with documented parental incapacity.
   # 1992 FPG formula: $6,810 + (n-1) * $2,380
   period: 2024-01
   absolute_error_margin: 0.1
@@ -534,12 +539,16 @@
         own_children_in_household: 1
       person3:
         age: 16
+        az_tanf_child_has_parental_deprivation: true
       person4:
         age: 12
+        az_tanf_child_has_parental_deprivation: true
       person5:
         age: 8
+        az_tanf_child_has_parental_deprivation: true
       person6:
         age: 4
+        az_tanf_child_has_parental_deprivation: true
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]

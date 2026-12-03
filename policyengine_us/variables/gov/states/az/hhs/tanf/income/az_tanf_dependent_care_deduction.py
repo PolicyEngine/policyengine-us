@@ -18,7 +18,14 @@ class az_tanf_dependent_care_deduction(Variable):
 
         # Per ARS 46-292, the disregard covers the actual amount billed for
         # the care of an adult or child dependent household member.
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        ccdf = parameters(period.this_year).gov.hhs.ccdf
+        if getattr(ccdf, "child_care_subsidy_programs", None) is None:
+            # Use reported billed costs when the subsidy series is unavailable.
+            childcare_expenses = add(
+                spm_unit, period, ["pre_subsidy_childcare_expenses"]
+            )
+        else:
+            childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
 
         # Calculate eligible deduction for dependents (based on age)

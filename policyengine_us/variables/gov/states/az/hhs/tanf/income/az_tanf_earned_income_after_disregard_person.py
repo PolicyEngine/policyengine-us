@@ -12,7 +12,13 @@ class az_tanf_earned_income_after_disregard_person(Variable):
 
     def formula(person, period, parameters):
         # Step 1: Get person's gross earned income
-        gross_earned = person("tanf_gross_earned_income", period)
+        sources = parameters(period).gov.hhs.tanf.cash.income.sources
+        if getattr(sources, "earned", None) is None:
+            # R6-12-501 counts employment and net self-employment income.
+            sources = parameters("2010-07-01").gov.hhs.tanf.cash.income.sources
+            gross_earned = add(person, period, sources.earned)
+        else:
+            gross_earned = person("tanf_gross_earned_income", period)
 
         # Step 2: Apply $90 flat disregard, then 30% percentage disregard
         p = parameters(period).gov.states.az.hhs.tanf.income.deductions
