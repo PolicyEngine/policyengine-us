@@ -3653,6 +3653,35 @@ candidates:
     rent shows through a heating bill or a direct electric bill, and the comment records that FY2026 plan item 2.3
     answers No to differing policies for subsidized renters (ga_liheap_eligible.py, eligibility/_ga_liheap_housing.py).
     Verify that the plan addresses the same circumstances.'
+- id: us-ga:tanf-gross-income-ceiling
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Which gross income ceiling and comparator govern Georgia TANF eligibility?
+  sources:
+  - kind: regulation
+    citation: Georgia Rule 290-2-28-.13(4)
+    url: https://rules.sos.ga.gov/gac/290-2-28-.13
+  - kind: regulation
+    citation: Georgia Rule 290-2-28-.02(1)(j)
+    url: https://rules.sos.ga.gov/gac/290-2-28-.02
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual section 1605, printed pages 271 and 274, and Appendix A, printed page 442
+    url: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=276
+  readings:
+    statute: Rule .02(1)(j) sets the ceiling at 185 percent of the standard of need. The eligibility test in Rule .13(4) requires income below that ceiling.
+    other: Section 1605 permits equality at the ceiling. The March 2026 Appendix A gives whole-dollar thresholds.
+  example: A three-person unit with $784.39 gross income passes the regulatory gross test because $784.39 is below 185 percent of $424. The manual's $784 ceiling denies it. Both tests deny $784.40.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_income_eligible.py
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/benefit_standards/ga_tanf_gross_income_ceiling.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11563
+  state: unreviewed
+  note: The model follows the specific eligibility test in Rule .13(4) and the percentage in Rule .02(1)(j).
 - id: us-ga:ui-new-employer-rate-2023
   program: unemployment-insurance
   years:
