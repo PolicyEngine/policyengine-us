@@ -153,8 +153,9 @@ class co_medicaid_ltss_income_trust_invalid(Variable):
         "income trust funding to monthly unearned income); or "
         "(3) the applicant is an acute/general hospital inpatient "
         "(medicaid_ltss_is_hospital_inpatient), because Colorado excludes "
-        "hospital stays from the over-cap Income Trust route while still "
-        "allowing under-cap hospital stays. Missing or unrecognized counties "
+        "hospital stays from the over-cap Income Trust route under "
+        "10 CCR 2505-10 § 8.100.7.A.2.e while still allowing under-cap "
+        "hospital stays. Missing or unrecognized counties "
         "and invalid FIPS codes resolve conservatively to the lowest regional "
         "ceiling rather than falling back to Adams County (Region I)."
     )

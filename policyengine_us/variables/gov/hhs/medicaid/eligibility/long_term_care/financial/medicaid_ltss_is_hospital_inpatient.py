@@ -15,7 +15,7 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "N.J.A.C. 10:71-3.14(e) (failing closed as UNMODELED). Colorado "
         "allows under-cap hospital stays under 10 CCR 2505-10 § 8.100.7.A "
         "but excludes hospital stays from the over-cap Income Trust route "
-        "under 10 CCR 2505-10 § 8.100.7.E.6.a.i.a."
+        "under 10 CCR 2505-10 § 8.100.7.A.2.e."
     )
     reference = (
         "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=101",
