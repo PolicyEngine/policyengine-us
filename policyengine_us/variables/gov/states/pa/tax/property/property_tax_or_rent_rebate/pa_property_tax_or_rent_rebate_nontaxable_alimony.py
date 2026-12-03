@@ -28,7 +28,8 @@ class pa_property_tax_or_rent_rebate_nontaxable_alimony(Variable):
         sources = parameters(period).gov.irs.gross_income.sources
         # Federal gross income holds taxable_alimony_income, the alimony under
         # pre-2019 divorce instruments, when that is a listed source.
-        if "taxable_alimony_income" in sources:
-            taxable_alimony = person("taxable_alimony_income", period)
-            return max_(alimony - taxable_alimony, 0)
-        return alimony
+        in_federal_gross_income = "taxable_alimony_income" in sources
+        taxable_alimony = (
+            person("taxable_alimony_income", period) * in_federal_gross_income
+        )
+        return max_(alimony - taxable_alimony, 0)
