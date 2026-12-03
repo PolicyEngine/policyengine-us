@@ -455,7 +455,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.co
         verified_years: "2026"
-        notes: Nursing-facility 300% special income limit with unearned-only regional-ceiling Income Trust and LTCI exclusion, intake-only couple-resources-up-to-federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; hospital stays and HCBS waivers are unmodeled.
+        notes: Institutional 300% special income limit with unearned-only regional-ceiling Income Trust (nursing facilities only; over-cap hospital Income Trusts excluded under 8.100.7.A.2.e while under-cap hospital stays pass) and LTCI exclusion, application-date couple-resources-up-to-federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
 
   - id: chip
     name: CHIP

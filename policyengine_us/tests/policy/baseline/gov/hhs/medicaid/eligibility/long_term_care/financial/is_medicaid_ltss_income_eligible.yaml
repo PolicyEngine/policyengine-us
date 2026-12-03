@@ -2336,6 +2336,14 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_000
         fl_medicaid_ltss_other_excluded_income: 50
+      fl_irregular_earned_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_995
+        medicaid_ltss_reported_gross_unearned_income: 0
+        fl_medicaid_ltss_other_excluded_income: 25
       fl_exempt_interest_qit_no_double:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2403,6 +2411,7 @@
     marital_units:
       m1: {members: [fl_countable_mortgage_interest]}
       m2: {members: [fl_other_excluded_va_irregular]}
+      m2b: {members: [fl_irregular_earned_excluded]}
       m3: {members: [fl_exempt_interest_qit_no_double]}
       m4: {members: [co_missing_county_fails_10k]}
       m5: {members: [co_invalid_fips_fails_10k]}
@@ -2417,6 +2426,7 @@
           [
             fl_countable_mortgage_interest,
             fl_other_excluded_va_irregular,
+            fl_irregular_earned_excluded,
             fl_exempt_interest_qit_no_double,
           ]
         state_code: {2026: FL}
@@ -2443,6 +2453,7 @@
       [
         2_985,
         2_950,
+        2_970,
         2_980,
         10_000,
         10_000,
@@ -2453,4 +2464,4 @@
         3_050,
       ]
     is_medicaid_ltss_income_eligible:
-      [false, true, true, false, false, false, false, true, false, false]
+      [false, true, true, true, false, false, false, false, true, false, false]

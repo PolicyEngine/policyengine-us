@@ -25,6 +25,7 @@ class fl_medicaid_ltss_excluded_income(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713",
+        "https://ffic.myflfamilies.com/manual/1830.pdf#page=13",
         "https://ffic.myflfamilies.com/manual/1830.pdf#page=35",
     )
 
@@ -40,11 +41,19 @@ class fl_medicaid_ltss_excluded_income(Variable):
         other_excluded = max_(
             person("fl_medicaid_ltss_other_excluded_income", period), 0
         )
-        remaining = max_(
+        remaining_unearned = max_(
             person("medicaid_ltss_qit_adjusted_unearned_income", period), 0
         )
+        remaining_earned = max_(
+            person("medicaid_ltss_qit_adjusted_earned_income", period), 0
+        )
+        investment_excluded = min_(exempt_investment, remaining_unearned)
+        remaining_after_investment = remaining_earned + max_(
+            remaining_unearned - investment_excluded, 0
+        )
+        other_applied = min_(other_excluded, remaining_after_investment)
         return where(
             state == state.possible_values.FL,
-            min_(exempt_investment + other_excluded, remaining),
+            investment_excluded + other_applied,
             0,
         )

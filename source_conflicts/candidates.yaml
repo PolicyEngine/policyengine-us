@@ -19491,8 +19491,11 @@ candidates:
     citation: Florida DCF Transmittal P-26-05-0003
     url: https://library.floridahealthjustice.org/wp-content/uploads/2026/08/P-26-05-0003-re-Spousal-Impoverishment-Standards-SSI-Related-Programs-%E2%80%93-Updated-2026.pdf#page=1
   - kind: guidance
-    citation: New Jersey MedCom 26-05 and Colorado HCPF OM 25-073
+    citation: New Jersey MedCom 26-05
     url: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-05_Community_Spousal_Maintenance_Updates.pdf#page=1
+  - kind: guidance
+    citation: Colorado HCPF OM 25-073
+    url: https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5
   readings:
     statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4), Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3, and 10 CCR 2505-10 section 8.100.7.Q.1 define the minimum as 150 percent of two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 Jul-Dec 2026), the excess shelter threshold as 30 percent of that minimum ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026), and the maximum as $4,066.50 in 2026.
     other: Florida DCF Transmittal P-26-05-0003 rounds the Jan-Jun 2026 base to $2,644, the shelter threshold to $794 (Jan-Jun) and $812 (Jul-Dec), and the 2026 maximum to $4,067; New Jersey and Colorado agency notices round the Jan-Jun shelter threshold to $793.13.
