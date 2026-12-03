@@ -8,7 +8,7 @@ class pa_tax_forgiveness_rate(Variable):
     label = "PA tax forgiveness on eligibility income"
     unit = "/1"
     definition_period = YEAR
-    reference = "https://www.revenue.pa.gov/FormsandPublications/FormsforIndividuals/PIT/Documents/2021/2021_pa-40in.pdf#page=39"
+    reference = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2021/2021_pa-40in.pdf#page=39"
     defined_for = StateCode.PA
     """
     TAXSIM erroneously phases in tax forgiveness smoothly.
@@ -20,7 +20,16 @@ class pa_tax_forgiveness_rate(Variable):
         is_child_dependent = person("is_child_of_tax_head", period) & person(
             "is_tax_unit_dependent", period
         )
-        child_dependents = tax_unit.sum(is_child_dependent)
+        # As in the baseline, a return on which the filer (or, if joint,
+        # either spouse) can be claimed as a dependent has no dependents.
+        # Publication 501 excepts a return whose would-be claimant files only
+        # for a refund.
+        filer_is_dependent = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        child_dependents = where(
+            filer_is_dependent, 0, tax_unit.sum(is_child_dependent)
+        )
         # filing status affects the base, where it doubles for married claimants
         filing_status = tax_unit("filing_status", period)
         filing_statuses = filing_status.possible_values

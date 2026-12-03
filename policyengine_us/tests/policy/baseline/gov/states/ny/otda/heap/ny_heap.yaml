@@ -1,0 +1,1216 @@
+# 2025-2026 HEAP Direct Heating Regular Base Benefit Levels and Heat Included
+# Regular Benefit Levels (Clearinghouse benefit matrix): Utility $400; Oil,
+# Kerosene, and Propane $900; Wood, Pellets, Coal, other fuels $635; +$35 for a
+# vulnerable member; +$61 for Tier I; heat included $50 (Tier I), $45 (Tier II)
+# and $21 (Heat and Eat). Tier I is income at or below 130% of the poverty
+# guideline or categorical eligibility (FY2026 State Plan, page 10).
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/NY_BenefitMatrix_2026.docx
+# https://liheapch.acf.gov/docs/2026/state-plans/NY_Plan_2026.pdf#page=10
+# Living arrangements: HEAP Manual, Chapter 8 F (PDF pages 45 to 47).
+# https://otda.ny.gov/programs/heap/HEAP-manual.pdf#page=45
+
+- name: Case 1, every fuel with the Tier I supplement.
+  period: 2026
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    ny_heap_countable_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ny_heap_categorically_eligible: [false, false, false, false, false, false, false, false, false, false, false]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    heating_type: [ELECTRICITY, NATURAL_GAS, FUEL_OIL, KEROSENE, PROPANE, WOOD, COAL, OTHER, SOLAR, UNSPECIFIED, NONE]
+    # Each household sends its primary fuel's annual bill; an unspecified fuel
+    # and no heating have no fuel bill to send.
+    pre_subsidy_electricity_expense: [2_400, 0, 0, 0, 0, 0, 0, 0, 900, 0, 0]
+    gas_expense: [0, 1_500, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 2_800, 2_800, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 2_600, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 1_200, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 1_200, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 1_300, 0, 0, 0]
+  output:
+    # Zero income is Tier I. Tier I add-on column: Utility 400 + 61 = 461;
+    # Oil, Kerosene, and Propane 900 + 61 = 961; Wood, Pellets, Coal, other
+    # fuels 635 + 61 = 696 (the model places solar in the other-fuels row).
+    # Without a fuel bill the last two households have no responsibility for
+    # heating costs (Chapter 8 F.4(g), page 46).
+    ny_heap: [461, 461, 961, 961, 961, 696, 696, 696, 696, 0, 0]
+
+- name: Case 2, age vulnerability boundary at sixty, Tier I and Tier II.
+  period: 2026
+  input:
+    state_code: [NY, NY, NY, NY]
+    ny_heap_countable_income: [0, 0, 24_000, 24_000]
+    ny_heap_categorically_eligible: [false, false, false, false]
+    age: [59, 60, 40, 40]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL]
+    # About 700 gallons of heating oil at $4.00 a gallon.
+    fuel_oil_expense: [2_800, 2_800, 2_800, 2_800]
+    social_security_disability: [0, 0, 0, 1_200]
+  output:
+    # Chapter 9 B.3(b)(2) (page 49): aged 60 or older. Zero income is Tier I:
+    # 900 + 61 = 961 at 59 and 900 + 61 + 35 = 996 at 60. 2,000 a month is
+    # above the one-person Tier I maximum of 1,695: 900 alone, and 900 + 35 =
+    # 935 with Social Security disability receipt (B.3(b)(3)).
+    ny_heap: [961, 996, 900, 935]
+
+- name: Case 3, heat included in rent by tier and housing assistance.
+  period: 2026
+  input:
+    state_code: [NY, NY, NY, NY]
+    ny_heap_countable_income: [0, 24_000, 0, 24_000]
+    ny_heap_categorically_eligible: [false, false, false, false]
+    age: [40, 40, 40, 40]
+    heat_expense_included_in_rent: [true, true, true, true]
+    heating_type: [UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, UNSPECIFIED]
+    receives_housing_assistance: [false, false, true, true]
+  output:
+    # Heat Included Regular Benefit Levels: Tier I $50 and Tier II $45 (2,000 a
+    # month is above the one-person Tier I maximum of 1,695). Tenants of
+    # subsidized housing with heat included receive the $21 nominal benefit in
+    # either tier (Chapter 8 F.2(c) and F.3(a), pages 45 to 46).
+    ny_heap: [50, 45, 21, 21]
+
+- name: Case 4, subsidized direct heaters receive ordinary fuel payments.
+  period: 2026
+  input:
+    state_code: NY
+    ny_heap_countable_income: 0
+    ny_heap_categorically_eligible: false
+    age: 40
+    heating_type: NATURAL_GAS
+    gas_expense: 1_500
+    receives_housing_assistance: true
+  output:
+    # F.3(a) (page 46) limits the $21 to subsidized housing with heat included
+    # in the rent; a subsidized tenant who pays the gas utility directly
+    # receives Utility 400 + 61 (Tier I) = 461.
+    ny_heap: 461
+
+- name: Case 5, income eligibility includes the published limit.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    # The one-person monthly maximum 3,473 x 12, and one more monthly dollar.
+    ny_heap_countable_income: [41_676, 41_688]
+    ny_heap_categorically_eligible: [false, false]
+    age: [40, 40]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [2_400, 2_400]
+  output:
+    # Chapter 8 D.9(a) (page 37): income "at or below the maximum" is eligible,
+    # so 3,473 a month receives the Utility base $400 (Tier II, no add-ons),
+    # and 3,474 a month is denied for excess income under D.9(d).
+    ny_heap: [400, 0]
+
+- name: Case 6, the regular benefit is not capped at the current heating bill.
+  period: 2026
+  input:
+    state_code: NY
+    ny_heap_countable_income: 0
+    ny_heap_categorically_eligible: false
+    age: 40
+    heating_type: FUEL_OIL
+    # One 150-gallon delivery at about $4.00 a gallon.
+    fuel_oil_expense: 600
+  output:
+    # The benefit matrix pays a flat amount by fuel group: Oil 900 + 61 (Tier I)
+    # = 961 regardless of the bill.
+    ny_heap: 961
+
+- name: Case 7, households with no heat responsibility receive zero.
+  period: 2026
+  input:
+    state_code: NY
+    ny_heap_countable_income: 0
+    ny_heap_categorically_eligible: false
+    age: 40
+    heating_type: NATURAL_GAS
+    # Gas heat, but the household pays no gas bill and heat is not in its rent.
+    gas_expense: 0
+  output:
+    # Chapter 8 F.4(g) (page 46): households with no responsibility for heating
+    # costs that make no undesignated payments for heat in rent are ineligible.
+    ny_heap: 0
+
+- name: Case 8, other states receive no New York payment.
+  period: 2026
+  input:
+    state_code: NJ
+    ny_heap_countable_income: 0
+    ny_heap_categorically_eligible: false
+    age: 40
+    heating_type: NATURAL_GAS
+    gas_expense: 1_500
+  output:
+    # Chapter 8 C.1 (page 34): the applicant must be a New York State resident.
+    ny_heap: 0
+
+- name: Case 9, published group and ineligible residence categories.
+  period: 2026
+  input:
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    state_code: [NY, NY]
+    ny_heap_countable_income: [0, 0]
+    ny_heap_categorically_eligible: [false, false]
+    age: [40, 40]
+    ny_heap_dwelling_type: [ELIGIBLE_GROUP_RESIDENCE, INELIGIBLE_RESIDENCE]
+    # The group residence needs no bill of its own; the ineligible residence
+    # pays a gas bill and is still denied.
+    gas_expense: [0, 1_500]
+  output:
+    # Chapter 8 F.3 (pages 45 to 46): the listed group residences receive a
+    # Regular benefit of $21; F.4 (pages 46 to 47): the listed arrangements are
+    # not eligible even when all other criteria are met.
+    ny_heap: [21, 0]
+
+- name: Case 10, a child under six makes the household vulnerable.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: FUEL_OIL
+        # About 700 gallons of heating oil at $4.00 a gallon.
+        fuel_oil_expense: 2_800
+        # Parent's wages of $2,000 a month.
+        ny_heap_countable_income: 24_000
+        ny_heap_categorically_eligible: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # 2,000 a month is within the two-person Tier I maximum of 2,291, and
+    # Chapter 9 B.3(b)(1) (page 49) makes a child under six vulnerable:
+    # 900 + 61 + 35 = 996.
+    ny_heap: 996
+
+- name: Case 11, a child aged six is not a vulnerable member.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: FUEL_OIL
+        # About 700 gallons of heating oil at $4.00 a gallon.
+        fuel_oil_expense: 2_800
+        # Parent's wages of $2,000 a month.
+        ny_heap_countable_income: 24_000
+        ny_heap_categorically_eligible: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # Tier I (2,000 a month is within 2,291 for two) with no vulnerable
+    # member, since B.3(b)(1) (page 49) requires "under age six": 900 + 61 = 961.
+    ny_heap: 961
+
+- name: Case 12, an unspecified fuel pays nothing even when a heating cost is reported directly.
+  period: 2026
+  input:
+    state_code: NY
+    ny_heap_countable_income: 0
+    ny_heap_categorically_eligible: false
+    has_heating_expense: true
+    age: 40
+    heating_type: UNSPECIFIED
+  output:
+    # The benefit matrix pays by fuel group; a household whose fuel is unknown
+    # cannot be placed in a row, so no direct heating payment is made. This is
+    # a coverage gap: the UNSPECIFIED default is tracked in issue 9754.
+    ny_heap: 0
+
+- name: Case 13, a SNAP recipient's household above the income limit is paid with the Tier I supplement.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 46
+        # Full-time wages of $5,200 a month.
+        employment_income: 62_400
+        ssi: 0
+      person2:
+        age: 63
+        # Early Social Security retirement of $1,200 a month.
+        social_security_retirement: 14_400
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: WOOD
+        # About four and a half cords of firewood at $310 a cord.
+        wood_expense: 1_400
+        # The parent buys and prepares food separately and receives the $24
+        # minimum monthly SNAP allotment on her own case (reported receipt).
+        snap: 288
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    ny_heap_household_size: 2
+    # 62,400 wages + 14,400 Social Security (Chapter 8 D.12(a)(1) and (6),
+    # pages 37 to 38) = 76,800, which is 6,400 a month.
+    ny_heap_countable_income: 76_800
+    # Two-person Tier II maximum 4,542 x 12 (2025-2026 HEAP Monthly Income
+    # Eligibility Guidelines); 6,400 a month exceeds it.
+    ny_heap_income_limit: 54_504
+    # D.10(c) (page 37) and State Plan 1.4a (page 5): one member's SNAP receipt
+    # qualifies the household.
+    ny_heap_categorically_eligible: true
+    ny_heap_eligible: true
+    # State Plan page 10: the $61 add-on also applies to CE households.
+    ny_heap_tier_one: true
+    # Aged 63: Chapter 9 B.3(b)(2) (page 49).
+    ny_heap_vulnerable: true
+    # Wood, Pellets, Coal, other fuels with both add-ons: 635 + 61 + 35 = 731.
+    ny_heap: 731
+
+- name: Case 14, public housing tenants receive the nominal payment only when heat is included in rent.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    # Wages of $1,500 a month.
+    ny_heap_countable_income: [18_000, 18_000]
+    ny_heap_categorically_eligible: [false, false]
+    age: [40, 40]
+    is_in_public_housing: [true, true]
+    heat_expense_included_in_rent: [true, false]
+    heating_type: [UNSPECIFIED, NATURAL_GAS]
+    gas_expense: [0, 1_500]
+  output:
+    # 1,500 a month is Tier I (one-person maximum 1,695). Government subsidized
+    # housing with heat included in the rent receives $21 (Chapter 8 F.3(a),
+    # page 46) instead of the Tier I heat-included $50; a public housing tenant
+    # who pays the gas utility directly receives Utility 400 + 61 = 461.
+    ny_heap: [21, 461]
+
+- name: Case 15, a vulnerable member adds nothing to the heat-included payments.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_heap_countable_income: [0, 24_000]
+    ny_heap_categorically_eligible: [false, false]
+    age: [65, 65]
+    heat_expense_included_in_rent: [true, true]
+    heating_type: [UNSPECIFIED, UNSPECIFIED]
+  output:
+    # State Plan page 9: the $35 is added "to their base Regular heater
+    # benefit", so a 65-year-old with heat included in rent receives the Heat
+    # Included levels alone: Tier I $50 and Tier II $45 (2,000 a month is
+    # above the one-person Tier I maximum of 1,695).
+    ny_heap: [50, 45]
+
+# 2023-2024 HEAP Direct Heating Regular Base Benefit Levels (Clearinghouse
+# benefit matrix): the same base amounts with a $41 Tier I add-on.
+# https://liheapch.acf.gov/docs/2024/benefits-matricies/NY_BenefitMatrix_2024.pdf#page=1
+- name: Case 16, the FY2024 Tier I add-on was $41.
+  period: 2024
+  input:
+    state_code: [NY, NY]
+    ny_heap_countable_income: [0, 0]
+    ny_heap_categorically_eligible: [false, false]
+    age: [40, 40]
+    heating_type: [NATURAL_GAS, FUEL_OIL]
+    gas_expense: [1_500, 0]
+    # About 700 gallons of heating oil at $4.00 a gallon.
+    fuel_oil_expense: [0, 2_800]
+  output:
+    # 2023-2024 matrix, Tier I add-on column: Utility 400 + 41 = 441; Oil,
+    # Kerosene, and Propane 900 + 41 = 941.
+    ny_heap: [441, 941]
+
+# FY2017 accepted state plan, Attachment 1 (PDF page 54): oil base $575,
+# Tier I supplement $26, vulnerable-member supplement $25.
+# https://liheapch.acf.gov/docs/NY_Plan_2017.pdf#page=54
+- name: Case 17, FY2017 regular oil benefit from wages and age.
+  period: 2017
+  input:
+    state_code: NY
+    age: 65
+    employment_income: 12_000
+    ssi: 0
+    snap: 0
+    tanf: 0
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 2_800
+  output:
+    # $1,000 monthly wages is below 130% FPG; age 65 confers vulnerability.
+    # The annual regular payment is 575 + 26 + 25 = 626, not twelve grants.
+    ny_heap: 626
+    ny_heap_countable_income: 12_000
+    ny_heap_categorically_eligible: false
+    ny_heap_tier_one: true
+    ny_heap_vulnerable: true
+    ny_heap_eligible: true
+
+# Historical matrices and superseding December 2022 amendment are listed in
+# payment/base.yaml. These annual FFY fixtures certify ordinary schedules,
+# not application-month timing or exact historical income ceilings. Wages of
+# $1,000/$2,000 monthly select Tier I/Tier II safely inside the HEAP maximum.
+# Solar retains the existing other-fuel mapping; unknown/NONE lack a bill.
+- name: Case 18, FY2017 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2017
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [350, 376, 375, 401, 350, 376, 375, 401, 575, 601, 600, 626, 575, 601, 600, 626, 575, 601, 600, 626, 525, 551,
+      550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 19, FY2018 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2018
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [350, 376, 375, 401, 350, 376, 375, 401, 675, 701, 700, 726, 675, 701, 700, 726, 675, 701, 700, 726, 525, 551,
+      550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 20, FY2019 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2019
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [350, 376, 375, 401, 350, 376, 375, 401, 675, 701, 700, 726, 675, 701, 700, 726, 675, 701, 700, 726, 525, 551,
+      550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 21, FY2020 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2020
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [350, 376, 375, 401, 350, 376, 375, 401, 675, 701, 700, 726, 675, 701, 700, 726, 675, 701, 700, 726, 525, 551,
+      550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 525, 551, 550, 576, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 22, FY2021 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2021
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [350, 381, 385, 416, 350, 381, 385, 416, 675, 706, 710, 741, 675, 706, 710, 741, 675, 706, 710, 741, 525, 556,
+      560, 591, 525, 556, 560, 591, 525, 556, 560, 591, 525, 556, 560, 591, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 23, FY2022 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2022
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [350, 391, 385, 426, 350, 391, 385, 426, 675, 716, 710, 751, 675, 716, 710, 751, 675, 716, 710, 751, 525, 566,
+      560, 601, 525, 566, 560, 601, 525, 566, 560, 601, 525, 566, 560, 601, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 24, FY2023 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2023
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [500, 541, 535, 576, 500, 541, 535, 576, 1050, 1091, 1085, 1126, 1050, 1091, 1085, 1126, 1050, 1091, 1085, 1126,
+      685, 726, 720, 761, 685, 726, 720, 761, 685, 726, 720, 761, 685, 726, 720, 761, 0, 0, 0, 0, 0, 0, 0, 0]
+# The matrix prints 706 in the wood both-add-ons cell. Its stated base
+# 635 plus the explicit add-ons 41 and 35 is 711; use that additive rule.
+- name: Case 25, FY2024 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2024
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [400, 441, 435, 476, 400, 441, 435, 476, 900, 941, 935, 976, 900, 941, 935, 976, 900, 941, 935, 976, 635, 676,
+      670, 711, 635, 676, 670, 711, 635, 676, 670, 711, 635, 676, 670, 711, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 26, FY2025 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2025
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [400, 461, 435, 496, 400, 461, 435, 496, 900, 961, 935, 996, 900, 961, 935, 996, 900, 961, 935, 996, 635, 696,
+      670, 731, 635, 696, 670, 731, 635, 696, 670, 731, 635, 696, 670, 731, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 27, FY2026 every fuel and all ordinary add-on combinations from wages and age.
+  period: 2026
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY,
+      NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    age: [40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65,
+      40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65, 40, 40, 65, 65]
+    employment_income: [24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000,
+      24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000,
+      12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, KEROSENE, KEROSENE, KEROSENE, KEROSENE, PROPANE, PROPANE, PROPANE, PROPANE,
+      WOOD, WOOD, WOOD, WOOD, COAL, COAL, COAL, COAL, OTHER, OTHER, OTHER, OTHER, SOLAR, SOLAR, SOLAR, SOLAR, UNSPECIFIED,
+      UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NONE, NONE, NONE, NONE]
+    pre_subsidy_electricity_expense: [2400, 2400, 2400, 2400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 900, 900, 900, 900, 0, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 1500, 1500, 1500, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 0, 0, 0, 0, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 2800, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2600, 2600, 2600, 2600, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 1200, 1200, 1200, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1300,
+      1300, 1300, 1300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    ny_heap: [400, 461, 435, 496, 400, 461, 435, 496, 900, 961, 935, 996, 900, 961, 935, 996, 900, 961, 935, 996, 635, 696,
+      670, 731, 635, 696, 670, 731, 635, 696, 670, 731, 635, 696, 670, 731, 0, 0, 0, 0, 0, 0, 0, 0]
+- name: Case 28, FY2017 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2017
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [35, 30, 21, 21, 0]
+- name: Case 29, FY2018 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2018
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [35, 30, 21, 21, 0]
+- name: Case 30, FY2019 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2019
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [35, 30, 21, 21, 0]
+- name: Case 31, FY2020 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2020
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [35, 30, 21, 21, 0]
+- name: Case 32, FY2021 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2021
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [45, 40, 21, 21, 0]
+- name: Case 33, FY2022 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2022
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [50, 45, 21, 21, 0]
+- name: Case 34, FY2023 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2023
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [50, 45, 21, 21, 0]
+- name: Case 35, FY2024 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2024
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [50, 45, 21, 21, 0]
+- name: Case 36, FY2025 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2025
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [50, 45, 21, 21, 0]
+- name: Case 37, FY2026 heat-included tiers exclude direct-heater add-ons and other states.
+  period: 2026
+  input:
+    state_code: [NY, NY, NY, NY, NJ]
+    age: [65, 65, 65, 65, 65]
+    employment_income: [12000, 24000, 12000, 24000, 12000]
+    ssi: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    heat_expense_included_in_rent: [true, true, true, true, true]
+    receives_housing_assistance: [false, false, true, true, false]
+  output:
+    ny_heap: [50, 45, 21, 21, 0]
+- name: Case 38, FY2017 elderly vulnerability starts at sixty.
+  period: 2017
+  input:
+    state_code: [NY, NY]
+    age: [59, 60]
+    employment_income: [12000, 12000]
+    ssi: [0, 0]
+    snap: [0, 0]
+    tanf: [0, 0]
+    heating_type: [FUEL_OIL, FUEL_OIL]
+    fuel_oil_expense: [2800, 2800]
+  output:
+    ny_heap: [601, 626]
+    ny_heap_vulnerable: [false, true]
+- name: Case 40, FY2017 child age5 vulnerable supplement boundary.
+  period: 2017
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12000
+        ssi: 0
+      child:
+        age: 5
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child]
+        snap: 0
+        tanf: 0
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 2800
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_heap: 626
+    ny_heap_vulnerable: true
+- name: Case 41, FY2017 child age6 vulnerable supplement boundary.
+  period: 2017
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12000
+        ssi: 0
+      child:
+        age: 6
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child]
+        snap: 0
+        tanf: 0
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 2800
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_heap: 601
+    ny_heap_vulnerable: false
+- name: Case 39, FY2021 elderly vulnerability starts at sixty.
+  period: 2021
+  input:
+    state_code: [NY, NY]
+    age: [59, 60]
+    employment_income: [12000, 12000]
+    ssi: [0, 0]
+    snap: [0, 0]
+    tanf: [0, 0]
+    heating_type: [FUEL_OIL, FUEL_OIL]
+    fuel_oil_expense: [2800, 2800]
+  output:
+    ny_heap: [706, 741]
+    ny_heap_vulnerable: [false, true]
+- name: Case 42, FY2021 child age5 vulnerable supplement boundary.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12000
+        ssi: 0
+      child:
+        age: 5
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child]
+        snap: 0
+        tanf: 0
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 2800
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_heap: 741
+    ny_heap_vulnerable: true
+- name: Case 43, FY2021 child age6 vulnerable supplement boundary.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12000
+        ssi: 0
+      child:
+        age: 6
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child]
+        snap: 0
+        tanf: 0
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 2800
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    ny_heap: 706
+    ny_heap_vulnerable: false
+
+# FY2017 State Plan page 9 sets Tier I at or below 130% FPG. The 2016 HHS
+# one-person guideline is $11,880, so 130% is $15,444 ($1,287 monthly).
+# https://liheapch.acf.gov/docs/NY_Plan_2017.pdf#page=9
+# https://public-inspection.federalregister.gov/2016-01450.pdf
+- name: Case 44, FY2017 monthly income crosses the Tier I supplement boundary.
+  period: 2017
+  input:
+    state_code: [NY, NY]
+    age: [40, 40]
+    employment_income: [15_444, 15_456]
+    ssi: [0, 0]
+    snap: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_500, 1_500]
+  output:
+    ny_heap_countable_income: [15_444, 15_456]
+    ny_heap_tier_one: [true, false]
+    ny_heap_eligible: [true, true]
+    # $1,287 monthly receives 350 + 26; $1,288 receives the $350 base.
+    ny_heap: [376, 350]
+
+# FY2017 desk guide: one-person monthly Tier II maximum is $2,300.
+# https://otda.ny.gov/policy/directives/2016/LCM/16-LCM-16-Attachment-1.pdf#page=1
+- name: Case 45, FY2017 published maximum income includes the final monthly dollar.
+  period: 2017
+  input:
+    state_code: [NY, NY]
+    age: [40, 40]
+    employment_income: [27_600, 27_612]
+    ssi: [0, 0]
+    snap: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_500, 1_500]
+  output:
+    # $2,300 monthly is included; $2,301 exceeds the published maximum.
+    # Both are above Tier I and age 40 adds no vulnerable supplement.
+    ny_heap: [350, 0]
+    ny_heap_income_limit: [27_600, 27_600]
+    ny_heap_countable_income: [27_600, 27_612]
+    ny_heap_categorically_eligible: [false, false]
+    ny_heap_tier_one: [false, false]
+    ny_heap_eligible: [true, false]
+
+# Original desk-guide income tables: historical_income_limits parameter references.
+# Four one-person citizen households at/above Tier I and at/above the overall
+# published monthly maximum. Annual wages are twelve constant monthly wages;
+# reported receipts are zero. Eligibility and countable income are calculated.
+- name: Case 46, FY2017 published Tier I and overall income boundaries from actual wages.
+  period: 2017
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id001 [15444, 15456, 27600, 27612]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [376, 350, 350, 0]
+    ny_heap_countable_income: *id001
+    ny_heap_income_limit: [27600, 27600, 27600, 27600]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+- name: Case 47, FY2018 published Tier I and overall income boundaries from actual wages.
+  period: 2018
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id002 [15684, 15696, 27816, 27828]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [376, 350, 350, 0]
+    ny_heap_countable_income: *id002
+    ny_heap_income_limit: [27816, 27816, 27816, 27816]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+- name: Case 48, FY2019 published Tier I and overall income boundaries from actual wages.
+  period: 2019
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id003 [15780, 15792, 28692, 28704]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [376, 350, 350, 0]
+    ny_heap_countable_income: *id003
+    ny_heap_income_limit: [28692, 28692, 28692, 28692]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+- name: Case 49, FY2020 published Tier I and overall income boundaries from actual wages.
+  period: 2020
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id004 [16236, 16248, 29928, 29940]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [376, 350, 350, 0]
+    ny_heap_countable_income: *id004
+    ny_heap_income_limit: [29928, 29928, 29928, 29928]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+- name: Case 50, FY2021 published Tier I and overall income boundaries from actual wages.
+  period: 2021
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id005 [16584, 16596, 31320, 31332]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [381, 350, 350, 0]
+    ny_heap_countable_income: *id005
+    ny_heap_income_limit: [31320, 31320, 31320, 31320]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+- name: Case 51, FY2022 published Tier I and overall income boundaries from actual wages.
+  period: 2022
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id006 [16740, 16752, 32748, 32760]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [391, 350, 350, 0]
+    ny_heap_countable_income: *id006
+    ny_heap_income_limit: [32748, 32748, 32748, 32748]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+- name: Case 52, FY2023 published Tier I and overall income boundaries from actual wages.
+  period: 2023
+  input:
+    state_code: [NY, NY, NY, NY]
+    age: [40, 40, 40, 40]
+    employment_income: &id007 [17664, 17676, 34224, 34236]
+    ssi: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1500, 1500, 1500, 1500]
+  output:
+    ny_heap: [541, 500, 500, 0]
+    ny_heap_countable_income: *id007
+    ny_heap_income_limit: [34224, 34224, 34224, 34224]
+    ny_heap_tier_one: [true, false, false, false]
+    ny_heap_eligible: [true, true, true, false]
+    ny_heap_categorically_eligible: [false, false, false, false]
+
+# OTDA HEAP program page, "Regular HEAP Benefit Amounts 2026-2027": oil, kerosene or
+# propane $990, wood, wood pellets, coal, corn or other deliverable fuel $700, and
+# electricity or natural gas $400, plus $61 for Tier I and $35 for a vulnerable member.
+# https://otda.ny.gov/programs/heap/
+- name: Case 53, FY2027 every fuel with the Tier I supplement.
+  period: 2027
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    ny_heap_countable_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ny_heap_categorically_eligible: [false, false, false, false, false, false, false, false, false, false, false]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    heating_type: [ELECTRICITY, NATURAL_GAS, FUEL_OIL, KEROSENE, PROPANE, WOOD, COAL, OTHER, SOLAR, UNSPECIFIED, NONE]
+    pre_subsidy_electricity_expense: [2_400, 0, 0, 0, 0, 0, 0, 0, 900, 0, 0]
+    gas_expense: [0, 1_500, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 2_800, 2_800, 0, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 0, 2_600, 0, 0, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 1_200, 0, 0, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 1_200, 0, 0, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 1_300, 0, 0, 0]
+  output:
+    # Case 1's households in FY2027. Zero income is Tier I: utility 400 + 61 = 461;
+    # oil, kerosene and propane 990 + 61 = 1_051; wood, coal, other fuels and solar
+    # 700 + 61 = 761. No fuel bill means no heating responsibility.
+    ny_heap: [461, 461, 1_051, 1_051, 1_051, 761, 761, 761, 761, 0, 0]
+
+# FY2027 from actual wages. A 65-year-old heating with oil earns 24_000 (2_000 a month),
+# above the one-person Tier I line of 1_729 and below the 3_563 income limit: Tier II
+# base 990 plus the 35 vulnerable add-on (age 60 or older) = 1_025. Two 40-year-old
+# tenants with heat included in rent receive 50 at zero income (Tier I) and 45 at
+# 24_000 (Tier II). OTDA HEAP page and FY2027 State Plan pp. 9-10.
+- name: Case 54, FY2027 Tier II, vulnerable and heat-included amounts from actual wages.
+  period: 2027
+  input:
+    state_code: [NY, NY, NY]
+    age: [65, 40, 40]
+    employment_income: [24_000, 0, 24_000]
+    ssi: [0, 0, 0]
+    snap: [0, 0, 0]
+    tanf: [0, 0, 0]
+    heating_type: [FUEL_OIL, UNSPECIFIED, UNSPECIFIED]
+    fuel_oil_expense: [2_800, 0, 0]
+    heat_expense_included_in_rent: [false, true, true]
+    receives_housing_assistance: [false, false, false]
+  output:
+    ny_heap_tier_one: [false, true, false]
+    ny_heap_vulnerable: [true, false, false]
+    ny_heap: [1_025, 50, 45]

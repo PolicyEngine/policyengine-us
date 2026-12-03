@@ -17,6 +17,12 @@ class nd_ccap(Variable):
         # not capped at the family's billed expenses and not reduced by the
         # co-payment (400-28-100-30).
         base_subsidy = spm_unit("nd_ccap_base_subsidy", period)
-        qris_step_bonus = add(spm_unit, period, ["nd_ccap_qris_step_bonus"])
-        infant_toddler_bonus = add(spm_unit, period, ["nd_ccap_infant_toddler_bonus"])
+        person = spm_unit.members
+        in_care = person("nd_ccap_child_in_care", period)
+        qris_step_bonus = spm_unit.sum(
+            person("nd_ccap_qris_step_bonus", period) * in_care
+        )
+        infant_toddler_bonus = spm_unit.sum(
+            person("nd_ccap_infant_toddler_bonus", period) * in_care
+        )
         return base_subsidy + qris_step_bonus + infant_toddler_bonus

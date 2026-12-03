@@ -22,16 +22,23 @@ class or_ctc(Variable):
         dependent = person("is_tax_unit_dependent", period)
         # Get the number of qualifying dependents in the tax unit.
         age_eligible = age < p.ineligible_age
-        eligible = age_eligible & dependent
+        # HB 3235 (2023) section 2 counts dependents as defined in IRC 152(a),
+        # disregarding only 152(b)(3), so IRC 152(b)(1) applies: a return on
+        # which the filer (or, if joint, either spouse) can be claimed as a
+        # dependent has no dependents.
+        dependent_filer = person.tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        eligible = age_eligible & dependent & ~dependent_filer
         count_eligible = tax_unit.sum(eligible)
         # Cap the number of qualifying dependents.
         capped_count_eligible = min_(count_eligible, p.child_limit)
         # Get maximum credit amount.
         max_credit = p.amount * capped_count_eligible
-        # Get Oregon adjusted gross income.
-        or_agi = tax_unit("or_agi", period)
-        # Reduce credit amount over the phaseout range.
-        excess_agi = max_(or_agi - p.reduction.start, 0)
-        percent_reduction = min_(excess_agi / p.reduction.width, 1)
+        # ORS 315.273(3)-(4): reduce the credit over the phase-out range of
+        # the qualifying income limit.
+        qualifying_income = tax_unit("or_ctc_qualifying_income", period)
+        excess_income = max_(qualifying_income - p.reduction.start, 0)
+        percent_reduction = min_(excess_income / p.reduction.width, 1)
         # Return reduced amount.
         return max_credit * (1 - percent_reduction)

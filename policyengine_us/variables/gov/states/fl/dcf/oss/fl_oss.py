@@ -10,7 +10,7 @@ class fl_oss(Variable):
     defined_for = "fl_oss_eligible"
     reference = (
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.036",
-        "https://www.myflfamilies.com/sites/default/files/2025-05/Appendix%20A-12%20-%20State%20Funded%20Programs%20Eligibility%20Standards.pdf",
+        "https://web.archive.org/web/20251030232040/https://www.myflfamilies.com/sites/default/files/2025-05/Appendix%20A-12%20-%20State%20Funded%20Programs%20Eligibility%20Standards.pdf",
         "https://ffic.myflfamilies.com/manual/2600.pdf",
     )
     documentation = """
@@ -53,7 +53,7 @@ class fl_oss(Variable):
         provider_rate = person("fl_oss_provider_rate", period)
         # total_needs = recognized cost of care + personal needs allowance.
         total_needs = provider_rate + p.pna
-        countable_income = person("ssi_countable_income", period)
+        countable_income = person("ssi_countable_income_monthly", period)
         max_oss = person("fl_oss_max_oss", period)
         # Deficit (2640.0131.04 Step 2), floored at $0 and capped by the
         # Appendix A-12 Maximum OSS Payment.

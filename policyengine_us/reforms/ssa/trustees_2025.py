@@ -5,7 +5,9 @@ from typing import Any
 from policyengine_core.periods import instant
 
 from policyengine_us.parameters.uprating_extensions import (
+    CURRENT_LAW_PAYROLL_CAP_COPIES,
     extend_social_security_payroll_cap,
+    extend_social_security_wage_indexed_parameters,
 )
 
 
@@ -157,10 +159,16 @@ def apply_trustees_2025_soi_income_projection(
     benefits use these calibration totals as uprating factors. If they flatten
     after the CBO projection window, nominal incomes freeze in long-run
     microsimulations even when NAWI and tax parameters keep growing.
+
+    Inputs uprate by each total divided by population (see
+    ``policyengine_us.tools.per_capita_uprating``), so each total grows by
+    average-wage growth times population growth. Each record's income then
+    follows the average wage and the weights carry population growth.
     """
 
     nawi = parameters.gov.ssa.nawi
     soi = parameters.calibration.gov.irs.soi
+    population = parameters.calibration.gov.census.populations.total
 
     for parameter_name in TRUSTEES_2025_SOI_INCOME_UPRATING_PARAMETERS:
         parameter = getattr(soi, parameter_name)
@@ -170,9 +178,12 @@ def apply_trustees_2025_soi_income_projection(
             wage_growth = float(nawi(f"{year}-01-01")) / float(
                 nawi(f"{year - 1}-01-01")
             )
+            population_growth = float(population(f"{year}-01-01")) / float(
+                population(f"{year - 1}-01-01")
+            )
             parameter.update(
                 period=f"year:{year}-01-01:1",
-                value=previous_value * wage_growth,
+                value=previous_value * wage_growth * population_growth,
             )
 
         final_value = float(parameter(f"{end_year}-01-01"))
@@ -190,4 +201,35 @@ def apply_trustees_2025_economic_assumptions(
         parameters,
         last_projected_year=2035,
         end_year=end_year,
+    )
+    # Extend each current-law copy on the same rule from its own values, not
+    # from the live cap, so a policy reform's cap can't become a copy's
+    # no-decrease floor when the reform set runs again.
+    for path in CURRENT_LAW_PAYROLL_CAP_COPIES:
+        extend_social_security_payroll_cap(
+            parameters,
+            last_projected_year=2035,
+            end_year=end_year,
+            cap=parameters.get_child(path),
+        )
+    # Extend the benefit wage base on the same rule from its own values
+    # through 2035. The rule reads the wage base's 1994 base, its value for
+    # the year before and the NAWI, but neither the live cap nor a copy, so
+    # a reform that changes only one of those doesn't move the wage base when
+    # the reform set runs again. A reform that means to move it sets the wage
+    # base itself.
+    wage_base = parameters.gov.ssa.social_security.wage_base
+    extend_social_security_payroll_cap(
+        parameters,
+        last_projected_year=2035,
+        end_year=end_year,
+        cap=wage_base,
+    )
+    # The other wage-indexed amounts follow the NAWI, so re-derive them from
+    # the Trustees path as well (#10452). This reads the wage base from
+    # itself, so it rewrites the wage base with its own values.
+    extend_social_security_wage_indexed_parameters(
+        parameters,
+        end_year=end_year,
+        cap=wage_base,
     )
