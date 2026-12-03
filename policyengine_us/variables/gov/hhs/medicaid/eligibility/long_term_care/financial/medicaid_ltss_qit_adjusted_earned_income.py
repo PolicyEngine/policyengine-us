@@ -38,10 +38,13 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
 
     def formula(person, period, parameters):
         income = max_(person("medicaid_ltss_gross_earned_income", period), 0)
-        deposits = min_(
-            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0),
-            income,
+        raw_deposits = max_(
+            person("medicaid_ltss_earned_income_deposited_to_qit", period), 0
         )
+        exempt_deposits = max_(
+            person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period), 0
+        )
+        deposits = min_(max_(raw_deposits - exempt_deposits, 0), income)
         covered = min_(
             max_(person("medicaid_ltss_qit_covered_earned_income", period), 0),
             income,

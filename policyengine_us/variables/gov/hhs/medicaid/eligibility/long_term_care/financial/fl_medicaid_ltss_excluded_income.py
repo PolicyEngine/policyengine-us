@@ -20,6 +20,7 @@ class fl_medicaid_ltss_excluded_income(Variable):
         "or Unreimbursed Medical Expense payments). Exclusions are capped at "
         "unearned income remaining after valid non-exempt QIT deposits; "
         "already-exempt income deposited into a QIT must be reported in "
+        "medicaid_ltss_exempt_earned_income_deposited_to_qit or "
         "medicaid_ltss_exempt_unearned_income_deposited_to_qit (or excluded "
         "from QIT deposits) so it is never deducted twice."
     )
