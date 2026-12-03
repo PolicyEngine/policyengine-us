@@ -15,20 +15,14 @@ class ne_child_care_subsidy(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
+        family_fee = spm_unit("ne_child_care_subsidy_family_fee", period)
         if not p.provider_rate_model_in_effect:
             # Preserve the prior expense-based approximation until the first
             # fully encoded provider-rate matrix takes effect.
             childcare_expenses = spm_unit(
                 "spm_unit_pre_subsidy_childcare_expenses", period
             )
-            income = spm_unit("ne_child_care_subsidy_countable_income", period)
-            fpg = spm_unit("spm_unit_fpg", period)
-            fee_applies = income > fpg * p.fpg_fraction.fee_free_limit
-            return where(
-                fee_applies,
-                max_(childcare_expenses - p.rate * income, 0),
-                childcare_expenses,
-            )
+            return max_(childcare_expenses - family_fee, 0)
         person = spm_unit.members
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
         private_charge = person("pre_subsidy_childcare_expenses", period)
@@ -41,5 +35,4 @@ class ne_child_care_subsidy(Variable):
             private_charge,
         )
         reimbursement = spm_unit.sum(capped_charge)
-        family_fee = spm_unit("ne_child_care_subsidy_family_fee", period)
         return max_(reimbursement - family_fee, 0)

@@ -9662,6 +9662,30 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
+- id: us-ne:child-care-subsidy-redetermination-equality
+  program: child-care-subsidy
+  years:
+    from: 2026
+    type: calendar
+  question: Does Nebraska renew transitional child care assistance at exactly 200 percent of the federal poverty level?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 68-1206(2)(b)(i)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1206
+  - kind: guidance
+    citation: Nebraska DHHS Title 392 Child Care Subsidy guidance, Redetermination (PDF page 6)
+    url: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=6
+  readings:
+    statute: Income must be below 200 percent of the federal poverty level at redetermination.
+    other: DHHS reauthorizes assistance if income does not exceed 200 percent of the federal poverty level.
+  example: In October 2026 a family of four with countable monthly income of $5,500 fails under the statute and qualifies under the guidance if it meets the other requirements.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dhhs/child_care_subsidy/eligibility/ne_child_care_subsidy_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11574
+  state: ruled
 - id: us-ne:ui-new-employer-rate-2022
   program: unemployment-insurance
   years:
