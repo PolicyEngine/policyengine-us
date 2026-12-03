@@ -134,22 +134,23 @@
 
 - name: Household net income of a Wisconsin retiree reflects the retirement income exclusion.
   # 2025 Wisconsin Form 1 instructions, Standard Deduction Table (page 35)
-  # and Tax Table (page 38), with exemptions of $700 + $250:
-  #   with credits, line 7 = $41,250; standard deduction $10,956; taxable
-  #   income $29,344; tax $1,159.
-  #   with the Schedule SB Line 16 exclusion of $24,000, line 7 = $17,250;
-  #   standard deduction $13,560; taxable income $2,740; tax $96.
+  # and Tax Table (page 38), with exemptions of $700 + $250. The modeled
+  # Medicare Part B premium, $185 x 12 = $2,220, is subtracted on Schedule
+  # SB line 6:
+  #   with credits, line 7 = $41,250 - $2,220 = $39,030; standard deduction
+  #   $11,196; taxable income $26,884; tax $1,049.
+  #   with the Schedule SB Line 16 exclusion of $24,000, line 7 = $15,030;
+  #   standard deduction $13,560; taxable income $520; tax 3.5% x $520 =
+  #   $18.20 (the Tax Table's $500-600 band gives $19).
   # https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=35
-  # Federal income tax is set to zero to isolate the state tax:
-  # $41,250 - $96 = $41,154.
+  # Federal income tax is set to zero to isolate the state tax, and net
+  # income does not subtract the premium: $41,250 - $18.20 = $41,231.80.
   absolute_error_margin: 1
   period: 2025
   input:
     people:
       person1:
         age: 68
-        # Part A only: keeps the modeled Medicare Part B premium, which Wisconsin subtracts on Schedule SB line 6, out of this case.
-        medicare_part_b_enrolled: false
         taxable_private_pension_income: 41_250
     tax_units:
       tax_unit:
@@ -161,7 +162,7 @@
         members: [person1]
         state_code: WI
   output:
-    household_net_income: 41_154
+    household_net_income: 41_231.8
 
 - name: An Alaskan's dividend and energy relief reach both net incomes.
   period: 2026

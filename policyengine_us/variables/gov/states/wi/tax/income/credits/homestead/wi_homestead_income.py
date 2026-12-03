@@ -52,7 +52,7 @@ class wi_homestead_income(Variable):
         # and 71.52(6) does not add it back. The sources start from federal
         # adjusted gross income, so take the subtraction out here (2025
         # Schedule H instructions, page 12, line 8c and Examples 1 and 2).
-        income -= tax_unit("wi_medical_care_insurance_subtraction", period)
+        income = income - tax_unit("wi_medical_care_insurance_subtraction", period)
         disqualified_losses = tax_unit("wi_homestead_disqualified_losses", period)
         # The $500 deduction is for each dependent under IRC 152; a return on
         # which the claimant (or, if joint, either spouse) can be claimed as a

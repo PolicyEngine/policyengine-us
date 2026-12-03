@@ -20,6 +20,8 @@ class wi_medical_care_insurance_subtraction(Variable):
         "https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleSB-inst.pdf#page=3",
         # PDF pages 2-3: Schedule SB line 6 and Worksheets 1 and 2.
         "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-inst.pdf#page=2",
+        # PDF page 12: line 8c, Example 1.
+        "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=12",
     )
     defined_for = StateCode.WI
 
@@ -47,9 +49,21 @@ class wi_medical_care_insurance_subtraction(Variable):
         uncapped = max_(0, premiums - deducted_federally)
         # Worksheet 1 line 9 and Worksheet 2 line 6: Form 1 line 5 (federal
         # adjusted gross income plus additions) less the other Schedule SB
-        # subtractions, floored at zero.
+        # subtractions, floored at zero. NOTE: the statute limits the
+        # subtraction to "wages, salary, tips, unearned income, and net
+        # earnings from a trade or business that are taxable by this state"
+        # (subd. 19.dm, 35.d, 38.d and 42.d); this follows the worksheet,
+        # which also nets federal adjustments such as IRA contributions.
+        # The retirement income subtraction is elective ("up to $5,000"), so
+        # it is left out of the limit: a filer takes less of it to claim the
+        # full medical care insurance subtraction (2025 Schedule H
+        # instructions, page 12, Example 1). wi_income_subtractions reduces
+        # the retirement income subtraction by the overlap.
         p = parameters(period).gov.states.wi.tax.income.subtractions
-        other_subtractions = max_(0, tax_unit_non_dep_add(tax_unit, period, p.sources))
+        retirement = tax_unit("wi_retirement_income_subtraction", period)
+        other_subtractions = max_(
+            0, tax_unit_non_dep_add(tax_unit, period, p.sources) - retirement
+        )
         income_before_subtraction = (
             add(tax_unit, period, ["adjusted_gross_income", "wi_additions"])
             - other_subtractions

@@ -932,3 +932,22 @@
     adjusted_gross_income: -40_000
     wi_itemized_deduction_credit_contribution_base: 0
     wi_itemized_deduction_credit_charitable_deduction: 0
+
+- name: The itemized deduction credit leaves out premiums subtracted on Schedule SB line 6
+  # Wis. Stat. 71.07(5)(a)15; 2025 Form 1 instructions, pages 16-17.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+    health_insurance_premiums: 6_000
+    other_medical_expenses: 14_000
+  output:
+    # Worksheet line 15: 17,000 - 17,000 x 6,000 / 20,000 = 11,900.
+    wi_itemized_deduction_credit_medical_expense_deduction: 11_900
+    # (11,900 - 11,826 standard deduction) x 5% = 3.70.
+    wi_itemized_deduction_credit: 3.7
+    # Taxable income 40,000 - 6,000 - 11,826 - 700 = 21,474; tax
+    # 14,680 x 3.5% + (21,474 - 14,680) x 4.4% = 812.736; less 3.70.
+    wi_income_tax: 809.036
