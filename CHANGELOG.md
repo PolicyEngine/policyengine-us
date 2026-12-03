@@ -1,3 +1,10 @@
+## [2.165.1] - 2026-12-03
+
+### Fixed
+
+- Counted each Massachusetts EAEDC rest-home filing unit's reported non-home real-estate equity, used household totals for households with one filing unit, and rounded the standard including the approved per diem to cents before testing eligibility and calculating the grant.
+
+
 ## [2.165.0] - 2026-12-03
 
 ### Added
