@@ -75,7 +75,8 @@ class is_snap_abawd_exempt(Variable):
             | is_discretionary_exempt
             | in_waived_area
         )
-        # FRA categories apply from September 2023, until HR1 adoption.
+        # FRA categories apply from September 2023 until HR1 adoption, or
+        # until the October 1, 2030 sunset where HR1 is off.
         is_homeless = person.household("is_homeless", period)
         is_veteran = person("is_veteran", period)
         # 7 CFR 273.24(c)(9): aged 24 or younger and in foster care under

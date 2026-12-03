@@ -1124,3 +1124,145 @@
     is_in_snap_abawd_waived_area: [false, false, false]
   output:
     is_snap_abawd_exempt: [false, false, false]
+
+# Cases 55-61 model a counterfactual without P.L. 119-21 by turning off the
+# federal HR1 ABAWD switch, so Texas stays on the pre-HR1 branch. The FRA
+# changes cease to have effect on October 1, 2030 (P.L. 118-5 section
+# 311(b)(2); 7 CFR 273.24(c)(10)): the exempt age reverts to the pre-FRA
+# bracket and the homeless, veteran and former foster youth exceptions end.
+# The pre-FRA bracket uses the completed-years reading (51 or older; see
+# Case 43). Harris County (48201) holds no ABAWD waiver in these months.
+- name: Case 55, counterfactual without HR1 keeps the final FRA threshold in 2030-09.
+  period: 2030-09
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2030: 52
+    state_code:
+      2030: TX
+    county_fips:
+      2030: "48201"
+  output:
+    is_snap_abawd_hr1_in_effect: false
+    is_snap_abawd_exempt: false
+
+- name: Case 56, counterfactual without HR1 exempts an adult aged 52 after the FRA sunset in 2031-01.
+  period: 2031-01
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2031: 52
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_hr1_in_effect: false
+    is_in_snap_abawd_waived_area: false
+    is_snap_abawd_exempt: true
+    is_subject_to_snap_abawd: false
+    meets_snap_abawd_work_requirements: true
+
+- name: Case 57, counterfactual without HR1 applies the pre-FRA completed-age bracket after the FRA sunset in 2031-01.
+  period: 2031-01
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2031: [49, 50, 51, 54]
+    state_code:
+      2031: [TX, TX, TX, TX]
+    county_fips:
+      2031: ["48201", "48201", "48201", "48201"]
+  output:
+    is_snap_abawd_exempt: [false, false, true, true]
+
+- name: Case 58, counterfactual without HR1 keeps the veteran exception in 2030-09.
+  period: 2030-09
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2030: 30
+    is_veteran:
+      2030: true
+    state_code:
+      2030: TX
+    county_fips:
+      2030: "48201"
+  output:
+    is_snap_abawd_exempt: true
+
+- name: Case 59, counterfactual without HR1 ends the veteran exception after the FRA sunset in 2031-01.
+  period: 2031-01
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2031: 30
+    is_veteran:
+      2031: true
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_exempt: false
+    meets_snap_abawd_work_requirements: false
+
+- name: Case 60, counterfactual without HR1 ends the homeless and former foster youth exceptions after the FRA sunset in 2031-01.
+  period: 2031-01
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2031: [30, 23]
+    is_homeless:
+      2031: [true, false]
+    was_in_foster_care:
+      2031: [false, true]
+    state_code:
+      2031: [TX, TX]
+    county_fips:
+      2031: ["48201", "48201"]
+  output:
+    is_snap_abawd_exempt: [false, false]
+
+- name: Case 61, counterfactual set through the HR1 input exempts an adult aged 52 after the FRA sunset in 2031-01.
+  period: 2031-01
+  input:
+    is_snap_abawd_hr1_in_effect: false
+    age:
+      2031: 52
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_exempt: true
+
+# Cases 62-63: under actual law P.L. 119-21 section 10102(a) replaced
+# 7 U.S.C. 2015(o)(3) with no sunset, so the HR1 rules (exempt at 65 or
+# older, no veteran exception) still apply after October 1, 2030.
+- name: Case 62, actual law keeps an adult aged 52 subject under HR1 in 2031-01.
+  period: 2031-01
+  input:
+    age:
+      2031: 52
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_hr1_in_effect: true
+    is_snap_abawd_exempt: false
+
+- name: Case 63, actual law keeps a veteran aged 30 subject under HR1 in 2031-01.
+  period: 2031-01
+  input:
+    age:
+      2031: 30
+    is_veteran:
+      2031: true
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_exempt: false
