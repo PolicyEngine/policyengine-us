@@ -7255,6 +7255,31 @@ candidates:
   note: Ruled 2026-11-02 for the statute. Subd. 2 sends the person to subd. 3(b) with no arrangement test, and the
     manual's single-person lists do give the upgrade on arrangement B. mn_msa_payment_category reads the federal
     arrangement only for the facility test.
+- id: us-mn:msa-housing-allowance-2020-rounding
+  program: msa
+  years:
+    from: 2020
+    to: 2020
+    type: calendar
+  question: Does the Minnesota Supplemental Aid housing allowance use the exact statutory half of the July 2020 SSI rate or the whole-dollar amount published by DHS?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. § 256D.44, subd. 5(g)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5
+  - kind: manual
+    citation: Minnesota DHS Combined Manual, July 2020, section 0023.24 (PDF page 5)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-321673.pdf#page=5
+  readings:
+    statute: The allowance is half of the July 1 federal SSI rate for an individual. The housing provision has no rounding instruction.
+    other: The July 2020 manual lists a $392 allowance.
+  example: An approved recipient in July 2020 gets $391.50 under the statute ($783 divided by two) or $392 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/payment/mn_msa_housing_assistance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11427
+  state: ruled
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
