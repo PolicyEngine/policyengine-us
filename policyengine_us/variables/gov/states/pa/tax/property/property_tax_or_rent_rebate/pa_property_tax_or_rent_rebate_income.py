@@ -60,10 +60,21 @@ class pa_property_tax_or_rent_rebate_income(Variable):
                 person,
                 period,
                 [
-                    "alimony_income",
+                    # Line 11c: alimony that federal adjusted gross income
+                    # leaves out, so alimony counts once.
+                    "pa_property_tax_or_rent_rebate_nontaxable_alimony",
                     "workers_compensation",
                     # The taxable part is already in adjusted_gross_income.
                     "tax_exempt_disability_benefits",
+                    # Line 11a counts gross wages. Federal adjusted gross
+                    # income leaves out these elective deferrals.
+                    "traditional_401k_contributions",
+                    "traditional_403b_contributions",
+                    # Line 11d: cash public assistance. tanf_person is each
+                    # member's per capita share of the unit's TANF, so the
+                    # children's share stays out.
+                    "general_assistance",
+                    "tanf_person",
                 ],
             )
         )

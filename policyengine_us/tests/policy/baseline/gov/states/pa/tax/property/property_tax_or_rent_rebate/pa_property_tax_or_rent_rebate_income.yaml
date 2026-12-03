@@ -126,6 +126,9 @@
         ssi: 0
         pa_ssp: 0
         alimony_income: 2_000
+        # A 2019 divorce keeps the alimony out of federal AGI (pinned below),
+        # so line 11c adds it.
+        divorce_year: 2019
         workers_compensation: 3_000
         disability_benefits: 4_000
         # Not in federal AGI (a policy the person paid for), so counted on
@@ -253,3 +256,233 @@
     # Federal AGI holds the taxable 6,000 and line 11 the exempt 4,000.
     adjusted_gross_income: 6_000
     pa_property_tax_or_rent_rebate_income: 10_000
+
+# 53 P.S. 6926.1303 (section 1303 of the Taxpayer Relief Act), "Income": "All
+# income from whatever source derived, including, but not limited to: (1)
+# Salaries, wages, bonuses, commissions, income from self-employment, alimony,
+# support money, cash public assistance and relief." 2025 PA-1000 booklet,
+# lines 11a, 11c and 11d (page 8).
+
+- name: Case 11, alimony from a pre-2019 divorce counts once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        ssi: 0
+        pa_ssp: 0
+        alimony_income: 6_000
+        divorce_year: 2010
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Line 11c: alimony 6,000. A divorce before 2019 puts it in federal
+    # adjusted gross income, so nothing more is added.
+    adjusted_gross_income: 6_000
+    pa_property_tax_or_rent_rebate_nontaxable_alimony: 0
+    pa_property_tax_or_rent_rebate_income: 6_000
+
+- name: Case 12, alimony from a 2019 divorce is outside federal AGI and counts on line 11c.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        ssi: 0
+        pa_ssp: 0
+        alimony_income: 6_000
+        divorce_year: 2019
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # A divorce in 2019 or later keeps alimony out of federal gross income,
+    # so line 11c adds the 6,000.
+    adjusted_gross_income: 0
+    pa_property_tax_or_rent_rebate_nontaxable_alimony: 6_000
+    pa_property_tax_or_rent_rebate_income: 6_000
+
+- name: Case 13, wages count at their gross amount, before a 401(k) deferral.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 20_000
+        traditional_401k_contributions: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Line 11a: "Gross salaries, wages, bonuses, commissions" = 20,000.
+    # Federal AGI holds 20,000 - 2,000 = 18,000; the deferral is added back.
+    adjusted_gross_income: 18_000
+    pa_property_tax_or_rent_rebate_income: 20_000
+
+- name: Case 14, wages count at their gross amount, before a 403(b) deferral.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 66
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 30_000
+        traditional_403b_contributions: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Federal AGI 30,000 - 3,000 = 27,000, plus the 3,000 deferral = 30,000.
+    adjusted_gross_income: 27_000
+    pa_property_tax_or_rent_rebate_income: 30_000
+
+- name: Case 15, a Roth 401(k) contribution is already in federal AGI and is not added again.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 20_000
+        roth_401k_contributions: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Roth contributions do not reduce federal wages, so gross wages of
+    # 20,000 are already in AGI.
+    adjusted_gross_income: 20_000
+    pa_property_tax_or_rent_rebate_income: 20_000
+
+- name: Case 16, the claimant's cash public assistance counts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        ssi: 0
+        pa_ssp: 0
+        taxable_private_pension_income: 10_000
+        general_assistance: 2_400
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Line 6: pension 10,000. Line 11d: cash public assistance 2,400.
+    # Total 12,400.
+    pa_property_tax_or_rent_rebate_income: 12_400
+
+- name: Case 17, the claimant's share of TANF counts and the children's share does not.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_disabled: true
+        ssi: 0
+        pa_ssp: 0
+      person2:
+        age: 10
+        ssi: 0
+        pa_ssp: 0
+      person3:
+        age: 8
+        ssi: 0
+        pa_ssp: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: PA
+  output:
+    # Line 11d counts cash public assistance, but the booklet (page 9) leaves
+    # out "Public Assistance benefits received by children in the household,
+    # even though the check is issued in claimant's name". Per capita TANF:
+    # 6,000 / 3 = 2,000 for the claimant; the children's 4,000 stays out.
+    tanf_person: [2_000, 2_000, 2_000]
+    pa_property_tax_or_rent_rebate_income: 2_000
+
+- name: Case 18, both spouses' cash public assistance counts, but not a dependent's.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        ssi: 0
+        pa_ssp: 0
+        general_assistance: 1_200
+      person2:
+        age: 66
+        ssi: 0
+        pa_ssp: 0
+        general_assistance: 1_000
+      person3:
+        age: 17
+        ssi: 0
+        pa_ssp: 0
+        general_assistance: 500
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # With no other income the unit would get computed TANF, which also
+        # counts (Case 17). Pin it to zero to isolate general assistance.
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      child_marital_unit:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: PA
+  output:
+    # Household income is the claimant's and spouse's: 1,200 + 1,000 = 2,200.
+    is_tax_unit_head_or_spouse: [true, true, false]
+    pa_property_tax_or_rent_rebate_income: 2_200
