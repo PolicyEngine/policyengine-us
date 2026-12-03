@@ -8,15 +8,35 @@ class mo_qualified_health_insurance_premiums(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://dor.mo.gov/forms/5695.pdf",  # Lines 8-17
+        # Subsection 7
+        "https://revisor.mo.gov/main/OneSection.aspx?section=143.121",
+        "https://dor.mo.gov/forms/5695.pdf",  # Lines 1-17
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=15",
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=7",
         "https://www.irs.gov/pub/irs-pdf/f1040sa.pdf",
+        # Subsection (a)(1): Part B premiums are deducted from Social
+        # Security benefits.
+        "https://www.law.cornell.edu/uscode/text/42/1395s",
     )
     documentation = (
         "Health insurance premiums eligible for the Missouri subtraction, "
         "excluding premiums already deducted through the self-employed health "
-        "insurance deduction or federal itemization. Premium inputs follow "
+        "insurance deduction or federal itemization. Premiums come from "
+        "medical_expense_health_insurance_premiums: a nonzero direct "
+        "health_insurance_premiums input, taken to include any Medicare Part "
+        "B premium, or else non-Medicare premiums plus the modeled Part B "
+        "premium. Form 5695 lines 1-5 count premiums withheld from Social "
+        "Security benefits at the filers' taxable share of those benefits "
+        "(federal Form 1040 line 6b over line 6a). The model treats a Part B "
+        "premium, up to the person's Social Security benefits, as withheld, "
+        "and counts other premiums in full (line 6). Premiums taken as the "
+        "federal self-employed health insurance deduction come out of the "
+        "other premiums first. Dependents' benefits "
+        "are not on the filers' return and the model does not tax them, so "
+        "dependents' withheld premiums are excluded. Not modeled: Part D and "
+        "Medicare Advantage premiums withheld from benefits, and Part B "
+        "premiums withheld from railroad retirement annuities. "
+        "Premium inputs follow "
         "payer attribution: record a person's premiums on the person who paid "
         "them, including all parent-paid family coverage on the parent. Each "
         "person's SE deduction exclusion is capped at that person's premiums. "
@@ -32,7 +52,9 @@ class mo_qualified_health_insurance_premiums(Variable):
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
-        person_premiums = max_(person("health_insurance_premiums", period), 0)
+        person_premiums = max_(
+            person("medical_expense_health_insurance_premiums", period), 0
+        )
         person_se_ald = max_(
             person("self_employed_health_insurance_ald_person", period), 0
         )
@@ -68,7 +90,38 @@ class mo_qualified_health_insurance_premiums(Variable):
         person_eligible_premiums -= unattributed_share * min_(
             unattributed_ald, tax_unit_filer_premiums
         )
-        tax_unit_premiums = tax_unit.sum(person_eligible_premiums)
+
+        # Form 5695 lines 1-5 count premiums withheld from Social Security
+        # benefits only at the taxable share of the benefits, the part that
+        # federal taxable income includes (RSMo 143.121.7). Part B premiums
+        # are deducted from Social Security benefits (42 U.S.C. 1395s(a)(1)),
+        # and a deduction cannot exceed the benefits.
+        social_security = max_(person("social_security", period), 0)
+        part_b_premium = max_(person("medicare_part_b_premium", period), 0)
+        withheld_premiums = min_(part_b_premium, social_security)
+        # Premiums taken as the federal self-employed health insurance
+        # deduction leave the other premiums (line 6) first, so line 4 is the
+        # remaining pool up to the withheld amount.
+        eligible_withheld_premiums = min_(withheld_premiums, person_eligible_premiums)
+        other_premiums = person_eligible_premiums - eligible_withheld_premiums
+        # Line 3 divides federal Form 1040 line 6b by line 6a. Those lines
+        # hold only the filers' benefits; the model does not tax dependents'
+        # benefits, so a dependent's withheld premiums count for nothing.
+        filers_social_security = tax_unit(
+            "tax_unit_social_security_for_taxability", period
+        )
+        taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)
+        taxable_share = np.divide(
+            taxable_social_security,
+            filers_social_security,
+            out=np.zeros_like(filers_social_security),
+            where=filers_social_security > 0,
+        )
+        # Line 7 adds line 5 (line 4 times line 3) and line 6.
+        qualifying_premiums = (
+            eligible_withheld_premiums * where(filer, taxable_share, 0) + other_premiums
+        )
+        tax_unit_premiums = tax_unit.sum(qualifying_premiums)
 
         # Form 5695 lines 10-12 use Schedule A lines 1 and 4, with the ratio
         # rounded to a full percent. Half-up ties follow the percentage example
@@ -90,9 +143,9 @@ class mo_qualified_health_insurance_premiums(Variable):
         # Lines 16-17 cap the unit's subtraction at federal taxable income,
         # then allocate it by each person's share of the qualifying premiums.
         person_share = np.divide(
-            person_eligible_premiums,
+            qualifying_premiums,
             tax_unit_premiums,
-            out=np.zeros_like(person_eligible_premiums),
+            out=np.zeros_like(qualifying_premiums),
             where=tax_unit_premiums > 0,
         )
         itemizes = tax_unit("tax_unit_itemizes", period)
