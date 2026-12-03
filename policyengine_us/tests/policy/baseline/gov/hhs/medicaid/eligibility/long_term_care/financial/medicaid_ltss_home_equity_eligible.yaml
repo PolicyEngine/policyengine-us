@@ -675,11 +675,20 @@
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1
         or_medicaid_ltss_home_occupied_by_dependent_relative: true
-      or_hospital_dependent_relative_pass:
-        # OAR 461-145-0220(2)(a)(B)(i) governs acute-care hospital-only stays.
+      or_hospital_swing_bed_ltss_barred:
+        # Oregon hospitals can bill Medicaid for NF-level swing-bed LTSS
+        # (SPA OR-23-0040 p. 4), so hospital inpatient status alone does not
+        # bypass the federal 42 USC 1396p(f) LTSS home-equity bar.
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1
         medicaid_ltss_is_hospital_inpatient: true
+        or_medicaid_ltss_home_occupied_by_dependent_relative: true
+      or_acute_care_only_dependent_relative_pass:
+        # OAR 461-145-0220(2)(a)(B)(i) governs explicit acute-care-only determinations.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        or_medicaid_ltss_is_acute_care_only_determination: true
         or_medicaid_ltss_home_occupied_by_dependent_relative: true
       al_pass:
         medicaid_ltss_home_market_value: 752_000
@@ -692,9 +701,10 @@
       m2: {members: [oh_fail]}
       m3: {members: [or_fail]}
       m4: {members: [or_nf_dependent_relative_barred]}
-      m5: {members: [or_hospital_dependent_relative_pass]}
-      m6: {members: [al_pass]}
-      m7: {members: [al_fail]}
+      m5: {members: [or_hospital_swing_bed_ltss_barred]}
+      m6: {members: [or_acute_care_only_dependent_relative_pass]}
+      m7: {members: [al_pass]}
+      m8: {members: [al_fail]}
     households:
       h_oh:
         members: [oh_pass, oh_fail]
@@ -704,7 +714,8 @@
           [
             or_fail,
             or_nf_dependent_relative_barred,
-            or_hospital_dependent_relative_pass,
+            or_hospital_swing_bed_ltss_barred,
+            or_acute_care_only_dependent_relative_pass,
           ]
         state_code: {2026: OR}
       h_al:
@@ -712,4 +723,4 @@
         state_code: {2026: AL}
   output:
     medicaid_ltss_home_equity_eligible:
-      [true, false, false, false, true, true, false]
+      [true, false, false, false, false, true, true, false]

@@ -462,14 +462,14 @@
   output:
     medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.5]
 
-- name: Case 12, Ohio (with whole-dollar shelter rounding), Oregon, and Alabama federal-formula MMMNA in July 2026.
+- name: Case 12, Ohio (federal statutory minimum without downward shelter rounding), Oregon, and Alabama federal-formula MMMNA in July 2026.
   period: 2026-07
   absolute_error_margin: 0.01
   input:
     people:
       oh_spouse:
-        # OAC 5160:1-6-07(I)(4)(a)(i)(a): $1,000.90 rounds down to $1,000 before
-        # subtracting $811.50 shelter threshold -> $2,705 + $188.50 = $2,893.50.
+        # 42 USC 1396r-5(d)(3)-(4) federal statutory minimum on $1,000.90 actual
+        # shelter expenses: $2,705 + ($1,000.90 - $811.50) = $2,894.40.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -505,4 +505,4 @@
         members: [al_spouse]
         state_code: {2026: AL}
   output:
-    medicaid_ltss_mmmna: [2_893.5, 2_893.5, 2_893.5]
+    medicaid_ltss_mmmna: [2_894.4, 2_893.5, 2_893.5]

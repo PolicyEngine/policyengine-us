@@ -19,10 +19,9 @@ class medicaid_ltss_mmmna(Variable):
         "Oregon (OAR 461-160-0620(3)(d)(A)), and Alabama (42 USC "
         "1396r-5(d)(3)-(4); Ala. Admin. Code r. 560-X-25-.16(7)) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
-        "shelter threshold under 42 USC 1396r-5(d)(3)-(4)), with Ohio "
-        "rounding monthly shelter expenses down to the nearest whole dollar "
-        "before subtracting the shelter threshold under Ohio Admin. Code "
-        "5160:1-6-07(I)(4)(a)(i)(a), "
+        "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
+        "federal statutory minimum on actual qualifying shelter expenses "
+        "rather than rounding shelter down to whole dollars), "
         "while Washington uses its published state standards under WAC "
         "182-513-1385(2). The allowance adds allowable community-spouse "
         "shelter expenses above the shelter threshold to the minimum in "
@@ -75,11 +74,6 @@ class medicaid_ltss_mmmna(Variable):
             "medicaid_ltss_community_spouse_shelter_expenses",
             period,
         )
-        effective_shelter_expenses = where(
-            state == states.OH,
-            np.floor(shelter_expenses),
-            shelter_expenses,
-        )
 
         minimum = where(
             state == states.WA,
@@ -91,9 +85,7 @@ class medicaid_ltss_mmmna(Variable):
             p.wa.mmmna.shelter_threshold,
             p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
         )
-        excess_shelter_expenses = max_(
-            effective_shelter_expenses - shelter_threshold, 0
-        )
+        excess_shelter_expenses = max_(shelter_expenses - shelter_threshold, 0)
         formula_mmmna = min_(
             minimum + excess_shelter_expenses,
             p.federal.mmmna.maximum,

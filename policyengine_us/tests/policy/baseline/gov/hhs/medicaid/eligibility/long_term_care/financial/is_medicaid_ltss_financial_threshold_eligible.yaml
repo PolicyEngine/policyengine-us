@@ -704,6 +704,17 @@
         medicaid_ltss_reported_gross_unearned_income: 2_900
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_home_market_value: 750_000
+        medicaid_ltss_home_ownership_share: 1
+      oh_non_abd_child_eligible:
+        # OAC 5160:1-6-03.1(B) & SPA OH-24-0013 p. 50: non-ABD institutional
+        # child passes the composite financial threshold screen.
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_500
       or_eligible:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -713,6 +724,7 @@
         medicaid_ltss_unearned_income_deposited_to_qit: 3_500
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_home_market_value: 750_000
+        medicaid_ltss_home_ownership_share: 1
       al_eligible:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -721,6 +733,7 @@
         medicaid_ltss_reported_gross_unearned_income: 2_982
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
       or_fail_partial_qit:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -730,14 +743,16 @@
         medicaid_ltss_unearned_income_deposited_to_qit: 600
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_home_market_value: 750_000
+        medicaid_ltss_home_ownership_share: 1
     marital_units:
       m1: {members: [oh_eligible]}
-      m2: {members: [or_eligible]}
-      m3: {members: [al_eligible]}
-      m4: {members: [or_fail_partial_qit]}
+      m2: {members: [oh_non_abd_child_eligible]}
+      m3: {members: [or_eligible]}
+      m4: {members: [al_eligible]}
+      m5: {members: [or_fail_partial_qit]}
     households:
       h_oh:
-        members: [oh_eligible]
+        members: [oh_eligible, oh_non_abd_child_eligible]
         state_code: {2026: OH}
       h_or:
         members: [or_eligible, or_fail_partial_qit]
@@ -746,4 +761,5 @@
         members: [al_eligible]
         state_code: {2026: AL}
   output:
-    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, true, true, false]
