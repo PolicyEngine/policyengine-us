@@ -1,0 +1,12 @@
+description: Hawaii pays the full standard for this many full months before applying the work-eligible reduction.
+
+values:
+  2009-07-01: 2
+
+metadata:
+  unit: month
+  period: month
+  label: Hawaii TANF full months before the work reduction
+  reference:
+    - title: HAR § 17-678-3.01(b)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7

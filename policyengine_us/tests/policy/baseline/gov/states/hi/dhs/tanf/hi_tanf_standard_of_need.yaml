@@ -1,0 +1,19 @@
+- name: Round the annual Hawaii guideline after adjusting for additional people.
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 30
+    households:
+      household:
+        members: [person]
+        state_code: HI
+    axes:
+      - - name: spm_unit_size
+          period: 2026-01
+          count: 4
+          min: 8
+          max: 11
+  output:
+    # floor((38,640 + 3,910 × [0, 1, 2, 3]) / 12).
+    hi_tanf_standard_of_need: [3_220, 3_545, 3_871, 4_197]

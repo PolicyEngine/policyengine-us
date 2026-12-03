@@ -1,22 +1,22 @@
-description: Hawaii sets this amount as the Standard of Need under the Temporary Assistance for Needy Families program.
+description: Hawaii sets these tabulated monthly amounts as the Standard of Need under the Temporary Assistance for Needy Families program.
 
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: month
   breakdown:
-    - range(1, 11)
+    - range(1, 9)
   breakdown_labels:
     - Household size
   label: Hawaii TANF Standard of Need amount
   reference:
-    - title: Hawaii TANF State Plan 11.1 Income and Benefit Standards (Effective October 1, 2023)
-      href: https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=22
+    - title: "Hawaii Administrative Rules § 17-678-4, Standard of need #page 7-8"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7
     - title: 2006 HHS Poverty Guidelines for Hawaii
       href: https://aspe.hhs.gov/2006-hhs-poverty-guidelines
 
-# Standard of Need = 100% of 2006 Hawaii Federal Poverty Level (frozen since July 1, 2007)
-# NOTE: These values have not changed since 2007 as they are based on the 2006 FPL
+# The monthly amounts are the 2006 Hawaii poverty guidelines divided by 12
+# and rounded down. The eight-person amount is exact before rounding.
 1:
   2007-07-01: 939
 2:
@@ -33,7 +33,3 @@ metadata:
   2007-07-01: 2_894
 8:
   2007-07-01: 3_220
-9:
-  2007-07-01: 3_546
-10:
-  2007-07-01: 3_872

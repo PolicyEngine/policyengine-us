@@ -12,4 +12,4 @@ class hi_tanf_countable_income(Variable):
     )
     defined_for = StateCode.HI
 
-    adds = ["hi_tanf_countable_earned_income", "tanf_gross_unearned_income"]
+    adds = ["hi_tanf_countable_earned_income", "hi_tanf_gross_unearned_income_person"]

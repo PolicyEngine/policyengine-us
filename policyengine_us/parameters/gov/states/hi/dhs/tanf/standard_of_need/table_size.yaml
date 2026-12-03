@@ -1,0 +1,10 @@
+description: Hawaii's 2006 poverty guideline table ends at this household size. The additional-person amount applies to every member above this size under the Temporary Assistance for Needy Families program.
+values:
+  2007-07-01: 8
+metadata:
+  unit: person
+  period: year
+  label: Hawaii TANF last tabulated Standard of Need household size
+  reference:
+    - title: U.S. Department of Health and Human Services 2006 Poverty Guidelines for Hawaii
+      href: https://aspe.hhs.gov/2006-hhs-poverty-guidelines
