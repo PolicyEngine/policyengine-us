@@ -47,14 +47,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "medicaid_ltss_is_initial_eligibility_determination to false: community "
         "spouse resources are excluded under 42 USC 1396r-5(c)(4), DSSM 20980, "
         "N.J.A.C. 10:71-4.8(a)3, FL ESS §1640.0315, and 10 CCR 2505-10 "
-        "§ 8.100.7.M.1. In New Jersey, Florida, Colorado, Ohio, Oregon, and "
-        "Alabama, applicant-held protected CSRA resources awaiting transfer "
-        "within an active transfer window "
+        "§ 8.100.7.M.1. In New Jersey, Florida, Colorado, Ohio, Oregon, "
+        "Alabama, Georgia, Indiana, and Idaho, applicant-held protected "
+        "CSRA resources awaiting transfer within an active transfer window "
         "(medicaid_ltss_csra_resources_awaiting_transfer, capped at the "
         "modeled CSRA) are disregarded during continuing eligibility before "
         "testing the remaining applicant resources against the individual "
-        "limit. In Ohio (Ohio Admin. Code 5160:1-6-04(E)(6)), Oregon, and "
-        "Alabama (Ala. Admin. Code r. 560-X-25-.16(10)-(11)), setting "
+        "limit. In Ohio (Ohio Admin. Code 5160:1-6-04(E)(6)), Oregon, "
+        "Alabama (Ala. Admin. Code r. 560-X-25-.16(10)-(11)), Georgia, "
+        "Indiana, and Idaho, setting "
         "medicaid_ltss_community_spouse_refusal_exception to true at initial "
         "eligibility applies the 42 USC 1396r-5(c)(3) support-assignment / "
         "incapacity / undue-hardship exception, testing only the applicant's "
@@ -88,6 +89,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -108,6 +113,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.OH)
             | (state == states.OR)
             | (state == states.AL)
+            | (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
         )
         individual_ssi_resource_state = texas_or_delaware | transfer_window_state
         resource_limit = select(
@@ -153,7 +161,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         )
         continuing_applicant_resources = max_(resources - awaiting_transfer, 0)
         spousal_refusal_state = (
-            (state == states.OH) | (state == states.OR) | (state == states.AL)
+            (state == states.OH)
+            | (state == states.OR)
+            | (state == states.AL)
+            | (state == states.GA)
+            | (state == states.IN)
+            | (state == states.ID)
         )
         spousal_refusal_exception = spousal_refusal_state & person(
             "medicaid_ltss_community_spouse_refusal_exception", period

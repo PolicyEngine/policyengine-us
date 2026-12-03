@@ -17,8 +17,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "Florida (Fla. Admin. Code Ann. R. 65A-1.712(5)(a); DCF ESS "
         "Policy Manual 1640.0307.04 and Appendix A-9), Ohio (Ohio Admin. "
         "Code 5160:1-6-02.1; O.R.C. § 5163.32), Oregon (OAR "
-        "461-145-0220(2)(a)(B)(iii)), and Alabama (Ala. Admin. Code r. "
-        "560-X-25-.06(2)(e)1) apply the "
+        "461-145-0220(2)(a)(B)(iii)), Alabama (Ala. Admin. Code r. "
+        "560-X-25-.06(2)(e)1), Georgia (GA DHS Medicaid Policy Manual "
+        "§ 2316 Step 5 and Appendix A1 Chart A1.15), Indiana (405 IAC "
+        "2-3-15(c)), and Idaho (42 USC 1396p(f) indexed federal minimum; "
+        "IDAPA 16.03.05.238.02) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Pre-2006/2007 continuous-eligibility grandfathering "
@@ -67,6 +70,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0220",
         "https://www.medicaid.gov/medicaid/spa/downloads/OR-23-0040.pdf#page=4",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2316/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
     )
 
     def formula_2026_01_01(person, period, parameters):

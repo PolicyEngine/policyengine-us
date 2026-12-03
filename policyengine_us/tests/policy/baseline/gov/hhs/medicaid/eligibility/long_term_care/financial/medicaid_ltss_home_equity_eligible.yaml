@@ -724,3 +724,42 @@
   output:
     medicaid_ltss_home_equity_eligible:
       [true, false, false, false, false, true, true, false]
+
+
+- name: Case 19, Georgia, Indiana, and Idaho federal-minimum ($752,000) home-equity limit.
+  period: 2026-01
+  input:
+    people:
+      ga_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ga_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      in_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      in_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      id_pass_federal_min:
+        # 42 USC 1396p(f) indexed federal minimum ($752,000) governs over
+        # unindexed $750,000 text in IDAPA 16.03.05.238.02.
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      id_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [ga_pass]}
+      m2: {members: [ga_fail]}
+      m3: {members: [in_pass]}
+      m4: {members: [in_fail]}
+      m5: {members: [id_pass_federal_min]}
+      m6: {members: [id_fail]}
+    households:
+      h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
+      h_in: {members: [in_pass, in_fail], state_code: {2026: IN}}
+      h_id: {members: [id_pass_federal_min, id_fail], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]

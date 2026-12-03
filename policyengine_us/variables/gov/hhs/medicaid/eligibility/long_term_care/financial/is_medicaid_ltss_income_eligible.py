@@ -33,7 +33,10 @@ class is_medicaid_ltss_income_eligible(Variable):
         "20200.2(f), 20240.1, and 20240.3). There is one general and "
         "earned exclusion per couple budget. "
         "Applicants with a community spouse receive only the eligible "
-        "$20 deduction (DSSM 20990)."
+        "$20 deduction (DSSM 20990). Georgia applies a strict less-than "
+        "test against its 300% Medicaid CAP (GA DHS Medicaid Policy Manual "
+        "§§ 2407 and 2510: countable income equal to or exceeding $2,982 in "
+        "2026 requires a QIT)."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
@@ -47,6 +50,8 @@ class is_medicaid_ltss_income_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-515-1508",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2407/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -63,7 +68,11 @@ class is_medicaid_ltss_income_eligible(Variable):
         # keeps an unmodeled person from passing with zero income.
         special_income_limit = person("medicaid_ltss_special_income_limit", period)
 
-        special_income_eligible = income <= special_income_limit
+        special_income_eligible = where(
+            state == states.GA,
+            income < special_income_limit,
+            income <= special_income_limit,
+        )
 
         medically_needy_expenses = person(
             "medicaid_ltss_medically_needy_expenses", period

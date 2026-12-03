@@ -592,3 +592,90 @@
       - UNMODELED
       - UNMODELED
       - UNMODELED
+
+
+- name: Case 24, Georgia, Indiana, and Idaho institutional pathways (including Idaho hospital fail-closed).
+  period: 2026-01
+  input:
+    people:
+      ga_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ga_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      in_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      in_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      id_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      id_hospital_fail:
+        # IDAPA 16.03.05.720 & .735.03: 30-day continuous LTC period does not
+        # start in an acute-care hospital.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      ga_hcbs:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      in_unit_two:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      id_non_abd:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ga_nf]}
+      m2: {members: [ga_hospital]}
+      m3: {members: [in_nf]}
+      m4: {members: [in_hospital]}
+      m5: {members: [id_nf]}
+      m6: {members: [id_hospital_fail]}
+      m7: {members: [ga_hcbs]}
+      m8: {members: [in_unit_two]}
+      m9: {members: [id_non_abd]}
+    households:
+      h_ga:
+        members: [ga_nf, ga_hospital, ga_hcbs]
+        state_code: {2026: GA}
+      h_in:
+        members: [in_nf, in_hospital, in_unit_two]
+        state_code: {2026: IN}
+      h_id:
+        members: [id_nf, id_hospital_fail, id_non_abd]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
