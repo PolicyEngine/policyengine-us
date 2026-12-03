@@ -28,8 +28,7 @@ class section_22_income(Variable):
         # disability income and benefits do not enter.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         num_qualifying_individuals = tax_unit.sum(
-            person("qualifies_for_elderly_or_disabled_credit", period)
-            & head_or_spouse
+            person("qualifies_for_elderly_or_disabled_credit", period) & head_or_spouse
         )
         separate = filing_status == filing_status.possible_values.SEPARATE
         # Section 22(c)(2)(A)(iii) sets a separate filer's initial amount,
