@@ -25,12 +25,17 @@ class nd_ccap_base_subsidy(Variable):
         # provider charges a registration fee or its amount at the moment.
         person = spm_unit.members
         in_care = person("nd_ccap_child_in_care", period)
+        payable_care = person("nd_ccap_child_in_payable_care", period)
         maximum_monthly_rate = spm_unit.sum(
-            person("nd_ccap_state_max_rate", period) * in_care
+            person("nd_ccap_state_max_rate", period) * payable_care
         )
         pre_subsidy_childcare_expenses = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
         )
-        capped_expenses = min_(pre_subsidy_childcare_expenses, maximum_monthly_rate)
+        # Allocate the pooled bill evenly across children in care when only
+        # some of them qualify for payment through the Diversion income exemption.
+        payable_share = spm_unit.sum(payable_care) / max_(spm_unit.sum(in_care), 1)
+        payable_expenses = pre_subsidy_childcare_expenses * payable_share
+        capped_expenses = min_(payable_expenses, maximum_monthly_rate)
         copay = spm_unit("nd_ccap_copay", period)
         return max_(capped_expenses - copay, 0)
