@@ -17,6 +17,7 @@ class mt_itemized_deductions_joint(Variable):
         "https://mca.legmt.gov/bills/2019/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
         # MCA 15-30-2101: "Internal Revenue Code" means the IRC as amended
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=38",
+        "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=7",
         # 2023 Form 2 instructions, itemized deductions line 9: home mortgage
         # interest "allowed by federal law", limited to the first $750,000 of
         # acquisition debt incurred after Dec. 15, 2017
@@ -25,7 +26,9 @@ class mt_itemized_deductions_joint(Variable):
 
     def formula(person, period, parameters):
         charitable_deduction = person.tax_unit("charitable_deduction", period)
-        investment_interest = person("investment_interest_expense", period)
+        investment_interest = person.tax_unit(
+            "mt_investment_interest_expense_deduction_joint", period
+        )
         # A joint return deducts the interest either spouse paid, excluding
         # dependents. Montana allows only mortgage interest federal law
         # allows (MCA 15-30-2131(1)(a); Form 2 itemized deductions line 9).
@@ -38,11 +41,7 @@ class mt_itemized_deductions_joint(Variable):
         mortgage_insurance = person.tax_unit(
             "deductible_mortgage_insurance_premiums", period
         )
-        interest_ded = (
-            person.tax_unit.sum(head_or_spouse * investment_interest)
-            + mortgage_interest
-            + mortgage_insurance
-        )
+        interest_ded = investment_interest + mortgage_interest + mortgage_insurance
         other_deductions = add(
             person.tax_unit,
             period,

@@ -1,3 +1,6 @@
+# 26 U.S.C. 163(d)(1): investment interest "shall not exceed the net investment
+# income"; Form 4952 line 8 is the smaller of line 3 or line 6.
+# The 2023 MT Form 2 instructions, line 10, use the federal Form 4952 computation.
 - name: Test case 1 # filing separate
   period: 2021
   input:
@@ -11,7 +14,10 @@
      mt_federal_income_tax_deduction_unit: 2_000
      state_code: MT
   output:
-    mt_itemized_deductions_joint: 9_588 
+    # Form 4952 lines 3/6/8 = 265/0/0, so investment interest contributes zero.
+    # 800 charity + (400 + 123) misc + 1,000 medical + 5,000 SALT
+    # + 2,000 federal tax = 9,323; the former 265 interest deduction is disallowed.
+    mt_itemized_deductions_joint: 9_323
 
 - name: Test case 2 #salt has a cap of 10000 for single, head of household and joint
   period: 2022
@@ -73,7 +79,10 @@
         members: [person1, person2, person3]
         mt_federal_income_tax_deduction_unit: 600
   output:
-    mt_itemized_deductions_joint: [2_212, 0, 0]
+    # Form 4952 lines 3/6/8 = 100/0/0; investment interest contributes zero.
+    # Head: (100 + 100 + 100) misc + (200 + 200 + 12) medical
+    # + (300 + 300 + 200) SALT + 600 federal tax = 2,112; others receive zero.
+    mt_itemized_deductions_joint: [2_112, 0, 0]
 
 - name: A joint return deducts the mortgage and investment interest either spouse paid
   period: 2021
@@ -91,6 +100,7 @@
         is_tax_unit_dependent: false
         deductible_mortgage_interest: 6_000
         investment_interest_expense: 500
+        taxable_interest_income: 200
     households:
       household:
         members: [person1, person2]
@@ -101,7 +111,8 @@
         charitable_deduction: 0
         mt_federal_income_tax_deduction_unit: 0
   output:
-    mt_itemized_deductions_joint: [10_500, 0]
+    # Mortgage 4,000 + 6,000 and Form 4952 allows min(500, 200).
+    mt_itemized_deductions_joint: [10_200, 0]
 
 - name: The joint deduction is the same when the head and spouse labels are exchanged
   period: 2021
@@ -119,6 +130,7 @@
         is_tax_unit_dependent: false
         deductible_mortgage_interest: 6_000
         investment_interest_expense: 500
+        taxable_interest_income: 200
     households:
       household:
         members: [person1, person2]
@@ -129,7 +141,8 @@
         charitable_deduction: 0
         mt_federal_income_tax_deduction_unit: 0
   output:
-    mt_itemized_deductions_joint: [0, 10_500]
+    # Mortgage 4,000 + 6,000 and Form 4952 allows min(500, 200).
+    mt_itemized_deductions_joint: [0, 10_200]
 
 - name: A dependent's own mortgage interest is not deducted on the parents' joint return
   period: 2021
@@ -470,3 +483,29 @@
     mt_itemized_deductions_joint: [19_900, 0]
     # Wages of 60,000 + 40,000, with no Montana additions or subtractions.
     mt_agi_joint: 100_000
+
+- name: Montana excludes Treasury interest from joint investment income through 2023
+  period: 2023
+  input:
+    state_code: MT
+    taxable_interest_income: 900
+    us_govt_interest_person: 900
+    investment_interest_expense: 900
+  output:
+    # Federal line 8 = min(900 interest, 900 taxable income).
+    investment_interest_expense_deduction: 900
+    # Montana line 10 = min(900 interest, 900 - 900 Treasury interest).
+    mt_itemized_deductions_joint: 0
+    mt_itemized_deductions_for_federal_itemization_joint: 0
+
+- name: Montana uses federal investment interest from 2024
+  period: 2024
+  input:
+    state_code: MT
+    taxable_interest_income: 900
+    us_govt_interest_person: 900
+    investment_interest_expense: 900
+  output:
+    # Montana keeps federal line 8 = min(900 interest, 900 taxable income).
+    mt_itemized_deductions_joint: 900
+    mt_itemized_deductions_for_federal_itemization_joint: 900

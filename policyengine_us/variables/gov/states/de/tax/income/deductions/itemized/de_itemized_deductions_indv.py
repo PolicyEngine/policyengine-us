@@ -67,6 +67,7 @@ class de_itemized_deductions_indv(Variable):
             if expense_sources is None:
                 continue
             amount = person.tax_unit(deduction, period)
+            expense = add(person, period, expense_sources)
             if deduction == "interest_deduction":
                 premiums = person.tax_unit(
                     "deductible_mortgage_insurance_premiums", period
@@ -91,7 +92,27 @@ class de_itemized_deductions_indv(Variable):
                     "deductible_mortgage_insurance_premiums_indiv", period
                 ) * _share(filer_premium_expense, total_premium_expense)
                 amount = max_(amount - premiums, 0)
-            expense = add(person, period, expense_sources)
+
+                # Allocate the amount allowed on Form 4952 by current-year
+                # filer debt. The prior-year amount has no identified payer.
+                paid = person("investment_interest_expense", period)
+                filer_paid = head_or_spouse * max_(paid, 0)
+                allowed = person.tax_unit(
+                    "investment_interest_expense_deduction", period
+                )
+                allowed = min_(amount, max_(allowed, 0))
+                investment_debt = person.tax_unit(
+                    "form_4952_total_investment_interest_expense", period
+                )
+                investment_debt = max_(investment_debt, person.tax_unit.sum(filer_paid))
+                allocated += allowed * _share(
+                    filer_paid, max_(investment_debt, allowed)
+                )
+                amount -= allowed
+
+                # Keep person-level residence interest and any other interest
+                # reported in the person's deductible-interest total.
+                expense = max_(expense - paid, 0)
             if deduction in FILER_ONLY_DEDUCTIONS:
                 expense = head_or_spouse * expense
             total_expense = person.tax_unit.sum(expense)
