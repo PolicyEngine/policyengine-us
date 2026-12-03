@@ -7,7 +7,7 @@ metadata:
   period: month
   label: Standard repayment plan minimum monthly payment
   reference:
-    - title: 34 CFR 685.208(b)(1)(ii)
+    - title: 34 CFR 685.208(b)(1)(ii), (b)(2)(ii)
       href: https://www.ecfr.gov/current/title-34/section-685.208#p-685.208(b)(1)(ii)
     - title: 91 FR 23886, 34 CFR 685.208(b)(1)
       href: https://www.govinfo.gov/content/pkg/FR-2026-05-01/pdf/2026-08556.pdf#page=119
