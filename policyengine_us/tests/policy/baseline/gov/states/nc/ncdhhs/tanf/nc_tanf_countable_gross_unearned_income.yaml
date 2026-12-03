@@ -136,6 +136,83 @@
     # income, so the SSI parent's 1_000 counts. 1_200 + 500 + 1_000 = 2_700
     nc_tanf_countable_gross_unearned_income: 2_700
 
+- name: Child support for an 18-year-old high school student on SSI is excluded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        pension_income: 300
+      student:
+        age: 18
+        is_in_secondary_school: true
+        receives_ssi: true
+        child_support_received: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        is_tanf_enrolled:
+          2026-10: true
+    households:
+      household:
+        members: [parent, student]
+        state_code: NC
+  output:
+    # The student's own $1,200 of support is excluded. Only the $300 pension counts.
+    nc_tanf_countable_gross_unearned_income: 300
+
+- name: A child's own income is excluded when immigration rules exclude the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      sibling: {age: 8, immigration_status: CITIZEN}
+      child: {age: 10, immigration_status: UNDOCUMENTED, pension_income: 3000, child_support_received: 2500}
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    # Exclude the child's $3,000 pension and $2,500 support. The other two
+    # members have no countable income and receive $472 * 0.5 * 12 = $2,832.
+    nc_tanf_countable_gross_unearned_income: 0
+    nc_tanf_household_size: 2
+    nc_tanf: 2_832
+
+- name: Support reported by the parent belongs to their only child in high school on SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, pension_income: 300, child_support_received: 1200}
+      student: {age: 18, is_in_secondary_school: true, receives_ssi: true}
+    spm_units:
+      family:
+        members: [parent, student]
+        is_tanf_enrolled: {2026-10: true}
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # The only child's $1,200 is excluded. The parent's $300 pension counts.
+    nc_tanf_countable_gross_unearned_income: 300
+
+- name: Routing child support through IV-D changes the budget for that month.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        child_support_received: 1200
+        nc_tanf_child_support_routed_to_iv_d: {2026-02: 0, 2026-03: 100}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-01: true, 2026-02: true}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # January uses the enrollment proxy. The household receives $1,200 / 12
+    # directly in February. January and March exclude $100 each, leaving $1,000.
+    nc_tanf_countable_gross_unearned_income: {2026: 1000, 2026-01: 0, 2026-02: 100, 2026-03: 0}
+
 - name: Child support an SSI-recipient child receives is not counted.
   period: 2024
   input:
