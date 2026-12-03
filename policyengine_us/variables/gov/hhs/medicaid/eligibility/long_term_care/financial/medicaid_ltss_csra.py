@@ -17,7 +17,7 @@ class medicaid_ltss_csra(Variable):
         "institutionalizations; N.J.A.C. 10:71-4.8(a) excludes stays begun "
         "before September 30, 1989, which return zero when flagged via "
         "nj_medicaid_ltss_pre_october_1989_institutionalization; Ohio Admin. "
-        "Code 5160:1-6-04(E); OAR 461-160-0580(2); Ala. Admin. Code r. "
+        "Code 5160:1-6-04(E)(4)(a)(i)-(ii); OAR 461-160-0580(2); Ala. Admin. Code r. "
         "560-X-25-.16(2)(h) and (9)). Under 42 USC 1396r-5(e)(2)(C) and "
         "(f)(2)(A) and Oregon's State Plan, upward annuity-based CSRA "
         "revisions for a community-spouse income shortfall remain post-"
