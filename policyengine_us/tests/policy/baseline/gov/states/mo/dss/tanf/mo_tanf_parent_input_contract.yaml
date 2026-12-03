@@ -1,7 +1,4 @@
-# R3 P2: shared parent IDs include step-parents. These paired years retain
-# those leaf IDs and demonstrate the documented Missouri annual-flag remedy.
-# The automatic result is preserved as evidence of the disclosed limitation;
-# exclusion from member income does not establish step-parent income deeming.
+# Verified relationship inputs and the annual override both exclude stepparents.
 - name: A named step-parent is excluded by a complete annual parent-flag override
   period: 2026-01
   input:
@@ -52,6 +49,8 @@
         parent_1_id:
           2026: 11
           2027: 11
+        mo_tanf_parent_1_is_verified:
+          2026: true
         parent_2_id:
           2026: 22
           2027: 22
@@ -70,17 +69,19 @@
           2026: MO
           2027: MO
   output:
+    # The mother and child are the two members. The stepfather's
+    # $2,400 / 12 = $200 is excluded from direct member income.
     mo_tanf_is_parent_of_dependent_child:
-      2026: [true, true, false]
+      2026: [true, false, false]
       2027: [true, false, false]
     mo_tanf_is_assistance_unit_member:
-      2026-01: [true, true, true]
+      2026-01: [true, false, true]
       2027-01: [true, false, true]
     mo_tanf_assistance_unit_size:
-      2026-01: 3
+      2026-01: 2
       2027-01: 2
     mo_tanf_gross_unearned_income:
-      2026-01: 200
+      2026-01: 0
       2027-01: 0
 
 - name: A named step-parent does not block a marked caretaker after the annual override
@@ -149,14 +150,16 @@
           2026: MO
           2027: MO
   output:
+    # The named stepparent does not bar the grandmother from joining
+    # the child. That leaves two members and $0 of countable income.
     mo_tanf_is_parent_of_dependent_child:
-      2026: [false, true, false]
+      2026: [false, false, false]
       2027: [false, false, false]
     mo_tanf_non_parent_caretaker:
-      2026-01: [false, false, false]
+      2026-01: [true, false, false]
       2027-01: [true, false, false]
     mo_tanf_is_assistance_unit_member:
-      2026-01: [false, true, true]
+      2026-01: [true, false, true]
       2027-01: [true, false, true]
 
 # R3 P3: known IDs suppress the head's parent proxy but cannot identify an NPCR.

@@ -36,6 +36,7 @@
       teen_parent:
         age: 18
         is_in_secondary_school: true
+        is_full_time_student: true
       infant:
         age: 1
         is_tax_unit_dependent: true
@@ -152,3 +153,42 @@
     # younger sibling is a non-parent caretaker relative. The younger
     # sibling is a student dependent child, exempt under (9)(A)1.
     is_mo_tanf_earned_income_exempt: [false, true]
+
+- name: A full-time student under 19 who cares for her child gets the disregard across tax units
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        is_tax_unit_dependent: false
+        employment_income_before_lsr:
+          2026: 3600
+      baby:
+        person_id: 22
+        age: 0
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        mo_tanf_parent_1_is_verified: true
+    tax_units:
+      t0:
+        members: [parent]
+      t1:
+        members: [baby]
+    spm_units:
+      s0:
+        members: [parent, baby]
+    households:
+      home:
+        members: [parent, baby]
+        state_code: MO
+  output:
+    # The teen parent's $3,600 / 12 = $300 monthly wages are fully disregarded.
+    # The two members get $234 - $0 = $234.
+    is_mo_tanf_earned_income_exempt: [true, false]
+    mo_tanf_is_assistance_unit_member: [true, true]
+    mo_tanf_gross_earned_income: 0
+    mo_tanf_countable_income: 0
+    mo_tanf: 234
