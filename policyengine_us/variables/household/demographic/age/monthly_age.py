@@ -11,4 +11,8 @@ class monthly_age(Variable):
         # We divide annual variables by 12 when bringing them down to a month.
         # This reverses that to preserve the true age.
         yearly_age = person("age", period)
-        return yearly_age * MONTHS_IN_YEAR
+        return where(
+            person("has_reported_monthly_age", period),
+            person("reported_monthly_age", period),
+            yearly_age * MONTHS_IN_YEAR,
+        )
