@@ -8,9 +8,9 @@ class nj_njhps_member_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.NJ
     reference = (
-        # Treasury OTA 1332 addendum (Nov 2021): the enhanced schedule's
-        # bullets on PDF page 9 (printed page 8), Table 2 on page 12.
-        "https://www.cms.gov/files/document/1332-ota-methodology-addendum-nj-pass-through.pdf#page=9",
+        # PDF pages 8-9, 12: Treasury OTA 1332 addendum (Nov 2021), eligibility
+        # criteria (p.8), enhanced schedule bullets (p.9), and Table 2 (p.12).
+        "https://www.cms.gov/files/document/1332-ota-methodology-addendum-nj-pass-through.pdf#page=8",
         "https://pub.njleg.gov/bills/2020/AL20/61_.HTM",
         # DOBI FY2026-2027 budget response, p.4: NJHPS continued to 600% FPL
         # in 2026 after the enhanced federal credits lapsed.
