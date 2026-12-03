@@ -1,3 +1,10 @@
+## [2.165.4] - 2026-12-03
+
+### Changed
+
+- Update Mississippi LIHEAP to the FY2027 benefit matrix income bands.
+
+
 ## [2.165.3] - 2026-12-03
 
 ### Fixed
