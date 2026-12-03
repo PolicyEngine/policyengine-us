@@ -1,0 +1,6 @@
+Source: https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0021.pdf#page=158
+Retrieved: 2026-12-01
+Source PDF SHA-256: fc960881b082a1b659a5ebe83fd2bcc51d8d9a7e2cc960f8955265be6c42a61c
+Extraction: pdftotext -layout. 2026 Michigan Public Act 21, section 686(3), PDF page 158.
+
+The department shall prohibit an individual who has property assets assessed at a value higher than $200,000.00

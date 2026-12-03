@@ -7030,6 +7030,56 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:fip-real-property-assessed-value
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Michigan FIP compare the assessed or fair market value of countable real property with its asset limit?
+  sources:
+  - kind: statute
+    citation: 2026 Michigan Public Act 21, section 686(3), PDF page 158
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0021.pdf#page=158
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 400, November 1, 2026, page 35
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=35
+  readings:
+    statute: Compare the assessed value of countable property with the limit.
+    other: Compare the property's fair market value with the limit.
+  example: Property assessed at $150,000 with a $300,000 fair market value passes the statutory limit and fails under the manual's valuation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_countable_real_property.py
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11448
+  state: ruled
+- id: us-mi:fip-real-property-limit-inclusivity
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+  question: Does Michigan FIP disqualify a family whose assessed property equals the limit?
+  sources:
+  - kind: statute
+    citation: 2016 Michigan Public Act 268, section 686(3), PDF page 154
+    url: https://www.legislature.mi.gov/documents/2015-2016/publicact/pdf/2016-PA-0268.pdf#page=154
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  readings:
+    statute: Disqualify only if the assessed value is higher than the limit.
+    other: Require assessed value below the limit under the 2017 plan.
+  example: A family with $200,000 in assessed property in January 2017 passes under the statute and fails under the plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11448
+  state: ruled
 - id: us-mi:household-resources-dependent-amounts
   program: income-tax
   years:
