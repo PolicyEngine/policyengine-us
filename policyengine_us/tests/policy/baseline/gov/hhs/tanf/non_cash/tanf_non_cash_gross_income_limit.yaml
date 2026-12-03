@@ -327,3 +327,38 @@
       2018: MS
   output:
     tanf_non_cash_gross_income_limit: 1_306.5
+
+- name: NY earned income limit rises from 130% to 150% FPL on July 1, 2016
+  # 16-ADM-06 Sections IV and VIII: 150% for households with earned income
+  # budgeted for SNAP from July 1, 2016. Before then 07-ADM-09's 130% limit
+  # applied. New York re-bases in October, so June and July 2016 use the
+  # 2015 guidelines: 130% x 11,770 / 12 = 1,275.08 and 150% x 11,770 / 12
+  # = 1,471.25 (16-ADM-06 Section VII.A publishes $1,472 for one person).
+  # October moves to the 2016 guidelines: 150% x 11,880 / 12 = 1,485.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    employment_income: 12_000
+    weekly_hours_worked_before_lsr: 40
+    state_code: NY
+  output:
+    tanf_non_cash_gross_income_limit:
+      2016-06: 1_275.08
+      2016-07: 1_471.25
+      2016-10: 1_485
+
+- name: NY household without earned income stays at 130% FPL after July 1, 2016
+  # 16-ADM-06 Section IV.E: a household without budgeted earned income,
+  # dependent care expenses or an elderly or disabled member keeps the 130%
+  # limit. 130% x 11,770 / 12 = 1,275.08 on the 2015 guidelines.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 40
+    state_code: NY
+  output:
+    tanf_non_cash_gross_income_limit:
+      2016-06: 1_275.08
+      2016-07: 1_275.08
