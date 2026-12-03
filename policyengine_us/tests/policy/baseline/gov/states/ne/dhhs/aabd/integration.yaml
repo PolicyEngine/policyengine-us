@@ -798,3 +798,149 @@
     ne_aabd_standard_of_need: [618, 618]
     # Fill-the-gap: max(0, $618 - $595.50) = $22.50 each.
     ne_aabd: [22.5, 22.5]
+
+- name: Assisted living grant above the federal SSI cutoff
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2026: 12_168
+  output:
+    # $12,168 / 12 - $20 = $994, the federal SSI benefit rate.
+    ssi: 0
+    ne_aabd_standard_of_need: 1_236
+    ne_aabd_eligible: true
+    # $1,236 - $994 = $242 in state budgetary need.
+    ne_aabd: 242
+
+- name: Assisted living grant with one dollar of state budgetary need
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2026: 15_060
+  output:
+    # $1,236 - ($15,060 / 12 - $20) = $1.
+    ne_aabd_eligible: true
+    ne_aabd: 1
+
+- name: Assisted living income equals the state standard after the disregard
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2026: 15_072
+  output:
+    # $1,236 - ($15,072 / 12 - $20) = $0.
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Reported SSI with bank assets above the grant resource limit
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    receives_ssi: true
+    bank_account_assets:
+      2026: 2_001
+  output:
+    # $2,001 exceeds the $2,000 grant resource limit by $1.
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Reported SSI with bank assets at the grant resource limit
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    receives_ssi: true
+    bank_account_assets:
+      2026: 2_000
+    ssi: 0
+  output:
+    # $2,000 meets the inclusive limit. $1,236 - $994 = $242.
+    ne_aabd_eligible: true
+    ne_aabd: 242
+
+- name: Zero-income assisted living grant in December 2025
+  period: 2025-12
+  input:
+    age:
+      2025: 75
+    state_code:
+      2025: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $1,236 - $967 federal SSI benefit rate = $269.
+    ne_aabd_eligible: true
+    ne_aabd: 269
+
+- name: Zero-income assisted living grant in January 2026
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $1,236 - $994 federal SSI benefit rate = $242.
+    ne_aabd_eligible: true
+    ne_aabd: 242
+
+- name: Blind assisted living applicant receives the state earned income disregard
+  period: 2026-01
+  input:
+    age:
+      2026: 50
+    state_code:
+      2026: NE
+    is_blind:
+      2026: true
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    employment_income:
+      2026: 26_280
+  output:
+    ssi: 0
+    # $1,236 - ($26,280 / 12 - $20 - $85) / 2 = $193.50.
+    ne_aabd_eligible: true
+    ne_aabd: 193.5
+
+- name: State budget starts in the first full month under the June 2022 rule
+  period: 2022
+  input:
+    age:
+      2022: 75
+    state_code:
+      2022: NE
+    ne_aabd_alternate_living_arrangement:
+      2022-06: ASSISTED_LIVING_FACILITY
+      2022-07: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2022: 12_168
+  output:
+    # In July, $1,236 - ($12,168 / 12 - $20) = $242.
+    ne_aabd_eligible:
+      2022-06: false
+      2022-07: true
+    ne_aabd:
+      2022-06: 0
+      2022-07: 242

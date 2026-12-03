@@ -1,0 +1,27 @@
+- name: Multiple sources sum to the exact state income cutoff
+  period: 2026-01
+  input: &exact_cutoff
+    age: {2026: 75}
+    state_code: {2026: NE}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    pension_income: {2026: 1958.18}
+    social_security_retirement: {2026: 11542.27}
+    railroad_benefits: {2026: 1571.55}
+  output:
+    # ($1,958.18 + $11,542.27 + $1,571.55) / 12 - $20 = $1,236.
+    # Countable income covers the full $1,236 need.
+    ne_aabd_countable_income: 1236
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Multiple sources leave one cent of monthly state budgetary need
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    <<: *exact_cutoff
+    railroad_benefits: {2026: 1571.43}
+  output:
+    # $15,071.88 / 12 - $20 = $1,235.99. Grant is $1,236 - $1,235.99.
+    ne_aabd_countable_income: 1235.99
+    ne_aabd_eligible: true
+    ne_aabd: 0.01
