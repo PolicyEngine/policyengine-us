@@ -2505,7 +2505,7 @@
         false,
       ]
 
-- name: Case 48, Ohio, Oregon, and Alabama 300% SIL, QIT rules (including Oregon all-income QIT), and Oregon bank/security investment exclusions.
+- name: Case 48, Ohio, Oregon, and Alabama 300% SIL, QIT rules (including Oregon all-income QIT with bank interest), Oregon investment exclusions, and VA Aid and Attendance exclusions.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -2523,6 +2523,16 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 600
+      oh_va_aa_annual_fallback:
+        # Annual fallback: $35,400/yr ($2,950/mo) pension + $1,200/yr ($100/mo)
+        # VA Aid & Attendance -> $2,950 countable <= $2,982 SIL.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
       al_at_cap:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2530,12 +2540,22 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
       al_qit_passes:
+        # Assumes the $600 deposit represents an entire selected income check
+        # as required by Alabama Medicaid Form 262.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 600
+      al_va_aa_annual_fallback:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
       or_partial_qit_rejected:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2550,6 +2570,26 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+      or_qit_withholding_bank_interest_fails:
+        # OAR 461-145-0540(9)(c) & ODHS IM-26-010 require depositing ALL income
+        # ($3,525 including $25 bank interest); depositing only $3,500 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_525
+        medicaid_ltss_reported_interest_income: 25
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+      or_qit_all_income_including_bank_interest_passes:
+        # Depositing all $3,525 (with $25 exempt bank interest flagged) passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_525
+        medicaid_ltss_reported_interest_income: 25
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_525
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 25
       or_bank_interest_excluded:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2565,33 +2605,77 @@
         medicaid_ltss_reported_gross_unearned_income: 3_000
         medicaid_ltss_reported_interest_income: 25
         or_medicaid_ltss_countable_interest_and_dividends: 25
+      or_va_aa_annual_fallback:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
     marital_units:
       m1: {members: [oh_at_cap]}
       m2: {members: [oh_partial_qit_passes]}
-      m3: {members: [al_at_cap]}
-      m4: {members: [al_qit_passes]}
-      m5: {members: [or_partial_qit_rejected]}
-      m6: {members: [or_all_income_qit_passes]}
-      m7: {members: [or_bank_interest_excluded]}
-      m8: {members: [or_contract_interest_countable]}
+      m3: {members: [oh_va_aa_annual_fallback]}
+      m4: {members: [al_at_cap]}
+      m5: {members: [al_qit_passes]}
+      m6: {members: [al_va_aa_annual_fallback]}
+      m7: {members: [or_partial_qit_rejected]}
+      m8: {members: [or_all_income_qit_passes]}
+      m9: {members: [or_qit_withholding_bank_interest_fails]}
+      m10: {members: [or_qit_all_income_including_bank_interest_passes]}
+      m11: {members: [or_bank_interest_excluded]}
+      m12: {members: [or_contract_interest_countable]}
+      m13: {members: [or_va_aa_annual_fallback]}
     households:
       h_oh:
-        members: [oh_at_cap, oh_partial_qit_passes]
+        members: [oh_at_cap, oh_partial_qit_passes, oh_va_aa_annual_fallback]
         state_code: {2026: OH}
       h_al:
-        members: [al_at_cap, al_qit_passes]
+        members: [al_at_cap, al_qit_passes, al_va_aa_annual_fallback]
         state_code: {2026: AL}
       h_or:
         members:
           [
             or_partial_qit_rejected,
             or_all_income_qit_passes,
+            or_qit_withholding_bank_interest_fails,
+            or_qit_all_income_including_bank_interest_passes,
             or_bank_interest_excluded,
             or_contract_interest_countable,
+            or_va_aa_annual_fallback,
           ]
         state_code: {2026: OR}
   output:
     medicaid_ltss_countable_income:
-      [2_982, 2_900, 2_982, 2_900, 3_500, 0, 2_975, 3_000]
+      [
+        2_982,
+        2_900,
+        2_950,
+        2_982,
+        2_900,
+        2_950,
+        3_500,
+        0,
+        3_500,
+        0,
+        2_975,
+        3_000,
+        2_950,
+      ]
     is_medicaid_ltss_income_eligible:
-      [true, true, true, true, false, true, true, false]
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+      ]

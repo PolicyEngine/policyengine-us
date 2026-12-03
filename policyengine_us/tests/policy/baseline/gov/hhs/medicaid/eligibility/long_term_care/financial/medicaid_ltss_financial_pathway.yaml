@@ -522,6 +522,14 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_hospital_inpatient: true
+      oh_non_abd_child:
+        # OAC 5160:1-6-03.1(B) & Ohio SPA OH-24-0013 p. 50 apply regardless of
+        # age, blindness, or disability status.
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
       or_nf:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -556,15 +564,16 @@
     marital_units:
       m1: {members: [oh_nf]}
       m2: {members: [oh_hospital]}
-      m3: {members: [or_nf]}
-      m4: {members: [or_hospital]}
-      m5: {members: [al_nf]}
-      m6: {members: [oh_hcbs]}
-      m7: {members: [or_unit_two]}
-      m8: {members: [al_non_abd]}
+      m3: {members: [oh_non_abd_child]}
+      m4: {members: [or_nf]}
+      m5: {members: [or_hospital]}
+      m6: {members: [al_nf]}
+      m7: {members: [oh_hcbs]}
+      m8: {members: [or_unit_two]}
+      m9: {members: [al_non_abd]}
     households:
       h_oh:
-        members: [oh_nf, oh_hospital, oh_hcbs]
+        members: [oh_nf, oh_hospital, oh_non_abd_child, oh_hcbs]
         state_code: {2026: OH}
       h_or:
         members: [or_nf, or_hospital, or_unit_two]
@@ -574,6 +583,7 @@
         state_code: {2026: AL}
   output:
     medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME

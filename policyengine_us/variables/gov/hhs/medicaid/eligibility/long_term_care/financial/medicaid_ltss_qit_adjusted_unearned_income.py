@@ -31,10 +31,13 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "exceeds the county's regional private-pay nursing facility cost "
         "ceiling under C.R.S. § 15-14-412.7(3) and HCPF OM 25-073. "
         "Ohio (Ohio Admin. Code 5160:1-6-03.2) and Alabama (42 USC "
-        "1396p(d)(4)(B); Form 262) exclude valid QIT deposits. Oregon "
+        "1396p(d)(4)(B); Alabama Medicaid Form 262) exclude valid QIT "
+        "deposits; Alabama Form 262 requires depositing the entire selected "
+        "income check(s) rather than splitting a single check, which is "
+        "assumed when aggregate monthly deposits are supplied. Oregon "
         "requires an Income Cap Trust to contain all of the individual's "
-        "countable income under OAR 461-145-0540(9)(c); partial deposits "
-        "invalidate the trust."
+        "monthly income under OAR 461-145-0540(9)(c) and ODHS IM-26-010; "
+        "partial deposits invalidate the trust."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -47,6 +50,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=3",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.2",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
+        "https://www.medicaid.alabama.gov/documents/9.0_Resources/9.4_Forms_Library/9.4.1_Applicant-Recipient_Forms/9.4.1_Form_262_QIT_Packet.pdf#page=2",
     )
 
     def formula(person, period, parameters):

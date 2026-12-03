@@ -32,11 +32,14 @@ class medicaid_ltss_individual_countable_income(Variable):
         "§ 8.100.7.A.1 and § 8.100.7.C.3). Ohio (Ohio Admin. Code "
         "5160:1-6-03.1(H)(1)) and Alabama (Ala. Admin. Code r. "
         "560-X-25-.10(3) and .16(2)(e)) evaluate gross income remaining "
-        "outside a QIT without SSI disregards or investment exclusions. "
+        "outside a QIT without SSI disregards or investment exclusions, "
+        "excluding Veterans Affairs Aid and Attendance payments reported in "
+        "medicaid_ltss_va_aid_and_attendance_income (20 CFR 416.1103(a)(7)). "
         "Oregon evaluates gross income remaining outside a valid all-income "
         "Income Cap Trust after excluding bank-account and security interest "
         "and dividends (OAR 461-145-0030(4), 461-145-0108(1)(a), "
-        "461-155-0250(2))."
+        "461-155-0250(2)) and VA Aid and Attendance payments (OAR "
+        "461-145-0580)."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -44,6 +47,7 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=10",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=71",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=5",
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
@@ -52,7 +56,8 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0030",
-        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0108",
+        "https://www.oregon.gov/odhs/rules-policy/ssprules/ssp-31-2026.pdf#page=21",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0580",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
     )
 
@@ -93,8 +98,18 @@ class medicaid_ltss_individual_countable_income(Variable):
         florida_excluded = person("fl_medicaid_ltss_excluded_income", period)
         colorado_excluded = person("co_medicaid_ltss_excluded_income", period)
         oregon_excluded = person("or_medicaid_ltss_excluded_income", period)
+        states = state.possible_values
+        va_aa_state = (state == states.OH) | (state == states.OR) | (state == states.AL)
+        va_aa_excluded = where(
+            va_aa_state,
+            min_(
+                max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0),
+                max_(unearned - oregon_excluded, 0),
+            ),
+            0,
+        )
         return where(
-            state == state.possible_values.DE,
+            state == states.DE,
             delaware_budget,
             max_(
                 gross
@@ -102,7 +117,8 @@ class medicaid_ltss_individual_countable_income(Variable):
                 - texas_excluded
                 - florida_excluded
                 - colorado_excluded
-                - oregon_excluded,
+                - oregon_excluded
+                - va_aa_excluded,
                 0,
             ),
         )

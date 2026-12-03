@@ -16,9 +16,12 @@ class medicaid_ltss_financial_pathway(Variable):
     definition_period = MONTH
     documentation = (
         "Identifies the modeled financial pathway for the opt-in Medicaid "
-        "long-term services and supports threshold screen. Every modeled "
-        "route is SSI-related, so a person who is not aged, blind, or "
-        "disabled is unmodeled (42 CFR 435.236; 42 CFR 435.1005). "
+        "long-term services and supports threshold screen. Except in Ohio, "
+        "modeled routes are SSI-related, so a person who is not aged, blind, "
+        "or disabled is unmodeled (42 CFR 435.236; 42 CFR 435.1005); Ohio's "
+        "special income level pathway covers institutional applicants "
+        "regardless of age, blindness, or disability status (Ohio Admin. "
+        "Code 5160:1-6-03.1(B); approved Ohio SPA OH-24-0013, page 50). "
         "Institutional pathways are modeled for Texas, Delaware, Washington, "
         "New Jersey, Florida, Colorado, Ohio, Oregon, and Alabama. "
         "New Jersey, Florida, Colorado, Ohio, Oregon, and Alabama "
@@ -69,6 +72,8 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
+        "https://www.medicaid.gov/medicaid/spa/downloads/OH-24-0013.pdf#page=50",
+        "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=313642",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
     )
@@ -112,14 +117,18 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         individual_income_cap_institutional = (
             institutional
-            & aged_blind_disabled
             & (
-                (state == states.NJ)
-                | (state == states.FL)
-                | (state == states.CO)
+                (
+                    aged_blind_disabled
+                    & (
+                        (state == states.NJ)
+                        | (state == states.FL)
+                        | (state == states.CO)
+                        | (state == states.OR)
+                        | (state == states.AL)
+                    )
+                )
                 | (state == states.OH)
-                | (state == states.OR)
-                | (state == states.AL)
             )
             & ~nj_same_facility_couple
             & ~nj_hospital_inpatient
