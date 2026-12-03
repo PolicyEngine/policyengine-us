@@ -1,0 +1,6 @@
+Source: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15D/Section2
+Retrieved: 2026-11-30
+SHA-256 of original: 8333107a45ca7ea2b6c4d2074b4dd0af410dd77b3f4fc319cd0ef946ff13d848
+Section 2(e), excerpt extracted from legislative HTML.
+
+shall not be charged fees for care that exceed 7 per cent of the family's total income
