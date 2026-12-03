@@ -11,3 +11,42 @@
     adjusted_gross_income: 60_000
     # 90% of 8,000 from 2026
     de_itemized_deductions_unit: 7_200
+
+- name: Delaware carries the federal medical and dental expense deduction (PIT-RSA lines 1-4).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    age: 40
+    employment_income: 50_000
+    other_medical_expenses: 20_000
+    state_code: DE
+  output:
+    adjusted_gross_income: 50_000
+    # 20,000 - 7.5% * 50,000 = 16,250
+    medical_expense_deduction: 16_250
+    de_itemized_deductions_unit: 16_250
+
+- name: Delaware medical expense deduction flows into combined-separate proration and taxable income.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        other_medical_expenses: 20_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # 20,000 - 7.5% * 100,000 = 12,500; prorated 60/40 across head and spouse.
+    medical_expense_deduction: 12_500
+    de_itemized_deductions_unit: 12_500
+    de_itemized_deductions_indv: [7_500, 5_000]
