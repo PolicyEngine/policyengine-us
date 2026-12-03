@@ -1,0 +1,611 @@
+# Married retirees on the stacked tax cliff, 55.944 and 30.24 cents of income tax per IRA dollar
+#
+# Each expected value is exact. It comes from a Lean 4 model of 2026 federal tax in which every
+# rule is kept as an exact fraction, and the named theorem proves the closed form for every IRA
+# withdrawal in its region. The same numbers come out of an independent TypeScript engine, to the cent.
+# The cases sit at the cent on each edge of the region, one cent outside it, in the middle, and
+# 100 dollars from each of those, so each pair of neighbouring cases measures the marginal rate.
+# Theorem files are in the tax-cliffs-lean repository, TaxCliffs folder.
+#
+# Law
+#   IRC 86(a), (b) and (c)(2) taxable Social Security, base amounts 32,000 and 44,000
+#   IRC 1(j)(2)(A) and Rev. Proc. 2025-32 section 4.01 Table 1, 2026 joint brackets
+#   IRC 1(h)(1) and Rev. Proc. 2025-32 section 4.03, 0 percent rate on gains up to 98,900
+#   IRC 63(c)(2), 63(f) and Rev. Proc. 2025-32 section 4.14, standard deduction 32,200 plus 1,650 each
+#   IRC 151(d)(5)(C), added by P.L. 119-21 section 70103(a), 6,000 per spouse less 6 percent of MAGI over 150,000 each
+#   IRC 55 and Form 6251, the alternative minimum tax is zero on every case, and proven zero inside each region
+#   IRC 1411, no net investment income tax, AGI is under the threshold
+#
+# absolute_error_margin 0.02. PolicyEngine stores money as 32-bit floats. Joint AGI here is
+# between 131,072 and 262,144 dollars, where one step is 1/64 of a dollar (0.015625), so AGI and
+# taxable income can only be held to two cents.
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 44,981.08 IRA withdrawal, below the lower edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is AGI at least 150,000 (senior phase-out starts).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 44_981.08
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 74_833.918
+    adjusted_gross_income: 149_814.998
+    taxable_income: 102_314.998
+    alternative_minimum_tax: 0
+    income_tax: 8_694.04946
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 45,081.08 IRA withdrawal, one cent below the lower edge
+  # Outside the proven region. The condition that fails is AGI at least 150,000 (senior phase-out starts).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 49.95, a marginal rate of 49.95 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 45_081.08
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 74_918.918
+    adjusted_gross_income: 149_999.998
+    taxable_income: 102_499.998
+    alternative_minimum_tax: 0
+    income_tax: 8_743.99946
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 45,081.09 IRA withdrawal, at the lower edge, first cent inside
+  # Inside the region of TaxCliffs/Married.lean married_stacked, married_stacked_rate; WholeReturnAll.lean married_stacked_whole_return_rate.
+  # Closed form there gives income tax 8,744.0049896, marginal rate 55.944 percent (1.85 x 1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 45_081.09
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 74_918.9265
+    adjusted_gross_income: 150_000.0165
+    taxable_income: 102_500.01848
+    alternative_minimum_tax: 0
+    income_tax: 8_744.0049896
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 45,181.09 IRA withdrawal, 100 dollars above the lower edge
+  # Inside the region of TaxCliffs/Married.lean married_stacked, married_stacked_rate; WholeReturnAll.lean married_stacked_whole_return_rate.
+  # Closed form there gives income tax 8,799.9489896, marginal rate 55.944 percent (1.85 x 1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 55.944, a marginal rate of 55.944 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 45_181.09
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 75_003.9265
+    adjusted_gross_income: 150_185.0165
+    taxable_income: 102_707.21848
+    alternative_minimum_tax: 0
+    income_tax: 8_799.9489896
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 51,011 IRA withdrawal, middle of the region
+  # Inside the region of TaxCliffs/Married.lean married_stacked, married_stacked_rate; WholeReturnAll.lean married_stacked_whole_return_rate.
+  # Closed form there gives income tax 12,061.43384, marginal rate 55.944 percent (1.85 x 1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 51_011
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 79_959.35
+    adjusted_gross_income: 160_970.35
+    taxable_income: 114_786.792
+    alternative_minimum_tax: 0
+    income_tax: 12_061.43384
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 51,111 IRA withdrawal, middle of the region plus 100 dollars
+  # Inside the region of TaxCliffs/Married.lean married_stacked, married_stacked_rate; WholeReturnAll.lean married_stacked_whole_return_rate.
+  # Closed form there gives income tax 12,117.37784, marginal rate 55.944 percent (1.85 x 1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 55.944, a marginal rate of 55.944 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 51_111
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 80_044.35
+    adjusted_gross_income: 161_155.35
+    taxable_income: 114_993.992
+    alternative_minimum_tax: 0
+    income_tax: 12_117.37784
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 56,841.17 IRA withdrawal, 100 dollars below the upper edge
+  # Inside the region of TaxCliffs/Married.lean married_stacked, married_stacked_rate; WholeReturnAll.lean married_stacked_whole_return_rate.
+  # Closed form there gives income tax 15,323.0641448, marginal rate 55.944 percent (1.85 x 1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 56_841.17
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 84_914.9945
+    adjusted_gross_income: 171_756.1645
+    taxable_income: 126_866.90424
+    alternative_minimum_tax: 0
+    income_tax: 15_323.0641448
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 56,941.17 IRA withdrawal, at the upper edge, last cent inside
+  # Inside the region of TaxCliffs/Married.lean married_stacked, married_stacked_rate; WholeReturnAll.lean married_stacked_whole_return_rate.
+  # Closed form there gives income tax 15,379.0081448, marginal rate 55.944 percent (1.85 x 1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 55.944, a marginal rate of 55.944 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 56_941.17
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 84_999.9945
+    adjusted_gross_income: 171_941.1645
+    taxable_income: 127_074.10424
+    alternative_minimum_tax: 0
+    income_tax: 15_379.0081448
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 56,941.18 IRA withdrawal, one cent above the upper edge
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 15,379.012832, marginal rate 30.24 percent (1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 56_941.18
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 85_000
+    adjusted_gross_income: 171_941.18
+    taxable_income: 127_074.1216
+    alternative_minimum_tax: 0
+    income_tax: 15_379.012832
+
+- name: Joint filers both 65 or older, 100,000 Social Security, 30,000 long-term gains, 57,041.18 IRA withdrawal, above the upper edge, 100 dollars further out
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 15,409.252832, marginal rate 30.24 percent (1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 30.24, a marginal rate of 30.24 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 50_000
+        taxable_ira_distributions: 57_041.18
+        long_term_capital_gains: 30_000
+      spouse:
+        age: 67
+        social_security_retirement: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 85_000
+    adjusted_gross_income: 172_041.18
+    taxable_income: 127_186.1216
+    alternative_minimum_tax: 0
+    income_tax: 15_409.252832
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 78,899.99 IRA withdrawal, below the lower edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is AGI at least 150,000 (senior phase-out starts).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 78_899.99
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 149_899.99
+    taxable_income: 102_399.99
+    alternative_minimum_tax: 0
+    income_tax: 9_916.9973
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 78,999.99 IRA withdrawal, one cent below the lower edge
+  # Outside the proven region. The condition that fails is AGI at least 150,000 (senior phase-out starts).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 27, a marginal rate of 27 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 78_999.99
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 149_999.99
+    taxable_income: 102_499.99
+    alternative_minimum_tax: 0
+    income_tax: 9_943.9973
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 79,000 IRA withdrawal, at the lower edge, first cent inside
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 9,944, marginal rate 30.24 percent (1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 79_000
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 150_000
+    taxable_income: 102_500
+    alternative_minimum_tax: 0
+    income_tax: 9_944
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 79,100 IRA withdrawal, 100 dollars above the lower edge
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 9,974.24, marginal rate 30.24 percent (1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 30.24, a marginal rate of 30.24 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 79_100
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 150_100
+    taxable_income: 102_612
+    alternative_minimum_tax: 0
+    income_tax: 9_974.24
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 86,098 IRA withdrawal, middle of the region
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 12,090.4352, marginal rate 30.24 percent (1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 86_098
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 157_098
+    taxable_income: 110_449.76
+    alternative_minimum_tax: 0
+    income_tax: 12_090.4352
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 86,198 IRA withdrawal, middle of the region plus 100 dollars
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 12,120.6752, marginal rate 30.24 percent (1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 30.24, a marginal rate of 30.24 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 86_198
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 157_198
+    taxable_income: 110_561.76
+    alternative_minimum_tax: 0
+    income_tax: 12_120.6752
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 93,096.42 IRA withdrawal, 100 dollars below the upper edge
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 14,206.757408, marginal rate 30.24 percent (1.12 x 27 percent).
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 93_096.42
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 164_096.42
+    taxable_income: 118_287.9904
+    alternative_minimum_tax: 0
+    income_tax: 14_206.757408
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 93,196.42 IRA withdrawal, at the upper edge, last cent inside
+  # Inside the region of TaxCliffs/Married.lean married_capped, married_capped_rate; WholeReturnAll.lean married_capped_whole_return_rate.
+  # Closed form there gives income tax 14,236.997408, marginal rate 30.24 percent (1.12 x 27 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 30.24, a marginal rate of 30.24 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 93_196.42
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 164_196.42
+    taxable_income: 118_399.9904
+    alternative_minimum_tax: 0
+    income_tax: 14_236.997408
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 93,196.43 IRA withdrawal, one cent above the upper edge
+  # Outside the proven region. The condition that fails is ordinary taxable income at most 98,400.
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 93_196.43
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 164_196.43
+    taxable_income: 118_400.0016
+    alternative_minimum_tax: 0
+    income_tax: 14_237.000432
+
+- name: Joint filers both 65 or older, 60,000 Social Security, 20,000 long-term gains, 93,296.43 IRA withdrawal, above the upper edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is ordinary taxable income at most 98,400.
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 30.24, a marginal rate of 30.24 percent.
+  absolute_error_margin: 0.02
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 93_296.43
+        long_term_capital_gains: 20_000
+      spouse:
+        age: 67
+        social_security_retirement: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 164_296.43
+    taxable_income: 118_512.0016
+    alternative_minimum_tax: 0
+    income_tax: 14_267.240432

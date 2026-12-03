@@ -1,0 +1,550 @@
+# The Social Security tax torpedo for single retirees, 22.2 and 43.142 cents of income tax per IRA dollar
+#
+# Each expected value is exact. It comes from a Lean 4 model of 2026 federal tax in which every
+# rule is kept as an exact fraction, and the named theorem proves the closed form for every IRA
+# withdrawal in its region. The same numbers come out of an independent TypeScript engine, to the cent.
+# The cases sit at the cent on each edge of the region, one cent outside it, in the middle, and
+# 100 dollars from each of those, so each pair of neighbouring cases measures the marginal rate.
+# Theorem files are in the tax-cliffs-lean repository, TaxCliffs folder.
+#
+# Law
+#   IRC 86(a), (b) and (c)(1) taxable Social Security, base amounts 25,000 and 34,000
+#   IRC 1(j)(2)(C) and Rev. Proc. 2025-32 section 4.01 Table 3, 2026 single brackets
+#   IRC 1(h)(1) and Rev. Proc. 2025-32 section 4.03, 0 percent rate on gains up to 49,450
+#   IRC 63(c)(2), 63(f) and Rev. Proc. 2025-32 section 4.14, standard deduction 16,100 plus 2,050
+#   IRC 151(d)(5)(C), added by P.L. 119-21 section 70103(a), 6,000 senior deduction less 6 percent of MAGI over 75,000
+#   IRC 55 and Form 6251, the alternative minimum tax is zero on every case, and proven zero inside each region
+#   IRC 1411, no net investment income tax, AGI is under the threshold
+#
+# absolute_error_margin 0.01. PolicyEngine stores money as 32-bit floats. Under 131,072 dollars one step
+# is at most 1/128 of a dollar, so a cent covers it.
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 25,954.05 IRA withdrawal, below the lower edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is taxable income at least 12,400 (12 percent bracket).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 25_954.05
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 10_410.9425
+    adjusted_gross_income: 36_364.9925
+    taxable_income: 12_214.9925
+    alternative_minimum_tax: 0
+    income_tax: 1_221.49925
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 26,054.05 IRA withdrawal, one cent below the lower edge
+  # Outside the proven region. The condition that fails is taxable income at least 12,400 (12 percent bracket).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 18.5, a marginal rate of 18.5 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 26_054.05
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 10_495.9425
+    adjusted_gross_income: 36_549.9925
+    taxable_income: 12_399.9925
+    alternative_minimum_tax: 0
+    income_tax: 1_239.99925
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 26,054.06 IRA withdrawal, at the lower edge, first cent inside
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo12, torpedo12_rate; WholeReturnAll.lean torpedo12_whole_return_rate.
+  # Closed form there gives income tax 1,240.00132, marginal rate 22.2 percent (1.85 x 12 percent).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 26_054.06
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 10_495.951
+    adjusted_gross_income: 36_550.011
+    taxable_income: 12_400.011
+    alternative_minimum_tax: 0
+    income_tax: 1_240.00132
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 26,154.06 IRA withdrawal, 100 dollars above the lower edge
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo12, torpedo12_rate; WholeReturnAll.lean torpedo12_whole_return_rate.
+  # Closed form there gives income tax 1,262.20132, marginal rate 22.2 percent (1.85 x 12 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 22.2, a marginal rate of 22.2 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 26_154.06
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 10_580.951
+    adjusted_gross_income: 36_735.011
+    taxable_income: 12_585.011
+    alternative_minimum_tax: 0
+    income_tax: 1_262.20132
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 34,879 IRA withdrawal, middle of the region
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo12, torpedo12_rate; WholeReturnAll.lean torpedo12_whole_return_rate.
+  # Closed form there gives income tax 3,199.138, marginal rate 22.2 percent (1.85 x 12 percent).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 34_879
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 17_997.15
+    adjusted_gross_income: 52_876.15
+    taxable_income: 28_726.15
+    alternative_minimum_tax: 0
+    income_tax: 3_199.138
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 34,979 IRA withdrawal, middle of the region plus 100 dollars
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo12, torpedo12_rate; WholeReturnAll.lean torpedo12_whole_return_rate.
+  # Closed form there gives income tax 3,221.338, marginal rate 22.2 percent (1.85 x 12 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 22.2, a marginal rate of 22.2 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 34_979
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 18_082.15
+    adjusted_gross_income: 53_061.15
+    taxable_income: 28_911.15
+    alternative_minimum_tax: 0
+    income_tax: 3_221.338
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 43,605.88 IRA withdrawal, 100 dollars below the upper edge
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo12, torpedo12_rate; WholeReturnAll.lean torpedo12_whole_return_rate.
+  # Closed form there gives income tax 5,136.50536, marginal rate 22.2 percent (1.85 x 12 percent).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 43_605.88
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 25_414.998
+    adjusted_gross_income: 69_020.878
+    taxable_income: 44_870.878
+    alternative_minimum_tax: 0
+    income_tax: 5_136.50536
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 43,705.88 IRA withdrawal, at the upper edge, last cent inside
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo12, torpedo12_rate; WholeReturnAll.lean torpedo12_whole_return_rate.
+  # Closed form there gives income tax 5,158.70536, marginal rate 22.2 percent (1.85 x 12 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 22.2, a marginal rate of 22.2 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 43_705.88
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 25_499.998
+    adjusted_gross_income: 69_205.878
+    taxable_income: 45_055.878
+    alternative_minimum_tax: 0
+    income_tax: 5_158.70536
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 43,705.89 IRA withdrawal, one cent above the upper edge
+  # Outside the proven region. The condition that fails is taxable benefits under 85 percent of benefits.
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 43_705.89
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 25_500
+    adjusted_gross_income: 69_205.89
+    taxable_income: 45_055.89
+    alternative_minimum_tax: 0
+    income_tax: 5_158.7068
+
+- name: Single filer 65 or older, 30,000 Social Security, no gains, 43,805.89 IRA withdrawal, above the upper edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is taxable benefits under 85 percent of benefits.
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 12, a marginal rate of 12 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 30_000
+        taxable_ira_distributions: 43_805.89
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 25_500
+    adjusted_gross_income: 69_305.89
+    taxable_income: 45_155.89
+    alternative_minimum_tax: 0
+    income_tax: 5_170.7068
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 39,845.94 IRA withdrawal, below the lower edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is AGI at least 75,000 (senior phase-out starts).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 39_845.94
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 34_969.049
+    adjusted_gross_income: 74_814.989
+    taxable_income: 50_664.989
+    alternative_minimum_tax: 0
+    income_tax: 5_858.29758
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 39,945.94 IRA withdrawal, one cent below the lower edge
+  # Outside the proven region. The condition that fails is AGI at least 75,000 (senior phase-out starts).
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 40.7, a marginal rate of 40.7 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 39_945.94
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 35_054.049
+    adjusted_gross_income: 74_999.989
+    taxable_income: 50_849.989
+    alternative_minimum_tax: 0
+    income_tax: 5_898.99758
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 39,945.95 IRA withdrawal, at the lower edge, first cent inside
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo22, torpedo22_rate; WholeReturnAll.lean torpedo22_whole_return_rate.
+  # Closed form there gives income tax 5,899.001749, marginal rate 43.142 percent (1.85 x 1.06 x 22 percent).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 39_945.95
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 35_054.0575
+    adjusted_gross_income: 75_000.0075
+    taxable_income: 50_850.00795
+    alternative_minimum_tax: 0
+    income_tax: 5_899.001749
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 40,045.95 IRA withdrawal, 100 dollars above the lower edge
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo22, torpedo22_rate; WholeReturnAll.lean torpedo22_whole_return_rate.
+  # Closed form there gives income tax 5,942.143749, marginal rate 43.142 percent (1.85 x 1.06 x 22 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 43.142, a marginal rate of 43.142 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 40_045.95
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 35_139.0575
+    adjusted_gross_income: 75_185.0075
+    taxable_income: 51_046.10795
+    alternative_minimum_tax: 0
+    income_tax: 5_942.143749
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 49,325 IRA withdrawal, middle of the region
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo22, torpedo22_rate; WholeReturnAll.lean torpedo22_whole_return_rate.
+  # Closed form there gives income tax 9,945.3115, marginal rate 43.142 percent (1.85 x 1.06 x 22 percent).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 49_325
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 43_026.25
+    adjusted_gross_income: 92_351.25
+    taxable_income: 69_242.325
+    alternative_minimum_tax: 0
+    income_tax: 9_945.3115
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 49,425 IRA withdrawal, middle of the region plus 100 dollars
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo22, torpedo22_rate; WholeReturnAll.lean torpedo22_whole_return_rate.
+  # Closed form there gives income tax 9,988.4535, marginal rate 43.142 percent (1.85 x 1.06 x 22 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 43.142, a marginal rate of 43.142 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 49_425
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 43_111.25
+    adjusted_gross_income: 92_536.25
+    taxable_income: 69_438.425
+    alternative_minimum_tax: 0
+    income_tax: 9_988.4535
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 58,605.88 IRA withdrawal, 100 dollars below the upper edge
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo22, torpedo22_rate; WholeReturnAll.lean torpedo22_whole_return_rate.
+  # Closed form there gives income tax 13,949.2687496, marginal rate 43.142 percent (1.85 x 1.06 x 22 percent).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 58_605.88
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 50_914.998
+    adjusted_gross_income: 109_520.878
+    taxable_income: 87_442.13068
+    alternative_minimum_tax: 0
+    income_tax: 13_949.2687496
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 58,705.88 IRA withdrawal, at the upper edge, last cent inside
+  # Inside the region of TaxCliffs/Torpedo.lean torpedo22, torpedo22_rate; WholeReturnAll.lean torpedo22_whole_return_rate.
+  # Closed form there gives income tax 13,992.4107496, marginal rate 43.142 percent (1.85 x 1.06 x 22 percent).
+  # 100 dollars more IRA than the previous case. Income tax rises 43.142, a marginal rate of 43.142 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 58_705.88
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 50_999.998
+    adjusted_gross_income: 109_705.878
+    taxable_income: 87_638.23068
+    alternative_minimum_tax: 0
+    income_tax: 13_992.4107496
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 58,705.89 IRA withdrawal, one cent above the upper edge
+  # Outside the proven region. The condition that fails is taxable benefits under 85 percent of benefits.
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 58_705.89
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 109_705.89
+    taxable_income: 87_638.2434
+    alternative_minimum_tax: 0
+    income_tax: 13_992.413548
+
+- name: Single filer 65 or older, 60,000 Social Security, no gains, 58,805.89 IRA withdrawal, above the upper edge, 100 dollars further out
+  # Outside the proven region. The condition that fails is taxable benefits under 85 percent of benefits.
+  # Expected values from the same Lean tax function (planning-engine petax) and the TypeScript engine, which agree.
+  # 100 dollars more IRA than the previous case. Income tax rises 23.32, a marginal rate of 23.32 percent.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        social_security_retirement: 60_000
+        taxable_ira_distributions: 58_805.89
+        long_term_capital_gains: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX  # no state income tax
+  output:
+    tax_unit_taxable_social_security: 51_000
+    adjusted_gross_income: 109_805.89
+    taxable_income: 87_744.2434
+    alternative_minimum_tax: 0
+    income_tax: 14_015.733548
