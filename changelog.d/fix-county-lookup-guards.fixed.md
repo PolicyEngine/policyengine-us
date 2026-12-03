@@ -1,0 +1,1 @@
+Validate county keys and retain supplied counties for the Vermont renter credit, Minnesota CCAP, Wisconsin Shares and Maryland CCS. Use rounded HUD income limits above eight people and extend HUD rents above four bedrooms for the Vermont renter credit. Include the deceased spouse's exemption, use paid rent for eligible subsidized claims and apply Act 169 in taxable year 2026.
