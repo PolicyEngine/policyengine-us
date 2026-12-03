@@ -19680,20 +19680,23 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do Florida, New Jersey, and Colorado compute the MMMNA excess shelter threshold using exact statutory arithmetic (30 percent of 150 percent of the federal poverty level) or agency-published rounded dollar standards?
+  question: Do Florida, New Jersey, and Colorado compute the MMMNA base, excess shelter threshold, and maximum using exact statutory arithmetic or agency-published rounded dollar standards?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(d)(3)(A)(i)-(ii)
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C) and (d)(4)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
   - kind: regulation
     citation: Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3 and 10 CCR 2505-10 section 8.100.7.Q.1
     url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716
   - kind: guidance
-    citation: Florida DCF Transmittal P-26-05-0003, New Jersey MedCom 26-05, and Colorado HCPF OM 25-073
+    citation: Florida DCF Transmittal P-26-05-0003
+    url: https://library.floridahealthjustice.org/wp-content/uploads/2026/08/P-26-05-0003-re-Spousal-Impoverishment-Standards-SSI-Related-Programs-%E2%80%93-Updated-2026.pdf#page=1
+  - kind: guidance
+    citation: New Jersey MedCom 26-05 and Colorado HCPF OM 25-073
     url: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-05_Community_Spousal_Maintenance_Updates.pdf#page=1
   readings:
-    statute: 42 U.S.C. section 1396r-5(d)(3)(A), Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3, and 10 CCR 2505-10 section 8.100.7.Q.1 define the minimum as 150 percent of two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 Jul-Dec 2026) and the shelter threshold as 30 percent of that minimum ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
-    other: Agency guidance rounds the shelter threshold to $794 (Jan-Jun) and $812 (Jul-Dec) in Florida and $793.13 (Jan-Jun) in New Jersey and Colorado.
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A) and (d)(4), Fla. Admin. Code Ann. R. 65A-1.716(5)(c)2-3, and 10 CCR 2505-10 section 8.100.7.Q.1 define the minimum as 150 percent of two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 Jul-Dec 2026), the excess shelter threshold as 30 percent of that minimum ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026), and the maximum as $4,066.50 in 2026.
+    other: Florida DCF Transmittal P-26-05-0003 rounds the Jan-Jun 2026 base to $2,644, the shelter threshold to $794 (Jan-Jun) and $812 (Jul-Dec), and the 2026 maximum to $4,067; New Jersey and Colorado agency notices round the Jan-Jun shelter threshold to $793.13.
   example: In July 2026, a Florida community spouse with $1,000 in shelter expenses receives an MMMNA of $2,893.50 under exact statutory arithmetic, versus $2,893.00 under Florida's rounded $812 shelter threshold.
   pe_us:
     follows: statute
@@ -19702,4 +19705,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11731
   state: ruled
-  note: Statute-first rule applies. Exact 42 U.S.C. section 1396r-5(d)(3)(A) arithmetic matches the text of both federal statute and state regulations.
+  note: Statute-first rule applies. Exact 42 U.S.C. section 1396r-5(d)(3)-(4) arithmetic matches the text of both federal statute and state regulations.

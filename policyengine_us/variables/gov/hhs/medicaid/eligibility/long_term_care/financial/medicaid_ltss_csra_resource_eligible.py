@@ -113,6 +113,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
         )
+        co_prior_award = person("co_medicaid_ltss_prior_csra_award", period)
+        transfer_cap = where(
+            state == states.CO,
+            where(co_prior_award >= 0, co_prior_award, p.federal.csra.maximum),
+            csra,
+        )
         awaiting_transfer = where(
             nj_fl_or_co,
             min_(
@@ -120,7 +126,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     person("medicaid_ltss_csra_resources_awaiting_transfer", period),
                     0,
                 ),
-                csra,
+                transfer_cap,
             ),
             0,
         )

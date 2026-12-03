@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.geography.county_helpers import (
+    load_county_fips_dataset,
+    map_county_string_to_enum,
+)
+from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+    County,
+)
 
 
 REGION_1_COUNTIES = (
@@ -75,24 +83,80 @@ REGION_4_COUNTIES = (
 )
 
 
+def _explicit_colorado_county(household, year_period):
+    """Return supplied household county names without first_county_in_state fallback.
+
+    Follows the same per-row evidence pattern as in_ala.py: missing or
+    invalid county_fips values resolve to UNKNOWN rather than silently
+    falling back to Adams County (Region I, the highest Colorado ceiling).
+    """
+    simulation = household.simulation
+    county_fips = np.asarray(household("county_fips", year_period)).astype(str)
+    n = len(county_fips)
+    resolved = np.full(n, "UNKNOWN", dtype=object)
+
+    # Resolve valid 5-digit Colorado FIPS codes (allowing integer-like "8031" -> "08031").
+    normalized_fips = np.array(
+        [f.strip().zfill(5) if f.strip().isdigit() else f.strip() for f in county_fips],
+        dtype=object,
+    )
+    known_fips = normalized_fips != ""
+    if known_fips.any():
+        fips_df = load_county_fips_dataset()
+        merged = pd.merge(
+            pd.DataFrame({"county_fips": normalized_fips[known_fips]}),
+            fips_df,
+            on="county_fips",
+            how="left",
+        )
+        valid_fips = merged["county_name"].notna().to_numpy()
+        if valid_fips.any():
+            enum_ids = map_county_string_to_enum(
+                merged.loc[valid_fips, "county_name"],
+                merged.loc[valid_fips, "state"],
+            ).to_numpy()
+            known_indices = np.where(known_fips)[0]
+            resolved[known_indices[valid_fips]] = [
+                County._member_names_[idx] for idx in enum_ids
+            ]
+
+    county_supplied = has_input_for_period(simulation, "county", year_period)
+    if simulation.is_over_dataset:
+        holder = simulation.get_holder("county")
+        county_supplied |= bool(holder.get_input_periods(simulation.branch_name))
+    if county_supplied:
+        county_vals = household("county", year_period).decode_to_str()
+        resolved = np.where(county_vals != "UNKNOWN", county_vals, resolved)
+
+    if has_input_for_period(simulation, "county_str", year_period):
+        county_str_vals = np.asarray(household("county_str", year_period)).astype(str)
+        known_str = (county_str_vals != "") & (county_str_vals != "UNKNOWN")
+        resolved = np.where(known_str, county_str_vals, resolved)
+
+    return resolved
+
+
 class co_medicaid_ltss_income_trust_invalid(Variable):
     value_type = bool
     entity = Person
-    label = "Colorado Medicaid LTSS income trust invalid due to regional ceiling"
+    label = "Colorado Medicaid LTSS income trust invalid"
     definition_period = MONTH
     documentation = (
-        "Under C.R.S. § 15-14-412.7(3) and 10 CCR 2505-10 § 8.100.7.E.6.b, "
-        "a Colorado Medicaid Income Trust (Miller Trust) is valid only when "
-        "the applicant's total monthly gross income before trust deposits "
+        "Under C.R.S. § 15-14-412.7(3) and 10 CCR 2505-10 § 8.100.7.E.6.a.i.a, "
+        "a Colorado Medicaid Income Trust (Miller Trust) is invalid when: "
+        "(1) the applicant's total monthly gross income before trust deposits "
         "(excluding non-countable long-term care insurance receipts under "
-        "§ 8.100.7.C.3) is strictly less than the average private-pay "
-        "monthly nursing facility cost for the applicant's county region "
-        "(HCPF OM 25-073). PolicyEngine defaults an unspecified Colorado "
-        "household county to Adams County (Region I); supply county "
-        "explicitly to test Regions II through IV (any unrecognized county "
-        "falls back to the lowest regional ceiling). "
-        "Colorado Income Trusts apply to nursing-facility and HCBS care "
-        "and do not cover acute hospital stays."
+        "§ 8.100.7.C.3, compared at exact cent precision in float64) equals "
+        "or exceeds the average private-pay monthly nursing facility cost "
+        "for the applicant's county region (HCPF OM 25-073); "
+        "(2) any earned income is deposited into the trust (Colorado restricts "
+        "income trust funding to monthly unearned income); or "
+        "(3) the applicant is an acute/general hospital inpatient "
+        "(medicaid_ltss_is_hospital_inpatient), because Colorado excludes "
+        "hospital stays from the over-cap Income Trust route while still "
+        "allowing under-cap hospital stays. Missing or unrecognized counties "
+        "and invalid FIPS codes resolve conservatively to the lowest regional "
+        "ceiling rather than falling back to Adams County (Region I)."
     )
     reference = (
         "https://olls.info/crs/crs2026-title-15.htm",
@@ -105,7 +169,7 @@ class co_medicaid_ltss_income_trust_invalid(Variable):
         p = parameters(
             period
         ).gov.hhs.medicaid.eligibility.long_term_care.financial.co.income_trust.regional_limit
-        county = person.household("county_str", period.this_year)
+        county = _explicit_colorado_county(person.household, period.this_year)
         lowest_limit = min_(
             min_(p.region_1, p.region_2),
             min_(p.region_3, p.region_4),
@@ -120,13 +184,37 @@ class co_medicaid_ltss_income_trust_invalid(Variable):
             [p.region_1, p.region_2, p.region_3, p.region_4],
             default=lowest_limit,
         )
-        earned = max_(person("medicaid_ltss_gross_earned_income", period), 0)
-        unearned = max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        ltci = min_(
-            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0),
-            unearned,
+        earned_64 = np.maximum(
+            np.asarray(
+                person("medicaid_ltss_gross_earned_income", period), dtype=np.float64
+            ),
+            0.0,
         )
-        pre_trust_income = earned + max_(unearned - ltci, 0)
+        unearned_64 = np.maximum(
+            np.asarray(
+                person("medicaid_ltss_gross_unearned_income", period), dtype=np.float64
+            ),
+            0.0,
+        )
+        ltci_64 = np.minimum(
+            np.maximum(
+                np.asarray(
+                    person("medicaid_ltss_long_term_care_insurance_income", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            ),
+            unearned_64,
+        )
+        pre_trust_cents = np.round(
+            earned_64 + np.maximum(unearned_64 - ltci_64, 0.0), 2
+        )
+        limit_cents = np.round(np.asarray(regional_limit, dtype=np.float64), 2)
+        over_regional_ceiling = pre_trust_cents >= limit_cents
+        has_earned_deposit = (
+            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0) > 0
+        )
+        is_hospital = person("medicaid_ltss_is_hospital_inpatient", period)
         return (state == state.possible_values.CO) & (
-            pre_trust_income >= np.float32(regional_limit)
+            over_regional_ceiling | has_earned_deposit | is_hospital
         )

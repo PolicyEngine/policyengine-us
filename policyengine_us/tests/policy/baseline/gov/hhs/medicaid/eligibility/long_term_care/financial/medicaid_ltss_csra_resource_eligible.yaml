@@ -2115,7 +2115,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_is_initial_eligibility_determination: false
-        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        co_medicaid_ltss_prior_csra_award: 100_000
         medicaid_ltss_individual_countable_resources: 102_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 250_000
         medicaid_ltss_csra_resources_awaiting_transfer: 100_000
@@ -2177,3 +2177,68 @@
       ]
     medicaid_ltss_csra_resource_eligible:
       [true, true, false, true, false, true, true, false, true, true]
+
+- name: Case 36, Colorado application-date CSRA, continuing transfer without snapshot, prior award cap, and NJ pre-1989 stay.
+  period: 2026-01
+  input:
+    people:
+      co_initial_app_date_over_snapshot:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 98_000
+      co_continuing_transfer_no_snapshot:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+      co_continuing_prior_award_no_inflation:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        co_medicaid_ltss_prior_csra_award: 157_920
+        medicaid_ltss_individual_countable_resources: 161_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 160_000
+      nj_pre_1989_no_csra:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        nj_medicaid_ltss_pre_october_1989_institutionalization: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_individual_countable_resources: 1_500
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 5_000
+    marital_units:
+      m1: {members: [co_initial_app_date_over_snapshot]}
+      m2: {members: [co_continuing_transfer_no_snapshot]}
+      m3: {members: [co_continuing_prior_award_no_inflation]}
+      m4: {members: [nj_pre_1989_no_csra]}
+    households:
+      h_co:
+        members:
+          [
+            co_initial_app_date_over_snapshot,
+            co_continuing_transfer_no_snapshot,
+            co_continuing_prior_award_no_inflation,
+          ]
+        state_code: {2026: CO}
+      h_nj:
+        members: [nj_pre_1989_no_csra]
+        state_code: {2026: NJ}
+  output:
+    medicaid_ltss_csra: [100_000, 0, 157_920, 0]
+    medicaid_ltss_csra_resource_eligible: [true, true, false, false]
