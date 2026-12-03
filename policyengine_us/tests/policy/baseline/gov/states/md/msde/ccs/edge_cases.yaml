@@ -272,8 +272,7 @@
         members: [person1, person2]
         state_code: MD
   output:
-    # expenses = 0, copay = $3 * 52 / 12 = $13/month
-    # benefit = max(0 - 13, 0) = 0
+    # Monthly: max(0 - 3, 0) * 4.338 = 0.
     md_ccs: 0
 
 # === Expenses less than copay ===
@@ -306,9 +305,8 @@
         members: [person1, person2]
         state_code: MD
   output:
-    # annual copay = $3 * 52 = $156
-    # annual expenses = $100
-    # benefit = max(100 - 156, 0) = 0 (floored at 0)
+    # Weekly charges (100 / 52) are below the $3 copay.
+    # Monthly: max(100 / 52 - 3, 0) * 4.338 = 0.
     md_ccs: 0
 
 # === Service unit boundary: hours per day ===
@@ -454,11 +452,8 @@
         state_code: MD
   output:
     # TCA -> copay exempt -> $0 copay
-    # benefit = max(10,000 - 0, 0) = 10,000
-    # monthly: 10,000 / 12 = 833.33
-    # Negative self-employment income does not inflate benefit (benefit formula
-    # uses expenses - copay, not income-based formula)
-    md_ccs: 793
+    # The charge exceeds the $183 voucher. Monthly: 183 * 4.338 = 793.85.
+    md_ccs: 793.85
 
 # === Negative childcare hours ===
 
@@ -489,6 +484,5 @@
         members: [person1, person2]
         state_code: MD
   output:
-    # -1 hrs/day -> unit_hours bracket returns 0 units -> select default UNIT_1
-    # -> $1/week, the same as zero hours (Case 36)
+    # Negative hours use UNIT_1, so the copay is $1/week as with zero hours.
     md_ccs_weekly_copay: 1

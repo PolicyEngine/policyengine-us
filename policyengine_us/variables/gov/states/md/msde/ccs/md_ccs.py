@@ -14,20 +14,46 @@ class md_ccs(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        weekly_copay = spm_unit("md_ccs_weekly_copay", period)
-        annual_copay = weekly_copay * WEEKS_IN_YEAR
-
-        actual_expenses = spm_unit(
-            "spm_unit_pre_subsidy_childcare_expenses", period.this_year
-        )
-
+        year = period.this_year
         person = spm_unit.members
-        is_eligible_child = person("md_ccs_eligible_child", period)
-        weekly_rate = person("md_ccs_payment_rate", period)
-        weekly_to_annual = WEEKS_IN_YEAR
-        max_reimbursement = (
-            spm_unit.sum(weekly_rate * is_eligible_child) * weekly_to_annual
+        eligible = person("md_ccs_eligible_child", period)
+        reported_expenses = person("pre_subsidy_childcare_expenses", year)
+        expense_holder = person.get_holder("pre_subsidy_childcare_expenses")
+        expenses_supplied = year in expense_holder.get_input_periods(
+            spm_unit.simulation.branch_name
         )
+        # Omitted person inputs are zero when other families report bills.
+        has_reported_expenses = expenses_supplied & spm_unit.any(reported_expenses != 0)
 
-        uncapped_benefit = max_(actual_expenses - annual_copay, 0)
-        return min_(uncapped_benefit, max_reimbursement) / MONTHS_IN_YEAR
+        # Divide an unitemized family bill evenly across children, including
+        # older children who qualify for CCS.
+        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        child = person("is_child", year) | eligible
+        child_count = spm_unit.sum(child)
+        expenses_per_child = family_expenses / max_(child_count, 1)
+        annual_expenses = where(
+            spm_unit.project(has_reported_expenses),
+            reported_expenses,
+            spm_unit.project(expenses_per_child) * child,
+        )
+        weekly_expenses = annual_expenses / WEEKS_IN_YEAR
+
+        provider_rate = person("md_ccs_payment_rate", period)
+        market_rate = person("md_ccs_local_market_rate", period)
+        capped_charge = min_(weekly_expenses, min_(provider_rate, market_rate))
+
+        # Preserve each child's share when the family cap reduces the copay.
+        scheduled_copay = person("md_ccs_scheduled_weekly_copay", period)
+        scheduled_total = spm_unit.sum(scheduled_copay)
+        family_copay = spm_unit("md_ccs_weekly_copay", period)
+        copay_scale = family_copay / where(scheduled_total > 0, scheduled_total, 1)
+        child_copay = scheduled_copay * spm_unit.project(copay_scale)
+
+        weekly_payment = spm_unit.sum(
+            where(eligible, max_(capped_charge - child_copay, 0), 0)
+        )
+        days_per_month = parameters(
+            period
+        ).gov.states.md.msde.ccs.payment.days_per_month
+        # Convert the weekly payment using a five-day care week.
+        return weekly_payment * (days_per_month / 5)
