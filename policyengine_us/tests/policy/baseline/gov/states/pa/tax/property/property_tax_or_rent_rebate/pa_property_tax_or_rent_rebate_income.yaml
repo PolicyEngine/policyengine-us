@@ -394,6 +394,10 @@
         ssi: 0
         pa_ssp: 0
         taxable_private_pension_income: 10_000
+        # Pennsylvania's General Assistance cash ended on August 1, 2019 (Act
+        # 12 of 2019, Human Services Code 403.2(a)). Here general_assistance
+        # stands for other reported cash relief, such as State Blind Pension
+        # or Refugee Cash Assistance.
         general_assistance: 2_400
     tax_units:
       tax_unit:
@@ -428,7 +432,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        tanf: 6_000
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -437,12 +440,15 @@
         members: [person1, person2, person3]
         state_code: PA
   output:
+    # pa_tanf pays the family size allowance for three in the default county
+    # group (Group 2): 403 a month, or 403 * 12 = 4,836 a year.
     # Line 11d counts cash public assistance, but the booklet (page 9) leaves
     # out "Public Assistance benefits received by children in the household,
     # even though the check is issued in claimant's name". Per capita TANF:
-    # 6,000 / 3 = 2,000 for the claimant; the children's 4,000 stays out.
-    tanf_person: [2_000, 2_000, 2_000]
-    pa_property_tax_or_rent_rebate_income: 2_000
+    # 4,836 / 3 = 1,612 for the claimant; the children's 3,224 stays out.
+    pa_tanf: 4_836
+    tanf_person: [1_612, 1_612, 1_612]
+    pa_property_tax_or_rent_rebate_income: 1_612
 
 - name: Case 18, both spouses' cash public assistance counts, but not a dependent's.
   period: 2025
@@ -453,23 +459,17 @@
         age: 67
         ssi: 0
         pa_ssp: 0
-        general_assistance: 1_200
       person2:
         age: 66
         ssi: 0
         pa_ssp: 0
-        general_assistance: 1_000
       person3:
         age: 17
         ssi: 0
         pa_ssp: 0
-        general_assistance: 500
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        # With no other income the unit would get computed TANF, which also
-        # counts (Case 17). Pin it to zero to isolate general assistance.
-        tanf: 0
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -483,6 +483,36 @@
         members: [person1, person2, person3]
         state_code: PA
   output:
-    # Household income is the claimant's and spouse's: 1,200 + 1,000 = 2,200.
+    # pa_tanf pays the Group 2 family size allowance for three: 403 * 12 =
+    # 4,836, or 4,836 / 3 = 1,612 per person. Household income counts the
+    # claimant's and spouse's shares, 1,612 + 1,612 = 3,224, but not the
+    # dependent's 1,612.
+    pa_tanf: 4_836
+    tanf_person: [1_612, 1_612, 1_612]
     is_tax_unit_head_or_spouse: [true, true, false]
-    pa_property_tax_or_rent_rebate_income: 2_200
+    pa_property_tax_or_rent_rebate_income: 3_224
+
+- name: Case 19, the 401(k) deferral add-back stops at wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 3_000
+        traditional_401k_contributions: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Federal wages floor at max(3,000 - 5,000, 0) = 0, so AGI is 0.
+    # Line 11a adds back min(5,000, 3,000) = 3,000, the gross wages, not the
+    # full 5,000 deferral.
+    adjusted_gross_income: 0
+    pa_property_tax_or_rent_rebate_income: 3_000

@@ -8,6 +8,9 @@ class pa_property_tax_or_rent_rebate_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        # 53 P.S. 6926.1303, "Income" definition; the PA-1000 line 11 entries
+        # rest on it.
+        "https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/1/0001..HTM",
         # PDF pages 3, 7-9
         "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/"
         "formsandpublications/formsforindividuals/ptrr/documents/"
@@ -66,17 +69,26 @@ class pa_property_tax_or_rent_rebate_income(Variable):
                     "workers_compensation",
                     # The taxable part is already in adjusted_gross_income.
                     "tax_exempt_disability_benefits",
-                    # Line 11a counts gross wages. Federal adjusted gross
-                    # income leaves out these elective deferrals.
-                    "traditional_401k_contributions",
-                    "traditional_403b_contributions",
                     # Line 11d: cash public assistance. tanf_person is each
-                    # member's per capita share of the unit's TANF, so the
-                    # children's share stays out.
+                    # member's per capita share of the unit's TANF; the per
+                    # capita split approximates leaving out the children's
+                    # share, since no source says how to split a family grant.
                     "general_assistance",
                     "tanf_person",
                 ],
             )
+        )
+        # Line 11a counts gross wages. Federal adjusted gross income leaves out
+        # these elective deferrals but floors wages less deferrals at zero, so
+        # the add-back stops at each person's wages.
+        elective_deferrals = add(
+            person,
+            period,
+            ["traditional_401k_contributions", "traditional_403b_contributions"],
+        )
+        wages = person("employment_income", period)
+        elective_deferral_add_back = tax_unit.sum(
+            head_or_spouse * min_(elective_deferrals, wages)
         )
         # Line 11b counts net gambling and lottery winnings: losses offset the
         # winnings but may not exceed them. The winnings are already in
@@ -104,6 +116,7 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             + p.benefit_income_rate * half_counted_benefits
             + tax_exempt_income
             + pa_1000_line_11_income
+            + elective_deferral_add_back
             - gambling_loss_offset
             + taxable_life_insurance_benefits
             + csrs_income
