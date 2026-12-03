@@ -16,7 +16,7 @@ class nh_ccap_service_level(Variable):
     defined_for = StateCode.NH
     label = "New Hampshire Child Care Scholarship Program service level"
     reference = (
-        "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.07",
+        "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html",
         "https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/bcdhsc-form-2533.pdf#page=2",
     )
 
@@ -24,3 +24,18 @@ class nh_ccap_service_level(Variable):
         p = parameters(period).gov.states.nh.dhhs.ccap.service_level
         authorized_hours = person.spm_unit("nh_ccap_authorized_activity_hours", period)
         return p.authorized_hours.calc(authorized_hours)
+
+    def formula_2024_04_30(person, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.ccap.service_level
+        activity_level = nh_ccap_service_level.formula(person, period, parameters)
+        is_school_age = person("monthly_age", period) >= p.school_age_minimum
+        eligible_child = person("nh_ccap_eligible_child", period)
+        # An authorized vacation override can be supplied as the service level.
+        receives_half_time = (
+            eligible_child
+            & is_school_age
+            & (activity_level == NHCCAPServiceLevel.FULL_TIME.index)
+        )
+        return where(
+            receives_half_time, NHCCAPServiceLevel.HALF_TIME.index, activity_level
+        )
