@@ -8293,23 +8293,84 @@ candidates:
   - kind: plan
     citation: FY2026 plan assurance (2), page 44
     url: https://liheapch.acf.gov/docs/2026/state-plans/MS_Plan_2026.pdf#page=44
+  - kind: plan
+    citation: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix (Revision 1), "Over" rows, PDF pages 49-52
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=52
   readings:
     statute: A household below 110% of the lagged poverty guideline cannot be excluded solely on income.
-    other: Apply the manual's 60% SMI limit at every household size.
+    other: Apply the manual's 60% SMI limit at every household size. The FY2027 matrix prints a $0 row above each
+      size's last band, for example "Over $90,745.49 for HH of 18".
   example: In FY2026, a household of 11 with $77,000 exceeds the $75,593 manual limit but falls below the $77,715
-    floor; PE-US awards $650 for propane.
+    floor; PE-US awards $650 for propane. In FY2027, a household of 18 with $100,000 exceeds the $90,745 limit but
+    falls below the $123,772 floor; PE-US awards $1,300 for electric heat from the last printed band.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ms/mdhs/liheap/ms_liheap_eligible.py
+    - policyengine_us/variables/gov/states/ms/mdhs/liheap/ms_liheap.py
     - policyengine_us/parameters/gov/hhs/liheap/fpg_floor.yaml
     - policyengine_us/parameters/gov/states/ms/mdhs/liheap/fpg_year_lag.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10279
-  state: unreviewed
+    - https://github.com/PolicyEngine/policyengine-us/pull/11665
+  state: ruled
   note: 'Changed by #10279: PE-US now follows the statute. A household with income below 110% of the prior year''s
     poverty guideline is income-eligible even above the manual''s 60% SMI limit, which the comment finds below that
-    floor from size 11 in FY2026 and FY2027 (ms_liheap_eligible.py, gov/hhs/liheap/fpg_floor.yaml, ms/mdhs/liheap/fpg_year_lag.yaml).'
+    floor from size 11 in FY2026 and FY2027 (ms_liheap_eligible.py, gov/hhs/liheap/fpg_floor.yaml, ms/mdhs/liheap/fpg_year_lag.yaml).
+    Eligibility is ruled for both years by the 2026-10-19 statute-first rule, which PR 10279 applied to FY2026. The
+    payment amount is a gap-fill, because the statute sets none. Ruled 2026-12-02 by the PR author for FY2027 (PR
+    11665): the floor still governs where the FY2027 matrix prints $0 above each size''s top, and a household that
+    qualifies only through the floor is paid from the last printed band, which extends PR 10279''s last-band
+    treatment, because no other amount is published for it. From FY2027 this also pays sizes 18 and 20, where the
+    FY2026 matrix printed no band above $84,849 and $60,075. The FY2026 amounts stay as PR 10279 set them and were
+    not ruled separately.'
+- id: us-ms:liheap-income-limit-matrix-top-rounding
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: program year as the program defines it
+  question: Is Mississippi's FY2027 LIHEAP income limit HHS's 60% state median income amount, or the last-band top
+    that the FY2027 benefit matrix prints $1 higher at eight household sizes?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 8624(b)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/8624#b_2_B
+  - kind: guidance
+    citation: HHS LIHEAP Attachment 4, State Median Income by Household Size for Mandatory Use in LIHEAP for FY27,
+      Mississippi, PDF pages 2 and 5
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=2
+  - kind: plan
+    citation: Mississippi FY2027 LIHEAP State Plan, item 2.1 (PDF page 8) and Eligibility and Benefit Determination
+      attachment (PDF page 54)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=54
+  - kind: plan
+    citation: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix (Revision 1), PDF pages 49-52
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=49
+  readings:
+    statute: Payments go only to households whose income does not exceed the greater of 150% of the poverty guideline
+      and 60% of the state median income that HHS publishes and adjusts for household size.
+    other: The plan sets eligibility "at or below 60% of the State Median Income guidelines that are in effect". HHS
+      prints $28,087, $71,299, $74,540 and $77,781 for sizes 1, 6, 8 and 10. The matrix prints each last band through
+      $28,088, $71,300, $74,541 and $77,782, and is also $1 higher at sizes 13, 15, 17 and 19.
+  example: In FY2027, one person with $28,088 is inside the matrix's last band, 23,941-28,088, and above HHS's $28,087
+    (52% of $54,015 is $28,087.80); PE-US pays $0. At $28,087 PE-US pays up to $900 for electric heat.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdhs/liheap/ms_liheap_income_limit.py
+    - policyengine_us/parameters/gov/states/ms/mdhs/liheap/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11665
+  state: ruled
+  note: 'Ruled 2026-12-02 by the PR author: keep the limit at HHS''s amounts. For sizes 1 to 6 this follows the
+    2026-10-19 statute-first rule: 60% of state median income is the federal maximum there, so the statute bars the
+    extra dollar. For sizes 8 and 10, 150% of the poverty guideline is the higher federal maximum, so the statute
+    allows either amount and the plan''s "at or below 60% of the State Median Income guidelines" text sets the
+    limit; the matrix''s own size-8 cutoff row, "Over $74,540.49", agrees with HHS. At sizes 13 and above the 110%
+    poverty floor makes the printed top eligible in any case. ms_liheap_income_limit floors each product, which
+    reproduces HHS''s FY2027 Attachment 4 for sizes 1 to 12 and the manual''s 20 FY2026 rows.'
 - id: us-ms:liheap-unearned-income-sources
   program: liheap
   years:
