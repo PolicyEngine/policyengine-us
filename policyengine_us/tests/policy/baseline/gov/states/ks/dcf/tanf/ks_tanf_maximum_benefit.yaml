@@ -1,7 +1,8 @@
 # Kansas TANF maximum benefit (payment standard) test
 # Per the Kansas TANF State Plan (FFY 2024-2026) p.29 and K.A.R. 30-4-101: the
 # combined payment standard depends on assistance unit size, county group, and
-# living arrangement, plus $61 per additional person above size 4.
+# living arrangement. KEESM Appendices F-4 and F-5 give the standards.
+# Add $61 per person above size 4 for non-shared living or above size 8 for shared living.
 # Non-shared family of 3: Group I=386, II=391, III=403, IV=429.
 # Shared family of 3:     Group I=349, II=352, III=359, IV=375.
 # Groups I, II, III are listed; Group IV (Douglas, Harvey, Johnson) is the
@@ -330,7 +331,7 @@
     # Shared living, Group IV, size 3
     ks_tanf_maximum_benefit: 375
 
-- name: Case 14, family of 5, shared living, Group I, additional person.
+- name: Case 14, family of 5, shared living, Group I.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -354,5 +355,39 @@
         state_code: KS
         is_shared_living: true
   output:
-    # Shared living, Group I: 421 + 61 = 482
-    ks_tanf_maximum_benefit: 482
+    # Table II, Group I: $362 + $61 + $64 (70% of $92, rounded down) = $487.
+    ks_tanf_maximum_benefit: 487
+
+- name: Johnson County shared-living unit of eight with no income
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age: {2026: 35}
+      child1:
+        age: {2026: 10}
+      child2:
+        age: {2026: 9}
+      child3:
+        age: {2026: 8}
+      child4:
+        age: {2026: 7}
+      child5:
+        age: {2026: 6}
+      child6:
+        age: {2026: 5}
+      child7:
+        age: {2026: 4}
+    households:
+      household:
+        members: &johnson_family [adult, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+    spm_units:
+      spm_unit:
+        members: *johnson_family
+  output:
+    # Table II, Group V: $362 + 4 * $61 + 80% * $135 = $714.
+    ks_tanf_maximum_benefit: 714
+    ks_tanf_assistance_unit_size: 8

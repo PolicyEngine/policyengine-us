@@ -106,3 +106,98 @@
     # Only the non-child-support income reduces the benefit:
     # 386 - (250 - 150) = 286
     ks_tanf: 286
+
+- name: Allen County shared-living unit of five with no income
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age: {2026: 35}
+      child1:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+      child3:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+      child4:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+    households:
+      household:
+        members: &allen_family [adult, child1, child2, child3, child4]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+    spm_units:
+      spm_unit:
+        members: *allen_family
+    tax_units:
+      tax_unit:
+        members: *allen_family
+  output:
+    # Table II, Groups I and II: $487 standard - $0 countable income = $487.
+    ks_tanf_maximum_benefit: 487
+    ks_tanf: 487
+
+- name: Johnson County shared-living unit at the payment and income limits
+  period: 2026-02
+  input:
+    people: &johnson_people
+      adult: {age: {2026: 35}}
+      child1: {age: {2026: 10}}
+      child2: {age: {2026: 9}}
+      child3: {age: {2026: 8}}
+      child4: {age: {2026: 7}}
+      child5: {age: {2026: 6}}
+      child6: {age: {2026: 5}}
+      child7: {age: {2026: 4}}
+    households: &johnson_households
+      household:
+        members: &johnson_family [adult, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+    spm_units:
+      spm_unit:
+        members: *johnson_family
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 8_448
+          max: 8_580
+          count: 12
+  output:
+    # Annual pension / 12 = $704 to $715 monthly in $1 steps.
+    # With a $714 standard, deficits of $10 to $1 pass the income test.
+    ks_tanf_countable_income: [704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715]
+    ks_tanf_eligible: [true, true, true, true, true, true, true, true, true, true, false, false]
+    # Only $714 - $704 = $10 meets the issuance minimum.
+    ks_tanf: [10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Johnson County shared-living unit just below the payment minimum
+  period: 2026-02
+  input:
+    people: *johnson_people
+    households: *johnson_households
+    spm_units:
+      spm_unit:
+        members: *johnson_family
+        ks_tanf_countable_income: {2026-02: 704.01}
+  output:
+    # $714 - $704.01 = $9.99. The unit stays eligible and receives $0.
+    ks_tanf_eligible: true
+    ks_tanf: 0
+
+- name: The all-month TANF payment minimum starts after August 2017
+  period: 2017-08
+  input:
+    state_code: {2017: KS}
+    ks_tanf_eligible: {2017-08: true, 2017-09: true}
+    ks_tanf_maximum_benefit: {2017-08: 309, 2017-09: 309}
+    ks_tanf_countable_income: {2017-08: 300, 2017-09: 300}
+  output:
+    # $309 - $300 = $9. September is the first full month under Revision 84.
+    ks_tanf: {2017-08: 9, 2017-09: 0}

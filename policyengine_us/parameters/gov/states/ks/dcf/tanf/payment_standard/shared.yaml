@@ -6,12 +6,14 @@ metadata:
   period: month
   breakdown:
     - ks_tanf_county_group
-    - range(0, 5)
+    - range(0, 9)
   breakdown_labels:
     - County group
     - Assistance unit size
   label: Kansas TANF shared living payment standard
   reference:
+    - title: KEESM Appendix F-5 - Table II, TANF Shared Living
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm
     - title: Kansas TANF State Plan FFY 2024-2026, Benefit Structure
       href: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=29
 
@@ -26,6 +28,15 @@ GROUP_I:
     1997-03-01: 349
   4:
     1997-03-01: 421
+  5:
+    1999-10-01: 487
+  6:
+    1999-10-01: 557
+  7:
+    1999-10-01: 618
+  8:
+    1999-10-01: 679
+
 GROUP_II:
   0:
     1997-03-01: 0
@@ -37,6 +48,15 @@ GROUP_II:
     1997-03-01: 352
   4:
     1997-03-01: 425
+  5:
+    1999-10-01: 490
+  6:
+    1999-10-01: 561
+  7:
+    1999-10-01: 622
+  8:
+    1999-10-01: 683
+
 GROUP_III:
   0:
     1997-03-01: 0
@@ -48,6 +68,15 @@ GROUP_III:
     1997-03-01: 359
   4:
     1997-03-01: 432
+  5:
+    1999-10-01: 499
+  6:
+    1999-10-01: 571
+  7:
+    1999-10-01: 632
+  8:
+    1999-10-01: 693
+
 GROUP_IV:
   0:
     1997-03-01: 0
@@ -59,3 +88,11 @@ GROUP_IV:
     1997-03-01: 375
   4:
     1997-03-01: 449
+  5:
+    1999-10-01: 517
+  6:
+    1999-10-01: 592
+  7:
+    1999-10-01: 653
+  8:
+    1999-10-01: 714
