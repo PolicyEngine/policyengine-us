@@ -1,0 +1,1 @@
+Applied Idaho's military retirement eligibility tests and disability definition, excluded tax-exempt public pensions, and reduced the shared deduction cap by Social Security retirement and net Railroad Retirement benefits without allowing negative deductions or offsets.

@@ -103,6 +103,155 @@
   output:
     id_retirement_benefits_deduction: 30_000
 
+# Military retirement benefits under the deduction's cap from 2025 (Idaho
+# Code 63-3022A(1)(b), (2) and (3); Form 39R lines 8a to 8f). The cap is
+# $48,216 single and $72,324 joint for 2025, and $0 on a separate return. The
+# model reduces it by the head's and spouse's Social Security retirement
+# benefits. 63-3022A(3) and line 8b also subtract Railroad Retirement Act
+# benefits, which the model does not subtract yet.
+
+- name: 2025 military retired pay and a public pension share the $48,216 single cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 66
+    military_retirement_pay: 40_000
+    public_pension_income: 20_000
+  output:
+    id_retirement_benefits_deduction_relevant_income: 60_000
+    id_retirement_benefits_deduction: 48_216
+
+- name: 2025 Social Security benefits reduce the cap on military retired pay.
+  period: 2025
+  input:
+    state_code: ID
+    age: 66
+    military_retirement_pay: 40_000
+    social_security_retirement: 20_000
+  output:
+    # 48,216 - 20,000
+    id_retirement_benefits_deduction: 28_216
+
+- name: 2025 retired couple's Social Security reduces the $72,324 joint cap.
+  period: 2025
+  input:
+    people:
+      retiree:
+        age: 67
+        military_retirement_pay: 45_000
+        social_security_retirement: 30_000
+      spouse:
+        age: 65
+    tax_units:
+      tax_unit:
+        members: [retiree, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [retiree, spouse]
+        state_code: ID
+  output:
+    id_retirement_benefits_deduction_relevant_income: [45_000, 0]
+    # 72,324 - 30,000
+    id_retirement_benefits_deduction: 42_324
+
+- name: 2025 a married retiree filing separately cannot deduct military retired pay.
+  period: 2025
+  input:
+    people:
+      retiree:
+        # Aged 63, so the pay counts under 63-3022A(1)(b)(ii), and too young
+        # for the Medicare premiums that id_subtractions would otherwise
+        # include.
+        age: 63
+        military_retirement_pay: 30_000
+      spouse:
+        age: 63
+    marital_units:
+      couple:
+        members: [retiree, spouse]
+    tax_units:
+      retiree_return:
+        members: [retiree]
+        filing_status: SEPARATE
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [retiree, spouse]
+        state_code: ID
+  output:
+    id_retirement_benefits_deduction_relevant_income: [30_000, 0]
+    id_retirement_benefits_deduction: [0, 0]
+    # Idaho Code 63-3022A(2)(e): nothing comes off either return.
+    id_subtractions: [0, 0]
+
+- name: 2025 an unremarried widow under 62 without a job or disability cannot deduct survivor benefits.
+  period: 2025
+  input:
+    state_code: ID
+    age: 50
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 25_000
+  output:
+    id_retirement_benefits_deduction: 0
+    id_subtractions: 0
+
+- name: 2025 a working unremarried widow under 62 deducts survivor benefits.
+  period: 2025
+  input:
+    state_code: ID
+    age: 50
+    is_surviving_spouse: true
+    employment_income: 20_000
+    military_retirement_pay_survivors: 25_000
+  output:
+    # Idaho Code 63-3022A(1)(b)(iii) applies to the unremarried widow or
+    # widower as to the member, and $20,000 of wages exceeds the $15,750
+    # single threshold. IDAPA 35.01.01.130.02 names age 65, or 62 and
+    # disabled, for survivors whose deceased spouse wasn't eligible, without
+    # making those the only routes.
+    id_retirement_benefits_deduction_military_eligible_person: true
+    id_retirement_benefits_deduction: 25_000
+    id_subtractions: 25_000
+
+- name: 2025 a 45-year-old receiving Social Security disability benefits deducts military retired pay.
+  period: 2025
+  input:
+    state_code: ID
+    age: 45
+    social_security_disability: 10_000
+    military_retirement_pay: 20_000
+  output:
+    # The SSDI award is recognition as disabled by the Social Security
+    # Administration (Idaho Code 63-701(1)(d)), which 63-3022A(4) adopts.
+    # The model reduces the cap by Social Security retirement benefits only.
+    id_retirement_benefits_deduction_disabled: true
+    id_retirement_benefits_deduction: 20_000
+    id_subtractions: 20_000
+
+- name: 2025 an unremarried widow aged 62 deducts survivor benefits.
+  period: 2025
+  input:
+    state_code: ID
+    age: 62
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 25_000
+  output:
+    id_retirement_benefits_deduction: 25_000
+
+- name: 2025 the deduction reduces Idaho AGI.
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    employment_income: 50_000
+    military_retirement_pay: 30_000
+  output:
+    id_retirement_benefits_deduction: 30_000
+    id_subtractions: 30_000
+
 - name: Idaho general retirement deduction excludes non-spouse military survivor benefits before 2025.
   period: 2024
   input:
@@ -135,6 +284,61 @@
   output:
     id_retirement_benefits_deduction_relevant_income: 10_000
     id_retirement_benefits_deduction: 10_000
+
+- name: 2024 a 63-year-old with permanent and total disability, no SSDI and no is_disabled deducts nothing.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    public_pension_income: 20_000
+    is_permanently_and_totally_disabled: true
+  output:
+    # 26 U.S.C. 22(e)(3) is a federal tax test, not a recognition Idaho Code
+    # 63-701 or 49-117 lists.
+    id_retirement_benefits_deduction_disabled: false
+    id_retirement_benefits_deduction_eligible_person: false
+    id_retirement_benefits_deduction: 0
+
+- name: 2024 a 63-year-old with the SSI disability test, no SSDI and no is_disabled deducts nothing.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    public_pension_income: 20_000
+    meets_ssi_disability_criteria: true
+  output:
+    # The SSI disability test is the model's test, not a finding by the
+    # Social Security Administration.
+    id_retirement_benefits_deduction_disabled: false
+    id_retirement_benefits_deduction_eligible_person: false
+    id_retirement_benefits_deduction: 0
+
+- name: 2024 a 63-year-old with a fully disabled service-connected veteran flag, no SSDI and no is_disabled deducts nothing.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    public_pension_income: 20_000
+    is_fully_disabled_service_connected_veteran: true
+  output:
+    # 63-701(1)(e) also needs service in a war engaged in by the United
+    # States, which the model doesn't record.
+    id_retirement_benefits_deduction_disabled: false
+    id_retirement_benefits_deduction_eligible_person: false
+    id_retirement_benefits_deduction: 0
+
+- name: 2024 a 63-year-old veteran with the supplied Idaho classification deducts a public pension.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    public_pension_income: 20_000
+    is_fully_disabled_service_connected_veteran: true
+    id_retirement_benefits_disability_classification: DISABLED
+  output:
+    id_retirement_benefits_deduction_disabled: true
+    id_retirement_benefits_deduction_eligible_person: true
+    id_retirement_benefits_deduction: 20_000
 
 # Idaho Code 63-3022A(2) caps the deduction at SSA's maximum benefit for a
 # worker reaching full retirement age: $4,152 a month in 2026, so $49,824 for
@@ -356,3 +560,174 @@
         state_code: ID
   output:
     id_retirement_benefits_deduction: 0
+
+- name: 2025 Railroad Retirement benefits reduce the military retirement deduction cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 70
+    military_retirement_pay: 40_000
+    railroad_benefits: 20_000
+  output:
+    # Form 39R lines 8a and 8b: min($40,000, $48,216 - $20,000).
+    id_retirement_benefits_deduction: 28_216
+
+- name: 2025 only the head and spouse's Railroad Retirement benefits reduce the cap.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        military_retirement_pay: 60_000
+        railroad_benefits: 5_000
+        social_security_retirement: 5_000
+      spouse:
+        age: 68
+        railroad_benefits: 10_000
+      dependent:
+        age: 12
+        railroad_benefits: 5_000
+    tax_units:
+      unit:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: ID
+  output:
+    # $72,324 - $5,000 - $10,000 Railroad Retirement - $5,000 Social Security.
+    id_retirement_benefits_deduction: 52_324
+
+- name: 2025 SSDI qualifies the recipient but does not reduce the retirement cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 40_000
+    social_security_disability: 30_000
+  output:
+    # Idaho Code 63-3022A(3) offsets retirement benefits: min($48,216, $40,000).
+    id_retirement_benefits_deduction: 40_000
+
+- name: 2025 a working retiree uses the published retirement cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 63
+    military_retirement_pay: 50_000
+    employment_income: 50_000
+  output:
+    # Form 39R line 8a: min($48,216, $50,000), with no claimant earnings adjustment.
+    id_retirement_benefits_deduction: 48_216
+
+- name: 2025 jobless military retiree under 62 pays Idaho income tax without a retirement deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 45
+    military_retirement_pay: 30_000
+  output:
+    # ($30,000 - $15,750 - $4,811) * 5.3% + $10 - $155 = $355.267.
+    id_retirement_benefits_deduction: 0
+    id_income_tax: 355.27
+
+- name: 2025 annual reported inputs support the deduction for an employed military retiree.
+  period: 2025
+  input:
+    state_code: ID
+    age: 45
+    business_gross_income_reported: 20_000
+    farm_gross_income_reported: 0
+    foreign_earned_income_exclusion_gross_person_reported: 0
+    id_retirement_benefits_disability_classification: NOT_DISABLED
+    military_retirement_pay: 30_000
+  output:
+    # $20,000 exceeds the $15,750 threshold, and the $30,000 pay is below the cap.
+    id_retirement_benefits_deduction: 30_000
+
+- name: Negative Railroad amount cannot lift a separate filer's zero cap.
+  period: 2025
+  input:
+    state_code: ID
+    filing_status: SEPARATE
+    age: 66
+    military_retirement_pay: 40_000
+    railroad_benefits: -5_000
+  output:
+    # Line 8b is max(-$5,000, $0) = $0, leaving a separate cap of $0 - $0.
+    id_retirement_benefits_deduction: 0
+
+- name: Railroad repayments reduce the line 8b offset only in the year reported.
+  period: 2025
+  input:
+    state_code: {2025: ID, 2026: ID}
+    age: {2025: 66, 2026: 67}
+    military_retirement_pay: {2025: 60_000, 2026: 60_000}
+    railroad_benefits: {2025: 20_000, 2026: 20_000}
+    railroad_benefit_repayments: {2025: 5_000}
+  output:
+    # 2025: $48,216 - (RRB-1099-R box 7 $20,000 - box 8 $5,000) = $33,216.
+    # 2026: $49,824 - $20,000 = $29,824.
+    id_retirement_benefits_deduction: {2025: 33_216, 2026: 29_824}
+
+- name: A tax-exempt pension does not qualify even with qualifying SSDI.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 10_000
+    tax_exempt_public_pension_income: 20_000
+  output:
+    # $20,000 gross public pension - $20,000 exempt = $0 eligible.
+    id_retirement_benefits_deduction: 0
+
+- name: Only the taxable part of a reported gross public pension qualifies.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 10_000
+    public_pension_income: 20_000
+    tax_exempt_public_pension_income: 5_000
+  output:
+    # $20,000 gross public pension - $5,000 exempt = $15,000 eligible.
+    id_retirement_benefits_deduction: 15_000
+
+- name: An eligible retiree with only a negative reported benefit has no deduction.
+  period: 2025
+  input:
+    state_code: ID
+    age: 62
+    military_retirement_pay: -1_000
+  output:
+    # Line 8f takes the smaller of $48,216 and max(-$1,000, $0) = $0.
+    id_retirement_benefits_deduction: 0
+    id_subtractions: 0
+
+- name: Railroad and Social Security offsets together exceed the single cap.
+  period: 2025
+  input:
+    state_code: ID
+    age: 62
+    military_retirement_pay: 60_000
+    railroad_benefits: 20_000
+    social_security_retirement: 30_000
+  output:
+    # $48,216 - $20,000 - $30,000 = -$1,784, floored at $0.
+    id_retirement_benefits_deduction: 0
+
+- name: Qualifying surviving spouse uses the joint federal threshold and single Idaho cap.
+  period: 2026
+  input:
+    state_code: ID
+    filing_status: SURVIVING_SPOUSE
+    age: 50
+    employment_income: 32_200
+    military_retirement_pay: 60_000
+  output:
+    # $32,200 meets the $32,200 filing threshold.
+    id_retirement_benefits_deduction_military_employment_eligible: true
+    # Idaho allows the smaller of $60,000 and $49,824.
+    id_retirement_benefits_deduction: 49_824
