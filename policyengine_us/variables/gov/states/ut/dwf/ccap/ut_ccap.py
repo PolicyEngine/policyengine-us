@@ -9,24 +9,37 @@ class ut_ccap(Variable):
     definition_period = MONTH
     defined_for = "ut_ccap_eligible"
     reference = (
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-700-713",
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-700-707",
+        # PDF pages 3 and 6
+        "https://jobs.utah.gov/occ/provider/r986700.pdf#page=3",
+        "https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=2",
     )
 
     def formula(spm_unit, period, parameters):
-        # R986-700-713 pays each child's care at the lower of the provider's
-        # actual established rate (proxied by the child's share of billed
-        # child care expenses) and that child's Table 3 local market rate
-        # cap; the summed per-child payments are reduced by the family
-        # co-payment, floored at zero. The hourly-unit-cost payment path and
-        # the CCQS Enhanced Subsidy Grant (R986-700-742) are not modeled.
         person = spm_unit.members
-        is_eligible_child = person("ut_ccap_eligible_child", period)
-        market_rate = person("ut_ccap_market_rate", period)
-        pre_subsidy_expense = person("pre_subsidy_childcare_expenses", period)
-        per_child_reimbursement = (
-            min_(pre_subsidy_expense, market_rate) * is_eligible_child
+        year = period.this_year
+        eligible = person("ut_ccap_eligible_child", period)
+        annual_bill = person("pre_subsidy_childcare_expenses", year)
+        separate_charges = person("ut_ccap_provider_charge_reported", year)
+        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+
+        weekly_hours = person("ut_ccap_weekly_care_hours", period)
+        is_child = person("is_child", year)
+        any_child_reported = spm_unit.project(
+            spm_unit.any(is_child & (weekly_hours != -1))
         )
-        total_reimbursement = spm_unit.sum(per_child_reimbursement)
+        # When hours are available, share an undivided bill among eligible
+        # children needing care. Keep the usual split if no child reports hours.
+        recipients = where(any_child_reported, eligible & (weekly_hours != 0), is_child)
+        pooled_charge = spm_unit.project(unit_bill / max_(spm_unit.sum(recipients), 1))
+        use_pooled_charge = spm_unit.project(
+            (unit_bill > 0) & ~spm_unit.any(separate_charges)
+        )
+        annual_bill = where(use_pooled_charge, pooled_charge * recipients, annual_bill)
+
+        # R986-700-713 caps each child's charge at the applicable payment limit.
+        payment_cap = person("ut_ccap_market_rate", period)
+        reimbursement = spm_unit.sum(
+            min_(annual_bill / MONTHS_IN_YEAR, payment_cap) * eligible
+        )
         copay = spm_unit("ut_ccap_copay", period)
-        return max_(total_reimbursement - copay, 0)
+        return max_(reimbursement - copay, 0)

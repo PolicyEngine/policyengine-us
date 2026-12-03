@@ -130,3 +130,107 @@
         state_code: UT
   output:
     ut_ccap_eligible_child: true
+
+- name: Case 10, one hour a week falls below the minimum care need.
+  # One hour per week gives 1 * 52 / 12 = 4.33 hours per month, below
+  # the eight-hour minimum in R986-700-702. The $1,200 / 12 monthly
+  # bill therefore yields a $0 benefit.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 36_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 3
+        childcare_hours_per_week:
+          2026: 1
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: UT
+  output:
+    ut_ccap_eligible_child: [false, false]
+    ut_ccap_eligible: false
+    ut_ccap: 0
+
+- name: Explicit annual zero and negative hours fail while omitted hours qualify.
+  # Zero and -1 x 52 / 12 are both below eight hours. With no report,
+  # the four-year-old passes the age and immigration tests.
+  period: 2026-10
+  input:
+    people:
+      zero: {age: {2026: 3}, childcare_hours_per_week: {2026: 0}}
+      negative: {age: {2026: 3}, childcare_hours_per_week: {2026: -1}}
+      omitted: {age: {2026: 4}}
+    households:
+      household:
+        members: [zero, negative, omitted]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_eligible_child: [false, false, true]
+
+- name: Eight hours per month qualify and just below eight fails.
+  # 8 x 12 / 52 weekly hours meet the threshold. 1.84 x 52 / 12 = 7.97.
+  period: 2026-10
+  input:
+    people:
+      boundary: {age: {2026: 3}, childcare_hours_per_week: {2026: 1.8461538461538463}}
+      below: {age: {2026: 8}, childcare_hours_per_week: {2026: 1.84}}
+    households:
+      household:
+        members: [boundary, below]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_eligible_child: [true, false]
+
+- name: One hour a week fails the minimum in October 2021.
+  # 1 x 52 / 12 = 4.33 hours. The rule in force by July 2021 required eight.
+  period: 2021-10
+  input:
+    people:
+      child: {age: {2021: 3}, childcare_hours_per_week: {2021: 1}}
+    households:
+      home:
+        members: [child]
+        state_code: {2021: UT}
+  output:
+    ut_ccap_weekly_care_hours: 1
+    ut_ccap_eligible_child: false
+
+- name: Monthly care schedules override an annual report for just that child.
+  # In August and October 0 x 52 / 12 fails. September's 40 weekly
+  # hours pass, as do November's 40 from the annual schedule. The
+  # sibling's annual report of 1 x 52 / 12 fails all four months.
+  period: 2026-08
+  input:
+    people:
+      child:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        ut_ccap_reported_weekly_care_hours: {2026-08: 0, 2026-09: 40, 2026-10: 0}
+      sibling: {age: {2026: 8}, childcare_hours_per_week: {2026: 1}}
+    households:
+      household:
+        members: [child, sibling]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_eligible_child:
+      2026-08: [false, false]
+      2026-09: [true, false]
+      2026-10: [false, false]
+      2026-11: [true, false]

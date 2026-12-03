@@ -1,10 +1,9 @@
 # Tests for ut_ccap (SPMUnit, MONTH, USD).
 # R986-700-713: each child's care is paid at the lower of the child's
-# billed child care expenses (the SPM unit total split evenly across
-# children) and that child's Table 3 market rate cap; the summed
-# per-child amounts are reduced by the Table 4 copayment, floored at
-# zero. When the copayment exceeds the cost of care the family receives
-# nothing (R986-700-707(3)).
+# billed child care expenses and that child's Table 3 market rate cap.
+# The Table 4 copayment reduces the total, with a floor of zero. When the
+# copayment exceeds the cost of care the family receives nothing
+# (R986-700-707(3)).
 
 - name: Case 1, billed expenses below the market rate cap.
   period: 2026-01
@@ -303,3 +302,201 @@
     # (pooling against the 1,725 summed caps would instead pay the full
     # 1,200). 1,095 - 160 = 935.
     ut_ccap: 935
+
+- name: Case H, the preschooler carries the pooled bill.
+  # The preschooler is the only child in care, so the full $12,000 / 12
+  # bill applies. The licensed center cap is $900 (Table 3). Countable
+  # income is $32,400 / 12 - $100 - $100 = $2,500. The size-three,
+  # one-child copay is $23 (Table 4), so the benefit is $900 - $23 = $877.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 32_400
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 3
+        ut_ccap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+      sibling:
+        age:
+          2026: 13
+        childcare_hours_per_week:
+          2026: 0
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code:
+          2026: UT
+  output:
+    ut_ccap_copay: 23
+    ut_ccap: 877
+
+- name: Equal separately reported provider charges retain their amounts.
+  # The preschooler's $6,000 / 12 charge is below the $900 maximum.
+  # Countable income is $32,400 / 12 - $200 = $2,500. Pay $500 - $23 = $477.
+  period: 2026-10
+  input: &october_family
+    people:
+      parent: &october_parent
+        age: {2026: 30}
+        employment_income: {2026: 32_400}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 6_000}
+      sibling:
+        age: {2026: 13}
+        childcare_hours_per_week: {2026: 0}
+        pre_subsidy_childcare_expenses: {2026: 6_000}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {2026: UT}
+  output:
+    ut_ccap: 477
+
+- name: A reported zero provider charge does not take a share of the pooled total.
+  # The eligible child has no charge. max($0 - $23, 0) = $0.
+  period: 2026-10
+  input:
+    <<: *october_family
+    people:
+      parent: *october_parent
+      child:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 0}
+      sibling: {age: {2026: 13}, childcare_hours_per_week: {2026: 0}}
+  output:
+    ut_ccap: 0
+
+- name: Part-time participation caps a reallocated pooled bill.
+  # 20 hours is tier 2. Table 5 caps the licensed-center three-year-old
+  # at $516. The $1,000 bill pays min($1,000, $900, $516) - $23 = $493.
+  period: 2026-10
+  input:
+    <<: *october_family
+    people:
+      parent: *october_parent
+      child: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}}
+      sibling: {age: {2026: 13}, childcare_hours_per_week: {2026: 0}}
+  output:
+    ut_ccap: 493
+
+- name: Part-time participation caps a one-child bill.
+  # $36,000 / 12 - $200 = $2,800 and the copay is $74. Pay $516 - $74 = $442.
+  period: 2026-10
+  input: &one_child
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap: 442
+
+- name: The preceding Table 5 caps the same part-time schedule.
+  # In September $2,800 is in group 5 ($2,722.01–$3,041). The tier-2 cap
+  # is $618 and the one-child copay is $109, so pay $618 - $109 = $509.
+  period: 2026-09
+  input: *one_child
+  output:
+    ut_ccap_copay: 109
+    ut_ccap: 509
+
+- name: A teenager's hours neither disqualify a sibling nor draw a pooled share.
+  # The preschooler has no hours report and is eligible. Only that child
+  # draws a share. Pay min($1,000, $900) - $23 = $877.
+  period: 2026-10
+  input:
+    <<: *october_family
+    people:
+      parent: *october_parent
+      child: {age: {2026: 3}}
+      sibling: {age: {2026: 13}, childcare_hours_per_week: {2026: 40}}
+  output:
+    ut_ccap_eligible_child: [false, true, false]
+    ut_ccap: 877
+
+- name: A pooled bill follows care before April 2022.
+  # The reported schedule puts the entire $1,000 bill on the preschooler.
+  # With a $765 cap and a $23 copay the benefit is $765 - $23 = $742.
+  period: 2022-03
+  input:
+    people:
+      parent: {age: {2022: 30}}
+      child:
+        age: {2022: 3}
+        childcare_hours_per_week: {2022: 40}
+        ut_ccap_market_rate: 765
+      sibling: {age: {2022: 13}, childcare_hours_per_week: {2022: 0}}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2022: 12_000}
+        ut_ccap_eligible: true
+        ut_ccap_copay: 23
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {2022: UT}
+  output:
+    ut_ccap: 742
+
+- name: Reported charges in one household do not prevent pooling in another.
+  # The first child pays an individual $500 charge. The second child
+  # carries a pooled $1,000 bill capped at $900. Copays of $23 leave
+  # $477 and $877, respectively.
+  period: 2026-10
+  input:
+    people:
+      parent1: *october_parent
+      child1:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 6_000}
+      sibling1: {age: {2026: 13}}
+      parent2: *october_parent
+      child2: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      sibling2: {age: {2026: 13}}
+    spm_units:
+      family1:
+        members: [parent1, child1, sibling1]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      family2:
+        members: [parent2, child2, sibling2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      home1: {members: [parent1, child1, sibling1], state_code: {2026: UT}}
+      home2: {members: [parent2, child2, sibling2], state_code: {2026: UT}}
+  output:
+    ut_ccap: [477, 877]
