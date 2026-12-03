@@ -14577,6 +14577,36 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-ut:ccap-size-ten-special-needs-income-limit
+  program: child-care-assistance
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does approved special-needs care for a household of ten in October 2026 use the $12,486 monthly income ceiling or the $12,846 endpoint in Table 4?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-700-717(6), PDF page 7
+    url: https://jobs.utah.gov/occ/provider/r986700.pdf#page=7
+  - kind: manual
+    citation: Utah DWS Table 4, effective October 1, 2026, PDF pages 1 and 7
+    url: https://jobs.utah.gov/occ/provider/table1026.pdf#page=7
+  - kind: guidance
+    citation: Utah DWS Child Care Subsidy Fact Sheet, PDF page 1
+    url: https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1
+  readings:
+    statute: R986-700-717(6) caps monthly countable income at 85% of state median income. That rounds to $12,486 for ten people, the ongoing ceiling in the fact sheet.
+    other: Table 4 sets group 16 as the threshold for families approved for special-needs care and prints an inclusive endpoint of $12,846 for ten people.
+  example: A household of ten with approved special-needs care and $12,487 in monthly countable income exceeds the 85% ceiling by $1. It would pass the literal Table 4 endpoint by $359.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/eligibility/ut_ccap_income_eligible.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11554
+  state: unreviewed
+  note: The model keeps the published Table 4 endpoint as a table value. The copayment lookup starts group 16 above the group 15 upper bound of $11,935. The income screen applies the 85% ceiling separately.
 - id: us-ut:ctc-modified-agi-other-state-bond-interest
   program: income-tax
   years:
