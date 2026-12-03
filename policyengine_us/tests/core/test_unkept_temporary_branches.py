@@ -13,7 +13,7 @@ inside raises, and never keeps it in a read-only simulation
 ``KeyError`` on a read-only simulation, and left the branch registered after
 an error.
 
-Cost: the file builds eight one-person simulations, four of them with the
+Cost: the file builds ten one-person simulations, six of them with the
 employer payroll tax reform. Most of the time goes to the employer revenue
 formulas, each of which copies the tax-benefit system for its branch, and to
 building the reformed simulations.
