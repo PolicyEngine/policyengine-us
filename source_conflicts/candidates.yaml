@@ -19251,7 +19251,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_countable_income.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/11722
   state: ruled
   note: PolicyEngine reads Special Assistance unearned income from ssi_unearned_income, which leaves out interest and
     dividends. Interest and dividends from a resource excluded under 42 U.S.C. 1382b(a) can stay countable, and the
@@ -19308,7 +19308,7 @@ candidates:
     - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
     - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/11722
   state: ruled
   note: PolicyEngine reads net-income unearned income from ssi_unearned_income, which leaves out interest and
     dividends. The gross income test in mn_msa_gross_income keeps them, as 256P.06, subdivision 3, includes them
