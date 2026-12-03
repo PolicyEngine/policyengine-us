@@ -51,6 +51,7 @@ from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
+from .tools.sc_oss_inputs import mark_full_oss_income_input, mark_oss_income_inputs
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.per_capita_uprating import (
@@ -165,7 +166,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        return mark_oss_income_inputs(situation, default_period)
 
     def __init__(
         self,
@@ -613,6 +615,10 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        mark_full_oss_income_input(self, variable_name, period)
 
 
 def _download_or_explain(dataset_str, download):

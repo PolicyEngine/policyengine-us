@@ -8,7 +8,7 @@ class sc_ssi_state_supplement_pna(Variable):
     label = "South Carolina SSI State Supplement personal needs allowance"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/regulations/south-carolina/R-126-910",
+        "https://www.scstatehouse.gov/coderegs/Chapter%20126.pdf#page=28",
         "https://www.scdhhs.gov/communications/social-security-and-supplemental-security-income-cost-living-adjustment-increases-0",
     )
     defined_for = "sc_ssi_state_supplement_eligible"
@@ -17,7 +17,5 @@ class sc_ssi_state_supplement_pna(Variable):
         p = parameters(
             period
         ).gov.states.sc.scdhhs.ssi_state_supplement.personal_needs_allowance
-        # Per S.C. Code Regs. 126-910(G): SSI-only PNA if no other
-        # countable income; higher PNA if other income sources exist
-        ssi_only = person("ssi_countable_income_monthly", period) == 0
+        ssi_only = person("sc_ssi_state_supplement_countable_income", period) == 0
         return where(ssi_only, p.ssi_only, p.other_income)
