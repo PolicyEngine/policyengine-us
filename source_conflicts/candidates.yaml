@@ -3097,6 +3097,37 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-fl:tca-gross-income-limit-rounding-and-equality
+  program: tanf
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does Florida TCA apply 185% of the monthly poverty guideline as an inclusive ceiling, or use the published whole-dollar limit or a strict comparison?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 414.085(1)(a)
+    url: https://www.flsenate.gov/Laws/Statutes/2025/414.085
+  - kind: manual
+    citation: Florida DCF ESS Policy Manual Appendix A-5, page 1, April 2026 eligibility standards
+    url: https://ffic.myflfamilies.com/manual/essfiles/30441.pdf#page=1
+  - kind: manual
+    citation: Florida DCF ESS Policy Manual section 2620.0109.02, page 13 (PDF page 20)
+    url: https://ffic.myflfamilies.com/manual/2600.pdf#page=20
+  - kind: guidance
+    citation: Florida DCF Temporary Cash Assistance, Eligibility Rules, Income and Deductions
+    url: https://www.myflfamilies.com/services/public-assistance/temporary-cash-assistance
+  readings:
+    statute: Section 414.085(1)(a) accepts gross income equal to or less than 185% of the federal poverty level. The monthly limit is 185% of the annual guideline divided by 12.
+    other: Appendix A-5 lists April 2026 whole-dollar limits of $2,461 for one person and $3,337 for two. The manual accepts equality at the published standard. DCF's public summary describes a strict comparison to 185%.
+  example: A two-person assistance group with $3,337 monthly gross income passes the Appendix A-5 limit and fails the statutory limit of $21,640 times 1.85 divided by 12 ($3,336.166...). A one-person group with $2,460.50 passes the statutory limit at equality.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/eligibility/fl_tca_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11485
+  state: ruled
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
