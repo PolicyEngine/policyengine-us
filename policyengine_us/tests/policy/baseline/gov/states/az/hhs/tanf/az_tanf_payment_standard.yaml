@@ -1,11 +1,8 @@
 # Unit tests for Arizona TANF payment standard
-# A1 (with shelter): 36% of 1992 FPG monthly baseline per A.R.S. § 46-207.01
-# A2 (without shelter): A1 reduced by 37% per A.R.S. § 46-207 = 36% × 63% = 22.68%
-# Reference: https://www.azleg.gov/ars/46/00207-01.htm, https://www.azleg.gov/ars/46/00207.htm
+# Calculate A1 at 36% and A2 at 36% × (1 − 37%) of the 1992 guideline.
 
 - name: Case 1, family of 2 with shelter costs (A1).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -21,15 +18,11 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    # 1992 FPG for 2: $9,190 annual
-    # Monthly: $9,190 / 12 = $765.83
-    # A1 rate: 36%
-    # Payment standard: $765.83 * 0.36 = $275.70
-    az_tanf_payment_standard: 276
+    # $9,190 × 36% / 12 = $275.70.
+    az_tanf_payment_standard: 275.70
 
 - name: Case 2, family of 2 without shelter costs (A2).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -44,15 +37,11 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    # 1992 FPG for 2: $9,190 annual
-    # Monthly: $9,190 / 12 = $765.83
-    # A2: A1 reduced by 37% = 36% × 63% = 22.68%
-    # Payment standard: $765.83 * 0.36 * 0.63 = $173.68
-    az_tanf_payment_standard: 174
+    # $9,190 × 36% × 63% / 12 = $173.691.
+    az_tanf_payment_standard: 173.691
 
 - name: Case 3, family of 3 with shelter costs (A1).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -70,15 +59,11 @@
         members: [person1, person2, person3]
         state_code: AZ
   output:
-    # 1992 FPG for 3: $11,570 annual
-    # Monthly: $11,570 / 12 = $964.17
-    # A1 rate: 36%
-    # Payment standard: $964.17 * 0.36 = $347.10
-    az_tanf_payment_standard: 347
+    # $11,570 × 36% / 12 = $347.10.
+    az_tanf_payment_standard: 347.10
 
 - name: Case 4, family of 3 without shelter costs (A2).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -95,15 +80,11 @@
         members: [person1, person2, person3]
         state_code: AZ
   output:
-    # 1992 FPG for 3: $11,570 annual
-    # Monthly: $11,570 / 12 = $964.17
-    # A2: A1 reduced by 37% = 36% × 63% = 22.68%
-    # Payment standard: $964.17 * 0.36 * 0.63 = $218.67
-    az_tanf_payment_standard: 219
+    # $11,570 × 36% × 63% / 12 = $218.673.
+    az_tanf_payment_standard: 218.673
 
 - name: Case 5, family of 4 with shelter costs (A1).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -123,15 +104,11 @@
         members: [person1, person2, person3, person4]
         state_code: AZ
   output:
-    # 1992 FPG for 4: $13,950 annual
-    # Monthly: $13,950 / 12 = $1,162.50
-    # A1 rate: 36%
-    # Payment standard: $1,162.50 * 0.36 = $418.50
-    az_tanf_payment_standard: 419
+    # $13,950 × 36% / 12 = $418.50.
+    az_tanf_payment_standard: 418.50
 
 - name: Case 6, family of 5 with shelter costs (A1).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -153,8 +130,123 @@
         members: [person1, person2, person3, person4, person5]
         state_code: AZ
   output:
-    # 1992 FPG for 5: $16,330 annual
-    # Monthly: $16,330 / 12 = $1,360.83
-    # A1 rate: 36%
-    # Payment standard: $1,360.83 * 0.36 = $489.90
-    az_tanf_payment_standard: 490
+    # $16,330 × 36% / 12 = $489.90.
+    az_tanf_payment_standard: 489.90
+
+- name: A1 payment standard for twelve participants
+  # ($6,810 + 11 × $2,380) × 36% / 12 = $989.70.
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 11}
+        pre_subsidy_rent: {2026: 6_000}
+      child1: {age: {2026: 5}}
+      child2: {age: {2026: 5}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 5}}
+      child5: {age: {2026: 5}}
+      child6: {age: {2026: 5}}
+      child7: {age: {2026: 5}}
+      child8: {age: {2026: 5}}
+      child9: {age: {2026: 5}}
+      child10: {age: {2026: 5}}
+      child11: {age: {2026: 5}}
+    spm_units:
+      unit:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+    tax_units:
+      unit:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+    households:
+      household:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+        state_code: {2026: AZ}
+  output:
+    az_tanf_payment_standard: 989.70
+
+- name: A2 payment standard for twelve participants
+  # ($6,810 + 11 × $2,380) × 36% × 63% / 12 = $623.511.
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        own_children_in_household: {2026: 11}
+      child1: {age: {2026: 5}}
+      child2: {age: {2026: 5}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 5}}
+      child5: {age: {2026: 5}}
+      child6: {age: {2026: 5}}
+      child7: {age: {2026: 5}}
+      child8: {age: {2026: 5}}
+      child9: {age: {2026: 5}}
+      child10: {age: {2026: 5}}
+      child11: {age: {2026: 5}}
+    spm_units:
+      unit:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+    tax_units:
+      unit:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+    households:
+      household:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10, child11]
+        state_code: {2026: AZ}
+  output:
+    az_tanf_payment_standard: 623.511
+
+- name: November 2023 uses the archived two-person A2 row
+  # The reduced A2 row is $139. With $0 countable income the grant is $139.
+  period: 2023-11
+  input:
+    state_code: {2023: AZ}
+    spm_unit_size: {2023: 2}
+    az_tanf_eligible: true
+    az_tanf_countable_income: 0
+  output:
+    az_tanf_payment_standard: 139
+    az_tanf: 139
+
+- name: September 2022 A2 precedes the archived table
+  # $9,190 × 28.8% × 63% / 12 = $138.9528. With $0 income the grant is $138.
+  period: 2022-09
+  input:
+    state_code: {2022: AZ}
+    spm_unit_size: {2022: 2}
+    az_tanf_eligible: true
+    az_tanf_countable_income: 0
+  output:
+    az_tanf_payment_standard: 138.9528
+    az_tanf: 138
+
+- name: November 2023 A1 above twelve participants uses the reduced rate
+  # ($6,810 + 12 × $2,380) × 28.8% / 12 = $848.88.
+  period: 2023-11
+  input:
+    state_code: {2023: AZ}
+    spm_unit_size: {2023: 13}
+    pre_subsidy_rent: {2023: 1200}
+  output:
+    az_tanf_payment_standard: 848.88
+
+- name: A non-parent applies only for one child without shelter costs
+  # The child-only A1 standard is $6,810 × 36% / 12 = $204.30.
+  period: 2024-01
+  input:
+    people:
+      grandparent: {age: 55}
+      grandchild: {age: 8, az_tanf_child_only_applicant: true}
+    spm_units:
+      unit:
+        members: [grandparent, grandchild]
+    households:
+      home:
+        members: [grandparent, grandchild]
+        state_code: AZ
+  output:
+    az_tanf_payment_standard: 204.30

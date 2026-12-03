@@ -1,0 +1,6 @@
+Source: https://www.azleg.gov/ars/46/00292.htm
+Retrieved: 2026-12-01
+Source SHA256: 9770ca0860a98d5a69bf41ad37d182a906d64d003766e54a77c90f4341b4b2df
+A.R.S. § 46-292(P)(2) excerpt. HTML to text.
+
+shall not exceed one hundred thirty percent of the federal poverty guidelines.

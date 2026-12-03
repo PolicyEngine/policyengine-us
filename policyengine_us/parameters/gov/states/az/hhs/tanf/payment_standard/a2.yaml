@@ -1,0 +1,83 @@
+description: Arizona used this reduced monthly A2 payment standard by assistance unit size under the Temporary Assistance for Needy Families program.
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: currency-USD
+  period: month
+  label: Arizona TANF historical A2 payment standard
+  reference:
+    - title: Arizona DES CNAP Manual - Previous A2 Payment Standards
+      href: https://dbmefaapolicy.azdes.gov/Archived_Policy/A2_Payment_Standards.html
+brackets:
+  - threshold:
+      2015-01-01: 1
+    amount:
+      2015-01-01: null
+      2022-10-01: 103
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 2
+    amount:
+      2015-01-01: null
+      2022-10-01: 139
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 3
+    amount:
+      2015-01-01: null
+      2022-10-01: 175
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 4
+    amount:
+      2015-01-01: null
+      2022-10-01: 211
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 5
+    amount:
+      2015-01-01: null
+      2022-10-01: 247
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 6
+    amount:
+      2015-01-01: null
+      2022-10-01: 283
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 7
+    amount:
+      2015-01-01: null
+      2022-10-01: 319
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 8
+    amount:
+      2015-01-01: null
+      2022-10-01: 355
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 9
+    amount:
+      2015-01-01: null
+      2022-10-01: 391
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 10
+    amount:
+      2015-01-01: null
+      2022-10-01: 427
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 11
+    amount:
+      2015-01-01: null
+      2022-10-01: 463
+      2023-12-01: null
+  - threshold:
+      2015-01-01: 12
+    amount:
+      2015-01-01: null
+      2022-10-01: 499
+      2023-12-01: null

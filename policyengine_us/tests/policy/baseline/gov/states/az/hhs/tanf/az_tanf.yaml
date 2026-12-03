@@ -4,7 +4,6 @@
 
 - name: Case 1, full benefit with no income.
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -28,14 +27,13 @@
         state_code: AZ
   output:
     # Family of 2, with shelter (A1)
-    # Payment standard: ~$276
+    # Payment standard: $275.70
     # Countable income: $0
-    # Benefit: $276 - $0 = $276
-    az_tanf: 276
+    # Benefit: floor($275.70 - $0) = $275
+    az_tanf: 275
 
 - name: Case 2, partial benefit with income.
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -59,9 +57,9 @@
         state_code: AZ
   output:
     # Countable earned: $300 - $90 = $210, * 0.70 = $147
-    # Payment standard (A1 for family of 2): ~$276
-    # Benefit: $276 - $147 = $129
-    az_tanf: 129
+    # Payment standard (A1 for family of 2): $275.70
+    # Benefit: floor($275.70 - $147) = $128
+    az_tanf: 128
 
 - name: Case 3, no benefit due to high income.
   period: 2024-01
@@ -92,7 +90,6 @@
 
 - name: Case 4, larger family full benefit.
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -118,14 +115,13 @@
         state_code: AZ
   output:
     # Family of 3, with shelter (A1)
-    # Payment standard: ~$347
+    # Payment standard: $347.10
     # Countable income: $0
-    # Benefit: $347
+    # Benefit: floor($347.10) = $347
     az_tanf: 347
 
 - name: Case 5, benefit with unearned income.
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -150,13 +146,12 @@
         state_code: AZ
   output:
     # Unearned income (no disregard): $100
-    # Payment standard (A1 for family of 2): ~$276
-    # Benefit: $276 - $100 = $176
-    az_tanf: 176
+    # Payment standard (A1 for family of 2): $275.70
+    # Benefit: floor($275.70 - $100) = $175
+    az_tanf: 175
 
 - name: Case 6, benefit with lower payment standard (A2 - no shelter).
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -179,15 +174,11 @@
         state_code: AZ
   output:
     # Family of 2, no shelter (A2)
-    # A2 = A1 × (1 - 37%) = 36% × 63% = 22.68%
-    # Payment standard: $765.83 * 0.2268 = ~$174
-    # Countable income: $0
-    # Benefit: $174
-    az_tanf: 174
+    # The A2 standard less $0 rounds down from $173.691 to $173.
+    az_tanf: 173
 
-- name: Case 7, eligible but zero benefit.
+- name: Case 7, income exceeds the A2 standard.
   period: 2024-01
-  absolute_error_margin: 1
   input:
     people:
       person1:
@@ -210,7 +201,143 @@
         state_code: AZ
   output:
     # Countable earned: $500 - $90 = $410, * 0.70 = $287
-    # Payment standard (A2 for family of 2): ~$174
-    # $287 > $174 - income exceeds payment standard
-    # Benefit: max($174 - $287, 0) = $0
+    # Payment standard (A2 for family of 2): $173.691
+    # $287 exceeds the $173.691 payment standard.
+    # Benefit: max($173.691 - $287, 0) = $0
     az_tanf: 0
+
+- name: Renter receives the rounded-down two-person A1 grant
+  # With zero income, the A1 standard of $275.70 rounds down to $275.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        pre_subsidy_rent: 6_000
+      child1: {age: 5}
+    spm_units:
+      unit:
+        members: [adult, child1]
+        spm_unit_cash_assets: 2_000
+    tax_units:
+      unit:
+        members: [adult, child1]
+    households:
+      household:
+        members: [adult, child1]
+        state_code: AZ
+  output:
+    az_tanf_countable_income: 0
+    az_tanf_eligible: true
+    az_tanf: 275
+
+- name: Eligible renter receives no payment below ten dollars
+  # $275.70 - $3,192 / 12 = $9.70, rounded down to $9, below the $10 minimum.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        pre_subsidy_rent: 6_000
+        pension_income: 3_192
+      child1: {age: 5}
+    spm_units:
+      unit:
+        members: [adult, child1]
+        spm_unit_cash_assets: 2_000
+    tax_units:
+      unit:
+        members: [adult, child1]
+    households:
+      household:
+        members: [adult, child1]
+        state_code: AZ
+  output:
+    az_tanf_countable_income: 266
+    az_tanf_eligible: true
+    az_tanf: 0
+
+- name: A ten-dollar grant is issued
+  # $275.70 - $3,180 / 12 = $10.70, rounded down to the $10 minimum.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        pre_subsidy_rent: 6_000
+        pension_income: 3_180
+      child1: {age: 5}
+    spm_units:
+      unit:
+        members: [adult, child1]
+        spm_unit_cash_assets: 2_000
+    tax_units:
+      unit:
+        members: [adult, child1]
+    households:
+      household:
+        members: [adult, child1]
+        state_code: AZ
+  output:
+    az_tanf_countable_income: 265
+    az_tanf_eligible: true
+    az_tanf: 10
+
+- name: Fractional grant rounds down before issuance
+  # $275.70 - $3,174 / 12 = $11.20, rounded down to $11.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        pre_subsidy_rent: 6_000
+        pension_income: 3_174
+      child1: {age: 5}
+    spm_units:
+      unit:
+        members: [adult, child1]
+        spm_unit_cash_assets: 2_000
+    tax_units:
+      unit:
+        members: [adult, child1]
+    households:
+      household:
+        members: [adult, child1]
+        state_code: AZ
+  output:
+    az_tanf_countable_income: 264.5
+    az_tanf_eligible: true
+    az_tanf: 11
+
+- name: Subtract income before rounding the A1 payment down
+  # $9,190 × 36% / 12 = $275.70, and floor($275.70 − $265.50) = $10.
+  period: 2026-01
+  input:
+    state_code: {2026: AZ}
+    spm_unit_size: {2026: 2}
+    pre_subsidy_rent: {2026: 1200}
+    az_tanf_countable_income: 265.50
+    az_tanf_eligible: true
+  output:
+    az_tanf: 10
+
+- name: A2 uses the statutory 37 percent shelter reduction
+  # $9,190 × 36% × 63% / 12 = $173.691.
+  # Floor($173.691 − $163.50) = $10, the issuance minimum.
+  period: 2026-01
+  input:
+    state_code: {2026: AZ}
+    spm_unit_size: {2026: 2}
+    az_tanf_countable_income: 163.50
+    az_tanf_eligible: true
+  output:
+    az_tanf_payment_standard: 173.691
+    az_tanf: 10

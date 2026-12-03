@@ -1,0 +1,7 @@
+Source: https://www.govinfo.gov/content/pkg/FR-2018-01-18/pdf/2018-00814.pdf#page=2
+Retrieved: 2026-12-01
+Source SHA256: 01bd194fe30bb0a2811b777a40dc2fbd643fb8202515d3faa23ee5e3b25f9127
+83 FR 2643, PDF page 2, contiguous states and District of Columbia, row 3. pdftotext with columns preserved.
+
+Persons in family/household    Poverty guideline
+3                              20,780
