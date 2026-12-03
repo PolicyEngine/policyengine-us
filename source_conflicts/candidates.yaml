@@ -16820,6 +16820,95 @@ candidates:
     disregard and child support paid, and the copay schedules'' comment records the chart''s "Monthly Gross Income"
     header (wy_ccap_income_eligible.py, wy_ccap_countable_income.py, wy_ccap_copay.py, copay/full_day.yaml, copay/part_day.yaml).
     Establish whether the chart header denotes a different calculation.'
+- id: us-wy:power-unmarried-earners-disregard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming POWER allow one $600 disregard per unmarried assistance unit or one per eligible worker?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(A), (vii)(B)(II), PDF pp. 46, 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.1
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §1101.A.2, E.3 and F.3
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/
+  readings:
+    statute: Read the statute's $600 as one disregard against the unmarried unit's total earnings.
+    other: Read the statute's $600 as a separate disregard against each eligible worker's own earnings.
+  example: Two unmarried parents in one unit earn $1,000 and $500 per month. The unit-level reading leaves $900
+    in countable earnings. The per-worker reading leaves $400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_earned_income_disregard.py
+    prs: []
+  state: unreviewed
+  note: The statute refers to a recipient. The rule addresses eligible family members and deducts one amount
+    in its unit budget steps, as does §1101.E–F. §906.B.1 specifies each eligible worker, and §1101.A.2 uses
+    per-worker wording for disqualified persons. The unit budget reading is an interpretation of these sources.
+- id: us-wy:power-married-couple-child-in-common
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do married applicants or recipients need a child in common for Wyoming POWER's couple earnings disregard?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(B), PDF p. 46
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.2
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Allow the couple disregard to any married couple in one assistance unit.
+    other: Allow the couple disregard when both spouses and a common child are in the assistance unit.
+  example: A blended family without a common child has one worker who earns $1,600. The broader reading leaves
+    $400 in countable earnings. The child-in-common reading leaves $1,000.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_has_qualifying_married_couple.py
+    prs: []
+  state: unreviewed
+  note: The statute sets the amounts for recipients and married couples. The rule and manual specify when a
+    couple qualifies. Section 506 allows a blended family to form one unit even without a common child.
+- id: us-wy:power-student-earnings-school-type
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Does the Wyoming POWER student earnings exclusion extend to students enrolled full time only in college?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-202(d)(iii), PDF p. 25
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=25
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(vii)(B)(I), PDF p. 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §901, Wages, dependent child
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Exclude the earnings of any otherwise qualifying full-time student.
+    other: Exclude the earnings of otherwise qualifying full-time high school students.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_student_earnings_exempt.py
+    prs: []
+  state: unreviewed
+  note: The statute refers to a dependent student without specifying the school level. The rule's payment test
+    and the manual specify high school.
 - id: us-wy:lieap-income-floor-vs-smi-limit
   program: liheap
   years:
