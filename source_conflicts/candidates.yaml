@@ -12989,6 +12989,59 @@ candidates:
   note: 'PE-US requires a filer who is both aged 65 or older or disabled and not claimed (ri_property_tax_credit_eligible.py).
     Household members may choose the claimant between themselves, so either spouse may claim. Only the 2025 form was
     read; earlier editions are not checked.'
+- id: us-ri:ri-works-earned-income-disregard-unit
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: Does Rhode Island Works apply the flat earned income disregard once per family or once per eligible earner?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 40-5.2-10(g)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2.15.5(B)(1)(b), February 2025 filing, PDF page 108
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=108
+  readings:
+    statute: Apply the flat amount once, then disregard half of the family's excess earnings.
+    other: Apply the flat amount and 50 percent disregard separately to each otherwise eligible earner.
+  example: Two eligible adults each earn $1,000 per month in 2026. The family reading counts $737.50. The per-earner reading counts $475.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/earned/ri_works_countable_earned_income.py
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/earned/ri_works_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11590
+  state: open
+- id: us-ri:ri-works-secondary-school-completion
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Must a full-time secondary student who is 18 be expected to finish before age 19 to qualify as a dependent child?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 40-5.2-8(7)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-8.htm
+  - kind: statute
+    citation: P.L. 2021, ch. 162, art. 13, sections 6 and 9
+    url: https://webserver.rilegislature.gov/PublicLaws/law21/law21162-13.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2.2(A)(9) and 2.5.2(D), February 2025 filing, PDF pages 11–12 and 38
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=12
+  readings:
+    statute: From July 2021, full-time secondary enrollment or equivalent training qualifies an otherwise eligible 18-year-old regardless of expected completion.
+    other: The regulation also requires a reasonable expectation of completing school or training by the age boundary.
+  example: An 18-year-old full-time secondary student earning $1,000 per month in 2026 is expected to finish after age 19. The statute excludes all wages. The regulatory age test leaves $237.50 under the per-earner calculation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ri/dhs/works/income/dependent_child_age_limit/completion_required.yaml
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11590
+  state: open
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
