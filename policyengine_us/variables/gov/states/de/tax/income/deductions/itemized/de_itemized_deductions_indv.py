@@ -1,10 +1,10 @@
 from policyengine_us.model_api import *
 
 
-# The person-level expenses each itemized deduction is built from. A deduction
-# is allocated to the spouse who paid the expense; amounts paid by dependents,
-# and any deduction not listed here, cannot be specifically allocated to a
-# spouse and are prorated by income.
+# The person-level expenses each itemized deduction is built from. Allocate
+# mapped deductions in proportion to each filer's underlying expense or loss.
+# Prorate the remainder by positive filer income, with equal shares when total
+# positive income is zero.
 EXPENSE_SOURCES = {
     "de_capped_real_estate_tax": ["real_estate_taxes"],
     "charitable_deduction": ["total_charitable_donations"],
@@ -14,7 +14,10 @@ EXPENSE_SOURCES = {
 }
 # Deductions that count only the head's and spouse's expenses, so a
 # dependent's expense leaves nothing unallocated.
-FILER_ONLY_DEDUCTIONS = ("wagering_losses_deduction",)
+FILER_ONLY_DEDUCTIONS = (
+    "casualty_loss_deduction",
+    "wagering_losses_deduction",
+)
 
 
 def _share(numerator, denominator):
