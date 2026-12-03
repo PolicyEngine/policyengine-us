@@ -26,8 +26,8 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=1",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1100",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
-        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716",
-        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
+        "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
     )
 
     def formula_2026_01_01(person, period, parameters):

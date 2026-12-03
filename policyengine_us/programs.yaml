@@ -439,7 +439,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nj
         verified_years: "2026"
-        notes: Institutional 300% special income limit with QIT, federal-range CSRA, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+        notes: Nursing-facility 300% special income limit with QIT, federal-range CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; acute/Class A hospitals, same-facility couples, and HCBS waivers are unmodeled.
       - state: FL
         status: partial
         name: Florida Medicaid LTSS financial screen
@@ -447,7 +447,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.fl
         verified_years: "2026"
-        notes: Institutional Care Program 300% special income limit with QIT, flat federal-maximum CSRA, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+        notes: Institutional Care Program 300% special income limit with QIT and investment-income exclusion, flat federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
       - state: CO
         status: partial
         name: Colorado Medicaid LTSS financial screen
@@ -455,7 +455,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.co
         verified_years: "2026"
-        notes: Institutional 300% special income limit with QIT, couple-resources-up-to-federal-maximum CSRA, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+        notes: Nursing-facility 300% special income limit with unearned-only regional-ceiling Income Trust and LTCI exclusion, intake-only couple-resources-up-to-federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; hospital stays and HCBS waivers are unmodeled.
 
   - id: chip
     name: CHIP
