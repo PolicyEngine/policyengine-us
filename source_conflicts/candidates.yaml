@@ -3073,6 +3073,37 @@ candidates:
     pay alone for 2022 and 2023, as those years' instructions did. The SB 219 fiscal note (assumption 4) counts "1,337
     survivors receiving a military pension" in Delaware. The Axiom corpus holds none of these texts, so captures of
     1106(b)(3) and both years' Line 6 pages are in source_conflicts/sources/us-de/.
+- id: us-de:poc-october-2026-income-limits
+  program: purchase-of-care
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: October 1, 2026 through September 30, 2027.
+  question: Which FPL limits apply to Delaware Purchase of Care applications and income redeterminations from October 2026?
+  sources:
+  - kind: statute
+    citation: 85 Del. Laws ch. 324, section 178, printed page 181 (PDF page 184)
+    url: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=657814#page=184
+  - kind: manual
+    citation: DSS Purchase of Care Provider Handbook, sections 11003.9.1 and 11004.13, pages 80 and 106
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=80
+  - kind: guidance
+    citation: DSS Child Care Assistance, Eligibility for Child Care Support and Purchase of Care Income Limits
+    url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
+  readings:
+    statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
+    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+  example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/de/dss/poc/income/fpl_rate/initial_eligibility.yaml
+    - policyengine_us/parameters/gov/states/de/dss/poc/income/fpl_rate/redetermination.yaml
+    - policyengine_us/variables/gov/states/de/dss/poc/eligibility/de_poc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11564
+  state: ruled
 - id: us-de:snap-child-support-exclusion
   program: snap
   years:

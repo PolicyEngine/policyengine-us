@@ -148,3 +148,118 @@
         state_code: DE
   output:
     de_poc_income_eligible: true
+
+- name: October redetermination includes the size-two FPL limit.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    employment_income: {'2026': 70_356}
+    de_poc_enrolled: true
+    de_poc_at_redetermination: true
+  output:
+    # ceil(21_640 / 12) = 1_804. Income is 70_356 / 12 = 1_804 * 3.25.
+    de_poc_income_eligible: true
+
+- name: October application includes the size-nine FPL limit.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 9}
+    employment_income: {'2026': 138_192}
+  output:
+    # ceil(55_720 / 12) + ceil(5_680 / 12) = 4_644 + 474 = 5_118.
+    # 5_118 * 2.25 = 11_515.50 rounds to 11_516 = 138_192 / 12.
+    de_poc_income_eligible: true
+
+- name: October redetermination includes the size-eighteen SMI limit.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 18}
+    employment_income: {'2026': 184_812}
+    de_poc_enrolled:
+      2026-09: true
+      2026-10: true
+      2026-11: true
+    de_poc_at_redetermination:
+      2026-10: true
+      2026-11: true
+    de_poc_countable_income:
+      2026-11: 15_401.25
+  output:
+    # The size factor is 1.32 + 12 * 0.03 = 1.68.
+    # September: 126_099 * 1.68 * 0.85 / 12 = 15_005.78.
+    # From October: 129_424 * 1.68 * 0.85 / 12 = 15_401.456.
+    # Wages are 184_812 / 12 = 15_401. November's 15_401.25 is also below the limit.
+    de_poc_income_eligible:
+      2026-09: false
+      2026-10: true
+      2026-11: true
+
+- name: Size two in month six of an existing authorization remains eligible at 6000.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    de_poc_countable_income: {2026-10: 6_000, 2026-11: 6_000, 2026-12: 6_000}
+    de_poc_enrolled: {2026-10: true, 2026-11: true}
+    de_poc_at_redetermination: {2026-11: true}
+  output:
+    # 6_000 is below 129_424 * 0.68 * 0.85 / 12 = 6_233.922667.
+    # It exceeds both 1_804 * 3.25 = 5_863 and 1_804 * 2.25 = 4_059.
+    de_poc_income_eligible: {2026-10: true, 2026-11: false, 2026-12: false}
+
+- name: Size two during authorization is tested against the exact SMI cap.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    de_poc_enrolled: {2026-10: true, 2026-11: true}
+    de_poc_countable_income: {2026-10: 6_233.92, 2026-11: 6_233.93}
+  output:
+    # 6_233.92 <= 129_424 * 0.68 * 0.85 / 12 = 6_233.922667 < 6_233.93.
+    de_poc_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Size eighteen at redetermination is tested against the exact SMI cap.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 18}
+    de_poc_enrolled: {2026-10: true, 2026-11: true}
+    de_poc_at_redetermination: {2026-10: true, 2026-11: true}
+    de_poc_countable_income: {2026-10: 15_401.45, 2026-11: 15_401.46}
+  output:
+    # 15_401.45 <= 129_424 * 1.68 * 0.85 / 12 = 15_401.456 < 15_401.46.
+    de_poc_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Size eight uses the October SMI ceiling through the following September.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE, '2027': DE}
+    spm_unit_size: {'2026': 8, '2027': 8}
+    de_poc_enrolled: {2026-10: true, 2026-11: true, 2027-01: true, 2027-09: true}
+    de_poc_countable_income: {2026-10: 12_651, 2026-11: 12_652, 2027-01: 12_652, 2027-09: 12_652}
+  output:
+    # 12_651 <= 129_424 * (1.32 + 2 * 0.03) * 0.85 / 12 = 12_651.196 < 12_652.
+    de_poc_income_eligible: {2026-10: true, 2026-11: false, 2027-01: false, 2027-09: false}
+
+- name: The size-two application limit survives the calendar-year change.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE, '2027': DE}
+    spm_unit_size: {'2026': 2, '2027': 2}
+    de_poc_countable_income: {2026-10: 4_059.01, 2027-01: 4_059, 2027-09: 4_060}
+  output:
+    # ceil((15_960 + 5_680) / 12) * 2.25 = 1_804 * 2.25 = 4_059.
+    de_poc_income_eligible: {2026-10: false, 2027-01: true, 2027-09: false}
+
+- name: Zero and negative monthly income pass the income ceiling.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    de_poc_countable_income: {2026-10: 0, 2026-11: -100}
+  output:
+    # Both 0 and -100 are below the size-two application limit of 1_804 * 2.25.
+    de_poc_income_eligible: {2026-10: true, 2026-11: true}
