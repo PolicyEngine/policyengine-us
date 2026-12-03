@@ -23,7 +23,7 @@ class medicaid_ltss_financial_pathway(Variable):
         "regardless of age, blindness, or disability status when excess "
         "income prevents base Medicaid eligibility (Ohio Admin. Code "
         "5160:1-6-03 and 5160:1-6-03.1(B); approved Ohio SPA OH-24-0013, "
-        "page 50; this screen does not test base Medicaid eligibility and "
+        "page 51; this screen does not test base Medicaid eligibility and "
         "routes qualifying Ohio institutional applicants directly through "
         "the special-income threshold). "
         "Institutional pathways are modeled for Texas, Delaware, Washington, "
@@ -76,7 +76,7 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
-        "https://www.medicaid.gov/medicaid/spa/downloads/OH-24-0013.pdf#page=50",
+        "https://www.medicaid.gov/medicaid/spa/downloads/OH-24-0013.pdf#page=51",
         "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=313642",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",

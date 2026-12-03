@@ -26,9 +26,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "Colorado restricts Income Trust funding to monthly unearned "
         "income under C.R.S. § 15-14-412.7(3), so purported earned-income "
         "deposits leave Colorado earned income unchanged. Oregon requires "
-        "an Income Cap Trust to contain all of the individual's countable "
-        "income under OAR 461-145-0540(9)(c); partial deposits invalidate "
-        "both streams."
+        "an Income Cap Trust to contain all of the individual's monthly "
+        "income under OAR 461-145-0540(9)(c) and ODHS IM-26-010; partial "
+        "deposits invalidate both streams."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -39,6 +39,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "https://olls.info/crs/crs2026-title-15.htm",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.2",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
+        "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
     )
 
     def formula(person, period, parameters):

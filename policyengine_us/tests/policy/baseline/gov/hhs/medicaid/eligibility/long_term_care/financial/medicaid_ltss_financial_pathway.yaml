@@ -523,7 +523,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_hospital_inpatient: true
       oh_non_abd_child:
-        # OAC 5160:1-6-03.1(B) & Ohio SPA OH-24-0013 p. 50 apply regardless of
+        # OAC 5160:1-6-03.1(B) & Ohio SPA OH-24-0013 p. 51 apply regardless of
         # age, blindness, or disability status.
         age: {2026: 17}
         medicaid_ltss_setting: INSTITUTIONAL

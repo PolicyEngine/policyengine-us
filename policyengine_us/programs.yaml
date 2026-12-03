@@ -471,7 +471,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.or
         verified_years: "2026"
-        notes: Institutional (nursing-facility and acute-care hospital) 300% OSIPM special income standard with all-income Income Cap Trust, bank/security investment-income exclusion, and VA Aid and Attendance exclusion, federal first-period snapshot and annuity-based CSRA (capped at federal maximum before fair hearing), support-assignment/hardship exception, 90-day CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit (with acute-care-only dependent-relative exemption) for individual budgets; HCBS waivers are unmodeled.
+        notes: Institutional (nursing-facility and acute-care hospital) 300% OSIPM special income standard with all-income Income Cap Trust, bank/security investment-income exclusion, and VA Aid and Attendance exclusion, federal first-period snapshot CSRA (before court or fair-hearing revisions), support-assignment/hardship exception, 90-day CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit (with acute-care-only dependent-relative exemption) for individual budgets; HCBS waivers are unmodeled.
       - state: AL
         status: partial
         name: Alabama Medicaid LTSS financial screen
