@@ -9,28 +9,31 @@ class medicaid_ltss_home_equity_eligible(Variable):
     documentation = (
         "Applies the 42 USC 1396p(f) substantial home equity payment bar "
         "from explicit home value, encumbrance, fractional-ownership, "
-        "resident-exception, and hardship inputs. Washington elects the "
-        "federal maximum limit (WAC 182-513-1350(8)(c)); Texas and Delaware "
-        "apply the CPI-indexed federal minimum (TX Appendix XXXI; DSSM "
-        "20320.7.B and 20320.7.E), which from 2028 cannot exceed the "
-        "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
-        "71108. Elections in other states are unmodeled: equity at or below "
-        "the federal minimum passes, because no state may bar payment below "
-        "that amount, and higher equity fails closed. This screen is not "
-        "gated on the financial pathway because the payment bar applies to "
-        "every long-term care applicant; the composite screen applies the "
-        "pathway gate. Delaware treats spouses as one owner (DSSM "
-        "20320.7.C), so their individual shares in the marital unit are "
-        "combined even when their income/resources are budgeted separately. "
-        "A person with no applicable equity interest passes, and "
-        "a resident spouse or child exception or a granted hardship waiver "
-        "passes regardless of the equity amount or ownership share. The "
-        "agricultural-land limit in the separate annual "
-        "is_medicaid_long_term_care_home_equity_eligible chassis is not "
-        "modeled here; that chassis applies the federal maximum in every "
-        "state, so it passes Texas or Delaware equity between the federal "
-        "minimum and maximum that this screen bars (follow-up: "
-        "PolicyEngine/policyengine-us#9895)."
+        "resident-exception, and hardship inputs. Washington (WAC "
+        "182-513-1350(8)(c)), New Jersey (DMAHS Medicaid Communication "
+        "No. 26-01), and Colorado (HCPF Operational Memo OM 25-073) elect "
+        "the federal maximum limit; Texas (TX Appendix XXXI), Delaware "
+        "(DSSM 20320.7.B and 20320.7.E), and Florida (Fla. Admin. Code "
+        "Ann. R. 65A-1.712(5)(a); DCF ESS Policy Manual 1640.0307.04 and "
+        "Appendix A-9) apply the CPI-indexed federal minimum, which from "
+        "2028 cannot exceed the $1,000,000 non-agricultural maximum set by "
+        "P.L. 119-21 section 71108. Elections in other states are unmodeled: "
+        "equity at or below the federal minimum passes, because no state "
+        "may bar payment below that amount, and higher equity fails closed. "
+        "This screen is not gated on the financial pathway because the "
+        "payment bar applies to every long-term care applicant; the "
+        "composite screen applies the pathway gate. Delaware treats spouses "
+        "as one owner (DSSM 20320.7.C), so their individual shares in the "
+        "marital unit are combined even when their income/resources are "
+        "budgeted separately. A person with no applicable equity interest "
+        "passes, and a resident spouse or child exception or a granted "
+        "hardship waiver passes regardless of the equity amount or "
+        "ownership share. The agricultural-land limit in the separate "
+        "annual is_medicaid_long_term_care_home_equity_eligible chassis is "
+        "not modeled here; that chassis applies the federal maximum in "
+        "every state, so it passes Texas, Delaware, or Florida equity "
+        "between the federal minimum and maximum that this screen bars "
+        "(follow-up: PolicyEngine/policyengine-us#9895)."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396p#f",
@@ -39,6 +42,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=17",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1350",
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3",
+        "https://www.state.nj.us/humanservices/dmahs/info/resources/medicaid/medcom/26/mc_26-01.pdf",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-712",
+        "https://hcpf.colorado.gov/2025-memo-series-communication",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -51,8 +57,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # From 2028, P.L. 119-21 section 71108 deems an indexed
         # non-agricultural amount above $1,000,000 equal to $1,000,000, so
         # the uprated federal minimum cannot exceed the federal maximum.
+        elects_federal_maximum = (
+            (state == states.WA) | (state == states.NJ) | (state == states.CO)
+        )
         home_equity_limit = where(
-            state == states.WA,
+            elects_federal_maximum,
             p.home_equity.limit,
             min_(p.home_equity.minimum_limit, p.home_equity.limit),
         )

@@ -1,0 +1,13 @@
+description: Florida sets the Institutional Care Program special income limit at this multiple of the individual Supplemental Security Income federal benefit rate under the Medicaid long-term services and supports program.
+values:
+  2026-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Florida Medicaid LTSS special income limit rate
+  reference:
+    - title: Fla. Admin. Code Ann. R. 65A-1.713 - SSI-Related Medicaid Income Eligibility Criteria
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-713
+    - title: Fla. Admin. Code Ann. R. 65A-1.716 - Income and Resource Criteria
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716

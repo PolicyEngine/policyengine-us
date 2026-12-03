@@ -19,8 +19,13 @@ class medicaid_ltss_financial_pathway(Variable):
         "long-term services and supports threshold screen. Every modeled "
         "route is SSI-related, so a person who is not aged, blind, or "
         "disabled is unmodeled (42 CFR 435.236; 42 CFR 435.1005). "
-        "Institutional pathways are modeled for Texas, Delaware, and "
-        "Washington. HCBS pathways are modeled only for Washington's "
+        "Institutional pathways are modeled for Texas, Delaware, Washington, "
+        "New Jersey, Florida, and Colorado. New Jersey, Florida, and Colorado "
+        "evaluate institutionalized applicants under individual budgets "
+        "(assistance unit size 1) through the 300% special income limit "
+        "(N.J.A.C. 10:71-5.6(c)5 Table B Row V; Fla. Admin. Code Ann. R. "
+        "65A-1.713(1)(d) and 65A-1.716(5)(b); 10 CCR 2505-10 § 8.100.7.A "
+        "and 8.100.7.C.2.a). HCBS pathways are modeled only for Washington's "
         "source-named COPES, New Freedom, and Residential Support waivers; "
         "their enabled flags exist for reform analysis, so the disabled "
         "branch is reform-only-reachable. All other states, settings, "
@@ -42,6 +47,10 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-515-1505",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-713",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716",
+        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -70,6 +79,12 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
+        individual_income_cap_institutional = (
+            institutional
+            & aged_blind_disabled
+            & ((state == states.NJ) | (state == states.FL) | (state == states.CO))
+            & (assistance_unit_size == 1)
+        )
         washington_modeled_setting = (
             (state == states.WA)
             & aged_blind_disabled
@@ -86,10 +101,12 @@ class medicaid_ltss_financial_pathway(Variable):
         return select(
             [
                 texas_or_delaware_institutional,
+                individual_income_cap_institutional,
                 washington_special_income,
                 washington_medically_needy,
             ],
             [
+                MedicaidLTSSFinancialPathway.SPECIAL_INCOME,
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,
                 MedicaidLTSSFinancialPathway.INSTITUTIONAL_MEDICALLY_NEEDY,

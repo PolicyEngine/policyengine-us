@@ -405,8 +405,8 @@ programs:
       derived from each person's gross receipts, deposit facts, and comprehensive
       countable-resource inventory; asset classification remains caller-supplied.
       The screen does not feed Medicaid eligibility, enrollment, or benefit
-      values, and states other than Texas, Delaware, and Washington are
-      unmodeled.
+      values, and states other than Texas, Delaware, Washington, New Jersey,
+      Florida, and Colorado are unmodeled.
     state_implementations:
       - state: TX
         status: partial
@@ -432,6 +432,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wa
         verified_years: "2026"
         notes: Institutional and COPES, New Freedom, and Residential Support waiver applicants without a spouse in the assistance unit, through the special income level or medically needy route.
+      - state: NJ
+        status: partial
+        name: New Jersey Medicaid LTSS financial screen
+        full_name: New Jersey Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nj
+        verified_years: "2026"
+        notes: Institutional 300% special income limit with QIT, federal-range CSRA, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: FL
+        status: partial
+        name: Florida Medicaid LTSS financial screen
+        full_name: Florida Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.fl
+        verified_years: "2026"
+        notes: Institutional Care Program 300% special income limit with QIT, flat federal-maximum CSRA, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: CO
+        status: partial
+        name: Colorado Medicaid LTSS financial screen
+        full_name: Colorado Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.co
+        verified_years: "2026"
+        notes: Institutional 300% special income limit with QIT, couple-resources-up-to-federal-maximum CSRA, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
 
   - id: chip
     name: CHIP
