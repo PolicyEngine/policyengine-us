@@ -1,3 +1,11 @@
+## [2.165.3] - 2026-12-03
+
+### Fixed
+
+- Use the July 1 one-person SNAP maximum for Minnesota Supplemental Aid housing assistance from July 2016 through June 2020 and half the July 1 individual federal SSI rate from July 2020.
+- Withheld the Texas SSI facility supplement when the federal community benefit rate continues during temporary institutionalization.
+
+
 ## [2.165.2] - 2026-12-03
 
 ### Fixed
