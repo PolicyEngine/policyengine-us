@@ -14,5 +14,8 @@ class ca_cdcc(Variable):
         p = parameters(period).gov.states.ca.tax.income.credits.child_dependent_care
         agi = tax_unit("adjusted_gross_income", period)
         federal_cdcc = add(tax_unit, period, p.input)
-        rate = p.rate.calc(agi)
+        # R&TC 17052.6(b) tiers include their upper limits ("$40,000 or
+        # less", "over $40,000 but not over $70,000"), so right=True keeps
+        # AGI equal to a threshold in the tier that ends there.
+        rate = p.rate.calc(agi, right=True)
         return federal_cdcc * rate
