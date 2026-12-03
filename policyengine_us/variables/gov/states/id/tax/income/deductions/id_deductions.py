@@ -15,7 +15,9 @@ class id_deductions(Variable):
 
     def formula(tax_unit, period, parameters):
         itm_ded = tax_unit("id_itemized_deductions", period)
-        std_ded = tax_unit("standard_deduction", period)
+        std_ded = tax_unit("standard_deduction", period) + tax_unit(
+            "charitable_deduction_for_non_itemizers", period
+        )
         itemizes = tax_unit("id_itemizes", period)
         # The election accounts for the associated health premium subtraction.
         # Qualified business income and Schedule 1-A deductions are separate.

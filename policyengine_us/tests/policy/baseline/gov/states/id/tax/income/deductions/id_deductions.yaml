@@ -1,0 +1,121 @@
+- name: Idaho 2026 single filer adds a cash gift to the standard deduction
+  period: 2026
+  # $16,100 + min($1,000 gift, $1,000 cap) = $17,100.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+  output:
+    id_deductions: 17_100
+
+- name: Idaho 2026 joint filers add cash gifts to the standard deduction
+  period: 2026
+  # $32,200 + min($1,000 + $1,000 in gifts, $2,000 cap) = $34,200.
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      spouse:
+        age: 39
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_spouse: true
+    tax_units:
+      return:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ID
+  output:
+    id_deductions: 34_200
+
+- name: Idaho 2026 single filer caps the cash gift deduction
+  period: 2026
+  # $16,100 + min($1,500 gift, $1,000 cap) = $17,100.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 1_500
+  output:
+    id_deductions: 17_100
+
+- name: Idaho 2026 single filer switches to the standard deduction with a gift
+  period: 2026
+  # With zero SALT and premium overlap, $16,100 < $16,500 < $16,100 + $1,000.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+    itemized_taxable_income_deductions: 16_500
+    id_salt_deduction: 0
+  output:
+    id_itemizes: false
+    id_deductions: 17_100
+
+- name: Idaho 2025 single filer takes the standard deduction with a gift
+  period: 2025
+  # $15,750 + $0 for non-itemizer cash gifts in 2025 = $15,750.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+  output:
+    id_deductions: 15_750
+
+- name: Idaho 2021 single filer caps the worksheet cash gift deduction
+  period: 2021
+  # $12,550 + min($400 gift, $300 worksheet cap) = $12,850.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 400
+  output:
+    id_deductions: 12_850
+
+- name: Idaho 2026 single filer saves 53 dollars in income tax with a gift
+  period: 2026
+  absolute_error_margin: 0.01
+  # Taxable income is $75,000 - $16,100 = $58,900 without the gift.
+  # The indexed zero-rate threshold is $4,811 x 2,125.365 / 2,077.121.
+  # ($58,900 - $4,922.7421) x 5.3% + $10 building tax - $155 credit = $2,715.79.
+  # The gift reduces taxable income by $1,000 and tax by $1,000 x 5.3% = $53.
+  input:
+    people:
+      without_gift:
+        age: 40
+        employment_income: 75_000
+      with_gift:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_000
+    tax_units:
+      return_without_gift:
+        members: [without_gift]
+        filing_status: SINGLE
+      return_with_gift:
+        members: [with_gift]
+        filing_status: SINGLE
+    households:
+      household_without_gift:
+        members: [without_gift]
+        state_code: ID
+      household_with_gift:
+        members: [with_gift]
+        state_code: ID
+  output:
+    id_income_tax: [2_715.79, 2_662.79]

@@ -26,6 +26,8 @@ class id_itemizes(Variable):
         # Form 39R allocates itemized medical deductions to health premiums first.
         overlap = min_(premiums, medical)
         itemized = tax_unit("id_itemized_deductions", period)
-        standard = tax_unit("standard_deduction", period)
+        standard = tax_unit("standard_deduction", period) + tax_unit(
+            "charitable_deduction_for_non_itemizers", period
+        )
         mandatory = tax_unit("separate_filer_itemizes", period)
         return mandatory | (itemized > standard + overlap)
