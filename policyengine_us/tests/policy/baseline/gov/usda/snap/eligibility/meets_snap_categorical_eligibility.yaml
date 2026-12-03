@@ -130,3 +130,26 @@
     tanf: 3_000
   output:
     meets_snap_categorical_eligibility: true
+
+- name: An authorized Kansas TANF unit keeps SNAP categorical eligibility
+  period: 2026-02
+  input:
+    people:
+      adult: {age: {2026: 30}, pension_income: {2026: 3600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family:
+        members: [adult, child]
+        takes_up_tanf_if_eligible: {2026: true}
+        is_tanf_enrolled: {2026-02: true}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2026: KS}
+        county_str: {2026: ALLEN_COUNTY_KS}
+  output:
+    # $309 - ($3,600 / 12) = $9. Authorization continues with $0 paid.
+    ks_tanf_eligible: true
+    ks_tanf: 0
+    tanf: {2026: 0}
+    meets_snap_categorical_eligibility: true
