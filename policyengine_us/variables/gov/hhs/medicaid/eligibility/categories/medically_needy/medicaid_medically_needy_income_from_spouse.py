@@ -5,8 +5,8 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
+    spouse_unearned_income_ssi_excludes,
 )
 
 
@@ -53,14 +53,9 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         )
         # SSI's amount leaves out the spouse's interest and dividends that SSI
         # excludes. A state that counts them counts the spouse's too.
-        excluded_by_ssi = person("is_ssi_ineligible_spouse", period) * (
-            unearned - person("ssi_unearned_income", period)
-        )
-        spouse_unearned = (
-            person("ssi_unearned_income_deemed_from_ineligible_spouse", period)
-            + _ssi_couple_total(person, period, excluded_by_ssi)
-            - excluded_by_ssi
-        )
+        spouse_unearned = person(
+            "ssi_unearned_income_deemed_from_ineligible_spouse", period
+        ) + spouse_unearned_income_ssi_excludes(person, period, unearned)
         alone = _apply_ssi_exclusions(earned, unearned, parameters, period)
         combined = _apply_ssi_exclusions(
             earned + spouse_earned, unearned + spouse_unearned, parameters, period

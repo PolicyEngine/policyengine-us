@@ -12,14 +12,14 @@
     # 16,930 + 56 - 12 x 20 = 16,746.
     medicaid_medically_needy_ssi_countable_income_monthly: 16_746
 
-- name: Case 2, Minnesota follows SSI and leaves interest out.
+- name: Case 2, Pennsylvania follows SSI and leaves interest out.
   period: 2026
   absolute_error_margin: 0.01
   input:
     age: 70
     social_security_retirement: 16_930
     taxable_interest_income: 56
-    state_code: MN
+    state_code: PA
   output:
     medicaid_medically_needy_ssi_countable_income_monthly: 16_690
 

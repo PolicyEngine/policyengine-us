@@ -1,6 +1,6 @@
 # A 70-year-old with $1,200 a month of Social Security, $1,000 of savings and $600 of
 # stock, each returning about 4% a year, within Connecticut's $1,600 asset limit.
-- name: Case 1, Connecticut counts the interest and dividends that SSI excludes.
+- name: Case 1, Connecticut, a 209(b) state, keeps the interest and dividends that SSI excludes.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -14,7 +14,7 @@
     # 14,400 + 40 + 25 (UPM 5050.21 A.1).
     medicaid_senior_or_disabled_unearned_income: 14_465
 
-- name: Case 2, Minnesota follows SSI and leaves interest and dividends out.
+- name: Case 2, Pennsylvania follows SSI and leaves interest and dividends out.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -22,6 +22,6 @@
     social_security_retirement: 14_400
     taxable_interest_income: 40
     qualified_dividend_income: 25
-    state_code: MN
+    state_code: PA
   output:
     medicaid_senior_or_disabled_unearned_income: 14_400

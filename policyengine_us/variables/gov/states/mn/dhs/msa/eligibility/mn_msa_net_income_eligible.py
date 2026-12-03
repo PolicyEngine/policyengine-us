@@ -45,17 +45,16 @@ class mn_msa_net_income_eligible(Variable):
         ssi_fbr = person("ssi_amount_if_eligible", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
         disregard = where(is_medicaid_facility, 0, p.general)
-        # Minn. Stat. 256D.435 subd. 4a gives MSA the income exclusions "used
-        # to determine benefits for Supplemental Security Income", so SSI's
-        # interest and dividend exclusion (42 U.S.C. 1382a(b)(23)) applies
-        # and ssi_unearned_income leaves them out. Combined Manual 0017.15.42
-        # counts them for MSA (candidate us-mn:msa-interest-and-dividends);
-        # mn_msa_gross_income, for the gross income test, keeps them.
+        # Combined Manual 0017.15.42 counts interest and dividends for MSA,
+        # so the amount before SSI's exclusion of them is read.
+        # NOTE: Minn. Stat. 256D.435 subd. 4a adopts SSI's income exclusions
+        # for MSA. Whether that reaches SSI's interest and dividend exclusion
+        # (20 CFR 416.1124(c)(22)) is unresolved; they stay counted.
         raw_unearned = add(
             person,
             period,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
@@ -87,7 +86,7 @@ class mn_msa_net_income_eligible(Variable):
             person,
             period.this_year,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],

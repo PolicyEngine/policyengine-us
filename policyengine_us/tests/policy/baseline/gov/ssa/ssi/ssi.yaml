@@ -75,3 +75,20 @@
     # 11,928 - 6,960 = 4,968. Counting the interest would give 4,896.
     uncapped_ssi: 4_968
     ssi: 4_968
+
+- name: An aged person whose only income is bank interest receives the full federal benefit rate.
+  # The household in issue 10079's reproduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    taxable_interest_income: 2_400
+    state_code: TX
+  output:
+    # 42 U.S.C. 1382a(b)(23) excludes the interest.
+    ssi_unearned_income: 0
+    # Programs that count interest read the amount before the exclusion.
+    ssi_gross_unearned_income: 2_400
+    ssi_countable_income: 0
+    # 994 x 12 = 11,928. Counting the interest would give 9,768.
+    ssi: 11_928

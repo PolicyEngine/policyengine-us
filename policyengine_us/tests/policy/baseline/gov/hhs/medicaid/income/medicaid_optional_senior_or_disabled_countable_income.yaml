@@ -1257,3 +1257,21 @@
     medicaid_optional_senior_or_disabled_countable_income: 10_242
     medicaid_optional_senior_or_disabled_income_limit: 10_214.40
     is_optional_senior_or_disabled_income_eligible: false
+
+# New Hampshire's household from the same review: $12,226 of Social Security and $52
+# of interest on $1,300 of savings. Monthly, 1,018.83 + 4.33 - 13 = 1,010.17, above
+# the 1,008 limit; without the interest 1,005.83 would be within it.
+- name: New Hampshire counts interest that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 12_226
+    bank_account_assets: 1_300
+    taxable_interest_income: 52
+    state_code: NH
+  output:
+    # 12,226 + 52 - 12 x 13 = 12,122.
+    medicaid_optional_senior_or_disabled_countable_income: 12_122
+    medicaid_optional_senior_or_disabled_income_limit: 12_096
+    is_optional_senior_or_disabled_income_eligible: false

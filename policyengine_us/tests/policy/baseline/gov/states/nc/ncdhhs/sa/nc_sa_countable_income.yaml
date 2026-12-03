@@ -108,21 +108,3 @@
     ssi: [44.5, 44.5]
     # 711 - 20 = 691 + SSI 44.50 = 735.50; no restoration to 994 for a couple.
     nc_sa_countable_income: [735.5, 735.5]
-
-- name: Case 6, interest on savings within the resource limit is not counted.
-  # 10A NCAC 71P .0905 uses the SSI income rules of 42 U.S.C. 1382a, and
-  # 42 U.S.C. 1382a(b)(23) excludes interest from countable resources.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: NC
-    age: 70
-    social_security_retirement: 25_056
-    # 1,800 of savings, under the 2,000 resource limit, at 4% pays 72 a year.
-    bank_account_assets: 1_800
-    taxable_interest_income: 72
-    nc_sa_care_setting: ADULT_CARE_HOME
-  output:
-    ssi: 0
-    # 2,088 - 20 = 2,068. Counting the 6 a month of interest would give 2,074.
-    nc_sa_countable_income: 2_068

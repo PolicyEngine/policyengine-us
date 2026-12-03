@@ -16,7 +16,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     label = "SSI countable income under the state's Medicaid income rules"
     unit = USD
     definition_period = MONTH
-    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A supplied ssi_countable_income is used as given."
+    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a Section 209(b) state keeps the person's own, and an eligible spouse's, interest and dividends, which SSI excludes. A supplied ssi_countable_income is used as given."
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.601",
         "https://www.law.cornell.edu/cfr/text/42/435.121",
