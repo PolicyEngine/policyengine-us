@@ -18,8 +18,6 @@ class me_tanf_earned_income_after_disregard_person(Variable):
         # Each individual who is employed is eligible for:
         # i. $108 flat deduction; and
         # ii. 50% disregard of remaining earnings
-        # NOTE: First 6 months of employment have higher disregards (100%/75%)
-        # that cannot be tracked in PolicyEngine
         p = parameters(period).gov.states.me.dhhs.tanf.earned_income
 
         gross_earned = person("tanf_gross_earned_income", period)

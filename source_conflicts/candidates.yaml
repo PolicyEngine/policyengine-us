@@ -7003,6 +7003,31 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-me:tanf-housing-step-disregard
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Maine exclude Step-disregarded earnings when it determines eligibility for the TANF housing allowance?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. § 3762(3)(B)(6) and (7-D)(a)–(b), PDF pages 3–4
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: manual
+    citation: 10-144 C.M.R. ch. 331, TANF Rule 120A, Chapter IV B(3)(f), PDF page 4
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=4
+  readings:
+    statute: Exclude earnings covered by the applied Step disregard from the housing allowance income test.
+    other: Calculate countable income for the housing allowance without the Step disregard.
+  example: With a $669 Step-one basic grant, $1,645 in wages, and $360 in rent, the statute pays $969 and the manual pays $669.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/income/earned/me_tanf_countable_earned_income.py
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/me_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11578
+  state: ruled
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
