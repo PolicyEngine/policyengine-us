@@ -1,0 +1,132 @@
+- name: Hawaii community care excludes children while domiciliary care I includes them
+  period: 2026-01
+  input:
+    people:
+      community_care_child:
+        age: 16
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      domiciliary_care_child:
+        age: 16
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        hi_oss_care_facility_type: DOMICILIARY_CARE_I
+    marital_units:
+      first:
+        members: [community_care_child]
+      second:
+        members: [domiciliary_care_child]
+    tax_units:
+      first:
+        members: [community_care_child]
+      second:
+        members: [domiciliary_care_child]
+    families:
+      first:
+        members: [community_care_child]
+      second:
+        members: [domiciliary_care_child]
+    spm_units:
+      first:
+        members: [community_care_child]
+      second:
+        members: [domiciliary_care_child]
+    households:
+      household:
+        members: [community_care_child, domiciliary_care_child]
+        state_code: HI
+  output:
+    is_ssi_eligible: [true, true]
+    hi_oss_living_arrangement: [NONE, DOMICILIARY_CARE_I]
+    hi_oss_eligible: [false, true]
+    # POMS SI SF01415.210 A and C and SI 01415.058 E.2.a.
+    # Code B excludes the child. Code H pays $829 - $0 = $829.
+    hi_oss: [0, 829]
+
+- name: Hawaii community care begins at age 18
+  period: 2026-01
+  input:
+    people:
+      younger:
+        age: 17
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      older:
+        age: 18
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        hi_oss_care_facility_type: COMMUNITY_CARE
+    marital_units:
+      first:
+        members: [younger]
+      second:
+        members: [older]
+    tax_units:
+      first:
+        members: [younger]
+      second:
+        members: [older]
+    households:
+      household:
+        members: [younger, older]
+        state_code: HI
+  output:
+    is_ssi_eligible: [true, true]
+    hi_oss_living_arrangement: [NONE, COMMUNITY_CARE]
+    hi_oss_eligible: [false, true]
+    # POMS SI SF01415.210 A and SI 01415.058 E.2.a.
+    # The 17-year-old gets $0. The 18-year-old gets $829 - $0 = $829.
+    hi_oss: [0, 829]
+
+- name: Hawaii classifies both spouses in domiciliary care II
+  period: 2025-10
+  input:
+    people:
+      first_spouse:
+        age:
+          2025: 70
+        hi_oss_care_facility_type: DOMICILIARY_CARE_II
+      second_spouse:
+        age:
+          2025: 68
+        hi_oss_care_facility_type: DOMICILIARY_CARE_II
+    marital_units:
+      couple:
+        members: [first_spouse, second_spouse]
+    tax_units:
+      couple:
+        members: [first_spouse, second_spouse]
+    households:
+      household:
+        members: [first_spouse, second_spouse]
+        state_code:
+          2025: HI
+  output:
+    # POMS SI 01415.058 E.1. Code I covers six or more residents.
+    hi_oss_living_arrangement: [DOMICILIARY_CARE_II, DOMICILIARY_CARE_II]
+
+- name: Hawaii classifies a resident with Medicaid paying most of the cost as institutional
+  period: 2026-01
+  input:
+    age: 70
+    state_code: HI
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    hi_oss_living_arrangement: MEDICAID_INSTITUTION
+    hi_oss_eligible: true
+    # POMS SI 01415.058 E.1 and E.2.a. Code D pays $45 - $0 = $45.
+    hi_oss: 45
+
+- name: Hawaii assigns no supplement to an adult outside qualifying care
+  period: 2026-01
+  input:
+    age: 70
+    state_code: HI
+  output:
+    hi_oss_living_arrangement: NONE
+    hi_oss_eligible: false
+    # The adult has no qualifying arrangement, so the supplement is $0.
+    hi_oss: 0
