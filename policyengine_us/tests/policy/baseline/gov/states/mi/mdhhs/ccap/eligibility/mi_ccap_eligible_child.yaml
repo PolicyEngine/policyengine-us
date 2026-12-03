@@ -194,3 +194,43 @@
   output:
     # Birth (age 0) is below the 13 age limit -> eligible
     mi_ccap_eligible_child: true
+
+- name: A sibling with no hours or bill does not qualify for payment.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # One of two age-eligible children has a positive bill ($30,000 / 12).
+    mi_ccap_eligible_child: [false, false, true, false]
