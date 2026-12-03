@@ -1,0 +1,1 @@
+Set by state whether Medicaid for aged, blind and disabled people counts the interest and dividends that SSI excludes: Connecticut, Hawaii, Illinois, Missouri and New Hampshire count them, and Minnesota, North Dakota and Virginia now follow SSI's exclusion.
