@@ -1,0 +1,13 @@
+description: Minnesota limits the weekly authorization for high-quality child care under the Child Care Assistance Program to children younger than this age.
+values:
+  2025-01-01: 6
+
+metadata:
+  unit: year
+  period: year
+  label: Minnesota CCAP high-quality weekly care age limit
+  reference:
+    - title: Minn. Stat. 142E.17, subd. 6 (weekly rate for high-quality care)
+      href: https://www.revisor.mn.gov/statutes/cite/142E.17#stat.142E.17.6
+    - title: Minnesota CCAP Policy Manual, Chapter 9.1.12 (Weekly Authorization to High Quality Providers)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CCAP_090112
