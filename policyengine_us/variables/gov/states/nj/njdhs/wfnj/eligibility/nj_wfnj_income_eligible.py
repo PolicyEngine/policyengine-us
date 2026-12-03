@@ -8,8 +8,8 @@ class nj_wfnj_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.NJ
     reference = (
-        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-1",
-        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-3",
+        # N.J.A.C. 10:90-3.1, 3.3 and 3.18, PDF pages 83, 86 and 124-125.
+        "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=83",
     )
 
     def formula(spm_unit, period, parameters):
@@ -17,7 +17,12 @@ class nj_wfnj_income_eligible(Variable):
         gross_income_eligible = spm_unit("nj_wfnj_gross_income_eligible", period)
         countable_income = spm_unit("nj_wfnj_countable_income", period)
         payment_levels = spm_unit("nj_wfnj_payment_levels", period)
-        countable_income_eligible = countable_income < payment_levels
+        lump_sum_ineligible = spm_unit(
+            "nj_wfnj_workers_compensation_lump_sum_ineligible", period
+        )
+        countable_income_eligible = (countable_income < payment_levels) & (
+            ~lump_sum_ineligible
+        )
 
         # Enrolled: countable income test only
         # Not enrolled: both gross income AND countable income tests
