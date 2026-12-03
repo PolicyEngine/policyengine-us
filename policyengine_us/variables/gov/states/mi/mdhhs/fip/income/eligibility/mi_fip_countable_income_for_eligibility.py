@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import (
+    countable_unearned_income,
+)
 
 
 class mi_fip_countable_income_for_eligibility(Variable):
@@ -13,11 +16,6 @@ class mi_fip_countable_income_for_eligibility(Variable):
     )
     defined_for = StateCode.MI
 
-    # BEM 520 Section C: Qualifying Income Test
-    # Line C9: "Enter the sum of line 7 and line 8"
-    # Line 7: Countable earned income (20% rate for initial eligibility)
-    # Line 8: All countable unearned income (gross, no deductions per BEM 503)
-    adds = [
-        "mi_fip_countable_earned_income_for_eligibility",
-        "tanf_gross_unearned_income",
-    ]
+    def formula(spm_unit, period, parameters):
+        earned = spm_unit("mi_fip_countable_earned_income_for_eligibility", period)
+        return earned + countable_unearned_income(spm_unit, period, parameters(period))

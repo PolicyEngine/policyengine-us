@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import (
+    group_earned_income,
+)
 
 
 class mi_fip_countable_earned_income_for_benefit(Variable):
@@ -13,7 +16,12 @@ class mi_fip_countable_earned_income_for_benefit(Variable):
     )
     defined_for = StateCode.MI
 
-    # BEM 518: "Apply this disregard separately to each program group member's
-    # earned income"
-    # Sum the per-person countable earned income across all household members
-    adds = ["mi_fip_earned_income_after_deductions_for_benefit_person"]
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mi.mdhhs.fip.income
+        return group_earned_income(
+            spm_unit,
+            period,
+            p,
+            "mi_fip_earned_income_after_deductions_for_benefit_person",
+            p.disregard.ongoing_rate,
+        )
