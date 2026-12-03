@@ -19301,6 +19301,69 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-ut:ccap-participation-tier-starts
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: What weekly hours start each Utah Child Care Assistance participation tier from October 2026?
+  sources:
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, needs test
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Table 5, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 13, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_13_-_Special_Needs_CC_Monthly_Tiered_Participation_Maximum.htm
+  readings:
+    manual-weekly: Section 620-1 starts the higher weekly tiers at 15, 23, and 32 hours for all providers.
+    converted-monthly: Using the section 620-1 multiplier of 4.3 and Table 5 monthly starts, 15 and 23 weekly hours are 64.5 and 98.9 monthly hours, below 64.7 and 99.4. At 32 weekly hours, 137.6 is also below the 138.4 monthly start. Table 13's licensed-center monthly ranges overlap at 98.4 to 99.3 hours.
+    table-weekly: Table 5 starts tier 2 at 15.1 for FFN and commercial preschool and at 15 otherwise. Tier 3 starts at 23 for licensed centers and 23.1 otherwise. Tier 4 starts at 32. Table 13 starts the higher weekly tiers at 15, 23, and 32.
+  example: An October 2026 two-year-old in FFN care at 15 weekly hours has a $165 cap under Table 5's weekly starts or a $254 cap under the general manual's weekly starts.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_hours.yaml
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: The model uses the provider-specific tables' weekly starts because its input is weekly. It extends the lower tier up to the next printed start and applies the separate monthly minimum under R986-700-702.
+- id: us-ut:ccap-participation-unit-cost
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+  question: Does the participation limit use exact approved hours at the regulatory unit cost or the agency's published tier schedule?
+  sources:
+  - kind: regulation
+    citation: Utah Administrative Code R986-700-713(3), PDF page 6
+    url: https://jobs.utah.gov/occ/provider/r986700.pdf#page=6
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, Participation Maximum
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Tables 5 and 13, monthly participation maximums
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 7, October 2026, computer hourly rate
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_7_-_Child_Care_Computer_Hourly_Rate_per_Participation_Unit.htm
+  readings:
+    regulation: Multiply the actual approved monthly hours by the maximum monthly local market rate divided by 137.6.
+    published-tiers: Section 620-1 instructs the eligibility system to select the tier for the approved hours and multiply a fixed participation unit by an hourly rate. Tables 5 and 13 publish the monthly results. Table 7's October 2026 hourly amount also differs from the regulatory divisor.
+  example: At 20 approved weekly hours the October 2026 standard licensed-center cap for a three-year-old is $516 in Table 5. The regulation's formula gives 20 times 4.3 times $900 divided by 137.6, or $562.50 before dropping cents. Its hourly rate rounded to cents is $6.54 versus $5.19 in Table 7.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_maximum.yaml
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/special_needs_maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: The model uses the monthly amounts DWS publishes for its eligibility system, subject to the local market limit. It does not model a separate exact-hours payment calculation.
 
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax
