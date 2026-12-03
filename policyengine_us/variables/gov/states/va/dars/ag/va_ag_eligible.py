@@ -26,8 +26,12 @@ class va_ag_eligible(Variable):
             == 2
         )
         resources = person("ssi_countable_resources", period.this_year)
-        resources = where(
-            joint, state_couple_total(person, period.this_year, resources), resources
+        resources = round_to_cents(
+            where(
+                joint,
+                state_couple_total(person, period.this_year, resources),
+                resources,
+            )
         )
         limits = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)

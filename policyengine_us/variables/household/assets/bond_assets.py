@@ -16,3 +16,8 @@ class bond_assets(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501140240",
         "https://secure.ssa.gov/poms.nsf/lnx/0501140250",
     )
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Higher resource limits can distinguish cents lost in float32.
+        self.dtype = np.dtype(np.float64)

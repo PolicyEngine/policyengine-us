@@ -145,3 +145,27 @@
   output:
     # Budget unit size 2 selects the $3,000 couple limit, so $2,500 is eligible.
     ca_sf_caap_personal_property_eligible: true
+
+- name: A single applicant's accounts at the limit pass
+  period: 2026-01
+  input:
+    county_str: SAN_FRANCISCO_COUNTY_CA
+    age: 40
+    immigration_status: CITIZEN
+    bank_account_assets: 1157.81
+    stock_assets: 285.17
+    bond_assets: 557.02
+  output:
+    ca_sf_caap_personal_property_eligible: true
+
+- name: A single applicant's accounts a cent over the limit fail
+  period: 2026-01
+  input:
+    county_str: SAN_FRANCISCO_COUNTY_CA
+    age: 40
+    immigration_status: CITIZEN
+    bank_account_assets: 1157.81
+    stock_assets: 285.17
+    bond_assets: 557.03
+  output:
+    ca_sf_caap_personal_property_eligible: false

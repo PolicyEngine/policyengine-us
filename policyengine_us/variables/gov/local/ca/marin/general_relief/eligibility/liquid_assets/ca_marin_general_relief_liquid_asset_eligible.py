@@ -15,4 +15,4 @@ class ca_marin_general_relief_liquid_asset_eligible(Variable):
         # dividing the balance across months.
         cash = spm_unit("spm_unit_cash_assets", period.this_year)
         limit = spm_unit("ca_marin_general_relief_liquid_asset_limit", period)
-        return cash <= limit
+        return round_to_cents(cash) <= limit

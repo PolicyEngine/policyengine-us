@@ -156,6 +156,61 @@
     is_snap_eligible: false
     snap: 0
 
+# 4,338.99 + 609.03 + 51.98 = 5,000. The ordinary 3,000 cap applies in July.
+- name: Idaho household at the BBCE resource limit loses SNAP eligibility in July
+  period: 2026
+  input:
+    state_code: ID
+    age: 30
+    is_snap_excluded_member:
+      2026-06: false
+      2026-07: false
+    bank_account_assets: 4_338.99
+    stock_assets: 609.03
+    bond_assets: 51.98
+  output:
+    is_tanf_non_cash_eligible:
+      2026-06: true
+      2026-07: false
+    meets_snap_asset_test:
+      2026-06: false
+      2026-07: false
+    is_snap_eligible:
+      2026-06: true
+      2026-07: false
+
+# 3,000.00 equals the ordinary SNAP limit after Idaho ends BBCE.
+- name: Idaho household at the ordinary resource limit qualifies in July
+  period: 2026-07
+  input:
+    state_code:
+      2026: ID
+    age:
+      2026: 30
+    is_snap_excluded_member: false
+    bank_account_assets:
+      2026: 3_000
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: true
+    is_snap_eligible: true
+
+# 3,000.01 exceeds the ordinary SNAP limit after Idaho ends BBCE.
+- name: Idaho household a cent above the ordinary resource limit fails in July
+  period: 2026-07
+  input:
+    state_code:
+      2026: ID
+    age:
+      2026: 30
+    is_snap_excluded_member: false
+    bank_account_assets:
+      2026: 3_000.01
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: false
+    is_snap_eligible: false
+
 - name: Colorado person aged 70 under 200% of the poverty level with net income above the limit is eligible in January 2024.
   period: 2024-01
   input:

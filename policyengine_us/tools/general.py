@@ -8,10 +8,99 @@ from policyengine_us.tools.period_branch import (
     get_override_branch,
 )
 from pathlib import Path
+from fractions import Fraction
 import pandas as pd
 from policyengine_us.typing import Formula
 
 USD = "currency-USD"
+
+
+def round_to_cents(amount):
+    """Round a dollar amount to whole cents, as a float64 array.
+
+    Inputs are stored as float32, which holds most cent amounts only
+    approximately. A sum of several of them can land a fraction of a cent
+    above or below the whole-cent total they represent: three balances
+    entered as 178.57, 1,547.79 and 273.64 add to 2,000.0001 in float32.
+    Rounding the sum before an exact-limit comparison compares the total the
+    inputs represent, so a split of a total among accounts or people passes
+    or fails the limit as the total does.
+    """
+    return np.round(np.asarray(amount, dtype=np.float64), 2)
+
+
+def has_whole_cents(amount):
+    """Check whether each stored value represents a whole number of cents."""
+    amount = np.asarray(amount)
+    return amount == round_to_cents(amount).astype(amount.dtype)
+
+
+def meets_limit_with_share(own, excess, divisor, limit):
+    """Compare own resources plus an exact share of parental excess with a limit.
+
+    Own resources, excess and any finite limit use whole cents. The share can
+    include fractions of a cent. With float64, 2,048.30 minus 2,000 gives
+    48.30000000000018. Adding one third of that to 1,983.90 gives
+    2,000.0000000000002. Compare divisor × own + excess with divisor × limit
+    in integer cents.
+
+    Positive infinity accepts every share. Negative infinity and NaN reject
+    every share.
+    """
+    own_cents = np.rint(np.asarray(own, dtype=np.float64) * 100).astype(np.int64)
+    excess_cents = np.rint(np.asarray(excess, dtype=np.float64) * 100).astype(np.int64)
+    limit = np.asarray(limit, dtype=np.float64)
+    finite = np.isfinite(limit)
+    finite_limits = np.where(finite, limit, 0)
+    limit_cents = np.rint(finite_limits * 100).astype(np.int64)
+    divisor = np.asarray(divisor).astype(np.int64)
+    within_limit = excess_cents <= divisor * (limit_cents - own_cents)
+    return np.where(finite, within_limit, np.isposinf(limit))
+
+
+def decimal_resource_difference(amount, deducted):
+    """Subtract decimal amounts exactly for fractional-cent resource reforms."""
+    return np.array(
+        [
+            Fraction(str(left)) - Fraction(str(right))
+            for left, right in zip(amount, deducted)
+        ],
+        dtype=object,
+    )
+
+
+def meets_limit_after_deeming(own, deemed, limit):
+    """Compare an unrounded parental share with the remaining resource limit."""
+    with np.errstate(invalid="ignore"):
+        own, limit = np.broadcast_arrays(own, limit)
+        finite = np.isfinite(own) & np.isfinite(limit)
+        whole_cent_limit = has_whole_cents(limit)
+        difference = limit - own
+        remaining = np.where(whole_cent_limit, round_to_cents(difference), difference)
+        fractional = finite & ~whole_cent_limit
+        if np.any(fractional):
+            remaining[fractional] = decimal_resource_difference(
+                limit[fractional], own[fractional]
+            )
+        return np.where(finite, deemed <= remaining, own + deemed <= limit)
+
+
+def float32_at_most(amount):
+    """The largest float32 at or below each amount.
+
+    Float variables are stored as float32, and the nearest float32 can lie
+    above the amount: a share of 100.01 is stored as 100.010002, so own
+    resources of 1,899.99 plus that share exceed a 2,000 limit that the
+    exact total meets. Storing the float32 at or below the amount never
+    fails a total that meets the limit. A total over a whole-cent limit
+    exceeds it by at least a cent divided by the share's divisor, which is
+    more than float32's step for any share below 2**11 dollars and divisor
+    below 80, so there the comparison stays exact both ways.
+    """
+    amount = np.asarray(amount, dtype=np.float64)
+    nearest = amount.astype(np.float32)
+    below = np.nextafter(nearest, np.float32(-np.inf))
+    return np.where(nearest.astype(np.float64) > amount, below, nearest)
 
 
 def has_input_for_period(simulation, variable, period):

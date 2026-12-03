@@ -16,4 +16,11 @@ class ca_smc_general_assistance_property_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.ca.smc.general_assistance.property
         countable = spm_unit("ca_smc_general_assistance_countable_property", period)
-        return countable < p.limit
+        vehicle_value = spm_unit(
+            "ca_smc_general_assistance_countable_vehicle_value", period
+        )
+        # Keep fractions of a cent from the average vehicle value.
+        return (
+            where(has_whole_cents(vehicle_value), round_to_cents(countable), countable)
+            < p.limit
+        )

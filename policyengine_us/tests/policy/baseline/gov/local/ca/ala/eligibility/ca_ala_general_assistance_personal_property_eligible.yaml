@@ -13,3 +13,39 @@
     in_ala: true
   output:
     ca_ala_general_assistance_personal_property_eligible: false
+
+- name: Two people's property values at the limit pass
+  period: 2026-01
+  input:
+    people:
+      person1:
+        personal_property: 260.1
+      person2:
+        personal_property: 739.9
+    households:
+      home:
+        members: [person1, person2]
+        in_ala: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_ala_general_assistance_personal_property_eligible: true
+
+- name: Two people's property values a cent over the limit fail
+  period: 2026-01
+  input:
+    people:
+      person1:
+        personal_property: 260.1
+      person2:
+        personal_property: 739.91
+    households:
+      home:
+        members: [person1, person2]
+        in_ala: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_ala_general_assistance_personal_property_eligible: false

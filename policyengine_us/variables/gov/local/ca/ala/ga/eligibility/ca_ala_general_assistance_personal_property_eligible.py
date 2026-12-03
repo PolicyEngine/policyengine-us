@@ -12,4 +12,4 @@ class ca_ala_general_assistance_personal_property_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.ca.ala.general_assistance.personal_property
         personal_property = add(spm_unit, period.this_year, ["personal_property"])
-        return personal_property <= p.limit
+        return round_to_cents(personal_property) <= p.limit

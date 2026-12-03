@@ -70,10 +70,9 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
             & ~person("is_in_foster_care", month)
         )
         # Inputs are stored as float32, so compare whole cents with the limit.
-        assets = np.round(
+        assets = round_to_cents(
             person.marital_unit.sum(personal_assets)
             + where(deems_parents, parental_resources, 0),
-            2,
         )
 
         # Maine excludes savings up to a set amount (22 M.R.S. § 3174-AA(2)).

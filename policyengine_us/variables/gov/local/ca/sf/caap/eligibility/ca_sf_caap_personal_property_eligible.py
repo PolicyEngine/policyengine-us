@@ -21,4 +21,4 @@ class ca_sf_caap_personal_property_eligible(Variable):
         # reserves; units of 3+ apply the 2-person limit. Title 22 Section 50420
         # scales further for larger units, but we don't track that at the moment.
         limit = where(budget_unit_size >= 2, p.couple, p.single)
-        return cash_assets <= limit
+        return round_to_cents(cash_assets) <= limit

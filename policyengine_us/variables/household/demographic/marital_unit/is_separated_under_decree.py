@@ -12,9 +12,9 @@ class is_separated_under_decree(Variable):
     does not count.
     Defaults to false because survey data cannot tell a decree from an
     informal separation, so is_separated alone keeps the married reading
-    for the EITC. Only the EITC marital test (IRC 32(d)) and New Jersey's
-    separate-filer rule read this input, and the federal test reads it only
-    from 2021. Filing status and other rules do not read it yet.
+    for the EITC. The EITC marital test (IRC 32(d)) reads this input from
+    2021. New Jersey's separate-filer rule and Colorado's Old Age Pension
+    resource test also read it.
     """
     definition_period = YEAR
     default_value = False

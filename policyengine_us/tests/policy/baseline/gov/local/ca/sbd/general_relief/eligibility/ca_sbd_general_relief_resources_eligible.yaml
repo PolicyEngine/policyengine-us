@@ -248,3 +248,99 @@
   output:
     # 50 <= 50 regardless of unit size.
     ca_sbd_general_relief_resources_eligible: true
+
+- name: Three accounts at the limit pass
+  period: 2026-01
+  input:
+    in_sbd: true
+    bank_account_assets: 38.49
+    stock_assets: 0.37
+    bond_assets: 11.14
+  output:
+    ca_sbd_general_relief_resources_eligible: true
+
+- name: Three accounts a cent over the limit fail
+  period: 2026-01
+  input:
+    in_sbd: true
+    bank_account_assets: 38.49
+    stock_assets: 0.37
+    bond_assets: 11.15
+  output:
+    ca_sbd_general_relief_resources_eligible: false
+
+- name: Cash and personal property at the limit pass
+  period: 2026-01
+  input:
+    people:
+      person1:
+        bank_account_assets: 38.79
+        personal_property: 128.82
+      person2:
+        personal_property: 332.39
+    households:
+      home:
+        members: [person1, person2]
+        in_sbd: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_sbd_general_relief_resources_eligible: true
+
+- name: Cash and personal property a cent over the limit fail
+  period: 2026-01
+  input:
+    people:
+      person1:
+        bank_account_assets: 38.79
+        personal_property: 128.82
+      person2:
+        personal_property: 332.4
+    households:
+      home:
+        members: [person1, person2]
+        in_sbd: true
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_sbd_general_relief_resources_eligible: false
+
+- name: Two shares of assessed real property at the limit pass
+  period: 2026-01
+  input:
+    people:
+      person1:
+        primary_residence_value: 25763.47
+      person2:
+        primary_residence_value: 6236.53
+    households:
+      home:
+        members: [person1, person2]
+        in_sbd: true
+        state_code: CA
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_sbd_general_relief_resources_eligible: true
+
+- name: Two shares of assessed real property a cent over the limit fail
+  period: 2026-01
+  input:
+    people:
+      person1:
+        primary_residence_value: 25763.47
+      person2:
+        primary_residence_value: 6236.54
+    households:
+      home:
+        members: [person1, person2]
+        in_sbd: true
+        state_code: CA
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    ca_sbd_general_relief_resources_eligible: false

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ssa.oap._spouses import (
     co_oap_couple_total,
+    co_oap_has_separation_decree,
 )
 from policyengine_us.variables.gov.states.co.ssa.oap._precision import (
     cents,
@@ -22,7 +23,10 @@ class co_oap_deemed_income(Variable):
         p = parameters(period).gov.states.co.ssa.oap
         # 3.534(C): no income is deemed from a spouse who receives Adult
         # Financial, SSI or Medicaid with income within the OAP limit.
-        deemable = ~person("co_oap_deeming_exempt", period)
+        year = period.this_year
+        # Section 3.520.63(D) treats legally separated clients as unmarried.
+        separated = co_oap_has_separation_decree(person, year)
+        deemable = ~(person("co_oap_deeming_exempt", period) | separated)
         # Monthly amounts in cents, SSI as SSA pays it (see _precision.py).
         ssi = ssi_paid(person("ssi", period))
         earned = cents(person("ssi_earned_income", period)) * deemable
@@ -53,7 +57,6 @@ class co_oap_deemed_income(Variable):
         # 3.520.786's exemptions apply to the client, spouse and sponsor, not
         # the child, so the child's gross income counts, child support and SSI
         # included, with no source below zero.
-        year = period.this_year
         tanf_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         age_limit = where(
             person("is_in_secondary_school", year),

@@ -44,8 +44,10 @@ class ia_ssa_eligible(Variable):
             state_couple_total(person, period.this_year, resource),
             _ssi_couple_total(person, period.this_year, resource),
         )
-        resource = where(couple, combined, resource)
-        resource = resource + person("ia_ssa_resources_deemed_from_parents", period)
+        # Round summed balances to cents and add the exact parental share.
+        resource = round_to_cents(where(couple, combined, resource)) + person(
+            "ia_ssa_resources_deemed_from_parents", period
+        )
         # 6-B Resources prints "$2,000 for an individual" and "$3,000 for a
         # married couple living together" under 20 CFR 416.1202; these equal
         # the SSI limits of 20 CFR 416.1205, so the federal parameters are used
