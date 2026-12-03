@@ -2163,3 +2163,155 @@
     medicaid_ltss_qit_adjusted_earned_income: [0, 1000, 0, 800]
     medicaid_ltss_qit_adjusted_needs_based_income: [0, 0, 500, 200]
     medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED, UNMODELED, SPECIAL_INCOME]
+
+- name: Case 46, New Jersey, Florida, and Colorado enforce the $2,982 inclusive cap, FL interest exclusion, NJ entire-source QIT, and CO unearned-only regional QIT and LTCI exclusions.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nj_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      nj_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_983
+      nj_qit_entire_source:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_500
+      fl_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      fl_interest_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_985
+        medicaid_ltss_interest_income: 5
+      fl_qit:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 518
+      co_earned_qit_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_000
+        medicaid_ltss_earned_income_deposited_to_qit: 18
+      co_r3_at_ceiling_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_780.17
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_000
+      co_r3_below_ceiling_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_780.16
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_000
+      co_r1_denver_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 8_500
+      co_r1_denver_at_ceiling_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_522.44
+        medicaid_ltss_unearned_income_deposited_to_qit: 9_000
+      co_ltci_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_long_term_care_insurance_income: 100
+    marital_units:
+      m1: {members: [nj_at]}
+      m2: {members: [nj_over]}
+      m3: {members: [nj_qit_entire_source]}
+      m4: {members: [fl_at]}
+      m5: {members: [fl_interest_excluded]}
+      m6: {members: [fl_qit]}
+      m7: {members: [co_earned_qit_rejected]}
+      m8: {members: [co_r3_at_ceiling_rejected]}
+      m9: {members: [co_r3_below_ceiling_passes]}
+      m10: {members: [co_r1_denver_passes]}
+      m11: {members: [co_r1_denver_at_ceiling_rejected]}
+      m12: {members: [co_ltci_excluded]}
+    households:
+      h_nj:
+        members: [nj_at, nj_over, nj_qit_entire_source]
+        state_code: {2026: NJ}
+      h_fl:
+        members: [fl_at, fl_interest_excluded, fl_qit]
+        state_code: {2026: FL}
+      h_co_r3:
+        members:
+          [
+            co_earned_qit_rejected,
+            co_r3_at_ceiling_rejected,
+            co_r3_below_ceiling_passes,
+            co_ltci_excluded,
+          ]
+        state_code: {2026: CO}
+        county: {2026: EL_PASO_COUNTY_CO}
+      h_co_r1:
+        members: [co_r1_denver_passes, co_r1_denver_at_ceiling_rejected]
+        state_code: {2026: CO}
+        county: {2026: DENVER_COUNTY_CO}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_982,
+        2_983,
+        2_000,
+        2_982,
+        2_980,
+        2_982,
+        3_000,
+        9_780.17,
+        2_780.16,
+        2_500,
+        11_522.44,
+        2_900,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+      ]

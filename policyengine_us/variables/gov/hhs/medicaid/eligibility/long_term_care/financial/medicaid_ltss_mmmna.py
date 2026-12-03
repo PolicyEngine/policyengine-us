@@ -15,7 +15,8 @@ class medicaid_ltss_mmmna(Variable):
         "J-7200). Delaware, New Jersey (N.J.A.C. 10:71-5.7(c); DMAHS "
         "Medicaid Communication No. 26-05), Florida (Fla. Admin. Code Ann. "
         "R. 65A-1.716(5)(c)2-5), and Colorado (10 CCR 2505-10 § 8.100.7.Q) "
-        "use the federal minimum and shelter threshold, "
+        "use the federal statutory arithmetic (150% FPL minimum and 30% "
+        "shelter threshold under 42 USC 1396r-5(d)(3)), "
         "while Washington uses its published state standards under WAC "
         "182-513-1385(2). The allowance adds allowable community-spouse "
         "shelter expenses above the shelter threshold to the minimum in "
@@ -48,9 +49,10 @@ class medicaid_ltss_mmmna(Variable):
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3",
         "https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260701.pdf#page=3",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-7",
-        "https://www.state.nj.us/humanservices/dmahs/info/resources/medicaid/medcom/26/mc_26-05.pdf",
-        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716",
-        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
+        "https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-05_Community_Spousal_Maintenance_Updates.pdf#page=1",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
+        "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5",
     )
 
     def formula_2026_01_01(person, period, parameters):

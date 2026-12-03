@@ -20,11 +20,16 @@ class medicaid_ltss_individual_countable_income(Variable):
         "WAC 182-513-1340 source exclusions before the SIL comparison "
         "and income budget. Texas uses income remaining outside the "
         "qualified income trust, excluding qualifying interest and dividends "
-        "under MEPD E-3331.1 and E-3331.2. New Jersey (N.J.A.C. 10:71-5.6(d)1), "
-        "Florida (Fla. Admin. Code Ann. R. 65A-1.713(2)(e) and (5)(b)1), and "
-        "Colorado (10 CCR 2505-10 § 8.100.7.A.1) evaluate gross income "
-        "remaining outside the qualified income trust without SSI income "
-        "exclusions."
+        "under MEPD E-3331.1 and E-3331.2. New Jersey evaluates gross income "
+        "remaining outside a qualified income trust without N.J.A.C. "
+        "10:71-5.3 exclusions (N.J.A.C. 10:71-5.6(d)1). Florida evaluates "
+        "gross income remaining outside a qualified income trust after "
+        "excluding interest and dividends on countable and federally "
+        "excluded resources (Fla. Admin. Code Ann. R. 65A-1.713(2)(e); "
+        "DCF ESS §1840.1000). Colorado evaluates gross income remaining "
+        "outside a valid Income Trust without SSI exclusions, excluding "
+        "long-term care insurance benefit receipts (10 CCR 2505-10 "
+        "§ 8.100.7.A.1 and § 8.100.7.C.3)."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -35,8 +40,9 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
-        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-713",
-        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713",
+        "https://ffic.myflfamilies.com/manual/1830.pdf#page=35",
+        "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -73,8 +79,17 @@ class medicaid_ltss_individual_countable_income(Variable):
         texas_excluded = person(
             "tx_medicaid_ltss_excluded_interest_and_dividends", period
         )
+        florida_excluded = person("fl_medicaid_ltss_excluded_income", period)
+        colorado_excluded = person("co_medicaid_ltss_excluded_income", period)
         return where(
             state == state.possible_values.DE,
             delaware_budget,
-            max_(gross - washington_excluded - texas_excluded, 0),
+            max_(
+                gross
+                - washington_excluded
+                - texas_excluded
+                - florida_excluded
+                - colorado_excluded,
+                0,
+            ),
         )

@@ -7,7 +7,11 @@ metadata:
   period: year
   label: Florida Medicaid LTSS special income limit rate
   reference:
+    - title: Fla. Stat. § 409.904(3) - Optional payments for eligible persons
+      href: https://www.flsenate.gov/Laws/Statutes/2025/409.904
     - title: Fla. Admin. Code Ann. R. 65A-1.713 - SSI-Related Medicaid Income Eligibility Criteria
-      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-713
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713
     - title: Fla. Admin. Code Ann. R. 65A-1.716 - Income and Resource Criteria
-      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-r-65A-1-716
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716
+    - title: Florida DCF ESS Policy Manual Appendix A-9 - SSI-Related Programs Financial Eligibility Standards
+      href: https://ffic.myflfamilies.com/manual/essfiles/30451.pdf

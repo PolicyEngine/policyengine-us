@@ -22,7 +22,14 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "Washington covers nursing facility services for the medically "
         "needy, so 42 USC 1396p(d)(4)(B)(iii) gives it no qualified income "
         "trust exception. WAC 182-513-1340 lists no trust deposit among "
-        "its exclusions, so deposits leave Washington income unchanged."
+        "its exclusions, so deposits leave Washington income unchanged. "
+        "New Jersey excludes valid Qualified Income Trust deposits under "
+        "its approved State Plan Amendment and Medicaid Communication "
+        "No. 14-15 (which requires depositing an entire income source "
+        "rather than splitting a single source). Colorado invalidates "
+        "Income Trust deposits when pre-trust gross income equals or "
+        "exceeds the county's regional private-pay nursing facility cost "
+        "ceiling under C.R.S. § 15-14-412.7(3) and HCPF OM 25-073."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -30,6 +37,9 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
+        "https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2014/14-15_Qualified_Income_Trust.pdf#page=1",
+        "https://olls.info/crs/crs2026-title-15.htm",
+        "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=3",
     )
 
     def formula(person, period, parameters):
@@ -56,9 +66,12 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         invalid_opening_deposit = person(
             "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
         )
+        co_invalid_trust = person("co_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
         return where(
-            invalid_opening_deposit | (state == state.possible_values.WA),
+            invalid_opening_deposit
+            | co_invalid_trust
+            | (state == state.possible_values.WA),
             income,
             max_(income - deposits - additional_exclusion, 0),
         )
