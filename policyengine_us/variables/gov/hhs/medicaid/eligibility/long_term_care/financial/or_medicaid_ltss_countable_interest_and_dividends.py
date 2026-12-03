@@ -20,5 +20,5 @@ class or_medicaid_ltss_countable_interest_and_dividends(Variable):
     )
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0030",
-        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0108",
+        "https://www.oregon.gov/odhs/rules-policy/ssprules/ssp-31-2026.pdf#page=21",
     )

@@ -2243,7 +2243,7 @@
     medicaid_ltss_csra: [100_000, 0, 157_920, 0]
     medicaid_ltss_csra_resource_eligible: [true, true, false, false]
 
-- name: Case 37, Ohio, Oregon, and Alabama CSRA (including Oregon most-recent readmission snapshot) and continuing transfer windows.
+- name: Case 37, Ohio, Oregon, and Alabama CSRA (first-period snapshot, Oregon annuity CSRA, spousal refusal, active and expired transfer windows).
   period: 2026-01
   input:
     people:
@@ -2257,6 +2257,19 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
         medicaid_ltss_individual_countable_resources: 2_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 100_000
+      oh_spousal_refusal_passes:
+        # OAC 5160:1-6-04(E)(6) / 42 USC 1396r-5(c)(3): applicant with $2,000
+        # own resources and refusing spouse with $200,000 passes on support assignment.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 202_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 200_000
       oh_continuing_transfer:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2267,7 +2280,21 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
         medicaid_ltss_individual_countable_resources: 102_000
         medicaid_ltss_csra_resources_awaiting_transfer: 100_000
-      or_readmission_most_recent:
+      oh_expired_transfer_fails:
+        # After Ohio's 12-month transfer period expires, awaiting_transfer is 0
+        # and untransferred applicant-held resources fail the $2,000 limit.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 0
+      or_first_period_snapshot:
+        # 42 USC 1396r-5(c), (f) first-period snapshot ($200,000 -> $100,000 CSRA)
+        # passes $82,000 current combined resources.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2275,10 +2302,23 @@
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
-        or_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization: 120_000
         medicaid_ltss_individual_countable_resources: 2_000
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: 60_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 80_000
+      or_annuity_csra_passes:
+        # OAR 461-160-0580(2)(c)(D), (2)(f)(D): $60,000 qualifying annuity cost
+        # overrides $32,532 ordinary floor and passes $50,000 current resources.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
+        or_medicaid_ltss_csra_annuity_amount: 60_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 48_000
       or_continuing_transfer:
+        # Active 90-day (or good-cause extended) transfer window with intent to transfer.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2288,6 +2328,17 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 120_000
         medicaid_ltss_individual_countable_resources: 62_000
         medicaid_ltss_csra_resources_awaiting_transfer: 60_000
+      or_expired_transfer_fails:
+        # After Oregon's 90-day transfer window expires, untransferred resources fail.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 120_000
+        medicaid_ltss_individual_countable_resources: 62_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 0
       al_initial_floor:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2308,23 +2359,70 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
         medicaid_ltss_individual_countable_resources: 102_000
         medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+      al_expired_transfer_fails:
+        # After Alabama's 12-month transfer period expires, untransferred resources fail.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 0
     marital_units:
       m1: {members: [oh_initial_csra]}
-      m2: {members: [oh_continuing_transfer]}
-      m3: {members: [or_readmission_most_recent]}
-      m4: {members: [or_continuing_transfer]}
-      m5: {members: [al_initial_floor]}
-      m6: {members: [al_continuing_transfer]}
+      m2: {members: [oh_spousal_refusal_passes]}
+      m3: {members: [oh_continuing_transfer]}
+      m4: {members: [oh_expired_transfer_fails]}
+      m5: {members: [or_first_period_snapshot]}
+      m6: {members: [or_annuity_csra_passes]}
+      m7: {members: [or_continuing_transfer]}
+      m8: {members: [or_expired_transfer_fails]}
+      m9: {members: [al_initial_floor]}
+      m10: {members: [al_continuing_transfer]}
+      m11: {members: [al_expired_transfer_fails]}
     households:
       h_oh:
-        members: [oh_initial_csra, oh_continuing_transfer]
+        members:
+          [
+            oh_initial_csra,
+            oh_spousal_refusal_passes,
+            oh_continuing_transfer,
+            oh_expired_transfer_fails,
+          ]
         state_code: {2026: OH}
       h_or:
-        members: [or_readmission_most_recent, or_continuing_transfer]
+        members:
+          [
+            or_first_period_snapshot,
+            or_annuity_csra_passes,
+            or_continuing_transfer,
+            or_expired_transfer_fails,
+          ]
         state_code: {2026: OR}
       h_al:
-        members: [al_initial_floor, al_continuing_transfer]
+        members:
+          [
+            al_initial_floor,
+            al_continuing_transfer,
+            al_expired_transfer_fails,
+          ]
         state_code: {2026: AL}
   output:
-    medicaid_ltss_csra: [100_000, 100_000, 60_000, 60_000, 32_532, 100_000]
-    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, true]
+    medicaid_ltss_csra:
+      [
+        100_000,
+        101_000,
+        100_000,
+        100_000,
+        100_000,
+        60_000,
+        60_000,
+        60_000,
+        32_532,
+        100_000,
+        100_000,
+      ]
+    medicaid_ltss_csra_resource_eligible:
+      [true, true, true, false, true, true, true, false, true, true, false]

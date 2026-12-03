@@ -462,18 +462,20 @@
   output:
     medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.5]
 
-- name: Case 12, Ohio, Oregon, and Alabama federal-formula MMMNA in July 2026.
+- name: Case 12, Ohio (with whole-dollar shelter rounding), Oregon, and Alabama federal-formula MMMNA in July 2026.
   period: 2026-07
   absolute_error_margin: 0.01
   input:
     people:
       oh_spouse:
+        # OAC 5160:1-6-07(I)(4)(a)(i)(a): $1,000.90 rounds down to $1,000 before
+        # subtracting $811.50 shelter threshold -> $2,705 + $188.50 = $2,893.50.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: true
-        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000.90
       or_spouse:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}

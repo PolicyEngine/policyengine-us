@@ -21,7 +21,7 @@ class or_medicaid_ltss_excluded_income(Variable):
     )
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0030",
-        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0108",
+        "https://www.oregon.gov/odhs/rules-policy/ssprules/ssp-31-2026.pdf#page=21",
     )
 
     def formula_2026_01_01(person, period, parameters):

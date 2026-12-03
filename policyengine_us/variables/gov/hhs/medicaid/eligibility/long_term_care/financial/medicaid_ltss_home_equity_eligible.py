@@ -27,7 +27,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "pre-January 1, 2006 under OAR 461-145-0220(2)(a)) are unmodeled. "
         "Oregon also exempts homes occupied by a dependent relative under "
         "OAR 461-145-0220(2)(a)(B)(i) "
-        "(or_medicaid_ltss_home_occupied_by_dependent_relative). "
+        "(or_medicaid_ltss_home_occupied_by_dependent_relative) for acute-care "
+        "hospital-only determinations (medicaid_ltss_is_hospital_inpatient); "
+        "under 42 USC 1396p(f) and CMS SMD-14-001, that state exception cannot "
+        "bypass the federal LTSS home-equity payment bar for nursing-facility "
+        "applicants. "
         "Elections in other states are unmodeled: equity at or below the "
         "federal minimum passes, because no state may bar payment below "
         "that amount, and higher equity fails closed. This screen is not "
@@ -105,9 +109,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
         applicant_home_equity = max_(home_value - encumbrances, 0) * ownership_share
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
-        # on a valid ownership share.
-        or_dependent_relative = (state == states.OR) & person(
-            "or_medicaid_ltss_home_occupied_by_dependent_relative", period
+        # on a valid ownership share. Under 42 USC 1396p(f) and CMS SMD-14-001
+        # p. 5, Oregon's dependent-relative exemption under OAR
+        # 461-145-0220(2)(a)(B)(i) can govern only acute-care-only hospital
+        # determinations and never bypasses the federal LTSS payment bar.
+        or_dependent_relative = (
+            (state == states.OR)
+            & person("medicaid_ltss_is_hospital_inpatient", period)
+            & person("or_medicaid_ltss_home_occupied_by_dependent_relative", period)
         )
         exception = (
             add(

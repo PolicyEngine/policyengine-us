@@ -656,7 +656,7 @@
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]
 
-- name: Case 18, Ohio, Oregon, and Alabama federal-minimum ($752,000) home-equity limit and Oregon dependent-relative exemption.
+- name: Case 18, Ohio, Oregon, and Alabama federal-minimum ($752,000) home-equity limit and Oregon acute-care-only dependent-relative exemption.
   period: 2026-01
   input:
     people:
@@ -669,9 +669,17 @@
       or_fail:
         medicaid_ltss_home_market_value: 752_001
         medicaid_ltss_home_ownership_share: 1
-      or_dependent_relative_pass:
+      or_nf_dependent_relative_barred:
+        # 42 USC 1396p(f) bars LTSS nursing-facility payment above $752,000 even
+        # when a dependent relative (not a spouse or qualifying child) resides there.
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1
+        or_medicaid_ltss_home_occupied_by_dependent_relative: true
+      or_hospital_dependent_relative_pass:
+        # OAR 461-145-0220(2)(a)(B)(i) governs acute-care hospital-only stays.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
         or_medicaid_ltss_home_occupied_by_dependent_relative: true
       al_pass:
         medicaid_ltss_home_market_value: 752_000
@@ -683,18 +691,25 @@
       m1: {members: [oh_pass]}
       m2: {members: [oh_fail]}
       m3: {members: [or_fail]}
-      m4: {members: [or_dependent_relative_pass]}
-      m5: {members: [al_pass]}
-      m6: {members: [al_fail]}
+      m4: {members: [or_nf_dependent_relative_barred]}
+      m5: {members: [or_hospital_dependent_relative_pass]}
+      m6: {members: [al_pass]}
+      m7: {members: [al_fail]}
     households:
       h_oh:
         members: [oh_pass, oh_fail]
         state_code: {2026: OH}
       h_or:
-        members: [or_fail, or_dependent_relative_pass]
+        members:
+          [
+            or_fail,
+            or_nf_dependent_relative_barred,
+            or_hospital_dependent_relative_pass,
+          ]
         state_code: {2026: OR}
       h_al:
         members: [al_pass, al_fail]
         state_code: {2026: AL}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, false, true, true, false]
+    medicaid_ltss_home_equity_eligible:
+      [true, false, false, false, true, true, false]
