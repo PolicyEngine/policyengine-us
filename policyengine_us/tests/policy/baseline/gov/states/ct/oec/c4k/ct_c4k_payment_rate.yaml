@@ -351,3 +351,33 @@
     state_code: CT
   output:
     ct_c4k_payment_rate: 268
+
+- name: Pay for only the hours the other parent cannot cover
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: {"2026": 30}, employment_income: {"2026": 42_000}}
+      other_parent: {age: {"2026": 30}, employment_income: {"2026": 12_000}}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        is_ccdf_immigration_eligible_child: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_second_parent_available_hours_per_week: {2026-01: 20, 2026-03: 40}
+    households:
+      home:
+        members: [applicant, other_parent, child]
+        state_code: {"2026": CT}
+        county_str: {"2026": NEW_LONDON_COUNTY_CT}
+  output:
+    # The 2025–26 Eastern preschool center rates are $172 at half time
+    # (40 - 20 = 20 hours) and $253 at full time (40 - 0 = 40 hours).
+    # In March, 40 - 40 = 0 hours, so the child is ineligible and the rate is $0.
+    ct_c4k_payment_rate:
+      2026-01: [0, 0, 172]
+      2026-02: [0, 0, 253]
+      2026-03: [0, 0, 0]
+    ct_c4k_eligible_child:
+      2026-01: [false, false, true]
+      2026-02: [false, false, true]
+      2026-03: [false, false, false]
