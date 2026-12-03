@@ -301,3 +301,49 @@
     # Same income as Case 6: recipient countable income 11400/yr
     # Benefit: max(16992 - 11400, 0) = 5592
     ca_tanf: 5_592
+
+- name: Case 8, 2026 R1 applicant family of 3 with unemployment insurance counted in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 0
+        # Laid off from full-time work at the $16.90 California minimum wage:
+        # a quarter's wages of 13 x 40 x 16.90 = 8,788 give a weekly benefit of
+        # 8,788 / 26 = 338, paid for 26 weeks: 338 x 26 = 8,788.
+        unemployment_compensation: 8_788
+        immigration_status: CITIZEN
+      person2:
+        age: 10
+        immigration_status: CITIZEN
+      person3:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+  output:
+    # Unemployment insurance is neither earned nor disability-based income.
+    ca_tanf_db_unearned_income: 0
+    ca_tanf_other_unearned_income: 8_788
+    # No earned income, and other unearned income gets no disregard.
+    ca_tanf_countable_income_applicant: 8_788
+    ca_tanf_countable_income_recipient: 8_788
+    # MBSAC: R1 size 3 = $1,892/mo -> 22,704/yr; 8,788 <= 22,704
+    ca_tanf_applicant_financial_test: true
+    # MAP: R1 non-exempt size 3 = $1,175/mo -> 14,100/yr
+    ca_tanf_maximum_payment: 14_100
+    ca_tanf_eligible: true
+    # Benefit: 14,100 - 8,788 = 5,312
+    ca_tanf: 5_312
