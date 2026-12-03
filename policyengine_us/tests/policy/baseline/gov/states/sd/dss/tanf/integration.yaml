@@ -4,7 +4,7 @@
 # Source: https://sdlegislature.gov/Rules/Administrative/67:10:05:03
 # Earned income formula: max(0, gross_earned - $90) x 0.80
 # Eligibility: Countable income <= Payment standard (no gross income test)
-# Benefit: Payment standard - Countable income
+# Benefit: Round down the payment standard minus countable income. Pay grants of at least $10.
 # Note: Uses employment_income_before_lsr for earned income (federal TANF baseline)
 
 - name: Scenario 1 - Single parent with 2 children, no income, full benefit.
@@ -161,13 +161,13 @@
     # Countable earned: $688 x 0.80 = $550.4
     # Payment standard (independent): $701
     # Eligibility: $550.4 <= $701 = true
-    # Benefit: $701 - $550.4 = $150.6
+    # Benefit: $701 - $550.40 = $150.60, rounded down to $150.
     is_person_demographic_tanf_eligible: [false, true, true]
     sd_tanf_countable_earned_income: 550.4
     sd_tanf_countable_income: 550.4
     sd_tanf_payment_standard: 701
     sd_tanf_eligible: true
-    sd_tanf: 150.6
+    sd_tanf: 150
 
 - name: Scenario 4b - Shared living with same income, ineligible.
   # Same family and income as 4a, but shared living reduces payment standard
