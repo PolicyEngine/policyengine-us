@@ -1,1 +1,0 @@
-Reject a mistyped county in a reform simulation's baseline arm again under policyengine-core 3.41.0, which builds the current-law copy on demand, and fix the Social Security input state-machine test helper for that release.
