@@ -1,0 +1,1 @@
+Preserve itemized Missouri Child Care Subsidy charges and allocate pooled bills to children in care. Apply full funding to children eligible through protective services, waive their family's sliding fee, and assess the minimum fee based on income.
