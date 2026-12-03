@@ -1,5 +1,5 @@
 # Unit tests for dc_power_has_disqualifying_benefits
-# DC POWER disqualifies households receiving DC TANF, SSI, or unemployment compensation.
+# Monthly flags report disqualification, and annual requests count flagged months.
 
 - name: Household receiving SSI has disqualifying benefits.
   period: 2025
@@ -17,7 +17,8 @@
         members: [person1]
         state_code: DC
   output:
-    dc_power_has_disqualifying_benefits: true
+    # Annual inputs show receipt in all 12 months.
+    dc_power_has_disqualifying_benefits: 12
 
 - name: Household reporting SSI receipt with a zero modeled payment has disqualifying benefits.
   period: 2025
@@ -37,7 +38,8 @@
         members: [person1]
         state_code: DC
   output:
-    dc_power_has_disqualifying_benefits: true
+    # Annual inputs show receipt in all 12 months.
+    dc_power_has_disqualifying_benefits: 12
 
 - name: Household receiving none of the disqualifying benefits.
   period: 2025
@@ -57,3 +59,144 @@
         state_code: DC
   output:
     dc_power_has_disqualifying_benefits: false
+
+- name: April TANF receipt only disqualifies POWER in April.
+  # In January, there is no disqualifying benefit and $629 - $0 = $629.
+  # In April, $100 of TANF disqualifies the household, so POWER is $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+    spm_units:
+      household:
+        members: [parent, child]
+        dc_tanf:
+          2026-01: 0
+          2026-04: 100
+    tax_units:
+      household:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: DC}
+  output:
+    dc_power_has_disqualifying_benefits:
+      2026-01: false
+      2026-04: true
+    dc_power_eligible:
+      2026-01: true
+      2026-04: false
+    dc_power:
+      2026-01: 629
+      2026-04: 0
+
+- name: Negative unemployment correction without receipt.
+  # -$1,200 / 12 = -$100, which is no positive payment.
+  period: 2026-04
+  input:
+    state_code: {2026: DC}
+    dc_tanf: 0
+    unemployment_compensation: {2026: -1200}
+  output:
+    dc_power_has_disqualifying_benefits: false
+
+- name: Actual April TANF receipt survives a negative unemployment correction.
+  # $100 TANF triggers the exclusion even though -$1,200 / 12 = -$100.
+  # The otherwise eligible two-person unit receives $0 of its $629 standard.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, unemployment_compensation: {2026: -1200}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], dc_tanf: 100}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_power_has_disqualifying_benefits: true
+    dc_power_eligible: false
+    dc_power: 0
+
+- name: Reported April TANF receipt counts with zero calculated TANF.
+  # The $0 calculation does not cancel the report of actual receipt.
+  period: 2026-04
+  input:
+    state_code: {2026: DC}
+    dc_tanf: 0
+    receives_tanf: true
+  output:
+    dc_power_has_disqualifying_benefits: true
+
+- name: Calculated TANF without take-up does not disqualify POWER.
+  # $629 of calculated TANF times zero take-up is $0 paid.
+  # The two-person POWER unit receives $629 - $0 = $629.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 30}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], takes_up_tanf_if_eligible: {2026: false}}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf: 629
+    tanf: 0
+    dc_power_has_disqualifying_benefits: false
+    dc_power_eligible: true
+    dc_power: 629
+
+- name: Monthly unemployment receipt can override the annual estimate.
+  # $1,200 / 12 = $100 per month by default. An explicit receipt history
+  # records April as the sole disqualifying month.
+  period: 2026
+  input:
+    state_code: DC
+    dc_tanf: 0
+    unemployment_compensation: 1200
+    dc_power_receives_unemployment_compensation: {2026: false, 2026-04: true}
+  output:
+    dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true, 2026-12: false}
+
+- name: Annual unemployment compensation estimates receipt in each month.
+  # $1,200 / 12 = $100 in January and April when no monthly receipt is supplied.
+  period: 2026
+  input:
+    state_code: DC
+    dc_tanf: 0
+    unemployment_compensation: 1200
+  output:
+    dc_power_has_disqualifying_benefits: {2026-01: true, 2026-04: true}
+
+- name: Annual request counts disqualifying months before December.
+  # April and June each have a $100 SSI payment. The year has 1 + 1 = 2 flagged months.
+  period: 2026
+  input:
+    state_code: DC
+    dc_tanf: 0
+    ssi: {2026: 0, 2026-04: 100, 2026-06: 100}
+  output:
+    dc_power_has_disqualifying_benefits: {2026-04: true, 2026-06: true, 2026-12: false, 2026: 2}
+
+- name: POWER uses monthly receipt starting in the month of enactment.
+  # The legacy year total is $100 from February. April itself has $0.
+  period: 1999
+  input:
+    state_code: DC
+    dc_tanf: {1999: 100, 1999-02: 100, 1999-04: 0, 1999-05: 0}
+    ssi: 0
+    receives_ssi: false
+    unemployment_compensation: 0
+  output:
+    dc_power_has_disqualifying_benefits: {1999-03: true, 1999-04: false, 1999-05: false}
