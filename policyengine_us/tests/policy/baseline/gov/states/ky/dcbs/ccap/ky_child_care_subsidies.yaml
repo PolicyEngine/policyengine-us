@@ -65,3 +65,38 @@
         county_str: HAMILTON_COUNTY_OH
   output:
     ky_child_care_subsidies: 0
+
+- name: The 2026 annual subsidy includes the three months after the October increase.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 30
+        employment_income: 60_192
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 9_600
+        ky_ccap_daily_rate:
+          2026-10: 30
+          2026-11: 30
+          2026-12: 30
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # $60,192 / 12 = $5,016, above the $4,862 limit through September
+    # and equal to the $5,016 limit from October.
+    # $0 x 9 + ($30 - $15) x 20 days x 3 months = $900.
+    ky_child_care_subsidies: 900
