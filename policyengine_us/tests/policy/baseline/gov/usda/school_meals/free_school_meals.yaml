@@ -257,6 +257,20 @@
   output:
     free_school_meals: [621.00, 1_256.40, 621.00, 498.60, 1_008.00, 498.60]
 
+# October through December is 45 modeled school days. At the October
+# rates, free meals above paid are 45 * ((2.46 - 0.40) + (4.60 - 0.44)).
+- name: Only the months from the start of categorical eligibility count as free.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA]
+    meets_school_meal_categorical_eligibility: [true, true]
+    school_meal_categorical_eligibility_months: [3, 3]
+    school_meal_fpg_ratio: [3, 1.6]
+    is_in_k12_school: [true, true]
+  output:
+    free_school_meals: [279.90, 279.90]
+
 - name: Take-up gates free school meals even with a supplied net subsidy.
   period: 2025
   input:
@@ -267,3 +281,17 @@
   output:
     # Both meals use the same tier, so its share of the net subsidy is one.
     free_school_meals: [100, 0]
+
+# A calendar year has at most twelve months. The annual January rates
+# above paid give 180 * ((2.37 - 0.39) + (4.43 - 0.42)) = 1078.20.
+- name: Thirteen supplied months cannot value more than a full calendar year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    is_in_k12_school: true
+    school_meal_fpg_ratio: 3.0
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 13
+  output:
+    free_school_meals: 1078.20

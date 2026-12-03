@@ -239,6 +239,23 @@
   output:
     reduced_price_school_meals: [1_184.40, 567.00, 0, 936.00, 444.60, 0]
 
+# Before October: 90 days at the Jan-Jun net reduced rate of $5.29 and
+# 45 days at the Jul-Sep net reduced rate of $5.52, or $724.50.
+# After certification: 45 days at the Oct-Dec net free rate of $6.22,
+# or $279.90. Total: $1,004.40.
+- name: Months before categorical eligibility count at the reduced price.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 3
+    school_meal_fpg_ratio: 1.6
+    is_in_k12_school: true
+  output:
+    reduced_price_school_meals: 724.50
+    school_meal_net_subsidy: 1004.40
+
 - name: Take-up gates reduced price school meals even with a supplied net subsidy.
   period: 2025
   input:

@@ -766,3 +766,168 @@
     school_meal_net_subsidy: 1_119.60
     free_school_meals: 1_119.60
     reduced_price_school_meals: 0
+
+# SNAP beginning in October gives 45 free days at the July schedule,
+# 45 * ((2.46 - 0.40) + (4.60 - 0.44)) = 279.90. The other 135 days
+# are paid. The gross daily rate is (6 * 0.81 + 3 * 0.84 + 3 * 7.06) / 12.
+# The paid baseline for net value is (0.81 + 0.84) / 2 = 0.825.
+- name: SNAP from October gives three months of free school meals.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 90_000
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 100
+          2025-12: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    school_meal_categorical_eligibility_months: 3
+    school_meal_daily_subsidy: 2.38
+    school_meal_net_subsidy: 279.90
+    free_school_meals: 279.90
+    reduced_price_school_meals: 0
+
+# SSI in July gives the child six months of modeled Head Start eligibility.
+# The child does not enroll and has no school meal category. At this
+# income the meals are paid, so the value above paid is zero.
+- name: Head Start eligibility without enrollment gives no free school meals.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 80_000
+        ssi:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 500
+          2025-08: 500
+          2025-09: 500
+          2025-10: 500
+          2025-11: 500
+          2025-12: 500
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    head_start_qualifying_months: [6, 6]
+    school_meal_categorical_eligibility_months: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+
+# One child is individually free for 90 days at $5.99 above paid and 90
+# days at $6.22. Their sibling gets 45 days at $6.22. The total is
+# 90 * 5.99 + 135 * 6.22 = 1378.80.
+- name: Head Start enrollment keeps one child's meals free before household certification.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrollee:
+        age: 5
+        is_enrolled_in_head_start: true
+      sibling:
+        age: 8
+    spm_units:
+      unit:
+        members: [enrollee, sibling]
+        school_meal_fpg_ratio: 3.0
+        meets_school_meal_categorical_eligibility: true
+        school_meal_categorical_eligibility_months: 3
+    households:
+      household:
+        members: [enrollee, sibling]
+        state_code: GA
+  output:
+    free_school_meals: 1378.80
+    reduced_price_school_meals: 0
+
+# October through December is 12 - 9 = 3 months. School meals use
+# 180 * 3 / 12 = 45 days at the October 2025 rate above paid of $6.22.
+- name: October-only SNAP, TANF and SSI reports count when December is false.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA]
+    age: [5, 5, 1]
+    is_in_k12_school: [true, true, false]
+    is_head_start_income_eligible: [false, false, false]
+    school_meal_fpg_ratio: [3.0, 3.0, 3.0]
+    snap: &zero_monthly
+      2025-01: [0, 0, 0]
+      2025-02: [0, 0, 0]
+      2025-03: [0, 0, 0]
+      2025-04: [0, 0, 0]
+      2025-05: [0, 0, 0]
+      2025-06: [0, 0, 0]
+      2025-07: [0, 0, 0]
+      2025-08: [0, 0, 0]
+      2025-09: [0, 0, 0]
+      2025-10: [0, 0, 0]
+      2025-11: [0, 0, 0]
+      2025-12: [0, 0, 0]
+    ssi: *zero_monthly
+    tanf: [0, 0, 0]
+    receives_snap:
+      2025-10: [true, false, false]
+      2025-12: [false, false, false]
+    receives_tanf:
+      2025-10: [false, true, false]
+      2025-12: [false, false, false]
+    receives_ssi:
+      2025-10: [false, false, true]
+      2025-12: [false, false, false]
+  output:
+    is_head_start_eligible: [true, true, false]
+    is_early_head_start_eligible: [false, false, true]
+    head_start_qualifying_months: [3, 3, 3]
+    meets_school_meal_categorical_eligibility: [true, true, false]
+    school_meal_categorical_eligibility_months: [3, 3, 0]
+    free_school_meals: [279.90, 279.90, 0]

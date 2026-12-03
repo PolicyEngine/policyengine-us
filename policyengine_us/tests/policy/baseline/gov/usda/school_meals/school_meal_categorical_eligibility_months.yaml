@@ -1,0 +1,289 @@
+# One-person cases. Each sets TANF to zero unless it names TANF, so only the
+# programs each case names give categorical eligibility.
+
+- name: Without categorical eligibility no months count.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+    tanf: 0
+  output:
+    school_meal_categorical_eligibility_months: 0
+
+- name: SNAP in every month covers the whole year.
+  period: 2025
+  input:
+    snap:
+      2025-01: 100
+      2025-02: 100
+      2025-03: 100
+      2025-04: 100
+      2025-05: 100
+      2025-06: 100
+      2025-07: 100
+      2025-08: 100
+      2025-09: 100
+      2025-10: 100
+      2025-11: 100
+      2025-12: 100
+    tanf: 0
+  output:
+    school_meal_categorical_eligibility_months: 12
+
+# 7 CFR 245.6(c)(1): eligibility lasts the rest of the school year, so
+# October, November and December count.
+- name: SNAP from October covers October to December.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 100
+      2025-12: 100
+    tanf: 0
+  output:
+    school_meal_categorical_eligibility_months: 3
+
+# Eligibility continues after SNAP stops, so the year counts from January.
+- name: SNAP from January to March covers the whole year.
+  period: 2025
+  input:
+    snap:
+      2025-01: 100
+      2025-02: 100
+      2025-03: 100
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+    tanf: 0
+  output:
+    school_meal_categorical_eligibility_months: 12
+
+# A family the model gives no TANF benefit can still report TANF receipt.
+- name: Reported TANF receipt from July covers July to December.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+    tanf: 0
+    receives_tanf:
+      2025-01: false
+      2025-02: false
+      2025-03: false
+      2025-04: false
+      2025-05: false
+      2025-06: false
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+  output:
+    school_meal_categorical_eligibility_months: 6
+
+# The model computes TANF by year, so it covers the whole year.
+- name: TANF covers the whole year even with SNAP from October.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 100
+      2025-12: 100
+    tanf: 1_000
+  output:
+    school_meal_categorical_eligibility_months: 12
+
+# Individual foster placement leaves 12 - 9 = 3 household SNAP months.
+- name: Foster care does not extend the household's October SNAP coverage.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 100
+      2025-12: 100
+    tanf: 0
+    was_in_foster_care: true
+    is_in_foster_care:
+      2025-07: true
+  output:
+    school_meal_categorical_eligibility_months: 3
+
+# A Head Start enrollee qualifies individually. With no qualifying
+# household assistance, the household has zero categorical months.
+- name: Head Start enrollment does not create household categorical months.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+    tanf: 0
+    is_head_start_eligible: true
+    head_start_qualifying_months: 6
+    is_enrolled_in_head_start: true
+  output:
+    school_meal_categorical_eligibility_months: 0
+    is_school_meal_categorically_eligible: true
+
+# SNAP gives the household 12 - 2 = 10 months. The child's Head Start
+# enrollment has no bearing on household timing.
+- name: SNAP from March sets household months with a Head Start enrollee.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 100
+      2025-04: 100
+      2025-05: 100
+      2025-06: 100
+      2025-07: 100
+      2025-08: 100
+      2025-09: 100
+      2025-10: 100
+      2025-11: 100
+      2025-12: 100
+    tanf: 0
+    is_head_start_eligible: true
+    head_start_qualifying_months: 3
+    is_enrolled_in_head_start: true
+  output:
+    school_meal_categorical_eligibility_months: 10
+
+# Head Start qualifying months do not alter the 12 - 9 = 3 SNAP months.
+- name: Head Start qualifying months without enrollment leave the SNAP months.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 100
+      2025-12: 100
+    tanf: 0
+    is_head_start_eligible: false
+    head_start_qualifying_months: 12
+  output:
+    school_meal_categorical_eligibility_months: 3
+
+# An explicit annual category covers 12 months even with October SNAP
+# receipt, which on its own would cover three months.
+- name: Categorical eligibility as an input covers the whole year.
+  period: 2025
+  input:
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 0
+      2025-12: 0
+    tanf: 0
+    meets_school_meal_categorical_eligibility: true
+  output:
+    school_meal_categorical_eligibility_months: 12
+
+# October TANF receipt gives 12 - 9 = 3 months, even with -$2 in SNAP.
+- name: Negative SNAP cannot cancel reported TANF receipt in October.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: -2
+      2025-11: 0
+      2025-12: 0
+    receives_tanf:
+      2025-01: false
+      2025-10: true
+      2025-11: false
+      2025-12: false
+  output:
+    school_meal_categorical_eligibility_months: 3
+    meets_school_meal_categorical_eligibility: true

@@ -1,0 +1,1 @@
+Count Head Start and household school meal values from the first qualifying month. Honor annual Head Start income eligibility in Puerto Rico and use the applicable reimbursement schedule for part-year school meals. Count each qualifying school meal program independently and cap supplied eligibility months at twelve for valuation.
