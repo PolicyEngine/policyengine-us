@@ -1,3 +1,107 @@
+## [2.165.7] - 2026-12-03
+
+### Fixed
+
+- Reject a mistyped county in a reform simulation's baseline arm again under policyengine-core 3.41.0, which builds the current-law copy on demand, and fix the Social Security input state-machine test helper for that release.
+
+
+## [2.165.6] - 2026-12-03
+
+### Fixed
+
+- Apply the federal non-itemizer charitable deduction to Idaho standard-deduction filers.
+- Base New Jersey ANCHOR on NJ-1040 line 29 income, and leave dependents' income and the double-counted disability pension out of Stay NJ application income.
+- Count interest on U.S. obligations, life insurance proceeds, nontaxable scholarships and grants, and cash from persons outside the household in Pennsylvania tax forgiveness eligibility income.
+
+
+## [2.165.5] - 2026-12-03
+
+### Fixed
+
+- The marginal tax rates, `marginal_tax_rate_on_capital_gains`, `employer_ss_tax_income_tax_revenue` and `employer_medicare_tax_income_tax_revenue` now calculate in a branch opened with policyengine-core's `Simulation.temporary_branch` (policyengine-core 3.40.0 or later), so they calculate on a read-only simulation instead of raising `KeyError`, and leave no branch registered when a calculation in their branch raises.
+
+
+## [2.165.4] - 2026-12-03
+
+### Changed
+
+- Update Mississippi LIHEAP to the FY2027 benefit matrix income bands.
+
+
+## [2.165.3] - 2026-12-03
+
+### Fixed
+
+- Use the July 1 one-person SNAP maximum for Minnesota Supplemental Aid housing assistance from July 2016 through June 2020 and half the July 1 individual federal SSI rate from July 2020.
+- Withheld the Texas SSI facility supplement when the federal community benefit rate continues during temporary institutionalization.
+
+
+## [2.165.2] - 2026-12-03
+
+### Fixed
+
+- Included negative adjusted gross income in California’s lowest estimated use tax band starting in 2025 and clarified the lookup’s fixed amounts and top-band rate for eligible purchases.
+- Counted monthly nonexempt real estate equity toward Wyoming POWER’s assistance-unit resource limit and corrected the historical cap.
+
+
+## [2.165.1] - 2026-12-03
+
+### Fixed
+
+- Counted each Massachusetts EAEDC rest-home filing unit's reported non-home real-estate equity, used household totals for households with one filing unit, and rounded the standard including the approved per diem to cents before testing eligibility and calculating the grant.
+
+
+## [2.165.0] - 2026-12-03
+
+### Added
+
+- Added Wisconsin’s Veterans and Surviving Spouses Property Tax Credit with coordinated credit and retirement elections and corrected historical School Property Tax Credit caps for married separate and married head-of-household filers. Aligned historical School ceiling availability with the calculated caps, excluded the School credit from returns claiming the retirement income exclusion, and corrected whole-dollar rounding under decimal-rate reforms.
+
+
+## [2.164.0] - 2026-12-03
+
+### Added
+
+- Added Wisconsin’s qualifying transportation services credit for blind workers from 2024, with per-claimant limits, statutory credit ordering, and state credit totals that reflect the retirement subtraction election.
+
+
+## [2.163.0] - 2026-12-03
+
+### Added
+
+- Allow North Carolina taxpayers to itemize wagering losses under the state's adopted federal rules starting in tax year 2025.
+
+
+## [2.162.5] - 2026-12-03
+
+### Changed
+
+- Cited Colorado's Proposition MM implementation and consolidated references for the federal deduction addback exemption.
+
+
+## [2.162.4] - 2026-12-03
+
+### Fixed
+
+- Corrected the refundable Child Tax Credit payroll subtotal from 2017 and accounted for unreported Medicare wages and tips when supplied.
+- Corrected the federal and state split for Qualified Medicare Beneficiary and Specified Low-Income Medicare Beneficiary costs using each month's regular FMAP and the temporary FFCRA increases through December 2023. FY 2027 regular rates are tracked in #10891.
+
+
+## [2.162.3] - 2026-12-03
+
+### Fixed
+
+- Include DC General Assistance for Children in baseline and reform SPM unit benefits and in household state benefits.
+
+
+## [2.162.2] - 2026-12-03
+
+### Fixed
+
+- Without Form 2555 inputs, the foreign earned income exclusion uprates every tax unit's amount directly from one shared, supplied input period. It uses the latest earlier period visible to the active branch. If periods start together, it uses the one that ends later.
+- SSI state supplements honor Medicaid enrollment through a supplied SNAP or TANF community engagement exclusion, regardless of calculation order. When the exclusion needs to be calculated, the supplement's Medicaid calculation avoids the SNAP dependency.
+
+
 ## [2.162.1] - 2026-12-01
 
 ### Changed
