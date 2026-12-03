@@ -240,3 +240,93 @@
         state_code: PA
   output:
     de_poc: 0
+
+- name: Protective need alone does not confer the DFS exemption.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      child: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+              receives_or_needs_protective_services: true}
+    tax_units: {family: {members: [parent, child]}}
+    spm_units: {family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}}
+    households: {home: {members: [parent, child], state_code: DE}}
+  output:
+    # $72,000 / 12 = $6,000 > $21,640 * 2 / 12. Pay $0.
+    de_poc_countable_income: 6_000
+    de_poc_income_eligible: false
+    de_poc_eligible: false
+    de_poc: 0
+
+- name: An active DFS referral establishes need for the referred child that month.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: {"2026-01": true},
+                 pre_subsidy_childcare_expenses: 6_000}
+      sibling: {age: 9, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                pre_subsidy_childcare_expenses: 1_200}
+    tax_units: {family: {members: [parent, referred, sibling]}}
+    spm_units: {family: {members: [parent, referred, sibling], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {home: {members: [parent, referred, sibling], state_code: DE}}
+  output:
+    # January: $6,000 / 12 = $500 with no copay. The sibling's $100
+    # fails the need test. February: no referral or qualifying activity.
+    de_poc_activity_eligible: false
+    de_poc_eligible: {"2026-01": true, "2026-02": false}
+    de_poc_copay: 0
+    de_poc: {"2026-01": 500, "2026-02": 0}
+
+- name: An ineligible sibling's bill cannot be paid under a DFS authorization.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 16, pre_subsidy_childcare_expenses: 6_000}
+    tax_units: {family: {members: [parent, referred, sibling]}}
+    spm_units: {family: {members: [parent, referred, sibling], spm_unit_pre_subsidy_childcare_expenses: 6_000}}
+    households: {home: {members: [parent, referred, sibling], state_code: DE}}
+  output:
+    # Pay $0 for the referred child's $0 bill. The sibling's full
+    # $6,000 annual bill remains unsubsidized.
+    de_poc: 0
+    child_care_subsidies: {"2026": 0}
+    childcare_expenses: {"2026": 6_000}
+
+- name: An unused DFS authorization cannot increase another child's payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 12_000}
+      other_referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                       de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 9, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                pre_subsidy_childcare_expenses: 0}
+    tax_units: {family: {members: [parent, referred, other_referred, sibling]}}
+    spm_units: {family: {members: [parent, referred, other_referred, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_000}}
+    households: {home: {members: [parent, referred, other_referred, sibling], state_code: DE}}
+  output:
+    # Only the first child incurs a bill. Pay min($12,000 / 12,
+    # $190 * 52 / 12) = $823.33.
+    de_poc: 823.33
+
+- name: A DFS-only case can report expenses directly for the child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 6_000}
+    tax_units: {family: {members: [parent, referred]}}
+    spm_units: {family: {members: [parent, referred]}}
+    households: {home: {members: [parent, referred], state_code: DE}}
+  output:
+    # The reported $6,000 / 12 = $500 is below the child's monthly cap.
+    de_poc: 500
