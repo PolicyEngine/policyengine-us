@@ -65,7 +65,7 @@
       person3:
         age: 4
         immigration_status: CITIZEN
-        childcare_attending_days_per_month: 45
+        childcare_attending_days_per_month: 20
     tax_units:
       tax_unit:
         members:
@@ -91,9 +91,10 @@
   output:
     fl_sr_copay: 144
     is_fl_sr_eligible: true
-    fl_sr: 856
-    fl_child_care_subsidies: 856
-    child_care_subsidies: 856
+    # Payment = $28 * 20 - $144 = $416.
+    fl_sr: 416
+    fl_child_care_subsidies: 416
+    child_care_subsidies: 416
 - name: Zero hours, care days, and expenses do not create a subsidy.
   period: 2026-01
   absolute_error_margin: 0.01
