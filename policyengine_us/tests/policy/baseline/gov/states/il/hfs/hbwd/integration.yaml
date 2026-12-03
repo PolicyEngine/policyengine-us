@@ -18,13 +18,12 @@
     il_hbwd_eligible: true
     # Income calculation
     il_hbwd_gross_earned_income: 2_000  # 24,000 / 12
-    il_hbwd_countable_income: 2_728.13
-    # Earned: $2,000 - $221.87 (withheld taxes) - $50 (exemption) = $1,728.13
-    # Unearned: $1,000 (counted gross)
-    # Total: $2,728.13
+    # $2,000 - $221.87 taxes - $25 flat - $50 earned = $1,703.13.
+    # Add $1,000 in SSDI.
+    il_hbwd_countable_income: 2_703.13
     # Premium calculation
     il_hbwd_premium: 94
-    # Earned $1,728.13 → 1501-1750 band → $38
+    # Earned $1,703.13 → 1501-1750 band → $38
     # Unearned $1,000 → 751-1000 band → $56
     # Total: $38 + $56 = $94
 
@@ -112,11 +111,11 @@
     il_hbwd_employment_eligible: true
     il_hbwd_eligible: true
     il_hbwd_income_eligible: true
-    # Countable income: $3,498.62 earned + $400 unearned = $3,898.62
+    # Countable income: $3,473.62 earned + $400 unearned = $3,873.62
     # 350% FPL for single (2024): ~$4,393
     # Just under limit → eligible
     il_hbwd_premium: 100
-    # Earned $3,498.62 → 3251-3500 band → $81
+    # Earned $3,473.62 → 3251-3500 band → $81
     # Unearned $400 → 251-500 band → $19
     # Total: $81 + $19 = $100
 
@@ -158,12 +157,11 @@
     il_hbwd_eligible: true
     # Income calculation
     il_hbwd_gross_earned_income: 1_000
-    il_hbwd_countable_income: 2_349.95
-    # Earned after expenses and exemptions: $849.95
-    # Unearned: $1,500
-    # Total: $2,349.95
+    # $1,000 - $100.05 taxes - $25 flat - $50 earned = $824.95.
+    # Add $1,500 in SSDI.
+    il_hbwd_countable_income: 2_324.95
     il_hbwd_premium: 113
-    # Earned $849.95 → 751-1000 band → $19
+    # Earned $824.95 → 751-1000 band → $19
     # Unearned $1,500 → 1251-1500 band → $94
     # Total: $19 + $94 = $113
 
