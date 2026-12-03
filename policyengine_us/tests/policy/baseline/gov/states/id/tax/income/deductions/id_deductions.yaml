@@ -90,10 +90,12 @@
 - name: Idaho 2026 single filer saves 53 dollars in income tax with a gift
   period: 2026
   absolute_error_margin: 0.01
+  # Model projection: 2026 Idaho bracket thresholds uprate 2025 statutory amounts
+  # using federal C-CPI-U until Idaho publishes 2026 Form 40 tax tables.
   # Taxable income is $75,000 - $16,100 = $58,900 without the gift.
-  # The indexed zero-rate threshold is $4,811 x 2,125.365 / 2,077.121.
+  # The projected zero-rate threshold is $4,811 x 2,125.365 / 2,077.121.
   # ($58,900 - $4,922.7421) x 5.3% + $10 building tax - $155 credit = $2,715.79.
-  # The gift reduces taxable income by $1,000 and tax by $1,000 x 5.3% = $53.
+  # Statutory effect: the $1,000 deduction saves $1,000 x 5.3% = $53.
   input:
     people:
       without_gift:
@@ -119,3 +121,221 @@
         state_code: ID
   output:
     id_income_tax: [2_715.79, 2_662.79]
+
+- name: Idaho 2026 filer excludes dependent charitable cash donations
+  period: 2026
+  # Dependent gifts do not count toward the taxpayer's IRC 170(p) allowance.
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 400
+        is_tax_unit_head: true
+      dependent:
+        age: 20
+        charitable_cash_donations: 600
+        is_tax_unit_dependent: true
+    tax_units:
+      return:
+        members: [head, dependent]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head, dependent]
+        state_code: ID
+  output:
+    id_deductions: 16_500
+
+- name: Idaho 2026 deduction respects the 60 percent federal AGI ceiling
+  period: 2026
+  # Cap is min($1,000 gift, $1,000 dollar cap, 60% x $1,000 positive federal AGI) = $600.
+  # id_agi = $1,000 + $30,000 = $31,000; id_taxable_income = $31,000 - $16,700 = $14,300.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000
+    id_additions: 30_000
+    charitable_cash_donations: 1_000
+  output:
+    id_deductions: 16_700
+    id_taxable_income: 14_300
+
+- name: Idaho 2026 standard deduction preserves health premiums alongside the gift
+  period: 2026
+  # Standard election: $16,100 + $1,000 + $2,000 medical overlap = $19,100 > $18,000.
+  # id_agi = $75,000 - $6,000 = $69,000; id_taxable_income = $69,000 - $17,100 = $51,900.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    health_insurance_premiums: 6_000
+    medical_expense_deduction: 2_000
+    charitable_cash_donations: 1_000
+    id_itemized_deductions: 18_000
+  output:
+    id_itemizes: false
+    id_deductions: 17_100
+    id_health_insurance_premiums_subtraction: 6_000
+    id_taxable_income: 51_900
+
+- name: Idaho 2021 federal itemizer still receives standard-side charitable deduction
+  period: 2021
+  # Idaho Code 63-3022(j) tests itemization on Idaho's own election ($10,000 < $12,850).
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    tax_unit_itemizes: true
+    charitable_cash_donations: 400
+    id_itemized_deductions: 10_000
+  output:
+    id_itemizes: false
+    id_deductions: 12_850
+
+- name: Idaho 2021 excludes non-50-percent organization cash donations under IRC 170(p)
+  period: 2021
+  # Statute restricts IRC 170(p) to cash gifts to 50%-limit organizations ($0 allowed here).
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    tax_unit_itemizes: true
+    charitable_cash_donations: 400
+    charitable_cash_donations_non_50_pct_orgs: 400
+    id_itemized_deductions: 10_000
+  output:
+    id_itemizes: false
+    id_deductions: 12_550
+
+- name: Idaho 2026 federal itemizer taking Idaho standard deduction receives charitable deduction
+  period: 2026
+  # $15,000 < $16,100 + $1,000, so Idaho selects the standard route.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    tax_unit_itemizes: true
+    charitable_cash_donations: 1_000
+    id_itemized_deductions: 15_000
+  output:
+    id_itemizes: false
+    id_deductions: 17_100
+
+- name: Idaho 2026 head of household caps the cash gift deduction at 1,000 dollars
+  period: 2026
+  # $24,150 + min($1,500, $1,000) = $25,150.
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_500
+        is_tax_unit_head: true
+      dependent:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      return:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent]
+        state_code: ID
+  output:
+    id_deductions: 25_150
+
+- name: Idaho 2026 surviving spouse caps the cash gift deduction at 1,000 dollars
+  period: 2026
+  # $32,200 + min($1,500, $1,000) = $33,200.
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 75_000
+        charitable_cash_donations: 1_500
+        is_tax_unit_head: true
+      dependent:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      return:
+        members: [head, dependent]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      household:
+        members: [head, dependent]
+        state_code: ID
+  output:
+    id_deductions: 33_200
+
+- name: Idaho 2026 separate filer whose spouse does not itemize receives the 1,000 dollar cap
+  period: 2026
+  # $16,100 + min($1,500, $1,000) = $17,100.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SEPARATE
+    employment_income: 75_000
+    charitable_cash_donations: 1_500
+    separate_filer_itemizes: false
+  output:
+    id_deductions: 17_100
+
+- name: Idaho 2026 separate filer with itemizing spouse cannot take the non-itemizer deduction
+  period: 2026
+  # Mandatory itemization selects Idaho itemized deductions ($10,000), excluding the gift.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SEPARATE
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+    separate_filer_itemizes: true
+    id_itemized_deductions: 10_000
+  output:
+    id_itemizes: true
+    id_deductions: 10_000
+
+- name: Idaho 2026 filer without wage income uses interest income as positive AGI base
+  period: 2026
+  # $20,000 taxable interest income supports the full $1,000 gift ($16,100 + $1,000 = $17,100).
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    taxable_interest_income: 20_000
+    charitable_cash_donations: 1_000
+  output:
+    id_deductions: 17_100
+
+- name: Idaho 2025 negative AGI and negative charitable inputs floor at zero
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: -1_000
+    charitable_cash_donations: -500
+    charitable_cash_donations_non_50_pct_orgs: -100
+    charitable_deduction_for_non_itemizers: -100
+  output:
+    id_deductions: 15_750
+
+- name: Idaho 2026 negative non-50-percent donation input does not create a deduction
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 75_000
+    charitable_cash_donations: 0
+    charitable_cash_donations_non_50_pct_orgs: -100
+  output:
+    id_deductions: 16_100
