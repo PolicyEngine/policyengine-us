@@ -200,3 +200,31 @@
     # Childcare deduction: min($500, $200) = $200 (age 1 max is $200)
     # Countable earned: max($87.50 - $200, 0) = $0 (floored at 0)
     nm_works_countable_earned_income: 0
+
+- name: A dependent child's exempt wages do not offset a parent's earnings.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_tax_unit_head: true
+        employment_income_before_lsr: 2_400
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # Only the parent's $2,400 / 12 = $200 per month is counted.
+    # After the work deduction, ($200 - $125) * 0.50 = $37.50 counts.
+    nm_works_countable_earned_income: 37.5
