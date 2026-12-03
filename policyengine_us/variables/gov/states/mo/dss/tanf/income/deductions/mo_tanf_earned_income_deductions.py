@@ -8,7 +8,6 @@ class mo_tanf_earned_income_deductions(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-10/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-20/",
@@ -27,7 +26,7 @@ class mo_tanf_earned_income_deductions(Variable):
         # mo_tanf_countable_income. Diverging the masks (or flooring one
         # side alone) breaks that cancellation.
         person = spm_unit.members
-        member = person("mo_tanf_is_assistance_unit_member", period)
+        member = person("mo_tanf_is_income_budget_member", period)
         exempt = person("is_mo_tanf_earned_income_exempt", period)
         person_deductions = person("mo_tanf_earned_income_deductions_person", period)
         child_care = spm_unit("mo_tanf_child_care_deduction", period)
