@@ -16,7 +16,7 @@ class ma_tafdc_work_related_expense_deduction(Variable):
         # 106 CMR 704.270(A): "An employed applicant is entitled to a $200
         # monthly work-related-expense deduction from gross wages." Only an
         # employed member is entitled to it, and it comes out of that member's
-        # own gross wages, so it cannot exceed them.
+        # own gross wages, so it cannot be negative or exceed positive earnings.
         earned_income = person("ma_tcap_gross_earned_income", period)
         p = parameters(period).gov.states.ma.dta.tcap.deductions.work_related_expenses
-        return min_(earned_income, p.amount)
+        return min_(max_(earned_income, 0), p.amount)

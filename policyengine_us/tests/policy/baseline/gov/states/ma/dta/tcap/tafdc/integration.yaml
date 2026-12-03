@@ -192,13 +192,15 @@
     # applicant test pass; that is how DTA's FY2026 Standard Budgets figure
     # ($7,512 of potential main benefit at $15,600) reproduced. With the
     # deduction counted once, countable income is $13,200 against the
-    # $10,812 standard, and the applicant test (704.280, only applicants who
-    # had TAFDC in the last four months get an earned-income disregard here)
-    # fails. DTA's figure is a recipient's budget — the 704.281(B) 50%
-    # disregard applies in the grant calculation — so an applicant test
-    # cannot reproduce it. Whether recipients should be modeled with their
-    # own test is the open design question on #9469; this case pins what
-    # the corrected deduction does under the current applicant test.
+    # $10,812 standard, and the applicant test fails. Under 106 CMR 704.280,
+    # only applicants who received TAFDC in the last four months get an
+    # earned-income disregard at application; `ma_tafdc_earned_income_after_deductions`
+    # has no input for prior receipt and models a new applicant only. DTA's
+    # figure is a recipient's budget — the 704.281(B) 50% disregard applies in
+    # the grant calculation — so a new-applicant test cannot reproduce it.
+    # Whether recipients should be modeled with their own test is the open
+    # design question on #9469; this case pins what the corrected deduction
+    # does under the current new-applicant test.
     ma_tafdc_work_related_expense_deduction: [2_400, 0, 0]
     ma_tafdc_earned_income_after_deductions: 13_200
     ma_tafdc_applicable_income_for_financial_eligibility: 13_200
