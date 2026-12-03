@@ -6,7 +6,7 @@ class wv_works_income_eligible(Variable):
     entity = SPMUnit
     label = "West Virginia WV Works income eligible"
     definition_period = MONTH
-    reference = "https://web.archive.org/web/20261023203756/https://bfa.wv.gov/media/40005/download?inline#page=593"
+    reference = "https://bfa.wv.gov/media/40020/download?inline#page=586"
     defined_for = StateCode.WV
 
     def formula(spm_unit, period, parameters):
@@ -14,9 +14,9 @@ class wv_works_income_eligible(Variable):
         gross_income = add(
             spm_unit,
             period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
+            ["wv_works_gross_earned_income", "tanf_gross_unearned_income"],
         )
-        size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(size, p.max_household_size)
+        size = spm_unit("wv_works_assistance_group_size", period)
+        capped_size = np.clip(size, 1, p.max_household_size)
         income_limit = p.income.standard_of_need.amount[capped_size]
-        return gross_income <= income_limit
+        return (size > 0) & (gross_income <= income_limit)
