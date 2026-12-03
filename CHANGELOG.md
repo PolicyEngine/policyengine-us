@@ -1,3 +1,10 @@
+## [2.162.5] - 2026-12-03
+
+### Changed
+
+- Cited Colorado's Proposition MM implementation and consolidated references for the federal deduction addback exemption.
+
+
 ## [2.162.4] - 2026-12-03
 
 ### Fixed
