@@ -111,6 +111,9 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # EAEDC uses verified equity balances and approved facility rates.
+    "ma_eaedc_reported_non_home_equity",
+    "ma_eaedc_rest_home_daily_rate",
 }
 
 

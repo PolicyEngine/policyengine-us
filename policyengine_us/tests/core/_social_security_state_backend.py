@@ -337,6 +337,9 @@ class Backend:
             default_role = "member"
             default_input_period = "2024"
             default_calculation_period = "2024"
+            # From Core 3.39.0 the selected bodies read Simulation.read_only.
+            # This fixture never makes a simulation read-only.
+            read_only = False
 
             def __init__(self, tax_benefit_system=None, populations=None, **kwargs):
                 self.tax_benefit_system = tax_benefit_system or system
@@ -538,6 +541,12 @@ class Backend:
             # Core 3.33.13's build_default_simulation checks its count with
             # operator.index.
             operator=operator,
+            # Core 3.39.0 adds read-only simulations: its write routes first
+            # call refuse_on_read_only, and its calculation routes call
+            # make_non_writable for a read-only simulation. Earlier releases
+            # have neither name and never look them up.
+            refuse_on_read_only=getattr(core_simulation, "refuse_on_read_only", None),
+            make_non_writable=getattr(core_simulation, "make_non_writable", None),
         )
         holder_methods = (
             "clone",
@@ -570,6 +579,13 @@ class Backend:
             "delete_arrays",
             "_stored_keys",
             "_forget_deleted_inputs",
+        )
+        # From Core 3.39.0 delete_arrays refuses a read-only simulation and
+        # then calls _delete_arrays, which holds the deletion itself.
+        holder_methods = holder_methods + tuple(
+            name
+            for name in ("_delete_arrays",)
+            if hasattr(core_simulation.Holder, name)
         )
         for name, method in execute(
             core / "holders/holder.py", holder_methods, namespace, "Holder"
