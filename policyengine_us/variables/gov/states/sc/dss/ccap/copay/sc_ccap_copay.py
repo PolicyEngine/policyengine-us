@@ -19,7 +19,7 @@ class sc_ccap_copay(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.copay
-        monthly_income = spm_unit("sc_ccap_countable_income", period)
+        monthly_income = spm_unit("sc_ccap_budgeted_monthly_income", period)
         tier_count = len(p.smi_tier_ratios.thresholds)
 
         size = spm_unit("spm_unit_size", period.this_year)
@@ -145,9 +145,10 @@ class sc_ccap_copay(Variable):
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
         activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
         covers_non_hs = (income_eligible & activity_eligible) | protective
+        cps = person("sc_ccap_open_cps_case", period)
         num_paying = where(
             covers_non_hs,
-            spm_unit.sum(is_eligible & ~is_head_start & in_care),
+            spm_unit.sum(is_eligible & ~is_head_start & ~cps & in_care),
             0,
         )
         uncapped_monthly = (
