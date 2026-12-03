@@ -90,12 +90,12 @@
   output:
     ga_power_iqd_income_eligible: true
 
-# Combined income is a plain sum of the listed sources, so a loss lowers it. A
-# retiree has $2,000 a month in Social Security and a $1,000 monthly pension,
-# $36,000 a year, which is over the one-person limit of $31,920. A rental property
-# loses $500 a month: $36,000 - $6,000 = $30,000 a year, $2,500.00 a month, within
-# the limit.
-- name: Case 4, rental loss lowers combined income to within the limit.
+# Each person's amount of each source is floored at zero, so a loss does not lower
+# combined income. A retiree has $2,000 a month in Social Security and a $1,000
+# monthly pension, $36,000 a year, which is over the one-person limit of $31,920. A
+# rental property loses $500 a month. The loss counts as $0, so combined income
+# stays $36,000 a year, $3,000.00 a month, over the limit.
+- name: Case 4, rental loss does not lower combined income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -116,5 +116,5 @@
         members: [person1]
         state_code: GA
   output:
-    ga_power_iqd_countable_income: 2_500
-    ga_power_iqd_income_eligible: true
+    ga_power_iqd_countable_income: 3_000
+    ga_power_iqd_income_eligible: false

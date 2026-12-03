@@ -106,3 +106,31 @@
   output:
     ga_power_iqd_eligible: true
     ga_power_iqd: 0
+
+# The household of Case 1 over the whole of 2026: 12 x $33.50 = $402.00. The
+# discount counts as a state benefit and lowers the electricity expense:
+# $1,800 - $402 = $1,398.
+- name: Case 5, discount counts as a state benefit and lowers the electricity expense.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_power_iqd: 402
+    household_state_benefits: 402
+    electricity_expense: 1_398

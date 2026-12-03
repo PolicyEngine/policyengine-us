@@ -7,14 +7,15 @@ description: PolicyEngine counts these income sources as combined household inco
 # The list therefore follows the sources Georgia counts for the Low Income
 # Home Energy Assistance Program: that program's person and household lists,
 # plus Social Security and interest, which its formula counts separately.
-# Rules specific to that program are not applied here: the exclusion of
-# children's income, the Medicare premium and interest disregards, and the
-# zero floor on each source.
+# As in that program, the formula floors each person's amount of each source
+# at zero, so a loss in one source cannot offset another. Rules specific to
+# that program are not applied here: the exclusion of children's income and
+# the Medicare premium and interest disregards.
 #
 # Georgia Power's portal lists Social Security, unemployment insurance,
 # pension funds, disability, a pay stub and employment income as documents
-# that show household income. It also lists a food stamp award letter; SNAP
-# benefits are not on the list.
+# that show household income, which are gross amounts by source. It also
+# lists a food stamp award letter; SNAP benefits are not on the list.
 values:
   2024-05-01:
     - employment_income

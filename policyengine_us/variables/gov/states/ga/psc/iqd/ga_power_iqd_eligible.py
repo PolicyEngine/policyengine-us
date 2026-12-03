@@ -10,6 +10,7 @@ class ga_power_iqd_eligible(Variable):
         "https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf",
         "https://www.georgiapower.com/residential/assistance/income-qualified-discount.html",
         "https://www.georgiapower.com/news-hub/press-releases/georgia-power-expands-income-qualified-discount-to-assist-thousands.html",
+        "https://psc.ga.gov/search/facts-document/?documentId=217284",
     )
     defined_for = StateCode.GA
 
@@ -19,6 +20,10 @@ class ga_power_iqd_eligible(Variable):
             return False
         # Not modeled: the rider's seven residential rate schedules,
         # certification by the company and the primary residence requirement.
+        # Enrollment is not limited either. In the Commission's order (item
+        # 16) the company agreed to add up to 96,000 customers over three
+        # years, about 32,000 a year; here every eligible household receives
+        # the discount.
         # An unspecified provider is treated as a Georgia Power account.
         provider = household("ga_power_iqd_electricity_provider", period.this_year)
         georgia_power_customer = provider != provider.possible_values.OTHER

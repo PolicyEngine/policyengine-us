@@ -120,6 +120,7 @@ values:
     - ct_ssp
     # Georgia benefits
     - ga_ssp
+    - ga_power_iqd
     # Maine benefits
     - me_ssp
     # Missouri benefits
@@ -229,6 +230,7 @@ values:
     - ct_ssp
     # Georgia benefits
     - ga_ssp
+    - ga_power_iqd
     # Maine benefits
     - me_ssp
     # Missouri benefits
@@ -338,6 +340,7 @@ values:
     - ct_ssp
     # Georgia benefits
     - ga_ssp
+    - ga_power_iqd
     # Maine benefits
     - me_ssp
     # Missouri benefits
