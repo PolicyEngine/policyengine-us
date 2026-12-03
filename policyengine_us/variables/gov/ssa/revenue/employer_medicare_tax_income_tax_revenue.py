@@ -46,14 +46,9 @@ class employer_medicare_tax_income_tax_revenue(Variable):
             # Neutralize the source variable - reform formula will pick up 0 for Medicare
             branch.tax_benefit_system.neutralize_variable("employer_medicare_tax")
 
-            # Clear cached calculations
-            input_vars = set(branch.input_variables)
-            for var_name in list(branch.tax_benefit_system.variables.keys()):
-                if var_name not in input_vars:
-                    try:
-                        branch.delete_arrays(var_name)
-                    except:
-                        pass
+            # Recalculate everything but the inputs under the neutralized
+            # variable: drop every value not stored with set_input.
+            branch.drop_computed_arrays()
 
             tax_without_medicare = branch.tax_unit("income_tax", period)
 
