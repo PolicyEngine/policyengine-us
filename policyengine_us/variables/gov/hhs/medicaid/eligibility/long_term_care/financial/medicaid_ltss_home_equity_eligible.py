@@ -13,16 +13,26 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "182-513-1350(8)(c)), New Jersey (DMAHS Medicaid Communication "
         "No. 26-05, page 2), and Colorado (HCPF Operational Memo OM "
         "25-073, page 5) elect the federal maximum limit; Texas (TX "
-        "Appendix XXXI), Delaware (DSSM 20320.7.B and 20320.7.E), and "
+        "Appendix XXXI), Delaware (DSSM 20320.7.B and 20320.7.E), "
         "Florida (Fla. Admin. Code Ann. R. 65A-1.712(5)(a); DCF ESS "
-        "Policy Manual 1640.0307.04 and Appendix A-9) apply the "
+        "Policy Manual 1640.0307.04 and Appendix A-9), Ohio (Ohio Admin. "
+        "Code 5160:1-6-02.1; O.R.C. § 5163.32), Oregon (OAR "
+        "461-145-0220(2)(a)(B)(iii)), and Alabama (Ala. Admin. Code r. "
+        "560-X-25-.06(2)(e)1) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
-        "71108. Florida's grandfathering exemption for continuously eligible "
-        "recipients approved before November 1, 2007 (Fla. Admin. Code "
-        "Ann. R. 65A-1.712(5)(a); ESS §1640.0307.04) is unmodeled, so "
-        "this screen applies the home-equity bar to all modeled Florida "
-        "applicants without a resident exception or hardship waiver. "
+        "71108. Pre-2006/2007 continuous-eligibility grandfathering "
+        "exemptions (Florida pre-November 1, 2007 under 65A-1.712(5)(a); "
+        "Ohio pre-January 1, 2006 under 5160:1-6-02.1(F); Oregon "
+        "pre-January 1, 2006 under OAR 461-145-0220(2)(a)) are unmodeled. "
+        "Oregon also exempts homes occupied by a dependent relative under "
+        "OAR 461-145-0220(2)(a)(B)(i) "
+        "(or_medicaid_ltss_home_occupied_by_dependent_relative) only for "
+        "acute-care-only coverage determinations "
+        "(or_medicaid_ltss_is_acute_care_only_determination); under 42 USC "
+        "1396p(f), CMS SMD-14-001, and Oregon SPA OR-23-0040, that state "
+        "exception cannot bypass the federal LTSS home-equity payment bar "
+        "for nursing-facility or hospital swing-bed LTSS requests. "
         "Elections in other states are unmodeled: equity at or below the "
         "federal minimum passes, because no state may bar payment below "
         "that amount, and higher equity fails closed. This screen is not "
@@ -53,6 +63,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://ffic.myflfamilies.com/manual/1630.pdf#page=12",
         "https://ffic.myflfamilies.com/manual/essfiles/30451.pdf",
         "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=5",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-02.1",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0220",
+        "https://www.medicaid.gov/medicaid/spa/downloads/OR-23-0040.pdf#page=4",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -97,7 +111,16 @@ class medicaid_ltss_home_equity_eligible(Variable):
         applicant_home_equity = max_(home_value - encumbrances, 0) * ownership_share
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
-        # on a valid ownership share.
+        # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001
+        # p. 5, and Oregon SPA OR-23-0040 p. 4 (covering hospital swing-bed
+        # NF care), Oregon's dependent-relative exemption under OAR
+        # 461-145-0220(2)(a)(B)(i) requires an explicit acute-care-only
+        # determination and never bypasses the federal LTSS payment bar.
+        or_dependent_relative = (
+            (state == states.OR)
+            & person("or_medicaid_ltss_is_acute_care_only_determination", period)
+            & person("or_medicaid_ltss_home_occupied_by_dependent_relative", period)
+        )
         exception = (
             add(
                 person,
@@ -110,7 +133,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 ],
             )
             > 0
-        )
+        ) | or_dependent_relative
 
         return exception | (
             valid_ownership_share & (applicant_home_equity <= home_equity_limit)

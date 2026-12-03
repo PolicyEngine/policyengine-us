@@ -47,12 +47,20 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "medicaid_ltss_is_initial_eligibility_determination to false: community "
         "spouse resources are excluded under 42 USC 1396r-5(c)(4), DSSM 20980, "
         "N.J.A.C. 10:71-4.8(a)3, FL ESS §1640.0315, and 10 CCR 2505-10 "
-        "§ 8.100.7.M.1. In New Jersey, Florida, and Colorado, applicant-held "
-        "protected CSRA resources awaiting transfer within an active transfer "
-        "window (medicaid_ltss_csra_resources_awaiting_transfer, capped at "
-        "the modeled CSRA) are disregarded during continuing eligibility "
-        "before testing the remaining applicant resources against the "
-        "individual limit. Court and "
+        "§ 8.100.7.M.1. In New Jersey, Florida, Colorado, Ohio, Oregon, and "
+        "Alabama, applicant-held protected CSRA resources awaiting transfer "
+        "within an active transfer window "
+        "(medicaid_ltss_csra_resources_awaiting_transfer, capped at the "
+        "modeled CSRA) are disregarded during continuing eligibility before "
+        "testing the remaining applicant resources against the individual "
+        "limit. In Ohio (Ohio Admin. Code 5160:1-6-04(E)(6)), Oregon, and "
+        "Alabama (Ala. Admin. Code r. 560-X-25-.16(10)-(11)), setting "
+        "medicaid_ltss_community_spouse_refusal_exception to true at initial "
+        "eligibility applies the 42 USC 1396r-5(c)(3) support-assignment / "
+        "incapacity / undue-hardship exception, testing only the applicant's "
+        "own resources (or solely owned/titled resources in Ohio when "
+        "oh_medicaid_ltss_solely_owned_countable_resources is supplied) "
+        "against the individual limit. Court and "
         "fair-hearing adjustments, resource-hardship overrides, and "
         "detailed state asset exclusions are not modeled."
     )
@@ -74,6 +82,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://ffic.myflfamilies.com/manual/1630.pdf#page=16",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-3-05.1",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0015",
+        "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -87,8 +101,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         ssi_resource_limit = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         texas_or_delaware = (state == states.TX) | (state == states.DE)
-        nj_fl_or_co = (state == states.NJ) | (state == states.FL) | (state == states.CO)
-        individual_ssi_resource_state = texas_or_delaware | nj_fl_or_co
+        transfer_window_state = (
+            (state == states.NJ)
+            | (state == states.FL)
+            | (state == states.CO)
+            | (state == states.OH)
+            | (state == states.OR)
+            | (state == states.AL)
+        )
+        individual_ssi_resource_state = texas_or_delaware | transfer_window_state
         resource_limit = select(
             [
                 individual_ssi_resource_state & (assistance_unit_size == 1),
@@ -120,7 +141,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             csra,
         )
         awaiting_transfer = where(
-            nj_fl_or_co,
+            transfer_window_state,
             min_(
                 max_(
                     person("medicaid_ltss_csra_resources_awaiting_transfer", period),
@@ -131,9 +152,28 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             0,
         )
         continuing_applicant_resources = max_(resources - awaiting_transfer, 0)
+        spousal_refusal_state = (
+            (state == states.OH) | (state == states.OR) | (state == states.AL)
+        )
+        spousal_refusal_exception = spousal_refusal_state & person(
+            "medicaid_ltss_community_spouse_refusal_exception", period
+        )
+        oh_solely_owned = person(
+            "oh_medicaid_ltss_solely_owned_countable_resources", period
+        )
+        refusal_tested_resources = where(
+            (state == states.OH) & (oh_solely_owned >= 0),
+            oh_solely_owned,
+            resources,
+        )
+        initial_community_spouse_eligible = where(
+            spousal_refusal_exception,
+            refusal_tested_resources <= resource_limit,
+            current_couple_resources <= csra + resource_limit,
+        )
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
-            current_couple_resources <= csra + resource_limit,
+            initial_community_spouse_eligible,
             continuing_applicant_resources <= resource_limit,
         )
         start_year = person(

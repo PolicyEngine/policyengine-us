@@ -10,13 +10,18 @@ class medicaid_ltss_csra(Variable):
     definition_period = MONTH
     documentation = (
         "Modeled community spouse resource allowance before court or "
-        "fair-hearing adjustments. Texas, Delaware, and New Jersey apply "
-        "their floor, half of the first-period snapshot, and federal cap "
-        "(42 USC 1396r-5(c)(1)(A) and (f)(2); N.J.A.C. 10:71-4.8(a)1, "
-        "modeling post-September 30, 1989 institutionalizations; "
-        "N.J.A.C. 10:71-4.8(a) excludes stays begun before September 30, "
-        "1989, which return zero when flagged via "
-        "nj_medicaid_ltss_pre_october_1989_institutionalization). "
+        "fair-hearing adjustments. Texas, Delaware, New Jersey, Ohio, "
+        "Oregon, and Alabama apply their floor, half of the first-period "
+        "snapshot, and federal cap (42 USC 1396r-5(c)(1)(A) and (f)(2); "
+        "N.J.A.C. 10:71-4.8(a)1, modeling post-September 30, 1989 "
+        "institutionalizations; N.J.A.C. 10:71-4.8(a) excludes stays begun "
+        "before September 30, 1989, which return zero when flagged via "
+        "nj_medicaid_ltss_pre_october_1989_institutionalization; Ohio Admin. "
+        "Code 5160:1-6-04(E)(4)(a)(i)-(ii); OAR 461-160-0580(2); Ala. Admin. Code r. "
+        "560-X-25-.16(2)(h) and (9)). Under 42 USC 1396r-5(e)(2)(C) and "
+        "(f)(2)(A) and Oregon's State Plan, upward annuity-based CSRA "
+        "revisions for a community-spouse income shortfall remain post-"
+        "initial fair-hearing or court adjustments and are unmodeled. "
         "Florida allocates the flat federal maximum regardless of "
         "snapshot (Fla. Admin. Code Ann. R. 65A-1.712(4)(c) and "
         "65A-1.716(5)(c)1). Colorado establishes the CSRA at initial "
@@ -46,6 +51,9 @@ class medicaid_ltss_csra(Variable):
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-712",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
+        "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=329896",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -55,9 +63,12 @@ class medicaid_ltss_csra(Variable):
         washington = state == states.WA
         florida = state == states.FL
         colorado = state == states.CO
+        oregon = state == states.OR
+        ohio = state == states.OH
+        alabama = state == states.AL
         floor = select(
             [
-                (state == states.TX) | (state == states.NJ),
+                (state == states.TX) | (state == states.NJ) | ohio | oregon | alabama,
                 state == states.DE,
                 washington,
             ],
@@ -68,16 +79,17 @@ class medicaid_ltss_csra(Variable):
             ],
             default=0,
         )
+        first_snapshot = person(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+            period,
+        )
         snapshot = where(
             washington,
             person(
                 "wa_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization",
                 period,
             ),
-            person(
-                "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
-                period,
-            ),
+            first_snapshot,
         )
         modern = min_(
             max_(snapshot * p.federal.csra.snapshot_share, floor),
@@ -122,7 +134,13 @@ class medicaid_ltss_csra(Variable):
                 florida,
                 colorado,
             ],
-            [0, p.federal.csra.maximum, 0, p.federal.csra.maximum, colorado_allowance],
+            [
+                0,
+                p.federal.csra.maximum,
+                0,
+                p.federal.csra.maximum,
+                colorado_allowance,
+            ],
             default=modern,
         )
         has_spouse = person("medicaid_ltss_has_community_spouse", period)
@@ -133,6 +151,9 @@ class medicaid_ltss_csra(Variable):
             | (state == states.NJ)
             | florida
             | colorado
+            | ohio
+            | oregon
+            | alabama
         )
         valid_onset = (
             (start_year >= 1)
