@@ -10581,6 +10581,35 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:nm-works-gross-income-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does a New Mexico Works benefit group pass the gross income test when its income equals the limit?
+  sources:
+  - kind: regulation
+    citation: 8.102.500.8(A)(1) and (B) NMAC
+    url: https://www.srca.nm.gov/parts/title08/08.102.0500.html
+  - kind: regulation
+    citation: 8.102.520.8(A)(1) and (B) NMAC
+    url: https://www.srca.nm.gov/parts/title08/08.102.0520.html
+  - kind: regulation
+    citation: New Mexico Register Volume XXXVII, Issue 6, 8.102.500.8(B) NMAC, page 1
+    url: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/59c78d33-5ea4-4411-a9a9-da8ef623ef19/8.102.500amend.pdf#page=1
+  readings:
+    statute: The specific gross tests in 8.102.500.8(B) and 8.102.520.8(B) admit income equal to the limit.
+    other: The general eligibility list in 8.102.520.8(A)(1) excludes income equal to the limit.
+  example: A four-person group with $2,278 monthly gross income in September 2026 passes under the specific tests and fails under the general list.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/hca/nm_works/eligibility/nm_works_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11532
+  state: ruled
+  note: The specific gross tests govern the general list. The cited version of 8.102.520 took effect July 1, 2024.
+
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:

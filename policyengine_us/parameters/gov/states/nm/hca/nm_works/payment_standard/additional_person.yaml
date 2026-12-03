@@ -8,6 +8,7 @@ values:
   2015-08-01: 83
   2018-11-01: 91
   2023-08-01: 111
+  2025-10-01: 112
 
 metadata:
   unit: currency-USD
@@ -20,3 +21,5 @@ metadata:
       href: https://www.hca.nm.gov/wp-content/uploads/HSR-Vol-41-No-17-with-proposed-rule.pdf#page=1
     - title: HCA - 23% Cash Assistance Increase Announcement (Sept 2023)
       href: https://www.hca.nm.gov/2023/09/01/state-announces-a-23-percent-increase-in-cash-assistance-for-low-income-new-mexico-families/
+    - title: "New Mexico Register Volume XXXVI, Issue 18, 8.102.500.8(D)(4)(i) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/1a40cd6c-5441-4e22-b085-c7a9dbb3920c/8.102.500emergamend.pdf#page=2
