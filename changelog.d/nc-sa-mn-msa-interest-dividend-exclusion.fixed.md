@@ -1,0 +1,1 @@
+Exclude interest and dividends on countable resources from North Carolina Special Assistance countable income (10A NCAC 71P .0905) and from Minnesota Supplemental Aid net income and payments (Minn. Stat. 256D.435, subdivision 4a), following Supplemental Security Income's exclusion.
