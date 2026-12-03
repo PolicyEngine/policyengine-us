@@ -13,7 +13,8 @@ class ks_tanf_resources_eligible(Variable):
     defined_for = StateCode.KS
 
     def formula(spm_unit, period, parameters):
-        # Per KEESM 5110: Resource limit is $3,000
+        # Use the KEESM 5110 resource limit for the calculation month.
         p = parameters(period).gov.states.ks.dcf.tanf.resource_limit
         resources = spm_unit("spm_unit_cash_assets", period.this_year)
-        return resources <= p.amount
+        # Round the sum to cents to remove float32 representation error.
+        return np.round(resources.astype(np.float64), 2) <= p.amount

@@ -2,13 +2,17 @@ description: Kansas limits resources to this amount under the Temporary Assistan
 
 values:
   1997-03-01: 3_000
+  2022-10-01: 2_750
+  2024-10-01: 3_000
 
 metadata:
   unit: currency-USD
   period: month
   label: Kansas TANF resource limit
   reference:
-    - title: KEESM 5000 - Resources
-      href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm
-    - title: KEESM 5110 - Resource Limitation
-      href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm
+    - title: KEESM 5110 - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm#5110
+    - title: KEESM Revision 107 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/keesm/SOC_Rev_107_10-22.html
+    - title: KEESM Revision 117 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/keesm/SOC_Rev_117_10_24.html
