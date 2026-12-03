@@ -1,0 +1,11 @@
+description: Nevada ordinarily deducts work-related child care costs for children under this age for Temporary Assistance for Needy Families.
+values:
+  2020-12-31: 16
+metadata:
+  unit: year
+  label: Nevada TANF child care deduction age limit
+  reference:
+    - title: "Nevada Eligibility and Payments Manual, A-660.2 Dependent Care Deduction #page 25-26"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=25
+    - title: Nevada TANF State Plan, Section 2.7.D Disregards
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=17
