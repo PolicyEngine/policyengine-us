@@ -1,0 +1,1 @@
+Correct Connecticut's Medicaid facility allowance history and count available income, including federal SSI, toward the supplement. Require an income source, protect the reduced VA pension, and reserve the therapeutic-diet add-on for residents with increased food costs.

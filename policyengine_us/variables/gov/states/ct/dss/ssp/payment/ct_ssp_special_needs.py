@@ -16,4 +16,13 @@ class ct_ssp_special_needs(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ct.dss.ssp.special_needs
         has_therapeutic_diet = person("ct_ssp_has_therapeutic_diet", period)
-        return has_therapeutic_diet * p.therapeutic_diet
+        arrangement = person("ct_ssp_living_arrangement", period)
+        in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
+        higher_food_costs = person(
+            "ct_ssp_therapeutic_diet_increases_food_costs", period
+        )
+        return (
+            has_therapeutic_diet
+            * (~in_facility | higher_food_costs)
+            * p.therapeutic_diet
+        )

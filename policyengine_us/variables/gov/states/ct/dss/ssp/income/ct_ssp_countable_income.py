@@ -26,8 +26,16 @@ class ct_ssp_countable_income(Variable):
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
             ],
         )
+        arrangement = person("ct_ssp_living_arrangement", period)
+        in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
+        protected_pension = min_(
+            max_(person("ct_ssp_protected_va_pension", period), 0),
+            max_(person("veterans_benefits", period), 0),
+        )
         unearned_disregard = person("ct_ssp_unearned_income_disregard", period)
-        countable_unearned = max_(total_unearned - unearned_disregard, 0)
+        countable_unearned = max_(
+            total_unearned - in_facility * protected_pension - unearned_disregard, 0
+        )
 
         gross_earned = add(
             person,
