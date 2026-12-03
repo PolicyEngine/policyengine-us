@@ -1,0 +1,1 @@
+Count only the filer and spouse in the Schedule R section 22 amount. A dependent aged 65 or older no longer counts as a qualified individual (which gave a joint couple with an elderly dependent parent nothing), and a dependent's Social Security and disability income no longer reduce or raise the filer's amount, as 26 U.S.C. 22(c)(2) and (c)(3) require.
