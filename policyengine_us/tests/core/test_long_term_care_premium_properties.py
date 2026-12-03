@@ -219,6 +219,7 @@ PERSON_VARIABLES = [
 UNIT_VARIABLES = [
     "self_employed_health_insurance_ald",
     "itemized_medical_expenses_excluded_premiums",
+    "itemized_medical_expenses_excluded_dependent_premiums",
     "itemized_medical_expenses_excluded_long_term_care_premiums",
     "itemized_medical_expenses_applied_exclusion",
     "itemized_medical_expenses_long_term_care_premiums",
@@ -305,6 +306,11 @@ def _check(units, year, supplied_deduction):
         atol=TOLERANCE,
     )
     np.testing.assert_allclose(
+        run["itemized_medical_expenses_excluded_dependent_premiums"],
+        dependent_medical_part,
+        atol=TOLERANCE,
+    )
+    np.testing.assert_allclose(
         run["itemized_medical_expenses_excluded_long_term_care_premiums"],
         long_term_care_part,
         atol=TOLERANCE,
@@ -316,12 +322,13 @@ def _check(units, year, supplied_deduction):
     )
     np.testing.assert_allclose(
         run["itemized_medical_expenses_applied_exclusion"],
-        medical_part + long_term_care_part + dependent_medical_part,
+        medical_part + long_term_care_part,
         atol=TOLERANCE,
     )
 
-    # 3. Each dependent excludes the medical and long-term care premiums
-    # they deducted on their own return from the parents' subtotal.
+    # 3. A dependent's own health premiums stay out of the filers' subtotal.
+    # Eligible long-term care premiums are recorded on the insured person
+    # and enter the subtotal net of the part deducted separately.
     inside = run["itemized_medical_expenses_long_term_care_premiums"]
     all_eligible = unit_sum(eligible)
     dependents_part = unit_sum(own_long_term_care_part * dependent)
@@ -337,23 +344,19 @@ def _check(units, year, supplied_deduction):
     subtotal = run["itemized_medical_expenses"]
     np.testing.assert_allclose(
         subtotal,
-        unit_sum(health)
-        - medical_part
-        - dependent_medical_part
-        + inside
-        + unit_sum(other),
+        unit_sum(health * filer) - medical_part + inside + unit_sum(other),
         atol=TOLERANCE,
     )
 
     if not supplied_deduction:
-        # 4. Each eligible premium is deducted once, on the return or on a
-        # dependent's own return.
+        # 4. Filer-paid health premiums and eligible long-term care
+        # premiums are accounted for once.
         np.testing.assert_allclose(
             subtotal
             - unit_sum(other)
             + run["self_employed_health_insurance_ald"]
-            + unit_sum(person_deduction * dependent),
-            unit_sum(health) + all_eligible,
+            + dependents_part,
+            unit_sum(health * filer) + all_eligible,
             atol=TOLERANCE,
         )
         # 5. The derived person deduction (Form 7206 lines 1-3).

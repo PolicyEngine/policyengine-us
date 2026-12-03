@@ -11,12 +11,12 @@ class nj_medical_expense_deduction(Variable):
     documentation = (
         "New Jersey's separate self-employed health insurance deduction plus "
         "medical expenses above the state floor, excluding premiums already "
-        "deducted separately. Premium inputs follow payer attribution: each "
-        "person reports the premiums they paid, including family coverage "
-        "regardless of who is covered. Each dependent's exclusion is limited "
-        "to that dependent's own medical premiums. A dependent aggregate ALD "
-        "override must identify the corresponding person ALDs for exclusion; "
-        "the total alone does not establish which person paid the premiums. "
+        "deducted separately. Worksheet F counts medical expenses the filers "
+        "paid for themselves and their dependents. Premium inputs follow payer "
+        "attribution: each person reports the premiums they paid, including "
+        "family coverage regardless of who is covered. So the head's and "
+        "spouse's premiums count, and a dependent's own premium payments, "
+        "after-tax or through payroll, do not. "
         "A supplied subtotal loses the dependents' deducted premiums once: "
         "the formula takes out only those that the applied exclusion supplied "
         "with the subtotal does not already cover."
@@ -39,7 +39,7 @@ class nj_medical_expense_deduction(Variable):
         # C.54A:3-3 excludes premiums counted by the separate SE deduction
         # under C.54A:3-5, including a dependent's deduction on their own
         # return.
-        # The computed federal base excludes each dependent's deduction.
+        # The computed federal base excludes dependent-paid health premiums.
         # Supplied subtotals retain the separate state medical exclusion,
         # less the dependents' premiums that the exclusion supplied with the
         # subtotal already covers: the part of that exclusion above the
@@ -67,13 +67,16 @@ class nj_medical_expense_deduction(Variable):
             )
             excluded_dependent_premiums = dependent_exclusion - already_excluded
         # New Jersey includes salary-reduction cafeteria-plan premiums in
-        # taxable wages (TB-39(R)), so these employee-paid premiums also
-        # qualify for the medical expense deduction. The separate payroll
-        # input is disjoint from the after-tax premium inputs.
+        # taxable wages (TB-39(R)), so the filers' own payroll premiums also
+        # qualify. The separate payroll input is disjoint from the after-tax
+        # premium inputs and, like them, sits on the person who paid.
+        filer_payroll_premiums = tax_unit_non_dep_sum(
+            "pre_tax_health_insurance_premiums", tax_unit, period
+        )
         medical_expenses = (
             tax_unit("itemized_medical_expenses", period)
             - excluded_dependent_premiums
-            + add(tax_unit, period, ["pre_tax_health_insurance_premiums"])
+            + filer_payroll_premiums
         )
         agi = tax_unit("nj_agi", period)
         floor = p.rate * agi
