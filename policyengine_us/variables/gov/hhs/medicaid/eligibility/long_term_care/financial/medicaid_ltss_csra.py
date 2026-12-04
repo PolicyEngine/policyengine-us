@@ -19,7 +19,7 @@ class medicaid_ltss_csra(Variable):
         "which return zero when flagged via "
         "nj_medicaid_ltss_pre_october_1989_institutionalization; Ohio Admin. "
         "Code 5160:1-6-04(E)(4)(a)(i)-(ii); OAR 461-160-0580(2); Ala. Admin. Code r. "
-        "560-X-25-.16(2)(h) and (9); 405 IAC 2-3-14 and 2-3-17; IDAPA "
+        "560-X-25-.16(2)(h) and (9); 405 IAC 2-3-14, 2-3-17, and 2-3-26; IDAPA "
         "16.03.05.736 and .742-.743, following the exact federal bounds in "
         "Idaho's approved State Plan SPAs ID-20-0001 and ID-21-0010). "
         "Under 42 USC 1396r-5(e)(2)(C) and "
@@ -62,6 +62,7 @@ class medicaid_ltss_csra(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-26",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-20-0001.pdf#page=4",
         "https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4",

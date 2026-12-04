@@ -1,0 +1,191 @@
+Source: Georgia DHS Medicaid Policy Manual § 2504 (Interest and Dividends)
+URL: https://pamms.dhs.ga.gov/dfcs/medicaid/2504/
+
+2504/
+
+2504 Determining Countable Income :: Policy and Manual Management System (PAMMS)
+    
+    
+    
+    
+    
+    
+  
+  
+
+  
+    
+
+  
+
+  
+    Division of Family and Children Services
+    
+  
+
+  
+    
+      Division of Aging Services
+
+    
+
+    
+      Division of Child Support Services
+
+    
+
+    
+      Division of Family and Children Services
+
+    
+
+    
+      Office of Budget Administration
+
+    
+
+    
+      Office of Facilities and Support Services
+
+    
+
+    
+      Office of Financial Services
+
+    
+
+    
+      Office of General Counsel
+
+    
+
+    
+      Office of Human Resources
+
+    
+
+    
+      Office of Information Technology
+
+    
+
+    
+      Office of Inspector General
+
+    
+
+    
+      Office of Legislative Affairs and Outreach
+
+    
+
+    
+      Office of Procurement Services
+
+    
+
+    
+      Office of Refugee Services
+
+    
+
+    
+      PAMMS Help
+
+    
+
+  
+
+    
+
+  
+
+  ​
+
+Show Diff
+
+PDF
+
+Source
+
+  
+
+  
+
+2504 Determining Countable Income | Medicaid
+
+Georgia Division of Family and Children Services
+Medicaid Policy Manual
+
+Policy Title:
+
+Determining Countable Income
+
+Effective Date:
+
+February 2020
+
+Chapter:
+
+2500
+
+Policy Number:
+
+2504
+
+Previous MT Number(s):
+
+MT 23
+
+Updated or Reviewed in MT:
+
+MT-58
+
+​Requirements
+
+Countable income for determining ABD Medicaid eligibility may include more or less income than is actually received.
+Countable income is determined for each month separately based on income received each month.
+
+​Basic Considerations
+
+The following are examples of situations where more or less income than the A/R actually receives is included in the eligibility and patient liability/cost share budgets:
+
+Expenses of obtaining income (less)
+
+Expenses of converting payments in foreign currency to U.S. dollars (less)
+
+Garnishment (more)
+
+Gross earnings, before any deductions (more)
+
+Infrequent or irregular income (less).
+
+A portion of the A/R’s income may be excluded based on the type of income received, such as child support.
+Refer to Chart 2499.1, Treatment of Income in Medicaid.
+
+​Expenses of Obtaining Income
+
+An expense that is essential to obtain a particular payment(s) is deducted from the gross income.
+
+A fee to acquire documentation to establish that an individual has a right to certain income (e.g., a fee for a birth certificate, legal fee, or medical examination) is an essential expense.
+
+A guardianship fee is an essential expense if the presence of a guardian is a requirement for receiving the income.
+In cases where SSA requires that payments be made to a representative payee, the appointment of a legal guardian is unnecessary, and guardianship fees are not allowable.
+
+​Procedures
+
+​Expenses of Obtaining Income
+
+Deduct that part of a payment that is an essential expense incurred in obtaining the payment.
+
+Subtract legal, medical and other expenses connected with an accident from the payment for damages received in the accident.
+
+Subtract legal fees connected with that claim if an individual receives a retroactive payment from a benefit program other than SSI.
+
+Deduct expenses from the first and any subsequent payments of the same type of income until all expenses are eliminated.
+
+Deduct those verified expenses which the recipient has previously paid (e.g., a partial payment to an attorney made from the individual’s savings account) as long as the expenses are essential.
+
+Use bills, receipts, contact with the provider, etc., to verify all essential expenses.
+
+Consider the remainder as unearned income subject

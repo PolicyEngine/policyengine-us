@@ -1,0 +1,96 @@
+Source: IDAPA 16.03.05 §§ 720, 763-768 (Eligibility for Aid to the Aged, Blind, and Disabled)
+URL: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+
+720.
+LONG-TERM CARE RESIDENT AND MEDICAID.
+A resident of a long-term care facility must meet the AABD eligibility criteria to be eligible for Medicaid. A longterm care facility is a nursing facility or an ICF/IID. The need for long-term care is determined using IDAPA
+16.03.26, “Medicaid Plan Benefits.”
+(7-1-24)
+01.
+Resources of Resident. The resident’s resource limit is two thousand dollars ($2,000). Resources
+of a married person in long-term care are computed using Federal Spousal Impoverishment rules. Under the SSI
+method, spouses can use the three thousand dollar ($3,000) couple resource limit if more advantageous. The couple
+must have lived in the nursing home, in the same room, for six (6) months.
+(7-1-24)
+02.
+Medicaid Income Limit of Long-Term Care Resident Thirty Days or More. The monthly
+income limit for a long-term care facility resident is three (3) times the federal SSI benefit for a single person. To
+qualify for this income limit, the participant must be, or be likely to remain, in long-term care at least thirty (30)
+consecutive days.
+(7-1-24)
+03.
+Medicaid Income Limit of Long-Term Care Resident Less Than Thirty Days. The monthly
+income limit, for the resident of a long-term care facility for less than thirty (30) consecutive days, is the AABD
+income limit for the participant’s living situation before long-term care. Living situations before long-term care do
+not include hospital stays.
+(7-1-24)
+04.
+Income Not Counted. The income listed in Subsections 720.04.a. through 720.04.e. of this rule is
+not counted to compute Medicaid eligibility for a long-term care facility resident. This income is counted in
+determining participation in the cost of long-term care.
+(7-1-24)
+a.
+
+Income excluded or disregarded in determining eligibility for AABD cash is not counted. (7-1-24)
+
+b.
+
+The September 1972 RSDI increase is not counted.
+
+(7-1-24)
+
+c.
+Any VA Aid and Attendance allowance, including any increment that is the result of a VA Unusual
+Medical Expense allowance, is not counted. These allowances are not counted for patient liability, unless the veteran
+lives in a state-operated veterans' home.
+(7-1-24)
+d.
+RSDI benefit increases from cost-of-living adjustments
+
+---
+
+763.
+COMMUNITY PROPERTY (CP) METHOD OF COUNTING INCOME AND RESOURCES OF A
+COUPLE.
+A married participant in long-term care, whose spouse is not in the community, can use the CP method. A married
+participant using the FSI method, but not income-eligible using FSI, may choose the CP method for income
+eligibility. The CP method must not be used for the FSI participant’s resource eligibility or patient liability. (7-1-24)
+764.
+CP METHOD.
+The CP method gives each spouse an equal one-half (1/2) share of the couple’s community income and resources.
+Each spouse also has their own separate income and resources. Whether the spouses live together or, if not living
+together, the length of time they have lived apart, does not change the way income and resources are counted. A
+spouse’s property includes income, personal property, and real property. The income and resources of a married
+couple acquired during the marriage are presumed to be community property of the couple. The couple can give
+evidence to rebut the presumption that property acquired during the marriage is community property.
+(7-1-24)
+765.
+TRANSFER OF RIGHTS TO FUTURE INCOME NOT VALID.
+An agreement between spouses, transferring or assigning rights to future income from one (1) spouse to the other, is
+not valid for eligibility for Medicaid.
+(7-1-24)
+766.
+CP METHOD NEED STANDARD.
+The participant is budgeted as a single person if their spouse is not a Medicaid applicant, is not living with them, or
+was not living with them on the first day of the month. The participant and spouse are budgeted as a couple if they
+both apply and live together, or if they were living together on the first day of the month.
+(7-1-24)
+767.
+CP METHOD RESOURCE LIMIT.
+The participant’s resource limit is two thousand dollars ($2,000) if their spouse is not a Medicaid applicant, is not
+living with them, or was not living with them on the first day of the month. The participant and spouse have a
+resource limit of three thousand dollars ($3,000) if they both apply and live together, or if they were living together
+on the first day of the month.
+(7-1-24)
+768.
+CP METHOD INCOME DISREGARDS.
+The participant gets the twenty dollar ($20) standard disregard if their spouse is not a Medicaid applicant, is not living
+with them, or was not living with them on the first day of the month. If the participant has earned income, they get the
+sixty-five dollar plus one-half ($65 + 1/2) of the remainder earned income disregard. The participant and spouse get
+the standard disregard on their combined unearned income if they both apply, and live together, or if they were living
+together on the first day of the month. If either spouse has earned income, they get the earned income disregard from
+their combined earned income.
+(7-1-24)
+769. -- 776.
+
+(RESERV

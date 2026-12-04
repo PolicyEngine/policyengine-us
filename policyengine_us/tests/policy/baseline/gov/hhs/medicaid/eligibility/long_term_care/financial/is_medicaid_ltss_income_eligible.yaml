@@ -2729,6 +2729,15 @@
         medicaid_ltss_reported_gross_earned_income: 1_000
         medicaid_ltss_reported_gross_unearned_income: 1_982.07
         medicaid_ltss_va_aid_and_attendance_income: 0.07
+      ga_large_va_aa_exact_cap_fails:
+        # $1,000.01 earned + ($65,536.16 unearned - $63,554.17 VA A&A) = exact $2,982.00 -> fails strict <.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000.01
+        medicaid_ltss_reported_gross_unearned_income: 65_536.16
+        medicaid_ltss_va_aid_and_attendance_income: 63_554.17
       ga_qit_passes:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2775,6 +2784,22 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 600
+      in_qit_cent_boundary_passes:
+        # $4,096.20 - $1,114.20 QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      in_ssi_excluded_passes:
+        # 405 IAC 2-1.1-5(g): $3,000 gross including $30 reported SSI -> $2,970 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_ssi_income: 30
       in_va_aa_annual_fallback:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2797,6 +2822,13 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_002
+      id_earned_over_cap_fails:
+        # 42 USC 1396b(f)(4)(C): $6,049 gross wages without QIT fails federal 300% gross ceiling.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 6_049
       id_va_aa_passes:
         # $2,950 pension + $100 VA A&A -> $2,950 <= $2,982.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2814,21 +2846,45 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 600
+      id_qit_cent_boundary_passes:
+        # $4,096.20 - $1,114.20 QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      id_community_property_fallback_passes:
+        # IDAPA 16.03.05.763-.764: married applicant with $4,000 community income
+        # and $0 community spouse income elects CP method -> $2,000 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 0
     marital_units:
       m1: {members: [ga_under_cap_passes]}
       m2: {members: [ga_at_cap_fails]}
       m3: {members: [ga_arithmetic_exact_cap_fails]}
+      m3b: {members: [ga_large_va_aa_exact_cap_fails]}
       m4: {members: [ga_qit_passes]}
       m5: {members: [ga_gross_with_interest_fails_federal_cap]}
       m6: {members: [ga_qit_va_overlap_no_double_deduct]}
       m7: {members: [ga_va_aa_annual_fallback]}
       m8: {members: [in_at_cap_passes]}
       m9: {members: [in_qit_passes]}
+      m9b: {members: [in_qit_cent_boundary_passes]}
+      m9c: {members: [in_ssi_excluded_passes]}
       m10: {members: [in_va_aa_annual_fallback]}
       m11: {members: [id_at_cap_passes]}
       m12: {members: [id_over_cap_without_qit_fails]}
+      m12b: {members: [id_earned_over_cap_fails]}
       m13: {members: [id_va_aa_passes]}
       m14: {members: [id_miller_trust_passes]}
+      m14b: {members: [id_qit_cent_boundary_passes]}
+      m14c: {members: [id_community_property_fallback_passes]}
     households:
       h_ga:
         members:
@@ -2836,6 +2892,7 @@
             ga_under_cap_passes,
             ga_at_cap_fails,
             ga_arithmetic_exact_cap_fails,
+            ga_large_va_aa_exact_cap_fails,
             ga_qit_passes,
             ga_gross_with_interest_fails_federal_cap,
             ga_qit_va_overlap_no_double_deduct,
@@ -2843,15 +2900,25 @@
           ]
         state_code: {2026: GA}
       h_in:
-        members: [in_at_cap_passes, in_qit_passes, in_va_aa_annual_fallback]
+        members:
+          [
+            in_at_cap_passes,
+            in_qit_passes,
+            in_qit_cent_boundary_passes,
+            in_ssi_excluded_passes,
+            in_va_aa_annual_fallback,
+          ]
         state_code: {2026: IN}
       h_id:
         members:
           [
             id_at_cap_passes,
             id_over_cap_without_qit_fails,
+            id_earned_over_cap_fails,
             id_va_aa_passes,
             id_miller_trust_passes,
+            id_qit_cent_boundary_passes,
+            id_community_property_fallback_passes,
           ]
         state_code: {2026: ID}
   output:
@@ -2860,23 +2927,30 @@
         2_981.99,
         2_982,
         2_982,
+        2_982,
         2_980,
         3_000,
         3_050,
         2_950,
         2_982,
         2_900,
+        2_982,
+        2_970,
         2_950,
         2_982,
         3_002,
+        6_049,
         2_950,
         2_900,
+        2_982,
+        2_000,
       ]
     is_medicaid_ltss_income_eligible:
       [
         true,
         false,
         false,
+        false,
         true,
         false,
         false,
@@ -2885,7 +2959,12 @@
         true,
         true,
         true,
+        true,
+        true,
         false,
+        false,
+        true,
+        true,
         true,
         true,
       ]

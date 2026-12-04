@@ -40,17 +40,28 @@ class medicaid_ltss_individual_countable_income(Variable):
         "and dividends (OAR 461-145-0030(4), 461-145-0108(1)(a), "
         "461-155-0250(2)) and VA Aid and Attendance payments (OAR "
         "461-145-0580). Under the federal statute-first rule (42 USC "
-        "1396a(a)(10)(A)(ii)(V), 1396b(f)(4)(C), and 1396r-5(b)(2)), "
+        "1396a(a)(10)(A)(ii)(V) and 1396b(f)(4)(C)), "
         "Georgia (GA DHS Medicaid Policy Manual §§ 2407, 2499, and 2510), "
         "Indiana (405 IAC 2-1.1-5(g) and 2-3-29), and Idaho (IDAPA "
-        "16.03.05.720 and .872.02) evaluate gross income remaining outside "
-        "a QIT without 42 USC 1382a(b) disregards, countable-resource "
-        "interest/dividend exclusions above the 300% federal gross "
-        "ceiling, or community-property income splitting, excluding "
-        "non-income VA Aid and Attendance payments (20 CFR 416.1103(b)(1)). "
-        "State-specific non-income exclusions such as reported SSI, "
-        "qualifying German reparations, or exempt reduced $90 VA pensions "
-        "in Indiana (Medicaid PM 2800/3400) are not modeled separately."
+        "16.03.05.720, .763-.764, and .872.02) evaluate gross income "
+        "remaining outside a QIT without 42 USC 1382a(b) disregards or "
+        "countable-resource interest/dividend exclusions above the 300% "
+        "federal gross ceiling, excluding non-income VA Aid and Attendance "
+        "and Housebound allowances reported in "
+        "medicaid_ltss_va_aid_and_attendance_income (20 CFR "
+        "416.1103(b)(1); GA § 2499; Indiana Medicaid PM 2840.10.10; IDAPA "
+        "16.03.05.720.04.c). Indiana also excludes separately reported SSI "
+        "receipts (medicaid_ltss_ssi_income) under 405 IAC 2-1.1-5(g); "
+        "qualifying German reparations (Pub. L. 103-286) and reduced $90 "
+        "VA nursing-facility pensions (38 USC 5503(d); Indiana Medicaid PM "
+        "2800) are not modeled separately. In Idaho, because 42 USC "
+        "1396r-5(b)(2) governs post-eligibility income attribution, a "
+        "married institutional applicant with a community spouse who fails "
+        "federal name-on-the-check initial income eligibility may elect "
+        "the community-property method under IDAPA 16.03.05.763-.764, "
+        "attributing half of the couple's combined community income "
+        "(using medicaid_ltss_community_spouse_countable_income) before "
+        "testing against the 300% SSI special income limit."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -73,49 +84,74 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2499/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://www.in.gov/dA/0080ff1385/Medicaid_PM_2800.pdf?language_id=1#page=32",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=56",
     )
 
     def formula_2026_01_01(person, period, parameters):
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
         ssi_exclusions = parameters(period).gov.ssa.ssi.income.exclusions
         state = person.household("state_code", period)
-        earned = person("medicaid_ltss_qit_adjusted_earned_income", period)
-        unearned = person("medicaid_ltss_qit_adjusted_unearned_income", period)
-        needs_based = person("medicaid_ltss_qit_adjusted_needs_based_income", period)
-        unearned_disregard = min_(
-            max_(unearned - needs_based, 0), ssi_exclusions.general
+        earned = _recover_cents(
+            person("medicaid_ltss_qit_adjusted_earned_income", period)
         )
-        unused_general_disregard = max_(ssi_exclusions.general - unearned_disregard, 0)
-        impairment_expenses = person(
-            "medicaid_ltss_excluded_impairment_related_work_expenses", period
+        unearned = _recover_cents(
+            person("medicaid_ltss_qit_adjusted_unearned_income", period)
         )
-        countable_earned = max_(
+        needs_based = _recover_cents(
+            person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+        )
+        unearned_disregard = np.minimum(
+            np.maximum(unearned - needs_based, 0.0), float(ssi_exclusions.general)
+        )
+        unused_general_disregard = np.maximum(
+            float(ssi_exclusions.general) - unearned_disregard, 0.0
+        )
+        impairment_expenses = _recover_cents(
+            person("medicaid_ltss_excluded_impairment_related_work_expenses", period)
+        )
+        countable_earned = np.maximum(
             earned
             - unused_general_disregard
-            - ssi_exclusions.earned
+            - float(ssi_exclusions.earned)
             - impairment_expenses,
-            0,
-        ) * (1 - ssi_exclusions.earned_share)
+            0.0,
+        ) * (1.0 - float(ssi_exclusions.earned_share))
         ordinary_budget = unearned - unearned_disregard + countable_earned
         gross = earned + unearned
-        community_spouse_budget = gross - min_(
-            max_(gross - needs_based, 0), ssi_exclusions.general
+        community_spouse_budget = gross - np.minimum(
+            np.maximum(gross - needs_based, 0.0), float(ssi_exclusions.general)
         )
         delaware_budget = where(
             person("medicaid_ltss_has_community_spouse", period),
             community_spouse_budget,
             ordinary_budget,
         )
-        washington_excluded = person("wa_medicaid_ltss_excluded_income", period)
-        texas_excluded = person(
-            "tx_medicaid_ltss_excluded_interest_and_dividends", period
+        washington_excluded = _recover_cents(
+            person("wa_medicaid_ltss_excluded_income", period)
         )
-        florida_excluded = person("fl_medicaid_ltss_excluded_income", period)
-        colorado_excluded = person("co_medicaid_ltss_excluded_income", period)
-        oregon_excluded = person("or_medicaid_ltss_excluded_income", period)
+        texas_excluded = _recover_cents(
+            person("tx_medicaid_ltss_excluded_interest_and_dividends", period)
+        )
+        florida_excluded = _recover_cents(
+            person("fl_medicaid_ltss_excluded_income", period)
+        )
+        colorado_excluded = _recover_cents(
+            person("co_medicaid_ltss_excluded_income", period)
+        )
+        oregon_excluded = _recover_cents(
+            person("or_medicaid_ltss_excluded_income", period)
+        )
         states = state.possible_values
-        va_aa_raw = max_(
-            person("medicaid_ltss_va_aid_and_attendance_income", period), 0
+        va_aa_raw = _recover_cents(
+            max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
         )
         va_aa_state = (
             (state == states.OH)
@@ -127,23 +163,56 @@ class medicaid_ltss_individual_countable_income(Variable):
         )
         va_aa_excluded = where(
             va_aa_state,
-            min_(
+            np.minimum(
                 va_aa_raw,
-                max_(unearned - oregon_excluded, 0),
+                np.maximum(unearned - oregon_excluded, 0.0),
             ),
-            0,
+            0.0,
+        )
+        in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
+        in_ssi_excluded = where(
+            state == states.IN,
+            np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
+            0.0,
+        )
+        # Perform the subtraction in float64 on ULP-recovered cent inputs so
+        # large gross + exclusion pairs preserve exact cent values while
+        # leaving sub-cent synthetic floats untouched and allowing state
+        # exclusions (such as Florida's) to offset earned or unearned income.
+        non_de_budget = np.maximum(
+            gross
+            - washington_excluded
+            - texas_excluded
+            - florida_excluded
+            - colorado_excluded
+            - oregon_excluded
+            - va_aa_excluded
+            - in_ssi_excluded,
+            0.0,
+        )
+        # IDAPA 16.03.05.763-.764: Idaho permits a married institutional
+        # applicant with a community spouse who is not income-eligible under
+        # federal name-on-the-check attribution (FSI) to elect the
+        # community-property (CP) method for initial income eligibility only.
+        id_has_cs = (state == states.ID) & person(
+            "medicaid_ltss_has_community_spouse", period
+        )
+        p_id = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.long_term_care.financial.id
+        ssi_fbr = parameters(period).gov.ssa.ssi.amount.individual
+        id_sil = round(float(ssi_fbr * p_id.special_income_limit.rate), 2)
+        id_cs_income = _recover_cents(
+            max_(person("medicaid_ltss_community_spouse_countable_income", period), 0)
+        )
+        id_cp_budget = (non_de_budget + id_cs_income) / 2.0
+        non_de_budget = where(
+            id_has_cs & (non_de_budget > id_sil),
+            np.minimum(non_de_budget, id_cp_budget),
+            non_de_budget,
         )
         return where(
             state == states.DE,
             delaware_budget,
-            max_(
-                gross
-                - washington_excluded
-                - texas_excluded
-                - florida_excluded
-                - colorado_excluded
-                - oregon_excluded
-                - va_aa_excluded,
-                0,
-            ),
+            non_de_budget,
         )

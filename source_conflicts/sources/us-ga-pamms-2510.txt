@@ -1,0 +1,195 @@
+Source: Georgia DHS Medicaid Policy Manual § 2510 (Medicaid CAP)
+URL: https://pamms.dhs.ga.gov/dfcs/medicaid/2510/
+
+2510/
+
+2510 Medicaid Cap Budgeting :: Policy and Manual Management System (PAMMS)
+    
+    
+    
+    
+    
+    
+  
+  
+
+  
+    
+
+  
+
+  
+    Division of Family and Children Services
+    
+  
+
+  
+    
+      Division of Aging Services
+
+    
+
+    
+      Division of Child Support Services
+
+    
+
+    
+      Division of Family and Children Services
+
+    
+
+    
+      Office of Budget Administration
+
+    
+
+    
+      Office of Facilities and Support Services
+
+    
+
+    
+      Office of Financial Services
+
+    
+
+    
+      Office of General Counsel
+
+    
+
+    
+      Office of Human Resources
+
+    
+
+    
+      Office of Information Technology
+
+    
+
+    
+      Office of Inspector General
+
+    
+
+    
+      Office of Legislative Affairs and Outreach
+
+    
+
+    
+      Office of Procurement Services
+
+    
+
+    
+      Office of Refugee Services
+
+    
+
+    
+      PAMMS Help
+
+    
+
+  
+
+    
+
+  
+
+  ​
+
+Show Diff
+
+PDF
+
+Source
+
+  
+
+  
+
+2510 Medicaid Cap Budgeting | Medicaid
+
+Georgia Division of Family and Children Services
+Medicaid Policy Manual
+
+Policy Title:
+
+Medicaid Cap Budgeting
+
+Effective Date:
+
+June 2021
+
+Chapter:
+
+2500
+
+Policy Number:
+
+2510
+
+Previous MT Number(s):
+
+MT 58
+
+Updated or Reviewed in MT:
+
+MT-64
+
+​Requirements
+
+Medicaid CAP budgeting is completed when an individual resides in LA-D and applies for ABD Medicaid.
+
+If the A/R’s income exceeds the Medicaid CAP, ABD Medicaid eligibility is determined under ABD Medically Needy (AMN) using the ABD Medically Needy Income Level (AMNIL).
+See Section 2150.
+Medicaid will not cover the vendor payment to the nursing home.
+However, if the A/R has a Qualified Income Trust (QIT), then only the income that the A/R actually receives is counted in the Medicaid Cap budget.
+
+The AMN NH/IH COA is no longer an option as of September 1, 2004.
+
+​Basic Considerations
+
+A Medicaid CAP budget is completed for an A/R who is residing in LA-D with or without his/her spouse and whose ABD Medicaid eligibility is determined under the following classes of assistance (COAs):
+
+Elderly Disabled Waiver Program (EDWP), formerly Community Care Services Program (CCSP)
+
+Deeming Waiver (Katie Beckett)
+
+Hospice Care
+
+Institutionalized Hospice
+
+Hospital
+
+Independent Care Waiver Program (ICWP)
+
+Nursing Home
+
+NOW/COMP
+
+​Procedures
+
+Follow the steps below to complete a Medicaid CAP budget.
+Document all calculations:
+
+Step 1
+
+Calculate the GROSS countable monthly income of the Medicaid A/R residing in LA-D.
+
+Do Not count any income that goes into a QIT.
+Do Not include the income of the A/R’s spouse, even if the A/R lives at home in LA-D with his/her spouse.
+
+Step 2
+
+Compare the GROSS countable monthly income to the Individual Medicaid CAP.
+
+Do not allow the income deductions discussed in Section 2505, Income Deductions.
+
+If the A/R’s gross income is less than the Individual Medicaid CAP, the A/R is income eligible under the LA-D COA.
+
+Effective September 1, 2004, if the A/R’s gross income is greater than or equal to the Individual Medicaid CAP and the A/

@@ -1,0 +1,151 @@
+Source: Georgia DHS Medicaid Policy Manual § 2499 (Treatment of Income)
+URL: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+
+as income in the eligibility and PL/CS budgets:
+
+Interest earned on all countable financial instruments, such as checking/savings accounts, CDs, etc.
+
+Interest earned on countable Patient Fund Accounts.
+
+*Exception: Interest portion of payment made on contracts are counted as income.
+
+If total interest earned on excluded resources is $20/month or less, exclude in the Medical Assistance eligibility and AMN spenddown budgets.
+If total interest earned on excluded resources exceeds $20/month, include all the interest in the eligibility and spenddown budgets.
+See exceptions below.
+
+*I (MAGI and Non MAGI FM)
+
+*E (ABD)
+
+E*
+
+INTEREST
+
+Burial Contracts
+
+Burial Funds
+
+Exclude interest earned on the excluded portion of a burial contract for FBR A/Rs.
+
+E
+
+E
+
+Exclude all interest earned on a burial contract for non-FBR A/Rs if left to accrue.
+
+E
+
+E
+
+Exclude interest earned on the excluded portion of funds set aside for burial for FBR A/Rs.
+
+E
+
+E
+
+Exclude interest earned on the first $5000 of funds set aside for burial for non-FBR A/Rs if left to accrue.
+
+E
+
+E
+
+INTEREST
+
+Dividends
+
+Exclude interest earned on the dividend accumulations from excluded life insurance policies for ABD non-FBR A/Rs.
+
+E
+
+E
+
+For Family, include interest earned on life
+
+---
+
+Unearned
+
+I (ABD)
+
+E (MAGI and Non MAGI FM)
+
+E
+
+Other VA Benefits Which are NOT Included As Income in the Eligibility Determination
+
+Aid and Attendance
+
+E
+
+E
+
+Unusual Medical Expense (UME) reimbursement & Continuing Medical Expense (CME)
+
+E
+
+E
+
+Housebound Allowance
+
+E
+
+E
+
+Clothing Allowance
+
+E
+
+E
+
+Augmented VA Benefits
+
+Unearned
+
+*Refer to 2418 VA Income for specifics on counting Augmented VA income.
+
+Any portion of a VA check augmented for dependents is income to the dependent(s).
+
+*I (ABD)
+
+E (MAGI and Non MAGI FM)
+
+*I
+
+Augmented VA Benefits To NH/CCSP A/Rs
+
+Unearned
+
+*Refer to 2418 VA Income for specifics on counting Augmented VA income for LA-D A/Rs.
+
+Augmented VA benefits are treated differently than augmented RR benefits.
+The entire amount of an augmented RR check is income to the beneficiary.
+
+*I (ABD)
+
+E (MAGI and Non MAGI FM)
+
+*I
+
+VA Recoupment
+
+Repayment of VA benefits which are deducted from the VA check.
+
+I
+
+Count the gross amount for eligibility determination
+
+FM-E
+
+E
+
+Count the gross less recoupment
+
+VA Lump Sum
+
+Unearned
+
+*Any portion of a VA lump sum that is not VA Aid and Attendance, is not VA UME reimbursement or is not augmented is counted as unearned income for the month of receipt.
+
+*I (ABD)
+
+E (MAGI and Non

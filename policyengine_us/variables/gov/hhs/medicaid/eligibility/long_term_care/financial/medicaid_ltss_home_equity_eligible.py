@@ -20,11 +20,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "461-145-0220(2)(a)(B)(iii)), Alabama (Ala. Admin. Code r. "
         "560-X-25-.06(2)(e)1), Georgia (GA DHS Medicaid Policy Manual "
         "§ 2316 Step 5 and Appendix A1 Chart A1.15), Indiana (405 IAC "
-        "2-3-14(d); applying Indiana Long-Term Care Partnership equity "
-        "protection via in_medicaid_ltss_partnership_home_equity_disregard "
-        "under 405 IAC 2-3-14(d)(3) and Medicaid PM § 2640.10.15.06, and "
-        "following federal 42 USC 1396p(f)(2)(B) for any resident child "
-        "under 21), and Idaho (42 USC 1396p(f) CPI-indexed federal minimum "
+        "2-3-14(d) and approved SPA IN-10-014; following federal 42 USC "
+        "1396p(f) and CMS Partnership guidance SMDL LTCEnclosure p. 4, "
+        "under which a Long-Term Care Partnership resource disregard does "
+        "not waive the separate section 1396p(f) home-equity payment bar, "
+        "and following 42 USC 1396p(f)(2)(B) for any resident child under "
+        "21), and Idaho (42 USC 1396p(f) CPI-indexed federal minimum "
         "floor; IDAPA 16.03.05.238.02 prints $750,000 and Idaho's current "
         "State Plan election between the $752,000 floor and the $1,130,000 "
         "indexed maximum from its 2006 rulemaking is unverified online, so "
@@ -80,7 +81,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2316/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
-        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=78",
+        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-10-014-Att.pdf#page=8",
+        "https://downloads.cms.gov/cmsgov/archived-downloads/SMDL/downloads/LTCEnclosure.pdf#page=4",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=21",
     )
 
@@ -123,19 +125,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         ownership_share = where(
             state == states.DE, marital_ownership_share, ownership_share
         )
-        in_partnership_disregard = where(
-            state == states.IN,
-            max_(
-                person("in_medicaid_ltss_partnership_home_equity_disregard", period),
-                0,
-            ),
-            0,
-        )
-        applicant_home_equity = max_(
-            max_(home_value - encumbrances, 0) * ownership_share
-            - in_partnership_disregard,
-            0,
-        )
+        applicant_home_equity = max_(home_value - encumbrances, 0) * ownership_share
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
         # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001
