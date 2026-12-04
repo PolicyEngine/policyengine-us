@@ -7594,13 +7594,239 @@ def test_batch6_round24_regressions():
     assert list(
         msim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2].astype(bool)
     ) == [True, True]
-    # Update June initial determination -> sets explicit marker & updates July KY pathway to UNMODELED!
+    # P2 #1: Explicitly test that Microsimulation.set_input writes the initial-determination
+    # marker on June so July's mixed sparse batch (where person 0 has explicit July False
+    # while person 2 omits July) resolves person 2 from June's explicit write!
+    msim.set_input(
+        "medicaid_ltss_is_initial_eligibility_determination",
+        PERIOD,
+        [False, False, False],
+    )
+    msim.get_holder("medicaid_ltss_initial_determination_explicit_marker").set_input(
+        PERIOD, np.array([True, False, False], dtype=bool)
+    )
+    msim.get_holder("medicaid_ltss_initial_determination_explicit_marker").set_input(
+        "2026-06", np.array([False, False, False], dtype=bool)
+    )
+    # Before June is explicitly set, person 2 has no explicit timing flag -> defaults to True (UNMODELED).
+    assert (
+        str(msim.calculate("medicaid_ltss_financial_pathway", PERIOD).iloc[2])
+        == "UNMODELED"
+    )
+    # Setting June initial determination to False via Microsimulation.set_input writes the June
+    # explicit marker AND invalidates cached July KY pathway so person 2 resolves to SPECIAL_INCOME!
     msim.set_input(
         "medicaid_ltss_is_initial_eligibility_determination",
         "2026-06",
-        [True, True, True],
+        [False, False, False],
+    )
+    assert bool(
+        msim.get_holder(
+            "medicaid_ltss_initial_determination_explicit_marker"
+        ).get_array("2026-06")[2]
     )
     assert (
         str(msim.calculate("medicaid_ltss_financial_pathway", PERIOD).iloc[2])
+        == "SPECIAL_INCOME"
+    )
+
+
+def test_batch6_round25_regressions():
+    """Verify all 4 Batch 6 Round-25 P1 fixes (_fast_cache-only trigger, upstream ordinary_dividend_income & monthly_age invalidation, mixed DE/OK QIT defined_for CycleError fix, and sparse KY timing flag cache warming)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: _fast_cache-only LTSS results are invalidated when annual interest_income is updated.
+    sim_fc = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "TX"}}},
+        }
+    )
+    for v_name in list(sim_fc.tax_benefit_system.variables):
+        if "medicaid_ltss" in v_name:
+            h_fc = sim_fc.get_holder(v_name)
+            if h_fc is not None:
+                h_fc.is_cache_enabled = False
+    assert float(sim_fc.calculate("medicaid_ltss_interest_income", PERIOD)[0]) == 0.0
+    sim_fc.set_input("interest_income", YEAR, [1_200.0])
+    assert np.isclose(
+        float(sim_fc.calculate("medicaid_ltss_interest_income", PERIOD)[0]), 100.0
+    )
+
+    # P1 #2a: Updating qualified_dividend_income invalidates ordinary_dividend_income & medicaid_ltss_dividend_income.
+    sim_div = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "TX"}}},
+        }
+    )
+    assert float(sim_div.calculate("medicaid_ltss_dividend_income", PERIOD)[0]) == 0.0
+    sim_div.set_input("qualified_dividend_income", YEAR, [1_200.0])
+    assert np.isclose(
+        float(sim_div.calculate("medicaid_ltss_dividend_income", PERIOD)[0]), 100.0
+    )
+
+    # P1 #2b: Updating KY age from 17 to 18 invalidates monthly_age and makes the screen eligible.
+    sim_ky_age = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 17},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert not bool(
+        sim_ky_age.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    sim_ky_age.set_input("age", YEAR, [18.0])
+    assert float(sim_ky_age.calculate("monthly_age", PERIOD)[0]) == 18.0
+    assert bool(
+        sim_ky_age.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # P1 #3: QIT reform with defined_for in mixed DE/OK simulation does NOT raise CycleError.
+    class _DefinedForQitReform(Reform):
+        def apply(self):
+            class medicaid_ltss_qit_adjusted_earned_income(Variable):
+                defined_for = "is_ssi_aged_blind_disabled"
+
+            self.update_variable(medicaid_ltss_qit_adjusted_earned_income)
+
+    sim_cyc = Simulation(
+        reform=_DefinedForQitReform,
+        situation={
+            "people": {
+                "de_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "de_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+                "ok_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500.0},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 3_500.0},
+                },
+            },
+            "marital_units": {
+                "m1": {
+                    "members": ["de_a", "de_b"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_spouses_months_in_same_institutional_facility": {
+                        PERIOD: 7
+                    },
+                },
+                "m2": {"members": ["ok_p"]},
+            },
+            "households": {
+                "h1": {"members": ["de_a", "de_b"], "state_code": {YEAR: "DE"}},
+                "h2": {"members": ["ok_p"], "state_code": {YEAR: "OK"}},
+            },
+        },
+    )
+    assert list(
+        sim_cyc.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True, True]
+
+    # P1 #4: Warming a sparse KY timing flag caches the resolved [True, False] and keeps UNMODELED.
+    class _NoFormulaKySep(Reform):
+        def apply(self):
+            class ky_medicaid_ltss_is_month_of_institutional_separation(Variable):
+                formula = None
+
+            self.update_variable(ky_medicaid_ltss_is_month_of_institutional_separation)
+
+    sim_warm = Simulation(
+        reform=_NoFormulaKySep,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 1_000.0
+                    },
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        "2026-06": True
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 1_000.0
+                    },
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        "2026-06": False,
+                        "2026-07": False,
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a", "b"]}},
+            "households": {"h1": {"members": ["a", "b"], "state_code": {YEAR: "KY"}}},
+        },
+    )
+    assert list(
+        sim_warm.calculate(
+            "ky_medicaid_ltss_is_month_of_institutional_separation", "2026-08"
+        ).astype(bool)
+    ) == [True, False]
+    assert list(
+        sim_warm.calculate(
+            "ky_medicaid_ltss_is_month_of_institutional_separation", "2026-08"
+        ).astype(bool)
+    ) == [True, False]
+    assert (
+        sim_warm.calculate(
+            "medicaid_ltss_financial_pathway", "2026-08"
+        ).decode_to_str()[0]
         == "UNMODELED"
     )

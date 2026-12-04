@@ -50,11 +50,18 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         ceiling = float(p_ok.income_trust.maximum_monthly_income)
         ssi_fbr = float(parameters(period).gov.ssa.ssi.amount.individual)
         ok_sil_base = round(ssi_fbr * float(p_ok.special_income_limit.rate), 2)
+        from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_assistance_unit_size import (
+            _IN_LTSS_ASSISTANCE_UNIT_SIZE,
+        )
+
         sim_sil = getattr(person, "simulation", None)
         tracer_stack = getattr(getattr(sim_sil, "tracer", None), "stack", ())
-        aus_in_stack = sim_sil is not None and any(
-            frame.get("name") == "medicaid_ltss_assistance_unit_size"
-            for frame in tracer_stack
+        aus_in_stack = _IN_LTSS_ASSISTANCE_UNIT_SIZE.get() or (
+            sim_sil is not None
+            and any(
+                frame.get("name") == "medicaid_ltss_assistance_unit_size"
+                for frame in tracer_stack
+            )
         )
         sil_in_stack = sim_sil is not None and any(
             frame.get("name") == "medicaid_ltss_special_income_limit"
@@ -97,7 +104,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                 )
             )
             sil_direct_or_reformed = sil_direct or sil_reformed
-        if not sil_in_stack:
+        if not sil_in_stack and not aus_in_stack:
             eff_sil = _recover_cents(
                 person("medicaid_ltss_special_income_limit", period)
             )

@@ -918,17 +918,36 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     should_invalidate = "medicaid_ltss" in variable_name
     if not should_invalidate:
         branch = simulation.branch_name
-        for dep_v in all_ltss_deps:
-            dh = simulation.get_holder(dep_v)
-            if dh is not None and dh.get_known_periods(branch_name=branch):
-                should_invalidate = True
-                break
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in fc:
+                if (
+                    isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and isinstance(ck[0], str)
+                    and "medicaid_ltss" in ck[0]
+                ):
+                    should_invalidate = True
+                    break
+        if not should_invalidate:
+            for dep_v in all_ltss_deps:
+                dh = simulation.get_holder(dep_v)
+                if dh is not None and dh.get_known_periods(branch_name=branch):
+                    should_invalidate = True
+                    break
     if should_invalidate:
         for extra_v in (
             "ssi_earned_income",
             "ssi_unearned_income",
             "interest_income",
             "dividend_income",
+            "ordinary_dividend_income",
+            "monthly_age",
+            "is_ssi_aged_blind_disabled",
+            "employment_income",
+            "self_employment_income",
+            "pension_income",
+            "social_security",
         ):
             if extra_v in tbs_vars and extra_v != variable_name:
                 all_ltss_deps.append(extra_v)
@@ -1113,7 +1132,22 @@ def _install_sparse_initial_flag_hook():
             and variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
             and getattr(period, "unit", None) == "month"
         ):
-            return _resolve_sparse_initial_flag(self, variable_name, period, result)
+            import numpy as np
+
+            resolved = _resolve_sparse_initial_flag(self, variable_name, period, result)
+            if not np.array_equal(resolved, result):
+                fc = getattr(self, "_fast_cache", None)
+                if isinstance(fc, dict) and (variable_name, period) in fc:
+                    fc[(variable_name, period)] = resolved
+                flag_h = self.get_holder(variable_name)
+                if flag_h is not None:
+                    bn = getattr(self, "branch_name", "default")
+                    if period not in set(flag_h.get_input_periods(branch_name=bn)):
+                        try:
+                            flag_h.put_in_cache(resolved, period, bn, derived=True)
+                        except Exception:
+                            pass
+            return resolved
         return result
 
     _calculate_with_sparse_initial_flags._resolves_ltss_sparse_initial_flags = True
