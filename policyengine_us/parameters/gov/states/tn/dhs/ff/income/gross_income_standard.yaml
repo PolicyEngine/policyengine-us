@@ -1,0 +1,96 @@
+description: Tennessee limits Families First gross income to this amount by assistance group size.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  breakdown:
+    - range(1, 21)
+  breakdown_labels:
+    - Assistance group size
+  label: Tennessee Families First Gross Income Standard
+  reference:
+    - title: Tennessee Financial Eligibility Requirements Families First Program, Rule 1240-1-50-.20 (2008)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20081124.pdf#page=26
+    - title: Tennessee Financial Eligibility Requirements Families First Program, Rule 1240-01-50-.20 (2021)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20210701.pdf#page=26
+
+1:
+  2008-11-01: 1_288
+  2021-07-01: 1_806
+
+2:
+  2008-11-01: 1_658
+  2021-07-01: 2_535
+
+3:
+  2008-11-01: 1_972
+  2021-07-01: 2_866
+
+4:
+  2008-11-01: 2_240
+  2021-07-01: 3_241
+
+5:
+  2008-11-01: 2_470
+  2021-07-01: 3_487
+
+6:
+  2008-11-01: 2_666
+  2021-07-01: 3_717
+
+7:
+  2008-11-01: 2_838
+  2021-07-01: 3_924
+
+8:
+  2008-11-01: 2_991
+  2021-07-01: 4_114
+
+9:
+  2008-11-01: 3_128
+  2021-07-01: 4_255
+
+10:
+  2008-11-01: 3_256
+  2021-07-01: 4_390
+
+11:
+  2008-11-01: 3_374
+  2021-07-01: 4_695
+
+12:
+  2008-11-01: 3_487
+  2021-07-01: 4_836
+
+13:
+  2008-11-01: 3_596
+  2021-07-01: 4_956
+
+14:
+  2008-11-01: 3_702
+  2021-07-01: 5_067
+
+15:
+  2008-11-01: 3_802
+  2021-07-01: 5_173
+
+16:
+  2008-11-01: 3_898
+  2021-07-01: 5_278
+
+17:
+  2008-11-01: 3_987
+  2021-07-01: 5_374
+
+18:
+  2008-11-01: 4_064
+  2021-07-01: 5_469
+
+19:
+  2008-11-01: 4_129
+  2021-07-01: 5_561
+
+20:
+  2008-11-01: 4_175
+  2021-07-01: 5_650

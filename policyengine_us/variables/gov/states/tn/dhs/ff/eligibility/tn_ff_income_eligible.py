@@ -6,7 +6,8 @@ class tn_ff_income_eligible(Variable):
     entity = SPMUnit
     label = "Tennessee Families First income eligible"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-50-.20"
+    # PDF pages 9 and 26
+    reference = "https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20210701.pdf#page=9"
     defined_for = StateCode.TN
 
     def formula(spm_unit, period, parameters):
@@ -21,10 +22,10 @@ class tn_ff_income_eligible(Variable):
         capped_size = min_(unit_size, p.payment.max_family_size)
 
         cns = p.payment.consolidated_need_standard[capped_size]
-        gis = cns * p.income.rate
+        gis = p.income.gross_income_standard[capped_size]
         gross_income_test = gross_income <= gis
 
         countable_income = spm_unit("tn_ff_countable_income", period)
-        net_income_test = countable_income < cns
+        net_income_test = cns - countable_income >= p.income.minimum_deficit
 
         return gross_income_test & net_income_test
