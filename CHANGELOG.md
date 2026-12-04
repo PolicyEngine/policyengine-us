@@ -1,3 +1,10 @@
+## [2.166.12] - 2026-12-04
+
+### Changed
+
+- Moved the California child and dependent care credit variables into a `child_dependent_care` folder to match their parameters and tests.
+
+
 ## [2.166.11] - 2026-12-04
 
 ### Changed
