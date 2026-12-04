@@ -1,0 +1,27 @@
+description: Montana caps the tuition subtraction at this amount for married couples filing a joint return.
+values:
+  2025-01-01: 9_000
+  2026-01-01: 9_200
+metadata:
+  unit: currency-USD
+  period: year
+  label: Montana tuition subtraction joint return cap
+  # MCA 15-30-2120(11) multiplies the 2025 amount by the CPI-U for June of
+  # the previous tax year over the CPI-U for June 2024 and rounds to the
+  # nearest $100, for each tax year after 2025.
+  uprating:
+    parameter: gov.states.mt.tax.income.subtractions.tuition.cpi
+    base:
+      period: 2025
+    rounding:
+      type: nearest
+      interval: 100
+  reference:
+  - title: Montana Code Annotated, TITLE 15, CHAPTER 30, Part 21, 15-30-2120(5)(a) and (11)
+    href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - title: "2025 Montana Session Laws, chapter 734 (HB 845), sections 1 and 5 #page 5-7"
+    href: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - title: 2025 Legislative Roundup, Changes to the 529 College Savings Subtraction
+    href: https://revenue.mt.gov/news/recent-news/529-changes
+  - title: 2025 Montana Form 2 Instructions, line 16, family education savings account deposits
+    href: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
