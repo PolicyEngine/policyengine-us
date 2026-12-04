@@ -242,9 +242,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 try:
                                     p_obj = pe_periods.period(str(ax_p))
                                     init_periods.add(p_obj)
-                                    swept_init_targets.add(
-                                        (person_keys[int(ax_idx)], p_obj)
-                                    )
+                                    target_pid = person_keys[int(ax_idx)]
+                                    swept_init_targets.add((target_pid, p_obj))
+                                    ax_min = ax.get("min")
+                                    ax_max = ax.get("max")
+                                    ax_cnt = ax.get("count")
+                                    if ax_min is not None and (
+                                        ax_cnt == 1 or ax_min == ax_max
+                                    ):
+                                        person_init_map.setdefault(target_pid, {})[
+                                            p_obj
+                                        ] = bool(ax_min)
                                 except Exception:
                                     pass
             if len(init_periods) >= 2:
@@ -261,7 +269,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     elif raw_v is not None and default_period is not None:
                         out_d = {str(default_period): raw_v}
                     else:
-                        continue
+                        out_d = {}
                     changed = False
                     for target_p in sorted_init_periods:
                         if target_p in p_map or (pid, target_p) in swept_init_targets:
@@ -863,7 +871,14 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     )
                 except Exception:
                     pass
-            if variable_name == "medicaid_ltss_csra":
+            if variable_name in (
+                "medicaid_ltss_csra",
+                "medicaid_ltss_csra_cents",
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+                "medicaid_ltss_countable_resources_cents",
+                "medicaid_ltss_community_spouse_countable_resources_cents",
+                "medicaid_ltss_csra_resources_awaiting_transfer_cents",
+            ):
                 if getattr(self, "parent_branch", None) is not None:
                     self._drop_values_that_may_depend_on(variable_name, p_obj)
                 else:
@@ -1144,7 +1159,14 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     )
                 except Exception:
                     pass
-            if variable_name == "medicaid_ltss_csra":
+            if variable_name in (
+                "medicaid_ltss_csra",
+                "medicaid_ltss_csra_cents",
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+                "medicaid_ltss_countable_resources_cents",
+                "medicaid_ltss_community_spouse_countable_resources_cents",
+                "medicaid_ltss_csra_resources_awaiting_transfer_cents",
+            ):
                 if getattr(self, "parent_branch", None) is not None:
                     self._drop_values_that_may_depend_on(variable_name, p_obj)
                 else:

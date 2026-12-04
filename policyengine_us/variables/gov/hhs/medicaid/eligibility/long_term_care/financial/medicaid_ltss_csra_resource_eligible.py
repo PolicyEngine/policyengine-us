@@ -345,11 +345,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         )
                     )
                 )
-        has_csra_cents = (csra_cents >= 0) & ~direct_csra_override_mask
-        base_csra64 = _recover_cents_legacy(csra)
         csra_abolished = bool(
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
+        has_csra_cents = (
+            (csra_cents >= 0) & ~direct_csra_override_mask & (not csra_abolished)
+        )
+        base_csra64 = _recover_cents_legacy(csra)
         if direct_csra_period and np.any(~direct_csra_override_mask):
             if csra_abolished:
                 fallback_csra64 = np.zeros_like(base_csra64, dtype=np.float64)
@@ -434,6 +436,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~has_csra_cents
             & ~direct_csra_override_mask
             & (not csra_reformed)
+            & (not csra_abolished)
         )
         csra64 = where(
             exact_snapshot_active,

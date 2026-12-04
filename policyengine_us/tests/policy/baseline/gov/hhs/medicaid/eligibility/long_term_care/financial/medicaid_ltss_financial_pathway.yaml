@@ -1621,3 +1621,164 @@
   output:
     medicaid_ltss_financial_pathway:
       [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED]
+
+- name: Case 38, Round-12/13 KY separate-household explicit separation fails closed, AR staggered admissions (both NF and same-facility UNKNOWN spouse) evaluate individually, and direct sparse OK minor timing returns [false, true].
+  period: 2026-07
+  input:
+    people:
+      ky_sep_solo:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ky_medicaid_ltss_is_month_of_institutional_separation: true
+      ar_new_nf:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+      ar_cont_nf:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ar_new_samefac:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+      ar_cont_unknown:
+        is_ssi_aged_blind_disabled: {2026: true}
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ok_minor_false:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ok_medicaid_ltss_is_month_of_separation_from_parents: false
+      ok_minor_omitted:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m_ky: {members: [ky_sep_solo]}
+      m_ar1: {members: [ar_new_nf, ar_cont_nf]}
+      m_ar2:
+        members: [ar_new_samefac, ar_cont_unknown]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ok1: {members: [ok_minor_false]}
+      m_ok2: {members: [ok_minor_omitted]}
+    households:
+      h_ky: {members: [ky_sep_solo], state_code: {2026: KY}}
+      h_ar1: {members: [ar_new_nf, ar_cont_nf], state_code: {2026: AR}}
+      h_ar2: {members: [ar_new_samefac, ar_cont_unknown], state_code: {2026: AR}}
+      h_ok1: {members: [ok_minor_false], state_code: {2026: OK}}
+      h_ok2: {members: [ok_minor_omitted], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+      ]
+    ok_medicaid_ltss_is_month_of_separation_from_parents:
+      [true, true, true, true, true, false, true]
+
+- name: Case 39, Round-13 OK minor-separation abolition keeps omitted minor on SPECIAL_INCOME even with an unrelated July separation input.
+  period: 2026-07
+  input:
+    gov.abolitions.ok_medicaid_ltss_is_month_of_separation_from_parents: true
+    people:
+      ok_minor_abol:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      other_sep:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ok_medicaid_ltss_is_month_of_separation_from_parents: true
+    marital_units:
+      m1: {members: [ok_minor_abol]}
+      m2: {members: [other_sep]}
+    households:
+      h1: {members: [ok_minor_abol], state_code: {2026: OK}}
+      h2: {members: [other_sep], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME]
+
+- name: Case 40, Round-13 prior-month June initial=False one-point axis carries into July despite unrelated July initial=True, and same-month July initial=False axis resolves direct sparse OK timing to [false, false].
+  input:
+    people:
+      ok_june_axis_minor:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      ok_july_axis_minor:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      ok_july_false_direct:
+        age: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        ok_medicaid_ltss_is_month_of_separation_from_parents: {2026-07: false}
+      unrelated_july_true:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+    marital_units:
+      m1: {members: [ok_june_axis_minor]}
+      m2: {members: [ok_july_axis_minor]}
+      m3: {members: [ok_july_false_direct]}
+      m4: {members: [unrelated_july_true]}
+    households:
+      h1: {members: [ok_june_axis_minor], state_code: {2026: OK}}
+      h2: {members: [ok_july_axis_minor], state_code: {2026: OK}}
+      h3: {members: [ok_july_false_direct], state_code: {2026: OK}}
+      h4: {members: [unrelated_july_true], state_code: {2026: OK}}
+    axes:
+      - - name: medicaid_ltss_is_initial_eligibility_determination
+          period: 2026-06
+          index: 0
+          min: 0
+          max: 0
+          count: 1
+        - name: medicaid_ltss_is_initial_eligibility_determination
+          period: 2026-07
+          index: 1
+          min: 0
+          max: 0
+          count: 1
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME]
+    ok_medicaid_ltss_is_month_of_separation_from_parents:
+      2026-07: [false, false, false, true]

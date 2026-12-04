@@ -4218,3 +4218,71 @@
         state_code: {2026: OK}
   output:
     medicaid_ltss_csra_resource_eligible: [true, false, true, false]
+
+- name: Case 54, Round-12/13 continuing sparse CSRA preserves HH2 $100k allowance, and abolishing CSRA keeps HH2 ineligible even with medicaid_ltss_csra_cents.
+  period: 2026-07
+  input:
+    people:
+      hh1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra: 50_000
+        medicaid_ltss_individual_countable_resources: 52_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 50_000
+      hh2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+    marital_units:
+      m1: {members: [hh1]}
+      m2: {members: [hh2]}
+    households:
+      h1: {members: [hh1], state_code: {2026: OK}}
+      h2: {members: [hh2], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true]
+
+- name: Case 55, Round-12/13 abolishing medicaid_ltss_csra zeroes HH2 eligibility even with sparse HH1 override and HH2 medicaid_ltss_csra_cents=10_000_000.
+  period: 2026-07
+  input:
+    gov.abolitions.medicaid_ltss_csra: true
+    people:
+      hh1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra: 50_000
+        medicaid_ltss_individual_countable_resources: 52_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 50_000
+      hh2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_csra_cents: 10_000_000
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+    marital_units:
+      m1: {members: [hh1]}
+      m2: {members: [hh2]}
+    households:
+      h1: {members: [hh1], state_code: {2026: OK}}
+      h2: {members: [hh2], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, false]
