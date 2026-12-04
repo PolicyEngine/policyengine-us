@@ -747,6 +747,16 @@
         # LTC Partnership resource disregards do not waive the section 1396p(f) home-equity bar.
         medicaid_ltss_home_market_value: 800_000
         medicaid_ltss_home_ownership_share: 1
+      in_cent_subtraction_above_cap_fails:
+        # Float64 cent precision: $753,000 - $999.99 = $752,000.01 > $752,000 -> fails.
+        medicaid_ltss_home_market_value: 753_000
+        medicaid_ltss_home_encumbrances: 999.99
+        medicaid_ltss_home_ownership_share: 1
+      in_resident_child_under_21_passes:
+        # 42 USC 1396p(f)(2)(B): any resident child under 21 exempts home equity.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_occupied_by_child_under_21: true
       id_pass_federal_min:
         # 42 USC 1396p(f) CPI-indexed federal floor ($752,000 per CMS CIB 12/9/2025)
         # governs over unindexed $750,000 text in IDAPA 16.03.05.238.02.
@@ -763,11 +773,22 @@
       m3: {members: [in_pass]}
       m4: {members: [in_fail]}
       m4b: {members: [in_above_cap_no_partnership_bypass_fails]}
+      m4c: {members: [in_cent_subtraction_above_cap_fails]}
+      m4d: {members: [in_resident_child_under_21_passes]}
       m5: {members: [id_pass_federal_min]}
       m6: {members: [id_fail_closed_above_federal_floor]}
     households:
       h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
-      h_in: {members: [in_pass, in_fail, in_above_cap_no_partnership_bypass_fails], state_code: {2026: IN}}
+      h_in:
+        members:
+          [
+            in_pass,
+            in_fail,
+            in_above_cap_no_partnership_bypass_fails,
+            in_cent_subtraction_above_cap_fails,
+            in_resident_child_under_21_passes,
+          ]
+        state_code: {2026: IN}
       h_id: {members: [id_pass_federal_min, id_fail_closed_above_federal_floor], state_code: {2026: ID}}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, true, false]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, false]

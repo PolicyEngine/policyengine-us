@@ -125,7 +125,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
         ownership_share = where(
             state == states.DE, marital_ownership_share, ownership_share
         )
-        applicant_home_equity = max_(home_value - encumbrances, 0) * ownership_share
+
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
+        applicant_home_equity = np.maximum(
+            _recover_cents(home_value) - _recover_cents(encumbrances), 0.0
+        ) * np.asarray(ownership_share, dtype=np.float64)
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
         # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001
@@ -153,5 +163,6 @@ class medicaid_ltss_home_equity_eligible(Variable):
         ) | or_dependent_relative
 
         return exception | (
-            valid_ownership_share & (applicant_home_equity <= home_equity_limit)
+            valid_ownership_share
+            & (applicant_home_equity <= np.asarray(home_equity_limit, dtype=np.float64))
         )
