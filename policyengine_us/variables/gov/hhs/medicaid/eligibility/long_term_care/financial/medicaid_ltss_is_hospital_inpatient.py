@@ -30,3 +30,7 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2137/",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=53",
     )
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month hospital flag from carrying into later NF months.
+        return False

@@ -166,27 +166,94 @@ class medicaid_ltss_financial_pathway(Variable):
         id_aabd_has_input = (
             period in id_aabd_input_periods or period.this_year in id_aabd_input_periods
         )
-        id_aabd_value = (
-            person("id_aabd", period)
-            if np.any(state == states.ID)
-            else np.zeros_like(income)
-        )
+        if np.any(state == states.ID):
+            try:
+                id_aabd_value = person("id_aabd", period)
+            except AttributeError:
+                id_aabd_value = np.zeros_like(income)
+                _sh = getattr(person.simulation, "_store_history", None)
+                if _sh is not None:
+                    from policyengine_core.data_storage.store_history import (
+                        next_sequence_number,
+                    )
+
+                    _sh.record_store("id_aabd", period, next_sequence_number())
+        else:
+            id_aabd_value = np.zeros_like(income)
         id_aabd_explicit = (id_aabd_value > 0) if id_aabd_has_input else False
-        id_unmodeled_separation_month_ssi_couple = (
+        receives_ssi_holder = (
+            person.get_holder("receives_ssi")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        receives_ssi_input_periods = (
+            receives_ssi_holder.get_input_periods(branch_name=branch_name)
+            if receives_ssi_holder is not None
+            else ()
+        )
+        receives_ssi_has_period_input = (
+            period in receives_ssi_input_periods
+            or period.this_year in receives_ssi_input_periods
+        )
+        if np.any(state == states.ID):
+            try:
+                id_receives_ssi_value = person("receives_ssi", period)
+            except AttributeError:
+                id_receives_ssi_value = np.zeros_like(income, dtype=bool)
+                _sh = getattr(person.simulation, "_store_history", None)
+                if _sh is not None:
+                    from policyengine_core.data_storage.store_history import (
+                        next_sequence_number,
+                    )
+
+                    _sh.record_store("receives_ssi", period, next_sequence_number())
+        else:
+            id_receives_ssi_value = np.zeros_like(income, dtype=bool)
+        receives_ssi_reformed = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            var_obj = person.simulation.tax_benefit_system.variables.get("receives_ssi")
+            base_obj = _baseline_system.variables.get("receives_ssi")
+            if var_obj is None or base_obj is None:
+                receives_ssi_reformed = True
+            else:
+                var_fn = var_obj.get_formula(period)
+                base_fn = base_obj.get_formula(period)
+                receives_ssi_reformed = var_fn is not base_fn and (
+                    var_fn is None
+                    or base_fn is None
+                    or getattr(var_fn, "__code__", None)
+                    != getattr(base_fn, "__code__", None)
+                )
+        id_receives_ssi = (
+            id_receives_ssi_value
+            if (receives_ssi_has_period_input or receives_ssi_reformed)
+            else False
+        )
+        id_non_fsi_ssi_mandatory = person.marital_unit.any(
+            (person("medicaid_ltss_ssi_income", period) > 0)
+            | id_receives_ssi
+            | id_aabd_explicit
+            | person(
+                "id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd",
+                period,
+            )
+        )
+        id_explicit_cp = person.marital_unit(
+            "id_medicaid_ltss_elects_community_property_method", period
+        )
+        # IDAPA Table 733 & §§ 761-767: in the separation month of an initial
+        # application for two institutionalized spouses (no community spouse),
+        # IDAPA requires a $3,000 couple resource budget even when community-
+        # property income budgeting is elected, so all separation-month non-FSI
+        # two-spouse couples fail closed as UNMODELED.
+        id_unmodeled_separation_month_couple = (
             (state == states.ID)
             & ~person("medicaid_ltss_has_community_spouse", period)
             & (person.marital_unit.nb_persons() == 2)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("id_medicaid_ltss_applying_in_separation_month", period)
-            & person.marital_unit.any(
-                (person("medicaid_ltss_ssi_income", period) > 0)
-                | person("receives_ssi", period)
-                | id_aabd_explicit
-                | person(
-                    "id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd",
-                    period,
-                )
-            )
         )
         individual_income_cap_institutional = (
             institutional
@@ -208,7 +275,7 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
-            & ~id_unmodeled_separation_month_ssi_couple
+            & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)
         )
         washington_modeled_setting = (

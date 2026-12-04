@@ -18,3 +18,6 @@ class id_medicaid_ltss_applying_in_separation_month(Variable):
         "remains true) or for post-separation continuing months."
     )
     reference = "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=56"
+
+    def formula(person, period, parameters):
+        return True

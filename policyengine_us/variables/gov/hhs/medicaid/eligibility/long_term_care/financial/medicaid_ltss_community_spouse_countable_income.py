@@ -17,9 +17,19 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "budgeted as an individual (whether with a community spouse or "
         "with a spouse institutionalized elsewhere) who is not "
         "income-eligible under federal attribution may choose the "
-        "community-property method for initial income eligibility only "
-        "(not for resource eligibility or post-eligibility patient "
-        "liability, where 42 USC 1396r-5(b)(2) governs), receiving an "
+        "community-property method for initial income eligibility "
+        "(federal spousal-impoverishment resource attribution under "
+        "42 USC 1396r-5(c) bars community-property resource splitting for "
+        "FSI couples with a community spouse and 42 USC 1396r-5(b)(2) "
+        "governs post-eligibility patient liability; for non-FSI married "
+        "couples where both spouses are institutionalized and elect "
+        "community property under IDAPA 16.03.05.761-.764, community-"
+        "property attribution also applies to resources, so callers must "
+        "supply each spouse's legally attributed share in "
+        "medicaid_ltss_individual_countable_resources and set "
+        "id_medicaid_ltss_elects_community_property_method=True on the "
+        "marital unit so both spouses' income is also evaluated under the "
+        "community-property method), receiving an "
         "equal one-half share of the couple's combined community income "
         "before applying any valid Miller Trust exclusion (IDAPA "
         "16.03.05.872.02) and testing against the 300% SSI special income "
@@ -37,3 +47,7 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=56",
         "https://healthandwelfare.idaho.gov/services-programs/assisted-care-and-facilities/nursing-home-coverage",
     )
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month disclosure from carrying into later months.
+        return -1

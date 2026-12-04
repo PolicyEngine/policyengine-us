@@ -35,3 +35,6 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "https://www.in.gov/dA/0080ff1385/Medicaid_PM_2800.pdf?language_id=1#page=32",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
     )
+
+    def formula(person, period, parameters):
+        return 0

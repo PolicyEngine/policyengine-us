@@ -21,3 +21,7 @@ class medicaid_ltss_ssi_income(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
     )
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
+        return 0

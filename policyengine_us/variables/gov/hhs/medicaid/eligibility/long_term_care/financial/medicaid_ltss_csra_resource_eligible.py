@@ -167,17 +167,22 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         spouse_resources64 = _recover_cents(spouse_resources)
         resources_f32 = np.asarray(resources, dtype=np.float32)
         spouse_resources_f32 = np.asarray(spouse_resources, dtype=np.float32)
-        both_cent_injective_init = (
-            0.5 * np.spacing(np.abs(resources_f32)).astype(np.float64) < 0.005
-        ) & (0.5 * np.spacing(np.abs(spouse_resources_f32)).astype(np.float64) < 0.005)
+        res_r2 = np.round(resources_f32.astype(np.float64), 2)
+        sp_r2 = np.round(spouse_resources_f32.astype(np.float64), 2)
+        res_unique_cent = (
+            (res_r2.astype(np.float32) == resources_f32)
+            & (np.round(res_r2 - 0.01, 2).astype(np.float32) != resources_f32)
+            & (np.round(res_r2 + 0.01, 2).astype(np.float32) != resources_f32)
+        )
+        sp_unique_cent = (
+            (sp_r2.astype(np.float32) == spouse_resources_f32)
+            & (np.round(sp_r2 - 0.01, 2).astype(np.float32) != spouse_resources_f32)
+            & (np.round(sp_r2 + 0.01, 2).astype(np.float32) != spouse_resources_f32)
+        )
         current_couple_resources = where(
-            both_cent_injective_init,
-            resources64 + spouse_resources64,
-            np.round(
-                resources_f32.astype(np.float64)
-                + spouse_resources_f32.astype(np.float64),
-                2,
-            ),
+            res_unique_cent & sp_unique_cent,
+            res_r2 + sp_r2,
+            (resources_f32 + spouse_resources_f32).astype(np.float64),
         )
         has_community_spouse = person("medicaid_ltss_has_community_spouse", period)
         is_initial_determination = person(

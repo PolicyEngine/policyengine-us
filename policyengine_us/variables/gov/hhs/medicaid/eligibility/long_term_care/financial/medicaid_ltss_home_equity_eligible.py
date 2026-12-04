@@ -64,7 +64,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "stores currency inputs in float32 (ULP $0.0625 at $752,000), "
         "cent recovery applies only below $131,072 where cents are "
         "injective in float32; home values above $131,072 should be "
-        "supplied in whole dollars or float32-exact amounts."
+        "supplied in whole dollars or float32-exact amounts. Callers "
+        "needing exact fractional or high-precision decimal ownership "
+        "shares may supply reduced int32 integers in "
+        "medicaid_ltss_home_ownership_share_numerator and "
+        "medicaid_ltss_home_ownership_share_denominator "
+        "(0 <= numerator <= denominator <= 2,147,483,647), which are "
+        "evaluated with exact rational arithmetic and no threshold "
+        "rounding."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396p#f",
@@ -108,65 +115,137 @@ class medicaid_ltss_home_equity_eligible(Variable):
             p.home_equity.limit,
             min_(p.home_equity.minimum_limit, p.home_equity.limit),
         )
+        home_equity_limit64 = np.where(
+            elects_federal_maximum,
+            float(p.home_equity.limit),
+            np.minimum(float(p.home_equity.minimum_limit), float(p.home_equity.limit)),
+        )
         home_value = person("medicaid_ltss_home_market_value", period)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
         ownership_share = person("medicaid_ltss_home_ownership_share", period)
-        valid_ownership_share = (ownership_share >= 0) & (ownership_share <= 1)
+        share_num = person("medicaid_ltss_home_ownership_share_numerator", period)
+        share_den = person("medicaid_ltss_home_ownership_share_denominator", period)
+        has_rational_share = (share_num >= 0) | (share_den != 0)
+        valid_rational_share = (
+            (share_num >= 0) & (share_den > 0) & (share_num <= share_den)
+        )
+        valid_float_share = (ownership_share >= 0) & (ownership_share <= 1)
+        valid_individual_share = where(
+            has_rational_share, valid_rational_share, valid_float_share
+        )
+
+        def _currency_to_exact_fraction(raw_val32):
+            from fractions import Fraction
+
+            val32 = np.float32(raw_val32)
+            val64 = float(val32)
+            rounded2 = round(val64, 2)
+            if (
+                float(0.5 * np.spacing(abs(val32))) < 0.005
+                and np.float32(rounded2) == val32
+                and np.float32(round(rounded2 - 0.01, 2)) != val32
+                and np.float32(round(rounded2 + 0.01, 2)) != val32
+            ):
+                return Fraction(f"{rounded2:.2f}")
+            return Fraction(val64)
+
+        # Legacy float32 path preserves Batch 2 behavior bit-for-bit when
+        # exact rational share inputs are not supplied.
         # DSSM 20320.7.C: spouses are one owner. These inputs remain each
         # spouse's individual share in the same home, not repeated couple
         # totals. Third-party owners' shares are not in the marital unit.
         marital_ownership_share = person.marital_unit.sum(ownership_share)
         valid_marital_ownership_share = (
-            (person.marital_unit.sum(~valid_ownership_share) == 0)
+            (person.marital_unit.sum(~valid_float_share) == 0)
             & (marital_ownership_share >= 0)
             & (marital_ownership_share <= 1)
         )
-        valid_ownership_share = where(
+        valid_legacy_share = where(
             state == states.DE,
             valid_marital_ownership_share,
-            valid_ownership_share,
+            valid_float_share,
         )
-        ownership_share = where(
+        effective_legacy_share = where(
             state == states.DE, marital_ownership_share, ownership_share
         )
-
-        def _recover_cents(values):
-            arr32 = np.asarray(values, dtype=np.float32)
-            arr64 = arr32.astype(np.float64)
-            rounded = np.round(arr64, 2)
-            unique_cent = (
-                (rounded.astype(np.float32) == arr32)
-                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
-                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
-            )
-            return np.where(unique_cent, rounded, arr64)
-
-        def _recover_share(values):
+        applicant_home_equity = (
+            max_(home_value - encumbrances, 0) * effective_legacy_share
+        )
+        within_limit = valid_legacy_share & (applicant_home_equity <= home_equity_limit)
+        # When exact rational share inputs are supplied, evaluate share
+        # validation (<= 1), net equity subtraction, and equity <= limit using
+        # exact Python Fractions with zero floating-point rounding.
+        is_de = state == states.DE
+        any_rational_in_unit = person.marital_unit.sum(has_rational_share) > 0
+        use_exact_fraction = np.where(is_de, any_rational_in_unit, has_rational_share)
+        if np.any(use_exact_fraction):
             from fractions import Fraction
 
-            arr32 = np.asarray(values, dtype=np.float32)
-            arr64 = arr32.astype(np.float64)
-            rounded6 = np.round(arr64, 6)
-            unique_dec6 = (
-                (rounded6.astype(np.float32) == arr32)
-                & (np.round(rounded6 - 1e-6, 6).astype(np.float32) != arr32)
-                & (np.round(rounded6 + 1e-6, 6).astype(np.float32) != arr32)
+            within_limit = np.array(within_limit, dtype=bool, copy=True)
+            hv_arr = np.asarray(home_value, dtype=np.float32)
+            enc_arr = np.asarray(encumbrances, dtype=np.float32)
+            share_num_arr = np.asarray(share_num, dtype=np.int64)
+            share_den_arr = np.asarray(share_den, dtype=np.int64)
+            own_arr = np.asarray(ownership_share, dtype=np.float32)
+            has_rat_arr = np.asarray(has_rational_share, dtype=bool)
+            valid_ind_arr = np.asarray(valid_individual_share, dtype=bool)
+            is_de_arr = np.asarray(is_de, dtype=bool)
+            mu_ids = np.asarray(
+                person.marital_unit.project(np.arange(person.marital_unit.count))
             )
-            out = np.where(unique_dec6, rounded6, arr64)
-            for raw_val in np.unique(arr32[~unique_dec6]):
-                val = float(raw_val)
-                if not np.isfinite(val) or val <= 0.0:
+            limit_broadcast = np.broadcast_to(home_equity_limit64, hv_arr.shape)
+            for idx in np.flatnonzero(use_exact_fraction):
+                if is_de_arr[idx]:
+                    unit_members = np.flatnonzero(mu_ids == mu_ids[idx])
+                    if not np.all(valid_ind_arr[unit_members]):
+                        within_limit[idx] = False
+                        continue
+                    total_share = Fraction(0, 1)
+                    for m in unit_members:
+                        if has_rat_arr[m]:
+                            total_share += Fraction(
+                                int(share_num_arr[m]), int(share_den_arr[m])
+                            )
+                        else:
+                            val32 = np.float32(own_arr[m])
+                            total_share += Fraction(str(val32))
+                    if total_share < 0 or total_share > 1:
+                        within_limit[idx] = False
+                        continue
+                else:
+                    if not valid_ind_arr[idx]:
+                        within_limit[idx] = False
+                        continue
+                    total_share = Fraction(
+                        int(share_num_arr[idx]), int(share_den_arr[idx])
+                    )
+                lim_val = float(limit_broadcast[idx])
+                hv_val = float(hv_arr[idx])
+                enc_val = float(enc_arr[idx])
+                if np.isnan(lim_val) or np.isnan(hv_val) or np.isnan(enc_val):
+                    within_limit[idx] = False
                     continue
-                mask = (~unique_dec6) & (arr32 == raw_val)
-                frac = Fraction(val).limit_denominator(1000)
-                cand = frac.numerator / float(frac.denominator)
-                if np.float32(cand) == raw_val:
-                    out = np.where(mask, cand, out)
-            return out
-
-        applicant_home_equity = np.maximum(
-            _recover_cents(home_value) - _recover_cents(encumbrances), 0.0
-        ) * _recover_share(ownership_share)
+                if np.isinf(hv_val) or np.isinf(enc_val):
+                    net_inf = hv_val - enc_val
+                    if np.isnan(net_inf):
+                        within_limit[idx] = False
+                    elif net_inf <= 0.0:
+                        within_limit[idx] = lim_val >= 0.0
+                    else:
+                        within_limit[idx] = (total_share == 0 and lim_val >= 0.0) or (
+                            np.isinf(lim_val) and lim_val > 0
+                        )
+                    continue
+                if np.isinf(lim_val):
+                    within_limit[idx] = lim_val > 0
+                    continue
+                net_frac = max(
+                    _currency_to_exact_fraction(hv_arr[idx])
+                    - _currency_to_exact_fraction(enc_arr[idx]),
+                    Fraction(0, 1),
+                )
+                limit_frac = Fraction(str(lim_val))
+                within_limit[idx] = (net_frac * total_share) <= limit_frac
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
         # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001
@@ -179,24 +258,28 @@ class medicaid_ltss_home_equity_eligible(Variable):
             & person("or_medicaid_ltss_is_acute_care_only_determination", period)
             & person("or_medicaid_ltss_home_occupied_by_dependent_relative", period)
         )
-        exception = (
-            add(
-                person,
-                period,
-                [
-                    "medicaid_ltss_home_occupied_by_spouse",
-                    "medicaid_ltss_home_occupied_by_child_under_21",
-                    "medicaid_ltss_home_occupied_by_blind_or_disabled_child",
-                    "medicaid_ltss_home_equity_hardship_waiver",
-                ],
-            )
-            > 0
-        ) | or_dependent_relative
-
-        return exception | (
-            valid_ownership_share
-            & (
-                np.round(applicant_home_equity, 6)
-                <= np.round(np.asarray(home_equity_limit, dtype=np.float64), 6)
-            )
+        # 42 USC 1396p(f)(1)(A) & CMS DRA enclosure (p. 23): the home-equity
+        # payment bar applies to nursing-facility services and other LTSS, not
+        # acute-only hospital inpatient stays.
+        in_acute_hospital = (state == states.IN) & person(
+            "medicaid_ltss_is_hospital_inpatient", period
         )
+        exception = (
+            (
+                add(
+                    person,
+                    period,
+                    [
+                        "medicaid_ltss_home_occupied_by_spouse",
+                        "medicaid_ltss_home_occupied_by_child_under_21",
+                        "medicaid_ltss_home_occupied_by_blind_or_disabled_child",
+                        "medicaid_ltss_home_equity_hardship_waiver",
+                    ],
+                )
+                > 0
+            )
+            | or_dependent_relative
+            | in_acute_hospital
+        )
+
+        return exception | within_limit

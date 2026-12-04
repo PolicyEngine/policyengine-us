@@ -19,3 +19,7 @@ class id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd(Variable):
         "is explicitly supplied. Defaults to False."
     )
     reference = "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=56"
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
+        return False
