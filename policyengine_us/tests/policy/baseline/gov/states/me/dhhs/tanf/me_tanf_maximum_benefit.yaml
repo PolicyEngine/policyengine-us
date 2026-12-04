@@ -56,3 +56,63 @@
   output:
     # Max benefit for size 3 (2017-10-01 value) = $582
     me_tanf_maximum_benefit: 582
+
+- name: An 18-year-old secondary student counts as a child on the October 2026 chart.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 45, immigration_status: CITIZEN}
+      student: {age: 18, is_in_secondary_school: true, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [caregiver, student, child]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [student, child]
+    households:
+      home:
+        members: [caregiver, student, child]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 127A, PDF p. 4. min($509, $579 - $0) = $509.
+        me_tanf_maximum_benefit: {2026-10: 509}
+        me_tanf_standard_of_need: {2026-10: 579}
+        me_tanf: {2026-10: 509}
+
+- name: A nine-child unit adds the October 2026 per-person amount.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 45}
+      child1: {age: 16}
+      child2: {age: 15}
+      child3: {age: 14}
+      child4: {age: 13}
+      child5: {age: 12}
+      child6: {age: 11}
+      child7: {age: 10}
+      child8: {age: 9}
+      child9: {age: 8}
+    tax_units:
+      family:
+        members: [caregiver, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [child1, child2, child3, child4, child5, child6, child7, child8, child9]
+    households:
+      home:
+        members: [caregiver, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 127A, PDF p. 4. Apply the size-eight row plus one person.
+        me_tanf_maximum_benefit: {2026-10: 2_191} # $1,950 + $241
+        me_tanf_standard_of_need: {2026-10: 2_506} # $2,230 + $276

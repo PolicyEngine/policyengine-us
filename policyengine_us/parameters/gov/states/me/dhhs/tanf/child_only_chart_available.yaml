@@ -1,0 +1,13 @@
+description: Maine TANF uses the child-only chart from the first month covered by the published rates.
+
+values:
+  2013-10-01: false
+  2021-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Maine TANF child-only chart available
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
