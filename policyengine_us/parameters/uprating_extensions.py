@@ -642,6 +642,24 @@ def set_nyc_income_tax_elimination_credit_cpi(
     _set_annual_index(index, values, end_year)
 
 
+def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the Utah taxpayer credit index, Utah Code 59-10-1018(5) and (6).
+
+    For tax year Y, the CPI for calendar year Y - 1, which (5)(d) and (6)(c)
+    take from 26 U.S.C. 1(f)(4) and (5): the unchained CPI-U averaged over the
+    12 months ending August 31 of Y - 1, not the C-CPI-U of 1(f)(6). The 2021
+    value, the base for the statutory amounts, is the calendar year 2020
+    index. So index(Y) / index(2021) is one plus the percentage change that
+    (5)(a) and (6)(a) apply to the $15,095, $22,643 and $1,750 amounts.
+    """
+    index = parameters.gov.states.ut.tax.income.credits.taxpayer.cpi
+    values = {
+        year: get_cpi_u_average_for_12_months_ending_august(parameters, year - 1)
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -2146,5 +2164,13 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # amounts. Must run after the tax-year CPI projection extension above so
     # projected windows are available.
     set_nyc_income_tax_elimination_credit_cpi(parameters, end_year=END_YEAR)
+
+    # The Utah taxpayer credit index under Utah Code 59-10-1018(5)(d) and
+    # (6)(c) (the 26 U.S.C. 1(f)(4)-(5) CPI-U for the 12 months ending August
+    # 31 over the calendar year 2020 index), which the personal exemption and
+    # phase-out thresholds follow from their statutory amounts. Must run after
+    # the tax-year CPI projection extension above so projected windows are
+    # available.
+    set_ut_taxpayer_credit_cpi(parameters, end_year=END_YEAR)
 
     return parameters

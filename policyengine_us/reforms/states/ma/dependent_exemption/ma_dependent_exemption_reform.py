@@ -13,8 +13,9 @@ def create_ma_dependent_exemption_reform() -> Reform:
         defined_for = StateCode.MA
 
         def formula(tax_unit, period, parameters):
-            tax = parameters(period).gov.states.ma.tax.income
-            pc = parameters(period).gov.contrib.states.ma.dependent_exemption
+            gov = parameters(period).gov
+            tax = gov.states.ma.tax.income
+            pc = gov.contrib.states.ma.dependent_exemption
             person = tax_unit.members
             filing_status = tax_unit("ma_filing_status", period)
             # (B)(b): Exemptions.
@@ -37,7 +38,10 @@ def create_ma_dependent_exemption_reform() -> Reform:
             # is installed for the whole simulation whenever it activates in
             # any year of the lookahead window, so this per-period gate prevents
             # the reform amount leaking into pre-activation years.
-            if pc.in_effect:
+            if (
+                pc.in_effect
+                and not gov.contrib.repeal_state_dependent_exemptions.in_effect
+            ):
                 if pc.age_limit.in_effect:
                     young = dependent & (age < pc.age_limit.threshold)
                 else:
@@ -52,8 +56,7 @@ def create_ma_dependent_exemption_reform() -> Reform:
                     reform_amount * count_young + tax.exemptions.dependent * count_older
                 )
             else:
-                count_dependents = tax_unit("tax_unit_dependents", period)
-                dependent_exemption = tax.exemptions.dependent * count_dependents
+                dependent_exemption = tax_unit("ma_part_b_dependent_exemption", period)
             # (4): Medical expense deduction for itemizers.
             itemizes = tax_unit("tax_unit_itemizes", period)
             federal_medical_expense_deduction = tax_unit(

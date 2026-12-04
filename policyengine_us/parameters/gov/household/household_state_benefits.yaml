@@ -90,6 +90,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -200,6 +201,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -310,6 +312,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -420,6 +423,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -444,3 +448,6 @@ metadata:
   unit: list
   period: year
   label: Household state benefits
+  reference:
+    - title: Code of the District of Columbia § 4-205.52(a)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)
