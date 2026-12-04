@@ -27,7 +27,7 @@
         members: [person1, person2]
         state_code: OK
   output:
-    ok_agi_subtractions: 24_000 + 10_000   +   14_000 + 9_000
+    ok_subtractions: 24_000 + 10_000   +   14_000 + 9_000
 
 - name: A dependent child's retirement income does not reduce the parent's Oklahoma AGI.
   absolute_error_margin: 0.01
@@ -60,6 +60,6 @@
         state_code: OK
   output:
     # The child's income is not in federal AGI, so nothing is subtracted.
-    ok_agi_subtractions: 0
+    ok_subtractions: 0
     # Federal AGI is the head's $50,000 of wages.
     ok_agi: 50_000

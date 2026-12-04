@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class ca_agi_subtractions(Variable):
+class ca_subtractions(Variable):
     value_type = float
     entity = TaxUnit
     label = "CA AGI subtractions from federal AGI"

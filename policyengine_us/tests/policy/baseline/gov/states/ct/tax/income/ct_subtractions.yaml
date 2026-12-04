@@ -3,7 +3,7 @@
   input:
     state_code: CT
   output:
-    ct_agi_subtractions: 0
+    ct_subtractions: 0
 
 - name: Case 2, government interest only.
   period: 2024
@@ -11,7 +11,7 @@
     state_code: CT
     us_govt_interest: 5_000
   output:
-    ct_agi_subtractions: 5_000
+    ct_subtractions: 5_000
 
 - name: Case 3, military retirement pay only.
   period: 2024
@@ -19,7 +19,7 @@
     state_code: CT
     military_retirement_pay: 10_000
   output:
-    ct_agi_subtractions: 10_000
+    ct_subtractions: 10_000
 
 - name: Case 4, multiple subtraction sources.
   period: 2024
@@ -28,7 +28,7 @@
     us_govt_interest: 2_000
     military_retirement_pay: 8_000
   output:
-    ct_agi_subtractions: 10_000
+    ct_subtractions: 10_000
     # 2,000 + 8,000 = 10,000
 
 - name: Case 5, negative subtraction returns zero.
@@ -37,7 +37,7 @@
     state_code: CT
     us_govt_interest: -5_000
   output:
-    ct_agi_subtractions: 0
+    ct_subtractions: 0
     # max(0, -5,000) = 0
 
 # Dependents' income is not in federal AGI (they report it on their own
@@ -72,7 +72,7 @@
         members: [person1, person2]
         state_code: CT
   output:
-    ct_agi_subtractions: 0
+    ct_subtractions: 0
     # Federal AGI 50,000 (wages) + 0 additions - 0 subtractions.
     ct_agi: 50_000
 
@@ -107,7 +107,7 @@
         state_code: CT
   output:
     # Head 8,000 + spouse 6,000; the dependent's 10,000 and 2,000 are excluded.
-    ct_agi_subtractions: 14_000
+    ct_subtractions: 14_000
 
 - name: A dependent child's state tax refund is not subtracted, but the head's is.
   period: 2025
@@ -135,7 +135,7 @@
         members: [person1, person2]
         state_code: CT
   output:
-    ct_agi_subtractions: 1_000
+    ct_subtractions: 1_000
     # Federal AGI 51,000 (wages + head's refund) - 1,000 subtraction.
     ct_agi: 50_000
 
@@ -169,5 +169,5 @@
     # Federal AGI 50,000 is below the 75,000 non-joint threshold, so the
     # 2025 pension and annuity subtraction rate is 100% of the head's 10,000.
     ct_pension_annuity_subtraction: 10_000
-    ct_agi_subtractions: 10_000
+    ct_subtractions: 10_000
     ct_agi: 40_000

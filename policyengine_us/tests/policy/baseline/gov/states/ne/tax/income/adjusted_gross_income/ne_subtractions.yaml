@@ -31,7 +31,7 @@
     # Federal AGI is the head's 50,000 of wages; the child's pension is on the
     # child's own return, so Nebraska has nothing to subtract.
     adjusted_gross_income: 50_000
-    ne_agi_subtractions: 0
+    ne_subtractions: 0
     ne_agi: 50_000
 
 - name: Dependent child's military retirement pay does not reduce the filer's Nebraska AGI
@@ -66,7 +66,7 @@
   output:
     adjusted_gross_income: 50_000
     ne_military_retirement_subtraction: 0
-    ne_agi_subtractions: 0
+    ne_subtractions: 0
     ne_agi: 50_000
 
 - name: Dependent child's state income tax refund does not reduce the filer's Nebraska AGI
@@ -100,7 +100,7 @@
         state_code: NE
   output:
     adjusted_gross_income: 50_000
-    ne_agi_subtractions: 0
+    ne_subtractions: 0
     ne_agi: 50_000
 
 - name: Only the head's and spouse's public pensions and state tax refunds are subtracted
@@ -145,4 +145,4 @@
     # Head's pension 20,000 + spouse's pension 5,000 + head's refund 1,000
     # + tax-unit US government interest 3,000. The child's 10,000 pension and
     # 2,000 refund are not in the couple's federal AGI.
-    ne_agi_subtractions: 29_000
+    ne_subtractions: 29_000

@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class ct_agi_subtractions(Variable):
+class ct_subtractions(Variable):
     value_type = float
     entity = TaxUnit
     label = "Connecticut subtractions from federal adjusted gross income"

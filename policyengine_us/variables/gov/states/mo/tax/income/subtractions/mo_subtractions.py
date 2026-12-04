@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class mo_agi_subtractions(Variable):
+class mo_subtractions(Variable):
     value_type = float
     entity = Person
     label = "Missouri AGI subtractions"
