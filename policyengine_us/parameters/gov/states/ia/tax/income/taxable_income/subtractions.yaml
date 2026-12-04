@@ -14,7 +14,8 @@ values:
     - ia_pension_exclusion
     # Railroad unemployment income
     # Bonus Depreciation
-    # Iowa Health Insurance Deduction
+    # Schedule 1, line 15
+    - ia_health_insurance_deduction
     # Iowa capital gains deduction
     - ia_529_plan_subtraction
     # Schedule 1 line 19b, code h (IA 2440)

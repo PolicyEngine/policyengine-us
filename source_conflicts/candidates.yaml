@@ -19432,3 +19432,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11703
   state: ruled
   note: For 2021, Form 40 Standard Deduction Worksheet line 6 expressly took Schedule A line 11 when the taxpayer itemized federally. TY2026 Form 40 instructions are not yet published; revisit when released.
+- id: us-ia:health-insurance-deduction-retirement-add-backs
+  program: income-tax
+  years:
+    from: 2023
+    to: 2023
+    type: tax
+  question: For the 2023 health insurance deduction income test, does Iowa add back the Social Security benefits and military retirement pay it subtracts, or only Iowa reportable Social Security and the Schedule 1 line 7 pension exclusion that the 2023 worksheet lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.7(18)(b)(1)
+    url: https://www.legis.iowa.gov/docs/code/422.7.pdf#page=6
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, Health Insurance Taxable Income Worksheet, lines 2d-2e
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=71
+  readings:
+    statute: Subsection 18(b)(1) adds back "any amount of pensions or other retirement income received from any source which is not taxable under this subchapter, including but not limited to amounts deductible under subsections 8, 19, 20, and 21." Subsection 8 subtracts Social Security benefits taxable under section 86, and subsection 20 subtracts military retirement pay.
+    other: The 2023 worksheet adds back Iowa reportable Social Security (a 50% computation) on line 2d and only Schedule 1 line 7 pensions on line 2e. The 2024 and 2025 worksheets add back federal Form 1040 line 6b and Schedule 1 lines 4 and 7, matching the statute.
+  example: A single filer aged 70 in 2023 with $70,000 of wages and $40,000 of Social Security has $34,000 of taxable benefits. The statute's test income is $104,000, so no deduction; the worksheet's is $90,000, so the deduction applies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ia/tax/income/subtractions/health_insurance/income_add_backs.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine adds back taxable Social Security, military retirement pay and the pension exclusion in every year from 2023.
