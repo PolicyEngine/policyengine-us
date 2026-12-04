@@ -11,17 +11,22 @@ class medicaid_ltss_csra(Variable):
     documentation = (
         "Modeled community spouse resource allowance before court or "
         "fair-hearing adjustments. Texas, Delaware, New Jersey, Ohio, "
-        "Oregon, Alabama, Indiana, and Idaho apply their floor, half of "
-        "the first-period snapshot, and federal cap (42 USC "
-        "1396r-5(c)(1)(A) and (f)(2); N.J.A.C. 10:71-4.8(a)1, modeling "
-        "post-September 30, 1989 institutionalizations; N.J.A.C. "
-        "10:71-4.8(a) excludes stays begun before September 30, 1989, "
-        "which return zero when flagged via "
+        "Oregon, Alabama, Indiana, Idaho, Arizona, Tennessee, and New "
+        "Mexico apply their floor, half of the first-period snapshot, and "
+        "federal cap (42 USC 1396r-5(c)(1)(A) and (f)(2); N.J.A.C. "
+        "10:71-4.8(a)1, modeling post-September 30, 1989 "
+        "institutionalizations; N.J.A.C. 10:71-4.8(a) excludes stays begun "
+        "before September 30, 1989, which return zero when flagged via "
         "nj_medicaid_ltss_pre_october_1989_institutionalization; Ohio Admin. "
         "Code 5160:1-6-04(E)(4)(a)(i)-(ii); OAR 461-160-0580(2); Ala. Admin. Code r. "
         "560-X-25-.16(2)(h) and (9); 405 IAC 2-3-14, 2-3-17, and 2-3-26; IDAPA "
         "16.03.05.736 and .742-.743, following the exact federal bounds in "
-        "Idaho's approved State Plan SPAs ID-20-0001 and ID-21-0010). "
+        "Idaho's approved State Plan SPAs ID-20-0001 and ID-21-0010; "
+        "A.A.C. R9-28-410(B)(1); Tenn. Comp. R. & Regs. "
+        "1200-13-20-.08(5)(n)1-2 (formerly (m)1-2); N.M. Admin. Code "
+        "§§ 8.281.500.15(B) and 8.200.510.11(LL), following federal "
+        "42 USC 1396r-5(f)(2)(A) and (g) service-year bounds rather than "
+        "onset-year frozen caps, see us-nm:medicaid-ltss-onset-year-csra-cap). "
         "Under 42 USC 1396r-5(e)(2)(C) and "
         "(f)(2)(A) and Oregon's State Plan, upward annuity-based CSRA "
         "revisions for a community-spouse income shortfall remain post-"
@@ -66,6 +71,10 @@ class medicaid_ltss_csra(Variable):
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-20-0001.pdf#page=4",
         "https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -81,6 +90,9 @@ class medicaid_ltss_csra(Variable):
         georgia = state == states.GA
         indiana = state == states.IN
         idaho = state == states.ID
+        arizona = state == states.AZ
+        tennessee = state == states.TN
+        new_mexico = state == states.NM
         floor = select(
             [
                 (state == states.TX)
@@ -89,7 +101,10 @@ class medicaid_ltss_csra(Variable):
                 | oregon
                 | alabama
                 | indiana
-                | idaho,
+                | idaho
+                | arizona
+                | tennessee
+                | new_mexico,
                 state == states.DE,
                 washington,
             ],
@@ -178,6 +193,9 @@ class medicaid_ltss_csra(Variable):
             | georgia
             | indiana
             | idaho
+            | arizona
+            | tennessee
+            | new_mexico
         )
         valid_onset = (
             (start_year >= 1)

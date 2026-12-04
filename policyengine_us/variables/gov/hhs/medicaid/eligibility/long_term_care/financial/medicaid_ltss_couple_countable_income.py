@@ -277,6 +277,10 @@ class medicaid_ltss_couple_countable_income(Variable):
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                )
                 | (state == states.WA)
                 | (state == states.CO)
             )
@@ -361,6 +365,10 @@ class medicaid_ltss_couple_countable_income(Variable):
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | (
+                    (state == states.TN)
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                )
                 | (state == states.WA)
             )
             own_unearned = where(

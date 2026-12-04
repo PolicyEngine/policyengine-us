@@ -867,3 +867,78 @@
       - SPECIAL_INCOME
     medicaid_ltss_assistance_unit_size: [1, 1, 1, 1, 2, 2]
     is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, false, false]
+
+- name: Case 26, Arizona, Tennessee, and New Mexico institutional pathways and unmodeled fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      az_nf_abd:
+        # A.R.S. § 36-2934(A)(4); A.A.C. R9-28-406, R9-28-408(D)
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_acute_hospital_unmodeled:
+        # A.A.C. R9-28-406 & AHCCCS EPM MA521.C: acute-only hospital stays use
+        # the pre-admission setting and fail closed when flagged as hospital inpatient.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_non_abd_under_65:
+        # CMS § 1115 expenditure authorities 7(b) and 10: qualifying non-ABD
+        # under-65 PAS-eligible ALTCS residents enter SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_hcbs_unmodeled:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tn_nf_abd:
+        # Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(c), (e)
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tn_non_abd_unmodeled:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nm_nf_abd:
+        # N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nm_unit2_unmodeled:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+    households:
+      h_az:
+        members: [az_nf_abd, az_acute_hospital_unmodeled, az_non_abd_under_65, az_hcbs_unmodeled]
+        state_code: {2026: AZ}
+      h_tn:
+        members: [tn_nf_abd, tn_non_abd_unmodeled]
+        state_code: {2026: TN}
+      h_nm:
+        members: [nm_nf_abd, nm_unit2_unmodeled]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+    medicaid_ltss_special_income_limit: [2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 0]

@@ -1059,3 +1059,81 @@
   output:
     medicaid_ltss_home_equity_eligible: [false, true, false, false]
     is_medicaid_ltss_financial_threshold_eligible: [false, true, false, false]
+
+- name: Case 20, Arizona, Tennessee, and New Mexico enforce the $752,000 federal-minimum home-equity limit.
+  period: 2026-01
+  input:
+    people:
+      az_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      az_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      az_exact_share_epsilon_passes:
+        # ($4,689,844 - $100,000.25) * 0.16384 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 4_689_844
+        medicaid_ltss_home_encumbrances: 100_000.25
+        medicaid_ltss_home_ownership_share_numerator: 512
+        medicaid_ltss_home_ownership_share_denominator: 3_125
+      az_one_eleventh_share_exact_passes:
+        # 1/11 * $8,272,000 = exact $752,000 -> passes via exact rational share inputs.
+        medicaid_ltss_home_market_value: 8_272_000
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 11
+      tn_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      tn_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      tn_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & TennCare Policy 115.015: Institutional Medicaid
+        # Hospital provides no LTSS, so the home-equity bar does not apply.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      nm_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_pre_march_2018_passes:
+        # CMS-approved SPA NM-18-0001 (eff. 3/1/2018): continuing beneficiaries eligible
+        # on 2/28/2018 remain grandfathered at the fixed $858,000 prior limit.
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_over_858k_fails:
+        # SPA NM-18-0001 does not index the grandfathered $858,000 limit ($900,000 fails).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_acute_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & 8.281.400.10 NMAC: acute-care hospital stays provide
+        # no LTSS, so the substantial home-equity bar does not apply.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_pass]}
+      m2: {members: [az_fail]}
+      m2b: {members: [az_exact_share_epsilon_passes]}
+      m2c: {members: [az_one_eleventh_share_exact_passes]}
+      m3: {members: [tn_pass]}
+      m4: {members: [tn_fail]}
+      m4b: {members: [tn_hospital_exempt_passes]}
+      m5: {members: [nm_pass]}
+      m6: {members: [nm_fail]}
+      m6b: {members: [nm_grandfathered_pre_march_2018_passes]}
+      m6b2: {members: [nm_grandfathered_over_858k_fails]}
+      m6c: {members: [nm_acute_hospital_exempt_passes]}
+    households:
+      h_az: {members: [az_pass, az_fail, az_exact_share_epsilon_passes, az_one_eleventh_share_exact_passes], state_code: {2026: AZ}}
+      h_tn: {members: [tn_pass, tn_fail, tn_hospital_exempt_passes], state_code: {2026: TN}}
+      h_nm: {members: [nm_pass, nm_fail, nm_grandfathered_pre_march_2018_passes, nm_grandfathered_over_858k_fails, nm_acute_hospital_exempt_passes], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, true, false, true, true, false, true, false, true]

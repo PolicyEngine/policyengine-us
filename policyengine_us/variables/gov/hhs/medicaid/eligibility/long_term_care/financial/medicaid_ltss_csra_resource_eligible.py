@@ -48,18 +48,32 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "spouse resources are excluded under 42 USC 1396r-5(c)(4), DSSM 20980, "
         "N.J.A.C. 10:71-4.8(a)3, FL ESS §1640.0315, and 10 CCR 2505-10 "
         "§ 8.100.7.M.1. In New Jersey, Florida, Colorado, Ohio, Oregon, "
-        "Alabama, Georgia, Indiana, and Idaho, applicant-held protected "
-        "CSRA resources awaiting transfer within an active transfer window "
+        "Alabama, Georgia, Indiana, Idaho, Arizona (A.A.C. R9-28-407(B) "
+        "and R9-28-410(B)(1)), Tennessee (Tenn. Comp. R. & Regs. "
+        "1200-13-20-.08(5)(f) and (n)1-2, formerly (m)1-2; at initial "
+        "eligibility 42 USC 1396r-5(c)(2)(B) governs over TennCare's "
+        "declined-CSRMA attribution rule, while a community spouse who "
+        "declines receipt of transfer funds via "
+        "tn_medicaid_ltss_declined_csrma reduces the continuing "
+        "transfer-window cap), and "
+        "New Mexico (N.M. Admin. Code §§ 8.281.500.11 and 8.281.500.15(B); "
+        "pre-September 30, 1989 community-property resource rules under "
+        "8.281.500.15(A) are unmodeled), applicant-held protected CSRA "
+        "resources awaiting transfer within an active transfer window "
         "(medicaid_ltss_csra_resources_awaiting_transfer, capped at the "
         "modeled CSRA) are disregarded during continuing eligibility before "
         "testing the remaining applicant resources against the individual "
         "limit. In Ohio (Ohio Admin. Code 5160:1-6-04(E)(6)), Oregon, "
         "Alabama (Ala. Admin. Code r. 560-X-25-.16(10)-(11)), Georgia, "
-        "Indiana, and Idaho, setting "
+        "Indiana, Idaho, Arizona (A.A.C. R9-28-410(B)(3)), Tennessee "
+        "(Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(n)5.(ii) and "
+        ".08(5)(l)1.(i)(II), plus independent federal assignment/"
+        "incapacity), and New Mexico (42 USC 1396r-5(c)(3)), setting "
         "medicaid_ltss_community_spouse_refusal_exception to true at initial "
-        "eligibility applies the 42 USC 1396r-5(c)(3) support-assignment / "
-        "incapacity / undue-hardship exception, testing only the applicant's "
-        "own resources (or solely owned/titled resources in Ohio when "
+        "eligibility adds the 42 USC 1396r-5(c)(3) support-assignment / "
+        "incapacity / undue-hardship exception without overriding an "
+        "ordinary CSRA pass, testing the applicant's own resources (or "
+        "solely owned/titled resources in Ohio when "
         "oh_medicaid_ltss_solely_owned_countable_resources is supplied) "
         "against the individual limit. Court and "
         "fair-hearing adjustments, resource-hardship overrides, and "
@@ -102,6 +116,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-407",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-410",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=5",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -125,6 +144,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.GA)
             | (state == states.IN)
             | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         individual_ssi_resource_state = texas_or_delaware | transfer_window_state
         resource_limit = select(
@@ -183,8 +205,33 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             resource_limit64, 6
         )
 
+        def _recover_unique_cent(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+            )
+            return np.where(unique_cent, rounded, arr64)
+
         csra = person("medicaid_ltss_csra", period)
         csra64 = _recover_cents(csra)
+        tn_declined_csrma64 = where(
+            state == states.TN,
+            np.minimum(
+                np.maximum(
+                    _recover_unique_cent(
+                        person("tn_medicaid_ltss_declined_csrma", period)
+                    ),
+                    0.0,
+                ),
+                csra64,
+            ),
+            0.0,
+        )
+        effective_csra64 = np.maximum(csra64 - tn_declined_csrma64, 0.0)
         spouse_resources = person(
             "medicaid_ltss_community_spouse_countable_resources",
             period,
@@ -213,10 +260,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             "medicaid_ltss_is_initial_eligibility_determination", period
         )
         co_prior_award = person("co_medicaid_ltss_prior_csra_award", period)
-        transfer_cap = where(
+        transfer_cap64 = where(
             state == states.CO,
-            where(co_prior_award >= 0, co_prior_award, p.federal.csra.maximum),
-            csra,
+            where(
+                co_prior_award >= 0,
+                _recover_cents(co_prior_award),
+                _recover_cents(p.federal.csra.maximum),
+            ),
+            effective_csra64,
         )
         raw_awaiting_transfer = person(
             "medicaid_ltss_csra_resources_awaiting_transfer", period
@@ -225,7 +276,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             transfer_window_state,
             np.minimum(
                 np.maximum(_recover_cents(raw_awaiting_transfer), 0.0),
-                _recover_cents(transfer_cap),
+                transfer_cap64,
             ),
             0.0,
         )
@@ -237,7 +288,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             transfer_window_state,
             np.minimum(
                 np.maximum(np.asarray(raw_awaiting_transfer, dtype=np.float32), 0.0),
-                np.asarray(transfer_cap, dtype=np.float32),
+                np.asarray(transfer_cap64, dtype=np.float32),
             ),
             np.float32(0.0),
         )
@@ -259,6 +310,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.GA)
             | (state == states.IN)
             | (state == states.ID)
+            | (state == states.AZ)
+            | (state == states.TN)
+            | (state == states.NM)
         )
         spousal_refusal_exception = spousal_refusal_state & person(
             "medicaid_ltss_community_spouse_refusal_exception", period
@@ -271,6 +325,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             _recover_cents(oh_solely_owned),
             resources64,
         )
+        # Under 42 USC 1396r-5(c)(2)(B), only combined resources exceeding the
+        # statutory CSRA computed under § (f)(2)(A) are attributable to the
+        # institutionalized spouse at initial eligibility (see conflict
+        # us-tn:medicaid-ltss-declined-csrma-initial-attribution); a declined
+        # CSRMA only reduces the continuing transfer-window cap (transfer_cap64).
         ordinary_initial_eligible = np.round(current_couple_resources, 6) <= np.round(
             csra64 + resource_limit64, 6
         )

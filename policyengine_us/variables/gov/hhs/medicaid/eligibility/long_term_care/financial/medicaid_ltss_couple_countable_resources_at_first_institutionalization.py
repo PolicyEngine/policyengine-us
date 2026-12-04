@@ -11,7 +11,8 @@ class medicaid_ltss_couple_countable_resources_at_first_institutionalization(Var
     default_value = 0
     documentation = (
         "Trusted historical snapshot for Texas, Delaware, New Jersey, Ohio, "
-        "Oregon, Alabama, Indiana, and Idaho of the couple's total countable "
+        "Oregon, Alabama, Indiana, Idaho, Arizona, Tennessee, and New "
+        "Mexico of the couple's total countable "
         "resources at the beginning of the first continuous period of "
         "institutionalization (42 USC 1396r-5(c)(1)(A) and (f)(2)). The same "
         "snapshot should be supplied in each modeled month; omitting it "

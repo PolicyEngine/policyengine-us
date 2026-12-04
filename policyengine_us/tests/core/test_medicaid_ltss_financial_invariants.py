@@ -3155,3 +3155,1000 @@ def test_batch3_round22_regressions():
     )
     assert solo_au == [2, 2]
     assert mixed_au == solo_au
+
+
+def test_arizona_annual_fallback_respects_neutralized_and_reformed_variables():
+    """Arizona's float64 annual-leaf summation must not bypass Core reforms
+    that neutralize an additive composite variable or replace its formula."""
+    from policyengine_us.model_api import Variable
+
+    situation = {
+        "people": {
+            "p": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "taxable_pension_income": {YEAR: 36_000},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+    }
+
+    class NeutralizePension(Reform):
+        def apply(self):
+            self.neutralize_variable("pension_income")
+
+    class ZeroPensionFormula(Reform):
+        def apply(self):
+            class pension_income(Variable):
+                def formula(person, period, parameters):
+                    return 0
+
+            self.update_variable(pension_income)
+
+    class ZeroMonthlyQitUnearned(Reform):
+        def apply(self):
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                def formula(person, period, parameters):
+                    return 0
+
+            self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
+
+    for reform_cls in (NeutralizePension, ZeroPensionFormula, ZeroMonthlyQitUnearned):
+        reformed_tbs = reform_cls(system)
+        sim = Simulation(tax_benefit_system=reformed_tbs, situation=situation)
+        assert (
+            float(sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0])
+            == 0.0
+        )
+        assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Baseline composite pension + $192.01 annual interest must retain exact
+    # float64 leaf sums ($4,000.02 - $0.00 -> half-combined ($4,000.02 + $1,963.98)/2 = $2,982).
+    az_exact_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_community_spouse_countable_income": {
+                        PERIOD: 1_963.98
+                    },
+                    "taxable_pension_income": {YEAR: 20_000},
+                    "tax_exempt_pension_income": {YEAR: 28_000.24},
+                    "taxable_interest_income": {YEAR: 192.01},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        }
+    )
+    assert float(
+        az_exact_sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_982.0, abs=0.001)
+    assert bool(az_exact_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_arizona_respects_abolition_defined_for_and_unincluded_annual_interest():
+    """Verify Round-10 Arizona reform and interest-inclusion invariants:
+    1) Abolishing or restricting defined_for on monthly QIT-adjusted unearned
+       income returns $0 rather than falling back to annual pension.
+    2) Removing interest_income from SSI unearned sources or directly overriding
+       monthly gross unearned income does not deduct unincluded annual interest.
+    """
+    from policyengine_us.model_api import Variable
+
+    pension_situation = {
+        "people": {
+            "p": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "taxable_pension_income": {YEAR: 36_000},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+    }
+
+    class AbolishMonthlyQitUnearned(Reform):
+        def apply(self):
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                end = "2025-12-31"
+
+            self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
+
+    class DefinedForOnlyTN(Reform):
+        def apply(self):
+            class is_tn_only(Variable):
+                value_type = bool
+                entity = system.entities_by_singular()["person"]
+                label = "Is TN only"
+                definition_period = "month"
+
+                def formula(person, period, parameters):
+                    state = person.household("state_code", period)
+                    return state == state.possible_values.TN
+
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                defined_for = "is_tn_only"
+
+            self.add_variable(is_tn_only)
+            self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
+
+    for reform_cls in (AbolishMonthlyQitUnearned, DefinedForOnlyTN):
+        sim = Simulation(
+            tax_benefit_system=reform_cls(system), situation=pension_situation
+        )
+        assert (
+            float(sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0])
+            == 0.0
+        )
+        assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Remove interest_income from SSI unearned sources -> $36k pension + $240
+    # annual interest must yield $3,000 (not $2,980) -> ineligible.
+    sources = [
+        s
+        for s in system.parameters.gov.ssa.ssi.income.sources.unearned(f"{YEAR}-01-01")
+        if s != "interest_income"
+    ]
+    no_int_reform = Reform.from_dict(
+        {"gov.ssa.ssi.income.sources.unearned": {f"{YEAR}-01-01": sources}},
+        country_id="us",
+    )
+    reformed_tbs = system.clone()
+    no_int_reform.apply(reformed_tbs)
+    int_situation = {
+        "people": {
+            "p": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "taxable_pension_income": {YEAR: 36_000},
+                "taxable_interest_income": {YEAR: 240},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+    }
+    sim_no_int = Simulation(tax_benefit_system=reformed_tbs, situation=int_situation)
+    assert float(
+        sim_no_int.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert not bool(sim_no_int.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Direct $3,000 monthly gross override with $240 annual interest -> $3,000.
+    direct_gross_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 3_000},
+                    "taxable_interest_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        }
+    )
+    assert float(
+        direct_gross_sim.calculate("medicaid_ltss_individual_countable_income", PERIOD)[
+            0
+        ]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert not bool(
+        direct_gross_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+
+def test_arizona_future_end_date_abolition_param_ssi_reform_dividends_and_rental_loss():
+    """Verify Batch 4 Round-11 edge cases: future end date does not suppress AZ
+    interest exclusion early; gov.abolitions parameter is respected; reformed
+    ssi_unearned_income does not deduct unincluded interest; ordinary_dividend_income
+    in unearned sources is excluded; and rental losses do not offset pensions."""
+    from policyengine_us.model_api import Variable
+
+    # 1. Future end date (2026-12-31) must NOT suppress AZ interest exclusion in 2026-07.
+    import datetime
+
+    tbs_future = system.clone()
+    tbs_future.variables[
+        "medicaid_ltss_qit_adjusted_unearned_income"
+    ].end = datetime.date(2026, 12, 31)
+    sim_future = Simulation(
+        tax_benefit_system=tbs_future,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 35_760},
+                    "taxable_interest_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_future.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_980.0, abs=0.01)
+    assert bool(sim_future.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2. gov.abolitions.medicaid_ltss_qit_adjusted_unearned_income = True -> $0 -> passes.
+    abol_reform = Reform.from_dict(
+        {
+            "gov.abolitions.medicaid_ltss_qit_adjusted_unearned_income": {
+                f"{YEAR}-01-01": True
+            }
+        },
+        country_id="us",
+    )
+    tbs_abol = system.clone()
+    abol_reform.apply(tbs_abol)
+    sim_abol = Simulation(
+        tax_benefit_system=tbs_abol,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 36_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_abol.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(0.0, abs=0.01)
+    assert bool(sim_abol.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 3. Pension-only ssi_unearned_income reform must NOT subtract separate annual interest.
+    class ssi_unearned_income(Variable):
+        value_type = float
+        entity = system.variables["ssi_unearned_income"].entity
+        definition_period = system.variables["ssi_unearned_income"].definition_period
+        label = "Pension only SSI unearned"
+
+        def formula(person, period, parameters):
+            return person("pension_income", period)
+
+    class PensionOnlyReform(Reform):
+        def apply(self):
+            self.update_variable(ssi_unearned_income)
+
+    sim_ssi_ref = Simulation(
+        reform=PensionOnlyReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 36_000},
+                    "taxable_interest_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_ssi_ref.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert not bool(
+        sim_ssi_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # 4. Swapping dividend_income -> ordinary_dividend_income still excludes AZ dividends.
+    swapped_sources = [
+        "ordinary_dividend_income" if s == "dividend_income" else s
+        for s in system.parameters.gov.ssa.ssi.income.sources.unearned(f"{YEAR}-01-01")
+    ]
+    swap_reform = Reform.from_dict(
+        {"gov.ssa.ssi.income.sources.unearned": {f"{YEAR}-01-01": swapped_sources}},
+        country_id="us",
+    )
+    tbs_swap = system.clone()
+    swap_reform.apply(tbs_swap)
+    sim_swap = Simulation(
+        tax_benefit_system=tbs_swap,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 35_760},
+                    "qualified_dividend_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_swap.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_980.0, abs=0.01)
+    assert bool(sim_swap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 5. Rental losses must not offset pension income in AZ, TN, or NM.
+    sim_rental = Simulation(
+        situation={
+            "people": {
+                st: {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 36_000},
+                    "rental_income": {YEAR: -1_200},
+                }
+                for st in ("az", "tn", "nm")
+            },
+            "marital_units": {
+                f"m_{st}": {"members": [st]} for st in ("az", "tn", "nm")
+            },
+            "households": {
+                f"h_{st}": {"members": [st], "state_code": {YEAR: st.upper()}}
+                for st in ("az", "tn", "nm")
+            },
+        }
+    )
+    np.testing.assert_allclose(
+        sim_rental.calculate("medicaid_ltss_individual_countable_income", PERIOD),
+        [3_000.0, 3_000.0, 3_000.0],
+        atol=0.01,
+    )
+    assert not any(sim_rental.calculate("is_medicaid_ltss_income_eligible", PERIOD))
+
+
+def test_batch4_round12_regressions():
+    """Guard all 5 Batch 4 Round-12 P2 findings."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import Variable
+
+    # 1. AL initial CSRA boundary ($131,072 + $0.07 > $131,072.06 -> False, matches base).
+    al_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 258_144.12
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 131_072.00},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 0.07
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AL"}}},
+        }
+    )
+    assert not bool(al_sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+    # 2. AZ community-spouse attribution respects effective medicaid_ltss_special_income_limit.
+    az_sil = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 2_900},
+                    "medicaid_ltss_special_income_limit": {PERIOD: 3_050},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        }
+    )
+    assert float(
+        az_sil.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert bool(az_sil.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Named-branch SIL override also invalidates AZ cached budget.
+    az_branch_base = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 2_900},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        }
+    )
+    assert float(
+        az_branch_base.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_100.0, abs=0.01)
+    az_b = az_branch_base.get_branch("higher_sil")
+    az_b.set_input("medicaid_ltss_special_income_limit", PERIOD, [3_050.0])
+    assert float(
+        az_b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert bool(az_b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 3. AZ retains interest exclusion when ssi_unearned_income.adds explicitly includes interest_income.
+    class ssi_unearned_income(Variable):
+        value_type = float
+        entity = system.variables["ssi_unearned_income"].entity
+        definition_period = system.variables["ssi_unearned_income"].definition_period
+        label = "Pension and interest SSI unearned"
+        adds = ["pension_income", "interest_income"]
+
+    class PensionAndInterestAddsReform(Reform):
+        def apply(self):
+            self.update_variable(ssi_unearned_income)
+
+    sim_adds = Simulation(
+        reform=PensionAndInterestAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 35_760},
+                    "taxable_interest_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_adds.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_980.0, abs=0.01)
+    assert bool(sim_adds.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 4a. NM exact-cap annual wages + pension + community-spouse income ($2,982 -> True).
+    nm_cap = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "employment_income": {YEAR: 9_600.56},
+                    "taxable_private_pension_income": {YEAR: 49_966.96},
+                    "medicaid_ltss_community_spouse_countable_income": {
+                        PERIOD: 1_000.04
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "NM"}}},
+        }
+    )
+    assert float(
+        nm_cap.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_982.0, abs=1e-4)
+    assert bool(nm_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 4b. TN exact-cap annual wages + pension - QIT deposit ($2,982 -> True).
+    tn_cap = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "employment_income": {YEAR: 9_600.02},
+                    "taxable_private_pension_income": {YEAR: 27_385.54},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 100.13},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "TN"}}},
+        }
+    )
+    assert float(
+        tn_cap.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_982.0, abs=1e-4)
+    assert bool(tn_cap.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch4_round13_regressions():
+    """Guard non-YAML Batch 4 Round-13 findings (named-branch SIL & cross-entity adds reform)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import Variable
+
+    # 1 (P2 #2). AZ named-branch SIL override invalidates cache even with TX and DE in same simulation.
+    mixed = Simulation(
+        situation={
+            "people": {
+                "az": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100},
+                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 2_900},
+                },
+                "tx": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+                "de": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["az"]},
+                "m2": {"members": ["tx"]},
+                "m3": {"members": ["de"]},
+            },
+            "households": {
+                "h1": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+                "h2": {"members": ["tx"], "state_code": {YEAR: "TX"}},
+                "h3": {"members": ["de"], "state_code": {YEAR: "DE"}},
+            },
+        }
+    )
+    assert float(
+        mixed.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_100.0, abs=0.01)
+    mb = mixed.get_branch("az_sil_override")
+    mb.set_input(
+        "medicaid_ltss_special_income_limit", PERIOD, [3_050.0, 2_982.0, 2_485.0]
+    )
+    assert float(
+        mb.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert bool(mb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2 (P2 #3). AZ ssi_unearned_income.adds with cross-entity tax_unit_rental_income does not crash.
+    class ssi_unearned_income(Variable):
+        value_type = float
+        entity = system.variables["ssi_unearned_income"].entity
+        definition_period = system.variables["ssi_unearned_income"].definition_period
+        label = "Cross-entity adds SSI unearned"
+        adds = ["pension_income", "interest_income", "tax_unit_rental_income"]
+
+    class CrossEntityAddsReform(Reform):
+        def apply(self):
+            self.update_variable(ssi_unearned_income)
+
+    sim_ce = Simulation(
+        reform=CrossEntityAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 35_760},
+                    "taxable_interest_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        sim_ce.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_980.0, abs=0.01)
+    assert bool(sim_ce.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch4_round14_regressions():
+    """Guard all 5 Batch 4 Round-14 P2 findings."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import Variable
+
+    # 1 (P2). Mixed TX + AZ simulation works with parameter path in gov.ssa.ssi.income.sources.earned.
+    ep_reform = Reform.from_dict(
+        {
+            "gov.ssa.ssi.income.sources.earned": {
+                f"{YEAR}-01-01": [
+                    "employment_income",
+                    "self_employment_income",
+                    "gov.ssa.ssi.amount.individual",
+                ]
+            }
+        },
+        country_id="us",
+    )
+    mixed_ep = Simulation(
+        reform=ep_reform,
+        situation={
+            "people": {
+                "tx": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+                "az": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {"m1": {"members": ["tx"]}, "m2": {"members": ["az"]}},
+            "households": {
+                "h1": {"members": ["tx"], "state_code": {YEAR: "TX"}},
+                "h2": {"members": ["az"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    np.testing.assert_allclose(
+        mixed_ep.calculate("medicaid_ltss_individual_countable_income", PERIOD),
+        [994.0 / 12.0, 994.0 / 12.0],
+        atol=0.02,
+    )
+
+    # 2 (P2). AZ cross-entity ssi_unearned_income.adds floors rental loss at 0 and preserves exact $2,982.
+    class ssi_unearned_income(Variable):
+        value_type = float
+        entity = system.variables["ssi_unearned_income"].entity
+        definition_period = system.variables["ssi_unearned_income"].definition_period
+        label = "Cross-entity adds SSI unearned"
+        adds = ["pension_income", "interest_income", "tax_unit_rental_income"]
+
+    class CrossEntityAddsReform(Reform):
+        def apply(self):
+            self.update_variable(ssi_unearned_income)
+
+    az_ce_loss = Simulation(
+        reform=CrossEntityAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 36_000},
+                    "taxable_interest_income": {YEAR: 240},
+                    "rental_income": {YEAR: -1_200},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        az_ce_loss.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert not bool(az_ce_loss.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    az_ce_exact = Simulation(
+        reform=CrossEntityAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 20_784},
+                    "taxable_interest_income": {YEAR: 40_000.01},
+                    "rental_income": {YEAR: 15_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        az_ce_exact.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_982.0, abs=1e-4)
+    assert bool(az_ce_exact.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch4_round15_regressions():
+    """Guard Batch 4 Round-15 mixed-state and reform findings (P1 #1, P2 #1, #2, #4)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import YEAR as PE_YEAR
+    from policyengine_us.model_api import Person, Variable
+
+    # 1 (P1 #1). AZ + DE in the same simulation must not raise CycleError.
+    az_de = Simulation(
+        situation={
+            "people": {
+                "az_p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100},
+                },
+                "de_p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
+                },
+            },
+            "marital_units": {
+                "m_az": {"members": ["az_p"]},
+                "m_de": {"members": ["de_p"]},
+            },
+            "households": {
+                "h_az": {"members": ["az_p"], "state_code": {YEAR: "AZ"}},
+                "h_de": {"members": ["de_p"], "state_code": {YEAR: "DE"}},
+            },
+        }
+    )
+    assert list(az_de.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        False,
+        True,
+    ]
+
+    # 2 (P2 #1). AZ unearned adds reform with parameter path preserves per-source zero flooring.
+    class AzUnearnedParamAddsReform(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = [
+                    "taxable_private_pension_income",
+                    "taxable_interest_income",
+                    "tax_unit_rental_income",
+                    "gov.ssa.ssi.amount.individual",
+                ]
+
+            self.update_variable(ssi_unearned_income)
+
+    az_u_param = Simulation(
+        reform=AzUnearnedParamAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 35_006},
+                    "taxable_interest_income": {YEAR: 240},
+                    "rental_income": {YEAR: -1_200},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "tax_units": {"t": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        az_u_param.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert not bool(az_u_param.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 3 (P2 #2). AZ cross-entity group sum preserves float64 cents across tax-unit members.
+    class AzCrossEntityAddsReform(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = [
+                    "taxable_private_pension_income",
+                    "tax_unit_rental_income",
+                ]
+
+            self.update_variable(ssi_unearned_income)
+
+    az_tu_cents = Simulation(
+        reform=AzCrossEntityAddsReform,
+        situation={
+            "people": {
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 20_784},
+                    "rental_income": {YEAR: 70_000.02},
+                },
+                "p2": {
+                    "rental_income": {YEAR: -55_000.02},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "tax_units": {"t": {"members": ["p1", "p2"]}},
+            "households": {"h": {"members": ["p1", "p2"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        az_tu_cents.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_982.0, abs=1e-4)
+    assert bool(az_tu_cents.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 4 (P2 #4). TX and AZ explicitly reported monthly income work when annual SSI unearned list is genuinely retired.
+    class RetireSsiUnearnedReform(Reform):
+        def apply(self):
+            self.neutralize_variable("ssi_unearned_income")
+
+            def modify_params(params):
+                params.gov.ssa.ssi.income.sources.children.pop("unearned", None)
+                if hasattr(params.gov.ssa.ssi.income.sources, "unearned"):
+                    delattr(params.gov.ssa.ssi.income.sources, "unearned")
+                return params
+
+            self.modify_parameters(modify_params)
+
+    tx_az_reported = Simulation(
+        reform=RetireSsiUnearnedReform,
+        situation={
+            "people": {
+                "p_tx": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+                },
+                "p_az": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 0},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+                },
+            },
+            "marital_units": {
+                "m_tx": {"members": ["p_tx"]},
+                "m_az": {"members": ["p_az"]},
+            },
+            "households": {
+                "h_tx": {"members": ["p_tx"], "state_code": {YEAR: "TX"}},
+                "h_az": {"members": ["p_az"], "state_code": {YEAR: "AZ"}},
+            },
+        },
+    )
+    np.testing.assert_allclose(
+        tx_az_reported.calculate("medicaid_ltss_individual_countable_income", PERIOD),
+        [2_000.0, 2_000.0],
+        atol=0.01,
+    )
+    assert list(
+        tx_az_reported.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    ) == [
+        True,
+        True,
+    ]
+
+    # 5 (Round-16 P2 #5). Cross-entity group-to-group adds (hud_gross_rent: household -> spm_unit) uses Core's allocation.
+    class HudGrossRentReform(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = ["hud_gross_rent"]
+
+            self.update_variable(ssi_unearned_income)
+
+    hud_sim = Simulation(
+        reform=HudGrossRentReform,
+        situation={
+            "people": {
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+                "p2": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "spm_units": {"s1": {"members": ["p1"]}, "s2": {"members": ["p2"]}},
+            "households": {
+                "h": {
+                    "members": ["p1", "p2"],
+                    "state_code": {YEAR: "AZ"},
+                    "hud_utility_allowance": {YEAR: 48_000},
+                }
+            },
+        },
+    )
+    np.testing.assert_allclose(
+        hud_sim.calculate("medicaid_ltss_individual_countable_income", PERIOD),
+        [2_000.0, 2_000.0],
+        atol=0.01,
+    )
+    assert list(hud_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        True,
+        True,
+    ]
+
+    # 6 (Round-16 P2 #6). AZ parameter-backed adds list on ssi_unearned_income preserves interest exclusion.
+    class ParamBackedAddsReform(Reform):
+        def apply(self):
+            def modify_params(params):
+                params.gov.ssa.ssi.income.sources.unearned.update(
+                    period=f"{YEAR}-01-01",
+                    value=["taxable_private_pension_income", "taxable_interest_income"],
+                )
+                return params
+
+            self.modify_parameters(modify_params)
+
+            class ssi_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_YEAR
+                adds = "gov.ssa.ssi.income.sources.unearned"
+
+            self.update_variable(ssi_unearned_income)
+
+    az_param_list = Simulation(
+        reform=ParamBackedAddsReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 35_760},
+                    "taxable_interest_income": {YEAR: 240},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
+        },
+    )
+    assert float(
+        az_param_list.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(2_980.0, abs=0.01)
+    assert bool(az_param_list.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
