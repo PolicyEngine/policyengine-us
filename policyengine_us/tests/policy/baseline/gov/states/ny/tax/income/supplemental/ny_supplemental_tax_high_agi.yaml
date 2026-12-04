@@ -1,0 +1,71 @@
+- name: Case 1, single filer.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_taxable_income: 30_000_000
+    ny_main_income_tax: 3_000_000
+  output:
+    # Worksheet 11: 30,000,000 * 10.9% = 3,270,000; 3,270,000 - 3,000,000 = 270,000.
+    ny_supplemental_tax_high_agi: 270_000
+
+- name: Case 2, joint filer.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_taxable_income: 26_000_000
+    ny_main_income_tax: 2_800_000
+  output:
+    # Worksheet 6: 26,000,000 * 10.9% = 2,834,000; 2,834,000 - 2,800,000 = 34,000.
+    ny_supplemental_tax_high_agi: 34_000
+
+- name: Case 3, head of household.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_taxable_income: 28_000_000
+    ny_main_income_tax: 3_000_000
+  output:
+    # Worksheet 16: 28,000,000 * 10.9% = 3,052,000; 3,052,000 - 3,000,000 = 52,000.
+    ny_supplemental_tax_high_agi: 52_000
+
+- name: Case 4, separate filer.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_taxable_income: 27_000_000
+    ny_main_income_tax: 2_900_000
+  output:
+    # Worksheet 11: 27,000,000 * 10.9% = 2,943,000; 2,943,000 - 2,900,000 = 43,000.
+    ny_supplemental_tax_high_agi: 43_000
+
+- name: Case 5, surviving spouse.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_taxable_income: 26_000_000
+    ny_main_income_tax: 2_800_000
+  output:
+    # Worksheet 6: 26,000,000 * 10.9% = 2,834,000; 2,834,000 - 2,800,000 = 34,000.
+    ny_supplemental_tax_high_agi: 34_000
+
+- name: Case 6, 2021 single filer with a finite top threshold.
+  period: 2021
+  absolute_error_margin: 1
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_taxable_income: 21_000_000
+    ny_main_income_tax: 2_098_682.5
+  output:
+    # 2021 worksheet 11: 21,000,000 * 10.9% = 2,289,000; 2,289,000 - 2,098,682.50 = 190,317.50.
+    ny_supplemental_tax_high_agi: 190_317.5
