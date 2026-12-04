@@ -191,17 +191,26 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 ),
             )
             axes = situation.get("axes")
+            axes_list = None
+            axes_changed = False
+            if isinstance(axes, (list, tuple)):
+                axes_list = [
+                    [dict(ax) if isinstance(ax, dict) else ax for ax in dim]
+                    if isinstance(dim, (list, tuple))
+                    else dim
+                    for dim in axes
+                ]
             person_keys = list(people.keys())
             # Preserve per-person carry-forward for
             # medicaid_ltss_is_initial_eligibility_determination when one
             # household or an axis specifies a later month while another
             # household only specified an earlier month (preventing Core's
             # sparse default_value padding from overwriting an earlier False
-            # with True).
+            # or varying axis with True).
             init_key = "medicaid_ltss_is_initial_eligibility_determination"
             init_periods = set()
-            swept_init_targets = set()
             person_init_map = {}
+            person_init_axes = {}
             for pid, p_data in people.items():
                 if not isinstance(p_data, dict) or init_key not in p_data:
                     continue
@@ -225,11 +234,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     except Exception:
                         pass
                 person_init_map[pid] = p_map
-            if isinstance(axes, (list, tuple)):
-                for dim in axes:
-                    if not isinstance(dim, (list, tuple)):
+            if axes_list is not None:
+                for dim_idx, dim in enumerate(axes_list):
+                    if not isinstance(dim, list):
                         continue
-                    for ax in dim:
+                    for ax in list(dim):
                         if isinstance(ax, dict) and ax.get("name") == init_key:
                             ax_p = ax.get("period") or default_period
                             ax_idx = ax.get("index", 0)
@@ -243,7 +252,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                     p_obj = pe_periods.period(str(ax_p))
                                     init_periods.add(p_obj)
                                     target_pid = person_keys[int(ax_idx)]
-                                    swept_init_targets.add((target_pid, p_obj))
                                     ax_min = ax.get("min")
                                     ax_max = ax.get("max")
                                     ax_cnt = ax.get("count")
@@ -253,6 +261,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         person_init_map.setdefault(target_pid, {})[
                                             p_obj
                                         ] = bool(ax_min)
+                                    else:
+                                        person_init_axes.setdefault(target_pid, {})[
+                                            p_obj
+                                        ] = (dim_idx, dict(ax))
                                 except Exception:
                                     pass
             if len(init_periods) >= 2:
@@ -260,8 +272,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 for pid, p_data in people.items():
                     if not isinstance(p_data, dict):
                         continue
-                    p_map = person_init_map.get(pid)
-                    if not p_map:
+                    p_map = person_init_map.setdefault(pid, {})
+                    p_axes = person_init_axes.setdefault(pid, {})
+                    if not p_map and not p_axes:
                         continue
                     raw_v = p_data.get(init_key)
                     if isinstance(raw_v, dict):
@@ -272,16 +285,27 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         out_d = {}
                     changed = False
                     for target_p in sorted_init_periods:
-                        if target_p in p_map or (pid, target_p) in swept_init_targets:
+                        if target_p in p_map or target_p in p_axes:
                             continue
-                        earlier = [
+                        earlier_static = [
                             ep for ep in p_map.keys() if ep.start < target_p.start
                         ]
-                        if earlier:
-                            latest_ep = max(earlier, key=lambda ep: ep.start)
-                            out_d[str(target_p)] = p_map[latest_ep]
-                            p_map[target_p] = p_map[latest_ep]
-                            changed = True
+                        earlier_swept = [
+                            ep for ep in p_axes.keys() if ep.start < target_p.start
+                        ]
+                        earlier_all = earlier_static + earlier_swept
+                        if earlier_all:
+                            latest_ep = max(earlier_all, key=lambda ep: ep.start)
+                            if latest_ep in p_axes and axes_list is not None:
+                                dim_idx, src_ax = p_axes[latest_ep]
+                                cloned_ax = {**src_ax, "period": str(target_p)}
+                                axes_list[dim_idx].append(cloned_ax)
+                                p_axes[target_p] = (dim_idx, cloned_ax)
+                                axes_changed = True
+                            elif latest_ep in p_map:
+                                out_d[str(target_p)] = p_map[latest_ep]
+                                p_map[target_p] = p_map[latest_ep]
+                                changed = True
                     if changed:
                         p_data[init_key] = out_d
 
@@ -316,9 +340,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                             supplied.add(str(default_period))
                     person_periods[pid] = supplied
                     all_periods.update(supplied)
-                if isinstance(axes, (list, tuple)):
-                    for dim in axes:
-                        if not isinstance(dim, (list, tuple)):
+                if axes_list is not None:
+                    for dim in axes_list:
+                        if not isinstance(dim, list):
                             continue
                         for ax in dim:
                             if isinstance(ax, dict) and ax.get("name") == var_key:
@@ -359,32 +383,55 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 f_dict = {}
                             f_changed = False
                             p_init = person_init_map.get(pid, {})
+                            p_axes = person_init_axes.get(pid, {})
                             for cp in all_periods:
                                 if cp in supplied:
                                     continue
+                                swept_source = None
+                                resolved = True
                                 try:
                                     cp_obj = pe_periods.period(cp)
-                                    if cp_obj in p_init:
+                                    if cp_obj in p_axes:
+                                        swept_source = p_axes[cp_obj]
+                                    elif cp_obj in p_init:
                                         resolved = p_init[cp_obj]
                                     else:
-                                        earlier = [
+                                        earlier_static = [
                                             ep
                                             for ep in p_init.keys()
                                             if ep.start < cp_obj.start
                                         ]
-                                        resolved = (
-                                            p_init[
-                                                max(earlier, key=lambda ep: ep.start)
-                                            ]
-                                            if earlier
-                                            else True
-                                        )
+                                        earlier_swept = [
+                                            ep
+                                            for ep in p_axes.keys()
+                                            if ep.start < cp_obj.start
+                                        ]
+                                        earlier_all = earlier_static + earlier_swept
+                                        if earlier_all:
+                                            latest_ep = max(
+                                                earlier_all, key=lambda ep: ep.start
+                                            )
+                                            if latest_ep in p_axes:
+                                                swept_source = p_axes[latest_ep]
+                                            else:
+                                                resolved = p_init[latest_ep]
+                                        else:
+                                            resolved = True
                                 except Exception:
                                     resolved = True
-                                f_dict[cp] = resolved
-                                f_changed = True
+                                if swept_source is not None and axes_list is not None:
+                                    dim_idx, src_ax = swept_source
+                                    axes_list[dim_idx].append(
+                                        {**src_ax, "name": var_key, "period": cp}
+                                    )
+                                    axes_changed = True
+                                else:
+                                    f_dict[cp] = resolved
+                                    f_changed = True
                             if f_changed:
                                 p_data[var_key] = f_dict
+            if axes_changed and axes_list is not None:
+                situation["axes"] = axes_list
         return situation
 
     def __init__(
@@ -871,6 +918,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     )
                 except Exception:
                     pass
+            _invalidation_deps = None
             if variable_name in (
                 "medicaid_ltss_csra",
                 "medicaid_ltss_csra_cents",
@@ -879,18 +927,32 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 "medicaid_ltss_community_spouse_countable_resources_cents",
                 "medicaid_ltss_csra_resources_awaiting_transfer_cents",
             ):
+                _invalidation_deps = (
+                    "medicaid_ltss_csra",
+                    "medicaid_ltss_csra_resource_eligible",
+                    "is_medicaid_ltss_financial_threshold_eligible",
+                )
+            elif variable_name in (
+                "medicaid_ltss_home_market_value",
+                "medicaid_ltss_home_market_value_cents",
+                "medicaid_ltss_home_encumbrances",
+                "medicaid_ltss_home_encumbrances_cents",
+            ):
+                _invalidation_deps = (
+                    "medicaid_ltss_home_equity_eligible",
+                    "is_medicaid_ltss_financial_threshold_eligible",
+                )
+            if _invalidation_deps is not None:
                 if getattr(self, "parent_branch", None) is not None:
                     self._drop_values_that_may_depend_on(variable_name, p_obj)
-                else:
-                    for dep in (
-                        "medicaid_ltss_csra_resource_eligible",
-                        "is_medicaid_ltss_financial_threshold_eligible",
+                for dep in _invalidation_deps:
+                    if dep == variable_name:
+                        continue
+                    dep_h = self.get_holder(dep)
+                    if dep_h is not None and p_obj not in dep_h.get_input_periods(
+                        branch_name=self.branch_name
                     ):
-                        dep_h = self.get_holder(dep)
-                        if dep_h is not None and p_obj not in dep_h.get_input_periods(
-                            branch_name=self.branch_name
-                        ):
-                            dep_h.delete_arrays(p_obj)
+                        dep_h.delete_arrays(p_obj)
 
 
 def _download_or_explain(dataset_str, download):
@@ -1159,6 +1221,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     )
                 except Exception:
                     pass
+            _invalidation_deps = None
             if variable_name in (
                 "medicaid_ltss_csra",
                 "medicaid_ltss_csra_cents",
@@ -1167,18 +1230,32 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 "medicaid_ltss_community_spouse_countable_resources_cents",
                 "medicaid_ltss_csra_resources_awaiting_transfer_cents",
             ):
+                _invalidation_deps = (
+                    "medicaid_ltss_csra",
+                    "medicaid_ltss_csra_resource_eligible",
+                    "is_medicaid_ltss_financial_threshold_eligible",
+                )
+            elif variable_name in (
+                "medicaid_ltss_home_market_value",
+                "medicaid_ltss_home_market_value_cents",
+                "medicaid_ltss_home_encumbrances",
+                "medicaid_ltss_home_encumbrances_cents",
+            ):
+                _invalidation_deps = (
+                    "medicaid_ltss_home_equity_eligible",
+                    "is_medicaid_ltss_financial_threshold_eligible",
+                )
+            if _invalidation_deps is not None:
                 if getattr(self, "parent_branch", None) is not None:
                     self._drop_values_that_may_depend_on(variable_name, p_obj)
-                else:
-                    for dep in (
-                        "medicaid_ltss_csra_resource_eligible",
-                        "is_medicaid_ltss_financial_threshold_eligible",
+                for dep in _invalidation_deps:
+                    if dep == variable_name:
+                        continue
+                    dep_h = self.get_holder(dep)
+                    if dep_h is not None and p_obj not in dep_h.get_input_periods(
+                        branch_name=self.branch_name
                     ):
-                        dep_h = self.get_holder(dep)
-                        if dep_h is not None and p_obj not in dep_h.get_input_periods(
-                            branch_name=self.branch_name
-                        ):
-                            dep_h.delete_arrays(p_obj)
+                        dep_h.delete_arrays(p_obj)
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

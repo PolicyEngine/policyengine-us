@@ -25,3 +25,11 @@ Maximum monthly income standard
 $32,532
 $162,660
 $4,067
+
+=== OAC 317:35-5-42(b)(9)(A) & (c)(1) (Wages, Cafeteria Plans, and Employer Medical Insurance) ===
+Source: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html
+(9) Earned income. Earned income may include:
+(A) Wages. Wages include the gross income earned for work performed as an employee before deductions, such as taxes, bonds, pensions, union dues, credit union payments, or cafeteria plans are subtracted.
+(iii) Wages paid in-kind may include the value of food, clothing, shelter, or other items provided in lieu of or in conjunction with wages. The cash value of in-kind benefits must be verified by the employer. Medical insurance secured through the employer, whether purchased or as a benefit, is not considered a countable in-kind benefit.
+(c) Items that are not considered income per 20 C.F.R. ' 416.1103 because the individual cannot use them as food or shelter or to obtain food or shelter include, but are not limited to:
+(1) Medical care and services, including medical insurance premiums paid directly by anyone on the individual's behalf:

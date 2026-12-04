@@ -287,13 +287,8 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
                 | (
                     (state == states.KY)
-                    & (
-                        (person.marital_unit.sum(institutional) == 2)
-                        | (
-                            ~person("medicaid_ltss_has_community_spouse", period)
-                            & ky_couple_separation_month
-                        )
-                    )
+                    & ~person("medicaid_ltss_has_community_spouse", period)
+                    & ky_couple_separation_month
                 )
             )
         )

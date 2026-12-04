@@ -21022,6 +21022,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. The shared medicaid_ltss_setting caller contract requires an actual 30-consecutive-day institutional spell under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.622(c).
+- id: us-ok:medicaid-ltss-cafeteria-plan-health-premiums
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Oklahoma institutional Medicaid applicant under the 300% special income level (and MIPT all-income deposit screen), are qualifying pre-tax Section 125 cafeteria-plan salary reductions for employer health insurance excluded from countable earned wages under federal SSI wage law (42 U.S.C. sections 1396b(f)(4)(C), 1382a(a)(1)(A), and 409(a)(4)(I); POMS SI 00820.102), or included in gross wages under OAC 317:35-5-42(b)(9)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(1)(A)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: statute
+    citation: 42 U.S.C. section 409(a)(4)(I) (FICA / SSI wage exclusion for IRC section 125 cafeteria-plan qualified benefits)
+    url: https://uscode.house.gov/us/usc/119-120/t42/s409/
+  - kind: manual
+    citation: SSA POMS SI 00820.102 (Cafeteria Plans)
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820102
+  - kind: regulation
+    citation: Okla. Admin. Code section 317:35-5-42(b)(9)(A), (b)(9)(A)(iii), and (c)(1)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html
+  readings:
+    statute: Under 42 U.S.C. section 1396b(f)(4)(C), special-income-level countable income follows 42 U.S.C. section 1382a(a)(1)(A), which defines wages by cross-reference to 42 U.S.C. section 409 (FICA wages). Section 409(a)(4)(I) and POMS SI 00820.102 exclude employee salary reductions under a qualifying IRC section 125 cafeteria plan for qualified non-cash benefits such as employer accident or health insurance from FICA and SSI wages.
+    other: OAC 317:35-5-42(b)(9)(A) states that "Wages include the gross income earned for work performed as an employee before deductions, such as taxes, bonds, pensions, union dues, credit union payments, or cafeteria plans are subtracted," while OAC 317:35-5-42(b)(9)(A)(iii) excludes employer-secured medical insurance from in-kind wages ("Medical insurance secured through the employer, whether purchased or as a benefit, is not considered a countable in-kind benefit") and OAC 317:35-5-42(c)(1) excludes medical insurance premiums paid directly by anyone on the individual's behalf under 20 C.F.R. section 416.1103.
+  example: An Oklahoma nursing-facility applicant with $4,000 monthly gross wages and $500 monthly qualifying pre-tax Section 125 cafeteria-plan health insurance premiums has $3,500 countable monthly wages (satisfying the MIPT all-income deposit rule with a $3,500 deposit) under federal SSI wage law versus $4,000 countable wages under OAC 317:35-5-42(b)(9)(A)'s blanket cafeteria-plan inclusion language.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ok_medicaid_ltss_income_trust_invalid.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11766
+  state: ruled
+  note: Federal statute-first rule applies. Under 42 U.S.C. sections 1396b(f)(4)(C), 1382a(a)(1)(A), and 409(a)(4)(I) (POMS SI 00820.102), qualifying IRC section 125 pre-tax health insurance salary reductions are excluded from countable wages and MIPT deposit requirements; this harmonizes with OAC 317:35-5-42(b)(9)(A)(iii) and (c)(1)'s exclusions for employer-secured medical insurance and third-party medical insurance payments while overriding OAC 317:35-5-42(b)(9)(A)'s blanket cafeteria-plan inclusion clause.
 - id: us-ar:medicaid-ltss-short-stay-death-actual-days
   program: medicaid-ltss
   years:

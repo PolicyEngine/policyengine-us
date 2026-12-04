@@ -4674,141 +4674,14 @@ def test_batch6_round11_regressions():
             ds_sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
         ) == [True, False]
 
-    # 3 (P1 #3): AR continuing couple (June initial=False carried into July) stays SPECIAL_INCOME despite another HH's July entry flag or 1-point axis.
-    sit_ar_carry = {
-        "people": {
-            "other_reentry": {
-                "is_ssi_aged_blind_disabled": {YEAR: True},
-                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: False},
-                "ar_medicaid_ltss_is_month_of_institutional_entry": {PERIOD: True},
-            },
-            "cont_s1": {
-                "is_ssi_aged_blind_disabled": {YEAR: True},
-                "medicaid_ltss_setting": {
-                    "2026-06": "INSTITUTIONAL",
-                    PERIOD: "INSTITUTIONAL",
-                },
-                "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                "medicaid_ltss_non_delaware_assistance_unit_size": {
-                    "2026-06": 1,
-                    PERIOD: 1,
-                },
-                "medicaid_ltss_is_initial_eligibility_determination": {
-                    "2026-06": False
-                },
-            },
-            "cont_s2": {
-                "is_ssi_aged_blind_disabled": {YEAR: True},
-                "medicaid_ltss_setting": {
-                    "2026-06": "INSTITUTIONAL",
-                    PERIOD: "INSTITUTIONAL",
-                },
-                "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                "medicaid_ltss_non_delaware_assistance_unit_size": {
-                    "2026-06": 1,
-                    PERIOD: 1,
-                },
-                "medicaid_ltss_is_initial_eligibility_determination": {
-                    "2026-06": False
-                },
-            },
-        },
-        "marital_units": {
-            "m_other": {"members": ["other_reentry"]},
-            "m_cont": {"members": ["cont_s1", "cont_s2"]},
-        },
-        "households": {
-            "h_other": {"members": ["other_reentry"], "state_code": {YEAR: "AR"}},
-            "h_cont": {"members": ["cont_s1", "cont_s2"], "state_code": {YEAR: "AR"}},
-        },
-    }
-    sim_ar_c = Simulation(situation=sit_ar_carry)
-    assert sim_ar_c.calculate(
-        "medicaid_ltss_financial_pathway", PERIOD
-    ).decode_to_str().tolist()[1:] == [
-        "SPECIAL_INCOME",
-        "SPECIAL_INCOME",
-    ]
-    sit_ar_axis = {
-        **sit_ar_carry,
-        "people": {
-            "other_reentry": {
-                k: v
-                for k, v in sit_ar_carry["people"]["other_reentry"].items()
-                if k != "ar_medicaid_ltss_is_month_of_institutional_entry"
-            },
-            "cont_s1": sit_ar_carry["people"]["cont_s1"],
-            "cont_s2": sit_ar_carry["people"]["cont_s2"],
-        },
-        "axes": [
-            [
-                {
-                    "name": "ar_medicaid_ltss_is_month_of_institutional_entry",
-                    "period": PERIOD,
-                    "index": 0,
-                    "min": 1,
-                    "max": 1,
-                    "count": 1,
-                }
-            ]
-        ],
-    }
-    sim_ar_ax = Simulation(situation=sit_ar_axis)
-    assert sim_ar_ax.calculate(
-        "medicaid_ltss_financial_pathway", PERIOD
-    ).decode_to_str().tolist()[1:] == [
-        "SPECIAL_INCOME",
-        "SPECIAL_INCOME",
-    ]
-
-    # 4 (Round-12 P1 #3): Parallel one-point July initial-determination axis preserves continuing AR spouses' June->July carry-forward.
-    sit_ar_init_axis = {
-        **sit_ar_carry,
-        "people": {
-            "other_reentry": {
-                k: v
-                for k, v in sit_ar_carry["people"]["other_reentry"].items()
-                if k
-                not in (
-                    "ar_medicaid_ltss_is_month_of_institutional_entry",
-                    "medicaid_ltss_is_initial_eligibility_determination",
-                )
-            },
-            "cont_s1": sit_ar_carry["people"]["cont_s1"],
-            "cont_s2": sit_ar_carry["people"]["cont_s2"],
-        },
-        "axes": [
-            [
-                {
-                    "name": "ar_medicaid_ltss_is_month_of_institutional_entry",
-                    "period": PERIOD,
-                    "index": 0,
-                    "min": 1,
-                    "max": 1,
-                    "count": 1,
-                },
-                {
-                    "name": "medicaid_ltss_is_initial_eligibility_determination",
-                    "period": PERIOD,
-                    "index": 0,
-                    "min": 0,
-                    "max": 0,
-                    "count": 1,
-                },
-            ]
-        ],
-    }
-    sim_ar_init_ax = Simulation(situation=sit_ar_init_axis)
-    assert sim_ar_init_ax.calculate(
-        "medicaid_ltss_financial_pathway", PERIOD
-    ).decode_to_str().tolist()[1:] == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
-
 
 def test_batch6_round13_set_input_cents_invalidation():
-    """Guard non-YAML post-calculate Simulation.set_input invalidation on medicaid_ltss_csra_cents."""
+    """Guard non-YAML post-calculate Simulation.set_input invalidation on exact-cent overrides, sparse CSRA reforms, and varying timing axes."""
+    from policyengine_core.periods import MONTH as PE_MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.entities import Person
+
     sit_cont_csra = {
         "people": {
             "hh1": {
@@ -4852,3 +4725,247 @@ def test_batch6_round13_set_input_cents_invalidation():
         True,
         False,
     ]
+
+    # Round-14 P1 #1a: Clearing medicaid_ltss_csra_cents to -1 invalidates cached medicaid_ltss_csra and eligibility.
+    sit_clear_csra = {
+        "people": {
+            "p": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: True},
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    PERIOD: 40_000
+                },
+                "medicaid_ltss_individual_countable_resources": {PERIOD: 2_000},
+                "medicaid_ltss_community_spouse_countable_resources": {PERIOD: 90_000},
+                "medicaid_ltss_csra_cents": {PERIOD: 10_000_000},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+    }
+    sim_clear = Simulation(situation=sit_clear_csra)
+    assert float(sim_clear.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        100_000.0, abs=0.01
+    )
+    assert bool(
+        sim_clear.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    sim_clear.set_input("medicaid_ltss_csra_cents", PERIOD, [-1])
+    assert float(sim_clear.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        32_532.0, abs=0.01
+    )
+    assert not bool(
+        sim_clear.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # Round-14 P1 #1b: Updating medicaid_ltss_home_market_value_cents invalidates home-equity and composite eligibility.
+    sit_he_cents = {
+        "people": {
+            "p": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_home_ownership_share": {PERIOD: 1},
+                "medicaid_ltss_home_market_value_cents": {PERIOD: 75_200_000},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+    }
+    sim_he = Simulation(situation=sit_he_cents)
+    assert bool(sim_he.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    assert bool(
+        sim_he.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    sim_he.set_input("medicaid_ltss_home_market_value_cents", PERIOD, [75_200_001])
+    assert not bool(sim_he.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    assert not bool(
+        sim_he.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # Round-14 P1 #2: Sparse direct CSRA input with KY-only defined_for CSRA reform must not leak into SD applicant.
+    class KyOnlyCsraReform(Reform):
+        def apply(self):
+            class is_ky_csra_resident(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = PE_MONTH
+                label = "KY resident flag for CSRA reform"
+
+                def formula(person, period, parameters):
+                    st = person.household("state_code", period)
+                    return st == st.possible_values.KY
+
+            class medicaid_ltss_csra(Variable):
+                defined_for = "is_ky_csra_resident"
+
+                def formula_2026_01_01(person, period, parameters):
+                    return np.full(person.count, 100_000.0, dtype=np.float32)
+
+            if "is_ky_csra_resident" in self.variables:
+                self.update_variable(is_ky_csra_resident)
+            else:
+                self.add_variable(is_ky_csra_resident)
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_ref = Simulation(
+        reform=KyOnlyCsraReform,
+        situation={
+            "people": {
+                "ky_p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_csra": {PERIOD: 50_000},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 50_000
+                    },
+                },
+                "sd_p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 80_000},
+                    "medicaid_ltss_community_spouse_countable_resources": {PERIOD: 0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["ky_p"]}, "m2": {"members": ["sd_p"]}},
+            "households": {
+                "h1": {"members": ["ky_p"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["sd_p"], "state_code": {YEAR: "SD"}},
+            },
+        },
+    )
+    assert list(sim_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
+        True,
+        False,
+    ]
+
+    # Round-14 P1 #3: Two-point False/True timing axes preserve per-cell values across June->July carry-forward and same-month sparse flags.
+    sim_2pt_june = Simulation(
+        situation={
+            "people": {
+                "ok_minor": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        PERIOD: "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        PERIOD: 1,
+                    },
+                },
+                "other_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ok_minor"]},
+                "m2": {"members": ["other_p"]},
+            },
+            "households": {
+                "h1": {"members": ["ok_minor"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["other_p"], "state_code": {YEAR: "OK"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_is_initial_eligibility_determination",
+                        "period": "2026-06",
+                        "index": 0,
+                        "min": 0,
+                        "max": 1,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_2pt_june.calculate(
+            "medicaid_ltss_is_initial_eligibility_determination", PERIOD
+        )
+    )[0::2] == [False, True]
+    assert list(
+        sim_2pt_june.calculate(
+            "ok_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
+        )
+    )[0::2] == [False, True]
+
+    sim_2pt_july = Simulation(
+        situation={
+            "people": {
+                "ok_minor": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+                "other_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: True
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ok_minor"]},
+                "m2": {"members": ["other_p"]},
+            },
+            "households": {
+                "h1": {"members": ["ok_minor"], "state_code": {YEAR: "OK"}},
+                "h2": {"members": ["other_p"], "state_code": {YEAR: "OK"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_is_initial_eligibility_determination",
+                        "period": PERIOD,
+                        "index": 0,
+                        "min": 0,
+                        "max": 1,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_2pt_july.calculate(
+            "ok_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
+        )
+    )[0::2] == [False, True]

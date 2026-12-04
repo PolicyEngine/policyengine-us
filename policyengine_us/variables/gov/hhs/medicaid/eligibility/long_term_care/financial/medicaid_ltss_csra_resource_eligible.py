@@ -356,9 +356,28 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             if csra_abolished:
                 fallback_csra64 = np.zeros_like(base_csra64, dtype=np.float64)
             elif var_fn is not None:
-                fallback_csra64 = _recover_cents_legacy(
-                    var_fn(person, period, parameters)
-                )
+                var_default = float(getattr(var_obj, "default_value", 0.0))
+                var_end = getattr(var_obj, "end", None)
+                if var_end is not None and str(var_end) < str(period.start):
+                    fallback_csra64 = np.full_like(
+                        base_csra64, var_default, dtype=np.float64
+                    )
+                else:
+                    fallback_csra64 = _recover_cents_legacy(
+                        var_fn(person, period, parameters)
+                    )
+                    var_df = getattr(var_obj, "defined_for", None)
+                    if var_df is not None:
+                        df_mask = (
+                            np.asarray(
+                                person.simulation.calculate(
+                                    var_df, period, map_to="person"
+                                ),
+                                dtype=np.float64,
+                            )
+                            > 0
+                        )
+                        fallback_csra64 = where(df_mask, fallback_csra64, var_default)
             else:
                 fallback_csra64 = base_csra64
             base_csra64 = where(

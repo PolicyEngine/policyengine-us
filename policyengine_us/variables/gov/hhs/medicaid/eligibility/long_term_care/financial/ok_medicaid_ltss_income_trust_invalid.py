@@ -110,6 +110,16 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                 b_obj = _baseline_system.variables.get(var_name)
                 if v_obj is None or b_obj is None:
                     return val
+                if getattr(v_obj, "is_neutralized", False) or getattr(
+                    v_obj, "is_deleted", False
+                ):
+                    return val
+                try:
+                    ab = parameters(year).gov.abolitions
+                    if var_name in ab and bool(ab[var_name]):
+                        return val
+                except Exception:
+                    pass
                 if (
                     v_obj.get_formula(year) is None
                     and getattr(v_obj, "adds", None) == getattr(b_obj, "adds", None)
