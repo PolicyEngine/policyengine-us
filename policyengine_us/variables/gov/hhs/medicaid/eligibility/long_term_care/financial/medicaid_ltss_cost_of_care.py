@@ -15,9 +15,10 @@ class medicaid_ltss_cost_of_care(Variable):
         "daily institutional rate or average state NF rate for named HCS "
         "waivers (WAC 182-513-1395, 182-515-1508); Virginia and Pennsylvania "
         "use the Medicaid reimbursement rate (DMAS M1460.710; 42 CFR "
-        "§ 435.831(g)(1)); Michigan uses monthly long-term care or hospital "
-        "charges for the specific calendar month tested (MDHHS BEM 545 "
-        "Exhibit IC); Wisconsin uses the facility private-pay rate for NF/"
+        "§ 435.831(g)(1)); Michigan uses the private LTC rate or actual "
+        "hospital charge reduced by liable third-party payments for the "
+        "specific calendar month tested (MDHHS BEM 545 Exhibit IC, p. 21); "
+        "Wisconsin uses the facility private-pay rate for NF/"
         "ICF/IID residents (MEH 27.6.1) or the hospital average daily charge "
         "(or $2,318.08 default if unlisted, MEH 27.6.2) for hospitalized "
         "applicants; Rhode Island uses the projected monthly private-pay rate "
@@ -34,7 +35,7 @@ class medicaid_ltss_cost_of_care(Variable):
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-515-1508",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/545.pdf#page=9",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/545.pdf#page=21",
         "https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.6.htm",
         "https://rules.sos.ri.gov/regulations/part/210-50-00-2",
     )

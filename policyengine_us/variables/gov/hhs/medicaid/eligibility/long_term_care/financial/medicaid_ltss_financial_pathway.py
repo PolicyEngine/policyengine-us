@@ -604,11 +604,105 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
         )
+        # Rhode Island (210-RICR-50-00-2 § 2.5(B)(1) & 210-RICR-50-00-6
+        # § 6.4(C)(3)): institutional medically needy requires SSI-method
+        # countable income strictly above 300% of the SSI FBR ($2,982 in 2026),
+        # whereas SPECIAL_INCOME applies the federal gross 300% ceiling under
+        # 42 U.S.C. § 1396b(f)(4)(C). Applicants between $2,982 gross and
+        # $2,982 SSI-method (e.g. $2,990 gross unearned -> $2,970 SSI-method)
+        # fail closed as UNMODELED rather than entering RI's medically needy
+        # pathway below its regulatory floor.
+        ri_mn_below_floor = np.zeros_like(medically_needy_modeled_setting, dtype=bool)
+        if np.any(
+            medically_needy_modeled_setting
+            & (state == states.RI)
+            & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+        ):
+            ssi_ex = parameters(period).gov.ssa.ssi.income.exclusions
+            ri_unearned_gross = np.maximum(
+                np.asarray(
+                    person("medicaid_ltss_qit_adjusted_unearned_income", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            ri_earned = np.maximum(
+                np.asarray(
+                    person("medicaid_ltss_qit_adjusted_earned_income", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            ri_nb_aid = np.maximum(
+                np.asarray(
+                    person("medicaid_ltss_state_local_needs_based_assistance", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            ri_ltci = np.maximum(
+                np.asarray(
+                    person("ri_medicaid_ltss_qualifying_ltci_distributions", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            ri_unearned = np.maximum(ri_unearned_gross - ri_nb_aid - ri_ltci, 0.0)
+            ri_nb_bar = np.maximum(
+                np.asarray(
+                    person("medicaid_ltss_qit_adjusted_needs_based_income", period),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            ri_nb_bar = np.maximum(ri_nb_bar - ri_nb_aid, 0.0)
+            ri_gen_excl = float(ssi_ex.general)
+            ri_u_dis = np.minimum(np.maximum(ri_unearned - ri_nb_bar, 0.0), ri_gen_excl)
+            ri_rem_gen = np.maximum(ri_gen_excl - ri_u_dis, 0.0)
+            ri_irwe = np.maximum(
+                np.asarray(
+                    person(
+                        "medicaid_ltss_excluded_impairment_related_work_expenses",
+                        period,
+                    ),
+                    dtype=np.float64,
+                ),
+                0.0,
+            )
+            ri_bwe = np.where(
+                person("is_blind", period.this_year),
+                np.maximum(
+                    np.asarray(
+                        person("medicaid_ltss_blind_work_expenses", period),
+                        dtype=np.float64,
+                    ),
+                    0.0,
+                ),
+                0.0,
+            )
+            ri_c_earned = np.maximum(
+                np.maximum(ri_earned - ri_irwe - ri_rem_gen - float(ssi_ex.earned), 0.0)
+                * (1.0 - float(ssi_ex.earned_share))
+                - ri_bwe,
+                0.0,
+            )
+            ri_ssi_ci = ri_unearned - ri_u_dis + ri_c_earned
+            ri_no_gross = (ri_earned == 0.0) & (ri_unearned_gross == 0.0)
+            ri_ssi_ci = np.where(
+                ri_no_gross,
+                np.maximum(pathway_income64 - ri_gen_excl, 0.0),
+                ri_ssi_ci,
+            )
+            ri_mn_below_floor = (state == states.RI) & (
+                np.round(ri_ssi_ci, 6) <= np.round(special_limit64, 6)
+            )
         mn_special_income = medically_needy_modeled_setting & (
             np.round(pathway_income64, 9) <= np.round(special_limit64, 9)
         )
-        mn_medically_needy = medically_needy_modeled_setting & (
-            np.round(pathway_income64, 9) > np.round(special_limit64, 9)
+        mn_medically_needy = (
+            medically_needy_modeled_setting
+            & (np.round(pathway_income64, 9) > np.round(special_limit64, 9))
+            & ~ri_mn_below_floor
         )
 
         return select(

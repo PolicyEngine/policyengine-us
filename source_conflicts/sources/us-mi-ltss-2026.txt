@@ -36,6 +36,11 @@ Subtract $20 from the fiscal group's remaining unearned income. Subtract $20 fro
 $65 + 1/2 DISREGARD
 Disregard $65 plus 1/2 of the fiscal group's remaining earnings.
 
-=== MI BEM 546 (BPB 2026-026, 10-1-2026, p. 5; Jan-Jun 2026 BPB 2025-017 shelter standard $793.13) ===
+=== MI BEM 164 (BPB 2020-021, 7-1-2020, p. 2) — 300% Gross Income & BEM 503 Incorporation ===
+Income eligibility exists when gross countable income does not exceed 300 percent of the SSI benefit rate.
+Apply the MA policies in BEM 500, 501, 502, 503, 504 and 530 to determine gross income. Do not apply the deductions in BEM 540 and 541.
+
+=== MI BEM 546 (BPB 2026-026, 10-1-2026, p. 5; superseding Jan-Jun 2026 BPB 2025-017 shelter standard $793.13) ===
+Note: BPB 2025-017 (effective 7-1-2025 through 6-30-2026, published with $2,643.75 basic allowance and rounded $793.13 excess shelter standard) was superseded online by BPB 2026-026 (10-1-2026) excerpted verbatim below:
 2. Excess shelter allowance. Subtract the appropriate shelter standard from the shelter expenses determined in step one. The shelter standard for a month is $811.50. The result is the excess shelter allowance.
 3. Total allowance. Add the excess shelter allowance to the appropriate basic allowance. The basic allowance for a month is $2705.00. The result, up to the appropriate maximum, is the total allowance. The maximum allowance for a month is $4066.50.

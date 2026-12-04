@@ -4605,3 +4605,47 @@
     medicaid_ltss_csra_resource_eligible:
       2026-06: [true, true, true, true, true]
       2026-07: [false, false, false, false, false]
+
+- name: Case 58, Batch 9 Round-3 WI medically needy child asset disregard (Approved WI State Plan Supplement 8b § E & MEH § 16.1: 17-year-old with $5,000 passes while 25-year-old fails) and MI existing SSI-related recipient exception returns $0 CSRA (BEM 402 p. 2).
+  period: 2026-07
+  input:
+    people:
+      wi_mn_child_exempt_pass:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 4_000
+        medicaid_ltss_countable_resources: 5_000
+      wi_mn_adult_fail:
+        age: {2026: 25}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 4_000
+        medicaid_ltss_countable_resources: 5_000
+      mi_existing_ssi_csra_zero:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        mi_medicaid_ltss_existing_ssi_related_recipient_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 240_000
+        medicaid_ltss_countable_resources: 50_000
+    marital_units:
+      m1: {members: [wi_mn_child_exempt_pass]}
+      m2: {members: [wi_mn_adult_fail]}
+      m3: {members: [mi_existing_ssi_csra_zero]}
+    households:
+      h_wi: {members: [wi_mn_child_exempt_pass, wi_mn_adult_fail], state_code: {2026: WI}}
+      h_mi: {members: [mi_existing_ssi_csra_zero], state_code: {2026: MI}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, true]
+    medicaid_ltss_csra: [0, 0, 0]

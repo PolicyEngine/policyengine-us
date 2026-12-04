@@ -284,10 +284,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                     0,
                 )
             )
-            # Michigan BEM 541 deducts both Blind Work Expenses (BWE) and IRWE
-            # from countable earned income before the $20 spillover and before
-            # the $65 + 1/2 earned-income disregard.
-            mi_bwe = np.where(
+            # Federal SSI methodology (42 U.S.C. § 1396a(a)(10)(C)(i)(III),
+            # 20 CFR § 416.1112(c)(8), RI 210-RICR-40-00-3 § 3.4.3(A)(7))
+            # deducts Blind Work Expenses (BWE) AFTER halving remaining earned
+            # income (governing over MI BEM 541's pre-halving order; see
+            # us-mi:medicaid-ltss-bwe-deduction-order).
+            is_blind_t = person("is_blind", target_period.this_year)
+            shared_bwe = np.where(
+                is_blind_t,
+                _recover_cents(
+                    max_(
+                        person("medicaid_ltss_blind_work_expenses", target_period),
+                        0,
+                    )
+                ),
+                0.0,
+            )
+            mi_specific_bwe = np.where(
                 st_t == st_vals.MI,
                 _recover_cents(
                     max_(
@@ -297,10 +310,42 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ),
                 0.0,
             )
-            mn_countable_earned = np.maximum(
-                mn_earned - mi_bwe - mn_irwe - mn_unused_general - float(ssi_ex.earned),
+            mn_bwe = np.where(
+                (st_t == st_vals.MI) | (st_t == st_vals.RI),
+                shared_bwe + mi_specific_bwe,
                 0.0,
-            ) * (1.0 - float(ssi_ex.earned_share))
+            )
+            mn_countable_earned = np.maximum(
+                np.maximum(
+                    mn_earned - mn_irwe - mn_unused_general - float(ssi_ex.earned),
+                    0.0,
+                )
+                * (1.0 - float(ssi_ex.earned_share))
+                - mn_bwe,
+                0.0,
+            )
+            # Wisconsin MEH §§ 15.7.4 & 27.6 also includes qualifying work
+            # expenses for blind claimants (who are excluded from the shared
+            # non-blind SSI IRWE helper) in ILTC Monthly Need, capped at
+            # earned income.
+            wi_blind_work_exp = np.where(
+                (st_t == st_vals.WI) & is_blind_t,
+                np.minimum(
+                    _recover_cents(
+                        max_(
+                            person(
+                                "medicaid_ltss_impairment_related_work_expenses",
+                                target_period,
+                            ),
+                            0,
+                        )
+                    )
+                    + shared_bwe,
+                    mn_earned,
+                ),
+                0.0,
+            )
+            wi_work_exp = np.minimum(mn_irwe + wi_blind_work_exp, mn_earned)
             abd_mn_ci = mn_unearned - mn_unearned_disregard + mn_countable_earned
 
             ov_t = person("medicaid_ltss_countable_income_override", target_period)
@@ -328,11 +373,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                 and target_period in ind_h.get_input_periods(branch_name=branch_name)
             )
             no_gross = (mn_earned == 0.0) & (mn_unearned_gross == 0.0)
+            wi_gross_ci = mn_earned + mn_unearned
             if np.any(has_ov):
                 abd_mn_ci = np.where(
                     has_ov & no_gross,
                     np.maximum(ov64 - general_excl, 0.0),
                     abd_mn_ci,
+                )
+                wi_gross_ci = np.where(
+                    has_ov & no_gross,
+                    np.maximum(ov64, 0.0),
+                    wi_gross_ci,
                 )
             elif direct_holder_override:
                 inc_t = _with_residual64(
@@ -344,6 +395,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                     per_person_direct,
                     np.maximum(inc_t - general_excl, 0.0),
                     abd_mn_ci,
+                )
+                wi_gross_ci = np.where(
+                    per_person_direct,
+                    np.maximum(inc_t, 0.0),
+                    wi_gross_ci,
                 )
             exp_t = max_(
                 person("medicaid_ltss_medically_needy_expenses", target_period), 0
@@ -373,17 +429,12 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             mn_exp64 = _with_residual64(exp_t, exp_res_t)
             coc64 = _with_residual64(coc_t, coc_res_t)
-            wi_gross_ci = np.where(
-                has_ov & no_gross,
-                np.maximum(ov64, 0.0),
-                mn_earned + mn_unearned,
-            )
             return (
                 abd_mn_ci - mn_exp64 - coc64,
                 abd_mn_ci,
                 coc64,
                 mn_exp64,
-                mn_irwe,
+                wi_work_exp,
                 wi_gross_ci,
             )
 
@@ -503,7 +554,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             )
             wi_combined_ok = wi_both_inst & (
                 np.round(person.marital_unit.sum(cur_wi_gross_ci), 6)
-                <= np.round(person.marital_unit.sum(wi_monthly_need), 6)
+                < np.round(person.marital_unit.sum(wi_monthly_need), 6)
             )
             wi_institutional_mn_eligible = wi_mn_active & (
                 wi_individual_ok | wi_combined_ok
@@ -513,19 +564,26 @@ class is_medicaid_ltss_income_eligible(Variable):
                 va_institutional_mn_eligible, dtype=bool
             )
         # Rhode Island (210-RICR-50-00-2 §§ 2.5-2.7, 210-RICR-50-00-6
-        # § 6.4(C)(3), 210-RICR-40-00-3 § 3.3.7(8)): requires BOTH (1) SSI
-        # countable income <= projected institutional private-pay rate ceiling
-        # (§ 2.5(A); ri_medicaid_ltss_private_pay_rate if >= 0, else
-        # medicaid_ltss_cost_of_care), AND (2) remaining income after medical
-        # expenses and care cost <= $1,200 monthly MNIL (§ 2.5(B)).
+        # § 6.4(C)(3), 210-RICR-40-00-3 §§ 3.2.8(A)(8), 3.4.3(A)(7), 3.4.4):
+        # requires (1) SSI-method countable income strictly > 300% SSI cap
+        # (§ 2.5(B)(1)), (2) SSI-method countable income <= projected
+        # institutional private-pay rate (§ 2.5(A); ri_medicaid_ltss_private_pay_rate
+        # if >= 0, else medicaid_ltss_cost_of_care), AND (3) excess income
+        # absorbed by the projected private-pay rate plus incurred medical
+        # expenses leaves <= $1,200 monthly MNIL (§ 2.5(B)(2)(a)).
         ri_pp_raw = _recover_cents(person("ri_medicaid_ltss_private_pay_rate", period))
         ri_private_pay_ceiling = np.where(ri_pp_raw >= 0, ri_pp_raw, cur_coc64)
+        ri_balance = np.maximum(
+            cur_abd_mn_ci - cur_mn_exp64 - ri_private_pay_ceiling, 0.0
+        )
+        ri_sil64 = np.asarray(special_income_limit, dtype=np.float64)
         ri_institutional_mn_eligible = (
             (state == states.RI)
             & (setting == settings.INSTITUTIONAL)
+            & (np.round(cur_abd_mn_ci, 6) > np.round(ri_sil64, 6))
             & (np.round(cur_abd_mn_ci, 6) <= np.round(ri_private_pay_ceiling, 6))
             & (
-                np.round(np.maximum(cur_month_balance, 0.0), 6)
+                np.round(ri_balance, 6)
                 <= np.round(float(p.ri.medically_needy.income_level), 6)
             )
         )

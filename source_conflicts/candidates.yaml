@@ -21341,22 +21341,74 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. The screen computes exact 30% of the federal basic MMMNA ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
+- id: us-mi:medicaid-ltss-bwe-deduction-order
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Michigan's SSI-related medically needy institutional spenddown budget, are Blind Work Expenses (BWE) deducted after halving remaining earned income under 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1112(c)(8), or before the $20 and $65 + 1/2 earned-income disregards under Michigan BEM 541 pages 1-3?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1112(c)(8)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 541 (BPB 2026-002, Jan. 1, 2026), pp. 1-3
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/541.pdf
+  readings:
+    statute: Under federal SSI methodology (20 C.F.R. section 416.1112(c)(8)), Blind Work Expenses are deducted after the $20 general exclusion, $65 earned-income exclusion, and 1/2 earned-income reduction (giving full dollar-for-dollar value rather than half), and states may not use a more restrictive methodology for medically needy groups under 42 U.S.C. section 1396a(a)(10)(C)(i)(III).
+    other: Michigan BEM 541 pages 1-3 subtract Blind Work Expenses from earned income before the $20 disregard and before the $65 + 1/2 earned-income disregard, cutting the net BWE reduction in half.
+  example: A blind Michigan Area I applicant with $3,200 wages, $400 BWE, and $900 cost of care has a $257.50 balance (<= $341 Area I PIL, eligible) under federal post-halving order versus $457.50 (> $341, ineligible) under BEM 541's pre-halving order.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_blind_work_expenses.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute/regulation-first rule (42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1112(c)(8)) governs over BEM 541's more restrictive pre-halving order.
+- id: us-mi:medicaid-ltss-special-income-state-local-aid
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Michigan's 300% Extended-Care special-income institutional category, is wholly state- or locally-funded needs-based assistance countable toward the 300% gross income cap under 42 U.S.C. section 1396b(f)(4)(C), or excluded under Michigan BEM 164 page 2's incorporation of BEM 503?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://www.ssa.gov/OP_Home/ssact/title19/1903.htm
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 164 (BPB 2020-021, July 1, 2020), p. 2, incorporating BEM 503
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/164.pdf#page=2
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) tests gross monthly income without SSI section 1382a(b) disregards (such as the section 1382a(b)(6) state/local needs-based aid exclusion) for the 300% special-income institutional group.
+    other: Michigan BEM 164 page 2 directs applying BEM 500-504 (including BEM 503's state/local assistance exclusions) to determine gross countable income for the 300% Extended-Care group.
+  example: A Michigan institutional applicant with $2,600 Social Security plus $500 wholly state-funded needs-based assistance ($3,100 gross) exceeds the $2,982 federal gross 300% cap and routes to SSI-related medically needy spenddown (where BEM 503 / 20 C.F.R. section 416.1124(c)(2) excludes the $500 aid) rather than qualifying under SPECIAL_INCOME at $2,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. Wholly state- or locally-funded needs-based assistance remains countable toward Michigan's 300% SPECIAL_INCOME gross cap and is excluded in Michigan's SSI-related medically needy spenddown budget.
 - id: us-wi:medicaid-ltss-csra-first-vs-most-recent-stay
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Is Wisconsin's spousal asset assessment snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a), or as of the most recent continuous period of institutionalization under Wis. Admin. Code section DHS 103.075(4)(b) and Wisconsin MEH section 18.4.2?
+  question: Is Wisconsin's spousal asset assessment snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), Wis. Stat. section 49.455(5)(a), and WI MEH section 18.4.2, or as of the most recent continuous period of institutionalization under Wis. Admin. Code section DHS 103.075(4)(b)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a)
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
-  - kind: guidance
-    citation: Wisconsin DHA Hearing Decision MGE-202611 (pp. 2-3), citing Wis. Admin. Code section DHS 103.075(4)(b) and MEH section 18.4.2
-    url: https://doa-dha.wisconsin.gov/Shared%20Documents/202611.pdf#page=3
+  - kind: regulation
+    citation: Wis. Admin. Code section DHS 103.075(4)(b)
+    url: https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/103/075
   readings:
-    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a) value the spousal resource snapshot as of the beginning of the first continuous period of institutionalization (of 30 days or more) on or after September 30, 1989.
-    other: Wisconsin MEH section 18.4.2 and DHA administrative decisions (e.g., MGE-202611 p. 3) describe valuing countable assets at the beginning of the most recent continuous period of institutionalization of 30 days or more.
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a) (consistent with WI MEH section 18.4.2) value the spousal resource snapshot as of the beginning of the first continuous period of institutionalization (of 30 days or more) on or after September 30, 1989.
+    other: Wis. Admin. Code section DHS 103.075(4)(b) requires verifying countable assets "at the beginning of the most recent continuous period of institutionalization."
   example: For a couple holding $240,000 at a 2024 first continuous stay and $120,000 at a 2026 second stay, the statutory first-stay snapshot yields a $120,000 CSRA versus $60,000 under a most-recent-stay snapshot.
   pe_us:
     follows: statute
@@ -21393,6 +21445,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statutory floor applies ($752,000 in 2026, matched by DHS Operations Memo DMS-OPS-2025-24).
+- id: us-wi:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wisconsin's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries continuously enrolled since January 1, 2009 under WI MEH section 16.8.1.4?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook section 16.8.1.4
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.8.htm
+  readings:
+    statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: WI MEH section 16.8.1.4 states that the home equity limit "does not apply to individuals who have been continuously enrolled in LTC Medicaid for every month since January 1, 2009."
+  example: A Wisconsin institutional applicant who applied in 2008 with $900,000 home equity is subject to the $752,000 cap under DRA section 6014(b) versus exempt under WI MEH section 16.8.1.4.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 statutory cutoff.
 - id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:
@@ -21431,7 +21509,7 @@ candidates:
     url: https://www.law.cornell.edu/uscode/text/42/1396r-5#g
   - kind: regulation
     citation: 210-RICR-50-00-6 section 6.5.2(D)(7)
-    url: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13485_20260707162657508.pdf#page=13
+    url: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13485_20260707162657508.pdf#page=8
   readings:
     statute: 42 U.S.C. section 1396r-5(g) indexes the federal maximum CSRA for each calendar year beginning January 1 ($162,660 effective January 1, 2026).
     other: 210-RICR-50-00-6 section 6.5.2(D)(7) states that "The maximum amount of resources available under the Community Spouse Resource Standard for a non-LTSS spouse is increased annually on July 1 by the Federal government."

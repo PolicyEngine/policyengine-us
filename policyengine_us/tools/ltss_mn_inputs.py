@@ -5,6 +5,7 @@ from copy import deepcopy
 from functools import wraps
 
 import numpy as np
+from policyengine_core import periods as pe_periods
 from policyengine_core.holders import Holder
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import eval_expression
@@ -131,15 +132,19 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             p_data[COST_OF_CARE_MARKER_VAR] = m_dict
         if COST_OF_CARE_VAR in p_data:
             raw_coc = p_data[COST_OF_CARE_VAR]
-            if isinstance(raw_coc, dict):
-                m_dict = (
-                    dict(p_data.get(COST_OF_CARE_MARKER_VAR, {}))
-                    if isinstance(p_data.get(COST_OF_CARE_MARKER_VAR), dict)
-                    else {}
-                )
-                for k in raw_coc:
-                    m_dict[k] = True
-                p_data[COST_OF_CARE_MARKER_VAR] = m_dict
+            if raw_coc is None:
+                pass
+            elif isinstance(raw_coc, dict):
+                non_null_keys = [k for k, v in raw_coc.items() if v is not None]
+                if non_null_keys:
+                    m_dict = (
+                        dict(p_data.get(COST_OF_CARE_MARKER_VAR, {}))
+                        if isinstance(p_data.get(COST_OF_CARE_MARKER_VAR), dict)
+                        else {}
+                    )
+                    for k in non_null_keys:
+                        m_dict[k] = True
+                    p_data[COST_OF_CARE_MARKER_VAR] = m_dict
             elif default_period is not None:
                 m_dict = (
                     dict(p_data.get(COST_OF_CARE_MARKER_VAR, {}))
@@ -239,6 +244,42 @@ def install_ltss_mn_input_hooks():
                         np.ones(arr_in.shape, dtype=bool) if arr_in.ndim > 0 else True
                     )
                     set_input(m_holder, period, m_val, branch_name)
+        if (
+            var_name == COUNTABLE_INCOME_VAR
+            and not _IN_BUILDER_LOAD.get()
+            and not holder.variable.is_neutralized
+        ):
+            sim = getattr(holder, "simulation", None)
+            if (
+                sim is not None
+                and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
+            ):
+                try:
+                    arr64 = _to_float64_array(array)
+                except (TypeError, ValueError, OverflowError, SyntaxError):
+                    arr64 = None
+                if arr64 is not None:
+                    ov_holder = sim.get_holder(COUNTABLE_INCOME_OVERRIDE_VAR)
+                    if not ov_holder.variable.is_neutralized:
+                        set_input(
+                            ov_holder, period, arr64.astype(np.float32), branch_name
+                        )
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                    for dep in (
+                        "medicaid_ltss_financial_pathway",
+                        "is_medicaid_ltss_income_eligible",
+                        "medicaid_ltss_csra_resource_eligible",
+                        "is_medicaid_ltss_financial_threshold_eligible",
+                    ):
+                        if dep in sim.tax_benefit_system.variables:
+                            dep_h = sim.get_holder(dep)
+                            if dep_h is not None and p_obj not in set(
+                                dep_h.get_input_periods(branch_name=branch_name)
+                            ):
+                                dep_h.delete_arrays(p_obj)
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True

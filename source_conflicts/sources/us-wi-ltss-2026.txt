@@ -7,11 +7,15 @@ Extracted: Verbatim Wisconsin DHS Medicaid Eligibility Handbook, DHA Decision MG
 27.6.2: When you determine a hospitalized person’s monthly need use the average daily charge for the hospital the person is in. See Section 39.7 Hospital Daily Rates. If his or her hospital is not on the list, enter $2,318.08 on Long Term Care Gatepost/ Institutions screen.
 27.6.3: If both spouses are institutionalized and one has income greater than his or her monthly need, calculate the couple’s combined monthly need and compare it to their monthly income. If their combined monthly need exceeds their combined monthly income, both spouses may become eligible.
 
-=== WI DHA Decision MGE-202611 (pp. 2-3) — First vs. Most Recent Continuous Period of Institutionalization ===
-p. 2: total amount of countable assets the applicant and his or her spouse own as of the beginning of the first continuous period of institutionalization of 30 days or more or the date the person was found functionally eligible for community waivers. MEH §18.4.2 and Wis. Admin. Code §DHS 103.075(4)(b).
-p. 3: countable assets that the couple owns at the beginning of the most recent continuous period of institutionalization of 30 days of more or as of the date the individual is found to be functionally eligible for community waivers. MEH §18.4.2, Wis. Admin. Code §DHS 103.075(4)(b), and Wis. Stat. §49.455(5)(a).
+=== WI DHS 103.075(4)(b) & DHA Decision MGE-202611 — First vs. Most Recent Continuous Period of Institutionalization ===
+Wis. Admin. Code § DHS 103.075(4)(b) (verbatim, https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/103/075):
+(b) Both the institutionalized spouse and the community spouse shall verify the assets that they own, jointly or individually, and the value of those assets at the beginning of the most recent continuous period of institutionalization.
 
-=== WI DHS Operations Memo DMS-OPS-2025-24 (Eff. Jan. 1, 2026) — $752,000 Federal Minimum vs. $750,000 Wis. Stat. § 49.47(4)(bc)1 ===
-CROSS-REFERENCE: Medicaid Eligibility Handbook, Section 16.8.1.4 Home Equity Over $750,000; 42 U.S. Code § 1396p(f); Wis. Stat. § 49.47(4)(bc)1.
-BACKGROUND: Effective January 1, 2026, Wisconsin’s existing LTC home equity limit will be below the 2026 federal minimum of $752,000, which is equivalent to the minimum DRA base amount of $500,000, adjusted for inflation starting in 2011. The Wisconsin Department of Health Services (DHS) is updating the LTC home equity limit effective January 1, 2026, so it is not lower than the federal minimum, and will make necessary adjustments in the future.
-POLICY: Effective January 1, 2026, the LTC home equity limit is $752,000.
+=== WI MEH 16.8.1.4 (https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.8.htm) — Jan. 1, 2009 Grandfathering Cutoff ===
+This policy does not apply to individuals who have been continuously enrolled in LTC Medicaid for every month since January 1, 2009.
+
+=== WI DHS Operations Memo DMS-OPS-2025-24 (Dec. 18, 2025, p. 2, verbatim) — $752,000 Federal Minimum vs. $750,000 Wis. Stat. § 49.47(4)(bc)1 ===
+In response to the DRA, Wisconsin enacted a fixed LTC home equity limit of $750,000. As of January 1, 2026, Wisconsin’s existing LTC home equity limit will be below the 2026 federal minimum of $752,000, which is equivalent to the minimum DRA base amount of $500,000, adjusted for inflation starting in 2011.
+The Wisconsin Department of Health Services (DHS) is updating the LTC home equity limit effective January 1, 2026, so it is not lower than the federal minimum, and will make necessary adjustments in the future.
+POLICY
+Effective January 1, 2026, the LTC home equity limit is $752,000.

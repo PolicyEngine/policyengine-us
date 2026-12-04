@@ -5126,3 +5126,64 @@ def test_batch7_round5_regressions():
         assert bool(
             sim_csra_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
         )
+
+
+def test_batch9_round2_regressions():
+    """Verify Batch 9 Round-2 P1 #7 (WI post-build countable_income set_input) and P1 #9 (null care cost non-carryover)."""
+    import numpy as np
+
+    # 1 (P1 #7): Post-build set_input of $4,000 countable_income in WI with $100 care must FAIL (not become $0).
+    sim_wi = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 100},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "WI"}}},
+        }
+    )
+    sim_wi.set_input("medicaid_ltss_countable_income", PERIOD, np.array([4_000.0]))
+    assert not bool(sim_wi.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2 (P1 #9): Explicit null for July cost_of_care in MI must NOT reactivate June's $3,639 care cost.
+    sim_mi_null = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
+                        "2026-07": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-06": "NONE", "2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
+                        "2026-07": 1,
+                    },
+                    "mi_medicaid_ltss_shelter_area": {
+                        "2026-06": "AREA_I",
+                        "2026-07": "AREA_I",
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-06": 4_000,
+                        "2026-07": 4_000,
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-06": 3_639, "2026-07": None},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "MI"}}},
+        }
+    )
+    assert bool(sim_mi_null.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
+    assert not bool(
+        sim_mi_null.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )

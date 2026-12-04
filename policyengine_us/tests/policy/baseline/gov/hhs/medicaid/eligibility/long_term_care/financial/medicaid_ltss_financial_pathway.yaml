@@ -2019,3 +2019,29 @@
         UNMODELED,
         UNMODELED,
       ]
+
+- name: Case 36, Batch 9 Round-3 Rhode Island § 2.5(B)(1) medically needy floor ($2,990 gross unearned -> $2,970 SSI-method <= $2,982 fails closed as UNMODELED; $3,003 gross -> $2,983 SSI-method routes to INSTITUTIONAL_MEDICALLY_NEEDY).
+  period: 2026-07
+  input:
+    people:
+      ri_below_mn_floor_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_990
+      ri_above_mn_floor_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_003
+    marital_units:
+      m1: {members: [ri_below_mn_floor_unmodeled]}
+      m2: {members: [ri_above_mn_floor_mn]}
+    households:
+      h_ri: {members: [ri_below_mn_floor_unmodeled, ri_above_mn_floor_mn], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY]

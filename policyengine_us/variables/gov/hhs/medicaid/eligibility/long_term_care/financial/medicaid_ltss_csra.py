@@ -366,4 +366,11 @@ class medicaid_ltss_csra(Variable):
             & (start_month <= 12)
             & (onset <= period.start.year * 100 + period.start.month)
         )
-        return where(has_spouse & supported & (~washington | valid_onset), allowance, 0)
+        mi_existing_ssi_exc = michigan & person(
+            "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
+        )
+        return where(
+            has_spouse & supported & (~washington | valid_onset) & ~mi_existing_ssi_exc,
+            allowance,
+            0,
+        )
