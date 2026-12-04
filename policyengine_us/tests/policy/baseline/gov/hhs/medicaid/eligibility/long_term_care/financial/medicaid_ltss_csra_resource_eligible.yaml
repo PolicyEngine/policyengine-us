@@ -3739,12 +3739,12 @@
         medicaid_ltss_individual_countable_resources: {2026-01: 2_050, 2026-02: 2_050}
         medicaid_ltss_csra_resources_awaiting_transfer: {2026-01: 50}
       ak_cents_no_carry:
-        # Exact-cent override passes in Jan ($2,000.00) and resets in Feb so $2,001 dollar input fails.
+        # Exact-cent override passes in Jan ($2,000.00 over $2,001 dollar input) and resets in Feb so $2,001 fails.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
         medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
         medicaid_ltss_countable_resources_cents: {2026-01: 200_000}
-        medicaid_ltss_individual_countable_resources: {2026-02: 2_001}
+        medicaid_ltss_individual_countable_resources: {2026-01: 2_001, 2026-02: 2_001}
     marital_units:
       m1: {members: [ak_awaiting_dollar_resets]}
       m2: {members: [ak_cents_no_carry]}
@@ -3756,3 +3756,34 @@
     medicaid_ltss_csra_resource_eligible:
       2026-01: [true, true]
       2026-02: [false, false]
+
+- name: Case 46, Round-13 Idaho auto community-property budget selection honors exact-cent medicaid_ltss_countable_resources_cents identically to dollar inputs.
+  period: 2026-02
+  input:
+    people:
+      id_cents_cp_sp1:
+        # Post-separation institutional couple with $2,000 income each and $3,000 / $1,000 resources via cents -> auto-CP splits to $2,000 each -> both pass.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources_cents: 300_000
+      id_cents_cp_sp2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources_cents: 100_000
+    marital_units:
+      m_id: {members: [id_cents_cp_sp1, id_cents_cp_sp2]}
+    households:
+      h_id: {members: [id_cents_cp_sp1, id_cents_cp_sp2], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true]

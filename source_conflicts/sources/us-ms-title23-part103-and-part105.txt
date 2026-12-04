@@ -343,7 +343,7 @@ Source: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=21 ; https:
 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e) (p. 21): "The Income Trust provision applies for individuals whose income exceeds the three hundred percent (300%) need standard but whose income is less than the private pay rate for the facility in which the individual resides, as outlined in Miss. Admin. Code, Title 23, Part 103, Chapter 5, Rule 5.17."
 MS DOM Eligibility Policy and Procedures Manual Chapter 500 (p. 20): "An Income Trust is available for individuals whose income exceeds the 300% need standard but does not exceed the private pay rate for a 31-day month in the facility in which the individual resides."
 
-=== Miss. Code Ann. § 43-13-115(7) (2025 SB 2867 — Below Maximum Standard) ===
-URL: https://billstatus.ls.state.ms.us/documents/2025/html/SB/2800-2899/SB2867SG.htm
+=== Miss. Code Ann. § 43-13-115(7) (Enacted 2023 SB 2212 — Below Maximum Standard) ===
+URL: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2200-2299/SB2212SG.htm
 
 (7) Persons certified by the Division of Medicaid who are patients in a medical facility (nursing home, hospital, tuberculosis sanatorium or institution for treatment of mental diseases), and who, except for the fact that they are patients in that medical facility, would qualify for grants under Title IV, Supplementary Security Income (SSI) benefits under Title XVI or state supplements, and those aged, blind and disabled persons who would not be eligible for Supplemental Security Income (SSI) benefits under Title XVI or state supplements if they were not institutionalized in a medical facility but whose income is below the maximum standard set by the Division of Medicaid, which standard shall not exceed that prescribed by federal regulation.

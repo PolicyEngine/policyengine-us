@@ -4893,7 +4893,7 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
       ms_exact_cap_existing_trust_passes:
-        # Existing valid Income Trust passes at exact $2,982 (separate from eligibility to establish a new trust).
+        # Caller-confirmed active, unterminated DOM-accepted Income Trust for the current month passes at exact $2,982 under 23 Miss. Admin. Code Pt. 105, R. 7.4 (callers verify current-month validity against Pt. 105, R. 6.3(B)(2)(e) and Pt. 103, R. 5.17(C)(6) / model trust p. 2 termination wording before setting True).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5033,20 +5033,28 @@
       2026-01: [false, false, true, true, true, true]
       2026-02: [true, true, false, false, false, false]
 
-- name: Case 70, Round-11 Alaska exact income cap with annual pension+wages and monthly collection expenses ($60,000.01 + $1,200.11 - $2,118.01 = $2,982.00) plus installment collection-expense pass.
+- name: Case 70, Round-11/13 Alaska exact income cap with binding collection-expense cap, annual >$131k pension+wages QIT fallback, installment collection-expense pass, and qualifying ANCSA Native Corporation cash dividend exclusion (43 USC 1626).
   period: 2026-02
   absolute_error_margin: 0.001
   input:
     people:
       ak_exact_cap_annual_collection_passes:
-        # ($60,000.01 + $1,200.11) / 12 - $2,118.01 = $5,100.01 - $2,118.01 = exact $2,982.00 -> true.
+        # ($60,000.01 + $1,200.11) / 12 - $2,118.01 = $5,100.01 - $2,118.01 = exact $2,982.00 -> true (binding $2,118.01 related-payment cap).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         taxable_private_pension_income: {2026: 60_000.01}
         employment_income: {2026: 1_200.11}
-        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 5_000
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 2_118.01
         ak_medicaid_ltss_unearned_income_collection_expenses: 2_118.01
+      ak_annual_high_pension_exact_cap_passes:
+        # ($132,000.17 + $1,200.07) / 12 - $8,118.02 QIT = $11,100.02 - $8,118.02 = exact $2,982.00 -> true (unique-cent recovery above $131k).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 132_000.17}
+        employment_income: {2026: 1_200.07}
+        medicaid_ltss_unearned_income_deposited_to_qit: 8_118.02
       ak_installment_feb_reported_passes:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
@@ -5054,13 +5062,28 @@
         medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-02: 3_000}
         ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: {2026-01: 200, 2026-02: 200}
         ak_medicaid_ltss_unearned_income_collection_expenses: {2026-01: 250, 2026-02: 50}
+      ak_native_corp_dividend_passes:
+        # 43 USC 1626(c) / POMS SI 00830.830: $2,900 pension + $100 qualifying ANCSA Native Corporation cash dividend excluded via medicaid_ltss_excluded_non_income -> $2,900 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_excluded_non_income: 100
     marital_units:
       m1: {members: [ak_exact_cap_annual_collection_passes]}
-      m2: {members: [ak_installment_feb_reported_passes]}
+      m2: {members: [ak_annual_high_pension_exact_cap_passes]}
+      m3: {members: [ak_installment_feb_reported_passes]}
+      m4: {members: [ak_native_corp_dividend_passes]}
     households:
       h_ak:
-        members: [ak_exact_cap_annual_collection_passes, ak_installment_feb_reported_passes]
+        members:
+          [
+            ak_exact_cap_annual_collection_passes,
+            ak_annual_high_pension_exact_cap_passes,
+            ak_installment_feb_reported_passes,
+            ak_native_corp_dividend_passes,
+          ]
         state_code: {2026: AK}
   output:
-    medicaid_ltss_countable_income: [2_982, 2_950]
-    is_medicaid_ltss_income_eligible: [true, true]
+    medicaid_ltss_countable_income: [2_982, 2_982, 2_950, 2_900]
+    is_medicaid_ltss_income_eligible: [true, true, true, true]

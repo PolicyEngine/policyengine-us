@@ -502,7 +502,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         in_earned_sum = np.zeros_like(earned, dtype=np.float64)
         tn_nm_earned_sum = np.zeros_like(earned, dtype=np.float64)
         has_tn_nm_earned = np.any(
-            in_used_annual_earned & ((state == states.TN) | (state == states.NM))
+            in_used_annual_earned
+            & ((state == states.TN) | (state == states.NM) | (state == states.AK))
         )
         for source in earned_sources:
             if source in tbs_vars:
@@ -555,7 +556,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             state == states.IN,
             in_earned_sum,
             where(
-                (state == states.TN) | (state == states.NM),
+                (state == states.TN) | (state == states.NM) | (state == states.AK),
                 tn_nm_earned_sum,
                 raw_earned_sum,
             ),
@@ -565,7 +566,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         ) or not _is_unmodified_baseline("ssi_earned_income", year)
         if all_earned_vars or ssi_e_overridden:
             try:
-                ssi_e_val = _recover_cents(person("ssi_earned_income", year))
+                ssi_e_val = where(
+                    (state == states.TN) | (state == states.NM) | (state == states.AK),
+                    _recover_cents_az(person("ssi_earned_income", year)),
+                    _recover_cents(person("ssi_earned_income", year)),
+                )
             except AttributeError:
                 ssi_e_val = selected_earned_sum
                 _sh = getattr(person.simulation, "_store_history", None)
@@ -655,7 +660,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         in_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
         tn_nm_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
         has_tn_nm = np.any(
-            in_used_annual_unearned & ((state == states.TN) | (state == states.NM))
+            in_used_annual_unearned
+            & ((state == states.TN) | (state == states.NM) | (state == states.AK))
         )
         if not ssi_u_overridden:
             unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
@@ -682,13 +688,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                             np.full_like(unearned, param_val, dtype=np.float64), 0.0
                         )
         selected_unearned_sum = where(
-            (state == states.TN) | (state == states.NM),
+            (state == states.TN) | (state == states.NM) | (state == states.AK),
             tn_nm_unearned_sum,
             in_unearned_sum,
         )
         try:
             ssi_u_val = where(
-                (state == states.TN) | (state == states.NM),
+                (state == states.TN) | (state == states.NM) | (state == states.AK),
                 _recover_cents_az(person("ssi_unearned_income", year)),
                 _recover_cents(person("ssi_unearned_income", year)),
             )
@@ -1471,6 +1477,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     period,
                     next_sequence_number(),
                 )
+    id_res_cents = np.asarray(
+        person("medicaid_ltss_countable_resources_cents", period), dtype=np.int64
+    )
+    id_resources64 = np.where(
+        id_res_cents >= 0, id_res_cents.astype(np.float64) / 100.0, id_resources64
+    )
     id_res_limit64 = _recover_cents(
         parameters(period).gov.ssa.ssi.eligibility.resources.limit.individual
     )

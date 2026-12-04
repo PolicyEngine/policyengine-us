@@ -20609,29 +20609,30 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For a Mississippi institutional Medicaid applicant without an Income Trust, does income equal to exactly 300% of the SSI federal benefit rate ($2,982 in 2026) fail under Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 103, R. 7.4 / Pt. 105, R. 6.3(A)(3), given that the federal ceiling in 42 U.S.C. section 1396b(f)(4)(C) is inclusive and Mississippi SPA Attachment 2.6-A does not state a comparator?
+  question: For a Mississippi institutional Medicaid applicant without an Income Trust, does income equal to exactly 300% of the SSI federal benefit rate ($2,982 in 2026) fail under Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4 / Pt. 105, R. 6.3(A)(3), given that the federal ceiling in 42 U.S.C. section 1396b(f)(4)(C) is inclusive and Mississippi SPA Attachment 2.6-A does not state a comparator?
   sources:
   - kind: statute
-    citation: Miss. Code Ann. section 43-13-115(7) (2025 SB 2867)
-    url: https://billstatus.ls.state.ms.us/documents/2025/html/SB/2800-2899/SB2867SG.htm
+    citation: Miss. Code Ann. section 43-13-115(7) (enacted 2023 SB 2212)
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2200-2299/SB2212SG.htm
   - kind: statute
     citation: 42 U.S.C. section 1396b(f)(4)(C)
     url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
   - kind: regulation
-    citation: 23 Miss. Admin. Code Pt. 103, R. 7.4 and Pt. 105, R. 6.3(A)(3)
+    citation: 23 Miss. Admin. Code Pt. 105, R. 7.4 and Pt. 105, R. 6.3(A)(3)
     url: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26
   - kind: plan
     citation: Approved Mississippi Medicaid State Plan Attachment 2.6-A, p. 64
     url: https://medicaid.ms.gov/wp-content/uploads/2015/08/Attachment_2.6-A.pdf#page=64
   readings:
-    statute: 42 U.S.C. section 1396b(f)(4)(C) establishes 300% of the SSI FBR as an upper federal funding ceiling permitting stricter state thresholds; Miss. Code Ann. section 43-13-115(7) ("below the maximum standard"), 23 Miss. Admin. Code Pt. 103, R. 7.4 (requiring an Income Trust when income equals or exceeds the 300% institutional limit), and Pt. 105, R. 6.3(A)(3) ("less than three hundred percent") require strictly less than 300% without a valid Income Trust.
-    other: Approved Mississippi SPA Attachment 2.6-A page 64 states the 300% SSI benefit rate without explicitly specifying strict versus inclusive inequality, leaving the boundary ambiguous if read without Miss. Code Ann. section 43-13-115(7) and Rule 7.4.
-  example: In 2026, a Mississippi nursing-facility resident with exactly $2,982.00 in monthly gross income and no Income Trust fails under Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 103, R. 7.4 ($2,982.00 is not strictly less than $2,982.00), while a resident with an existing valid Income Trust (ms_medicaid_ltss_has_valid_income_trust=true) passes.
+    statute: 42 U.S.C. section 1396b(f)(4)(C) establishes 300% of the SSI FBR as an upper federal funding ceiling permitting stricter state thresholds; enacted Miss. Code Ann. section 43-13-115(7) ("below the maximum standard"), 23 Miss. Admin. Code Pt. 105, R. 7.4 (requiring an Income Trust when income equals or exceeds the 300% institutional limit), and Pt. 105, R. 6.3(A)(3) ("less than three hundred percent") require strictly less than 300% without a valid Income Trust.
+    other: Approved Mississippi SPA Attachment 2.6-A page 64 states the 300% SSI benefit rate without explicitly specifying strict versus inclusive inequality, leaving the boundary ambiguous if read without Miss. Code Ann. section 43-13-115(7) and Part 105 Rule 7.4.
+  example: In 2026, a Mississippi nursing-facility resident with exactly $2,982.00 in monthly gross income and no Income Trust fails under Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4 ($2,982.00 is not strictly less than $2,982.00), while a resident whose Income Trust is confirmed active and unterminated for the current month by the Division of Medicaid (ms_medicaid_ltss_has_valid_income_trust=true under Pt. 105, R. 7.4) passes.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ms_medicaid_ltss_has_valid_income_trust.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11760
   state: ruled
-  note: Mississippi's statutory strict less-than standard (Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 103, R. 7.4) is permitted within the federal 300% FFP ceiling under 42 U.S.C. section 1396b(f)(4)(C) and controls without an Income Trust; an existing valid Income Trust (ms_medicaid_ltss_has_valid_income_trust=true) passes at or above $2,982.
+  note: Mississippi's statutory strict less-than standard (enacted Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4) is permitted within the federal 300% FFP ceiling under 42 U.S.C. section 1396b(f)(4)(C) and controls without an Income Trust. Note an internal state regulatory tension at exact $2,982.00 — Pt. 105, R. 7.4 requires an Income Trust at "equal to or exceeds" 300%, whereas Pt. 105, R. 6.3(B)(2)(e) and Pt. 103, R. 5.17(C)(6) (and DOM's model trust p. 2) refer to income that "exceeds" / "no longer exceeds" the cap — so ms_medicaid_ltss_has_valid_income_trust=true explicitly represents a caller-verified active, unterminated DOM-accepted trust for the current month.

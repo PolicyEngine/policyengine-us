@@ -51,10 +51,13 @@ class medicaid_ltss_csra(Variable):
         "eligibility screen. The allowance is informational during "
         "continuing eligibility, except where it bounds applicant-held "
         "resources awaiting transfer during an active state transfer window. "
-        "For South Dakota, the formula follows federal statute-first "
-        "42 USC 1396r-5(c)(1)(A) using the first continuous stay snapshot "
-        "(see us-sd:medicaid-ltss-csra-reassessment-after-30-day-break "
-        "regarding ARSD 67:46:07:02 reassessment after a 30-day break)."
+        "For South Dakota, ARSD 67:46:07:02 (as amended by 43 SDR 31, eff. "
+        "Sept. 12, 2016, which repealed the prior 30-day reassessment "
+        "sentence) and the surviving general phrasing of SDCL § 28-6-17 "
+        "('beginning of a continuous period of institutionalization') are "
+        "reconciled under federal statute-first 42 USC 1396r-5(c)(1)(A) so "
+        "the snapshot is fixed at the beginning of the first continuous "
+        "period of institutionalization."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2",
