@@ -1,5 +1,5 @@
-Source: IDAPA 16.03.05 §§ 720, 763-768 (Eligibility for Aid to the Aged, Blind, and Disabled)
-URL: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+Source: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=47
+Extracted: pdftotext from official Idaho Administrative Code PDF pages 46-58 on 2026-12-03
 
 720.
 LONG-TERM CARE RESIDENT AND MEDICAID.
@@ -45,7 +45,33 @@ Medical Expense allowance, is not counted. These allowances are not counted for 
 lives in a state-operated veterans' home.
 (7-1-24)
 d.
-RSDI benefit increases from cost-of-living adjustments
+RSDI benefit increases from cost-of-living adjustments (COLA) after April 1977 are not counted if
+they made the participant lose SSI or AABD cash. The COLA increases after SSI or AABD cash stopped are not
+counted.
+(7-1-24)
+Section 708
+
+Page 47
+
+
+IDAHO ADMINISTRATIVE CODE
+Department of Health and Welfare
+
+IDAPA 16.03.05 – Eligibility for Aid to
+the Aged, Blind, & Disabled (AABD)
+
+e.
+Income paid into an income trust exempt from counting for Medicaid eligibility under Subsection
+872.02 of these rules is used for patient liability. Income paid to the trust and not used for patient liability is subject to
+the asset transfer penalty.
+(7-1-24)
+05.
+Medicaid Participant Residing in a Skilled Nursing Facility. When a Medicaid participant who
+is a resident of a skilled nursing facility and meets that level of care as evidenced by the PAARR defined in IDAPA
+16.03.26, “Medicaid Plan Benefits,” the resident is determined to be disabled for the duration of their residency in the
+skilled nursing facility.
+(7-1-24)
+
 
 ---
 
@@ -91,6 +117,3 @@ the standard disregard on their combined unearned income if they both apply, and
 together on the first day of the month. If either spouse has earned income, they get the earned income disregard from
 their combined earned income.
 (7-1-24)
-769. -- 776.
-
-(RESERV

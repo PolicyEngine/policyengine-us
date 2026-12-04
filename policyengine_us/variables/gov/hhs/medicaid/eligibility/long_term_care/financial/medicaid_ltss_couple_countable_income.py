@@ -31,36 +31,55 @@ class medicaid_ltss_couple_countable_income(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
         ssi_exclusions = parameters(period).gov.ssa.ssi.income.exclusions
         state = person.household("state_code", period)
         earned = person.marital_unit.sum(
-            person("medicaid_ltss_qit_adjusted_earned_income", period)
+            _recover_cents(person("medicaid_ltss_qit_adjusted_earned_income", period))
         )
-        own_unearned = person("medicaid_ltss_qit_adjusted_unearned_income", period)
+        own_unearned = _recover_cents(
+            person("medicaid_ltss_qit_adjusted_unearned_income", period)
+        )
         unearned = person.marital_unit.sum(own_unearned)
         needs_based = person.marital_unit.sum(
-            person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+            _recover_cents(
+                person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+            )
         )
-        unearned_disregard = min_(
-            max_(unearned - needs_based, 0), ssi_exclusions.general
+        unearned_disregard = np.minimum(
+            np.maximum(unearned - needs_based, 0.0), float(ssi_exclusions.general)
         )
-        unused_general_disregard = max_(ssi_exclusions.general - unearned_disregard, 0)
+        unused_general_disregard = np.maximum(
+            float(ssi_exclusions.general) - unearned_disregard, 0.0
+        )
         impairment_expenses = person.marital_unit.sum(
-            person("medicaid_ltss_excluded_impairment_related_work_expenses", period)
+            _recover_cents(
+                person(
+                    "medicaid_ltss_excluded_impairment_related_work_expenses", period
+                )
+            )
         )
-        countable_earned = max_(
+        countable_earned = np.maximum(
             earned
             - unused_general_disregard
-            - ssi_exclusions.earned
+            - float(ssi_exclusions.earned)
             - impairment_expenses,
-            0,
-        ) * (1 - ssi_exclusions.earned_share)
+            0.0,
+        ) * (1.0 - float(ssi_exclusions.earned_share))
         delaware_budget = unearned - unearned_disregard + countable_earned
         texas_excluded = person.marital_unit.sum(
-            person("tx_medicaid_ltss_excluded_interest_and_dividends", period)
+            _recover_cents(
+                person("tx_medicaid_ltss_excluded_interest_and_dividends", period)
+            )
         )
         return where(
             state == state.possible_values.DE,
             delaware_budget,
-            max_(earned + unearned - texas_excluded, 0),
+            np.maximum(earned + unearned - texas_excluded, 0.0),
         )

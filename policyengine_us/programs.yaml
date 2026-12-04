@@ -496,7 +496,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.in
         verified_years: "2026"
-        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT (405 IAC 2-3-29), reported SSI exclusion (405 IAC 2-1.1-5(g)), and VA Aid and Attendance/Housebound exclusion, $2,000 individual resource limit (405 IAC 2-3-14(c)(1)), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal statute-first $752,000 home-equity limit (42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, SPA IN-10-014) for individual budgets; HCBS waivers are unmodeled.
+        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT (405 IAC 2-3-29), reported SSI exclusion (405 IAC 2-1.1-5(g)), German reparations and reduced $90 VA pension exclusion (in_medicaid_ltss_excluded_non_income), and VA Aid and Attendance/Housebound exclusion, $2,000 individual resource limit (405 IAC 2-3-14(c)(1)), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal statute-first $752,000 home-equity limit (42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, SPA IN-10-014) for individual budgets; HCBS waivers are unmodeled.
       - state: ID
         status: partial
         name: Idaho Medicaid LTSS financial screen
@@ -504,7 +504,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.id
         verified_years: "2026"
-        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling with Miller Trust (IDAPA 16.03.05.872.02), VA Aid and Attendance exclusion, and IDAPA 16.03.05.763-.764 initial-eligibility community-property 50% income fallback for married applicants with a community spouse, $2,000 individual resource limit, federal-range 50%-snapshot CSRA (approved SPAs ID-20-0001 and ID-21-0010) with 60-day RTA transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum fail-closed home-equity floor for individual budgets; HCBS waivers, PAARR disability deeming, and 6-month same-room couple election are unmodeled.
+        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling with Miller Trust (IDAPA 16.03.05.872.02), VA Aid and Attendance exclusion, and IDAPA 16.03.05.763-.764 initial-eligibility community-property 50% income fallback on community income (retaining applicant legally separate income via medicaid_ltss_applicant_separate_income) for married applicants with a community spouse, $2,000 individual resource limit, federal-range 50%-snapshot CSRA (approved SPAs ID-20-0001 and ID-21-0010) with 60-day RTA transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum fail-closed home-equity floor for individual budgets; HCBS waivers, PAARR disability deeming, and 6-month same-room couple election are unmodeled.
 
   - id: chip
     name: CHIP

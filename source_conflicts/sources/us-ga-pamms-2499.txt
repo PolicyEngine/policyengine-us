@@ -1,7 +1,7 @@
-Source: Georgia DHS Medicaid Policy Manual § 2499 (Treatment of Income)
-URL: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+Source: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+Extracted: Python HTMLParser text extraction from official Georgia DHS PAMMS page on 2026-12-03
 
-as income in the eligibility and PL/CS budgets:
+ as income in the eligibility and PL/CS budgets:
 
 Interest earned on all countable financial instruments, such as checking/savings accounts, CDs, etc.
 
@@ -59,9 +59,25 @@ E
 
 E
 
-For Family, include interest earned on life
+For Family, include interest earned on life insurance policies, stocks and mutual funds.
+
+I
+
+I
+
+For ABD, exclude as income dividends/interest earned on countable resources such as stocks and mutual funds.
+
+E
+
+E
+
+IRREGULAR / INFREQUENT INCOME
+
+
 
 ---
+
+
 
 Unearned
 
@@ -148,4 +164,16 @@ Unearned
 
 *I (ABD)
 
-E (MAGI and Non
+E (MAGI and Non MAGI FM)
+
+*I
+
+VICTIM RESTITUTION
+
+Unearned – Money received by a victim of a crime from a crime victim restitution program, usually a reimbursement for financial losses.
+
+E
+
+E
+
+The value of the payme

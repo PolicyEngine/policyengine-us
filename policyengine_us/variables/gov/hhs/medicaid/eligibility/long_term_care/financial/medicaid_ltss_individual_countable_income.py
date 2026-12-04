@@ -51,17 +51,20 @@ class medicaid_ltss_individual_countable_income(Variable):
         "medicaid_ltss_va_aid_and_attendance_income (20 CFR "
         "416.1103(b)(1); GA § 2499; Indiana Medicaid PM 2840.10.10; IDAPA "
         "16.03.05.720.04.c). Indiana also excludes separately reported SSI "
-        "receipts (medicaid_ltss_ssi_income) under 405 IAC 2-1.1-5(g); "
-        "qualifying German reparations (Pub. L. 103-286) and reduced $90 "
-        "VA nursing-facility pensions (38 USC 5503(d); Indiana Medicaid PM "
-        "2800) are not modeled separately. In Idaho, because 42 USC "
+        "receipts (medicaid_ltss_ssi_income) under 405 IAC 2-1.1-5(g) as "
+        "well as qualifying German reparations (Pub. L. 103-286; Medicaid "
+        "PM 3400 p. 30) and already-reduced $90 VA nursing-facility "
+        "pensions (38 USC 5503(d); Medicaid PM 2800 p. 32) reported in "
+        "in_medicaid_ltss_excluded_non_income. In Idaho, because 42 USC "
         "1396r-5(b)(2) governs post-eligibility income attribution, a "
         "married institutional applicant with a community spouse who fails "
         "federal name-on-the-check initial income eligibility may elect "
         "the community-property method under IDAPA 16.03.05.763-.764, "
         "attributing half of the couple's combined community income "
-        "(using medicaid_ltss_community_spouse_countable_income) before "
-        "testing against the 300% SSI special income limit."
+        "(using medicaid_ltss_community_spouse_countable_income) plus the "
+        "applicant's own substantiated legally separate income "
+        "(medicaid_ltss_applicant_separate_income) before testing against "
+        "the 300% SSI special income limit."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -175,6 +178,17 @@ class medicaid_ltss_individual_countable_income(Variable):
             np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
             0.0,
         )
+        in_non_income_raw = _recover_cents(
+            max_(person("in_medicaid_ltss_excluded_non_income", period), 0)
+        )
+        in_non_income_excluded = where(
+            state == states.IN,
+            np.minimum(
+                in_non_income_raw,
+                np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+            ),
+            0.0,
+        )
         # Perform the subtraction in float64 on ULP-recovered cent inputs so
         # large gross + exclusion pairs preserve exact cent values while
         # leaving sub-cent synthetic floats untouched and allowing state
@@ -187,13 +201,16 @@ class medicaid_ltss_individual_countable_income(Variable):
             - colorado_excluded
             - oregon_excluded
             - va_aa_excluded
-            - in_ssi_excluded,
+            - in_ssi_excluded
+            - in_non_income_excluded,
             0.0,
         )
         # IDAPA 16.03.05.763-.764: Idaho permits a married institutional
         # applicant with a community spouse who is not income-eligible under
         # federal name-on-the-check attribution (FSI) to elect the
         # community-property (CP) method for initial income eligibility only.
+        # Under IDAPA § 764, only community income is halved; each spouse
+        # retains their own legally separate income.
         id_has_cs = (state == states.ID) & person(
             "medicaid_ltss_has_community_spouse", period
         )
@@ -205,7 +222,14 @@ class medicaid_ltss_individual_countable_income(Variable):
         id_cs_income = _recover_cents(
             max_(person("medicaid_ltss_community_spouse_countable_income", period), 0)
         )
-        id_cp_budget = (non_de_budget + id_cs_income) / 2.0
+        id_separate = np.minimum(
+            _recover_cents(
+                max_(person("medicaid_ltss_applicant_separate_income", period), 0)
+            ),
+            non_de_budget,
+        )
+        id_community_applicant = np.maximum(non_de_budget - id_separate, 0.0)
+        id_cp_budget = (id_community_applicant + id_cs_income) / 2.0 + id_separate
         non_de_budget = where(
             id_has_cs & (non_de_budget > id_sil),
             np.minimum(non_de_budget, id_cp_budget),
