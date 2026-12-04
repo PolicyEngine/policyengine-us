@@ -51,7 +51,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true; "
         "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
         "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain subject to the "
-        "$752,000 home-equity bar), Oklahoma (OAC 317:35-19-21), Kentucky "
+        "$752,000 home-equity bar), Oklahoma (OKDHS Appendix C-1, Schedule "
+        "VIII.D.2), Kentucky "
         "(907 KAR 20:025 § 1(4), inapplicable to acute-care hospital "
         "inpatients under 42 USC 1396p(f)(1)(A)), and Arkansas (AR DHS MS "
         "E-517) apply the "
@@ -135,6 +136,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-4.22",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4",
     )
 
     def formula_2026_01_01(person, period, parameters):

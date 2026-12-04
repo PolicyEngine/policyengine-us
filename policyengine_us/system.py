@@ -936,23 +936,24 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     should_invalidate = True
                     break
     if should_invalidate:
-        for extra_v in (
-            "ssi_earned_income",
-            "ssi_unearned_income",
-            "interest_income",
-            "dividend_income",
-            "ordinary_dividend_income",
-            "monthly_age",
-            "is_ssi_aged_blind_disabled",
-            "employment_income",
-            "self_employment_income",
-            "pension_income",
-            "social_security",
-        ):
-            if extra_v in tbs_vars and extra_v != variable_name:
-                all_ltss_deps.append(extra_v)
+        touched_deps = set(all_ltss_deps)
+        for pop in getattr(simulation, "populations", {}).values():
+            for h_name in getattr(pop, "_holders", {}):
+                if h_name != variable_name and not h_name.endswith("_explicit_marker"):
+                    touched_deps.add(h_name)
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in list(fc.keys()):
+                if (
+                    isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and isinstance(ck[0], str)
+                    and ck[0] != variable_name
+                    and not ck[0].endswith("_explicit_marker")
+                ):
+                    touched_deps.add(ck[0])
         _invalidate_ltss_computed_dependents(
-            simulation, variable_name, p_obj, all_ltss_deps
+            simulation, variable_name, p_obj, list(touched_deps)
         )
 
 
@@ -1136,9 +1137,8 @@ def _install_sparse_initial_flag_hook():
 
             resolved = _resolve_sparse_initial_flag(self, variable_name, period, result)
             if not np.array_equal(resolved, result):
-                fc = getattr(self, "_fast_cache", None)
-                if isinstance(fc, dict) and (variable_name, period) in fc:
-                    fc[(variable_name, period)] = resolved
+                resolved = np.array(resolved, copy=True)
+                resolved.setflags(write=False)
                 flag_h = self.get_holder(variable_name)
                 if flag_h is not None:
                     bn = getattr(self, "branch_name", "default")
@@ -1147,6 +1147,9 @@ def _install_sparse_initial_flag_hook():
                             flag_h.put_in_cache(resolved, period, bn, derived=True)
                         except Exception:
                             pass
+                fc = getattr(self, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    fc[(variable_name, period)] = resolved
             return resolved
         return result
 

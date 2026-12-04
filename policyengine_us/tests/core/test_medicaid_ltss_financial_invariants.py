@@ -7639,17 +7639,12 @@ def test_batch6_round25_regressions():
     YEAR = "2026"
     PERIOD = "2026-07"
 
-    # P1 #1: _fast_cache-only LTSS results are invalidated when annual interest_income is updated.
+    # P1 #1 / R26 P2 #1: Genuinely _fast_cache-only LTSS results (zero LTSS holder
+    # inputs and holder storage disabled via _do_not_store=True) are invalidated when
+    # annual interest_income is updated.
     sim_fc = Simulation(
         situation={
-            "people": {
-                "a": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                }
-            },
+            "people": {"a": {"age": {YEAR: 75}}},
             "marital_units": {"m1": {"members": ["a"]}},
             "households": {"h1": {"members": ["a"], "state_code": {YEAR: "TX"}}},
         }
@@ -7658,8 +7653,21 @@ def test_batch6_round25_regressions():
         if "medicaid_ltss" in v_name:
             h_fc = sim_fc.get_holder(v_name)
             if h_fc is not None:
-                h_fc.is_cache_enabled = False
+                h_fc._do_not_store = True
     assert float(sim_fc.calculate("medicaid_ltss_interest_income", PERIOD)[0]) == 0.0
+    # Confirm holder storage has zero known periods for medicaid_ltss_interest_income while _fast_cache holds it!
+    assert (
+        len(
+            sim_fc.get_holder("medicaid_ltss_interest_income").get_known_periods(
+                branch_name="default"
+            )
+        )
+        == 0
+    )
+    assert any(
+        isinstance(k, tuple) and k[0] == "medicaid_ltss_interest_income"
+        for k in getattr(sim_fc, "_fast_cache", {})
+    )
     sim_fc.set_input("interest_income", YEAR, [1_200.0])
     assert np.isclose(
         float(sim_fc.calculate("medicaid_ltss_interest_income", PERIOD)[0]), 100.0
@@ -7830,3 +7838,217 @@ def test_batch6_round25_regressions():
         ).decode_to_str()[0]
         == "UNMODELED"
     )
+
+
+def test_batch6_round26_regressions():
+    """Verify all 4 Batch 6 Round-26 P1 fixes (DE/OK trust-first & qit-first no CycleError, order-independent OK $2,500 SIL reform, KY age/unemployment/state_fips invalidation, and read-only sparse timing resolution)."""
+    from policyengine_core.periods import MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import USD, Person
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Requesting OK trust validity or QIT-adjusted earned income FIRST in a mixed DE/OK
+    # simulation with a defined_for QIT reform does NOT raise CycleError (tracing on and off).
+    class _DefinedForQitReform26(Reform):
+        def apply(self):
+            class medicaid_ltss_qit_adjusted_earned_income(Variable):
+                defined_for = "is_ssi_aged_blind_disabled"
+
+            self.update_variable(medicaid_ltss_qit_adjusted_earned_income)
+
+    mixed_sit = {
+        "people": {
+            "de_a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_500.0},
+            },
+            "de_b": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_500.0},
+            },
+            "ok_a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 4_000.0},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 4_000.0},
+            },
+        },
+        "marital_units": {
+            "m_de": {
+                "members": ["de_a", "de_b"],
+                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                    PERIOD: True
+                },
+                "medicaid_ltss_spouses_months_in_same_institutional_facility": {
+                    PERIOD: 7
+                },
+            },
+            "m_ok": {"members": ["ok_a"]},
+        },
+        "households": {
+            "h_de": {"members": ["de_a", "de_b"], "state_code": {YEAR: "DE"}},
+            "h_ok": {"members": ["ok_a"], "state_code": {YEAR: "OK"}},
+        },
+    }
+    for first_var in (
+        "ok_medicaid_ltss_income_trust_invalid",
+        "medicaid_ltss_qit_adjusted_earned_income",
+    ):
+        for trace_flag in (False, True):
+            s_ord = Simulation(
+                reform=_DefinedForQitReform26,
+                situation=mixed_sit,
+            )
+            if trace_flag:
+                s_ord.trace = True
+            s_ord.calculate(first_var, PERIOD)
+            assert list(
+                s_ord.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+            ) == [True, True, True]
+
+    # P1 #2: Reformed $2,500 special income limit with $2,700 OK income deposited to QIT
+    # produces identical eligibility regardless of whether assistance_unit_size or
+    # special_income_limit is calculated first!
+    class _Sil2500Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_special_income_limit(Variable):
+                value_type = float
+                entity = Person
+                definition_period = MONTH
+                unit = USD
+                label = "Fixed $2,500 SIL"
+
+                def formula(person, period, parameters):
+                    return np.full(person.count, 2_500.0, dtype=np.float32)
+
+            self.replace_variable(medicaid_ltss_special_income_limit)
+
+    ok_sil_sit = {
+        "people": {
+            "de_a": mixed_sit["people"]["de_a"],
+            "de_b": mixed_sit["people"]["de_b"],
+            "ok_a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_700.0},
+                "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 2_700.0},
+            },
+        },
+        "marital_units": mixed_sit["marital_units"],
+        "households": mixed_sit["households"],
+    }
+    s_aus_first = Simulation(reform=_Sil2500Reform, situation=ok_sil_sit)
+    s_aus_first.calculate("medicaid_ltss_assistance_unit_size", PERIOD)
+    ok_elig_aus_first = bool(
+        s_aus_first.calculate("is_medicaid_ltss_income_eligible", PERIOD)[2]
+    )
+
+    s_sil_first = Simulation(reform=_Sil2500Reform, situation=ok_sil_sit)
+    s_sil_first.calculate("medicaid_ltss_special_income_limit", PERIOD)
+    ok_elig_sil_first = bool(
+        s_sil_first.calculate("is_medicaid_ltss_income_eligible", PERIOD)[2]
+    )
+    assert ok_elig_aus_first is True
+    assert ok_elig_sil_first is True
+
+    # P1 #3: Upstream edits (age 64->65 via is_ssi_aged, unemployment_compensation ->
+    # total_unemployment_compensation, and state_fips CA->KY via state_code) invalidate cached LTSS eligibility.
+    sim_ky_up = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 64},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_fips": {YEAR: 6}}},
+        }
+    )
+    assert not bool(
+        sim_ky_up.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    # CA (6) -> KY (21): still age 64 (not ABD) -> False
+    sim_ky_up.set_input("state_fips", YEAR, [21])
+    assert sim_ky_up.calculate("state_code", YEAR).decode_to_str()[0] == "KY"
+    assert not bool(
+        sim_ky_up.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    # Age 64 -> 65: activates is_ssi_aged -> True!
+    sim_ky_up.set_input("age", YEAR, [65.0])
+    assert bool(
+        sim_ky_up.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    # Add $48,000 annual unemployment compensation ($4,000/mo > $2,982) -> False!
+    sim_ky_up.set_input("unemployment_compensation", YEAR, [48_000.0])
+    assert not bool(
+        sim_ky_up.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # P1 #4: Read-only sparse timing resolution returns non-writeable array and keeps _fast_cache populated.
+    class _NoFormulaKySep26(Reform):
+        def apply(self):
+            class ky_medicaid_ltss_is_month_of_institutional_separation(Variable):
+                formula = None
+
+            self.update_variable(ky_medicaid_ltss_is_month_of_institutional_separation)
+
+    sim_ro = Simulation(
+        reform=_NoFormulaKySep26,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        "2026-06": True
+                    },
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        "2026-06": False,
+                        "2026-07": False,
+                    },
+                },
+            },
+            "marital_units": {"m1": {"members": ["a", "b"]}},
+            "households": {"h1": {"members": ["a", "b"], "state_code": {YEAR: "KY"}}},
+        },
+    )
+    arr_ro = sim_ro.calculate(
+        "ky_medicaid_ltss_is_month_of_institutional_separation", "2026-08"
+    )
+    assert list(arr_ro.astype(bool)) == [True, False]
+    assert arr_ro.flags.writeable is False
+    # Fast-cache entry remains populated after holder cache write.
+    from policyengine_core import periods as _pe_p
+
+    assert (
+        "ky_medicaid_ltss_is_month_of_institutional_separation",
+        _pe_p.period("2026-08"),
+    ) in getattr(sim_ro, "_fast_cache", {})

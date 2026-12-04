@@ -1,10 +1,4 @@
-from contextvars import ContextVar
-
 from policyengine_us.model_api import *
-
-_IN_LTSS_ASSISTANCE_UNIT_SIZE = ContextVar(
-    "_in_ltss_assistance_unit_size", default=False
-)
 
 
 class medicaid_ltss_assistance_unit_size(Variable):
@@ -52,11 +46,7 @@ class medicaid_ltss_assistance_unit_size(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
-        _aus_token = _IN_LTSS_ASSISTANCE_UNIT_SIZE.set(True)
-        try:
-            return _compute_ltss_assistance_unit_size(person, period, parameters)
-        finally:
-            _IN_LTSS_ASSISTANCE_UNIT_SIZE.reset(_aus_token)
+        return _compute_ltss_assistance_unit_size(person, period, parameters)
 
 
 def _compute_ltss_assistance_unit_size(person, period, parameters):

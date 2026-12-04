@@ -50,24 +50,11 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         ceiling = float(p_ok.income_trust.maximum_monthly_income)
         ssi_fbr = float(parameters(period).gov.ssa.ssi.amount.individual)
         ok_sil_base = round(ssi_fbr * float(p_ok.special_income_limit.rate), 2)
-        from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_assistance_unit_size import (
-            _IN_LTSS_ASSISTANCE_UNIT_SIZE,
-        )
-
         sim_sil = getattr(person, "simulation", None)
-        tracer_stack = getattr(getattr(sim_sil, "tracer", None), "stack", ())
-        aus_in_stack = _IN_LTSS_ASSISTANCE_UNIT_SIZE.get() or (
-            sim_sil is not None
-            and any(
-                frame.get("name") == "medicaid_ltss_assistance_unit_size"
-                for frame in tracer_stack
-            )
-        )
-        sil_in_stack = sim_sil is not None and any(
-            frame.get("name") == "medicaid_ltss_special_income_limit"
-            for frame in tracer_stack
-        )
-        sil_direct_or_reformed = False
+        sil_direct = False
+        sil_reformed = False
+        sil_h = None
+        sil_b = "default"
         if sim_sil is not None:
             from policyengine_us.system import system as _baseline_system
 
@@ -103,23 +90,31 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     )
                 )
             )
-            sil_direct_or_reformed = sil_direct or sil_reformed
-        if not sil_in_stack and not aus_in_stack:
-            eff_sil = _recover_cents(
-                person("medicaid_ltss_special_income_limit", period)
-            )
-            ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
-        else:
-            sil_arr = (
-                sim_sil.get_array("medicaid_ltss_special_income_limit", period)
-                if sim_sil is not None
-                else None
-            )
-            if sil_arr is not None:
-                eff_sil = _recover_cents(sil_arr)
+        # In baseline (unreformed, no direct input), Oklahoma's special income
+        # limit is ok_sil_base directly without calling medicaid_ltss_special_income_limit
+        # (which depends on assistance_unit_size and would cycle in mixed DE/OK
+        # batches under QIT reforms). For direct inputs read the holder array
+        # directly; for reformed formulas evaluate directly (order-independently)
+        # and fall back to ok_sil_base only if the reform itself cycles.
+        if sil_direct and sil_h is not None:
+            direct_arr = sil_h.get_array(period, branch_name=sil_b)
+            if direct_arr is not None:
+                eff_sil = _recover_cents(direct_arr)
                 ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
             else:
                 ok_sil = ok_sil_base
+        elif sil_reformed:
+            from policyengine_core.errors import CycleError
+
+            try:
+                eff_sil = _recover_cents(
+                    person("medicaid_ltss_special_income_limit", period)
+                )
+                ok_sil = np.where(eff_sil > 0, eff_sil, ok_sil_base)
+            except CycleError:
+                ok_sil = ok_sil_base
+        else:
+            ok_sil = ok_sil_base
 
         earned_64 = np.maximum(
             _recover_cents(person("medicaid_ltss_gross_earned_income", period)), 0.0
