@@ -2179,8 +2179,8 @@
       2026: 60
     ia_ssa_category: RESIDENTIAL_CARE
   output:
-    # SSI: the $20 general exclusion covers the $5, so SSI is 994. Care income
-    # 0 + 994 = 994; participation 864; 1,192.57 - 864 = 328.57.
+    # SSI excludes the $5 of interest (20 CFR 416.1124(c)(22)), so SSI is 994.
+    # Care income 0 + 994 = 994; participation 864; 1,192.57 - 864 = 328.57.
     ssi: 994
     ia_ssa_care_countable_income: 994
     ia_ssa: 328.57
@@ -3652,11 +3652,10 @@
       2026: 600
     ia_ssa_category: RESIDENTIAL_CARE
   output:
-    # SSI: 1,100 + 50 - 20 = 1,130 > 994, so SSI is 0 (still 0 once SSI
-    # excludes dividends: 1,080 > 994). 20 CFR 416.1124(c)(22) and 8-E p.23
-    # exclude the dividends from care income: 1,100. Participation
-    # 1,100 - 130 = 970; 38.47 * 31 = 1,192.57 - 970 = 222.57. Counting the
-    # dividends gives 172.57; excluding them twice gives 272.57.
+    # 20 CFR 416.1124(c)(22) and 8-E p.23 exclude the dividends. SSI:
+    # 1,100 - 20 = 1,080 > 994, so SSI is 0. Care income: 1,100.
+    # Participation 1,100 - 130 = 970; 38.47 * 31 = 1,192.57 - 970 = 222.57.
+    # Counting the dividends gives 172.57.
     ssi: 0
     ia_ssa_care_countable_income: 1_100
     ia_ssa: 222.57

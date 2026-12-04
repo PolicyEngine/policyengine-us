@@ -11,7 +11,8 @@
     dividend_income: 3
     gi_cash_assistance: 4
   output:
-    ssi_unearned_income: 1 + 2 + 3 + 4
+    # 42 U.S.C. 1382a(b)(23) excludes the interest and dividends.
+    ssi_unearned_income: 1 + 4
 
 - name: SSI unearned income ignores taxable Roth conversions.
   period: 2022
@@ -34,3 +35,26 @@
   output:
     # 42 U.S.C. 1382a(a)(2)(B) lists "railroad retirement annuities and pensions".
     ssi_unearned_income: 10_800
+
+- name: Interest and dividends still count in 2004, the year the exclusion starts.
+  period: 2004
+  input:
+    social_security: 6_000
+    interest_income: 1_200
+    dividend_income: 600
+  output:
+    # The exclusion applies to benefits payable from July 1, 2004 (P.L.
+    # 108-203, section 430(c)). ssi_unearned_income is annual and reads the
+    # exclusion list at the start of the year, so 2004 counts both sources.
+    ssi_unearned_income: 6_000 + 1_200 + 600
+    ssi_gross_unearned_income: 7_800
+
+- name: Interest and dividends are excluded from 2005, the first full year of the exclusion.
+  period: 2005
+  input:
+    social_security: 6_000
+    interest_income: 1_200
+    dividend_income: 600
+  output:
+    ssi_unearned_income: 6_000
+    ssi_gross_unearned_income: 7_800

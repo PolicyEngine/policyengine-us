@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
 )
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
     _ssi_couple_total,
     _ssi_spouse_index,
 )
@@ -51,11 +52,14 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             0,
         )
 
-        total_unearned_income = add(
+        # A couple's unearned income is combined as SSI combines it. It holds
+        # the interest and dividends SSI excludes where the state counts them.
+        total_unearned_income = _ssi_couple_income(
+            person, period, "medicaid_senior_or_disabled_unearned_income"
+        ) + add(
             person,
             period,
             [
-                "ssi_marital_unearned_income",
                 "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
                 "ssi_in_kind_support_and_maintenance_monthly",
             ],

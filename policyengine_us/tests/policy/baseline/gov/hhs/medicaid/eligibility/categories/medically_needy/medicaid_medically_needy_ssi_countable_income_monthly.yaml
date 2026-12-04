@@ -1,0 +1,86 @@
+- name: Case 1, Connecticut counts interest that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    taxable_interest_income: 56
+    state_code: CT
+  output:
+    # 16,930 - 12 x 20 = 16,690.
+    ssi_countable_income: 16_690
+    # 16,930 + 56 - 12 x 20 = 16,746.
+    medicaid_medically_needy_ssi_countable_income_monthly: 16_746
+
+- name: Case 2, Pennsylvania follows SSI and leaves interest out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    taxable_interest_income: 56
+    state_code: PA
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly: 16_690
+
+- name: Case 3, a Hawaii couple's combined income holds one spouse's interest.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        social_security_retirement: 10_800
+      person2:
+        age: 70
+        social_security_retirement: 9_600
+        taxable_interest_income: 60
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # (10,800 + 9,600 - 240) / 2 = 10,080 each.
+    ssi_countable_income: [10_080, 10_080]
+    # (10,800 + 9,600 + 60 - 240) / 2 = 10,110 each (HAR 17-1724.1-38(14)).
+    medicaid_medically_needy_ssi_countable_income_monthly: [10_110, 10_110]
+
+- name: Case 4, a supplied SSI countable income is used as given.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    ssi_countable_income: 9_000
+    taxable_interest_income: 56
+    state_code: CT
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly: 9_000
+
+- name: Case 5, Virginia follows SSI and leaves interest out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    taxable_interest_income: 56
+    state_code: VA
+  output:
+    # 16,930 - 12 x 20 = 16,690 (12VAC30-40-100 E).
+    medicaid_medically_needy_ssi_countable_income_monthly: 16_690
+
+- name: Case 6, Illinois counts interest that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    taxable_interest_income: 56
+    state_code: IL
+  output:
+    # 16,930 - 12 x 20 = 16,690.
+    ssi_countable_income: 16_690
+    # 16,930 + 56 - 12 x 20 = 16,746 (89 Ill. Adm. Code 120.330(a)).
+    medicaid_medically_needy_ssi_countable_income_monthly: 16_746
