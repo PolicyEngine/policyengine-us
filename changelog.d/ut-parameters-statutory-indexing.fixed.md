@@ -1,1 +1,0 @@
-Index Utah's taxpayer credit personal exemption and phase-out thresholds by the unchained CPI-U under Utah Code 59-10-1018(5)-(6) and 26 U.S.C. 1(f)(4)-(5), rounded to the nearest dollar from the statutory 2020-base amounts, instead of the chained CPI-U.
