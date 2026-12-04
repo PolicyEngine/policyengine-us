@@ -22,7 +22,12 @@ class medicaid_ltss_excluded_non_income(Variable):
         "programs, including Georgia PAMMS § 2499, Indiana Medicaid PM "
         "3400 p. 30, and Idaho IDAPA 16.03.05.720); and (4) an "
         "already-reduced $90 VA nursing-facility pension award under "
-        "38 USC 5503(d) (Indiana Medicaid PM 2800 p. 32). Report only "
+        "38 USC 5503(d) (Indiana Medicaid PM 2800 p. 32; South Dakota ARSD "
+        "67:46:04:03(6)); (5) qualifying Alaska Native Claims Settlement "
+        "Act (ANCSA) Settlement Trust distributions excluded under P.L. "
+        "119-22 (Alaska); and (6) VA Chapter 18 monetary allowances for "
+        "children of Vietnam or Korea veterans excluded under 38 USC "
+        "1833(c) (South Dakota ARSD 67:46:04:03(6)(f)). Report only "
         "amounts included within gross unearned income without duplicating "
         "VA Aid and Attendance or Housebound allowances "
         "(medicaid_ltss_va_aid_and_attendance_income), Indiana long-term "
@@ -38,7 +43,11 @@ class medicaid_ltss_excluded_non_income(Variable):
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=30",
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2800.pdf#page=38",
         "https://www.in.gov/dA/0080ff1385/Medicaid_PM_2800.pdf?language_id=1#page=32",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ22/html/PLAW-119publ22.htm",
+        "https://www.govinfo.gov/link/uscode/38/1833",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:03",
     )
 
     def formula(person, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
         return 0

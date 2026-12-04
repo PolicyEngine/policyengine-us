@@ -942,3 +942,245 @@
       - SPECIAL_INCOME
       - UNMODELED
     medicaid_ltss_special_income_limit: [2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 0]
+
+- name: Case 27, South Dakota, Alaska, and Mississippi institutional pathways and fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      sd_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      sd_same_month_couple_a:
+        # ARSD 67:46:05:30 & :42(8): $3,000 combined limit applies in same start month
+        # even across separate facilities (same_facility false) -> fails closed.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_same_month_couple_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_diff_month_same_facility_a:
+        # ARSD 67:46:05:30: spouses in the same facility with different start months
+        # use the $2,000 individual test -> SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_diff_month_same_facility_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ak_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ak_hcbs_fail:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ms_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ms_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      ms_non_abd_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [sd_nf]}
+      m2: {members: [sd_hospital]}
+      m_sd_couple:
+        members: [sd_same_month_couple_a, sd_same_month_couple_b]
+        sd_medicaid_ltss_spouses_begin_services_in_same_month: true
+      m_sd_diff_month:
+        members: [sd_diff_month_same_facility_a, sd_diff_month_same_facility_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+        sd_medicaid_ltss_spouses_begin_services_in_same_month: false
+      m3: {members: [ak_nf]}
+      m4: {members: [ak_hcbs_fail]}
+      m5: {members: [ms_nf]}
+      m6: {members: [ms_hospital]}
+      m7: {members: [ms_non_abd_fail]}
+    households:
+      h_sd:
+        members:
+          [
+            sd_nf,
+            sd_hospital,
+            sd_same_month_couple_a,
+            sd_same_month_couple_b,
+            sd_diff_month_same_facility_a,
+            sd_diff_month_same_facility_b,
+          ]
+        state_code: {2026: SD}
+      h_ak:
+        members: [ak_nf, ak_hcbs_fail]
+        state_code: {2026: AK}
+      h_ms:
+        members: [ms_nf, ms_hospital, ms_non_abd_fail]
+        state_code: {2026: MS}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+
+
+- name: Case 28, Round-3 South Dakota ARSD 67:46:04:10(2)-(3) and 67:46:05:42(2)-(3) entry-month minor parental-deeming fail-closed vs post-entry continuing month and continuously hospitalized newborn.
+  period: 2026-01
+  input:
+    people:
+      sd_entry_month_minor_fails_closed:
+        # Disabled 12-year-old entering from home in entry month: unmodeled parental deeming -> UNMODELED / false.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+      sd_continuing_minor_passes:
+        # Disabled 12-year-old after entry month: parental resources not deemed -> SPECIAL_INCOME / true.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+      sd_newborn_continuously_hospitalized_passes:
+        # ARSD 67:46:04:10(2) & 67:46:05:42(2): child born in hospital and continuously hospitalized 30+ days -> SPECIAL_INCOME / true.
+        age: {2026: 0}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        sd_medicaid_ltss_child_continuously_hospitalized_from_birth: true
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+      sd_delayed_first_app_minor_passes:
+        # Round-4 regression: child admitted in January and first assessed for February (is_initial=true, is_month_of_entry=false) -> SPECIAL_INCOME / true.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        sd_medicaid_ltss_is_month_of_institutional_entry: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+    marital_units:
+      m1: {members: [sd_entry_month_minor_fails_closed]}
+      m2: {members: [sd_continuing_minor_passes]}
+      m3: {members: [sd_newborn_continuously_hospitalized_passes]}
+      m4: {members: [sd_delayed_first_app_minor_passes]}
+    households:
+      h_sd:
+        members:
+          [
+            sd_entry_month_minor_fails_closed,
+            sd_continuing_minor_passes,
+            sd_newborn_continuously_hospitalized_passes,
+            sd_delayed_first_app_minor_passes,
+          ]
+        state_code: {2026: SD}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, true, true]
+
+- name: Case 29, South Dakota joint-entry flag resets in February, minor entry-month flag resets to fail closed in February, and age 19 vs 21 parental-deeming boundary.
+  period: 2026-02
+  input:
+    people:
+      sd_joint_sp1:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+      sd_joint_sp2:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+      sd_child_19_jan_not_entry:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        sd_medicaid_ltss_is_month_of_institutional_entry: {2026-01: false}
+      sd_adult_21:
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+    marital_units:
+      m_couple:
+        members: [sd_joint_sp1, sd_joint_sp2]
+        sd_medicaid_ltss_spouses_begin_services_in_same_month: {2026-01: true}
+      m_child: {members: [sd_child_19_jan_not_entry]}
+      m_adult: {members: [sd_adult_21]}
+    households:
+      h_sd:
+        members: [sd_joint_sp1, sd_joint_sp2, sd_child_19_jan_not_entry, sd_adult_21]
+        state_code: {2026: SD}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+
+- name: Case 30, Round-11 South Dakota entry-month under-21 parental-deeming gate uses monthly_age (20 in modeled month with annual age 21 -> UNMODELED).
+  period: 2026-01
+  input:
+    people:
+      sd_monthly_age_20_annual_21:
+        age: {2026: 21}
+        monthly_age: {2026-01: 20}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        sd_medicaid_ltss_is_month_of_institutional_entry: true
+    marital_units:
+      m1: {members: [sd_monthly_age_20_annual_21]}
+    households:
+      h_sd: {members: [sd_monthly_age_20_annual_21], state_code: {2026: SD}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false]

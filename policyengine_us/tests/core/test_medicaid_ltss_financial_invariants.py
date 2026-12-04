@@ -4152,3 +4152,52 @@ def test_batch4_round15_regressions():
         az_param_list.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_980.0, abs=0.01)
     assert bool(az_param_list.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch5_reformed_csra_not_bypassed_by_exact_snapshot():
+    """Guard Batch 5 Round-10 P2 #3: exact snapshot cents must not bypass a reformed CSRA formula."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import MONTH as PE_MONTH
+    from policyengine_us.model_api import Person, Variable
+
+    class FixedCsraReform(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_MONTH
+
+                def formula(person, period, parameters):
+                    return 100_000.0
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim = Simulation(
+        reform=FixedCsraReform,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                        PERIOD: 30_000_010
+                    },
+                    "medicaid_ltss_countable_resources_cents": {PERIOD: 15_200_005},
+                    "medicaid_ltss_community_spouse_countable_resources": {PERIOD: 0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "SD"}}},
+        },
+    )
+    assert float(sim.calculate("medicaid_ltss_csra", PERIOD)[0]) == pytest.approx(
+        100_000.0, abs=0.01
+    )
+    assert not bool(sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])

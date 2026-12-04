@@ -50,7 +50,11 @@ class medicaid_ltss_csra(Variable):
         "resource counting rule is implemented separately in the resource "
         "eligibility screen. The allowance is informational during "
         "continuing eligibility, except where it bounds applicant-held "
-        "resources awaiting transfer during an active state transfer window."
+        "resources awaiting transfer during an active state transfer window. "
+        "For South Dakota, the formula follows federal statute-first "
+        "42 USC 1396r-5(c)(1)(A) using the first continuous stay snapshot "
+        "(see us-sd:medicaid-ltss-csra-reassessment-after-30-day-break "
+        "regarding ARSD 67:46:07:02 reassessment after a 30-day break)."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2",
@@ -75,6 +79,10 @@ class medicaid_ltss_csra(Variable):
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:07:02",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:07:06",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -93,6 +101,9 @@ class medicaid_ltss_csra(Variable):
         arizona = state == states.AZ
         tennessee = state == states.TN
         new_mexico = state == states.NM
+        south_dakota = state == states.SD
+        alaska = state == states.AK
+        mississippi = state == states.MS
         floor = select(
             [
                 (state == states.TX)
@@ -104,7 +115,8 @@ class medicaid_ltss_csra(Variable):
                 | idaho
                 | arizona
                 | tennessee
-                | new_mexico,
+                | new_mexico
+                | south_dakota,
                 state == states.DE,
                 washington,
             ],
@@ -119,25 +131,78 @@ class medicaid_ltss_csra(Variable):
             "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
             period,
         )
+        first_snapshot_cents = person(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+            period,
+        )
+        first_snapshot64 = where(
+            first_snapshot_cents >= 0,
+            first_snapshot_cents.astype(np.float64) / 100.0,
+            np.asarray(first_snapshot, dtype=np.float64),
+        )
         snapshot = where(
             washington,
-            person(
-                "wa_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization",
-                period,
+            np.asarray(
+                person(
+                    "wa_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization",
+                    period,
+                ),
+                dtype=np.float64,
             ),
-            first_snapshot,
+            first_snapshot64,
         )
-        modern = min_(
-            max_(snapshot * p.federal.csra.snapshot_share, floor),
-            p.federal.csra.maximum,
+        modern = np.minimum(
+            np.maximum(
+                snapshot * float(p.federal.csra.snapshot_share),
+                np.asarray(floor, dtype=np.float64),
+            ),
+            float(p.federal.csra.maximum),
         )
         is_initial = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
         )
-        current_couple_resources = max_(
-            person("medicaid_ltss_countable_resources", period)
-            + person("medicaid_ltss_community_spouse_countable_resources", period),
-            0,
+
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+            )
+            return np.where(unique_cent, rounded, arr64)
+
+        own_cents = person("medicaid_ltss_countable_resources_cents", period)
+        spouse_cents = person(
+            "medicaid_ltss_community_spouse_countable_resources_cents", period
+        )
+        own_raw = person("medicaid_ltss_countable_resources", period)
+        spouse_raw = person(
+            "medicaid_ltss_community_spouse_countable_resources", period
+        )
+        own_resources = where(
+            own_cents >= 0,
+            own_cents.astype(np.float64) / 100.0,
+            _recover_cents(own_raw),
+        )
+        spouse_resources = where(
+            spouse_cents >= 0,
+            spouse_cents.astype(np.float64) / 100.0,
+            _recover_cents(spouse_raw),
+        )
+        # Preserve exact float32 sum for Colorado when no integer cents override
+        # is supplied (avoiding 1-cent upward drift at e.g. $132,000.01 + $10,000.18).
+        any_co_cents = (own_cents >= 0) | (spouse_cents >= 0)
+        legacy_couple_resources = np.maximum(
+            np.asarray(own_raw, dtype=np.float32)
+            + np.asarray(spouse_raw, dtype=np.float32),
+            np.float32(0.0),
+        ).astype(np.float64)
+        current_couple_resources = where(
+            any_co_cents,
+            np.maximum(own_resources + spouse_resources, 0.0),
+            legacy_couple_resources,
         )
         # 10 CCR 2505-10 § 8.100.7.L–M establishes Colorado's CSRA at initial
         # eligibility from application-date combined countable resources (capped
@@ -153,6 +218,9 @@ class medicaid_ltss_csra(Variable):
         nj_pre_1989 = (state == states.NJ) & person(
             "nj_medicaid_ltss_pre_october_1989_institutionalization", period
         )
+        sd_pre_1989 = (state == states.SD) & person(
+            "sd_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -166,8 +234,8 @@ class medicaid_ltss_csra(Variable):
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
-                nj_pre_1989,
-                florida | georgia,
+                nj_pre_1989 | sd_pre_1989,
+                florida | georgia | alaska | mississippi,
                 colorado,
             ],
             [
@@ -196,6 +264,9 @@ class medicaid_ltss_csra(Variable):
             | arizona
             | tennessee
             | new_mexico
+            | south_dakota
+            | alaska
+            | mississippi
         )
         valid_onset = (
             (start_year >= 1)
