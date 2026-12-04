@@ -1154,3 +1154,91 @@
       h_sd: {members: [sd_june_752k_passes, sd_june_752001_fails], state_code: {2026: SD}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false]
+
+
+- name: Case 23, Oklahoma, Kentucky (including acute-hospital exemption), and Arkansas ($752,000 federal-minimum home equity, exact-cent boundary, and federal DRA § 6014(b) pre-2006 grandfathering).
+  period: 2026-07
+  input:
+    people:
+      ok_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ok_cents_over_fail:
+        # Exact-cent override catches $752,000.01 without float32 rounding to $752,000.
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1
+      ok_pre_2006_grandfathered_pass:
+        # DRA § 6014(b): filed before Jan. 1, 2006 and continuously eligible -> exempt in OK.
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_cents_over_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1
+      ky_hospital_exempt_pass:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_pre_2006_grandfathered_pass:
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      ar_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ar_cents_over_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1
+      ar_pre_2006_grandfathered_pass:
+        # DRA § 6014(b): application filed before Jan. 1, 2006 (even if approved in Jan. 2006) -> exempt.
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 1_500_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [ok_pass]}
+      m2: {members: [ok_cents_over_fail]}
+      m2b: {members: [ok_pre_2006_grandfathered_pass]}
+      m3: {members: [ky_pass]}
+      m4: {members: [ky_cents_over_fail]}
+      m5: {members: [ky_hospital_exempt_pass]}
+      m5b: {members: [ky_pre_2006_grandfathered_pass]}
+      m6: {members: [ar_pass]}
+      m7: {members: [ar_cents_over_fail]}
+      m8: {members: [ar_pre_2006_grandfathered_pass]}
+    households:
+      h_ok: {members: [ok_pass, ok_cents_over_fail, ok_pre_2006_grandfathered_pass], state_code: {2026: OK}}
+      h_ky: {members: [ky_pass, ky_cents_over_fail, ky_hospital_exempt_pass, ky_pre_2006_grandfathered_pass], state_code: {2026: KY}}
+      h_ar: {members: [ar_pass, ar_cents_over_fail, ar_pre_2006_grandfathered_pass], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, true, true, false, true]
+
+- name: Case 24, multi-month non-carryover for federal DRA § 6014(b) pre-2006 home-equity grandfathering across OK, KY, and AR.
+  input:
+    people:
+      ok_gf:
+        medicaid_ltss_home_market_value: {2026-07: 900_000, 2026-08: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+      ky_gf:
+        medicaid_ltss_home_market_value: {2026-07: 900_000, 2026-08: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+      ar_gf:
+        medicaid_ltss_home_market_value: {2026-07: 900_000, 2026-08: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+    marital_units:
+      m1: {members: [ok_gf]}
+      m2: {members: [ky_gf]}
+      m3: {members: [ar_gf]}
+    households:
+      h_ok: {members: [ok_gf], state_code: {2026: OK}}
+      h_ky: {members: [ky_gf], state_code: {2026: KY}}
+      h_ar: {members: [ar_gf], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      2026-07: [true, true, true]
+      2026-08: [false, false, false]

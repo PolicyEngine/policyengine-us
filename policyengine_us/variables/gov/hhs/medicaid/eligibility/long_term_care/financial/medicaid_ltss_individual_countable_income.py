@@ -614,6 +614,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
+                | person("ok_medicaid_ltss_income_trust_invalid", period)
                 | hospital_no_qit
                 | (state == states.WA)
                 | (state == states.CO)
@@ -736,14 +737,15 @@ class medicaid_ltss_individual_countable_income(Variable):
                 "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
             )
             u_additional = where(u_opening_month, u_covered - u_covered_dep, 0.0)
+            hospital_no_qit_u = ((state == states.TN) | (state == states.MS)) & person(
+                "medicaid_ltss_is_hospital_inpatient", period
+            )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
-                | (
-                    ((state == states.TN) | (state == states.MS))
-                    & person("medicaid_ltss_is_hospital_inpatient", period)
-                )
+                | person("ok_medicaid_ltss_income_trust_invalid", period)
+                | hospital_no_qit_u
                 | (state == states.WA)
             )
             unearned = where(
@@ -1004,6 +1006,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1014,9 +1019,36 @@ class medicaid_ltss_individual_countable_income(Variable):
             0.0,
         )
         in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
+        ky_temp_ssi_raw = _recover_cents(
+            max_(person("ky_medicaid_ltss_temporary_ssi_and_supplements", period), 0)
+        )
         in_ssi_excluded = where(
             state == states.IN,
             np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
+            where(
+                state == states.KY,
+                np.minimum(ky_temp_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
+                0.0,
+            ),
+        )
+        # Arkansas MS H-112 (eff. 08/29/22): LTC insurance payments that put an
+        # applicant over the 300% income cap are excluded for eligibility
+        # without requiring a Miller Income Trust unless other countable income
+        # exceeds the cap; MS E-451(6) excludes participating life-insurance
+        # policy dividends for eligibility, and MS H-401 disregards temporary
+        # first-3-month institutional SSI continuation payments.
+        ar_ltci_raw = _recover_cents(
+            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+        )
+        ar_other_excluded_raw = _recover_cents(
+            max_(person("ar_medicaid_ltss_excluded_income", period), 0)
+        )
+        ar_ltci_excluded = where(
+            state == states.AR,
+            np.minimum(
+                ar_ltci_raw + ar_other_excluded_raw,
+                np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+            ),
             0.0,
         )
         federal_non_income_raw = _recover_cents(
@@ -1032,12 +1064,18 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         federal_non_income_excluded = where(
             federal_non_income_state,
             np.minimum(
                 federal_non_income_raw,
-                np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+                np.maximum(
+                    unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
+                    0.0,
+                ),
             ),
             0.0,
         )
@@ -1203,6 +1241,7 @@ class medicaid_ltss_individual_countable_income(Variable):
                 - oregon_excluded
                 - va_aa_excluded
                 - in_ssi_excluded
+                - ar_ltci_excluded
                 - federal_non_income_excluded
                 - az_interest_div_excluded
                 - ak_collection_excluded,

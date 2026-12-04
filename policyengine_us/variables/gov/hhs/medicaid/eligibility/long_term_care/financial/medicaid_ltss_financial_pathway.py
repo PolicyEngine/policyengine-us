@@ -106,7 +106,17 @@ class medicaid_ltss_financial_pathway(Variable):
         "Mississippi aged, blind, or disabled institutional residents "
         "(23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4: nursing "
         "facility, ICF/IID, or long-term hospitalization >= 30 consecutive "
-        "days) route to SPECIAL_INCOME for individual budgets. For New "
+        "days), Oklahoma aged, blind, or disabled NF/ICF-IID residents "
+        "(OAC 317:35-19-21 and 317:35-9-65; acute hospital stays and initial "
+        "separation-month minors < 18 under OAC 317:35-9-65 / 317:35-7-36 "
+        "fail closed), Kentucky aged, blind, or disabled NF and acute-care "
+        "hospital >= 30-day residents (907 KAR 20:005 § 1(3)(c)1; ICF/IID via "
+        "ky_medicaid_ltss_is_icf_iid, dual-institutional couples, and "
+        "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
+        "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
+        "hospital stays and entry-month dual-institutional couples flagged "
+        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed) "
+        "route to SPECIAL_INCOME for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
@@ -192,12 +202,58 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
         same_facility_unmodeled_couple = (
-            ((state == states.NJ) | (state == states.GA))
+            ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
-            & person.marital_unit(
-                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                period,
+            & (
+                person.marital_unit(
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                    period,
+                )
+                | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
             )
+        )
+        # AR DHS MS E-502: when both spouses enter a nursing facility, the
+        # $3,000 couple resource standard applies for the month of entry
+        # (unmodeled couple budget), while post-entry months—including delayed
+        # first applications—evaluate each spouse individually against $2,000.
+        ar_entry_month_unmodeled_couple = (
+            (state == states.AR)
+            & (person.marital_unit.nb_persons() == 2)
+            & (
+                person.marital_unit(
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                    period,
+                )
+                | (person.marital_unit.sum(institutional) == 2)
+            )
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("ar_medicaid_ltss_is_month_of_institutional_entry", period)
+        )
+        # OAC 317:35-9-65 and 317:35-7-36: Oklahoma deems parental income and
+        # resources through the month of separation for unmarried minors under
+        # age 18 entering NF/ICF-IID from the parental home outside TEFRA.
+        ok_unmodeled_entry_month_minor = (
+            (state == states.OK)
+            & (person("age", period.this_year) < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("ok_medicaid_ltss_is_month_of_separation_from_parents", period)
+        )
+        # 907 KAR 20:040 § 1 and Kentucky DCBS MS 1820: parental income and
+        # resources are deemed in the separation month (and applicable
+        # retroactive months) for unmarried minors under age 18.
+        ky_unmodeled_entry_month_minor = (
+            (state == states.KY)
+            & (person("age", period.this_year) < 18)
+            & (person.marital_unit.nb_persons() == 1)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("ky_medicaid_ltss_is_month_of_separation_from_parents", period)
+        )
+        # 907 KAR 20:005 § 1(3)(c)3: Kentucky ICF/IID institutional income
+        # eligibility compares income against the cost of care rather than the
+        # 300% special income limit.
+        ky_unmodeled_icf_iid = (state == states.KY) & person(
+            "ky_medicaid_ltss_is_icf_iid", period
         )
         sd_same_month_unmodeled_couple = (
             (state == states.SD)
@@ -232,6 +288,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.GA)
             | (state == states.ID)
             | (state == states.AZ)
+            | (state == states.OK)
+            | (state == states.AR)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -361,14 +419,21 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.SD)
                         | (state == states.AK)
                         | (state == states.MS)
+                        | (state == states.OK)
+                        | (state == states.KY)
+                        | (state == states.AR)
                     )
                 )
                 | (state == states.OH)
                 | (state == states.AZ)
             )
             & ~same_facility_unmodeled_couple
+            & ~ar_entry_month_unmodeled_couple
             & ~sd_same_month_unmodeled_couple
             & ~sd_unmodeled_entry_month_minor
+            & ~ky_unmodeled_entry_month_minor
+            & ~ok_unmodeled_entry_month_minor
+            & ~ky_unmodeled_icf_iid
             & ~unmodeled_hospital_inpatient
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)

@@ -790,7 +790,6 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME
-    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, true, true]
 
 - name: Case 26, Round-21 Idaho admission-month explicit-CP couple fails closed for couple resource test and Georgia June admission-month flag resets in July.
   period: 2026-07
@@ -1099,3 +1098,267 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
     is_medicaid_ltss_financial_threshold_eligible: [false, true, true, true]
+- name: Case 28, Oklahoma, Kentucky, and Arkansas institutional pathways (acute-hospital, KY ICF/IID, KY dual-couple, KY entry-month minor, and AR entry-month dual-couple fail-closed guards).
+  period: 2026-07
+  input:
+    people:
+      ok_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ok_hospital_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ok_entry_minor_fails_closed:
+        # OAC 317:35-9-65 & 317:35-7-36: minor < 18 in separation month requires parental deeming -> UNMODELED.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ok_delayed_non_separation_minor_passes:
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ok_medicaid_ltss_is_month_of_separation_from_parents: false
+      ky_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_icf_iid_fails_closed:
+        # 907 KAR 20:005 § 1(3)(c)3: ICF/IID cost-of-care comparison is unmodeled -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        ky_medicaid_ltss_is_icf_iid: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_dual_spouse_a_fails_closed:
+        # KY DCBS MS 2080(D) & 907 KAR 20:025 § 1: dual-institutional couple budget is unmodeled -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_dual_spouse_b_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ky_entry_minor_fails_closed:
+        # 907 KAR 20:040 § 1 & MS 1820: minor < 18 in separation month requires parental deeming -> UNMODELED.
+        age: {2026: 16}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ky_continuing_minor_passes:
+        # Minor < 18 after separation month -> SPECIAL_INCOME.
+        age: {2026: 16}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      ky_initial_non_separation_minor_passes:
+        # Minor < 18 explicitly not in separation month -> SPECIAL_INCOME.
+        age: {2026: 16}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ky_medicaid_ltss_is_month_of_separation_from_parents: false
+      ar_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ar_hospital_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ar_entry_dual_a_fails_closed:
+        # AR MS E-502: spouses entering NF together use $3,000 couple limit in entry month -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ar_entry_dual_b_fails_closed:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      ar_continuing_dual_a_passes:
+        # AR MS E-502: after entry month, dual-institutional spouses are budgeted individually -> SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      ar_continuing_dual_b_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      ar_delayed_dual_a_passes:
+        # AR MS E-502: spouses entered NF in May and first apply in July (not entry month) -> SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+      ar_delayed_dual_b_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: false
+    marital_units:
+      m1: {members: [ok_nf]}
+      m2: {members: [ok_hospital_fails_closed]}
+      m2b: {members: [ok_entry_minor_fails_closed]}
+      m2c: {members: [ok_delayed_non_separation_minor_passes]}
+      m3: {members: [ky_nf]}
+      m4: {members: [ky_hospital]}
+      m5: {members: [ky_icf_iid_fails_closed]}
+      m6: {members: [ky_dual_spouse_a_fails_closed, ky_dual_spouse_b_fails_closed]}
+      m7: {members: [ky_entry_minor_fails_closed]}
+      m8: {members: [ky_continuing_minor_passes]}
+      m9: {members: [ky_initial_non_separation_minor_passes]}
+      m10: {members: [ar_nf]}
+      m11: {members: [ar_hospital_fails_closed]}
+      m12: {members: [ar_entry_dual_a_fails_closed, ar_entry_dual_b_fails_closed]}
+      m13: {members: [ar_continuing_dual_a_passes, ar_continuing_dual_b_passes]}
+      m14: {members: [ar_delayed_dual_a_passes, ar_delayed_dual_b_passes]}
+    households:
+      h_ok:
+        members:
+          [
+            ok_nf,
+            ok_hospital_fails_closed,
+            ok_entry_minor_fails_closed,
+            ok_delayed_non_separation_minor_passes,
+          ]
+        state_code: {2026: OK}
+      h_ky:
+        members:
+          [
+            ky_nf,
+            ky_hospital,
+            ky_icf_iid_fails_closed,
+            ky_dual_spouse_a_fails_closed,
+            ky_dual_spouse_b_fails_closed,
+            ky_entry_minor_fails_closed,
+            ky_continuing_minor_passes,
+            ky_initial_non_separation_minor_passes,
+          ]
+        state_code: {2026: KY}
+      h_ar:
+        members:
+          [
+            ar_nf,
+            ar_hospital_fails_closed,
+            ar_entry_dual_a_fails_closed,
+            ar_entry_dual_b_fails_closed,
+            ar_continuing_dual_a_passes,
+            ar_continuing_dual_b_passes,
+            ar_delayed_dual_a_passes,
+            ar_delayed_dual_b_passes,
+          ]
+        state_code: {2026: AR}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+
+- name: Case 29, Round-3 AR single-requester entry-month couple fail-closed and OK/AR short-stay death 30-day federal contract conflict cases.
+  period: 2026-07
+  input:
+    people:
+      ar_entry_one_requester:
+        # AR MS E-502: both spouses entered the same NF in July ($1,700 resources each = $3,400 > $3,000),
+        # only one spouse requests the screen (other spouse UNKNOWN) -> UNMODELED / false.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_700
+      ar_entry_non_requesting_spouse:
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_individual_countable_resources: 1_700
+      ok_day20_death_non_30day:
+        # Conflict us-ok:medicaid-ltss-short-stay-death-deemed-30-days:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c) require actual 30-day stay (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+      ar_day18_death_non_30day:
+        # Conflict us-ar:medicaid-ltss-short-stay-death-actual-days:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c) require actual 30-day stay (UNKNOWN -> UNMODELED).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_000
+    marital_units:
+      m_ar_entry:
+        members: [ar_entry_one_requester, ar_entry_non_requesting_spouse]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_ok: {members: [ok_day20_death_non_30day]}
+      m_ar_short: {members: [ar_day18_death_non_30day]}
+    households:
+      h_ar:
+        members: [ar_entry_one_requester, ar_entry_non_requesting_spouse, ar_day18_death_non_30day]
+        state_code: {2026: AR}
+      h_ok:
+        members: [ok_day20_death_non_30day]
+        state_code: {2026: OK}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false, false]

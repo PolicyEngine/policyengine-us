@@ -407,7 +407,8 @@ programs:
       The screen does not feed Medicaid eligibility, enrollment, or benefit
       values, and states other than Texas, Delaware, Washington, New Jersey,
       Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, Idaho,
-      Arizona, Tennessee, New Mexico, South Dakota, Alaska, and Mississippi
+      Arizona, Tennessee, New Mexico, South Dakota, Alaska, Mississippi,
+      Oklahoma, Kentucky, and Arkansas
       are unmodeled.
     state_implementations:
       - state: TX
@@ -554,6 +555,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ms
         verified_years: "2026"
         notes: "Institutional Medicaid for aged, blind, or disabled residents (23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4; NF, ICF/IID, or long-term hospitalization >= 30 days) strict less-than-300% SSI gross cap with Income Trust (Pt. 103, R. 5.17; valid non-hospital NF/ICF-IID trusts pass even with $0 monthly trust funding via ms_medicaid_ltss_has_valid_income_trust per R. 5.17(C)(4); disallowed for acute-care long-term hospitalization per Pt. 105, R. 6.3(A)(2)), VA Aid and Attendance/UME and federal statutory exclusions, liberalized $4,000 individual LTC resource limit (Pt. 103, R. 1.4(C)(1) and 1.7(A)(1); 42 USC 1396a(r)(2)), service/application-year flat federal-maximum CSRA (42 USC 1396r-5(f)(2)(A),(g) overriding onset-month cap in Pt. 105, R. 7.2(D)(2)) with 90-day transfer window (R. 7.2(D)(3); federal combined-resource initial test governs for completed hospital stays over R. 7.2(D)(3)(a)) and additive federal refusal/hardship exception (R. 7.2(G)), flat federal-maximum MMMNA (R. 8.3(B)(2)(a)), and CPI-indexed $752,000 home-equity limit (Pt. 103, R. 4.22; inapplicable to long-term hospitalization per Pt. 105, R. 6.3(A)(2)) for individual budgets; HCBS waivers are unmodeled."
+      - state: OK
+        status: partial
+        name: Oklahoma Medicaid LTSS financial screen
+        full_name: Oklahoma Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ok
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days; acute hospital stays, initial separation-month minors < 18 via ok_medicaid_ltss_is_month_of_separation_from_parents per OAC 317:35-9-65 / 317:35-7-36, and HCBS waivers fail closed) 300% special income limit with all-income Medicaid Income Pension Trust strictly above $2,982 and below statewide average monthly NF cost ($7,535 Jan-Jun 2026; $7,637 eff. July 1, 2026 per OK SPA 26-0013 and OAC 317:35-5-41.6(a)(6)(B)), VA Aid & Attendance/CME/UME exclusion, $2,000 individual resource limit, federal-range CSRA with 1-year deemed-top-up transfer window (OAC 317:35-19-21(a)(3)(B)(iv); callers expire awaiting-transfer inputs after window), pre-Sept. 30, 1989 separate-ownership legacy path (ok_medicaid_ltss_first_institutionalized_before_oct_1989), flat federal-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 application grandfathering via medicaid_ltss_grandfathered_pre_2006_home_equity)."
+      - state: KY
+        status: partial
+        name: Kentucky Medicaid LTSS financial screen
+        full_name: Kentucky Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ky
+        verified_years: "2026"
+        notes: "Institutional (NF and acute-care hospital >= 30 days; ICF/IID via ky_medicaid_ltss_is_icf_iid per 907 KAR 20:005 § 1(3)(c)3, dual-institutional couples, entry-month minors < 18 via ky_medicaid_ltss_is_month_of_separation_from_parents, and HCBS waivers fail closed) 300% special income limit (907 KAR 20:005 § 1(3)(c)1) with QIT (disallowed for acute hospital inpatients), VA Aid & Attendance/UME and qualifying temporary SSI/state-supplement exclusions (ky_medicaid_ltss_temporary_ssi_and_supplements per 907 KAR 20:035 § 3(7),(9)), $2,000 individual resource limit (SPA KY-25-0001 § C post-application resource increases disregarded via caller resource inputs), federal-range CSRA ($32,532 federal floor governing over unindexed $20,000 in 907 KAR 20:035 § 2(4)(b)2) with 6-month transfer window (callers expire awaiting-transfer inputs after window), pre-Sept. 30, 1989 legacy separate-ownership path (ky_medicaid_ltss_first_institutionalized_before_oct_1989 per MS 1770/2130), and additive federal refusal exception, federal shelter-formula MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026 base; $4,066.50 cap), and $752,000 home-equity limit (exempting acute hospital inpatients and DRA § 6014(b) pre-2006 grandfathered beneficiaries)."
+      - state: AR
+        status: partial
+        name: Arkansas Medicaid LTSS financial screen
+        full_name: Arkansas Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ar
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days; acute hospital stays, entry-month dual-institutional couples via ar_medicaid_ltss_is_month_of_institutional_entry per MS E-502, and HCBS waivers fail closed) 300% special income limit with partial/excess-only Miller Trust (MS H-111 #2 eff. 08/29/22), LTCI exclusion (MS H-112 via medicaid_ltss_long_term_care_insurance_income), participating life-insurance dividends and first-3-month temporary SSI exclusions (MS E-451(6) / H-401 via ar_medicaid_ltss_excluded_income), VA Aid & Attendance/CME/UME exclusion, $2,000 individual resource limit, federal-range CSRA with 12-month transfer window (MS H-210; callers expire awaiting-transfer inputs after window) and additive federal refusal exception, federal shelter-formula MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026 base; $4,066.50 cap), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 application grandfathering via medicaid_ltss_grandfathered_pre_2006_home_equity)."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program

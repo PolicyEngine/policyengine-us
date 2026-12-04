@@ -4616,3 +4616,353 @@
   output:
     medicaid_ltss_countable_income: [3_000, 3_000]
     is_medicaid_ltss_income_eligible: [false, false]
+
+- name: Case 60, Oklahoma (Jan-Jun 2026 $7,535 MIPT ceiling), Kentucky (300% SIL + QIT + VA A&A/UME + temporary SSI + hospital no-QIT), and Arkansas (partial Miller Trust per MS H-111 #2, LTCI exclusion per MS H-112, VA A&A/UME).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_at_cap_passes:
+        # OAC 317:35-19-21(a)(1)(A)(iii); OKDHS Appendix C-1 Schedule VIII.B.1: <= $2,982 passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ok_jan_mipt_below_7535_passes:
+        # OK SPA 26-0013 & OAC 317:35-5-41.6(a)(6)(B)(i),(iii): Jan-Jun 2026 ceiling is < $7,535.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 7_534.99
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_534.99
+      ok_jan_mipt_at_7535_fails:
+        # OK SPA 26-0013: exact $7,535 in Jan 2026 invalidates MIPT -> $7,535 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 7_535
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_535
+      ok_mipt_partial_deposit_invalid_fails:
+        # OAC 317:35-5-41.6(a)(6)(B)(iii): partial MIPT deposit ($2,000 of $4,000) invalidates trust -> $4,000 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 2_000
+      ky_qit_partial_deposit_passes:
+        # 907 KAR 20:005 § 1(3)(c)3 & 20:030 § 3(5): $4,000 - $1,100 QIT = $2,900 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_100
+      ky_va_aa_and_temp_ssi_excluded_passes:
+        # 907 KAR 20:035 § 3(7),(9): $3,150 gross incl. $150 VA A&A and $30 temporary SSI/supplements -> $2,970 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_va_aid_and_attendance_income: 150
+        ky_medicaid_ltss_temporary_ssi_and_supplements: 30
+      ky_va_ume_excluded_passes:
+        # 20 CFR 416.1103(a)(7) & 907 KAR 20:035 § 3(9): $3,100 gross incl. $200 VA UME -> $2,900 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_excluded_non_income: 200
+      ky_hospital_qit_passes:
+        # KY approved state plan (KY-25-0001 p. 68) & 907 KAR 20:030 § 3(5)(c):
+        # qualifying 30-day hospital inpatient may exclude valid QIT deposit -> $2,900 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      ar_all_income_trust_exempting_va_aa_passes:
+        # AR MS H-111 #2: $4,200 gross incl. $200 VA A&A; depositing $4,000 non-VA income -> $0 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_200
+        medicaid_ltss_va_aid_and_attendance_income: 200
+        medicaid_ltss_unearned_income_deposited_to_qit: 4_000
+      ar_partial_trust_deposit_passes:
+        # AR MS H-111 #2 (eff. 08/29/22): partial Miller Trust deposit ($2,000 of $4,000) is valid -> $2,000 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 2_000
+      ar_excess_only_trust_deposit_passes:
+        # AR MS H-111 #2 (eff. 08/29/22): depositing only the $518 excess above $2,982 -> $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 518
+      ar_ltci_excluded_without_trust_passes:
+        # AR MS H-112: $3,500 gross incl. $1,000 LTCI -> $2,500 <= $2,982 without trust -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_long_term_care_insurance_income: 1_000
+      ar_va_ume_excluded_passes:
+        # 20 CFR 416.1103(a)(7) & AR MS E-450: $3,050 gross incl. $100 VA UME -> $2,950 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_050
+        medicaid_ltss_excluded_non_income: 100
+      ar_life_insurance_dividend_excluded_passes:
+        # AR MS E-451(6): $2,950 pension + $60 participating life-insurance dividend -> $2,950 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        ar_medicaid_ltss_excluded_income: 60
+      ar_temp_ssi_excluded_passes:
+        # AR MS H-401: temporary first-3-month institutional SSI ($200) excluded -> $2,900 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        ar_medicaid_ltss_excluded_income: 200
+    marital_units:
+      m1: {members: [ok_at_cap_passes]}
+      m2: {members: [ok_jan_mipt_below_7535_passes]}
+      m3: {members: [ok_jan_mipt_at_7535_fails]}
+      m4: {members: [ok_mipt_partial_deposit_invalid_fails]}
+      m5: {members: [ky_qit_partial_deposit_passes]}
+      m6: {members: [ky_va_aa_and_temp_ssi_excluded_passes]}
+      m6b: {members: [ky_va_ume_excluded_passes]}
+      m7: {members: [ky_hospital_qit_passes]}
+      m8: {members: [ar_all_income_trust_exempting_va_aa_passes]}
+      m9: {members: [ar_partial_trust_deposit_passes]}
+      m10: {members: [ar_excess_only_trust_deposit_passes]}
+      m11: {members: [ar_ltci_excluded_without_trust_passes]}
+      m12: {members: [ar_va_ume_excluded_passes]}
+      m13: {members: [ar_life_insurance_dividend_excluded_passes]}
+      m14: {members: [ar_temp_ssi_excluded_passes]}
+    households:
+      h_ok:
+        members:
+          [
+            ok_at_cap_passes,
+            ok_jan_mipt_below_7535_passes,
+            ok_jan_mipt_at_7535_fails,
+            ok_mipt_partial_deposit_invalid_fails,
+          ]
+        state_code: {2026: OK}
+      h_ky:
+        members:
+          [
+            ky_qit_partial_deposit_passes,
+            ky_va_aa_and_temp_ssi_excluded_passes,
+            ky_va_ume_excluded_passes,
+            ky_hospital_qit_passes,
+          ]
+        state_code: {2026: KY}
+      h_ar:
+        members:
+          [
+            ar_all_income_trust_exempting_va_aa_passes,
+            ar_partial_trust_deposit_passes,
+            ar_excess_only_trust_deposit_passes,
+            ar_ltci_excluded_without_trust_passes,
+            ar_va_ume_excluded_passes,
+            ar_life_insurance_dividend_excluded_passes,
+            ar_temp_ssi_excluded_passes,
+          ]
+        state_code: {2026: AR}
+  output:
+    medicaid_ltss_countable_income: [2_982, 0, 7_535, 4_000, 2_900, 2_970, 2_900, 2_900, 0, 2_000, 2_982, 2_500, 2_950, 2_950, 2_900]
+    is_medicaid_ltss_income_eligible: [true, true, false, false, true, true, true, true, true, true, true, true, true, true, true]
+
+- name: Case 61, Oklahoma July 1, 2026 rebased MIPT ceiling ($7,637 per OK SPA 26-0013) and strict > $2,982 floor (OAC 317:35-5-41.6(a)(6)(B)(i)).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_jul_7535_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 7_535
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_535
+      ok_jul_7636_99_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 7_636.99
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_636.99
+      ok_jul_7637_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 7_637
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_637
+      ok_jul_2982_deposit_keeps_2982_countable_passes:
+        # OAC 317:35-5-41.6(a)(6)(B)(i): MIPT available only when countable income exceeds $2,982;
+        # depositing exact $2,982 leaves $2,982 countable (not $0) and still passes the SIL.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_unearned_income_deposited_to_qit: 2_982
+    marital_units:
+      m1: {members: [ok_jul_7535_passes]}
+      m2: {members: [ok_jul_7636_99_passes]}
+      m3: {members: [ok_jul_7637_fails]}
+      m4: {members: [ok_jul_2982_deposit_keeps_2982_countable_passes]}
+    households:
+      h_ok:
+        members:
+          [
+            ok_jul_7535_passes,
+            ok_jul_7636_99_passes,
+            ok_jul_7637_fails,
+            ok_jul_2982_deposit_keeps_2982_countable_passes,
+          ]
+        state_code: {2026: OK}
+  output:
+    medicaid_ltss_countable_income: [0, 0, 7_637, 2_982]
+    is_medicaid_ltss_income_eligible: [true, true, false, true]
+
+- name: Case 62, multi-month non-carryover across OK, KY, and AR for QIT deposits, LTCI, VA UME, temporary SSI, and exempt-QIT overlap.
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_va_ume:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_100, 2026-08: 3_100}
+        medicaid_ltss_excluded_non_income: {2026-07: 200}
+      ky_temp_ssi:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_100, 2026-08: 3_100}
+        ky_medicaid_ltss_temporary_ssi_and_supplements: {2026-07: 200}
+      ar_qit:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000, 2026-08: 4_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 4_000}
+      ar_ltci:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_long_term_care_insurance_income: {2026-07: 1_000}
+      ok_va_aa:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_100, 2026-08: 3_100}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-07: 200}
+      ky_exempt_earned_qit:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 3_200, 2026-08: 3_200}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 400, 2026-08: 400}
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: {2026-07: 300}
+      ar_other_excluded:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_100, 2026-08: 3_100}
+        ar_medicaid_ltss_excluded_income: {2026-07: 200}
+      ar_ltci_qit_overlap:
+        # Jul: $4,500 gross incl. $1,000 LTCI, $1,518 QIT ($1,000 exempt) -> $2,982 -> true.
+        # Aug: $4,500 gross incl. $1,000 LTCI, $518 QIT ($0 exempt; Jul exempt deposit does not carry) -> $2,982 -> true.
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_500, 2026-08: 4_500}
+        medicaid_ltss_long_term_care_insurance_income: {2026-07: 1_000, 2026-08: 1_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 1_518, 2026-08: 518}
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: {2026-07: 1_000}
+    marital_units:
+      m1: {members: [ok_va_ume]}
+      m1b: {members: [ok_va_aa]}
+      m2: {members: [ky_temp_ssi]}
+      m2b: {members: [ky_exempt_earned_qit]}
+      m3: {members: [ar_qit]}
+      m4: {members: [ar_ltci]}
+      m4b: {members: [ar_other_excluded]}
+      m5: {members: [ar_ltci_qit_overlap]}
+    households:
+      h_ok: {members: [ok_va_ume, ok_va_aa], state_code: {2026: OK}}
+      h_ky: {members: [ky_temp_ssi, ky_exempt_earned_qit], state_code: {2026: KY}}
+      h_ar: {members: [ar_qit, ar_ltci, ar_other_excluded, ar_ltci_qit_overlap], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_countable_income:
+      2026-07: [2_900, 2_900, 0, 2_500, 2_900, 3_100, 2_900, 2_982]
+      2026-08: [3_100, 3_100, 4_000, 3_500, 3_100, 2_800, 3_100, 2_982]
+    is_medicaid_ltss_income_eligible:
+      2026-07: [true, true, true, true, true, false, true, true]
+      2026-08: [false, false, false, false, false, true, false, true]
+
+- name: Case 63, Round-3 Kentucky ordinary VA pension ($150) counted in full under 42 USC 1396b(f)(4)(C) vs federally reduced $90 VA pension under 38 USC 5503(d).
+  period: 2026-07
+  input:
+    people:
+      ky_ordinary_va_pension_fails:
+        # Conflict us-ky:medicaid-ltss-ordinary-va-pension-90-exclusion:
+        # $2,900 SS + $150 ordinary VA pension = $3,050 > $2,982 -> false (vs $2,960 under 907 KAR 20:035 § 3(8)).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_050
+      ky_reduced_90_va_pension_passes:
+        # 38 USC 5503(d) federally reduced $90 VA nursing-facility pension reported in excluded_non_income -> $2,900 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_990
+        medicaid_ltss_excluded_non_income: 90
+    marital_units:
+      m1: {members: [ky_ordinary_va_pension_fails]}
+      m2: {members: [ky_reduced_90_va_pension_passes]}
+    households:
+      h_ky:
+        members: [ky_ordinary_va_pension_fails, ky_reduced_90_va_pension_passes]
+        state_code: {2026: KY}
+  output:
+    medicaid_ltss_countable_income: [3_050, 2_900]
+    is_medicaid_ltss_income_eligible: [false, true]
