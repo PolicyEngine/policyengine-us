@@ -105,211 +105,198 @@ class medicaid_ltss_individual_countable_income(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
-        def _recover_cents(values):
-            arr32 = np.asarray(values, dtype=np.float32)
-            arr64 = arr32.astype(np.float64)
-            rounded = np.round(arr64, 2)
-            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(
-                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
-                rounded,
-                arr64,
-            )
+        return _compute_individual_income_and_id_non_fsi_cp(person, period, parameters)[
+            0
+        ]
 
-        ssi_exclusions = parameters(period).gov.ssa.ssi.income.exclusions
-        state = person.household("state_code", period)
-        states = state.possible_values
-        branch_name = getattr(person.simulation, "branch_name", "default")
-        year = period.this_year
-        tbs_vars = (
-            person.simulation.tax_benefit_system.variables
-            if getattr(person, "simulation", None) is not None
-            else {}
+
+def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
+    def _recover_cents(values):
+        arr32 = np.asarray(values, dtype=np.float32)
+        arr64 = arr32.astype(np.float64)
+        rounded = np.round(arr64, 2)
+        half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+        return np.where(
+            (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+            rounded,
+            arr64,
         )
 
-        def _has_direct_input(var_name, target_period):
-            if getattr(person, "simulation", None) is None:
-                return False
-            holder = person.get_holder(var_name)
-            if holder is None:
-                return False
-            return target_period in holder.get_input_periods(branch_name=branch_name)
+    ssi_exclusions = parameters(period).gov.ssa.ssi.income.exclusions
+    state = person.household("state_code", period)
+    states = state.possible_values
+    branch_name = getattr(person.simulation, "branch_name", "default")
+    year = period.this_year
+    tbs_vars = (
+        person.simulation.tax_benefit_system.variables
+        if getattr(person, "simulation", None) is not None
+        else {}
+    )
 
-        def _is_unmodified_baseline(var_name, target_period):
-            if getattr(person, "simulation", None) is None:
-                return False
-            from policyengine_us.system import system as _baseline_system
+    def _has_direct_input(var_name, target_period):
+        if getattr(person, "simulation", None) is None:
+            return False
+        holder = person.get_holder(var_name)
+        if holder is None:
+            return False
+        return target_period in holder.get_input_periods(branch_name=branch_name)
 
-            var_obj = person.simulation.tax_benefit_system.variables.get(var_name)
-            base_obj = _baseline_system.variables.get(var_name)
-            if var_obj is None or base_obj is None:
-                return False
-            if getattr(var_obj, "is_neutralized", False) or getattr(
-                var_obj, "is_deleted", False
-            ):
-                return False
-            try:
-                abolitions = parameters(target_period).gov.abolitions
-                if var_name in abolitions and bool(abolitions[var_name]):
-                    return False
-            except Exception:
-                pass
-            var_end = getattr(var_obj, "end", None)
-            base_end = getattr(base_obj, "end", None)
-            if var_end != base_end and (
-                var_end is not None and str(var_end) < str(target_period.start)
-            ) != (base_end is not None and str(base_end) < str(target_period.start)):
-                return False
-            if getattr(var_obj, "defined_for", None) != getattr(
-                base_obj, "defined_for", None
-            ):
-                return False
-            if getattr(var_obj, "default_value", None) != getattr(
-                base_obj, "default_value", None
-            ):
-                return False
-            var_fn = var_obj.get_formula(target_period)
-            base_fn = base_obj.get_formula(target_period)
-            if var_fn is not base_fn:
-                if (
-                    var_fn is None
-                    or base_fn is None
-                    or getattr(var_fn, "__code__", None)
-                    != getattr(base_fn, "__code__", None)
-                ):
-                    return False
-            if getattr(var_obj, "adds", None) != getattr(base_obj, "adds", None):
-                return False
-            if getattr(var_obj, "subtracts", None) != getattr(
-                base_obj, "subtracts", None
-            ):
-                return False
-            return True
+    def _is_unmodified_baseline(var_name, target_period):
+        if getattr(person, "simulation", None) is None:
+            return False
+        from policyengine_us.system import system as _baseline_system
 
-        def _exact_annual_64(var_name):
-            val = _recover_cents(person(var_name, year))
-            if _has_direct_input(var_name, year) or not _is_unmodified_baseline(
-                var_name, year
-            ):
-                return val
-            var_obj = tbs_vars.get(var_name)
-            adds_list = getattr(var_obj, "adds", None) if var_obj is not None else None
+        var_obj = person.simulation.tax_benefit_system.variables.get(var_name)
+        base_obj = _baseline_system.variables.get(var_name)
+        if var_obj is None or base_obj is None:
+            return False
+        if getattr(var_obj, "is_neutralized", False) or getattr(
+            var_obj, "is_deleted", False
+        ):
+            return False
+        try:
+            abolitions = parameters(target_period).gov.abolitions
+            if var_name in abolitions and bool(abolitions[var_name]):
+                return False
+        except Exception:
+            pass
+        var_end = getattr(var_obj, "end", None)
+        base_end = getattr(base_obj, "end", None)
+        if var_end != base_end and (
+            var_end is not None and str(var_end) < str(target_period.start)
+        ) != (base_end is not None and str(base_end) < str(target_period.start)):
+            return False
+        if getattr(var_obj, "defined_for", None) != getattr(
+            base_obj, "defined_for", None
+        ):
+            return False
+        if getattr(var_obj, "default_value", None) != getattr(
+            base_obj, "default_value", None
+        ):
+            return False
+        var_fn = var_obj.get_formula(target_period)
+        base_fn = base_obj.get_formula(target_period)
+        if var_fn is not base_fn:
             if (
-                var_obj is not None
-                and var_obj.get_formula(year) is None
-                and adds_list
-                and isinstance(adds_list, (list, tuple))
-                and not getattr(var_obj, "subtracts", None)
+                var_fn is None
+                or base_fn is None
+                or getattr(var_fn, "__code__", None)
+                != getattr(base_fn, "__code__", None)
             ):
-                tot = np.zeros_like(val, dtype=np.float64)
-                for sub_name in adds_list:
-                    if sub_name in tbs_vars:
-                        tot = tot + _exact_annual_64(sub_name)
-                    else:
-                        tot = tot + float(
-                            person.simulation.tax_benefit_system.parameters.get_child(
-                                sub_name
-                            )(year)
-                        )
-                return tot
+                return False
+        if getattr(var_obj, "adds", None) != getattr(base_obj, "adds", None):
+            return False
+        if getattr(var_obj, "subtracts", None) != getattr(base_obj, "subtracts", None):
+            return False
+        return True
+
+    def _exact_annual_64(var_name):
+        val = _recover_cents(person(var_name, year))
+        if _has_direct_input(var_name, year) or not _is_unmodified_baseline(
+            var_name, year
+        ):
             return val
-
-        earned = _recover_cents(
-            person("medicaid_ltss_qit_adjusted_earned_income", period)
-        )
-        unearned = _recover_cents(
-            person("medicaid_ltss_qit_adjusted_unearned_income", period)
-        )
-        gross_earned_f64 = _recover_cents(
-            max_(person("medicaid_ltss_gross_earned_income", period), 0)
-        )
-        gross_unearned_f64 = _recover_cents(
-            max_(person("medicaid_ltss_gross_unearned_income", period), 0)
-        )
-        # Preserve exact float64 annual/12 arithmetic before QIT subtraction
-        # across all non-Delaware states so mixed annual earned + unearned
-        # streams (e.g., $1,202 wages + $35,783.56 pension - $100.13 QIT =
-        # exact $2,982) do not pick up dual float32 division rounding error.
-        in_direct_earned_override = (
-            _has_direct_input("medicaid_ltss_gross_earned_income", period)
-            or _has_direct_input("medicaid_ltss_qit_adjusted_earned_income", period)
-            or not _is_unmodified_baseline("medicaid_ltss_gross_earned_income", period)
-            or not _is_unmodified_baseline(
-                "medicaid_ltss_qit_adjusted_earned_income", period
-            )
-        )
-        in_direct_unearned_override = (
-            _has_direct_input("medicaid_ltss_gross_unearned_income", period)
-            or _has_direct_input("medicaid_ltss_qit_adjusted_unearned_income", period)
-            or not _is_unmodified_baseline(
-                "medicaid_ltss_gross_unearned_income", period
-            )
-            or not _is_unmodified_baseline(
-                "medicaid_ltss_qit_adjusted_unearned_income", period
-            )
-        )
-        f64_annual_state = state != states.DE
-        in_used_annual_earned = (
-            f64_annual_state
-            & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
-            & (not in_direct_earned_override)
-        )
-        in_used_annual_unearned = (
-            f64_annual_state
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
-            & (not in_direct_unearned_override)
-        )
-        if np.any(in_used_annual_earned):
-            earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
-            all_earned_vars = all(source in tbs_vars for source in earned_sources)
-            raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
-            in_earned_sum = np.zeros_like(earned, dtype=np.float64)
-            for source in earned_sources:
-                val = (
-                    _exact_annual_64(source)
-                    if source in tbs_vars
-                    else np.full_like(
-                        earned,
-                        float(
-                            person.simulation.tax_benefit_system.parameters.get_child(
-                                source
-                            )(year)
-                        ),
-                        dtype=np.float64,
+        var_obj = tbs_vars.get(var_name)
+        adds_list = getattr(var_obj, "adds", None) if var_obj is not None else None
+        if (
+            var_obj is not None
+            and var_obj.get_formula(year) is None
+            and adds_list
+            and isinstance(adds_list, (list, tuple))
+            and not getattr(var_obj, "subtracts", None)
+        ):
+            tot = np.zeros_like(val, dtype=np.float64)
+            for sub_name in adds_list:
+                if sub_name in tbs_vars:
+                    tot = tot + _exact_annual_64(sub_name)
+                else:
+                    tot = tot + float(
+                        person.simulation.tax_benefit_system.parameters.get_child(
+                            sub_name
+                        )(year)
                     )
-                )
-                raw_earned_sum = raw_earned_sum + val
-                in_earned_sum = in_earned_sum + np.maximum(val, 0.0)
-            if "employment_income" in earned_sources:
-                wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
-                pretax = np.maximum(
-                    _exact_annual_64("pre_tax_health_insurance_premiums"),
-                    0.0,
-                )
-                pretax_offset = np.minimum(wages, pretax)
-                raw_earned_sum = raw_earned_sum - pretax_offset
-                in_earned_sum = np.maximum(in_earned_sum - pretax_offset, 0.0)
-            selected_earned_sum = where(
-                state == states.IN, in_earned_sum, raw_earned_sum
-            )
-            ssi_e_overridden = _has_direct_input(
-                "ssi_earned_income", year
-            ) or not _is_unmodified_baseline("ssi_earned_income", year)
-            if all_earned_vars or ssi_e_overridden:
-                try:
-                    ssi_e_val = _recover_cents(person("ssi_earned_income", year))
-                except AttributeError:
-                    ssi_e_val = selected_earned_sum
-                    _sh = getattr(person.simulation, "_store_history", None)
-                    if _sh is not None:
-                        from policyengine_core.data_storage.store_history import (
-                            next_sequence_number,
-                        )
+            return tot
+        return val
 
-                        _sh.record_store(
-                            "ssi_earned_income", year, next_sequence_number()
-                        )
-            else:
+    earned = _recover_cents(person("medicaid_ltss_qit_adjusted_earned_income", period))
+    unearned = _recover_cents(
+        person("medicaid_ltss_qit_adjusted_unearned_income", period)
+    )
+    gross_earned_f64 = _recover_cents(
+        max_(person("medicaid_ltss_gross_earned_income", period), 0)
+    )
+    gross_unearned_f64 = _recover_cents(
+        max_(person("medicaid_ltss_gross_unearned_income", period), 0)
+    )
+    # Preserve exact float64 annual/12 arithmetic before QIT subtraction
+    # across all non-Delaware states so mixed annual earned + unearned
+    # streams (e.g., $1,202 wages + $35,783.56 pension - $100.13 QIT =
+    # exact $2,982) do not pick up dual float32 division rounding error.
+    in_direct_earned_override = (
+        _has_direct_input("medicaid_ltss_gross_earned_income", period)
+        or _has_direct_input("medicaid_ltss_qit_adjusted_earned_income", period)
+        or not _is_unmodified_baseline("medicaid_ltss_gross_earned_income", period)
+        or not _is_unmodified_baseline(
+            "medicaid_ltss_qit_adjusted_earned_income", period
+        )
+    )
+    in_direct_unearned_override = (
+        _has_direct_input("medicaid_ltss_gross_unearned_income", period)
+        or _has_direct_input("medicaid_ltss_qit_adjusted_unearned_income", period)
+        or not _is_unmodified_baseline("medicaid_ltss_gross_unearned_income", period)
+        or not _is_unmodified_baseline(
+            "medicaid_ltss_qit_adjusted_unearned_income", period
+        )
+    )
+    f64_annual_state = state != states.DE
+    in_used_annual_earned = (
+        f64_annual_state
+        & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+        & (not in_direct_earned_override)
+    )
+    in_used_annual_unearned = (
+        f64_annual_state
+        & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+        & (not in_direct_unearned_override)
+    )
+    if np.any(in_used_annual_earned):
+        earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
+        all_earned_vars = all(source in tbs_vars for source in earned_sources)
+        raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
+        in_earned_sum = np.zeros_like(earned, dtype=np.float64)
+        for source in earned_sources:
+            val = (
+                _exact_annual_64(source)
+                if source in tbs_vars
+                else np.full_like(
+                    earned,
+                    float(
+                        person.simulation.tax_benefit_system.parameters.get_child(
+                            source
+                        )(year)
+                    ),
+                    dtype=np.float64,
+                )
+            )
+            raw_earned_sum = raw_earned_sum + val
+            in_earned_sum = in_earned_sum + np.maximum(val, 0.0)
+        if "employment_income" in earned_sources:
+            wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
+            pretax = np.maximum(
+                _exact_annual_64("pre_tax_health_insurance_premiums"),
+                0.0,
+            )
+            pretax_offset = np.minimum(wages, pretax)
+            raw_earned_sum = raw_earned_sum - pretax_offset
+            in_earned_sum = np.maximum(in_earned_sum - pretax_offset, 0.0)
+        selected_earned_sum = where(state == states.IN, in_earned_sum, raw_earned_sum)
+        ssi_e_overridden = _has_direct_input(
+            "ssi_earned_income", year
+        ) or not _is_unmodified_baseline("ssi_earned_income", year)
+        if all_earned_vars or ssi_e_overridden:
+            try:
+                ssi_e_val = _recover_cents(person("ssi_earned_income", year))
+            except AttributeError:
                 ssi_e_val = selected_earned_sum
                 _sh = getattr(person.simulation, "_store_history", None)
                 if _sh is not None:
@@ -318,514 +305,577 @@ class medicaid_ltss_individual_countable_income(Variable):
                     )
 
                     _sh.record_store("ssi_earned_income", year, next_sequence_number())
-            in_gross_earned = np.maximum(
-                (ssi_e_val if ssi_e_overridden else selected_earned_sum)
-                / float(MONTHS_IN_YEAR),
-                0.0,
-            )
-            gross_earned_f64 = where(
-                in_used_annual_earned, in_gross_earned, gross_earned_f64
-            )
-            in_e_dep = np.minimum(
-                np.maximum(
-                    _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_earned_income_deposited_to_qit", period
-                            ),
-                            0,
-                        )
-                    )
-                    - _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_exempt_earned_income_deposited_to_qit",
-                                period,
-                            ),
-                            0,
-                        )
-                    ),
-                    0.0,
-                ),
-                in_gross_earned,
-            )
-            e_covered = np.minimum(
-                _recover_cents(
-                    max_(person("medicaid_ltss_qit_covered_earned_income", period), 0)
-                ),
-                in_gross_earned,
-            )
-            e_covered_dep = np.minimum(
+        else:
+            ssi_e_val = selected_earned_sum
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store("ssi_earned_income", year, next_sequence_number())
+        in_gross_earned = np.maximum(
+            (ssi_e_val if ssi_e_overridden else selected_earned_sum)
+            / float(MONTHS_IN_YEAR),
+            0.0,
+        )
+        gross_earned_f64 = where(
+            in_used_annual_earned, in_gross_earned, gross_earned_f64
+        )
+        in_e_dep = np.minimum(
+            np.maximum(
                 _recover_cents(
                     max_(
-                        person(
-                            "medicaid_ltss_qit_covered_earned_income_deposited", period
-                        ),
+                        person("medicaid_ltss_earned_income_deposited_to_qit", period),
                         0,
                     )
-                ),
-                np.minimum(e_covered, in_e_dep),
-            )
-            e_opening_month = person(
-                "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
-            )
-            e_additional = where(e_opening_month, e_covered - e_covered_dep, 0.0)
-            e_no_qit = (
-                person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
-                | person("or_medicaid_ltss_income_trust_invalid", period)
-                | (state == states.WA)
-                | (state == states.CO)
-            )
-            earned = where(
-                in_used_annual_earned,
-                where(
-                    e_no_qit,
-                    in_gross_earned,
-                    np.maximum(in_gross_earned - in_e_dep - e_additional, 0.0),
-                ),
-                earned,
-            )
-        if np.any(in_used_annual_unearned):
-            unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
-            in_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
-            for source in unearned_sources:
-                val = (
-                    _exact_annual_64(source)
-                    if source in tbs_vars
-                    else np.full_like(
-                        unearned,
-                        float(
-                            person.simulation.tax_benefit_system.parameters.get_child(
-                                source
-                            )(year)
-                        ),
-                        dtype=np.float64,
-                    )
                 )
-                in_unearned_sum = in_unearned_sum + np.maximum(val, 0.0)
-            ssi_u_overridden = _has_direct_input(
-                "ssi_unearned_income", year
-            ) or not _is_unmodified_baseline("ssi_unearned_income", year)
-            ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
-            in_gross_unearned = np.maximum(
-                (ssi_u_val if ssi_u_overridden else in_unearned_sum)
-                / float(MONTHS_IN_YEAR),
-                0.0,
-            )
-            gross_unearned_f64 = where(
-                in_used_annual_unearned, in_gross_unearned, gross_unearned_f64
-            )
-            in_u_dep = np.minimum(
-                np.maximum(
-                    _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_unearned_income_deposited_to_qit", period
-                            ),
-                            0,
-                        )
-                    )
-                    - _recover_cents(
-                        max_(
-                            person(
-                                "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
-                                period,
-                            ),
-                            0,
-                        )
-                    ),
-                    0.0,
-                ),
-                in_gross_unearned,
-            )
-            u_covered = np.minimum(
-                _recover_cents(
-                    max_(person("medicaid_ltss_qit_covered_unearned_income", period), 0)
-                ),
-                in_gross_unearned,
-            )
-            u_covered_dep = np.minimum(
-                _recover_cents(
+                - _recover_cents(
                     max_(
                         person(
-                            "medicaid_ltss_qit_covered_unearned_income_deposited",
+                            "medicaid_ltss_exempt_earned_income_deposited_to_qit",
                             period,
                         ),
                         0,
                     )
                 ),
-                np.minimum(u_covered, in_u_dep),
-            )
-            u_opening_month = person(
-                "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
-            )
-            u_additional = where(u_opening_month, u_covered - u_covered_dep, 0.0)
-            u_no_qit = (
-                person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
-                | person("co_medicaid_ltss_income_trust_invalid", period)
-                | person("or_medicaid_ltss_income_trust_invalid", period)
-                | (state == states.WA)
-            )
-            unearned = where(
-                in_used_annual_unearned,
-                where(
-                    u_no_qit,
-                    in_gross_unearned,
-                    np.maximum(in_gross_unearned - in_u_dep - u_additional, 0.0),
-                ),
-                unearned,
-            )
-        needs_based = _recover_cents(
-            person("medicaid_ltss_qit_adjusted_needs_based_income", period)
-        )
-        unearned_disregard = np.minimum(
-            np.maximum(unearned - needs_based, 0.0), float(ssi_exclusions.general)
-        )
-        unused_general_disregard = np.maximum(
-            float(ssi_exclusions.general) - unearned_disregard, 0.0
-        )
-        impairment_expenses = _recover_cents(
-            person("medicaid_ltss_excluded_impairment_related_work_expenses", period)
-        )
-        countable_earned = np.maximum(
-            earned
-            - unused_general_disregard
-            - float(ssi_exclusions.earned)
-            - impairment_expenses,
-            0.0,
-        ) * (1.0 - float(ssi_exclusions.earned_share))
-        ordinary_budget = unearned - unearned_disregard + countable_earned
-        gross = earned + unearned
-        community_spouse_budget = gross - np.minimum(
-            np.maximum(gross - needs_based, 0.0), float(ssi_exclusions.general)
-        )
-        delaware_budget = where(
-            person("medicaid_ltss_has_community_spouse", period),
-            community_spouse_budget,
-            ordinary_budget,
-        )
-        washington_excluded = _recover_cents(
-            person("wa_medicaid_ltss_excluded_income", period)
-        )
-        texas_excluded = _recover_cents(
-            person("tx_medicaid_ltss_excluded_interest_and_dividends", period)
-        )
-        florida_excluded = _recover_cents(
-            person("fl_medicaid_ltss_excluded_income", period)
-        )
-        colorado_excluded = _recover_cents(
-            person("co_medicaid_ltss_excluded_income", period)
-        )
-        oregon_excluded = _recover_cents(
-            person("or_medicaid_ltss_excluded_income", period)
-        )
-        states = state.possible_values
-        va_aa_raw = _recover_cents(
-            max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
-        )
-        va_aa_state = (
-            (state == states.OH)
-            | (state == states.OR)
-            | (state == states.AL)
-            | (state == states.GA)
-            | (state == states.IN)
-            | (state == states.ID)
-        )
-        va_aa_excluded = where(
-            va_aa_state,
-            np.minimum(
-                va_aa_raw,
-                np.maximum(unearned - oregon_excluded, 0.0),
+                0.0,
             ),
-            0.0,
+            in_gross_earned,
         )
-        in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
-        in_ssi_excluded = where(
-            state == states.IN,
-            np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
-            0.0,
-        )
-        federal_non_income_raw = _recover_cents(
-            max_(person("medicaid_ltss_excluded_non_income", period), 0)
-        )
-        federal_non_income_state = (
-            (state == states.GA) | (state == states.IN) | (state == states.ID)
-        )
-        federal_non_income_excluded = where(
-            federal_non_income_state,
-            np.minimum(
-                federal_non_income_raw,
-                np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
-            ),
-            0.0,
-        )
-        # Perform the subtraction in float64 on ULP-recovered cent inputs so
-        # large gross + exclusion pairs preserve exact cent values while
-        # leaving sub-cent synthetic floats untouched and allowing state
-        # exclusions (such as Florida's) to offset earned or unearned income.
-        non_de_budget = np.maximum(
-            gross
-            - washington_excluded
-            - texas_excluded
-            - florida_excluded
-            - colorado_excluded
-            - oregon_excluded
-            - va_aa_excluded
-            - in_ssi_excluded
-            - federal_non_income_excluded,
-            0.0,
-        )
-        # IDAPA 16.03.05.763-.766 & .872.02: Idaho permits a married
-        # institutional applicant budgeted as an individual (with either a
-        # community spouse or a spouse institutionalized elsewhere) who is
-        # not income-eligible under federal name-on-the-check attribution
-        # to elect the community-property (CP) method for initial income
-        # eligibility when spouse community income is explicitly supplied
-        # (>= 0; default -1 fails closed to name-on-check). Only pre-QIT
-        # community income is halved; each spouse retains legally separate
-        # income, and valid Miller Trust deposits (IDAPA § 872.02(b)) are
-        # deducted from the applicant's allocated CP share rather than halved.
-        id_has_cs = person("medicaid_ltss_has_community_spouse", period)
-        id_two_spouse_unit = person.marital_unit.nb_persons() == 2
-        id_married = (state == states.ID) & (id_has_cs | id_two_spouse_unit)
-        p_id = parameters(
-            period
-        ).gov.hhs.medicaid.eligibility.long_term_care.financial.id
-        ssi_fbr = parameters(period).gov.ssa.ssi.amount.individual
-        id_sil_default = round(float(ssi_fbr * p_id.special_income_limit.rate), 2)
-        id_sil_overridden = _has_direct_input(
-            "medicaid_ltss_special_income_limit", period
-        ) or not _is_unmodified_baseline("medicaid_ltss_special_income_limit", period)
-        if np.any(state == states.ID):
-            id_sil_var = _recover_cents(
-                person("medicaid_ltss_special_income_limit", period)
-            )
-            id_sil = (
-                np.maximum(id_sil_var, 0.0)
-                if id_sil_overridden
-                else where(id_sil_var > 0.0, id_sil_var, id_sil_default)
-            )
-        elif id_sil_overridden:
-            try:
-                id_sil_var = _recover_cents(
-                    person("medicaid_ltss_special_income_limit", period)
-                )
-                id_sil = np.maximum(id_sil_var, 0.0)
-            except Exception:
-                id_sil = id_sil_default
-        else:
-            id_sil = id_sil_default
-        id_cs_income_raw = _recover_cents(
-            person("medicaid_ltss_community_spouse_countable_income", period)
-        )
-        id_has_cs_income = id_cs_income_raw >= 0.0
-        id_cs_income = np.maximum(id_cs_income_raw, 0.0)
-        pre_qit_gross = gross_earned_f64 + gross_unearned_f64
-        id_qit_excluded = np.maximum(pre_qit_gross - gross, 0.0)
-        id_pre_qit_countable = np.maximum(
-            pre_qit_gross - va_aa_excluded - federal_non_income_excluded, 0.0
-        )
-        id_separate = np.minimum(
+        e_covered = np.minimum(
             _recover_cents(
-                max_(person("medicaid_ltss_applicant_separate_income", period), 0)
+                max_(person("medicaid_ltss_qit_covered_earned_income", period), 0)
             ),
-            id_pre_qit_countable,
+            in_gross_earned,
         )
-        id_community_applicant = np.maximum(id_pre_qit_countable - id_separate, 0.0)
-        id_cp_share = (id_community_applicant + id_cs_income) / 2.0 + id_separate
-        id_cp_budget = np.maximum(id_cp_share - id_qit_excluded, 0.0)
-        # IDAPA 16.03.05.761: when both spouses in a two-spouse marital unit
-        # are institutionalized (neither has a community spouse) and one
-        # institutional spouse elects the CP method because it lowers an
-        # over-cap name-on-check budget, both institutional spouses must use
-        # the shared CP method rather than mixing CP and name-on-check. If
-        # the second spouse omitted the reciprocal spouse-income input (-1),
-        # infer their spouse's community income from the marital unit.
-        setting = person("medicaid_ltss_setting", period)
-        waiver = person("medicaid_ltss_waiver", period)
-        if np.any(state == states.ID) and (
-            not np.any(state == states.DE)
-            or _has_direct_input("medicaid_ltss_assistance_unit_size", period)
-            or not _is_unmodified_baseline("medicaid_ltss_assistance_unit_size", period)
-        ):
-            id_au_size = person("medicaid_ltss_assistance_unit_size", period)
-        else:
-            id_au_size = person(
-                "medicaid_ltss_non_delaware_assistance_unit_size", period
-            )
-            if np.any(state == states.ID):
-                _sh = getattr(person.simulation, "_store_history", None)
-                if _sh is not None:
-                    from policyengine_core.data_storage.store_history import (
-                        next_sequence_number,
-                    )
-
-                    _sh.record_store(
-                        "medicaid_ltss_assistance_unit_size",
-                        period,
-                        next_sequence_number(),
-                    )
-        id_institutional = (
-            (setting == setting.possible_values.INSTITUTIONAL)
-            & (waiver == waiver.possible_values.NONE)
-            & person("is_ssi_aged_blind_disabled", period.this_year)
-            & ~person("medicaid_ltss_is_hospital_inpatient", period)
-            & (id_au_size == 1)
+        e_covered_dep = np.minimum(
+            _recover_cents(
+                max_(
+                    person("medicaid_ltss_qit_covered_earned_income_deposited", period),
+                    0,
+                )
+            ),
+            np.minimum(e_covered, in_e_dep),
         )
-        # IDAPA 16.03.05.762: for a non-FSI married couple (no community
-        # spouse), the SSI method is mandatory whenever either spouse
-        # receives SSI, receives AABD cash, or has a filed and approved SSI
-        # or AABD application, precluding CP budgeting.
-        id_aabd_holder = (
-            person.get_holder("id_aabd")
-            if getattr(person, "simulation", None) is not None
-            else None
+        e_opening_month = person(
+            "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
         )
-        id_aabd_input_periods = (
-            id_aabd_holder.get_input_periods(branch_name=branch_name)
-            if id_aabd_holder is not None
-            else ()
+        e_additional = where(e_opening_month, e_covered - e_covered_dep, 0.0)
+        e_no_qit = (
+            person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
+            | person("or_medicaid_ltss_income_trust_invalid", period)
+            | (state == states.WA)
+            | (state == states.CO)
         )
-        id_aabd_has_input = (
-            period in id_aabd_input_periods or period.this_year in id_aabd_input_periods
+        earned = where(
+            in_used_annual_earned,
+            where(
+                e_no_qit,
+                in_gross_earned,
+                np.maximum(in_gross_earned - in_e_dep - e_additional, 0.0),
+            ),
+            earned,
         )
-        # Always evaluate id_aabd and receives_ssi for Idaho simulations so
-        # PolicyEngine's dependency tracker invalidates cached results if a
-        # named branch sets an explicit input after initial calculation.
-        if np.any(state == states.ID):
-            try:
-                id_aabd_value = person("id_aabd", period)
-            except AttributeError:
-                id_aabd_value = np.zeros_like(non_de_budget)
-                _sh = getattr(person.simulation, "_store_history", None)
-                if _sh is not None:
-                    from policyengine_core.data_storage.store_history import (
-                        next_sequence_number,
-                    )
-
-                    _sh.record_store("id_aabd", period, next_sequence_number())
-        else:
-            id_aabd_value = np.zeros_like(non_de_budget)
-        id_aabd_explicit = (id_aabd_value > 0) if id_aabd_has_input else False
-        receives_ssi_holder = (
-            person.get_holder("receives_ssi")
-            if getattr(person, "simulation", None) is not None
-            else None
-        )
-        receives_ssi_input_periods = (
-            receives_ssi_holder.get_input_periods(branch_name=branch_name)
-            if receives_ssi_holder is not None
-            else ()
-        )
-        receives_ssi_has_period_input = (
-            period in receives_ssi_input_periods
-            or period.this_year in receives_ssi_input_periods
-        )
-        if np.any(state == states.ID):
-            try:
-                id_receives_ssi_value = person("receives_ssi", period)
-            except AttributeError:
-                id_receives_ssi_value = np.zeros_like(non_de_budget, dtype=bool)
-                _sh = getattr(person.simulation, "_store_history", None)
-                if _sh is not None:
-                    from policyengine_core.data_storage.store_history import (
-                        next_sequence_number,
-                    )
-
-                    _sh.record_store("receives_ssi", period, next_sequence_number())
-        else:
-            id_receives_ssi_value = np.zeros_like(non_de_budget, dtype=bool)
-        id_receives_ssi = (
-            id_receives_ssi_value
-            if (
-                receives_ssi_has_period_input
-                or not _is_unmodified_baseline("receives_ssi", period)
-            )
-            else False
-        )
-        id_non_fsi_ssi_mandatory = (
-            ~id_has_cs
-            & id_two_spouse_unit
-            & person.marital_unit.any(
-                (person("medicaid_ltss_ssi_income", period) > 0)
-                | id_receives_ssi
-                | id_aabd_explicit
-                | person(
-                    "id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd",
-                    period,
+    if np.any(in_used_annual_unearned):
+        unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+        in_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
+        for source in unearned_sources:
+            val = (
+                _exact_annual_64(source)
+                if source in tbs_vars
+                else np.full_like(
+                    unearned,
+                    float(
+                        person.simulation.tax_benefit_system.parameters.get_child(
+                            source
+                        )(year)
+                    ),
+                    dtype=np.float64,
                 )
             )
-        )
-        id_over_sil = np.round(non_de_budget, 6) > id_sil
-        id_cp_helps = np.round(id_cp_budget, 6) < np.round(non_de_budget, 6)
-        id_explicit_cp = person.marital_unit(
-            "id_medicaid_ltss_elects_community_property_method", period
-        )
-        id_inferred_spouse_community = np.maximum(
-            person.marital_unit.sum(id_community_applicant) - id_community_applicant,
+            in_unearned_sum = in_unearned_sum + np.maximum(val, 0.0)
+        ssi_u_overridden = _has_direct_input(
+            "ssi_unearned_income", year
+        ) or not _is_unmodified_baseline("ssi_unearned_income", year)
+        ssi_u_val = _recover_cents(person("ssi_unearned_income", year))
+        in_gross_unearned = np.maximum(
+            (ssi_u_val if ssi_u_overridden else in_unearned_sum)
+            / float(MONTHS_IN_YEAR),
             0.0,
         )
-        id_effective_cs_income = where(
-            id_has_cs_income, id_cs_income, id_inferred_spouse_community
+        gross_unearned_f64 = where(
+            in_used_annual_unearned, in_gross_unearned, gross_unearned_f64
         )
-        id_shared_cp_budget = np.maximum(
-            (id_community_applicant + id_effective_cs_income) / 2.0
-            + id_separate
-            - id_qit_excluded,
-            0.0,
+        in_u_dep = np.minimum(
+            np.maximum(
+                _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        ),
+                        0,
+                    )
+                )
+                - _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                ),
+                0.0,
+            ),
+            in_gross_unearned,
         )
-        # IDAPA 16.03.05.761-.764: for a non-FSI two-spouse couple without an
-        # explicit election, only auto-apply the shared CP method when it makes
-        # strictly more institutionalized spouses eligible than FSI (never
-        # disqualifying an under-cap spouse to lower an still-over-cap spouse).
-        id_fsi_eligible_count = person.marital_unit.sum(
-            id_institutional & (np.round(non_de_budget, 6) <= id_sil)
+        u_covered = np.minimum(
+            _recover_cents(
+                max_(person("medicaid_ltss_qit_covered_unearned_income", period), 0)
+            ),
+            in_gross_unearned,
         )
-        id_cp_eligible_count = person.marital_unit.sum(
-            id_institutional & (np.round(id_shared_cp_budget, 6) <= id_sil)
+        u_covered_dep = np.minimum(
+            _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_qit_covered_unearned_income_deposited",
+                        period,
+                    ),
+                    0,
+                )
+            ),
+            np.minimum(u_covered, in_u_dep),
         )
-        id_cp_elects = (
-            (state == states.ID)
-            & id_institutional
-            & ~id_non_fsi_ssi_mandatory
-            & id_has_cs_income
-            & id_over_sil
-            & id_cp_helps
+        u_opening_month = person(
+            "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
         )
-        id_auto_shared_cp = person.marital_unit.any(id_cp_elects) & (
-            id_cp_eligible_count > id_fsi_eligible_count
+        u_additional = where(u_opening_month, u_covered - u_covered_dep, 0.0)
+        u_no_qit = (
+            person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
+            | person("co_medicaid_ltss_income_trust_invalid", period)
+            | person("or_medicaid_ltss_income_trust_invalid", period)
+            | (state == states.WA)
         )
-        id_shared_cp_unit = (
-            (state == states.ID)
-            & id_institutional
+        unearned = where(
+            in_used_annual_unearned,
+            where(
+                u_no_qit,
+                in_gross_unearned,
+                np.maximum(in_gross_unearned - in_u_dep - u_additional, 0.0),
+            ),
+            unearned,
+        )
+    needs_based = _recover_cents(
+        person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+    )
+    unearned_disregard = np.minimum(
+        np.maximum(unearned - needs_based, 0.0), float(ssi_exclusions.general)
+    )
+    unused_general_disregard = np.maximum(
+        float(ssi_exclusions.general) - unearned_disregard, 0.0
+    )
+    impairment_expenses = _recover_cents(
+        person("medicaid_ltss_excluded_impairment_related_work_expenses", period)
+    )
+    countable_earned = np.maximum(
+        earned
+        - unused_general_disregard
+        - float(ssi_exclusions.earned)
+        - impairment_expenses,
+        0.0,
+    ) * (1.0 - float(ssi_exclusions.earned_share))
+    ordinary_budget = unearned - unearned_disregard + countable_earned
+    gross = earned + unearned
+    community_spouse_budget = gross - np.minimum(
+        np.maximum(gross - needs_based, 0.0), float(ssi_exclusions.general)
+    )
+    delaware_budget = where(
+        person("medicaid_ltss_has_community_spouse", period),
+        community_spouse_budget,
+        ordinary_budget,
+    )
+    washington_excluded = _recover_cents(
+        person("wa_medicaid_ltss_excluded_income", period)
+    )
+    texas_excluded = _recover_cents(
+        person("tx_medicaid_ltss_excluded_interest_and_dividends", period)
+    )
+    florida_excluded = _recover_cents(
+        person("fl_medicaid_ltss_excluded_income", period)
+    )
+    colorado_excluded = _recover_cents(
+        person("co_medicaid_ltss_excluded_income", period)
+    )
+    oregon_excluded = _recover_cents(person("or_medicaid_ltss_excluded_income", period))
+    states = state.possible_values
+    va_aa_raw = _recover_cents(
+        max_(person("medicaid_ltss_va_aid_and_attendance_income", period), 0)
+    )
+    va_aa_state = (
+        (state == states.OH)
+        | (state == states.OR)
+        | (state == states.AL)
+        | (state == states.GA)
+        | (state == states.IN)
+        | (state == states.ID)
+    )
+    va_aa_excluded = where(
+        va_aa_state,
+        np.minimum(
+            va_aa_raw,
+            np.maximum(unearned - oregon_excluded, 0.0),
+        ),
+        0.0,
+    )
+    in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
+    in_ssi_excluded = where(
+        state == states.IN,
+        np.minimum(in_ssi_raw, np.maximum(unearned - va_aa_excluded, 0.0)),
+        0.0,
+    )
+    federal_non_income_raw = _recover_cents(
+        max_(person("medicaid_ltss_excluded_non_income", period), 0)
+    )
+    federal_non_income_state = (
+        (state == states.GA) | (state == states.IN) | (state == states.ID)
+    )
+    federal_non_income_excluded = where(
+        federal_non_income_state,
+        np.minimum(
+            federal_non_income_raw,
+            np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+        ),
+        0.0,
+    )
+    in_ltci_raw = _recover_cents(
+        max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+    )
+    in_ltci_excluded = where(
+        state == states.IN,
+        np.minimum(
+            in_ltci_raw,
+            np.maximum(
+                unearned
+                - va_aa_excluded
+                - in_ssi_excluded
+                - federal_non_income_excluded,
+                0.0,
+            ),
+        ),
+        0.0,
+    )
+    # Perform the subtraction in float64 on ULP-recovered cent inputs so
+    # large gross + exclusion pairs preserve exact cent values while
+    # leaving sub-cent synthetic floats untouched and allowing state
+    # exclusions (such as Florida's) to offset earned or unearned income.
+    non_de_budget = np.maximum(
+        gross
+        - washington_excluded
+        - texas_excluded
+        - florida_excluded
+        - colorado_excluded
+        - oregon_excluded
+        - va_aa_excluded
+        - in_ssi_excluded
+        - federal_non_income_excluded
+        - in_ltci_excluded,
+        0.0,
+    )
+    # IDAPA 16.03.05.763-.766 & .872.02: Idaho permits a married
+    # institutional applicant budgeted as an individual (with either a
+    # community spouse or a spouse institutionalized elsewhere) who is
+    # not income-eligible under federal name-on-the-check attribution
+    # to elect the community-property (CP) method for initial income
+    # eligibility when spouse community income is explicitly supplied
+    # (>= 0; default -1 fails closed to name-on-check). Only pre-QIT
+    # community income is halved; each spouse retains legally separate
+    # income, and valid Miller Trust deposits (IDAPA § 872.02(b)) are
+    # deducted from the applicant's allocated CP share rather than halved.
+    id_has_cs = person("medicaid_ltss_has_community_spouse", period)
+    id_two_spouse_unit = person.marital_unit.nb_persons() == 2
+    id_married = (state == states.ID) & (id_has_cs | id_two_spouse_unit)
+    p_id = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial.id
+    ssi_fbr = parameters(period).gov.ssa.ssi.amount.individual
+    id_sil_default = round(float(ssi_fbr * p_id.special_income_limit.rate), 2)
+    id_sil_overridden = _has_direct_input(
+        "medicaid_ltss_special_income_limit", period
+    ) or not _is_unmodified_baseline("medicaid_ltss_special_income_limit", period)
+    if np.any(state == states.ID) and (
+        not np.any(state == states.DE) or id_sil_overridden
+    ):
+        id_sil_var = _recover_cents(
+            person("medicaid_ltss_special_income_limit", period)
+        )
+        id_sil = (
+            np.maximum(id_sil_var, 0.0)
+            if id_sil_overridden
+            else where(id_sil_var > 0.0, id_sil_var, id_sil_default)
+        )
+    else:
+        id_sil = id_sil_default
+        if np.any(state == states.ID):
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store(
+                    "medicaid_ltss_special_income_limit",
+                    period,
+                    next_sequence_number(),
+                )
+    id_cs_income_raw = _recover_cents(
+        person("medicaid_ltss_community_spouse_countable_income", period)
+    )
+    id_has_cs_income = id_cs_income_raw >= 0.0
+    id_cs_income = np.maximum(id_cs_income_raw, 0.0)
+    pre_qit_gross = gross_earned_f64 + gross_unearned_f64
+    id_qit_excluded = np.maximum(pre_qit_gross - gross, 0.0)
+    id_pre_qit_countable = np.maximum(
+        pre_qit_gross - va_aa_excluded - federal_non_income_excluded, 0.0
+    )
+    id_separate = np.minimum(
+        _recover_cents(
+            max_(person("medicaid_ltss_applicant_separate_income", period), 0)
+        ),
+        id_pre_qit_countable,
+    )
+    id_community_applicant = np.maximum(id_pre_qit_countable - id_separate, 0.0)
+    id_cp_share = (id_community_applicant + id_cs_income) / 2.0 + id_separate
+    id_cp_budget = np.maximum(id_cp_share - id_qit_excluded, 0.0)
+    # IDAPA 16.03.05.761: when both spouses in a two-spouse marital unit
+    # are institutionalized (neither has a community spouse) and one
+    # institutional spouse elects the CP method because it lowers an
+    # over-cap name-on-check budget, both institutional spouses must use
+    # the shared CP method rather than mixing CP and name-on-check. If
+    # the second spouse omitted the reciprocal spouse-income input (-1),
+    # infer their spouse's community income from the marital unit.
+    setting = person("medicaid_ltss_setting", period)
+    waiver = person("medicaid_ltss_waiver", period)
+    if np.any(state == states.ID) and (
+        not np.any(state == states.DE)
+        or _has_direct_input("medicaid_ltss_assistance_unit_size", period)
+        or not _is_unmodified_baseline("medicaid_ltss_assistance_unit_size", period)
+    ):
+        id_au_size = person("medicaid_ltss_assistance_unit_size", period)
+    else:
+        id_au_size = person("medicaid_ltss_non_delaware_assistance_unit_size", period)
+        if np.any(state == states.ID):
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store(
+                    "medicaid_ltss_assistance_unit_size",
+                    period,
+                    next_sequence_number(),
+                )
+    id_institutional = (
+        (setting == setting.possible_values.INSTITUTIONAL)
+        & (waiver == waiver.possible_values.NONE)
+        & person("is_ssi_aged_blind_disabled", period.this_year)
+        & ~person("medicaid_ltss_is_hospital_inpatient", period)
+        & (id_au_size == 1)
+    )
+    # IDAPA 16.03.05.762: for a non-FSI married couple (no community
+    # spouse), the SSI method is mandatory whenever either spouse
+    # receives SSI, receives AABD cash, or has a filed and approved SSI
+    # or AABD application, precluding CP budgeting.
+    id_aabd_holder = (
+        person.get_holder("id_aabd")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    id_aabd_input_periods = (
+        id_aabd_holder.get_input_periods(branch_name=branch_name)
+        if id_aabd_holder is not None
+        else ()
+    )
+    id_aabd_has_input = (
+        period in id_aabd_input_periods or period.this_year in id_aabd_input_periods
+    )
+    # Always evaluate id_aabd and receives_ssi for Idaho simulations so
+    # PolicyEngine's dependency tracker invalidates cached results if a
+    # named branch sets an explicit input after initial calculation.
+    if np.any(state == states.ID):
+        try:
+            id_aabd_value = person("id_aabd", period)
+        except AttributeError:
+            id_aabd_value = np.zeros_like(non_de_budget)
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store("id_aabd", period, next_sequence_number())
+    else:
+        id_aabd_value = np.zeros_like(non_de_budget)
+    id_aabd_explicit = (id_aabd_value > 0) if id_aabd_has_input else False
+    receives_ssi_holder = (
+        person.get_holder("receives_ssi")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    receives_ssi_input_periods = (
+        receives_ssi_holder.get_input_periods(branch_name=branch_name)
+        if receives_ssi_holder is not None
+        else ()
+    )
+    receives_ssi_has_period_input = (
+        period in receives_ssi_input_periods
+        or period.this_year in receives_ssi_input_periods
+    )
+    if np.any(state == states.ID):
+        try:
+            id_receives_ssi_value = person("receives_ssi", period)
+        except AttributeError:
+            id_receives_ssi_value = np.zeros_like(non_de_budget, dtype=bool)
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store("receives_ssi", period, next_sequence_number())
+    else:
+        id_receives_ssi_value = np.zeros_like(non_de_budget, dtype=bool)
+    id_receives_ssi = (
+        id_receives_ssi_value
+        if (
+            receives_ssi_has_period_input
+            or not _is_unmodified_baseline("receives_ssi", period)
+        )
+        else False
+    )
+    id_non_fsi_ssi_mandatory = (
+        ~id_has_cs
+        & id_two_spouse_unit
+        & person.marital_unit.any(
+            (person("medicaid_ltss_ssi_income", period) > 0)
+            | id_receives_ssi
+            | id_aabd_explicit
+            | person(
+                "id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd",
+                period,
+            )
+        )
+    )
+    id_over_sil = np.round(non_de_budget, 6) > id_sil
+    id_cp_helps = np.round(id_cp_budget, 6) < np.round(non_de_budget, 6)
+    id_explicit_cp = person.marital_unit(
+        "id_medicaid_ltss_elects_community_property_method", period
+    )
+    id_inferred_spouse_community = np.maximum(
+        person.marital_unit.sum(id_community_applicant) - id_community_applicant,
+        0.0,
+    )
+    id_effective_cs_income = where(
+        id_has_cs_income, id_cs_income, id_inferred_spouse_community
+    )
+    id_shared_cp_budget = np.maximum(
+        (id_community_applicant + id_effective_cs_income) / 2.0
+        + id_separate
+        - id_qit_excluded,
+        0.0,
+    )
+    # IDAPA 16.03.05.761-.767: for a non-FSI two-spouse couple without an
+    # explicit election, only auto-apply the shared CP method when it makes
+    # strictly more institutionalized spouses BOTH income- and resource-
+    # eligible than the SSI method, and apply the chosen method uniformly to
+    # both income and resources (never mixing CP income with SSI resources).
+    if np.any(state == states.ID) and (
+        not np.any(state == states.DE)
+        or _has_direct_input("medicaid_ltss_countable_resources", period)
+        or not _is_unmodified_baseline("medicaid_ltss_countable_resources", period)
+    ):
+        id_resources64 = _recover_cents(
+            person("medicaid_ltss_countable_resources", period)
+        )
+    else:
+        id_resources64 = _recover_cents(
+            person("medicaid_ltss_individual_countable_resources", period)
+        )
+        if np.any(state == states.ID):
+            _sh = getattr(person.simulation, "_store_history", None)
+            if _sh is not None:
+                from policyengine_core.data_storage.store_history import (
+                    next_sequence_number,
+                )
+
+                _sh.record_store(
+                    "medicaid_ltss_countable_resources",
+                    period,
+                    next_sequence_number(),
+                )
+    id_res_limit64 = _recover_cents(
+        parameters(period).gov.ssa.ssi.eligibility.resources.limit.individual
+    )
+    id_cp_resources64 = person.marital_unit.sum(id_resources64) / 2.0
+    id_fsi_eligible_count = person.marital_unit.sum(
+        id_institutional
+        & (np.round(non_de_budget, 6) <= id_sil)
+        & (np.round(id_resources64, 6) <= np.round(id_res_limit64, 6))
+    )
+    id_cp_eligible_count = person.marital_unit.sum(
+        id_institutional
+        & (np.round(id_shared_cp_budget, 6) <= id_sil)
+        & (np.round(id_cp_resources64, 6) <= np.round(id_res_limit64, 6))
+    )
+    id_over_res = np.round(id_resources64, 6) > np.round(id_res_limit64, 6)
+    id_cp_res_helps = np.round(id_cp_resources64, 6) < np.round(id_resources64, 6)
+    id_both_inst = person.marital_unit.sum(id_institutional) == 2
+    id_cp_elects = (
+        (state == states.ID)
+        & id_institutional
+        & ~id_non_fsi_ssi_mandatory
+        & (
+            (id_has_cs_income & id_over_sil & id_cp_helps)
+            | ((id_has_cs_income | id_both_inst) & id_over_res & id_cp_res_helps)
+        )
+    )
+    id_auto_shared_cp = person.marital_unit.any(id_cp_elects) & (
+        id_cp_eligible_count > id_fsi_eligible_count
+    )
+    id_shared_cp_unit = (
+        (state == states.ID)
+        & id_institutional
+        & ~id_has_cs
+        & ~id_non_fsi_ssi_mandatory
+        & id_two_spouse_unit
+        & (id_auto_shared_cp | id_explicit_cp)
+    )
+    non_de_budget = where(
+        id_shared_cp_unit,
+        id_shared_cp_budget,
+        where(
+            id_married
             & ~id_has_cs
             & ~id_non_fsi_ssi_mandatory
-            & id_two_spouse_unit
-            & (id_auto_shared_cp | id_explicit_cp)
-        )
-        non_de_budget = where(
-            id_shared_cp_unit,
-            id_shared_cp_budget,
+            & id_has_cs_income
+            & id_explicit_cp,
+            id_cp_budget,
             where(
-                id_married
-                & ~id_has_cs
+                (state == states.ID)
+                & id_has_cs
                 & ~id_non_fsi_ssi_mandatory
                 & id_has_cs_income
-                & id_explicit_cp,
-                id_cp_budget,
-                where(
-                    (state == states.ID)
-                    & id_has_cs
-                    & ~id_non_fsi_ssi_mandatory
-                    & id_has_cs_income
-                    & id_over_sil,
-                    np.minimum(non_de_budget, id_cp_budget),
-                    non_de_budget,
-                ),
+                & id_over_sil,
+                np.minimum(non_de_budget, id_cp_budget),
+                non_de_budget,
             ),
-        )
-        return where(
+        ),
+    )
+    return (
+        where(
             state == states.DE,
             delaware_budget,
             non_de_budget,
-        )
+        ),
+        id_shared_cp_unit,
+    )

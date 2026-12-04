@@ -3670,3 +3670,90 @@
   output:
     medicaid_ltss_individual_countable_income: [2_995, 3_100]
     is_medicaid_ltss_income_eligible: [false, false]
+
+- name: Case 59, Round-22 Georgia VA UME and Indiana LTCI medical reimbursement exclusions plus Idaho non-FSI couple method consistency (auto vs explicit CP).
+  period: 2026-07
+  input:
+    people:
+      ga_va_ume_passes:
+        # GA PAMMS § 2499 & 20 CFR 416.1103(a)(7): $2,950 pension + $200 VA UME -> $2,950 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_excluded_non_income: 200
+      in_ltci_reimbursement_passes:
+        # IN IHCPPM § 2840.50.00 & 20 CFR 416.1103(a)(3): $2,950 pension + $200 verified LTCI medical reimbursement -> $2,950 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_long_term_care_insurance_income: 200
+      id_no_mix_auto_a:
+        # IDAPA §§ 761-767: $5,000 income / $0 res on A + $0 income / $5,000 community res on B -> neither passes (no mixing CP income with SSI resources).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_individual_countable_resources: 0
+      id_no_mix_auto_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_community_spouse_countable_income: 5_000
+        medicaid_ltss_individual_countable_resources: 5_000
+      id_no_mix_explicit_a:
+        # With explicit CP election, both income ($2,500) and resources ($2,500) use CP -> A passes income but fails resources ($2,500 > $2,000).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_individual_countable_resources: 0
+      id_no_mix_explicit_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_community_spouse_countable_income: 5_000
+        medicaid_ltss_individual_countable_resources: 5_000
+    marital_units:
+      m_ga: {members: [ga_va_ume_passes]}
+      m_in: {members: [in_ltci_reimbursement_passes]}
+      m_id_auto: {members: [id_no_mix_auto_a, id_no_mix_auto_b]}
+      m_id_exp:
+        members: [id_no_mix_explicit_a, id_no_mix_explicit_b]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_ga: {members: [ga_va_ume_passes], state_code: {2026: GA}}
+      h_in: {members: [in_ltci_reimbursement_passes], state_code: {2026: IN}}
+      h_id:
+        members:
+          [
+            id_no_mix_auto_a,
+            id_no_mix_auto_b,
+            id_no_mix_explicit_a,
+            id_no_mix_explicit_b,
+          ]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_individual_countable_income: [2_950, 2_950, 5_000, 0, 2_500, 2_500]
+    is_medicaid_ltss_income_eligible: [true, true, false, true, true, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false, false, false]

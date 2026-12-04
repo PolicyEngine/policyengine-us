@@ -154,7 +154,32 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         resources64 = _recover_cents(resources)
         resource_limit64 = _recover_cents(resource_limit)
-        no_community_spouse_eligible = np.round(resources64, 6) <= np.round(
+        has_community_spouse = person("medicaid_ltss_has_community_spouse", period)
+        # IDAPA 16.03.05.761-.767: when an Idaho non-FSI two-spouse couple
+        # uses the shared community-property method for income, both spouses'
+        # countable resources must also be evaluated under the 50/50 CP
+        # method rather than mixing CP income with SSI-attributed resources.
+        id_non_fsi_couple = (
+            (state == states.ID)
+            & ~has_community_spouse
+            & (person.marital_unit.nb_persons() == 2)
+        )
+        if np.any(id_non_fsi_couple):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_individual_countable_income import (
+                _compute_individual_income_and_id_non_fsi_cp,
+            )
+
+            _, id_shared_cp_unit = _compute_individual_income_and_id_non_fsi_cp(
+                person, period, parameters
+            )
+            no_cs_resources64 = where(
+                id_shared_cp_unit,
+                person.marital_unit.sum(resources64) / 2.0,
+                resources64,
+            )
+        else:
+            no_cs_resources64 = resources64
+        no_community_spouse_eligible = np.round(no_cs_resources64, 6) <= np.round(
             resource_limit64, 6
         )
 
@@ -184,7 +209,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             res_r2 + sp_r2,
             (resources_f32 + spouse_resources_f32).astype(np.float64),
         )
-        has_community_spouse = person("medicaid_ltss_has_community_spouse", period)
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
         )

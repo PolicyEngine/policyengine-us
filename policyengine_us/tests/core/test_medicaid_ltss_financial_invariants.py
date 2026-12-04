@@ -2514,32 +2514,7 @@ def test_batch3_round20_regressions():
         False,
     ]
 
-    # 2 (P1 #2). Indiana acute-only hospital inpatient is exempt from federal LTSS home-equity bar (42 USC 1396p(f)).
-    in_hosp = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_is_hospital_inpatient": {PERIOD: True},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
-                    "medicaid_ltss_individual_countable_resources": {PERIOD: 500},
-                    "medicaid_ltss_home_market_value": {PERIOD: 900_000},
-                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IN"}}},
-        }
-    )
-    assert bool(in_hosp.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
-    assert bool(
-        in_hosp.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
-    )
-
-    # 3 (P2 #1). Delaware assistance_unit_size respects named-branch overrides and abolition of individual_countable_income.
+    # 2 (P2 #1). Delaware assistance_unit_size respects named-branch overrides and abolition of individual_countable_income.
     de_base = Simulation(
         situation={
             "people": {
@@ -3031,3 +3006,152 @@ def test_batch3_round21_regressions():
     assert list(
         id_ref_mixed.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2]
     ) == [True, True]
+
+
+def test_batch3_round22_regressions():
+    """Guard non-YAML Round-22 findings (metadata-only reforms and mixed ID+DE parity)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_individual_countable_income import (
+        medicaid_ltss_individual_countable_income as BaseIndivIncome,
+    )
+
+    # 1 (P2 #4). Metadata-only reforms (default_value / defined_for with matching ID person)
+    # on medicaid_ltss_individual_countable_income must not CycleError in mixed ID+DE.
+    class DefaultValueOnlyReform(Reform):
+        def apply(self):
+            class medicaid_ltss_individual_countable_income(BaseIndivIncome):
+                default_value = 1.0
+
+            self.update_variable(medicaid_ltss_individual_countable_income)
+
+    class DefinedForMatchingIDReform(Reform):
+        def apply(self):
+            class medicaid_ltss_individual_countable_income(BaseIndivIncome):
+                defined_for = "is_ssi_aged_blind_disabled"
+
+            self.update_variable(medicaid_ltss_individual_countable_income)
+
+    mixed_meta_sit = {
+        "people": {
+            "de1": {
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+            },
+            "de2": {
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
+            },
+            "id_p": {
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_500},
+            },
+        },
+        "marital_units": {
+            "m_de": {
+                "members": ["de1", "de2"],
+                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                    PERIOD: True
+                },
+                "medicaid_ltss_spouses_months_in_same_institutional_facility": {
+                    PERIOD: 6
+                },
+            },
+            "m_id": {"members": ["id_p"]},
+        },
+        "households": {
+            "h_de": {"members": ["de1", "de2"], "state_code": {YEAR: "DE"}},
+            "h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}},
+        },
+    }
+    for ref_cls in (DefaultValueOnlyReform, DefinedForMatchingIDReform):
+        sim = Simulation(reform=ref_cls, situation=mixed_meta_sit)
+        assert list(sim.calculate("medicaid_ltss_assistance_unit_size", PERIOD)) == [
+            1,
+            1,
+            1,
+        ]
+        assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[2])
+
+    # 2 (P2 #5). Delaware inline cent recovery matches medicaid_ltss_individual_countable_income
+    # above $131,072 ($140,000.03125 earned, $20.01 unearned, $134,965.046875 IRWE) solo vs mixed ID+DE.
+    de_couple = {
+        "s1": {
+            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+            "is_ssi_aged_blind_disabled": {YEAR: True},
+            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+            "medicaid_ltss_reported_gross_earned_income": {PERIOD: 140_000.03125},
+            "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 20.01},
+            "medicaid_ltss_excluded_impairment_related_work_expenses": {
+                PERIOD: 134_965.046875
+            },
+            "medicaid_ltss_individual_countable_resources": {PERIOD: 500},
+        },
+        "s2": {
+            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+            "is_ssi_aged_blind_disabled": {YEAR: True},
+            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+            "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 0},
+            "medicaid_ltss_individual_countable_resources": {PERIOD: 500},
+        },
+    }
+    de_solo = Simulation(
+        situation={
+            "people": de_couple,
+            "marital_units": {
+                "m_de": {
+                    "members": ["s1", "s2"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_spouses_months_in_same_institutional_facility": {
+                        PERIOD: 6
+                    },
+                }
+            },
+            "households": {
+                "h_de": {"members": ["s1", "s2"], "state_code": {YEAR: "DE"}}
+            },
+        }
+    )
+    de_mixed = Simulation(
+        situation={
+            "people": {
+                **de_couple,
+                "id_p": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {
+                "m_de": {
+                    "members": ["s1", "s2"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_spouses_months_in_same_institutional_facility": {
+                        PERIOD: 6
+                    },
+                },
+                "m_id": {"members": ["id_p"]},
+            },
+            "households": {
+                "h_de": {"members": ["s1", "s2"], "state_code": {YEAR: "DE"}},
+                "h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}},
+            },
+        }
+    )
+    solo_au = list(de_solo.calculate("medicaid_ltss_assistance_unit_size", PERIOD))
+    mixed_au = list(
+        de_mixed.calculate("medicaid_ltss_assistance_unit_size", PERIOD)[:2]
+    )
+    assert solo_au == [2, 2]
+    assert mixed_au == solo_au

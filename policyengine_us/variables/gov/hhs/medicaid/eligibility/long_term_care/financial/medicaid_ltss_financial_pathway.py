@@ -47,13 +47,13 @@ class medicaid_ltss_financial_pathway(Variable):
         "§§ 2141 and 2510): acute-only Hospital COA (§ 2137) is exempt "
         "from the LTSS home-equity bar under § 2316 and is unmodeled "
         "(hospital inpatient stays fail closed), and Georgia same-facility "
-        "or admission-month dual-institutional couples (§§ 2502, 2503, and "
-        "2510, where a $3,000 combined couple resource limit applies even "
-        "across different facilities during the admission month) fail "
-        "closed when flagged via "
-        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility "
-        "(callers must also set that flag for Georgia admission-month "
-        "dual-institutional couples in separate facilities). "
+        "same-facility couples fail closed when flagged via "
+        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility, "
+        "and Georgia admission-month dual-institutional couples (§§ 2502, "
+        "2503, and 2510, where a $3,000 combined couple resource limit "
+        "applies even across different facilities during the admission "
+        "month) fail closed when flagged via "
+        "ga_medicaid_ltss_is_month_of_admission (which resets each month). "
         "Idaho restricts the 300% long-term care "
         "pathway to nursing facilities and ICF/IIDs and does not start the "
         "30-day period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
@@ -138,9 +138,18 @@ class medicaid_ltss_financial_pathway(Variable):
         same_facility_unmodeled_couple = (
             ((state == states.NJ) | (state == states.GA))
             & (person.marital_unit.nb_persons() == 2)
-            & person.marital_unit(
-                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                period,
+            & (
+                person.marital_unit(
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                    period,
+                )
+                | (
+                    (state == states.GA)
+                    & person.marital_unit(
+                        "ga_medicaid_ltss_is_month_of_admission",
+                        period,
+                    )
+                )
             )
         )
         unmodeled_hospital_inpatient = (

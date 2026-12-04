@@ -994,7 +994,7 @@
   output:
     medicaid_ltss_home_equity_eligible: [true, true]
 
-- name: Case 22, Round-21 Indiana acute-hospital home-equity exemption resets in July nursing-facility month.
+- name: Case 22, Round-21/22 Indiana acute-hospital home-equity exemption (active vs July reset) and exact one-cent over-cap equity on both ordinary 1.0 and rational 1/1 shares.
   period: 2026-07
   input:
     people:
@@ -1008,10 +1008,54 @@
         medicaid_ltss_individual_countable_resources: {2026-06: 500, 2026-07: 500}
         medicaid_ltss_home_market_value: {2026-06: 900_000, 2026-07: 900_000}
         medicaid_ltss_home_ownership_share: {2026-06: 1.0, 2026-07: 1.0}
+      in_hosp_july_exempt:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      in_ordinary_share_one_cent_over_fails:
+        # $753,000 - $999.99 = $752,000.01 > $752,000 fails on ordinary 1.0 share.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 753_000
+        medicaid_ltss_home_encumbrances: 999.99
+        medicaid_ltss_home_ownership_share: 1.0
+      in_rational_share_one_cent_over_fails:
+        # $753,000 - $999.99 = $752,000.01 > $752,000 fails identically on rational 1/1 share.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 753_000
+        medicaid_ltss_home_encumbrances: 999.99
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 1
     marital_units:
-      m_in: {members: [in_hosp_june_only]}
+      m_in1: {members: [in_hosp_june_only]}
+      m_in2: {members: [in_hosp_july_exempt]}
+      m_in3: {members: [in_ordinary_share_one_cent_over_fails]}
+      m_in4: {members: [in_rational_share_one_cent_over_fails]}
     households:
-      h_in: {members: [in_hosp_june_only], state_code: {2026: IN}}
+      h_in:
+        members:
+          [
+            in_hosp_june_only,
+            in_hosp_july_exempt,
+            in_ordinary_share_one_cent_over_fails,
+            in_rational_share_one_cent_over_fails,
+          ]
+        state_code: {2026: IN}
   output:
-    medicaid_ltss_home_equity_eligible: [false]
-    is_medicaid_ltss_financial_threshold_eligible: [false]
+    medicaid_ltss_home_equity_eligible: [false, true, false, false]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, false]
