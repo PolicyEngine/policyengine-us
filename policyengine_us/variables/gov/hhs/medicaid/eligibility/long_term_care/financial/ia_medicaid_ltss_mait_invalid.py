@@ -227,11 +227,36 @@ class ia_medicaid_ltss_mait_invalid(Variable):
             max_(person("medicaid_ltss_excluded_non_income", period), 0)
         )
         # 20 CFR § 416.1103(a)(5)(i)-(ii), Iowa Code ch. 633C, & Iowa HHS
-        # Employees' Manual Title 8 Ch. E (printed p. 23 / PDF p. 26): only
-        # qualifying LTCI medical/nursing-care reimbursements are excluded from
-        # countable income toward the MAIT ceiling; retained LTCI payments count.
-        ltci_reimb = _recover_cents(
+        # 20 CFR § 416.1103(a)(1), (a)(5)(i)-(ii) & Iowa HHS Employees' Manual
+        # Title 8 Ch. I (printed p. 23 / PDF p. 26) & Ch. E (printed pp. 30 and
+        # 44 / PDF pp. 35 and 49): exclude only qualifying LTCI medical/social-
+        # service reimbursements or restricted prospective payments included in
+        # reported/direct gross unearned income (capped by reported LTCI);
+        # direct insurer-to-provider payments are outside gross income and
+        # cannot reduce unrelated pension or annual SSI income.
+        ltci_reimb_raw = _recover_cents(
             max_(person("ia_medicaid_ltss_qualifying_ltci_reimbursements", period), 0)
+        )
+        ltci_gross_raw = _recover_cents(
+            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+        )
+        ia_gross_u_h = (
+            person.get_holder("medicaid_ltss_gross_unearned_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ia_direct_gross_u = ia_gross_u_h is not None and period in set(
+            ia_gross_u_h.get_input_periods(
+                branch_name=getattr(person.simulation, "branch_name", "default")
+            )
+        )
+        ia_has_monthly_unearned = (
+            person("medicaid_ltss_reported_gross_unearned_income", period) >= 0
+        ) | ia_direct_gross_u
+        ltci_reimb = where(
+            ia_has_monthly_unearned,
+            np.minimum(ltci_reimb_raw, ltci_gross_raw),
+            0.0,
         )
         retained_trust_earnings = _recover_cents(
             max_(person("ia_medicaid_ltss_mait_retained_trust_earnings", period), 0)

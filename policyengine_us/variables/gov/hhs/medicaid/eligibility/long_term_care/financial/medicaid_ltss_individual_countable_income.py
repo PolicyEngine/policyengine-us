@@ -1119,6 +1119,27 @@ class medicaid_ltss_individual_countable_income(Variable):
                 0,
             )
         )
+        ia_ltci_gross_raw = _recover_cents(
+            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+        )
+        ia_gross_u_h = (
+            person.get_holder("medicaid_ltss_gross_unearned_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ia_direct_gross_u = ia_gross_u_h is not None and period in set(
+            ia_gross_u_h.get_input_periods(
+                branch_name=getattr(person.simulation, "branch_name", "default")
+            )
+        )
+        ia_has_monthly_unearned = (
+            person("medicaid_ltss_reported_gross_unearned_income", period) >= 0
+        ) | ia_direct_gross_u
+        ia_ltci_reimb_eligible = where(
+            ia_has_monthly_unearned,
+            np.minimum(ia_ltci_reimb_raw, ia_ltci_gross_raw),
+            0.0,
+        )
         ar_ltci_excluded = where(
             state == states.AR,
             np.minimum(
@@ -1126,13 +1147,17 @@ class medicaid_ltss_individual_countable_income(Variable):
                 np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
             ),
             where(
-                # 20 CFR § 416.1103(a)(5)(i)-(ii) & Iowa HHS Employees' Manual
-                # Title 8 Ch. E (printed p. 23 / PDF p. 26): only qualifying
-                # medical/nursing-care LTCI reimbursements are excluded;
-                # retained/unrestricted LTCI payments remain countable.
+                # 20 CFR § 416.1103(a)(1), (a)(5)(i)-(ii) & Iowa HHS Employees'
+                # Manual Title 8 Ch. I (printed p. 23 / PDF p. 26) & Ch. E
+                # (printed pp. 30 and 44 / PDF pp. 35 and 49): exclude only
+                # qualifying medical/social-service reimbursements or restricted
+                # prospective LTCI payments already included in reported gross
+                # unearned income (and medicaid_ltss_long_term_care_insurance_income);
+                # direct insurer-to-provider payments are outside gross income
+                # and cannot reduce unrelated pension or annual SSI income.
                 state == states.IA,
                 np.minimum(
-                    ia_ltci_reimb_raw,
+                    ia_ltci_reimb_eligible,
                     np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
                 ),
                 0.0,
