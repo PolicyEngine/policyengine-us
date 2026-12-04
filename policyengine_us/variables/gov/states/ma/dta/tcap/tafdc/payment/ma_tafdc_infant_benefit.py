@@ -12,5 +12,8 @@ class ma_tafdc_infant_benefit(Variable):
 
     def formula(person, period, parameters):
         eligible_infant = person("ma_tafdc_eligible_infant", period)
+        # Per 106 CMR 704.236, a teen parent's parents and their other
+        # dependents are not in the teen parent's filing unit.
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
         p = parameters(period).gov.states.ma.dta.tcap.tafdc
-        return eligible_infant * p.infant_amount
+        return (eligible_infant & ~excluded) * p.infant_amount

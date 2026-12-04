@@ -1,0 +1,198 @@
+- name: Case 1, parent of a teen parent earns above 200% of the poverty level.
+  # Mass Legal Services Q68 example: a 17-year-old, her baby, her mother
+  # earning $3,500 a month and her 15-year-old sister.
+  # 2023 poverty guideline for the mother's family of two (mother and sister):
+  # 14,580 + 5,140 = 19,720; 200% = 39,440 a year = 3,286.67 a month.
+  # Deemed income: 3,500 - 3,286.67 = 213.33 a month = 2,560 a year.
+  # The teen parent's filing unit is the teen and her baby, so the payment
+  # standard is for two people: 688 a month = 8,256 a year.
+  # Grant: (688 - 213.33) * 12 = 5,696.
+  period: 2023
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 42_000
+      person2:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+      person3:
+        person_id: 3
+        age: 0
+        parent_1_id: 2
+      person4:
+        person_id: 4
+        age: 15
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_living_with_parents: [false, true, false, false]
+    ma_tafdc_teen_parent_deeming_parent: [true, false, false, false]
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_teen_parent_deemed_income: 2_560
+    ma_tafdc_countable_unearned_income: 2_560
+    ma_tafdc_countable_earned_income: [0, 0, 0, 0]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc_potential_main_benefit: 5_696
+
+- name: Case 2, parent of a teen parent earns below 200% of the poverty level.
+  # 2023 poverty guideline for a family of two: 200% = 3,286.67 a month.
+  # The mother earns 3,000 a month, so nothing is deemed.
+  period: 2023
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 36_000
+      person2:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+      person3:
+        person_id: 3
+        age: 0
+        parent_1_id: 2
+      person4:
+        person_id: 4
+        age: 15
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_living_with_parents: [false, true, false, false]
+    ma_tafdc_teen_parent_deeming_parent: [true, false, false, false]
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_teen_parent_deemed_income: 0
+    ma_tafdc_countable_unearned_income: 0
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc_potential_main_benefit: 8_256
+
+- name: Case 3, teen parent not living with her parents.
+  # No co-resident parent, so nothing is deemed and the unit is the teen and
+  # her baby: 688 a month = 8,256 a year.
+  period: 2023
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 17
+      person2:
+        person_id: 2
+        age: 0
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_living_with_parents: [false, false]
+    ma_tafdc_teen_parent_deeming_parent: [false, false]
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false]
+    ma_tafdc_teen_parent_deemed_income: 0
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc_potential_main_benefit: 8_256
+
+- name: Case 4, parent aged 18 living with her mother is not a teen parent for deeming.
+  # 106 CMR 704.236 applies only to a teen parent younger than 18.
+  period: 2023
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 60_000
+      person2:
+        person_id: 2
+        age: 18
+        parent_1_id: 1
+      person3:
+        person_id: 3
+        age: 0
+        parent_1_id: 2
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_living_with_parents: [false, false, false]
+    ma_tafdc_teen_parent_deeming_parent: [false, false, false]
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false]
+    ma_tafdc_teen_parent_deemed_income: 0
+
+- name: Case 5, stepparent income is not deemed.
+  # 106 CMR 704.236(A)(3) excludes the stepparent's income. The teen's ids
+  # name only her mother. Under (A)(1)(a) the family is the parents and their
+  # dependents, so the stepfather is not counted: a family of one.
+  # 2023 poverty guideline for one: 14,580; 200% = 29,160 a year = 2,430 a
+  # month. Deemed income: 3,500 - 2,430 = 1,070 a month = 12,840 a year; the
+  # stepfather's 2,500 a month is not counted.
+  period: 2023
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 42_000
+      person2:
+        person_id: 2
+        age: 47
+        employment_income_before_lsr: 30_000
+      person3:
+        person_id: 3
+        age: 17
+        parent_1_id: 1
+      person4:
+        person_id: 4
+        age: 0
+        parent_1_id: 3
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_living_with_parents: [false, false, true, false]
+    ma_tafdc_teen_parent_deeming_parent: [true, false, false, false]
+    ma_tafdc_excluded_from_teen_parent_unit: [true, true, false, false]
+    ma_tafdc_teen_parent_deemed_income: 12_840
+    ma_tafdc_payment_standard: 8_256
