@@ -227,7 +227,7 @@ class medicaid_ltss_financial_pathway(Variable):
         # qualifying newborns individually.
         sd_unmodeled_entry_month_minor = (
             (state == states.SD)
-            & (person("age", period.this_year) < 21)
+            & (person("monthly_age", period) < 21)
             & (person.marital_unit.nb_persons() == 1)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("sd_medicaid_ltss_is_month_of_institutional_entry", period)

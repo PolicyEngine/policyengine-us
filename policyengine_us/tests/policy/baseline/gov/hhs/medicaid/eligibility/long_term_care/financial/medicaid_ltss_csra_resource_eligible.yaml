@@ -3125,7 +3125,7 @@
   output:
     medicaid_ltss_csra_resource_eligible: [true]
 
-- name: Case 40, South Dakota ($2,000 + federal-range CSRA), Alaska ($2,000 + flat-max CSRA), and Mississippi ($4,000 individual resource limit + flat-max CSRA) transfer windows and additive refusal.
+- name: Case 41, South Dakota ($2,000 + federal-range CSRA), Alaska ($2,000 + flat-max CSRA), and Mississippi ($4,000 individual resource limit + flat-max CSRA) transfer windows and additive refusal.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -3418,7 +3418,7 @@
       ]
 
 
-- name: Case 41, Round-3 cent-exact integer resource overrides above PolicyEngine Core's $131,072 float32 precision ceiling (Alaska exact $164,660.00 boundary vs $164,660.01).
+- name: Case 42, Round-3 cent-exact integer resource overrides above PolicyEngine Core's $131,072 float32 precision ceiling (Alaska exact $164,660.00 boundary vs $164,660.01).
   period: 2026-01
   input:
     people:
@@ -3494,7 +3494,7 @@
     medicaid_ltss_csra_resource_eligible: [true, false, false, true, true]
 
 
-- name: Case 42, Round-8 and Round-9 CSRA precision, unused snapshot cents, Colorado legacy float32 parity, and South Dakota pre-Oct. 1989 resource treatment.
+- name: Case 43, Round-8 and Round-9 CSRA precision, unused snapshot cents, Colorado legacy float32 parity, and South Dakota pre-Oct. 1989 resource treatment.
   period: 2026-07
   input:
     people:
@@ -3626,25 +3626,10 @@
     medicaid_ltss_csra_resource_eligible:
       [true, false, true, false, true, true, true, true]
 
-- name: Case 43, Round-10 Alaska awaiting-transfer dollar non-carryover, TN one-sided transfer-cap binding, SD readmission first-stay snapshot, and migrated AK/CO/TN resource precision cases.
+- name: Case 44, Round-10/11 TN one-sided transfer-cap binding, SD readmission first-stay snapshot (42 USC 1396r-5(c)(1)(A) & current ARSD 67:46:07:02), and AK/CO/TN resource precision cases.
   period: 2026-02
   input:
     people:
-      ak_awaiting_dollar_resets_feb_fails:
-        # P1 #1 (7 AAC 100.506(c)): $50 awaiting transfer in Jan does not carry into Feb -> $2,050 fails in Feb.
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
-        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
-        medicaid_ltss_has_community_spouse: {2026-01: true, 2026-02: true}
-        medicaid_ltss_is_initial_eligibility_determination: {2026-01: false, 2026-02: false}
-        medicaid_ltss_individual_countable_resources: {2026-01: 2_050, 2026-02: 2_050}
-        medicaid_ltss_csra_resources_awaiting_transfer: {2026-01: 50}
-      ak_cents_no_carry_feb_fails:
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
-        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
-        medicaid_ltss_countable_resources_cents: {2026-01: 200_000}
-        medicaid_ltss_individual_countable_resources: {2026-02: 2_001}
       ak_cap_precision_passes:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -3695,8 +3680,8 @@
         medicaid_ltss_csra_resources_awaiting_transfer: 150_000.04
         medicaid_ltss_individual_countable_resources: 152_000.05
       sd_readmission_first_stay_snapshot_passes:
-        # Conflict ruling us-sd:medicaid-ltss-csra-reassessment-after-30-day-break:
-        # First-stay $200,000 snapshot yields $100,000 CSRA under 42 USC 1396r-5(c)(1)(A) (vs $50,000 if reassessed at $100,000 readmission -> $90,000 passes).
+        # 42 USC 1396r-5(c)(1)(A) & current ARSD 67:46:07:02 (30-day reassessment deleted eff. Sept. 12, 2016):
+        # First-stay $200,000 snapshot yields $100,000 CSRA -> $2,000 own + $88,000 spouse = $90,000 passes.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_non_delaware_assistance_unit_size: 1
@@ -3714,8 +3699,6 @@
         medicaid_ltss_countable_resources_cents: 5
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 70_000.01
     marital_units:
-      m1: {members: [ak_awaiting_dollar_resets_feb_fails]}
-      m2: {members: [ak_cents_no_carry_feb_fails]}
       m3: {members: [ak_cap_precision_passes]}
       m4: {members: [ak_164k08_legacy_passes]}
       m5: {members: [ak_164k08_cents_passes]}
@@ -3727,8 +3710,6 @@
       h_ak:
         members:
           [
-            ak_awaiting_dollar_resets_feb_fails,
-            ak_cents_no_carry_feb_fails,
             ak_cap_precision_passes,
             ak_164k08_legacy_passes,
             ak_164k08_cents_passes,
@@ -3741,6 +3722,37 @@
       h_co: {members: [co_mixed_csra_cents_passes], state_code: {2026: CO}}
   output:
     medicaid_ltss_csra:
-      [162_660, 0, 162_660, 162_660, 162_660, 150_000.08, 150_000.08, 100_000, 70_000.06]
+      [162_660, 162_660, 162_660, 150_000.08, 150_000.08, 100_000, 70_000.06]
     medicaid_ltss_csra_resource_eligible:
-      [false, false, true, true, true, true, false, true, true]
+      [true, true, true, true, false, true, true]
+
+- name: Case 45, Round-11 isolated multi-month Alaska January pass vs February reset for awaiting-transfer dollars and countable-resources cents.
+  input:
+    people:
+      ak_awaiting_dollar_resets:
+        # 7 AAC 100.506(c): $50 awaiting transfer passes in Jan ($2,050 - $50 = $2,000) and resets to $0 in Feb ($2,050 fails).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_has_community_spouse: {2026-01: true, 2026-02: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-01: false, 2026-02: false}
+        medicaid_ltss_individual_countable_resources: {2026-01: 2_050, 2026-02: 2_050}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-01: 50}
+      ak_cents_no_carry:
+        # Exact-cent override passes in Jan ($2,000.00) and resets in Feb so $2,001 dollar input fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_countable_resources_cents: {2026-01: 200_000}
+        medicaid_ltss_individual_countable_resources: {2026-02: 2_001}
+    marital_units:
+      m1: {members: [ak_awaiting_dollar_resets]}
+      m2: {members: [ak_cents_no_carry]}
+    households:
+      h_ak:
+        members: [ak_awaiting_dollar_resets, ak_cents_no_carry]
+        state_code: {2026: AK}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-01: [true, true]
+      2026-02: [false, false]

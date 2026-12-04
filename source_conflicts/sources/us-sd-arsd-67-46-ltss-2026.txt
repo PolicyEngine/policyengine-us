@@ -309,12 +309,3 @@ History/Notice: 52 SDR 100, April 27, 2026
 Hearing: May 15, 2026
 Filed: June 11, 2026
 Effective: July 1
-
-=== S.D. Admin. R. 67:46:07:02 (Assessment of Community Spouse's Share of Resources) ===
-URL: https://sdlegislature.gov/api/Rules/Archived/576.pdf#page=1
-
-67:46:07:02. Assessment of community spouse's share of resources. The department shall assess a couple's combined countable resources to determine the community spouse's share if all of the following occur:
-(1) An application for long-term care assistance has been made or an institutionalized spouse, the community spouse, or the couple's authorized representative has requested the assessment;
-(2) The institutionalized spouse was admitted to a hospital, nursing home, or intermediate care facility or began receiving home and community based waivered services after September 29, 1989, and is expected to remain in the facility or continue receiving home and community-based waivered services for at least 30 consecutive days; and
-(3) The institutionalized spouse has a community spouse.
-The department shall reassess the couple's resources if the institutionalized spouse has a break in institutional care of at least 30 consecutive days and if subdivisions (1), (2), and (3) of this section occur.

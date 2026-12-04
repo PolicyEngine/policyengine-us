@@ -943,7 +943,7 @@
       - UNMODELED
     medicaid_ltss_special_income_limit: [2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 0]
 
-- name: Case 26, South Dakota, Alaska, and Mississippi institutional pathways and fail-closed boundaries.
+- name: Case 27, South Dakota, Alaska, and Mississippi institutional pathways and fail-closed boundaries.
   period: 2026-01
   input:
     people:
@@ -1056,7 +1056,7 @@
       - UNMODELED
 
 
-- name: Case 27, Round-3 South Dakota ARSD 67:46:04:10(2)-(3) and 67:46:05:42(2)-(3) entry-month minor parental-deeming fail-closed vs post-entry continuing month and continuously hospitalized newborn.
+- name: Case 28, Round-3 South Dakota ARSD 67:46:04:10(2)-(3) and 67:46:05:42(2)-(3) entry-month minor parental-deeming fail-closed vs post-entry continuing month and continuously hospitalized newborn.
   period: 2026-01
   input:
     people:
@@ -1164,3 +1164,23 @@
       - SPECIAL_INCOME
       - UNMODELED
       - SPECIAL_INCOME
+
+- name: Case 30, Round-11 South Dakota entry-month under-21 parental-deeming gate uses monthly_age (20 in modeled month with annual age 21 -> UNMODELED).
+  period: 2026-01
+  input:
+    people:
+      sd_monthly_age_20_annual_21:
+        age: {2026: 21}
+        monthly_age: {2026-01: 20}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        sd_medicaid_ltss_is_month_of_institutional_entry: true
+    marital_units:
+      m1: {members: [sd_monthly_age_20_annual_21]}
+    households:
+      h_sd: {members: [sd_monthly_age_20_annual_21], state_code: {2026: SD}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false]

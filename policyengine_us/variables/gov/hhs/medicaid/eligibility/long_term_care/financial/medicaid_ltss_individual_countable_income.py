@@ -1169,8 +1169,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
     )
     ak_qit_unearned_excluded = np.maximum(
-        _recover_cents(max_(person("medicaid_ltss_gross_unearned_income", period), 0))
-        - unearned,
+        gross_unearned_f64 - unearned,
         0.0,
     )
     ak_other_unearned_exclusions = (

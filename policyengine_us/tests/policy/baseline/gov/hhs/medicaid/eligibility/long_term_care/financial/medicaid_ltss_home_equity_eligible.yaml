@@ -1138,7 +1138,7 @@
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, true, true, false, true, true, false, true, false, true]
 
-- name: Case 21, South Dakota, Alaska (federal $752,000 floor overriding unindexed $500,000), and Mississippi (including long-term hospitalization exemption) home-equity limits.
+- name: Case 23, South Dakota, Alaska (federal $752,000 floor overriding unindexed $500,000), and Mississippi (including long-term hospitalization exemption) home-equity limits.
   period: 2026-07
   input:
     people:
@@ -1188,7 +1188,7 @@
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, false, true]
 
-- name: Case 22, South Dakota June 2026 federal $752,000 home-equity floor overrides archived $730,000 rule prior to 52 SDR 125.
+- name: Case 24, South Dakota June 2026 federal $752,000 home-equity floor overrides archived $730,000 rule prior to 52 SDR 125.
   period: 2026-06
   input:
     people:

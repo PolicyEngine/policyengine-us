@@ -545,5 +545,10 @@ B. In the determination of resource eligibility the State spousal resources stan
 URL: https://www.akleg.gov/pdf/billfiles/SLAs/sl06pdfs/CH096.pdf#page=7
 
 (f) A person may not be denied eligibility for medical assistance under this chapter on the basis of a diversion of income or transfer of assets, whether by assignment or after receipt of the income, into a Medicaid-qualifying trust or annuity that, according to a determination made by the department,
-(1) has provisions that require that the state will receive all of the trust ...
+(1) has provisions that require that the state will receive all of the trust or annuity assets remaining at the death of the individual, subject to a maximum amount that equals the total medical assistance paid on behalf of the individual; and
 (2) otherwise meets the requirements of 42 U.S.C. 1396p(d)(4) for a trust and 42 U.S.C. 1396p(c)(1)(F) and 42 U.S.C. 1396p(e)(1) for an annuity.
+
+=== Alaska Office of Administrative Hearings Decision OAH No. 23-0711-MDE (rec=7312, p. 1-2) ===
+URL: https://aws.state.ak.us/OAH/Decision/Display?rec=7312#page=2
+
+Mr. S. receives more than the limit in Social Security and annuity payments. His representative deposited funds into a trust account to lower Mr. S.'s monthly income below the limit, but did so based on his net monthly income. ... Funds deposited into a Miller Trust are not recognized as monthly income for purposes of Medicaid eligibility. [Fn 6: 7 AAC 100.606(a).] For September 2023, a total of $1249.17 was deposited into Mr. S.'s trust account. Subtracting this deposit from his gross monthly payments left Mr. S. with a gross monthly income of $3095.73 for September 2023.
