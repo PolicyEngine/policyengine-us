@@ -697,8 +697,51 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         _fast_cache = getattr(simulation, "_fast_cache", None)
         # Clear carried-over and spanning non-input arrays (including annual
         # aggregates and earlier same-year months reading the annual aggregate)
-        # on exclude_var itself (e.g., deleting July LTCI or resources).
-        cutoff_start = period_obj.this_year.start if period_obj is not None else None
+        # on exclude_var itself (e.g., deleting July LTCI or resources). For
+        # lifetime (ETERNITY) inputs (e.g., disability before age 65), clear
+        # every cached year regardless of the dated mutation period.
+        excl_var_obj = (
+            simulation.tax_benefit_system.variables.get(exclude_var)
+            if exclude_var is not None
+            else None
+        )
+        if (
+            period_obj is None
+            or getattr(excl_var_obj, "definition_period", None) == pe_periods.ETERNITY
+            or getattr(period_obj, "unit", None) == pe_periods.ETERNITY
+        ):
+            cutoff_start = None
+        else:
+            cutoff_start = period_obj.this_year.start
+
+        def _get_exact_stored_input(h_obj, inp_p, vis_b):
+            get_stored = getattr(h_obj, "get_stored_input", None)
+            if callable(get_stored):
+                return get_stored(inp_p, vis_b)
+            stores_ui = getattr(h_obj, "_stores_user_input", None)
+            if callable(stores_ui):
+                for loc, st_obj in (
+                    ("memory", getattr(h_obj, "_memory_storage", None)),
+                    ("disk", getattr(h_obj, "_disk_storage", None)),
+                ):
+                    if st_obj is not None and stores_ui(inp_p, vis_b, storage_name=loc):
+                        val = st_obj.get(inp_p, vis_b)
+                        if val is not None:
+                            return val
+            for st_obj in (
+                getattr(h_obj, "_memory_storage", None),
+                getattr(h_obj, "_disk_storage", None),
+            ):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, vis_b)
+                    and not st_obj.is_derived(inp_p, vis_b)
+                ):
+                    val = st_obj.get(inp_p, vis_b)
+                    if val is not None:
+                        return val
+            return None
+
         if (
             exclude_var is not None
             and period_obj is not None
@@ -715,7 +758,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         and len(ck) >= 2
                         and ck[0] == exclude_var
                         and ck[1] not in self_inputs
-                        and ck[1].stop >= cutoff_start
+                        and (cutoff_start is None or ck[1].stop >= cutoff_start)
                     ]:
                         _fast_cache.pop(k, None)
                 for vis_branch in visible_branches:
@@ -725,7 +768,8 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         for p_k in list(
                             self_h.get_known_periods(branch_name=vis_branch)
                         )
-                        if p_k not in vis_self_in and p_k.stop >= cutoff_start
+                        if p_k not in vis_self_in
+                        and (cutoff_start is None or p_k.stop >= cutoff_start)
                     ]
                     if not self_to_del:
                         continue
@@ -735,7 +779,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                             inp_p.start <= td.stop and td.start <= inp_p.stop
                             for td in self_to_del
                         ):
-                            arr_c = self_h._get_array_from_storage(inp_p, vis_branch)
+                            arr_c = _get_exact_stored_input(self_h, inp_p, vis_branch)
                             if arr_c is not None:
                                 saved_self_in[inp_p] = arr_c.copy()
                     for kp in self_to_del:
@@ -781,7 +825,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         inp_p.start <= td.stop and td.start <= inp_p.stop
                         for td in to_delete
                     ):
-                        arr = holder._get_array_from_storage(inp_p, vis_branch)
+                        arr = _get_exact_stored_input(holder, inp_p, vis_branch)
                         if arr is not None:
                             saved_inputs[inp_p] = arr.copy()
                 for td in to_delete:
@@ -927,11 +971,6 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     def set_input(self, variable_name, period, value):
         result = super().set_input(variable_name, period, value)
         _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
-        return result
-
-    def delete_arrays(self, variable, period=None):
-        result = super().delete_arrays(variable, period)
-        _sync_ltss_marital_separation_delete_arrays(self, variable, period)
         return result
 
 
@@ -1169,27 +1208,85 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
         return result
 
-    def delete_arrays(self, variable, period=None):
-        result = super().delete_arrays(variable, period)
-        _sync_ltss_marital_separation_delete_arrays(self, variable, period)
-        return result
-
 
 def _install_ltss_core_delete_hook():
     from functools import wraps
 
     orig_del = CoreSimulation.delete_arrays
-    if getattr(orig_del, "_invalidates_ltss_dependents", False):
-        return
+    if not getattr(orig_del, "_invalidates_ltss_dependents", False):
 
-    @wraps(orig_del)
-    def _delete_arrays_with_ltss_sync(self, variable, period=None):
-        result = orig_del(self, variable, period)
-        _sync_ltss_marital_separation_delete_arrays(self, variable, period)
-        return result
+        @wraps(orig_del)
+        def _delete_arrays_with_ltss_sync(self, variable, period=None):
+            result = orig_del(self, variable, period)
+            _sync_ltss_marital_separation_delete_arrays(self, variable, period)
+            return result
 
-    _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True
-    CoreSimulation.delete_arrays = _delete_arrays_with_ltss_sync
+        _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True
+        CoreSimulation.delete_arrays = _delete_arrays_with_ltss_sync
+
+    orig_calc = CoreSimulation._calculate
+    if not getattr(orig_calc, "_resolves_ltss_sparse_marital_sep", False):
+
+        @wraps(orig_calc)
+        def _calculate_with_ltss_sparse_marital_sep(self, variable_name, period=None):
+            result = orig_calc(self, variable_name, period)
+            if (
+                variable_name != "medicaid_ltss_is_month_of_marital_separation"
+                or period is None
+                or "medicaid_ltss_marital_separation_explicit_marker"
+                not in self.tax_benefit_system.variables
+            ):
+                return result
+            var_obj = self.tax_benefit_system.variables.get(variable_name)
+            if var_obj is None or getattr(var_obj, "is_neutralized", False):
+                return result
+            try:
+                ab = self.tax_benefit_system.parameters(period).gov.abolitions
+                if variable_name in ab and bool(ab[variable_name]):
+                    return result
+            except Exception:
+                pass
+            base_var = system.variables.get(variable_name)
+            if base_var is not None:
+                v_fn = var_obj.get_formula(period)
+                b_fn = base_var.get_formula(period)
+                if v_fn is not b_fn and (
+                    v_fn is None
+                    or b_fn is None
+                    or getattr(v_fn, "__code__", None)
+                    != getattr(b_fn, "__code__", None)
+                ):
+                    return result
+            import numpy as np
+
+            bn = getattr(self, "branch_name", "default")
+            mk_h = self.get_holder("medicaid_ltss_marital_separation_explicit_marker")
+            if mk_h is None or not mk_h.get_input_periods(branch_name=bn):
+                return result
+            exp_mask = np.asarray(
+                self.calculate(
+                    "medicaid_ltss_marital_separation_explicit_marker", period
+                ),
+                dtype=bool,
+            )
+            if np.all(exp_mask):
+                return result
+            # Mixed sparse batch: omitted rows default to institutional admission month.
+            fallback = np.asarray(
+                self.calculate(
+                    "medicaid_ltss_is_month_of_institutional_admission", period
+                ),
+                dtype=bool,
+            )
+            resolved = np.where(exp_mask, np.asarray(result, dtype=bool), fallback)
+            resolved.setflags(write=False)
+            fc = getattr(self, "_fast_cache", None)
+            if isinstance(fc, dict) and (variable_name, period) in fc:
+                fc[(variable_name, period)] = resolved
+            return resolved
+
+        _calculate_with_ltss_sparse_marital_sep._resolves_ltss_sparse_marital_sep = True
+        CoreSimulation._calculate = _calculate_with_ltss_sparse_marital_sep
 
 
 _install_ltss_core_delete_hook()

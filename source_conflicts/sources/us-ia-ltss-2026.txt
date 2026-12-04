@@ -126,3 +126,16 @@ Third-party payments include medical services payments, such as:
   • The policy was purchased to pay for medical care and with regard to anticipated charges,
   • The benefit is payable only if the policy holder actually receives the type of medical care of which the policy was purchased, and
   • The benefit is actually used to pay for medical care for which the policy was purchased.
+
+
+=== Approved Iowa Medicaid State Plan Amendment IA-25-0031 (Non-MAGI Methodologies, Approved Nov. 24, 2025, Effective Jan. 1, 2026, p. 8) ===
+C. Financial Responsibility of Relatives
+1. In determining financial eligibility for an individual, the state does not include income and resources from anyone other than the individual's spouse, and for individuals under age 21 or who have blindness or disability, the individual's parent.
+a. The state includes the income and resources of a spouse or parent only when they are living with the individual in the same household, except as follows:
+i. In the case of spouses who are age 65 or older or who have blindness or disability and who share the same room in a Medicaid institution, the state:
+[SELECTED] (1) Considers these couples either as living together or as living separately for the purpose of counting income and resources, whichever is more advantageous to the couple.
+[UNSELECTED] (2) Considers these couples as living separately for the purpose of counting income and resources.
+
+=== Iowa Admin. Code r. 441-75.82(2)(b) & 75.82(4)(c) (Spouses Institutionalized and Living Together — Six-Month Rule) ===
+75.82(2)(b) Spouses institutionalized and living together. Partners in a marriage who are residing in the same room in a medical institution will be treated as a couple until the first day of the seventh calendar month that they continuously reside in the facility. The couple may continue to be considered as a couple for Medicaid effective the first day of the seventh calendar month of continuous residency if one partner would be ineligible for Medicaid or receive reduced benefits by considering them separate individuals or if they choose to be considered together.
+75.82(4)(c) Spouses institutionalized and living together. The combined resources of both partners in a marriage who are residing in the same room in a medical institution will be subject to the resource limit for a married couple until the first of the seventh calendar month that they continuously reside in the facility. The couple may continue to be considered as a couple for Medicaid effective with the seventh month if one partner would be ineligible for Medicaid or receive reduced benefits by considering them separately or if they choose to be considered together. Effective the first of the seventh calendar month of continuous residence, they may be treated as individuals, with the resource limit for each spouse the limit for a single person.

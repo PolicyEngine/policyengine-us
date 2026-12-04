@@ -21165,3 +21165,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Codified 441 IAC 75.82(4)(d) governs over the unqualified manual statement in Iowa HHS Employees' Manual Title 8 Ch. I p. 17 for entry-month simultaneous admissions of cohabiting spouses, while explicit prior-month marital separation (IA-25-0031 section C.1.a & 42 CFR section 435.602) and post-entry months route to individual SPECIAL_INCOME budgeting.
+- id: us-ia:medicaid-ltss-same-room-couple-budgeting
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When married spouses age 65+ or blind/disabled share the same room in an Iowa Medicaid institution, does Iowa evaluate them as living together or separately whichever is more advantageous from the outset under approved State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026), or require mandatory couple budgeting for the first six continuous calendar months under 441 IAC 75.82(2)(b) and 75.82(4)(c)?
+  sources:
+  - kind: plan
+    citation: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a.i.(1) (Non-MAGI Methodologies, approved Nov. 24, 2025, eff. Jan. 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0031.pdf#page=8
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.82(2)(b) and 75.82(4)(c) (Spouses institutionalized and living together — six-month couple-budget rule)
+    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+  readings:
+    statute: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026) elects to consider spouses who are age 65+ or blind/disabled and share the same room in a Medicaid institution either as living together or as living separately for counting income and resources, whichever is more advantageous to the couple, with no six-month waiting period.
+    other: 441 IAC 75.82(2)(b) and 75.82(4)(c) state that partners in a marriage residing in the same room in a medical institution are treated as a couple for income and resources until the first day of the seventh continuous calendar month of residency, after which they may be treated individually or continue together if more advantageous.
+  example: Institutionalized Iowa spouses sharing the same room (ia_medicaid_ltss_spouses_share_same_room=True) fail closed as UNMODELED in this individual-budget screen because the approved State Plan's more-advantageous couple-vs-individual election is unmodeled.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_spouses_share_same_room.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Approved State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026) establishes the more-advantageous together-or-separately rule from the outset without a six-month waiting period; both authorities require couple-vs-individual evaluation that is outside this individual-budget screen, so same-room couples fail closed as UNMODELED.

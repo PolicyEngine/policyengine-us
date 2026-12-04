@@ -6173,3 +6173,137 @@ def test_batch7_round22_regressions():
             )
             is True
         )
+
+
+def test_batch7_round24_regressions():
+    """Verify Batch 7 Round-24 fixes (ETERNITY lifetime invalidation, sparse marital-separation direct calculation, and single delete_arrays sweep)."""
+    import policyengine_us.system as pe_sys
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Dated (2027-07) delete and set_input of lifetime ETERNITY input
+    # medicaid_ltss_received_disability_payments_before_age_65 invalidates July 2026 DE eligibility.
+    sim_de_life = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "meets_ssi_disability_criteria": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 5_455.0},
+                    "medicaid_ltss_impairment_related_work_expenses": {PERIOD: 400.0},
+                    "medicaid_ltss_received_disability_payments_before_age_65": {
+                        "ETERNITY": True
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "DE"}}},
+        }
+    )
+    # With IRWE ($400): (5455 - 85 - 400) / 2 = $2,485 <= $2,485 (250% SSI DE limit) -> True!
+    assert np.isclose(
+        float(sim_de_life.calculate("medicaid_ltss_countable_income", PERIOD)[0]),
+        2_485.0,
+    )
+    assert (
+        bool(sim_de_life.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+        is True
+    )
+    # Delete via dated 2027-07 period -> must invalidate 2026-07 ($2,685 -> False)!
+    sim_de_life.delete_arrays(
+        "medicaid_ltss_received_disability_payments_before_age_65", "2027-07"
+    )
+    assert np.isclose(
+        float(sim_de_life.calculate("medicaid_ltss_countable_income", PERIOD)[0]),
+        2_685.0,
+    )
+    assert (
+        bool(sim_de_life.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+        is False
+    )
+    # Re-set via dated 2027-07 period -> must invalidate 2026-07 back to $2,485 -> True!
+    sim_de_life.set_input(
+        "medicaid_ltss_received_disability_payments_before_age_65", "2027-07", [True]
+    )
+    assert np.isclose(
+        float(sim_de_life.calculate("medicaid_ltss_countable_income", PERIOD)[0]),
+        2_485.0,
+    )
+    assert (
+        bool(sim_de_life.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+        is True
+    )
+
+    # P2 #4: Direct calculation of medicaid_ltss_is_month_of_marital_separation restores
+    # admission-month fallback for omitted couples in mixed batches and returns read-only array.
+    sim_sep = Simulation(
+        situation={
+            "people": {
+                "exp_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                },
+                "exp_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                },
+                "omit_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+                "omit_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["exp_a", "exp_b"]},
+                "m2": {"members": ["omit_a", "omit_b"]},
+            },
+            "households": {
+                "h1": {"members": ["exp_a", "exp_b"], "state_code": {YEAR: "NV"}},
+                "h2": {"members": ["omit_a", "omit_b"], "state_code": {YEAR: "NV"}},
+            },
+        }
+    )
+    sep_arr = sim_sep.calculate("medicaid_ltss_is_month_of_marital_separation", PERIOD)
+    assert list(sep_arr.astype(bool)) == [False, False, True, True]
+    assert sep_arr.flags.writeable is False
+
+    # P2 #5: Simulation.delete_arrays runs the LTSS invalidation sweep exactly ONCE.
+    calls = []
+    orig_inv = pe_sys._invalidate_ltss_sep_dependents
+
+    def _counting_inv(*args, **kwargs):
+        calls.append(1)
+        return orig_inv(*args, **kwargs)
+
+    pe_sys._invalidate_ltss_sep_dependents = _counting_inv
+    try:
+        sim_sep.delete_arrays("medicaid_ltss_is_month_of_marital_separation", PERIOD)
+    finally:
+        pe_sys._invalidate_ltss_sep_dependents = orig_inv
+    assert len(calls) == 1
