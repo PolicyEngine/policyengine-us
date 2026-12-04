@@ -62,3 +62,373 @@
   output:
     # min($425, $489 - $488.5) = min($425, $0.5) = $0.5
     me_tanf: 0.5
+
+- name: Maine increases the adult-included TANF amounts in October 2025.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+      older_child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      younger_child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income:
+          2025-09: 1_040
+          2025-10: 1_040
+    tax_units:
+      family:
+        members: [parent, older_child, younger_child]
+    households:
+      family:
+        members: [parent, older_child, younger_child]
+        state_code: ME
+  output:
+    # Rule 125A raises the standard of need on October 1.
+    # The basic grant pays the positive difference between the standard
+    # and $1,040 in countable income, up to the maximum grant.
+    me_tanf_standard_of_need:
+      2025-09: 1_030
+      2025-10: 1_052
+    me_tanf_maximum_benefit:
+      2025-09: 895
+      2025-10: 917
+    me_tanf_income_eligible:
+      2025-09: false
+      2025-10: true
+    me_tanf:
+      2025-09: 0
+      2025-10: 12
+
+- name: Maine increases the adult-included TANF amounts in October 2026.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+      older_child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      younger_child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income:
+          2026-09: 1_040
+          2026-10: 1_040
+    tax_units:
+      family:
+        members: [parent, older_child, younger_child]
+    households:
+      family:
+        members: [parent, older_child, younger_child]
+        state_code: ME
+  output:
+    # Rule 127A raises the standard of need on October 1.
+    # The basic grant pays the positive difference between the standard
+    # and $1,040 in countable income, up to the maximum grant.
+    me_tanf_standard_of_need:
+      2026-09: 1_052
+      2026-10: 1_078
+    me_tanf_maximum_benefit:
+      2026-09: 917
+      2026-10: 943
+    me_tanf_income_eligible:
+      2026-09: true
+      2026-10: true
+    me_tanf:
+      2026-09: 12
+      2026-10: 38
+
+- name: Eight members use the last adult-included row.
+  period: 2026
+  input:
+    state_code: ME
+    spm_unit_size: 8
+  output:
+    # Rule 127A, PDF page 4. At size eight, add 8 - 8 = 0 increments.
+    me_tanf_standard_of_need: {2026-10: 2_459}
+    me_tanf_maximum_benefit: {2026-10: 2_150}
+
+- name: Nine members add one increment at both October boundaries.
+  period: 2026
+  input:
+    state_code: {2025: ME, 2026: ME}
+    spm_unit_size: {2025: 9, 2026: 9}
+  output:
+    # Rules 125A and 127A, PDF pages 2 and 4. Add one increment to size eight.
+    me_tanf_standard_of_need:
+      2025-09: 2_612 # 2,349 + 263
+      2025-10: 2_669 # 2,400 + 269
+      2026-09: 2_669 # 2,400 + 269
+      2026-10: 2_735 # 2,459 + 276
+    me_tanf_maximum_benefit:
+      2025-09: 2_268 # 2,040 + 228
+      2025-10: 2_325 # 2,091 + 234
+      2026-09: 2_325 # 2,091 + 234
+      2026-10: 2_391 # 2,150 + 241
+
+- name: Ten members add twice the October 2026 increment.
+  period: 2026
+  input:
+    state_code: ME
+    spm_unit_size: 10
+  output:
+    # Rule 127A, PDF page 4. Two members are above size eight.
+    me_tanf_standard_of_need: {2026-10: 3_011} # 2,459 + 2 * 276
+    me_tanf_maximum_benefit: {2026-10: 2_632} # 2,150 + 2 * 241
+
+- name: Maine excludes the SSI caretaker from the October 2025 grant.
+  period: 2025
+  input: &ssi_caretaker_household
+    people:
+      caretaker:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+        ssi: {2025-10: 1_000, 2026-10: 1_000}
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      family: &ssi_caretaker_unit
+        members: [caretaker, child]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income: {2025-10: 0, 2026-10: 0}
+    tax_units:
+      family:
+        members: [caretaker, child]
+    households:
+      family:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # Rule 125A, PDF page 2. One child remains. min(260, 296 - 0) = 260.
+    me_tanf_standard_of_need: {2025-10: 296}
+    me_tanf_maximum_benefit: {2025-10: 260}
+    me_tanf_income_eligible: {2025-10: true} # 0 <= 296
+    me_tanf: {2025-10: 260}
+
+- name: Maine excludes the SSI caretaker from the October 2026 grant.
+  period: 2026
+  input: *ssi_caretaker_household
+  output:
+    # Rule 127A, PDF page 4. One child remains. min(267, 303 - 0) = 267.
+    me_tanf_standard_of_need: {2026-10: 303}
+    me_tanf_maximum_benefit: {2026-10: 267}
+    me_tanf_income_eligible: {2026-10: true} # 0 <= 303
+    me_tanf: {2026-10: 267}
+
+- name: Countable income above Maine's child-only standard makes the family ineligible.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_household
+    spm_units:
+      family:
+        <<: *ssi_caretaker_unit
+        me_tanf_countable_income: {2026-10: 350}
+  output:
+    # Rule 127A, PDF page 4. With the caretaker excluded, $350 > $303.
+    # The child-only cap is $267, and max(303 - 350, 0) = 0.
+    me_tanf_standard_of_need: {2026-10: 303}
+    me_tanf_maximum_benefit: {2026-10: 267}
+    me_tanf_income_eligible: {2026-10: false}
+    me_tanf: {2026-10: 0}
+
+- name: Maine basic TANF schedule changes in October 2026 for one adult and two children.
+  period: 2026
+  input:
+    people:
+      adult: {age: 30}
+      child1: {age: 8}
+      child2: {age: 5}
+    spm_units:
+      family:
+        members: [adult, child1, child2]
+    households:
+      family:
+        members: [adult, child1, child2]
+        state_code: ME
+  output:
+    # Rules 125A and 127A. Apply the size-three rows plus $0 for housing.
+    me_tanf_standard_of_need: {2026-09: 1_052, 2026-10: 1_078}
+    me_tanf_maximum_benefit: {2026-09: 917, 2026-10: 943}
+
+- name: Maine basic TANF schedule changes in October 2026 for one adult and eight children.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40}
+      child1: {age: 16}
+      child2: {age: 15}
+      child3: {age: 13}
+      child4: {age: 11}
+      child5: {age: 9}
+      child6: {age: 7}
+      child7: {age: 5}
+      child8: {age: 3}
+    spm_units:
+      family:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8]
+    households:
+      family:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: ME
+  output:
+    # Rules 125A and 127A. Add one increment plus $0 for housing.
+    me_tanf_standard_of_need:
+      2026-09: 2_669 # 2,400 + 269
+      2026-10: 2_735 # 2,459 + 276
+    me_tanf_maximum_benefit:
+      2026-09: 2_325 # 2,091 + 234
+      2026-10: 2_391 # 2,150 + 241
+
+- name: Maine uses its earlier TANF schedule in January 2015.
+  period: 2015
+  input: &historical_ssi_caretaker_household
+    people:
+      caretaker:
+        age: {2015: 30, 2021: 30}
+        immigration_status: {2015: CITIZEN, 2021: CITIZEN}
+        is_tax_unit_head_or_spouse: {2015: true, 2021: true}
+        ssi: {2015-01: 700, 2021-09: 700, 2021-10: 700}
+      child:
+        age: {2015: 8, 2021: 8}
+        immigration_status: {2015: CITIZEN, 2021: CITIZEN}
+        is_tax_unit_dependent: {2015: true, 2021: true}
+    spm_units:
+      family:
+        members: [caretaker, child]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income: {2015-01: 0, 2021-09: 0, 2021-10: 0}
+    tax_units:
+      family: {members: [caretaker, child]}
+    households:
+      family:
+        members: [caretaker, child]
+        state_code: {2015: ME, 2021: ME}
+  output:
+    # Rule 125A, PDF page 2, starts in October 2021. The model's earlier
+    # size-two fallback gives min(363, 463 - 0) = 363.
+    me_tanf_standard_of_need: {2015-01: 463}
+    me_tanf_maximum_benefit: {2015-01: 363}
+    me_tanf_income_eligible: {2015-01: true}
+    me_tanf: {2015-01: 363}
+
+- name: Maine starts using the available child-only TANF rates in October 2021.
+  period: 2021
+  input: *historical_ssi_caretaker_household
+  output:
+    # September uses the model's size-two fallback: min(463, 563 - 0) = 463.
+    # In October, Rule 125A page 2 gives one child min(178, 214 - 0) = 178.
+    me_tanf_standard_of_need: {2021-09: 563, 2021-10: 214}
+    me_tanf_maximum_benefit: {2021-09: 463, 2021-10: 178}
+    me_tanf_income_eligible: {2021-09: true, 2021-10: true}
+    me_tanf: {2021-09: 463, 2021-10: 178}
+
+- name: Maine uses child-only TANF rates with a secondary student age 18.
+  period: 2026
+  input: &ssi_caretaker_student_household
+    people: &ssi_caretaker_student_people
+      caretaker:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+        ssi: {2026-10: 1_000}
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      student: &secondary_student
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [caretaker, child, student]
+        spm_unit_cash_assets: 0
+        me_tanf_countable_income: {2026-10: 0}
+    tax_units:
+      family: {members: [caretaker, child, student]}
+    households:
+      family:
+        members: [caretaker, child, student]
+        state_code: ME
+  output: &two_child_tanf_rates
+    # 22 M.R.S. § 3762(3)(B)(4) extends the same standards to eligible
+    # full-time secondary students ages 19 through 21.
+    # With the SSI caretaker excluded, Rule 127A page 4 gives two children
+    # a basic grant of min(509, 579 - 0) = 509.
+    me_tanf_standard_of_need: {2026-10: 579}
+    me_tanf_maximum_benefit: {2026-10: 509}
+    me_tanf_income_eligible: {2026-10: true}
+    me_tanf: {2026-10: 509}
+
+- name: Maine uses child-only TANF rates with a secondary student age 19.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 19
+  output: *two_child_tanf_rates
+
+- name: Maine uses child-only TANF rates with a secondary student age 20.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 20
+  output: *two_child_tanf_rates
+
+- name: Maine uses child-only TANF rates with a secondary student age 21.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 21
+  output: *two_child_tanf_rates
+
+- name: Maine's TANF student age extension ends after age 21.
+  period: 2026
+  input:
+    <<: *ssi_caretaker_student_household
+    people:
+      <<: *ssi_caretaker_student_people
+      student:
+        <<: *secondary_student
+        age: 22
+  output:
+    # At age 22 the model uses the two-member adult-included row.
+    # Rule 127A, PDF page 4: min(705, 805 - 0) = 705.
+    me_tanf_standard_of_need: {2026-10: 805}
+    me_tanf_maximum_benefit: {2026-10: 705}
+    me_tanf_income_eligible: {2026-10: true}
+    me_tanf: {2026-10: 705}
