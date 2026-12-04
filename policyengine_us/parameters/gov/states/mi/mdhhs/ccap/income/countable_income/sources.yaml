@@ -5,6 +5,7 @@ values:
     - self_employment_income
     - sstb_self_employment_income
     - social_security
+    - railroad_benefits_excluding_retroactive_lump_sum
     # SSI (public assistance) is not counted: State Plan FFY 2025-2027 §2.2.4.c
     # leaves "public assistance" unchecked. SSI recipients are income-waived
     # anyway (see mi_ccap_income_waived), so this never affects the income test.
@@ -35,5 +36,5 @@ metadata:
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/504.pdf#page=1
     - title: BEM 502, Income from Self-Employment (CDC countable self-employment, p.3)
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/502.pdf#page=3
-    - title: BEM 500, Income Overview, Countable Income definition (p.3; inconsequential gift floor p.9)
+    - title: "BEM 500, Income Overview #page 3,9"
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/500.pdf#page=3

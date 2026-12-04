@@ -11,9 +11,11 @@ values:
     # income.
     # NOTE: 112.110(aa) disregards a parent's disability-based Social
     # Security, Railroad Retirement and 100% VA disability payments up to the
-    # one-person SSI payment level. This list counts them in full.
+    # one-person SSI payment level. Only disability-based Social Security
+    # and 100% VA disability payments still count in full.
     - social_security
-    - railroad_benefits
+    # Illinois disregards railroad disability payments up to the individual SSI rate.
+    - il_tanf_countable_railroad_benefits
     - veterans_benefits
     - disability_benefits
     - workers_compensation
@@ -50,9 +52,9 @@ metadata:
   reference:
     # The legal code defines unearned income as income other than employment or self-employment income
     - title: Ill. Admin. Code tit. 89, § 112.100 - Unearned Income
-      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.100
+      href: https://www.ilga.gov/commission/jcar/admincode/089/089001120G01000R.html
     - title: Ill. Admin. Code tit. 89, § 112.110 - Exempt Unearned Income
-      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+      href: https://idjj.illinois.gov/content/dam/soi/en/web/idjj/documents/register-volume45-issue-29.pdf#page=419
     - title: IDHS Policy Manual, PM 08-01-07-c - Government Benefits/Private Pensions/Union Benefits
       href: https://www.dhs.state.il.us/page.aspx?item=15286
     - title: IDHS Policy Manual, PM 08-01-07-e - Contributions

@@ -16,8 +16,12 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from policyengine_core.variables.variable import QuantityType
 
+from policyengine_us.model_api import calculate_output_add, calculate_output_divide
 from policyengine_us.system import system
-from policyengine_us.tools.default_uprating import NO_DEFAULT_UPRATING_VARIABLES
+from policyengine_us.tools.default_uprating import (
+    NO_DEFAULT_UPRATING_DATED_FLOWS,
+    NO_DEFAULT_UPRATING_VARIABLES,
+)
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
@@ -349,9 +353,10 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 
 
 def test_float_dollar_inputs_have_long_run_upraters():
-    """Every float USD input should have a resolvable non-flat 2100 uprater,
-    except the stocks default_uprating.py deliberately holds at their dataset
-    value."""
+    """Require a resolvable non-flat 2100 uprater for float USD inputs.
+
+    Exempt held stocks and dated flows.
+    """
     missing = []
     unresolvable = []
     flat = []
@@ -363,7 +368,10 @@ def test_float_dollar_inputs_have_long_run_upraters():
             and variable.unit == "currency-USD"
         ):
             continue
-        if variable.name in NO_DEFAULT_UPRATING_VARIABLES:
+        if (
+            variable.name in NO_DEFAULT_UPRATING_VARIABLES
+            or variable.name in NO_DEFAULT_UPRATING_DATED_FLOWS
+        ):
             continue
 
         if variable.uprating is None:
@@ -395,6 +403,36 @@ def test_held_balances_are_unuprated_stocks():
         variable = system.variables[name]
         assert variable.uprating is None, name
         assert variable.quantity_type == QuantityType.STOCK, name
+
+
+def test_dated_flows_are_listed_with_no_uprater_and_a_calculate_output():
+    """Check exemption and variable metadata for dated flows."""
+    assert {
+        "railroad_benefits_overpayment_withheld",
+        "railroad_benefits_retroactive_lump_sum",
+        "railroad_benefits_nonretroactive_lump_sum",
+        "railroad_benefits_lump_sum_received",
+        "wy_ccap_railroad_death_benefits_used_for_expenses",
+        "dc_ccsp_nonrecurrent_railroad_benefits",
+    } <= NO_DEFAULT_UPRATING_DATED_FLOWS
+    assert not (NO_DEFAULT_UPRATING_VARIABLES & NO_DEFAULT_UPRATING_DATED_FLOWS)
+    for name in NO_DEFAULT_UPRATING_DATED_FLOWS:
+        assert name in system.variables, name
+        variable = system.variables[name]
+        assert variable.is_input_variable(), name
+        assert variable.value_type is float, name
+        assert variable.unit == "currency-USD", name
+        assert variable.uprating is None, name
+        assert variable.quantity_type == QuantityType.FLOW, name
+        assert variable.definition_period in ("month", "year"), name
+        expected_output = (
+            calculate_output_add
+            if variable.definition_period == "month"
+            else calculate_output_divide
+        )
+        assert getattr(variable.calculate_output, "__name__", None) == (
+            expected_output.__name__
+        ), name
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():

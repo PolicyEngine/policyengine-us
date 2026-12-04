@@ -75,3 +75,106 @@
     dividend_income: 1200
   output:
     nd_tanf_gross_unearned_income: 300
+
+- name: Case 9, railroad retirement benefits count as unearned income.
+  # Manual 400-19-55-20-15 lists "Railroad benefits" as countable unearned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: ND
+    railroad_benefits: 12_000
+  output:
+    nd_tanf_gross_unearned_income: 1_000
+
+- name: North Dakota TANF excludes retroactive railroad lump sums from unearned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: ND
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    nd_tanf_gross_unearned_income: 0
+
+- name: A negative railroad retroactive component does not create North Dakota TANF income.
+  period: 2026-01
+  input:
+    state_code: ND
+    railroad_benefits: 0
+    railroad_benefits_retroactive_lump_sum: -1_200
+  output:
+    nd_tanf_gross_unearned_income: 0
+
+- name: North Dakota TANF floors a negative railroad total at zero.
+  period: 2026-01
+  input:
+    state_code: ND
+    railroad_benefits: -1_200
+    railroad_benefits_retroactive_lump_sum: 0
+  output:
+    nd_tanf_gross_unearned_income: 0
+
+- name: North Dakota TANF excludes a railroad lump-sum death payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: ND
+    railroad_benefits: 255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    nd_tanf_gross_unearned_income: 0
+
+- name: A negative nonretroactive railroad lump sum adds no North Dakota TANF income.
+  period: 2026-01
+  input:
+    state_code: ND
+    railroad_benefits: 0
+    railroad_benefits_nonretroactive_lump_sum: -1_200
+  output:
+    nd_tanf_gross_unearned_income: 0
+
+- name: North Dakota TANF deducts a railroad death payment only in the year received.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 255
+          2027: 12_000
+        railroad_benefits_nonretroactive_lump_sum:
+          2026: 255
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: ND
+          2027: ND
+  output:
+    nd_tanf_gross_unearned_income:
+      2026-01: 0
+      2027-01: 1_000
+
+- name: North Dakota TANF does not project a one-time railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 255
+        railroad_benefits_nonretroactive_lump_sum:
+          2026: 255
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: ND
+          2027: ND
+  output:
+    # (255 - 255) / 12 = 0 in 2026. Uprating zero gives zero in 2027.
+    nd_tanf_gross_unearned_income:
+      2026-01: 0
+      2027-01: 0
