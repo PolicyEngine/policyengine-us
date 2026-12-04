@@ -18480,11 +18480,14 @@ candidates:
     - policyengine_us/variables/gov/ed/student_loans/standard_repayment/combined_standard_repayment_payment.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10599
+    - https://github.com/PolicyEngine/policyengine-us/pull/11696
   state: ruled
   note: combined_standard_repayment_payment adds standard_repayment_payment and parent_plus_standard_repayment_payment
-    where federal_parent_plus_loan_is_consolidated is true. This narrows the per-borrower reading in
-    us:standard-plan-minimum-per-borrower to borrowers whose loans are all under (b)(1). The 2017 and 2025 CFR editions
-    hold these two plans at 685.208(b) and (c).
+    where exactly one of federal_student_loan_is_consolidated and federal_parent_plus_loan_is_consolidated is true, so
+    the borrower's loans are under two plans. Where both are true, both loans are under (b)(2) and share one (b)(2)(ii)
+    minimum, as under (b)(1). This narrows the per-borrower reading in us:standard-plan-minimum-per-borrower to
+    borrowers whose loans are all under one of (b)(1) or (b)(2). The 2017 and 2025 CFR editions hold these two plans at
+    685.208(b) and (c).
 - id: us:standard-plan-minimum-per-borrower
   program: student-loans
   years:
