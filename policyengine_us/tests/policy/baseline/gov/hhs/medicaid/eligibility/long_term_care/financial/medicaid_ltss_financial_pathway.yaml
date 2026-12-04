@@ -1700,3 +1700,100 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false, false]
+
+- name: Case 33, Round-8 NV and SC post-admission separate-room same-facility couples (SPECIAL_INCOME) vs admission-month separate-facility couples and same-room couples (UNMODELED per 42 CFR § 435.602(a)(2)(iii)-(iv) & NV MAM E-245.2.1 p. 17).
+  period: 2026-07
+  input:
+    people:
+      nv_sep_room_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 1_800
+      nv_sep_room_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 1_800
+      nv_adm_diff_fac_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 1_800
+      nv_adm_diff_fac_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 1_800
+      sc_sep_room_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 1_800
+      sc_sep_room_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 1_800
+      sc_same_room_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      sc_same_room_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+    marital_units:
+      m_nv_sep:
+        members: [nv_sep_room_1, nv_sep_room_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_nv_adm: {members: [nv_adm_diff_fac_1, nv_adm_diff_fac_2]}
+      m_sc_sep:
+        members: [sc_sep_room_1, sc_sep_room_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_sc_same:
+        members: [sc_same_room_1, sc_same_room_2]
+        sc_medicaid_ltss_spouses_share_same_room: true
+    households:
+      h_nv:
+        members: [nv_sep_room_1, nv_sep_room_2, nv_adm_diff_fac_1, nv_adm_diff_fac_2]
+        state_code: {2026: NV}
+      h_sc:
+        members: [sc_sep_room_1, sc_sep_room_2, sc_same_room_1, sc_same_room_2]
+        state_code: {2026: SC}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+      ]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, false, false, true, true, false, false]

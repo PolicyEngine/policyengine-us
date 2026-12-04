@@ -229,13 +229,7 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
             (
-                (
-                    (state == states.NJ)
-                    | (state == states.GA)
-                    | (state == states.KY)
-                    | (state == states.NV)
-                    | (state == states.SC)
-                )
+                ((state == states.NJ) | (state == states.GA) | (state == states.KY))
                 & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                     period,
@@ -255,9 +249,28 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
             | (
+                (state == states.NV)
+                & (
+                    person.marital_unit(
+                        "nv_medicaid_ltss_spouses_share_same_room", period
+                    )
+                    | (
+                        person.marital_unit.any(is_admission_month)
+                        & (person.marital_unit.sum(institutional) == 2)
+                    )
+                )
+            )
+            | (
                 (state == states.SC)
-                & person.marital_unit.any(is_admission_month)
-                & (person.marital_unit.sum(institutional) == 2)
+                & (
+                    person.marital_unit(
+                        "sc_medicaid_ltss_spouses_share_same_room", period
+                    )
+                    | (
+                        person.marital_unit.any(is_admission_month)
+                        & (person.marital_unit.sum(institutional) == 2)
+                    )
+                )
             )
         )
         # Iowa Code § 633C.3(3): ICF/IID, specialized nursing-facility care,

@@ -23,7 +23,8 @@ class sc_medicaid_ltss_is_acute_care_only_hospital_stay(Variable):
         "home-equity bar under 42 USC 1396p(f)(1)(A)."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#f_1",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm",
+        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=4",
         "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=16",
     )
 

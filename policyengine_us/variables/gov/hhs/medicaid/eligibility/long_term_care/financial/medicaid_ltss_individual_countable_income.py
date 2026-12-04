@@ -1034,13 +1034,33 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NV)
             | (state == states.SC)
         )
+        sc_avg_raw = _recover_cents(
+            person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
+        )
+        sc_use_avg = (
+            (state == states.SC)
+            & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & (sc_avg_raw >= 0.0)
+        )
+        sc_avg_va_aa_raw = _recover_cents(
+            max_(
+                person(
+                    "sc_medicaid_ltss_continuing_averaged_va_aid_and_attendance", period
+                ),
+                0,
+            )
+        )
         va_aa_excluded = where(
-            va_aa_state,
-            np.minimum(
-                va_aa_raw,
-                np.maximum(unearned - oregon_excluded, 0.0),
+            sc_use_avg,
+            np.minimum(sc_avg_va_aa_raw, sc_avg_raw),
+            where(
+                va_aa_state,
+                np.minimum(
+                    va_aa_raw,
+                    np.maximum(unearned - oregon_excluded, 0.0),
+                ),
+                0.0,
             ),
-            0.0,
         )
         in_ssi_raw = _recover_cents(max_(person("medicaid_ltss_ssi_income", period), 0))
         ky_temp_ssi_raw = _recover_cents(
@@ -1095,16 +1115,31 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.NV)
             | (state == states.SC)
         )
-        federal_non_income_excluded = where(
-            federal_non_income_state,
-            np.minimum(
-                federal_non_income_raw,
-                np.maximum(
-                    unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
-                    0.0,
+        sc_avg_fed_non_inc_raw = _recover_cents(
+            max_(
+                person(
+                    "sc_medicaid_ltss_continuing_averaged_excluded_non_income", period
                 ),
+                0,
+            )
+        )
+        federal_non_income_excluded = where(
+            sc_use_avg,
+            np.minimum(
+                sc_avg_fed_non_inc_raw,
+                np.maximum(sc_avg_raw - va_aa_excluded, 0.0),
             ),
-            0.0,
+            where(
+                federal_non_income_state,
+                np.minimum(
+                    federal_non_income_raw,
+                    np.maximum(
+                        unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
+                        0.0,
+                    ),
+                ),
+                0.0,
+            ),
         )
         # Arizona ALTCS (§ 1115 demonstration; A.A.C. R9-28-408(B)(1); AHCCCS
         # Policy 606.KK) excludes interest and dividends from gross income and
@@ -1266,15 +1301,10 @@ class medicaid_ltss_individual_countable_income(Variable):
         # us-tn:medicaid-ltss-mandatory-withholding-above-federal-cap).
         # South Carolina Reg. 126-365(H)(4): for continuing beneficiaries with
         # variable income, allow callers to pass the state-budgeted monthly
-        # average gross income instead of raw single-month receipts.
-        sc_avg_raw = _recover_cents(
-            person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
-        )
-        sc_use_avg = (
-            (state == states.SC)
-            & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
-            & (sc_avg_raw >= 0.0)
-        )
+        # average gross income instead of raw single-month receipts (deducting
+        # only averaged exclusions via
+        # sc_medicaid_ltss_continuing_averaged_va_aid_and_attendance /
+        # sc_medicaid_ltss_continuing_averaged_excluded_non_income above).
         sc_qit_dep = np.minimum(
             np.maximum(
                 _recover_cents(
@@ -1326,7 +1356,8 @@ class medicaid_ltss_individual_countable_income(Variable):
             where(sc_hosp_no_qit, sc_avg_raw, np.maximum(sc_avg_raw - sc_qit_dep, 0.0)),
             gross,
         )
-        # Iowa Code § 633C.3(2)(a)-(b) and Iowa HHS Employee Manual 8-I p. 46:
+        # Iowa Code § 633C.3(2)(a)-(b) and Iowa HHS Employee Manual 8-I
+        # printed p. 49 (PDF p. 20):
         # when an Iowa MAIT breaches the strict 125% ceiling, all current-month
         # trust receipts (deposited income plus retained and distributed trust
         # earnings under § 633C.1(12)) must be paid or made available to the
@@ -1764,21 +1795,52 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        nv_separate = where(
+        nv_raw_separate = where(
             state == states.NV,
-            np.minimum(
-                _recover_cents(
-                    max_(person("medicaid_ltss_applicant_separate_income", period), 0)
-                ),
-                non_de_budget,
+            _recover_cents(
+                max_(person("medicaid_ltss_applicant_separate_income", period), 0)
             ),
             0.0,
         )
+        # Nevada QITs are unearned-only (NV MAM F-520.6(a)(2), F-530); when an
+        # applicant deposits unearned income into a valid QIT and holds
+        # separate unearned income (NRS 123.130, NV State Plan Supplement 14),
+        # deduct the valid QIT deposit from the applicant's separate income
+        # first before reducing the community pool so separate-income trust
+        # funding is not misattributed to community wages.
+        nv_valid_qit_dep = where(
+            (state == states.NV)
+            & (person("medicaid_ltss_earned_income_deposited_to_qit", period) <= 0),
+            np.maximum(
+                _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        ),
+                        0,
+                    )
+                )
+                - _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                ),
+                0.0,
+            ),
+            0.0,
+        )
+        nv_separate = np.minimum(
+            np.maximum(nv_raw_separate - nv_valid_qit_dep, 0.0),
+            non_de_budget,
+        )
         nv_community = np.maximum(non_de_budget - nv_separate, 0.0)
         nv_name_on_check = non_de_budget + nv_spouse_made_available
-        nv_equal_division = np.minimum(
-            nv_separate + (nv_community + cs_income) / 2.0 + nv_spouse_made_available,
-            non_de_budget + cs_income,
+        nv_equal_division = (
+            nv_separate + (nv_community + cs_income) / 2.0 + nv_spouse_made_available
         )
         non_de_budget = where(
             state == states.NV,

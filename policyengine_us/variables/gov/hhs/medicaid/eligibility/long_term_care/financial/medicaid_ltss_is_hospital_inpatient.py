@@ -39,6 +39,9 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2137/",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=53",
+        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=4",
+        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=16",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm",
     )
 
     def formula(person, period, parameters):
