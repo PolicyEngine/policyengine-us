@@ -2355,6 +2355,18 @@ programs:
     variable: ca_fera
     parameter_prefix: gov.states.ca.cpuc.fera
 
+  - id: ga_power_iqd
+    name: Georgia Power Income-Qualified Discount
+    full_name: Georgia Power Income-Qualified Discount (Rider Schedule IQD-1)
+    category: Energy
+    agency: State
+    status: partial
+    coverage: GA
+    variable: ga_power_iqd
+    parameter_prefix: gov.states.ga.psc.iqd
+    verified_years: "2024-2026"
+    notes: Monthly electric bill credit for Georgia Power customers, from the May 2024 billing month.
+
   - id: hi_tdi
     name: Hawaii Temporary Disability Insurance
     full_name: Hawaii Temporary Disability Insurance employee contribution
