@@ -561,6 +561,9 @@ class medicaid_ltss_financial_pathway(Variable):
         # (no Miller Trust).
         ci_override = person("medicaid_ltss_countable_income_override", period)
         ci_override_res = person(
+            "medicaid_ltss_countable_income_override_precision_residual", period
+        )
+        ci_direct_res = person(
             "medicaid_ltss_countable_income_precision_residual", period
         )
         pathway_income64 = np.where(
@@ -591,9 +594,9 @@ class medicaid_ltss_financial_pathway(Variable):
             direct_ci = np.asarray(
                 person("medicaid_ltss_countable_income", period), dtype=np.float32
             ).astype(np.float64)
-            if ci_direct_input and not ci_reformed_path:
+            if ci_direct_input:
                 direct_ci = direct_ci + np.asarray(
-                    ci_override_res, dtype=np.float32
+                    ci_direct_res, dtype=np.float32
                 ).astype(np.float64)
             if ci_reformed_path:
                 pathway_income64 = direct_ci
@@ -617,26 +620,19 @@ class medicaid_ltss_financial_pathway(Variable):
         # assigned when only birth year is known).
         va_fc_under_21 = np.zeros_like(aged_blind_disabled, dtype=bool)
         if np.any(state == states.VA):
-            va_sim = getattr(person, "simulation", None)
-            va_bn = getattr(va_sim, "branch_name", "default")
-            va_has_age_input = False
-            va_has_by_input = False
-            if va_sim is not None:
-                age_h = person.get_holder("age")
-                va_has_age_input = age_h is not None and (
-                    period.this_year in set(age_h.get_input_periods(branch_name=va_bn))
-                )
-                if "birth_year" in va_sim.tax_benefit_system.variables:
-                    by_h = person.get_holder("birth_year")
-                    va_has_by_input = by_h is not None and (
-                        period.this_year
-                        in set(by_h.get_input_periods(branch_name=va_bn))
-                    )
             va_age = person("age", period.this_year)
+            va_has_age_input = np.asarray(
+                person("medicaid_ltss_age_explicit_marker", period.this_year),
+                dtype=bool,
+            )
+            va_by_exp = np.asarray(
+                person("medicaid_ltss_birth_year_explicit_marker", period.this_year),
+                dtype=bool,
+            )
             va_has_by_row = np.zeros_like(aged_blind_disabled, dtype=bool)
-            if va_has_by_input:
+            if np.any(va_by_exp):
                 va_by = person("birth_year", period.this_year)
-                va_has_by_row = va_by > 0
+                va_has_by_row = va_by_exp & (va_by > 0)
                 va_age = np.where(va_has_by_row, period.start.year - va_by, va_age)
             va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_row
             va_bm = person("social_security_birth_month", period.this_year)

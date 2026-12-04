@@ -92,6 +92,9 @@ class is_medicaid_ltss_income_eligible(Variable):
         income = person("medicaid_ltss_countable_income", period)
         ci_override = person("medicaid_ltss_countable_income_override", period)
         ci_override_res = person(
+            "medicaid_ltss_countable_income_override_precision_residual", period
+        )
+        ci_direct_res = person(
             "medicaid_ltss_countable_income_precision_residual", period
         )
         # The special income limit is zero outside the modeled states and
@@ -118,11 +121,38 @@ class is_medicaid_ltss_income_eligible(Variable):
             res64 = np.asarray(residual, dtype=np.float32).astype(np.float64)
             return np.where(res64 != 0.0, val64 + res64, _recover_cents(values))
 
-        income_cents = np.where(
-            ci_override >= 0,
-            _with_residual64(ci_override, ci_override_res),
-            _recover_cents(income),
+        si_branch = getattr(person.simulation, "branch_name", "default")
+        si_countable_h = (
+            person.get_holder("medicaid_ltss_countable_income")
+            if getattr(person, "simulation", None) is not None
+            else None
         )
+        ci_direct_input_si = (
+            si_countable_h is not None
+            and period in si_countable_h.get_input_periods(branch_name=si_branch)
+        )
+        ci_reformed_si = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            ci_reformed_si = _is_var_reformed(
+                person.simulation.tax_benefit_system,
+                "medicaid_ltss_countable_income",
+                period_obj=period,
+            )
+        direct_income_cents = (
+            _with_residual64(income, ci_direct_res)
+            if ci_direct_input_si
+            else _recover_cents(income)
+        )
+        if ci_reformed_si:
+            income_cents = direct_income_cents
+        else:
+            income_cents = np.where(
+                ci_override >= 0,
+                _with_residual64(ci_override, ci_override_res),
+                direct_income_cents,
+            )
         limit_cents = _recover_cents(special_income_limit)
         ms_valid_non_hospital_income_trust = (
             (state == states.MS)
@@ -177,18 +207,14 @@ class is_medicaid_ltss_income_eligible(Variable):
             the month age N is attained; age N is attained the day before the Nth birthday)."""
             yr_t = p_target.this_year
             base_age = person("age", yr_t)
-            sim_a = getattr(person, "simulation", None)
+            by_exp_t = np.asarray(
+                person("medicaid_ltss_birth_year_explicit_marker", yr_t), dtype=bool
+            )
             has_by_row = np.zeros_like(base_age, dtype=bool)
-            if sim_a is not None and "birth_year" in sim_a.tax_benefit_system.variables:
-                by_h = person.get_holder("birth_year")
-                if by_h is not None and (
-                    yr_t in set(by_h.get_input_periods(branch_name=branch_name))
-                ):
-                    by_v = person("birth_year", yr_t)
-                    has_by_row = by_v > 0
-                    base_age = np.where(
-                        has_by_row, p_target.start.year - by_v, base_age
-                    )
+            if np.any(by_exp_t):
+                by_v = person("birth_year", yr_t)
+                has_by_row = by_exp_t & (by_v > 0)
+                base_age = np.where(has_by_row, p_target.start.year - by_v, base_age)
             bm_v = person("social_security_birth_month", yr_t)
             bd_v = person("social_security_birth_day", yr_t)
             has_bm = (bm_v > 0) | has_by_row
@@ -209,11 +235,19 @@ class is_medicaid_ltss_income_eligible(Variable):
                 "medicaid_ltss_gross_earned_income_override_precision_residual",
                 target_period,
             )
+            ge_direct_res = person(
+                "medicaid_ltss_gross_earned_income_precision_residual",
+                target_period,
+            )
             dir_u = person(
                 "medicaid_ltss_gross_unearned_income_override", target_period
             )
             dir_u_res = person(
                 "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                target_period,
+            )
+            gu_direct_res = person(
+                "medicaid_ltss_gross_unearned_income_precision_residual",
                 target_period,
             )
             rep_e_res = person(
@@ -234,16 +268,41 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if getattr(person, "simulation", None) is not None
                 else None
             )
-            has_direct_e = (dir_e >= 0) | (
-                ge_h is not None
-                and target_period in ge_h.get_input_periods(branch_name=branch_name)
+            ge_reformed = False
+            gu_reformed = False
+            if getattr(person, "simulation", None) is not None:
+                from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+                ge_reformed = _is_var_reformed(
+                    person.simulation.tax_benefit_system,
+                    "medicaid_ltss_gross_earned_income",
+                    period_obj=target_period,
+                )
+                gu_reformed = _is_var_reformed(
+                    person.simulation.tax_benefit_system,
+                    "medicaid_ltss_gross_unearned_income",
+                    period_obj=target_period,
+                )
+            ge_direct_in = ge_h is not None and target_period in ge_h.get_input_periods(
+                branch_name=branch_name
             )
-            has_direct_u = (dir_u >= 0) | (
-                gu_h is not None
-                and target_period in gu_h.get_input_periods(branch_name=branch_name)
+            gu_direct_in = gu_h is not None and target_period in gu_h.get_input_periods(
+                branch_name=branch_name
             )
-            eff_e_res = np.where(has_direct_e, dir_e_res, rep_e_res)
-            eff_u_res = np.where(has_direct_u, dir_u_res, rep_u_res)
+            use_ov_e = (dir_e >= 0) & (not ge_reformed)
+            use_ov_u = (dir_u >= 0) & (not gu_reformed)
+            has_direct_e = use_ov_e | ge_direct_in
+            has_direct_u = use_ov_u | gu_direct_in
+            eff_e_res = np.where(
+                use_ov_e,
+                dir_e_res,
+                np.where(ge_direct_in, ge_direct_res, rep_e_res),
+            )
+            eff_u_res = np.where(
+                use_ov_u,
+                dir_u_res,
+                np.where(gu_direct_in, gu_direct_res, rep_u_res),
+            )
             qit_e = person("medicaid_ltss_qit_adjusted_earned_income", target_period)
             qit_u = person("medicaid_ltss_qit_adjusted_unearned_income", target_period)
             rep_e_val = person(
@@ -255,7 +314,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             src_e_f32 = np.where(
                 has_direct_e,
                 np.where(
-                    dir_e >= 0,
+                    use_ov_e,
                     np.asarray(dir_e, dtype=np.float32),
                     np.asarray(
                         person("medicaid_ltss_gross_earned_income", target_period),
@@ -267,7 +326,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             src_u_f32 = np.where(
                 has_direct_u,
                 np.where(
-                    dir_u >= 0,
+                    use_ov_u,
                     np.asarray(dir_u, dtype=np.float32),
                     np.asarray(
                         person("medicaid_ltss_gross_unearned_income", target_period),
@@ -306,13 +365,19 @@ class is_medicaid_ltss_income_eligible(Variable):
 
             qit_e_unmod = _is_unmodified_baseline(
                 "medicaid_ltss_qit_adjusted_earned_income", target_period
-            ) and _is_unmodified_baseline(
-                "medicaid_ltss_gross_earned_income", target_period
+            ) and (
+                ge_direct_in
+                or _is_unmodified_baseline(
+                    "medicaid_ltss_gross_earned_income", target_period
+                )
             )
             qit_u_unmod = _is_unmodified_baseline(
                 "medicaid_ltss_qit_adjusted_unearned_income", target_period
-            ) and _is_unmodified_baseline(
-                "medicaid_ltss_gross_unearned_income", target_period
+            ) and (
+                gu_direct_in
+                or _is_unmodified_baseline(
+                    "medicaid_ltss_gross_unearned_income", target_period
+                )
             )
             qit_e_matches_src = qit_e_unmod & (
                 np.asarray(qit_e, dtype=np.float32) == src_e_f32
@@ -426,7 +491,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 ):
                     in_elig_cur = in_elig_cur | in_budget_mask
                 cur_stu_age = _ssa_month_age(target_period)
-                # Under 20 CFR § 416.1861(a)(1) and VA DMAS M05 p. 60, ordinary
+                # Under 20 CFR § 416.1861(a)(2) and VA DMAS M05 p. 60, ordinary
                 # school attendance qualifies starting in grade 7 (age >= 12),
                 # NOT elementary school; younger students in grade 7+ must pass
                 # explicit medicaid_ltss_is_ssi_regularly_attending_student.
@@ -505,11 +570,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ),
                             dtype=bool,
                         )
-                        if (
-                            prev_p not in prior_elig_in_ps
-                            and prev_p.this_year not in prior_elig_in_ps
-                        ):
-                            prev_in_elig = prev_in_elig | (prev_reg_exp & prev_reg)
+                        prev_elig_exp = np.asarray(
+                            person(
+                                "medicaid_ltss_prior_month_student_exclusion_eligible_explicit_marker",
+                                prev_p,
+                            ),
+                            dtype=bool,
+                        )
+                        prev_in_elig = prev_in_elig | (
+                            ~prev_elig_exp & prev_reg_exp & prev_reg
+                        )
                         if prev_p in ssi_input_ps:
                             prev_in_elig = prev_in_elig | (person("ssi", prev_p) > 0)
                         elif prev_p.this_year in ssi_input_ps:
@@ -625,6 +695,10 @@ class is_medicaid_ltss_income_eligible(Variable):
 
             ov_t = person("medicaid_ltss_countable_income_override", target_period)
             ov_res_t = person(
+                "medicaid_ltss_countable_income_override_precision_residual",
+                target_period,
+            )
+            direct_ci_res_t = person(
                 "medicaid_ltss_countable_income_precision_residual", target_period
             )
             has_ov = ov_t >= 0
@@ -660,7 +734,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             if ci_reformed_t:
                 raw_inc_t = person("medicaid_ltss_countable_income", target_period)
                 inc_t = (
-                    _with_residual64(raw_inc_t, ov_res_t)
+                    _with_residual64(raw_inc_t, direct_ci_res_t)
                     if direct_holder_override
                     else _recover_cents(raw_inc_t)
                 )
@@ -673,7 +747,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
             elif direct_holder_override:
                 raw_inc_t = person("medicaid_ltss_countable_income", target_period)
-                inc_t = _with_residual64(raw_inc_t, ov_res_t)
+                inc_t = _with_residual64(raw_inc_t, direct_ci_res_t)
                 per_person_direct = no_gross & (inc_t > 0.0)
                 abd_mn_ci = np.where(
                     per_person_direct,
