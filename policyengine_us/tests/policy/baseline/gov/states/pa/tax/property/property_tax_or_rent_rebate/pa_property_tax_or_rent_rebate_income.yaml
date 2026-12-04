@@ -384,21 +384,26 @@
     adjusted_gross_income: 20_000
     pa_property_tax_or_rent_rebate_income: 20_000
 
-- name: Case 16, the claimant's cash public assistance counts.
+- name: Case 16, a State Blind Pension claimant's cash relief counts.
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 65
+        is_blind: true
         ssi: 0
         pa_ssp: 0
-        taxable_private_pension_income: 10_000
+        taxable_private_pension_income: 3_000
         # Pennsylvania's General Assistance cash ended on August 1, 2019 (Act
         # 12 of 2019, Human Services Code 403.2(a)). Here general_assistance
-        # stands for other reported cash relief, such as State Blind Pension
-        # or Refugee Cash Assistance.
-        general_assistance: 2_400
+        # stands for the State Blind Pension, cash relief the claimant reports
+        # on line 11d. 55 Pa. Code 451.4(b) pays 100 a month when annual net
+        # income is 3,060 or less, and nothing once income plus the pension
+        # passes 4,260 a year. With 3,000 of private pension income, the State
+        # Blind Pension is 12 * 100 = 1,200, and 3,000 + 1,200 = 4,200 stays
+        # under 4,260.
+        general_assistance: 1_200
     tax_units:
       tax_unit:
         members: [person1]
@@ -407,9 +412,9 @@
         members: [person1]
         state_code: PA
   output:
-    # Line 6: pension 10,000. Line 11d: cash public assistance 2,400.
-    # Total 12,400.
-    pa_property_tax_or_rent_rebate_income: 12_400
+    # Line 6: pension 3,000. Line 11d: cash public assistance 1,200.
+    # Total 4,200.
+    pa_property_tax_or_rent_rebate_income: 4_200
 
 - name: Case 17, the claimant's share of TANF counts and the children's share does not.
   period: 2025
@@ -502,6 +507,8 @@
         ssi: 0
         pa_ssp: 0
         employment_income: 3_000
+        # Deliberately inconsistent inputs: a deferral comes out of pay, so it
+        # cannot exceed wages. A 5,000 deferral on 3,000 of wages tests the cap.
         traditional_401k_contributions: 5_000
     tax_units:
       tax_unit:
