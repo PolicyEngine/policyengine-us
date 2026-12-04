@@ -171,7 +171,9 @@ class medicaid_ltss_assistance_unit_size(Variable):
                 rounded = np.round(arr64, 2)
                 half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
                 return np.where(
-                    np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64
+                    (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                    rounded,
+                    arr64,
                 )
 
             ssi_excl = parameters(period).gov.ssa.ssi.income.exclusions

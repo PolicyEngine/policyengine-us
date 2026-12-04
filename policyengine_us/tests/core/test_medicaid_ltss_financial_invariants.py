@@ -448,7 +448,10 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
         ia_invalid_qit = person["state"] == "IA" and total_pre_qit >= round(
             float(ia_mait_ceiling), 2
         )
-        invalid_all_income_qit = or_invalid_qit or ok_invalid_qit or ia_invalid_qit
+        nv_invalid_qit = person["state"] == "NV" and person["earned_qit"] > 0
+        invalid_all_income_qit = (
+            or_invalid_qit or ok_invalid_qit or ia_invalid_qit or nv_invalid_qit
+        )
         earned_qit = (
             person["earned_qit"]
             if (

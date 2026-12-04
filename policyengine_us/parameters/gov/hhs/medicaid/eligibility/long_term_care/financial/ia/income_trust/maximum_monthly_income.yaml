@@ -1,13 +1,13 @@
-description: Iowa Medical Assistance Income Trust (MAIT) strict upper monthly gross income ceiling (125% of the statewide average private-pay nursing facility cost; monthly income must be strictly less than this ceiling under Iowa Code § 633C.3(1)-(2)).
+description: Iowa Medical Assistance Income Trust (MAIT) strict upper monthly gross income ceiling for ordinary nursing-facility care (125% of the statewide average monthly private-pay nursing facility cost; monthly income must be strictly less than this ceiling under Iowa Code § 633C.3(1)-(2) and Iowa HHS Employee Manual 8-E, p. 17).
 values:
-  2026-01-01: 12128.4625
-  2026-07-01: 12298.70
+  2026-01-01: 11713.75
+  2026-07-01: 12002.50
 metadata:
   unit: currency-USD
   period: month
   label: Iowa Medicaid LTSS Medical Assistance Income Trust maximum monthly income
   reference:
     - title: Iowa Code § 633C.3(1)-(2) (Disposition of medical assistance income trusts)
-      href: https://www.legis.iowa.gov/docs/code/633C.3.pdf
-    - title: Iowa HHS Statewide Average Cost of Nursing Facility Services (FY2026 $9,702.77; FY2027 $9,838.96)
-      href: https://hhs.iowa.gov/medicaid/medicaid-policies/long-term-services-and-supports-ltss
+      href: https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf
+    - title: Iowa HHS Employee Manual 8-E (MAIT Ordinary NF Ceiling $11,713.75 Jan-Jun 2026; $12,002.50 eff. July 1, 2026), p. 17
+      href: https://hhs.iowa.gov/media/18990/download#page=17

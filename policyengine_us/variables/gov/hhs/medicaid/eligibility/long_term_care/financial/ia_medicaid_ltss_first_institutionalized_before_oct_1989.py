@@ -11,14 +11,14 @@ class ia_medicaid_ltss_first_institutionalized_before_oct_1989(Variable):
         "Indicates that a married Iowa institutional Medicaid applicant's "
         "continuous period of institutionalization began prior to September "
         "30, 1989. Under 42 USC 1396r-5 effective-date rules and Iowa Admin. "
-        "Code r. 441-75.5(3), modern spousal-impoverishment combined-resource "
+        "Code r. 441-75.82(4)(b) (current 2026 IAC Ch. 75), modern spousal-impoverishment combined-resource "
         "attribution and CSRA rules do not apply; only the applicant's own "
         "countable resources are tested against the $2,000 individual limit. "
         "Defaults to False each month."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm",
-        "https://www.law.cornell.edu/regulations/iowa/Iowa-Admin-Code-r-441-75.5",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
     )
 
     def formula(person, period, parameters):

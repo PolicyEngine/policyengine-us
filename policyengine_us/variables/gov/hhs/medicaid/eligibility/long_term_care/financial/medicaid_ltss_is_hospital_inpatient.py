@@ -22,7 +22,12 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "screen. Idaho restricts its 300% long-term care pathway to "
         "nursing facilities and ICF/IIDs and does not begin the 30-day "
         "period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
-        "hospital stays fail closed as UNMODELED."
+        "hospital stays fail closed as UNMODELED. For South Carolina, "
+        "acute-care hospital inpatients are exempt from the LTSS home-equity "
+        "bar and ineligible for a QIT (SC MPPM 304.19.01), whereas hospital "
+        "swing-bed nursing-facility services remain LTSS subject to the "
+        "home-equity bar (SC Nursing Facility Manual p. 14) so callers must "
+        "pass False for swing-bed nursing services."
     )
     reference = (
         "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=101",

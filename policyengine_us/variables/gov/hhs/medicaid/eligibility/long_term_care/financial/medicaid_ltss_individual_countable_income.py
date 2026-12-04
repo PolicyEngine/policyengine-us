@@ -742,6 +742,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             hospital_no_qit_u = (
                 (state == states.TN) | (state == states.MS) | (state == states.SC)
             ) & person("medicaid_ltss_is_hospital_inpatient", period)
+            nv_mixed_earned_qit_invalid = (state == states.NV) & (
+                person("medicaid_ltss_earned_income_deposited_to_qit", period) > 0
+            )
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
@@ -749,6 +752,7 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | person("ok_medicaid_ltss_income_trust_invalid", period)
                 | person("ia_medicaid_ltss_mait_invalid", period)
                 | hospital_no_qit_u
+                | nv_mixed_earned_qit_invalid
                 | (state == states.WA)
             )
             unearned = where(
@@ -1246,21 +1250,105 @@ class medicaid_ltss_individual_countable_income(Variable):
         # 20 CFR 416.1123(b)(2), and approved SPA TN-21-0010 p. 124 (gross
         # income includes tax withholding; see
         # us-tn:medicaid-ltss-mandatory-withholding-above-federal-cap).
-        non_de_budget = (
+        # South Carolina Reg. 126-365(H)(4): for continuing beneficiaries with
+        # variable income, allow callers to pass the state-budgeted monthly
+        # average gross income instead of raw single-month receipts.
+        sc_avg_raw = _recover_cents(
+            person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
+        )
+        sc_use_avg = (
+            (state == states.SC)
+            & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & (sc_avg_raw >= 0.0)
+        )
+        sc_qit_dep = np.minimum(
             np.maximum(
-                gross
-                - washington_excluded
-                - texas_excluded
-                - florida_excluded
-                - colorado_excluded
-                - oregon_excluded
-                - va_aa_excluded
-                - in_ssi_excluded
-                - ar_ltci_excluded
-                - federal_non_income_excluded
-                - az_interest_div_excluded
-                - ak_collection_excluded,
+                _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_unearned_income_deposited_to_qit", period
+                        ),
+                        0,
+                    )
+                )
+                - _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                ),
                 0.0,
+            ),
+            sc_avg_raw,
+        )
+        sc_hosp_no_qit = (state == states.SC) & person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        )
+        effective_gross = where(
+            sc_use_avg,
+            where(sc_hosp_no_qit, sc_avg_raw, np.maximum(sc_avg_raw - sc_qit_dep, 0.0)),
+            gross,
+        )
+        # Iowa HHS Employee Manual 8-E p. 22: when an above-ceiling MAIT pays
+        # out the deposited pension minus authorized trust fees, count the
+        # distribution once instead of double-counting both the unexcluded
+        # deposit and the returned payout.
+        ia_mait_invalid = (state == states.IA) & person(
+            "ia_medicaid_ltss_mait_invalid", period
+        )
+        ia_total_qit_dep = np.maximum(
+            _recover_cents(
+                max_(
+                    person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0
+                )
+            )
+            - _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_exempt_unearned_income_deposited_to_qit", period
+                    ),
+                    0,
+                )
+            ),
+            0.0,
+        ) + np.maximum(
+            _recover_cents(
+                max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)
+            )
+            - _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_exempt_earned_income_deposited_to_qit", period
+                    ),
+                    0,
+                )
+            ),
+            0.0,
+        )
+        ia_avoid_double_count = ia_mait_invalid & (sd_ak_qit_distributions > 0.0)
+        base_after_exclusions = np.maximum(
+            effective_gross
+            - washington_excluded
+            - texas_excluded
+            - florida_excluded
+            - colorado_excluded
+            - oregon_excluded
+            - va_aa_excluded
+            - in_ssi_excluded
+            - ar_ltci_excluded
+            - federal_non_income_excluded
+            - az_interest_div_excluded
+            - ak_collection_excluded,
+            0.0,
+        )
+        non_de_budget = (
+            where(
+                ia_avoid_double_count,
+                np.maximum(base_after_exclusions - ia_total_qit_dep, 0.0),
+                base_after_exclusions,
             )
             + az_trust_distributions
             + sd_ak_qit_distributions
@@ -1552,20 +1640,27 @@ class medicaid_ltss_individual_countable_income(Variable):
             np.minimum(non_de_budget, cp_post_qit),
             non_de_budget,
         )
-        # Nevada Equal Division of Income (NV MAM F-110.1(d)): compare
-        # name-on-check gross countable income to the 300% institutional limit
-        # first; if it exceeds the limit and the applicant is married with
-        # spouse community income explicitly supplied (>= 0), fall back to
-        # equal division (one-half of combined gross community income plus
-        # separate income, minus valid unearned Miller Trust deposit, plus any
-        # countable QIT distributions).
-        nv_cp_budget = cp_post_qit + sd_ak_qit_distributions
+        # Nevada Equal Division of Income (NV MAM F-110.1(d), E-210.3, and
+        # Appendix F worksheet): compare name-on-check countable gross income
+        # to the 300% institutional limit first; if it exceeds the limit and
+        # the spouses live apart due to institutionalization (community spouse
+        # or separate facilities) with spouse countable income supplied (>= 0),
+        # fall back to equal division of combined countable gross marital
+        # income (applying countable-income and QIT rules before halving).
+        nv_living_apart = married_individual & (
+            has_cs
+            | ~person.marital_unit(
+                "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                period,
+            )
+        )
+        nv_equal_division = (non_de_budget + cs_income) / 2.0
         non_de_budget = where(
             (state == states.NV)
-            & married_individual
+            & nv_living_apart
             & has_cs_income
             & (np.round(non_de_budget, 6) > nv_sil),
-            np.minimum(non_de_budget, nv_cp_budget),
+            np.minimum(non_de_budget, nv_equal_division),
             non_de_budget,
         )
         return where(

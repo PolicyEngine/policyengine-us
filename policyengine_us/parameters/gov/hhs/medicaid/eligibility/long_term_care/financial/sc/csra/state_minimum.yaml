@@ -6,6 +6,8 @@ metadata:
   period: month
   label: South Carolina Medicaid LTSS CSRA state minimum
   reference:
+    - title: Approved South Carolina Medicaid State Plan Amendment SC-25-0011, p. 10 ($66,480 state spousal resource standard)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/SC-25-0011.pdf#page=10
     - title: South Carolina DHHS Medicaid Policy and Procedures Manual §§ 304.14 and 304.15.02B (Eff. 01/01/26)
       href: https://msp.scdhhs.gov/mppm/
     - title: 42 U.S.C. § 1396r-5(f)(2)(A)

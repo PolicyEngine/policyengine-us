@@ -259,6 +259,12 @@ class medicaid_ltss_csra(Variable):
         onset = start_year * 100 + start_month
         # WAC 182-513-1355(2)(a), (3)(a), and (3)(b). Both statutory
         # boundaries are the first day of the month, so year/month suffices.
+        nv_prior_award = person("nv_medicaid_ltss_prior_csra_award", period)
+        nv_allowance = where(
+            ~is_initial & (nv_prior_award >= 0),
+            nv_prior_award,
+            p.federal.csra.maximum,
+        )
         allowance = select(
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
@@ -271,7 +277,8 @@ class medicaid_ltss_csra(Variable):
                 | ia_pre_1989
                 | nv_pre_1989
                 | sc_pre_1989,
-                florida | georgia | alaska | mississippi | nevada,
+                florida | georgia | alaska | mississippi,
+                nevada,
                 colorado,
             ],
             [
@@ -279,6 +286,7 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                nv_allowance,
                 colorado_allowance,
             ],
             default=modern,
