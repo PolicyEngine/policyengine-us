@@ -23824,7 +23824,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/rate.yaml
     - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_sanction_rate.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11750
   state: unreviewed
   note: The regulation predates Chapter 457 of 2020 and has not been amended. The administering agency applies the
     statute. Before July 2021 the model makes the entire unit ineligible, as the regulation provides.
