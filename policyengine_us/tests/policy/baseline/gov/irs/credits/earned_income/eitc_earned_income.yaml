@@ -538,3 +538,89 @@
     adjusted_gross_income: 30_000
     # One child, 2024 joint: $4,213 - 15.98% x ($30,000 - $29,640) = $4,155.47.
     eitc: 4_155.47
+
+- name: Live-in Medicaid waiver pay is excluded from AGI and not earned income without the election, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        qualified_medicaid_waiver_payments: 20_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # IRS Notice 2014-7: excludable difficulty of care payments (IRC 131).
+    adjusted_gross_income: 0
+    eitc_elected_medicaid_waiver_payments: [0, 0]
+    eitc_earned_income: 0
+    eitc: 0
+    refundable_ctc: 0
+
+- name: Electing to count excluded Medicaid waiver pay as earned income raises the EITC and ACTC, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # The election changes earned income only; AGI stays $0.
+    adjusted_gross_income: 0
+    eitc_elected_medicaid_waiver_payments: [20_000, 0]
+    eitc_earned_income: 20_000
+    # One child, 2024: 34% x $20,000 = $6,800, capped at $4,213. The greater
+    # of AGI and earned income, $20,000, is below the $22,720 phase-out start.
+    eitc: 4_213
+    # ACTC: 15% x ($20,000 - $2,500) = $2,625, capped at $1,700 per child.
+    refundable_ctc: 1_700
+
+- name: Joint filers can make different Medicaid waiver pay elections, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        qualified_medicaid_waiver_payments: 10_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+      spouse:
+        age: 30
+        qualified_medicaid_waiver_payments: 8_000
+        elects_medicaid_waiver_payments_in_earned_income: false
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    adjusted_gross_income: 0
+    # Only the head's $10,000 counts.
+    eitc_earned_income: 10_000
+    # One child, 2024: 34% x $10,000 = $3,400 (below the $4,213 maximum).
+    eitc: 3_400
+    # ACTC: 15% x ($10,000 - $2,500) = $1,125 (below $1,700).
+    refundable_ctc: 1_125

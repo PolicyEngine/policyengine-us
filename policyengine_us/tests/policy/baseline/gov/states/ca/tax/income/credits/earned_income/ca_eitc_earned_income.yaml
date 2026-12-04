@@ -225,3 +225,101 @@
     eitc_earned_income: 8000
     filer_adjusted_earnings: 8000
     ca_eitc_earned_income: 8000
+
+- name: Live-in IHSS pay stays out of California AGI and CalEITC earnings without an election
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        qualified_medicaid_waiver_payments: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    # Excluded from federal AGI (IRS Notice 2014-7), which California starts from.
+    adjusted_gross_income: 0
+    ca_agi: 0
+    ca_elects_medicaid_waiver_payments_in_earned_income: false
+    ca_eitc_earned_income: 0
+
+- name: California follows the federal IHSS earned income election by default
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    ca_agi: 0
+    ca_elects_medicaid_waiver_payments_in_earned_income: true
+    eitc_earned_income: 20_000
+    # FTB 3514 line 13 includes the payments; line 14 is left blank.
+    ca_eitc_earned_income: 20_000
+
+- name: The California IHSS election can differ from the federal election
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+        ca_elects_medicaid_waiver_payments_in_earned_income: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    eitc_earned_income: 20_000
+    # FTB 3514 line 14 subtracts the $20,000 included on line 13.
+    ca_eitc_earned_income: 0
+
+- name: Each California spouse makes their own IHSS election, alongside wages
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        qualified_medicaid_waiver_payments: 10_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+        ca_elects_medicaid_waiver_payments_in_earned_income: false
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 5_000
+        qualified_medicaid_waiver_payments: 6_000
+        ca_elects_medicaid_waiver_payments_in_earned_income: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: CA
+  output:
+    adjusted_gross_income: 5_000
+    # Federal: spouse's $5,000 wages + head's elected $10,000.
+    eitc_earned_income: 15_000
+    # California: spouse's $5,000 wages + spouse's elected $6,000.
+    ca_eitc_earned_income: 11_000
