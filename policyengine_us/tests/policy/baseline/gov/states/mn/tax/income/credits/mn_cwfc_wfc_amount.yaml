@@ -1,0 +1,103 @@
+- name: Case 1, earnings below the 2025 phase-in cap with no qualifying older children.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: true
+        eitc_earned_income: 5_000
+        mn_cwfc_qualifying_older_children: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Schedule M1CWFC lines 3-6: 4% x 5,000 = 200; line 5 is 0.
+    mn_cwfc_wfc_amount: 200
+
+- name: Case 2, earnings exactly at the 2025 phase-in cap with one qualifying older child.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: true
+        eitc_earned_income: 9_480
+        mn_cwfc_qualifying_older_children: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # 4% x 9,480 = 379.20, plus 1,000 for one qualifying older child.
+    mn_cwfc_wfc_amount: 1_379.20
+
+- name: Case 3, earnings above the 2025 phase-in cap with two qualifying older children.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: true
+        eitc_earned_income: 20_000
+        mn_cwfc_qualifying_older_children: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Line 3 caps earnings at 9,480: 4% x 9,480 = 379.20, plus 2,270.
+    mn_cwfc_wfc_amount: 2_649.20
+
+- name: Case 4, no earned income with four qualifying older children gets the three-or-more amount.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: true
+        eitc_earned_income: 0
+        mn_cwfc_qualifying_older_children: 4
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Line 4 is 0; line 5 is 2,710 for three or more qualifying older children.
+    mn_cwfc_wfc_amount: 2_710
+
+- name: Case 5, a filer ineligible for the working family credit gets no amount.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: false
+        eitc_earned_income: 9_480
+        mn_cwfc_qualifying_older_children: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_cwfc_wfc_amount: 0
