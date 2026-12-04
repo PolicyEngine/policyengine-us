@@ -119,7 +119,13 @@ class medicaid_ltss_assistance_unit_size(Variable):
                     or indiv_abolished
                     or end_changed
                     or getattr(var_obj, "defined_for", None) is not None
-                    or getattr(var_obj, "default_value", 0) != 0
+                    or (
+                        (
+                            var_fn is None
+                            or getattr(var_obj, "defined_for", None) is not None
+                        )
+                        and getattr(var_obj, "default_value", 0) != 0
+                    )
                     or getattr(var_obj, "adds", None) is not None
                     or getattr(var_obj, "subtracts", None) is not None
                     or (
@@ -179,8 +185,11 @@ class medicaid_ltss_assistance_unit_size(Variable):
                 or e_changed
                 or getattr(v_obj, "defined_for", None)
                 != getattr(b_obj, "defined_for", None)
-                or getattr(v_obj, "default_value", None)
-                != getattr(b_obj, "default_value", None)
+                or (
+                    (v_fn is None or getattr(v_obj, "defined_for", None) is not None)
+                    and getattr(v_obj, "default_value", None)
+                    != getattr(b_obj, "default_value", None)
+                )
                 or getattr(v_obj, "adds", None) != getattr(b_obj, "adds", None)
                 or getattr(v_obj, "subtracts", None)
                 != getattr(b_obj, "subtracts", None)
@@ -256,8 +265,11 @@ class medicaid_ltss_assistance_unit_size(Variable):
                     return False
                 return (
                     getattr(vo, "defined_for", None) == getattr(bo, "defined_for", None)
-                    and getattr(vo, "default_value", None)
-                    == getattr(bo, "default_value", None)
+                    and (
+                        (vfn is not None and getattr(vo, "defined_for", None) is None)
+                        or getattr(vo, "default_value", None)
+                        == getattr(bo, "default_value", None)
+                    )
                     and getattr(vo, "adds", None) == getattr(bo, "adds", None)
                     and getattr(vo, "subtracts", None) == getattr(bo, "subtracts", None)
                 )
@@ -502,6 +514,12 @@ class medicaid_ltss_assistance_unit_size(Variable):
             if _var_is_unmodified_baseline(
                 "medicaid_ltss_qit_adjusted_needs_based_income"
             ):
+                _g_u_for_nb = np.maximum(
+                    _recover_cents_local(
+                        person("medicaid_ltss_gross_unearned_income", period)
+                    ),
+                    0.0,
+                )
                 _g_nb = np.minimum(
                     np.maximum(
                         _recover_cents_local(
@@ -509,7 +527,19 @@ class medicaid_ltss_assistance_unit_size(Variable):
                         ),
                         0.0,
                     ),
-                    _g_u,
+                    _g_u_for_nb,
+                )
+                _nb_u_dep_cap = np.minimum(
+                    np.maximum(
+                        _recover_cents_local(
+                            person(
+                                "medicaid_ltss_unearned_income_deposited_to_qit",
+                                period,
+                            )
+                        ),
+                        0.0,
+                    ),
+                    _g_u_for_nb,
                 )
                 _nb_dep = np.minimum(
                     np.maximum(
@@ -521,7 +551,7 @@ class medicaid_ltss_assistance_unit_size(Variable):
                         ),
                         0.0,
                     ),
-                    np.minimum(_g_nb, _u_dep),
+                    np.minimum(_g_nb, _nb_u_dep_cap),
                 )
                 _qit_nb = np.minimum(np.maximum(_g_nb - _nb_dep, 0.0), _qit_u)
             else:
@@ -616,10 +646,15 @@ class medicaid_ltss_assistance_unit_size(Variable):
                         ),
                         0.0,
                     )
-                    _tx_ex_p = where(
-                        state == state.possible_values.TX,
-                        np.minimum(np.maximum(_tx_inv - _tx_cnt, 0.0), _q_u),
-                        0.0,
+                    _tx_ex_p = _recover_cents_local(
+                        np.asarray(
+                            where(
+                                state == state.possible_values.TX,
+                                np.minimum(np.maximum(_tx_inv - _tx_cnt, 0.0), _q_u),
+                                0.0,
+                            ),
+                            dtype=np.float32,
+                        )
                     )
                 else:
                     _tx_ex_p = _recover_cents_local(

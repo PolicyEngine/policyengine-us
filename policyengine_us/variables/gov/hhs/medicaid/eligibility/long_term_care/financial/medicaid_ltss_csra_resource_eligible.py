@@ -368,6 +368,72 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (not csra_reformed)
             & csra_df_mask
         )
+
+        def _resolve_csra_carryover_64(explicit_mask_in):
+            fb_arr = np.array(
+                person.simulation._cast_formula_result(
+                    np.full(csra.shape, var_default), var_obj
+                ),
+                copy=True,
+            )
+            if (
+                csra_holder is not None
+                and getattr(
+                    person.simulation.tax_benefit_system,
+                    "auto_carry_over_input_variables",
+                    False,
+                )
+                and getattr(var_obj, "calculate_output", None) is None
+            ):
+                csra_in_ps = list(
+                    csra_holder.get_input_periods(branch_name=branch_name)
+                )
+                earlier_csra = sorted(
+                    (
+                        kp
+                        for kp in csra_in_ps
+                        if kp != period and kp.start <= period.start
+                    ),
+                    key=lambda p_k: (
+                        p_k.unit == getattr(var_obj, "definition_period", None),
+                        p_k.start,
+                        p_k.stop,
+                    ),
+                    reverse=True,
+                )
+                if earlier_csra:
+                    csra_m_h = person.get_holder(
+                        "medicaid_ltss_csra_explicit_input_marker"
+                    )
+                    csra_m_ps = (
+                        set(csra_m_h.get_input_periods(branch_name=branch_name))
+                        if csra_m_h is not None
+                        else set()
+                    )
+                    resolved = np.array(explicit_mask_in, dtype=bool, copy=True)
+                    for kp in earlier_csra:
+                        if np.all(resolved):
+                            break
+                        kp_vals = csra_holder.get_array(kp, branch_name=branch_name)
+                        if kp_vals is None:
+                            continue
+                        if kp in csra_m_ps:
+                            kp_exp = np.asarray(
+                                csra_m_h.get_array(kp, branch_name=branch_name),
+                                dtype=bool,
+                            )
+                        else:
+                            kp_exp = np.ones(fb_arr.shape, dtype=bool)
+                        take = (~resolved) & kp_exp
+                        if np.any(take):
+                            fb_arr = np.where(take, kp_vals, fb_arr)
+                            resolved = resolved | take
+            if getattr(var_obj, "defined_for", None) is not None:
+                fb_arr = np.where(csra_df_mask, fb_arr, var_default)
+            return _recover_cents_legacy(
+                person.simulation._cast_formula_result(fb_arr, var_obj)
+            )
+
         base_csra64 = _recover_cents_legacy(csra)
         if direct_csra_period and np.any(~direct_csra_override_mask):
             var_default = float(getattr(var_obj, "default_value", 0.0))
@@ -400,7 +466,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 finally:
                     _formula_simulation.reset(_csra_tok)
                 if _csra_raw_fb is None:
-                    fallback_csra64 = base_csra64
+                    fallback_csra64 = _resolve_csra_carryover_64(
+                        direct_csra_override_mask
+                    )
                 else:
                     if getattr(var_obj, "defined_for", None) is not None:
                         _csra_raw_fb = np.where(csra_df_mask, _csra_raw_fb, var_default)
@@ -415,6 +483,34 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 base_csra64,
                 fallback_csra64,
             )
+        elif (
+            not direct_csra_period
+            and getattr(person, "simulation", None) is not None
+            and var_obj is not None
+            and not csra_abolished
+            and var_obj.get_formula(period) is None
+            and not getattr(var_obj, "adds", None)
+            and not getattr(var_obj, "subtracts", None)
+            and getattr(var_obj, "calculate_output", None) is None
+            and (
+                getattr(var_obj, "end", None) is None
+                or str(getattr(var_obj, "end", None)) >= str(period.start)
+            )
+        ):
+            var_default = float(getattr(var_obj, "default_value", 0.0))
+            csra_m_h = person.get_holder("medicaid_ltss_csra_explicit_input_marker")
+            csra_m_ps = (
+                set(csra_m_h.get_input_periods(branch_name=branch_name))
+                if csra_m_h is not None
+                else set()
+            )
+            if csra_holder is not None and any(
+                kp.start <= period.start and kp in csra_m_ps
+                for kp in csra_holder.get_input_periods(branch_name=branch_name)
+            ):
+                base_csra64 = _resolve_csra_carryover_64(
+                    np.zeros(person.count, dtype=bool)
+                )
         csra64 = where(
             has_csra_cents,
             csra_cents.astype(np.float64) / 100.0,

@@ -193,6 +193,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     "medicaid_ltss_long_term_care_insurance_income",
                     "medicaid_ltss_ltci_explicit_input_marker",
                 ),
+                (
+                    "medicaid_ltss_is_initial_eligibility_determination",
+                    "medicaid_ltss_initial_determination_explicit_marker",
+                ),
             )
             axes = situation.get("axes")
             axes_list = None
@@ -205,113 +209,119 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     for dim in axes
                 ]
             person_keys = list(people.keys())
-            # Preserve per-person carry-forward for
-            # medicaid_ltss_is_initial_eligibility_determination when one
-            # household or an axis specifies a later month while another
-            # household only specified an earlier month (preventing Core's
-            # sparse default_value padding from overwriting an earlier False
-            # or varying axis with True).
-            init_key = "medicaid_ltss_is_initial_eligibility_determination"
-            init_periods = set()
-            person_init_map = {}
-            person_init_axes = {}
+            # Isolate per-person annual vs monthly LTCI inputs so another
+            # household's monthly input never alters an applicant's annual
+            # division (set_input_divide_by_period) or shadows an annual input
+            # under a formula-free set_input=None reform.
+            ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+            ltci_var = self.variables.get(ltci_key)
+            ltci_set_input = getattr(ltci_var, "set_input", None)
+            ltci_set_input_name = getattr(ltci_set_input, "__name__", "")
+            ltci_year_periods = set()
+            ltci_month_periods = set()
             for pid, p_data in people.items():
-                if not isinstance(p_data, dict) or init_key not in p_data:
+                if not isinstance(p_data, dict) or ltci_key not in p_data:
                     continue
-                raw_v = p_data[init_key]
-                p_map = {}
-                if isinstance(raw_v, dict):
-                    for raw_p, v in raw_v.items():
-                        if v is None:
-                            continue
-                        try:
-                            p_obj = pe_periods.period(str(raw_p))
-                            p_map[p_obj] = bool(v)
-                            init_periods.add(p_obj)
-                        except Exception:
-                            pass
-                elif raw_v is not None and default_period is not None:
+                raw_v = p_data[ltci_key]
+                raw_keys = (
+                    list(raw_v.keys())
+                    if isinstance(raw_v, dict)
+                    else (
+                        [str(default_period)]
+                        if raw_v is not None and default_period is not None
+                        else []
+                    )
+                )
+                for raw_p in raw_keys:
+                    if isinstance(raw_v, dict) and raw_v[raw_p] is None:
+                        continue
                     try:
-                        p_obj = pe_periods.period(str(default_period))
-                        p_map[p_obj] = bool(raw_v)
-                        init_periods.add(p_obj)
+                        p_obj = pe_periods.period(str(raw_p))
+                        if p_obj.unit == "year" and p_obj.size == 1:
+                            ltci_year_periods.add(p_obj)
+                        elif p_obj.unit == "month" and p_obj.size == 1:
+                            ltci_month_periods.add(p_obj)
                     except Exception:
                         pass
-                person_init_map[pid] = p_map
             if axes_list is not None:
-                for dim_idx, dim in enumerate(axes_list):
+                for dim in axes_list:
                     if not isinstance(dim, list):
                         continue
-                    for ax in list(dim):
-                        if isinstance(ax, dict) and ax.get("name") == init_key:
+                    for ax in dim:
+                        if isinstance(ax, dict) and ax.get("name") == ltci_key:
                             ax_p = ax.get("period") or default_period
-                            ax_idx = ax.get("index", 0)
-                            if (
-                                ax_p is not None
-                                and isinstance(ax_idx, (int, np.integer))
-                                and not isinstance(ax_idx, bool)
-                                and 0 <= int(ax_idx) < len(person_keys)
-                            ):
+                            if ax_p is not None:
                                 try:
                                     p_obj = pe_periods.period(str(ax_p))
-                                    init_periods.add(p_obj)
-                                    target_pid = person_keys[int(ax_idx)]
-                                    ax_min = ax.get("min")
-                                    ax_max = ax.get("max")
-                                    ax_cnt = ax.get("count")
-                                    if ax_min is not None and (
-                                        ax_cnt == 1 or ax_min == ax_max
-                                    ):
-                                        person_init_map.setdefault(target_pid, {})[
-                                            p_obj
-                                        ] = bool(ax_min)
-                                    else:
-                                        person_init_axes.setdefault(target_pid, {})[
-                                            p_obj
-                                        ] = (dim_idx, dict(ax))
+                                    if p_obj.unit == "year" and p_obj.size == 1:
+                                        ltci_year_periods.add(p_obj)
+                                    elif p_obj.unit == "month" and p_obj.size == 1:
+                                        ltci_month_periods.add(p_obj)
                                 except Exception:
                                     pass
-            if len(init_periods) >= 2:
-                sorted_init_periods = sorted(init_periods, key=lambda p: p.start)
+            mixed_ltci_years = {
+                yp
+                for yp in ltci_year_periods
+                if any(mp.start.year == yp.start.year for mp in ltci_month_periods)
+            }
+            if mixed_ltci_years and (
+                ltci_set_input_name == "set_input_divide_by_period"
+                or ltci_set_input is None
+            ):
                 for pid, p_data in people.items():
-                    if not isinstance(p_data, dict):
+                    if not isinstance(p_data, dict) or ltci_key not in p_data:
                         continue
-                    p_map = person_init_map.setdefault(pid, {})
-                    p_axes = person_init_axes.setdefault(pid, {})
-                    if not p_map and not p_axes:
-                        continue
-                    raw_v = p_data.get(init_key)
+                    raw_v = p_data[ltci_key]
                     if isinstance(raw_v, dict):
                         out_d = dict(raw_v)
                     elif raw_v is not None and default_period is not None:
                         out_d = {str(default_period): raw_v}
                     else:
-                        out_d = {}
-                    changed = False
-                    for target_p in sorted_init_periods:
-                        if target_p in p_map or target_p in p_axes:
+                        continue
+                    parsed_entries = {}
+                    for k, v in list(out_d.items()):
+                        if v is None:
                             continue
-                        earlier_static = [
-                            ep for ep in p_map.keys() if ep.start < target_p.start
-                        ]
-                        earlier_swept = [
-                            ep for ep in p_axes.keys() if ep.start < target_p.start
-                        ]
-                        earlier_all = earlier_static + earlier_swept
-                        if earlier_all:
-                            latest_ep = max(earlier_all, key=lambda ep: ep.start)
-                            if latest_ep in p_axes and axes_list is not None:
-                                dim_idx, src_ax = p_axes[latest_ep]
-                                cloned_ax = {**src_ax, "period": str(target_p)}
-                                axes_list[dim_idx].append(cloned_ax)
-                                p_axes[target_p] = (dim_idx, cloned_ax)
-                                axes_changed = True
-                            elif latest_ep in p_map:
-                                out_d[str(target_p)] = p_map[latest_ep]
-                                p_map[target_p] = p_map[latest_ep]
-                                changed = True
-                    if changed:
-                        p_data[init_key] = out_d
+                        try:
+                            parsed_entries[pe_periods.period(str(k))] = (k, v)
+                        except Exception:
+                            pass
+                    modified = False
+                    for yp in mixed_ltci_years:
+                        if yp not in parsed_entries:
+                            continue
+                        y_key, y_val = parsed_entries[yp]
+                        yr = yp.start.year
+                        explicit_months = {
+                            p_k: v_k
+                            for p_k, (_, v_k) in parsed_entries.items()
+                            if p_k.unit == "month"
+                            and p_k.size == 1
+                            and p_k.start.year == yr
+                        }
+                        if ltci_set_input_name == "set_input_divide_by_period":
+                            rem_months = [
+                                pe_periods.period(f"{yr}-{m:02d}")
+                                for m in range(1, 13)
+                                if pe_periods.period(f"{yr}-{m:02d}")
+                                not in explicit_months
+                            ]
+                            if rem_months:
+                                rem_val = (
+                                    float(y_val)
+                                    - sum(float(mv) for mv in explicit_months.values())
+                                ) / float(len(rem_months))
+                                for rm in rem_months:
+                                    out_d[str(rm)] = rem_val
+                            out_d.pop(y_key, None)
+                            modified = True
+                        elif ltci_set_input is None:
+                            for mp in ltci_month_periods:
+                                if mp.start.year == yr and mp not in explicit_months:
+                                    out_d[str(mp)] = y_val
+                                    modified = True
+                    if modified:
+                        p_data[ltci_key] = out_d
 
             for var_key, marker_key in sparse_marker_pairs:
                 all_periods = set()
@@ -359,6 +369,31 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         person_keys[int(ax_idx)], set()
                                     ).add(cp)
                 if all_periods:
+                    expanded_periods = set(all_periods)
+                    year_strs_to_drop = set()
+                    if var_key == ltci_key:
+                        parsed_all = {}
+                        for cp in all_periods:
+                            try:
+                                parsed_all[cp] = pe_periods.period(cp)
+                            except Exception:
+                                pass
+                        yr_cps = {
+                            cp: p_o
+                            for cp, p_o in parsed_all.items()
+                            if p_o.unit == "year" and p_o.size == 1
+                        }
+                        mo_years = {
+                            p_o.start.year
+                            for p_o in parsed_all.values()
+                            if p_o.unit == "month" and p_o.size == 1
+                        }
+                        for y_cp, y_po in yr_cps.items():
+                            if y_po.start.year in mo_years:
+                                year_strs_to_drop.add(y_cp)
+                                for m_i in range(1, 13):
+                                    expanded_periods.add(f"{y_po.start.year}-{m_i:02d}")
+                        expanded_periods -= year_strs_to_drop
                     for pid, p_data in people.items():
                         if not isinstance(p_data, dict):
                             continue
@@ -366,8 +401,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         m_dict = {}
                         if isinstance(p_data.get(marker_key), dict):
                             m_dict.update(p_data[marker_key])
-                        for cp in all_periods:
-                            m_dict[cp] = cp in supplied
+                        for cp in expanded_periods:
+                            is_sup = cp in supplied
+                            if not is_sup and year_strs_to_drop and len(cp) == 7:
+                                is_sup = cp[:4] in supplied
+                            m_dict[cp] = is_sup
                         p_data[marker_key] = m_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
@@ -845,6 +883,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
                 "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
                 "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
+                "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
             }
             if variable_name in _explicit_markers:
                 try:
@@ -858,37 +897,59 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     )
                 except Exception:
                     pass
+            _all_ltss_deps = (
+                "medicaid_ltss_gross_earned_income",
+                "medicaid_ltss_gross_unearned_income",
+                "medicaid_ltss_needs_based_income",
+                "ar_medicaid_ltss_is_month_of_institutional_entry",
+                "ok_medicaid_ltss_is_month_of_separation_from_parents",
+                "ky_medicaid_ltss_is_month_of_separation_from_parents",
+                "ky_medicaid_ltss_is_month_of_institutional_separation",
+                "medicaid_ltss_non_delaware_assistance_unit_size",
+                "medicaid_ltss_assistance_unit_size",
+                "medicaid_ltss_special_income_limit",
+                "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
+                "tx_medicaid_ltss_qit_opening_month_deposit_invalid",
+                "tx_medicaid_ltss_excluded_interest_and_dividends",
+                "co_medicaid_ltss_income_trust_invalid",
+                "or_medicaid_ltss_income_trust_invalid",
+                "ok_medicaid_ltss_income_trust_invalid",
+                "medicaid_ltss_qit_adjusted_earned_income",
+                "medicaid_ltss_qit_adjusted_unearned_income",
+                "medicaid_ltss_qit_adjusted_needs_based_income",
+                "medicaid_ltss_qit_adjusted_income",
+                "medicaid_ltss_excluded_impairment_related_work_expenses",
+                "medicaid_ltss_va_aid_and_attendance_income",
+                "medicaid_ltss_individual_countable_income",
+                "medicaid_ltss_couple_countable_income",
+                "medicaid_ltss_countable_income",
+                "medicaid_ltss_financial_pathway",
+                "is_medicaid_ltss_income_eligible",
+                "medicaid_ltss_countable_resources",
+                "medicaid_ltss_community_spouse_countable_resources",
+                "medicaid_ltss_csra",
+                "medicaid_ltss_csra_resource_eligible",
+                "medicaid_ltss_home_equity_eligible",
+                "medicaid_ltss_mmmna",
+                "is_medicaid_ltss_financial_threshold_eligible",
+            )
             _invalidation_deps = None
             if "medicaid_ltss" in variable_name:
-                _invalidation_deps = (
-                    "medicaid_ltss_gross_earned_income",
-                    "medicaid_ltss_gross_unearned_income",
-                    "medicaid_ltss_needs_based_income",
-                    "ar_medicaid_ltss_is_month_of_institutional_entry",
-                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
-                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
-                    "ky_medicaid_ltss_is_month_of_institutional_separation",
-                    "medicaid_ltss_assistance_unit_size",
-                    "medicaid_ltss_special_income_limit",
-                    "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
-                    "tx_medicaid_ltss_qit_opening_month_deposit_invalid",
-                    "co_medicaid_ltss_income_trust_invalid",
-                    "or_medicaid_ltss_income_trust_invalid",
-                    "ok_medicaid_ltss_income_trust_invalid",
-                    "medicaid_ltss_qit_adjusted_earned_income",
-                    "medicaid_ltss_qit_adjusted_unearned_income",
-                    "medicaid_ltss_qit_adjusted_needs_based_income",
-                    "medicaid_ltss_qit_adjusted_income",
-                    "medicaid_ltss_individual_countable_income",
-                    "medicaid_ltss_countable_income",
+                _invalidation_deps = _all_ltss_deps
+            else:
+                for _probe_v in (
                     "medicaid_ltss_financial_pathway",
+                    "medicaid_ltss_couple_countable_income",
+                    "medicaid_ltss_assistance_unit_size",
                     "is_medicaid_ltss_income_eligible",
-                    "medicaid_ltss_csra",
-                    "medicaid_ltss_csra_resource_eligible",
-                    "medicaid_ltss_home_equity_eligible",
-                    "medicaid_ltss_mmmna",
                     "is_medicaid_ltss_financial_threshold_eligible",
-                )
+                ):
+                    _ph = self.get_holder(_probe_v)
+                    if _ph is not None and _ph.get_known_periods(
+                        branch_name=self.branch_name
+                    ):
+                        _invalidation_deps = _all_ltss_deps
+                        break
             if _invalidation_deps is not None:
                 _invalidate_ltss_computed_dependents(
                     self, variable_name, p_obj, _invalidation_deps
@@ -900,6 +961,7 @@ _INITIAL_DEFAULT_FLAG_MARKERS = {
     "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
     "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
     "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+    "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
 }
 
 
@@ -924,18 +986,44 @@ def _resolve_sparse_initial_flag(simulation, variable_name, period, raw):
     branch = getattr(simulation, "branch_name", "default")
     flag_h = simulation.get_holder(variable_name)
     marker_h = simulation.get_holder(marker_name)
-    if (
-        flag_h is None
-        or marker_h is None
-        or period not in flag_h.get_input_periods(branch_name=branch)
-        or period not in marker_h.get_input_periods(branch_name=branch)
-    ):
+    if flag_h is None or marker_h is None:
+        return raw
+    flag_inputs = set(flag_h.get_input_periods(branch_name=branch))
+    marker_inputs = set(marker_h.get_input_periods(branch_name=branch))
+    if not marker_inputs:
         return raw
     import numpy as np
 
-    explicit_mask = np.asarray(simulation.calculate(marker_name, period), dtype=bool)
-    if np.all(explicit_mask):
-        return raw
+    period_is_input = period in flag_inputs
+    if period_is_input:
+        if period not in marker_inputs:
+            return raw
+        explicit_mask = np.asarray(
+            simulation.calculate(marker_name, period), dtype=bool
+        )
+        if np.all(explicit_mask):
+            return raw
+    else:
+        # When period has no direct input on a formula-free variable with
+        # auto_carry_over_input_variables, Core carried over from the latest
+        # earlier input period, which may be sparsely padded for omitted rows.
+        has_active_calc = (
+            variable.get_formula(period) is not None
+            or bool(getattr(variable, "adds", None))
+            or bool(getattr(variable, "subtracts", None))
+            or variable.calculate_output is not None
+        )
+        if has_active_calc or not getattr(
+            simulation.tax_benefit_system,
+            "auto_carry_over_input_variables",
+            False,
+        ):
+            return raw
+        if not any(
+            kp.start <= period.start and kp in marker_inputs for kp in flag_inputs
+        ):
+            return raw
+        explicit_mask = np.zeros(raw.shape, dtype=bool)
     in_flight = getattr(simulation, "_ltss_sparse_flag_in_flight", None)
     if in_flight is None:
         in_flight = set()
@@ -1065,21 +1153,22 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
     self_h = simulation.get_holder(variable_name)
     if self_h is not None:
         self_inputs = set(self_h.get_input_periods(branch_name=branch))
+        is_sparse_flag = variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
         if _fast_cache is not None:
             for k in [
                 ck
                 for ck in list(_fast_cache.keys())
                 if ck[0] == variable_name
-                and ck[1] not in self_inputs
+                and (is_sparse_flag or ck[1] not in self_inputs)
                 and ck[1].start > p_obj.start
             ]:
                 _fast_cache.pop(k, None)
         for kp in [
             p_k
-            for p_k in list(self_h.get_known_periods())
+            for p_k in list(self_h.get_known_periods(branch_name=branch))
             if p_k not in self_inputs and p_k.start > p_obj.start
         ]:
-            self_h.delete_arrays(kp)
+            self_h.delete_arrays(kp, branch_name=branch)
     for dep in deps:
         if dep == variable_name or dep not in simulation.tax_benefit_system.variables:
             continue

@@ -1112,84 +1112,86 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             or bool(getattr(ar_ltci_var, "subtracts", None))
         )
     )
-    ar_ltci_has_period = (
-        ar_ltci_has_calc
-        or period in ar_ltci_periods
-        or period.this_year in ar_ltci_periods
+    ar_ltci_has_direct = (
+        period in ar_ltci_periods or period.this_year in ar_ltci_periods
     )
+    ar_ltci_has_period = ar_ltci_has_calc or ar_ltci_has_direct
     ar_ltci_val = person("medicaid_ltss_long_term_care_insurance_income", period)
-    if ar_ltci_has_calc and period in ar_ltci_periods:
+    if ar_ltci_has_direct:
         ar_ltci_sim = person.simulation
-        ar_ltci_m_h = person.get_holder("medicaid_ltss_ltci_explicit_input_marker")
-        if ar_ltci_m_h is not None and period in ar_ltci_m_h.get_input_periods(
-            branch_name=branch_name
-        ):
+        ar_ltci_m_h = (
+            person.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+            if ar_ltci_sim is not None
+            else None
+        )
+        ar_ltci_m_ps = (
+            set(ar_ltci_m_h.get_input_periods(branch_name=branch_name))
+            if ar_ltci_m_h is not None
+            else set()
+        )
+        ar_ltci_m_p = (
+            period
+            if period in ar_ltci_m_ps
+            else (period.this_year if period.this_year in ar_ltci_m_ps else None)
+        )
+        if ar_ltci_m_p is not None:
             ar_ltci_exp_mask = np.asarray(
-                person("medicaid_ltss_ltci_explicit_input_marker", period), dtype=bool
+                person("medicaid_ltss_ltci_explicit_input_marker", ar_ltci_m_p),
+                dtype=bool,
             )
             if np.any(~ar_ltci_exp_mask):
-                ar_ltci_end = getattr(ar_ltci_var, "end", None)
-                ar_ltci_default = float(getattr(ar_ltci_var, "default_value", 0.0))
-                if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
-                    ar_ltci_fb = np.full(
-                        ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
-                    )
-                else:
-                    ar_ltci_df = getattr(ar_ltci_var, "defined_for", None)
-                    ar_ltci_df_mask = None
-                    ar_ltci_skip = False
-                    if ar_ltci_df is not None:
-                        ar_ltci_df_mask = (
-                            ar_ltci_sim.calculate(ar_ltci_df, period, map_to="person")
-                            > 0
-                        )
-                        ar_ltci_skip = bool(np.all(~ar_ltci_df_mask))
-                    if ar_ltci_skip:
+                if ar_ltci_has_calc:
+                    ar_ltci_end = getattr(ar_ltci_var, "end", None)
+                    ar_ltci_default = float(getattr(ar_ltci_var, "default_value", 0.0))
+                    if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
                         ar_ltci_fb = np.full(
                             ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
                         )
                     else:
-                        from policyengine_core.simulations.simulation import (
-                            _formula_simulation,
-                        )
-
-                        _ltci_tok = _formula_simulation.set(ar_ltci_sim)
-                        try:
-                            _ltci_raw_fb = ar_ltci_sim._run_formula(
-                                ar_ltci_var, person, period
+                        ar_ltci_df = getattr(ar_ltci_var, "defined_for", None)
+                        ar_ltci_df_mask = None
+                        ar_ltci_skip = False
+                        if ar_ltci_df is not None:
+                            ar_ltci_df_mask = (
+                                ar_ltci_sim.calculate(
+                                    ar_ltci_df, period, map_to="person"
+                                )
+                                > 0
                             )
-                        finally:
-                            _formula_simulation.reset(_ltci_tok)
-                        if _ltci_raw_fb is None:
-                            _ltci_raw_fb = np.full(
+                            ar_ltci_skip = bool(np.all(~ar_ltci_df_mask))
+                        if ar_ltci_skip:
+                            ar_ltci_fb = np.full(
                                 ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
                             )
-                        if ar_ltci_df_mask is not None:
-                            _ltci_raw_fb = np.where(
-                                ar_ltci_df_mask, _ltci_raw_fb, ar_ltci_default
+                        else:
+                            from policyengine_core.simulations.simulation import (
+                                _formula_simulation,
                             )
-                        ar_ltci_fb = np.asarray(
-                            ar_ltci_sim._cast_formula_result(_ltci_raw_fb, ar_ltci_var),
-                            dtype=np.float32,
-                        )
-                ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, ar_ltci_fb)
-    elif (
-        not ar_ltci_has_calc
-        and period in ar_ltci_periods
-        and period.this_year not in ar_ltci_periods
-    ):
-        ar_ltci_m_h = (
-            person.get_holder("medicaid_ltss_ltci_explicit_input_marker")
-            if getattr(person, "simulation", None) is not None
-            else None
-        )
-        if ar_ltci_m_h is not None and period in ar_ltci_m_h.get_input_periods(
-            branch_name=branch_name
-        ):
-            ar_ltci_exp_mask = np.asarray(
-                person("medicaid_ltss_ltci_explicit_input_marker", period), dtype=bool
-            )
-            ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, np.float32(0.0))
+
+                            _ltci_tok = _formula_simulation.set(ar_ltci_sim)
+                            try:
+                                _ltci_raw_fb = ar_ltci_sim._run_formula(
+                                    ar_ltci_var, person, period
+                                )
+                            finally:
+                                _formula_simulation.reset(_ltci_tok)
+                            if _ltci_raw_fb is None:
+                                _ltci_raw_fb = np.full(
+                                    ar_ltci_val.shape, ar_ltci_default, dtype=np.float32
+                                )
+                            if ar_ltci_df_mask is not None:
+                                _ltci_raw_fb = np.where(
+                                    ar_ltci_df_mask, _ltci_raw_fb, ar_ltci_default
+                                )
+                            ar_ltci_fb = np.asarray(
+                                ar_ltci_sim._cast_formula_result(
+                                    _ltci_raw_fb, ar_ltci_var
+                                ),
+                                dtype=np.float32,
+                            )
+                    ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, ar_ltci_fb)
+                else:
+                    ar_ltci_val = where(ar_ltci_exp_mask, ar_ltci_val, np.float32(0.0))
     ar_ltci_raw = _recover_cents(
         max_(ar_ltci_val if ar_ltci_has_period else np.zeros_like(ar_ltci_val), 0)
     )
