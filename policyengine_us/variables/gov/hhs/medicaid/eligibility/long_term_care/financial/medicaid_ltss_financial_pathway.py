@@ -312,16 +312,8 @@ class medicaid_ltss_financial_pathway(Variable):
                     person.marital_unit(
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
-                    | (
-                        person.marital_unit(
-                            "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                            period,
-                        )
-                        & (
-                            couple_in_separation_month
-                            | person.marital_unit.all(is_admission_month)
-                        )
-                    )
+                    | couple_in_separation_month
+                    | person.marital_unit.all(is_admission_month)
                 )
             )
             | (

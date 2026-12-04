@@ -5707,3 +5707,113 @@ def test_batch7_round19_regressions():
         br.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [False, False]
     assert bool(br.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[1])
+
+
+def test_batch7_round20_regressions():
+    """Verify Batch 7 Round-20 fixes (QIT-adjusted reform LTCI gating, resource delete invalidation on default & named branches, and concurrent thread delete isolation)."""
+    import threading
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # 1 (P1 #1): Pension-only QIT-adjusted unearned reform ($3,100) must NOT deduct $200 LTCI.
+    class _IaQitPensionReform(Reform):
+        def apply(self):
+            class medicaid_ltss_qit_adjusted_unearned_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 3_100.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_qit_adjusted_unearned_income)
+
+    sim_qit = Simulation(
+        reform=_IaQitPensionReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_300},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 200},
+                    "ia_medicaid_ltss_qualifying_ltci_reimbursements": {PERIOD: 200},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert float(
+        sim_qit.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_100.0)
+    assert not bool(sim_qit.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 2 (P1 #2): Deleting warmed medicaid_ltss_individual_countable_resources invalidates
+    # aggregate medicaid_ltss_countable_resources and overall eligibility on default & named branches.
+    res_sit = {
+        "people": {
+            "a": {
+                "age": {YEAR: 75},
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000},
+                "medicaid_ltss_individual_countable_resources": {PERIOD: 3_000},
+            }
+        },
+        "marital_units": {"m1": {"members": ["a"]}},
+        "households": {"h": {"members": ["a"], "state_code": {YEAR: "IA"}}},
+    }
+    sim_res = Simulation(situation=res_sit)
+    assert not bool(
+        sim_res.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    sim_res.delete_arrays("medicaid_ltss_individual_countable_resources", PERIOD)
+    assert float(
+        sim_res.calculate("medicaid_ltss_countable_resources", PERIOD)[0]
+    ) == pytest.approx(0.0)
+    assert bool(
+        sim_res.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    sim_res_b = Simulation(situation=res_sit)
+    br_res = sim_res_b.get_branch("ia_res_del")
+    assert not bool(
+        br_res.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+    br_res.delete_arrays("medicaid_ltss_individual_countable_resources", PERIOD)
+    assert float(
+        br_res.calculate("medicaid_ltss_countable_resources", PERIOD)[0]
+    ) == pytest.approx(0.0)
+    assert bool(
+        br_res.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # 3 (P1 #3): Concurrent deletes in two threads do NOT suppress each other's invalidation.
+    sims = [Simulation(situation=res_sit), Simulation(situation=res_sit)]
+    for s in sims:
+        assert not bool(
+            s.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+        )
+    barrier = threading.Barrier(2)
+    results = [None, None]
+
+    def _worker(idx):
+        barrier.wait()
+        sims[idx].delete_arrays("medicaid_ltss_individual_countable_resources", PERIOD)
+        results[idx] = bool(
+            sims[idx].calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+            )[0]
+        )
+
+    threads = [threading.Thread(target=_worker, args=(i,)) for i in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert results == [True, True]

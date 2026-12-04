@@ -101,16 +101,28 @@ Mr. T’s total income is less than 125 percent of the average charge for nursin
 === Iowa Admin. Code r. 441-75.80(1) (SSI Policy Reference) ===
 75.80(1) SSI policy reference. The statutes, regulations, and policy governing eligibility for SSI (collectively, “SSI policies”) are found in Title XVI of the Act (42 U.S.C. Sections 1381 through 1383f), in the federal regulations promulgated pursuant to Title XVI of the Act (20 CFR 416.101 to 416.2227), and in Part 5 of the program operations manual system published by the SSA.
 
-=== SSA POMS SI 00815.050D.1 (Cash Received in Conjunction With Medical or Social Services) ===
-c. Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income.
+=== SSA POMS SI 00815.050 D.2.c.1 (Cash Received in Conjunction With Medical or Social Services) ===
+Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income.
+
+=== Iowa Admin. Code r. 441-75.82(4)(d) (Spouses Institutionalized and Living Apart — Entry-Month Resource Combination) ===
+d. Spouses institutionalized and living apart. Partners in a marriage who are both institutionalized, although not residing in the same room of the institution, will be treated as individuals effective the month after the month the partners cease living together. If they live in the same facility after six months of continuous residence, they may be considered as a couple for Medicaid effective the first day of the seventh calendar month of continuous residency if one partner would be ineligible for Medicaid or would receive reduced benefits by considering them separately or if they choose to be considered together. In the month of entry into a medical institution, all resources of both spouses will be combined and will be subject to the resource limit for a married couple.
 
 === Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 17 (PDF Page 20) — When Both Spouses Are in an Institution ===
 When both spouses are institutionalized and living in different facilities, treat each as a single individual. Do not count the income and resources of one spouse to determine the eligibility of the other spouse.
 
-=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 23 (PDF Page 26) & Chapter E, Printed Pages 30 and 44 (PDF Pages 35 and 49) — Flat-Rate Insurance Benefits ===
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 23 (PDF Page 26) & Chapter E, Printed Page 30 (PDF Page 35) — Flat-Rate Insurance Benefits ===
 Benefits insurance policies that are paid to the policyholder are considered available to pay for facility care. Add them to the client participation for the benefit calculation. These payments are not considered income for eligibility as long as they are applied to the member’s cost of care. Any insurance payment retained by the member is considered income in the month of receipt and must be included in the eligibility determination.
 
 NOTE: Benefits from insurance policies that pay a flat rate to an individual are not considered income if:
 • The policy was purchased to pay for medical care and with regard to anticipated charges,
 • The benefit is payable only if the policy holder actually receives the type of medical care for which the policy was purchased, and
 • The benefit is actually used to pay for medical care for which the policy was purchased.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter E, Printed Page 44 (PDF Page 49, Revised April 11, 2025, citing Youngberg vs. Iowa DHS, Polk Co. District Court No. AA3294, June 12, 2000) ===
+Third-Party Payments
+Direct payment of a person’s bills by a third party is not considered income, unless the bills are for food or shelter.
+Third-party payments include medical services payments, such as:
+• Benefits from insurance policies that pay a flat rate to an individual if:
+  • The policy was purchased to pay for medical care and with regard to anticipated charges,
+  • The benefit is payable only if the policy holder actually receives the type of medical care of which the policy was purchased, and
+  • The benefit is actually used to pay for medical care for which the policy was purchased.

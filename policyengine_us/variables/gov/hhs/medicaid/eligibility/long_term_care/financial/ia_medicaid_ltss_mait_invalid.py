@@ -226,10 +226,9 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         fed_non_inc = _recover_cents(
             max_(person("medicaid_ltss_excluded_non_income", period), 0)
         )
-        # 20 CFR § 416.1103(a)(5)(i)-(ii), Iowa Code ch. 633C, & Iowa HHS
-        # 42 U.S.C. § 1396b(f)(4)(C), 20 CFR § 416.1103(a)(1), (a)(5), (b)(3),
-        # 441 IAC 75.80(1), & SSA POMS SI 00815.050D.1.c (ruling over Iowa HHS
-        # Manual Title 8 Ch. I p. 23 & Ch. E pp. 30, 44): exclude only
+        # 42 U.S.C. § 1396b(f)(4)(C), 20 CFR § 416.1103(a)(1), (a)(5),
+        # 441 IAC 75.80(1), & SSA POMS SI 00815.050 D.2.c.1 (ruling over Iowa
+        # HHS Manual Title 8 Ch. I p. 23 & Ch. E pp. 30, 44): exclude only
         # qualifying medical reimbursements/restricted prospective medical
         # payments already included in the active monthly gross unearned income
         # source (capped by reported LTCI); flat-rate per-diem LTCI paid

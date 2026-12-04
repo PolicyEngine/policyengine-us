@@ -645,6 +645,8 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
 
 
 _LTSS_SEP_INVALIDATION_VARS = (
+    "medicaid_ltss_va_aid_and_attendance_income",
+    "medicaid_ltss_excluded_impairment_related_work_expenses",
     "medicaid_ltss_gross_earned_income",
     "medicaid_ltss_gross_unearned_income",
     "medicaid_ltss_qit_adjusted_earned_income",
@@ -659,8 +661,11 @@ _LTSS_SEP_INVALIDATION_VARS = (
     "medicaid_ltss_financial_pathway",
     "medicaid_ltss_assistance_unit_size",
     "medicaid_ltss_individual_countable_income",
+    "medicaid_ltss_couple_countable_income",
     "medicaid_ltss_countable_income",
     "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_countable_resources",
+    "medicaid_ltss_community_spouse_countable_resources",
     "medicaid_ltss_csra",
     "medicaid_ltss_csra_resource_eligible",
     "medicaid_ltss_home_equity_eligible",
@@ -668,14 +673,15 @@ _LTSS_SEP_INVALIDATION_VARS = (
     "is_medicaid_ltss_financial_threshold_eligible",
 )
 
-_IN_LTSS_INVALIDATION = False
+from contextvars import ContextVar as _LtssContextVar
+
+_IN_LTSS_INVALIDATION = _LtssContextVar("_in_ltss_invalidation", default=False)
 
 
 def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
-    global _IN_LTSS_INVALIDATION
-    if _IN_LTSS_INVALIDATION:
+    if _IN_LTSS_INVALIDATION.get():
         return
-    _IN_LTSS_INVALIDATION = True
+    inv_tok = _IN_LTSS_INVALIDATION.set(True)
     try:
         from policyengine_core import periods as pe_periods
 
@@ -743,7 +749,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                 for inp_p, arr_copy in saved_inputs.items():
                     holder.set_input(inp_p, arr_copy, branch_name=vis_branch)
     finally:
-        _IN_LTSS_INVALIDATION = False
+        _IN_LTSS_INVALIDATION.reset(inv_tok)
 
 
 def _sync_ltss_marital_separation_set_input(simulation, variable_name, period, value):

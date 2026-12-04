@@ -1122,22 +1122,42 @@ class medicaid_ltss_individual_countable_income(Variable):
         ia_ltci_gross_raw = _recover_cents(
             max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
         )
+        ia_bn = getattr(person.simulation, "branch_name", "default")
         ia_gross_u_h = (
             person.get_holder("medicaid_ltss_gross_unearned_income")
             if getattr(person, "simulation", None) is not None
             else None
         )
         ia_direct_gross_u = ia_gross_u_h is not None and period in set(
-            ia_gross_u_h.get_input_periods(
-                branch_name=getattr(person.simulation, "branch_name", "default")
-            )
+            ia_gross_u_h.get_input_periods(branch_name=ia_bn)
         )
         ia_gross_u_reformed = not _is_unmodified_baseline(
             "medicaid_ltss_gross_unearned_income", period
         )
-        ia_has_monthly_unearned = ia_direct_gross_u | (
-            (not ia_gross_u_reformed)
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+        ia_qit_u_h = (
+            person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ia_direct_qit_u = ia_qit_u_h is not None and period in set(
+            ia_qit_u_h.get_input_periods(branch_name=ia_bn)
+        )
+        ia_qit_u_reformed = not _is_unmodified_baseline(
+            "medicaid_ltss_qit_adjusted_unearned_income", period
+        )
+        ia_has_monthly_unearned = (
+            (not ia_qit_u_reformed)
+            & (not ia_direct_qit_u)
+            & (
+                ia_direct_gross_u
+                | (
+                    (not ia_gross_u_reformed)
+                    & (
+                        person("medicaid_ltss_reported_gross_unearned_income", period)
+                        >= 0
+                    )
+                )
+            )
         )
         ia_ltci_reimb_eligible = where(
             ia_has_monthly_unearned,
@@ -1152,13 +1172,13 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             where(
                 # 42 U.S.C. § 1396b(f)(4)(C), 20 CFR § 416.1103(a)(1), (a)(5),
-                # (b)(3), 441 IAC 75.80(1), & SSA POMS SI 00815.050D.1.c (ruling
+                # 441 IAC 75.80(1), & SSA POMS SI 00815.050 D.2.c.1 (ruling
                 # over Iowa HHS Manual Title 8 Ch. I p. 23 & Ch. E pp. 30, 44):
                 # exclude only qualifying medical reimbursements/restricted
-                # prospective medical payments (or nongovernmental social-service
-                # cash under (b)(3)) already included in the active monthly
-                # gross unearned income source (capped by reported LTCI); flat-
-                # rate per-diem LTCI paid without regard to actual charges counts.
+                # prospective medical payments already included in the active
+                # monthly gross unearned income source consumed by QIT-adjusted
+                # unearned income (capped by reported LTCI); flat-rate per-diem
+                # LTCI paid without regard to actual charges remains countable.
                 state == states.IA,
                 np.minimum(
                     ia_ltci_reimb_eligible,

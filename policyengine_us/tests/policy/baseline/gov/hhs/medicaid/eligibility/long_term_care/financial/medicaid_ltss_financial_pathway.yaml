@@ -2016,7 +2016,7 @@
         UNMODELED,
       ]
 
-- name: "Case 33, Batch 7 Round-14/15 Iowa admission-month couple resource combination fails closed in same facility (even in separate rooms) when marital separation is false, while different-facility spouses budget individually under SPECIAL_INCOME (441 IAC 75.82(4)(d))."
+- name: "Case 33, Batch 7 Round-20 Iowa entry-month couple resource combination fails closed for BOTH same-facility and different-facility simultaneous admissions (441 IAC 75.82(4)(d)), while post-entry-month separate-room and different-facility couples budget individually under SPECIAL_INCOME."
   period: 2026-07
   input:
     people:
@@ -2040,27 +2040,27 @@
         medicaid_ltss_is_month_of_marital_separation: false
         medicaid_ltss_reported_gross_unearned_income: 400
         medicaid_ltss_countable_resources: 1_400
-      ia_diff_fac_a:
+      ia_diff_fac_post_entry_a:
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_is_month_of_institutional_admission: false
         medicaid_ltss_is_month_of_marital_separation: false
         medicaid_ltss_reported_gross_unearned_income: 497
         medicaid_ltss_countable_resources: 1_800
-      ia_diff_fac_b:
+      ia_diff_fac_post_entry_b:
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_is_month_of_institutional_admission: false
         medicaid_ltss_is_month_of_marital_separation: false
         medicaid_ltss_reported_gross_unearned_income: 400
         medicaid_ltss_countable_resources: 1_400
-      ia_diff_fac_omit_sep_a:
+      ia_diff_fac_entry_unmodeled_a:
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2069,7 +2069,7 @@
         medicaid_ltss_is_month_of_institutional_admission: true
         medicaid_ltss_reported_gross_unearned_income: 497
         medicaid_ltss_countable_resources: 1_800
-      ia_diff_fac_omit_sep_b:
+      ia_diff_fac_entry_unmodeled_b:
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2083,10 +2083,10 @@
         members: [ia_spouse_a, ia_spouse_b]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
       m2:
-        members: [ia_diff_fac_a, ia_diff_fac_b]
+        members: [ia_diff_fac_post_entry_a, ia_diff_fac_post_entry_b]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: false
       m3:
-        members: [ia_diff_fac_omit_sep_a, ia_diff_fac_omit_sep_b]
+        members: [ia_diff_fac_entry_unmodeled_a, ia_diff_fac_entry_unmodeled_b]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: false
     households:
       h_ia:
@@ -2094,10 +2094,10 @@
           [
             ia_spouse_a,
             ia_spouse_b,
-            ia_diff_fac_a,
-            ia_diff_fac_b,
-            ia_diff_fac_omit_sep_a,
-            ia_diff_fac_omit_sep_b,
+            ia_diff_fac_post_entry_a,
+            ia_diff_fac_post_entry_b,
+            ia_diff_fac_entry_unmodeled_a,
+            ia_diff_fac_entry_unmodeled_b,
           ]
         state_code: {2026: IA}
   output:
@@ -2107,8 +2107,8 @@
         UNMODELED,
         SPECIAL_INCOME,
         SPECIAL_INCOME,
-        SPECIAL_INCOME,
-        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
       ]
     is_medicaid_ltss_financial_threshold_eligible:
-      [false, false, true, true, true, true]
+      [false, false, true, true, false, false]
