@@ -165,7 +165,43 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        people = situation.get("people")
+        if isinstance(people, dict):
+            num_key = "medicaid_ltss_home_ownership_share_numerator"
+            den_key = "medicaid_ltss_home_ownership_share_denominator"
+            ord_key = "medicaid_ltss_home_ownership_share"
+            if any(
+                isinstance(p_data, dict) and num_key in p_data
+                for p_data in people.values()
+            ):
+                for p_data in people.values():
+                    if not isinstance(p_data, dict):
+                        continue
+                    ord_in = p_data.get(ord_key)
+                    num_in = p_data.get(num_key)
+                    if not isinstance(ord_in, dict) or not isinstance(num_in, dict):
+                        continue
+                    den_in = p_data.get(den_key)
+                    if not isinstance(den_in, dict):
+                        den_in = {}
+                    rat_periods = [
+                        str(k) for k, v in num_in.items() if v is not None and v >= 0
+                    ]
+                    if not rat_periods:
+                        continue
+                    earliest_rat = min(rat_periods)
+                    for p_str, val in list(ord_in.items()):
+                        if (
+                            val == 0
+                            and str(p_str) > earliest_rat
+                            and p_str not in num_in
+                            and p_str not in den_in
+                        ):
+                            num_in[p_str] = 0
+                            den_in[p_str] = 1
+                            p_data[den_key] = den_in
+        return situation
 
     def __init__(
         self,

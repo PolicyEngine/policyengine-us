@@ -153,6 +153,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             )
 
         resources64 = _recover_cents(resources)
+        resources_cents = np.asarray(
+            person("medicaid_ltss_countable_resources_cents", period), dtype=np.int64
+        )
+        spouse_resources_cents = np.asarray(
+            person("medicaid_ltss_community_spouse_countable_resources_cents", period),
+            dtype=np.int64,
+        )
+        has_res_cents = resources_cents >= 0
+        has_sp_cents = spouse_resources_cents >= 0
+        resources64 = where(has_res_cents, resources_cents / 100.0, resources64)
         resource_limit64 = _recover_cents(resource_limit)
         has_community_spouse = person("medicaid_ltss_has_community_spouse", period)
         # IDAPA 16.03.05.761-.767: when an Idaho non-FSI two-spouse couple
@@ -202,16 +212,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             period,
         )
         spouse_resources64 = _recover_cents(spouse_resources)
-        resources_cents = np.asarray(
-            person("medicaid_ltss_countable_resources_cents", period), dtype=np.int64
-        )
-        spouse_resources_cents = np.asarray(
-            person("medicaid_ltss_community_spouse_countable_resources_cents", period),
-            dtype=np.int64,
-        )
-        has_res_cents = resources_cents >= 0
-        has_sp_cents = spouse_resources_cents >= 0
-        resources64 = where(has_res_cents, resources_cents / 100.0, resources64)
         spouse_resources64 = where(
             has_sp_cents, spouse_resources_cents / 100.0, spouse_resources64
         )
@@ -229,28 +229,37 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (np.round(sp_r2 - 0.01, 2).astype(np.float32) != spouse_resources_f32)
             & (np.round(sp_r2 + 0.01, 2).astype(np.float32) != spouse_resources_f32)
         )
+        res_subcent = (
+            0.5 * np.spacing(np.abs(resources_f32)).astype(np.float64) < 0.005
+        ) & (res_r2.astype(np.float32) != resources_f32)
+        sp_subcent = (
+            0.5 * np.spacing(np.abs(spouse_resources_f32)).astype(np.float64) < 0.005
+        ) & (sp_r2.astype(np.float32) != spouse_resources_f32)
         batch3_state = (
             (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
+        sym_res_f64 = where(res_unique_cent, res_r2, resources_f32.astype(np.float64))
+        sym_sp_f64 = where(
+            sp_unique_cent, sp_r2, spouse_resources_f32.astype(np.float64)
         )
         float_couple_resources = where(
             res_unique_cent & sp_unique_cent,
             res_r2 + sp_r2,
             where(
-                batch3_state & (~res_unique_cent),
-                resources_f32.astype(np.float64)
-                + spouse_resources_f32.astype(np.float64),
+                batch3_state & (res_subcent | sp_subcent),
+                sym_res_f64 + sym_sp_f64,
                 (resources_f32 + spouse_resources_f32).astype(np.float64),
             ),
         )
         exact_res_for_sum = where(
             has_res_cents,
             resources_cents / 100.0,
-            where(res_unique_cent, res_r2, resources_f32.astype(np.float64)),
+            sym_res_f64,
         )
         exact_sp_for_sum = where(
             has_sp_cents,
             spouse_resources_cents / 100.0,
-            where(sp_unique_cent, sp_r2, spouse_resources_f32.astype(np.float64)),
+            sym_sp_f64,
         )
         current_couple_resources = where(
             has_res_cents | has_sp_cents,
@@ -279,7 +288,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         )
         # Preserve exact float32 cancellation when either operand exceeds
         # $131,072 (half_ulp >= 0.005) rather than cent-recovering only one
-        # side of the subtraction (e.g. $132,000.03 - $130,000.03 = $2,000).
+        # side of the subtraction (e.g. $132,000.03 - $130,000.03 = $2,000),
+        # while always honoring explicit exact-cent applicant overrides.
         resources_f32 = np.asarray(resources, dtype=np.float32)
         awaiting_f32 = where(
             transfer_window_state,
@@ -289,14 +299,22 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             ),
             np.float32(0.0),
         )
-        both_cent_injective = (
+        res_cent_exact = has_res_cents | (
             0.5 * np.spacing(np.abs(resources_f32)).astype(np.float64) < 0.005
-        ) & (0.5 * np.spacing(np.abs(awaiting_f32)).astype(np.float64) < 0.005)
+        )
+        await_cent_exact = (
+            0.5 * np.spacing(np.abs(awaiting_f32)).astype(np.float64) < 0.005
+        )
+        both_cent_injective = res_cent_exact & await_cent_exact
         continuing_applicant_resources = np.maximum(
             where(
                 both_cent_injective,
                 resources64 - awaiting_transfer,
-                resources_f32.astype(np.float64) - awaiting_f32.astype(np.float64),
+                where(
+                    has_res_cents,
+                    resources64 - awaiting_f32.astype(np.float64),
+                    resources_f32.astype(np.float64) - awaiting_f32.astype(np.float64),
+                ),
             ),
             0.0,
         )

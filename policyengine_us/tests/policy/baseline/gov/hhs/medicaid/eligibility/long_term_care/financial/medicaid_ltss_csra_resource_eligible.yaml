@@ -2840,6 +2840,46 @@
         medicaid_ltss_is_initial_eligibility_determination: true
         medicaid_ltss_countable_resources_cents: 200_002
         medicaid_ltss_community_spouse_countable_resources_cents: 16_265_999
+      ga_subcent_order_a_fails:
+        # Symmetric operand order: $100,000 + $64,660.00390625 = $164,660.00390625 > $164,660 -> fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_individual_countable_resources: 100_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 64_660.00390625
+      ga_subcent_order_b_fails:
+        # Reversed operand order: $64,660.00390625 + $100,000 = $164,660.00390625 > $164,660 -> fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_individual_countable_resources: 64_660.00390625
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 100_000
+      ga_single_cents_override_fails:
+        # Exact applicant cents (200,001 = $2,000.01) override raw $1,999 in single-applicant path -> fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_individual_countable_resources: 1_999
+        medicaid_ltss_countable_resources_cents: 200_001
+      ga_continuing_cents_override_fails:
+        # Exact applicant cents ($132,000.04) - $130,000.03 awaiting transfer = $2,000.01 > $2,000 -> fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_individual_countable_resources: 132_000.04
+        medicaid_ltss_countable_resources_cents: 13_200_004
+        medicaid_ltss_csra_resources_awaiting_transfer: 130_000.03
       ga_one_cent_over_cap:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2875,6 +2915,10 @@
       m_ga1b: {members: [ga_exact_cap_float_passes]}
       m_ga1c: {members: [ga_exact_cap_cents_passes]}
       m_ga1d: {members: [ga_one_cent_over_cents_fails]}
+      m_ga1e: {members: [ga_subcent_order_a_fails]}
+      m_ga1f: {members: [ga_subcent_order_b_fails]}
+      m_ga1g: {members: [ga_single_cents_override_fails]}
+      m_ga1h: {members: [ga_continuing_cents_override_fails]}
       m_ga2: {members: [ga_one_cent_over_cap]}
       m_in: {members: [in_one_cent_over_cap]}
       m_id2: {members: [id_one_cent_over_cap]}
@@ -2886,10 +2930,14 @@
             ga_exact_cap_float_passes,
             ga_exact_cap_cents_passes,
             ga_one_cent_over_cents_fails,
+            ga_subcent_order_a_fails,
+            ga_subcent_order_b_fails,
+            ga_single_cents_override_fails,
+            ga_continuing_cents_override_fails,
             ga_one_cent_over_cap,
           ]
         state_code: {2026: GA}
       h_in: {members: [in_one_cent_over_cap], state_code: {2026: IN}}
       h_id: {members: [id_one_cent_over_cap], state_code: {2026: ID}}
   output:
-    medicaid_ltss_csra_resource_eligible: [false, true, true, false, false, false, false]
+    medicaid_ltss_csra_resource_eligible: [false, true, true, false, false, false, false, false, false, false, false]

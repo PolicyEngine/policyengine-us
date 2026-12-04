@@ -3044,3 +3044,93 @@ def test_batch3_round25_reform_and_branch_regressions():
         True,
         False,
     ]
+
+    # 5 (Round-26 P2 #3). SimulationBuilder sparse July zero + default-branch set_input overwrite.
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    sb_sim = SimulationBuilder().build_from_entities(system, sit2)
+    assert list(sb_sim.calculate("medicaid_ltss_home_equity_eligible", "2026-07")) == [
+        False,
+        True,
+    ]
+    sim_overwrite = Simulation(situation=sit2)
+    sim_overwrite.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0, 0.0])
+    assert list(
+        sim_overwrite.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [True, True]
+
+    # 6 (Round-26 P2 #4). Explicit Idaho SIL with defined_for pointing at individual income avoids CycleError.
+    class CycleSafeSilReform(Reform):
+        def apply(self):
+            sil_var = self.get_variable("medicaid_ltss_special_income_limit")
+            if sil_var is not None:
+                sil_var.defined_for = "medicaid_ltss_individual_countable_income"
+
+    sim_id_sil_cycle = Simulation(
+        reform=CycleSafeSilReform,
+        situation={
+            "people": {
+                "id_p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_special_income_limit": {PERIOD: 2_982},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 2_000},
+                },
+            },
+            "marital_units": {"m_id": {"members": ["id_p"]}},
+            "households": {"h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}}},
+        },
+    )
+    assert float(
+        sim_id_sil_cycle.calculate("medicaid_ltss_individual_countable_income", PERIOD)[
+            0
+        ]
+    ) == pytest.approx(2_750.0, abs=0.01)
+    assert bool(
+        sim_id_sil_cycle.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # 7 (Round-26 P2 #5). Indiana home equity honors reform-produced hospital status.
+    class InReformHospitalStatus(Reform):
+        def apply(self):
+            class medicaid_ltss_is_hospital_inpatient(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = PE_MONTH
+                label = "Reform hospital inpatient status"
+
+                def formula(person, period, parameters):
+                    return person("age", period) >= 0
+
+            self.update_variable(medicaid_ltss_is_hospital_inpatient)
+
+    sim_in_hosp = Simulation(
+        reform=InReformHospitalStatus,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 500},
+                    "medicaid_ltss_home_market_value": {PERIOD: 900_000},
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IN"}}},
+        },
+    )
+    assert bool(sim_in_hosp.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    assert bool(
+        sim_in_hosp.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[
+            0
+        ]
+    )
