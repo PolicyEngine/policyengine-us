@@ -278,7 +278,16 @@ class medicaid_ltss_couple_countable_income(Variable):
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
-                    ((state == states.TN) | (state == states.MS))
+                    (
+                        (state == states.TN)
+                        | (
+                            (state == states.MS)
+                            & person(
+                                "ms_medicaid_ltss_is_acute_care_only_hospital_stay",
+                                period,
+                            )
+                        )
+                    )
                     & person("medicaid_ltss_is_hospital_inpatient", period)
                 )
                 | (state == states.WA)
@@ -366,7 +375,16 @@ class medicaid_ltss_couple_countable_income(Variable):
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
-                    ((state == states.TN) | (state == states.MS))
+                    (
+                        (state == states.TN)
+                        | (
+                            (state == states.MS)
+                            & person(
+                                "ms_medicaid_ltss_is_acute_care_only_hospital_stay",
+                                period,
+                            )
+                        )
+                    )
                     & person("medicaid_ltss_is_hospital_inpatient", period)
                 )
                 | (state == states.WA)

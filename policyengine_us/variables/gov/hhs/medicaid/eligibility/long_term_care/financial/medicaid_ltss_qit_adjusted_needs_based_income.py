@@ -65,8 +65,16 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             person("medicaid_ltss_qit_adjusted_unearned_income", period)
         )
         state = person.household("state_code", period)
+        states = state.possible_values
+        hospital_no_qit = (
+            (state == states.TN)
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
+        ) & person("medicaid_ltss_is_hospital_inpatient", period)
         return where(
-            state == state.possible_values.WA,
+            (state == states.WA) | hospital_no_qit,
             gross_needs_based,
             np.minimum(
                 np.maximum(gross_needs_based - needs_based_deposits, 0.0),
