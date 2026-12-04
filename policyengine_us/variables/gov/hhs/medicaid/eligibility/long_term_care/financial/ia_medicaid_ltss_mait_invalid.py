@@ -226,6 +226,12 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         fed_non_inc = _recover_cents(
             max_(person("medicaid_ltss_excluded_non_income", period), 0)
         )
+        # 20 CFR § 416.1103(a)(3), Iowa Code § 633C.1(12), & Iowa HHS Manual
+        # Title 8 Ch. I p. 27: qualifying LTCI medical/nursing-care
+        # reimbursements are not countable income toward the MAIT ceiling.
+        ltci_reimb = _recover_cents(
+            max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+        )
         retained_trust_earnings = _recover_cents(
             max_(person("ia_medicaid_ltss_mait_retained_trust_earnings", period), 0)
         )
@@ -244,7 +250,7 @@ class ia_medicaid_ltss_mait_invalid(Variable):
             )
         )
         pre_trust_countable = (
-            np.maximum(gross_e + gross_u - va_aa - fed_non_inc, 0.0)
+            np.maximum(gross_e + gross_u - va_aa - fed_non_inc - ltci_reimb, 0.0)
             + retained_trust_earnings
             + direct_medical_earnings
             + distributed_current_earnings

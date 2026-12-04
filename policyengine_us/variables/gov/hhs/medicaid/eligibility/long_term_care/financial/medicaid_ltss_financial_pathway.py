@@ -118,8 +118,10 @@ class medicaid_ltss_financial_pathway(Variable):
         "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed), "
         "Iowa aged, blind, or disabled NF residents aged 21+ (441 IAC "
         "75.6(4)(b) and Iowa Code § 633C.3; under-21, ICF/IID, specialized "
-        "NF care, same-room couples, and entry-month dual-institutional "
-        "couples fail closed), Nevada aged, blind, or disabled NF/ICF-IID "
+        "NF care, same-room couples, and same-facility admission/separation-month "
+        "dual-institutional couples fail closed, while different-facility "
+        "spouses budget individually per Iowa HHS Employees' Manual Title 8 "
+        "Ch. I p. 17), Nevada aged, blind, or disabled NF/ICF-IID "
         "residents (NV MAM F-110.1 and E-245.2.1; entry-month unmarried "
         "minors through their 18th-birthday attainment month fail closed), "
         "and South Carolina aged, blind, or disabled NF and qualifying "
@@ -235,6 +237,7 @@ class medicaid_ltss_financial_pathway(Variable):
         # array is actually still present (e.g., not removed by delete_arrays).
         sep_sim = getattr(person, "simulation", None)
         sep_keep_marker = True
+        sep_is_reformed = False
         if sep_sim is not None:
             sep_b = getattr(sep_sim, "branch_name", "default")
             sep_h = person.get_holder("medicaid_ltss_is_month_of_marital_separation")
@@ -281,7 +284,9 @@ class medicaid_ltss_financial_pathway(Variable):
             person("medicaid_ltss_marital_separation_explicit_marker", period),
             dtype=bool,
         )
-        if not sep_keep_marker:
+        if sep_is_reformed:
+            sep_explicit_mask = np.ones_like(sep_explicit_mask, dtype=bool)
+        elif not sep_keep_marker:
             sep_explicit_mask = np.zeros_like(sep_explicit_mask, dtype=bool)
         resolved_sep = where(sep_explicit_mask, raw_sep_flag, is_admission_month)
         couple_in_separation_month = person.marital_unit.any(

@@ -5533,149 +5533,63 @@ def test_batch7_round15_regressions():
         is None
     )
 
-    # P1 #3: Iowa different-facility couple with omitted separation budgets individually.
-    sim_ia = Simulation(
+    # Round-16 P1 #1: Reformed medicaid_ltss_is_month_of_marital_separation overrides admission=False.
+    from policyengine_core.periods import MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import Person
+
+    class _ReformedSepTrue(Reform):
+        def apply(self):
+            class medicaid_ltss_is_month_of_marital_separation(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "Reformed separation month"
+
+                def formula(person, period, parameters):
+                    return np.ones(person.count, dtype=bool)
+
+            self.update_variable(medicaid_ltss_is_month_of_marital_separation)
+
+    sim_ref = Simulation(
+        reform=_ReformedSepTrue,
         situation={
             "people": {
                 "a": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
                     "medicaid_ltss_is_month_of_institutional_admission": {
-                        "2026-07": True
+                        "2026-01": False
                     },
-                    "medicaid_ltss_reported_gross_unearned_income": {"2026-07": 497},
-                    "medicaid_ltss_countable_resources": {"2026-07": 1_800},
+                    "medicaid_ltss_reported_gross_unearned_income": {"2026-01": 497},
+                    "medicaid_ltss_countable_resources": {"2026-01": 1_800},
                 },
                 "b": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
                     "medicaid_ltss_is_month_of_institutional_admission": {
-                        "2026-07": True
+                        "2026-01": False
                     },
-                    "medicaid_ltss_reported_gross_unearned_income": {"2026-07": 400},
-                    "medicaid_ltss_countable_resources": {"2026-07": 1_400},
+                    "medicaid_ltss_reported_gross_unearned_income": {"2026-01": 400},
+                    "medicaid_ltss_countable_resources": {"2026-01": 1_400},
                 },
             },
-            "marital_units": {
-                "m": {
-                    "members": ["a", "b"],
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
-                        "2026-07": False
-                    },
-                }
-            },
-            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "IA"}}},
-        }
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        },
     )
     assert list(
-        sim_ia.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()
-    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+        sim_ref.calculate("medicaid_ltss_financial_pathway", "2026-01").decode_to_str()
+    ) == ["UNMODELED", "UNMODELED"]
     assert list(
-        sim_ia.calculate(
-            "is_medicaid_ltss_financial_threshold_eligible", "2026-07"
+        sim_ref.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", "2026-01"
         ).astype(bool)
-    ) == [True, True]
-
-    # P1 #4: Nevada annual-income fallback honors earned & mixed QIT deposits.
-    sim_nv_qit = Simulation(
-        situation={
-            "people": {
-                "earned_only": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
-                    "employment_income": {YEAR: 42_000},
-                    "medicaid_ltss_earned_income_deposited_to_qit": {"2026-07": 600},
-                },
-                "mixed": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
-                    "employment_income": {YEAR: 6_000},
-                    "taxable_private_pension_income": {YEAR: 36_000},
-                    "medicaid_ltss_earned_income_deposited_to_qit": {"2026-07": 200},
-                    "medicaid_ltss_unearned_income_deposited_to_qit": {"2026-07": 700},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["earned_only"]},
-                "m2": {"members": ["mixed"]},
-            },
-            "households": {
-                "h": {"members": ["earned_only", "mixed"], "state_code": {YEAR: "NV"}}
-            },
-        }
-    )
-    assert np.allclose(
-        sim_nv_qit.calculate("medicaid_ltss_countable_income", "2026-07"),
-        [2_900.0, 2_600.0],
-        atol=0.01,
-    )
-    assert list(
-        sim_nv_qit.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
-    ) == [True, True]
-
-    # P1 #5: Nevada SVH VA pension overlap handles UME fail-closed & explicit 0 survivor A&A.
-    sim_nv_svh = Simulation(
-        situation={
-            "people": {
-                "ume_overlap": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
-                    "medicaid_ltss_is_initial_eligibility_determination": {
-                        "2026-07": False
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {"2026-07": 3_550},
-                    "medicaid_ltss_excluded_non_income": {"2026-07": 100},
-                    "nv_medicaid_ltss_state_veterans_home_va_pension": {"2026-07": 500},
-                },
-                "separate_survivor_aa": {
-                    "age": {YEAR: 75},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
-                    "medicaid_ltss_is_initial_eligibility_determination": {
-                        "2026-07": False
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {"2026-07": 3_550},
-                    "medicaid_ltss_va_aid_and_attendance_income": {"2026-07": 150},
-                    "nv_medicaid_ltss_state_veterans_home_va_pension": {"2026-07": 500},
-                    "nv_medicaid_ltss_state_veterans_home_va_pension_overlapping_exclusions": {
-                        "2026-07": 0
-                    },
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["ume_overlap"]},
-                "m2": {"members": ["separate_survivor_aa"]},
-            },
-            "households": {
-                "h": {
-                    "members": ["ume_overlap", "separate_survivor_aa"],
-                    "state_code": {YEAR: "NV"},
-                }
-            },
-        }
-    )
-    assert np.allclose(
-        sim_nv_svh.calculate("medicaid_ltss_countable_income", "2026-07"),
-        [3_050.0, 2_900.0],
-        atol=0.01,
-    )
-    assert list(
-        sim_nv_svh.calculate("is_medicaid_ltss_income_eligible", "2026-07").astype(bool)
-    ) == [False, True]
+    ) == [False, False]

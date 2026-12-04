@@ -345,7 +345,13 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.MS)
             | (state == states.KY)
             | (state == states.IA)
-            | (state == states.NV)
+            | (
+                (state == states.NV)
+                & ~person(
+                    "nv_medicaid_ltss_receives_nursing_facility_swing_bed_services",
+                    period,
+                )
+            )
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
