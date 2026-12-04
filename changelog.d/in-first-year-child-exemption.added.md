@@ -1,0 +1,1 @@
+Add Indiana's $3,000 additional exemption, in place of $1,500, for a qualifying child in the first year the exemption is allowed for that child (IC 6-3-1-3.5(a)(5)(A), from 2023), using children under one as the proxy plus an input for other first years such as adoptions.
