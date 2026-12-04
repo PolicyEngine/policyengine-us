@@ -583,27 +583,64 @@ def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None
         return situation
     src_var = "medicaid_ltss_is_month_of_marital_separation"
     marker_var = "medicaid_ltss_marital_separation_explicit_marker"
-    if not any(
+    axes = situation.get("axes")
+    has_sep_axis = isinstance(axes, list) and any(
+        isinstance(ax, dict) and ax.get("name") == src_var
+        for dim in axes
+        if isinstance(dim, list)
+        for ax in dim
+    )
+    if not has_sep_axis and not any(
         isinstance(person_data, dict) and src_var in person_data
         for person_data in people.values()
     ):
         return situation
     situation = deepcopy(situation)
+    person_keys = list(situation["people"].keys())
     for person_data in situation["people"].values():
         if not isinstance(person_data, dict) or src_var not in person_data:
             continue
         raw_val = person_data[src_var]
+        if raw_val is None:
+            continue
         if isinstance(raw_val, dict):
+            non_null_keys = [k for k, v in raw_val.items() if v is not None]
+            if not non_null_keys:
+                continue
             marker_map = person_data.get(marker_var)
             if not isinstance(marker_map, dict):
                 marker_map = {}
                 person_data[marker_var] = marker_map
-            for pkey in raw_val:
+            for pkey in non_null_keys:
                 marker_map[pkey] = True
         elif default_period is not None:
             person_data[marker_var] = {str(default_period): True}
         else:
             person_data[marker_var] = True
+    if has_sep_axis:
+        for dim in situation["axes"]:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if not isinstance(ax, dict) or ax.get("name") != src_var:
+                    continue
+                ax_idx = ax.get("index", 0)
+                ax_p = ax.get("period") or default_period
+                if (
+                    isinstance(ax_idx, int)
+                    and not isinstance(ax_idx, bool)
+                    and 0 <= ax_idx < len(person_keys)
+                ):
+                    p_data = situation["people"][person_keys[ax_idx]]
+                    if isinstance(p_data, dict):
+                        if ax_p is not None:
+                            marker_map = p_data.get(marker_var)
+                            if not isinstance(marker_map, dict):
+                                marker_map = {}
+                                p_data[marker_var] = marker_map
+                            marker_map[str(ax_p)] = True
+                        else:
+                            p_data[marker_var] = True
     return situation
 
 
@@ -619,20 +656,29 @@ _LTSS_SEP_INVALIDATION_VARS = (
 )
 
 
-def _sync_ltss_marital_separation_set_input(simulation, variable, period, value):
-    if variable != "medicaid_ltss_is_month_of_marital_separation":
+def _sync_ltss_marital_separation_set_input(simulation, variable_name, period, value):
+    if variable_name != "medicaid_ltss_is_month_of_marital_separation":
         return
     import numpy as np
+    from policyengine_core import periods as pe_periods
 
     arr = np.asarray(value)
     marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
     super(type(simulation), simulation).set_input(
         "medicaid_ltss_marital_separation_explicit_marker", period, marker_val
     )
+    try:
+        period_obj = pe_periods.period(period)
+    except Exception:
+        period_obj = period
+    branch_name = getattr(simulation, "branch_name", "default")
     for dep_var in _LTSS_SEP_INVALIDATION_VARS:
         if dep_var in simulation.tax_benefit_system.variables:
             holder = simulation.get_holder(dep_var)
-            holder.delete_arrays(period)
+            if holder is not None and period_obj not in set(
+                holder.get_input_periods(branch_name=branch_name)
+            ):
+                holder.delete_arrays(period_obj)
 
 
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
@@ -683,9 +729,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
 
-    def set_input(self, variable, period, value):
-        result = super().set_input(variable, period, value)
-        _sync_ltss_marital_separation_set_input(self, variable, period, value)
+    def set_input(self, variable_name, period, value):
+        result = super().set_input(variable_name, period, value)
+        _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
         return result
 
 
@@ -918,9 +964,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
 
-    def set_input(self, variable, period, value):
-        result = super().set_input(variable, period, value)
-        _sync_ltss_marital_separation_set_input(self, variable, period, value)
+    def set_input(self, variable_name, period, value):
+        result = super().set_input(variable_name, period, value)
+        _sync_ltss_marital_separation_set_input(self, variable_name, period, value)
         return result
 
 

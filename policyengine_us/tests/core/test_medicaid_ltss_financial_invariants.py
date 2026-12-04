@@ -5232,3 +5232,166 @@ def test_batch7_round5_regressions():
     assert float(
         sim_ia_fee.calculate("medicaid_ltss_countable_income", PERIOD)[0]
     ) == pytest.approx(12_250.0, abs=0.01)
+
+
+def test_batch7_round12_regressions():
+    """Verify all 4 Batch 7 Round-12 P1 fixes."""
+    import numpy as np
+
+    # 1 (P1 #1a): Explicit null for medicaid_ltss_is_month_of_marital_separation
+    # must NOT trigger the explicit marker (couple stays UNMODELED).
+    sim_null = Simulation(
+        situation={
+            "people": {
+                "ia_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: None},
+                },
+                "ia_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["ia_a", "ia_b"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "households": {
+                "h": {"members": ["ia_a", "ia_b"], "state_code": {YEAR: "IA"}}
+            },
+        }
+    )
+    assert list(
+        sim_null.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == [
+        "UNMODELED",
+        "UNMODELED",
+    ]
+
+    # 2 (P1 #1b): Two-spouse False-to-True axis sweep of marital separation yields
+    # [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED].
+    sim_ax = Simulation(
+        situation={
+            "people": {
+                "nv_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+                "nv_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                },
+            },
+            "marital_units": {
+                "m": {
+                    "members": ["nv_a", "nv_b"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "households": {
+                "h": {"members": ["nv_a", "nv_b"], "state_code": {YEAR: "NV"}}
+            },
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_is_month_of_marital_separation",
+                        "period": PERIOD,
+                        "index": 0,
+                        "min": False,
+                        "max": True,
+                        "count": 2,
+                    },
+                    {
+                        "name": "medicaid_ltss_is_month_of_marital_separation",
+                        "period": PERIOD,
+                        "index": 1,
+                        "min": False,
+                        "max": True,
+                        "count": 2,
+                    },
+                ]
+            ],
+        }
+    )
+    assert list(
+        sim_ax.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == [
+        "SPECIAL_INCOME",
+        "SPECIAL_INCOME",
+        "UNMODELED",
+        "UNMODELED",
+    ]
+
+    # 3 (P1 #2 & P1 #3): set_input accepts variable_name= keyword and updating
+    # separation does NOT erase explicit medicaid_ltss_assistance_unit_size input.
+    sim_kw = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 70},
+                    "medicaid_ltss_assistance_unit_size": {PERIOD: 2},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    sim_kw.set_input(variable_name="age", period=YEAR, value=np.array([75]))
+    assert int(sim_kw.calculate("age", YEAR)[0]) == 75
+    sim_kw.set_input(
+        variable_name="medicaid_ltss_is_month_of_marital_separation",
+        period=PERIOD,
+        value=np.array([False]),
+    )
+    assert int(sim_kw.calculate("medicaid_ltss_assistance_unit_size", PERIOD)[0]) == 2
+
+    # 4 (P1 #4): NV omitted separate QIT deposit split allocates $600 QIT to $1,000
+    # community pension first ($3,000 separate wages + $400/2 = $3,200 -> FAIL).
+    sim_nv = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 3_000},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
+                    "medicaid_ltss_applicant_separate_income": {PERIOD: 3_000},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 600},
+                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "NV"}}},
+        }
+    )
+    assert float(
+        sim_nv.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_200.0, abs=0.01)
+    assert not bool(sim_nv.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])

@@ -43,7 +43,7 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "(earned and unearned, excluding substantiated separate income of "
         "either spouse) is attributed to the applicant when that yields a "
         "lower countable total than name-on-the-check attribution. Under "
-        "Nevada State Plan Attachment 2.6-A Supplement 14 (PDF p. 195), "
+        "Nevada State Plan Attachment 2.6-A Supplement 14, "
         "NRS § 123.130, and NV MAM F-110.1(d) / E-210.3 (Nevada), Equal "
         "Division of Income splits only combined countable community income "
         "while preserving legally separate income of either spouse unsplit "

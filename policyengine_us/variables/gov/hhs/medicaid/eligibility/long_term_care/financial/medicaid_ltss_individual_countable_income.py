@@ -1920,12 +1920,18 @@ class medicaid_ltss_individual_countable_income(Variable):
         # explicitly supplied (>= 0, including 0), honor that exact
         # separate-income allocation without spilling community pension
         # deposits into separate wages.
+        nv_pre_qit_total = (
+            np.maximum(non_de_budget - sd_ak_qit_distributions, 0.0) + nv_valid_qit_dep
+        )
         nv_pre_qit_unearned_countable = (
             np.maximum(non_de_budget - sd_ak_qit_distributions - earned, 0.0)
             + nv_valid_qit_dep
         )
-        nv_pre_qit_unearned_comm = np.maximum(
-            nv_pre_qit_unearned_countable - nv_non_withdrawal_separate, 0.0
+        nv_pre_qit_comm_total = np.maximum(
+            nv_pre_qit_total - nv_non_withdrawal_separate, 0.0
+        )
+        nv_pre_qit_unearned_comm = np.minimum(
+            nv_pre_qit_unearned_countable, nv_pre_qit_comm_total
         )
         nv_inferred_comm_qit = np.minimum(nv_valid_qit_dep, nv_pre_qit_unearned_comm)
         nv_inferred_sep_qit = np.maximum(nv_valid_qit_dep - nv_inferred_comm_qit, 0.0)

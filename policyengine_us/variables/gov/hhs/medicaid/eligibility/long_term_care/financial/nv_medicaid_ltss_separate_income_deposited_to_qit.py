@@ -17,10 +17,14 @@ class nv_medicaid_ltss_separate_income_deposited_to_qit(Variable):
         "of the QIT deposit so the remaining deposit reduces community "
         "unearned income without spilling into separate wages or other "
         "separate income. The default -1 means unspecified and allocates "
-        "unearned QIT deposits to community unearned income first (excluding "
-        "countable trust withdrawals from funding capacity), spilling to "
-        "separate income only to the extent the deposit exceeds pre-QIT "
-        "community unearned income. A monthly formula resets this input to "
+        "unearned QIT deposits to community unearned income first (failing "
+        "closed up to the maximum community unearned capacity consistent with "
+        "reported earned, unearned, and non-withdrawal separate totals, "
+        "excluding countable trust withdrawals from funding capacity), spilling "
+        "to separate income only to the extent the deposit exceeds that "
+        "maximum community unearned capacity. Callers whose separate unearned "
+        "income funded the QIT deposit should supply this input explicitly. A "
+        "monthly formula resets this input to "
         "-1 in months where it is not explicitly supplied."
     )
     reference = (

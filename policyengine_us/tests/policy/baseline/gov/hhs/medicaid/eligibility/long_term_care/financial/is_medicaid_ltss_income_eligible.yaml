@@ -5353,6 +5353,7 @@
         medicaid_ltss_applicant_separate_income: 3_000
         medicaid_ltss_community_spouse_countable_income: 0
         medicaid_ltss_unearned_income_deposited_to_qit: 600
+        nv_medicaid_ltss_separate_income_deposited_to_qit: 600
       nv_made_avail_fail:
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5483,7 +5484,7 @@
         nv_medicaid_ltss_separate_income_deposited_to_qit: 0
         medicaid_ltss_community_spouse_countable_income: 0
       nv_sep_rent_comm_wages_withdrawal_pass:
-        # $3,000 separate rent + $1,000 community wages - $600 rent QIT + $100 community withdrawal (explicit $0 sep withdrawal) -> $2,400 + ($1,000 + $100)/2 = $2,950 -> pass.
+        # $3,000 separate rent + $1,000 community wages - $600 rent QIT (explicit $600 sep QIT) + $100 community withdrawal (explicit $0 sep withdrawal) -> $2,400 + ($1,000 + $100)/2 = $2,950 -> pass.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -5493,6 +5494,7 @@
         medicaid_ltss_reported_gross_unearned_income: 3_000
         medicaid_ltss_applicant_separate_income: 3_000
         medicaid_ltss_unearned_income_deposited_to_qit: 600
+        nv_medicaid_ltss_separate_income_deposited_to_qit: 600
         medicaid_ltss_qit_countable_distributions: 100
         nv_medicaid_ltss_separate_qit_countable_distributions: 0
         medicaid_ltss_community_spouse_countable_income: 0
