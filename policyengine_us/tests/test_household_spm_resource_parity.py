@@ -69,6 +69,7 @@ HOUSEHOLD_ONLY = {
     "ca_care": "utility bill discount",
     "ca_fera": "utility bill discount",
     "ca_la_ez_save": "utility bill discount",
+    "ga_power_iqd": "utility bill discount",
     "ca_riv_share_payment": "utility bill credit",
     # The SPM values housing assistance at a capped amount of its own.
     "housing_assistance": "spm_unit_capped_housing_subsidy in the SPM",
@@ -481,7 +482,10 @@ def test_net_incomes_reconcile_for_one_person(state, earnings):
         value("household_net_income")
         + value("household_health_costs")
         - value("household_health_benefits")
-        - sum(value(name) for name in ("ca_care", "ca_fera", "ca_la_ez_save"))
+        - sum(
+            value(name)
+            for name in ("ca_care", "ca_fera", "ca_la_ez_save", "ga_power_iqd")
+        )
         - value("ca_riv_share_payment")
         - value("commodity_supplemental_food_program")
         - value("household_head_start_benefits")
