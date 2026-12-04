@@ -1215,3 +1215,114 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
     is_medicaid_ltss_financial_threshold_eligible: [false, true, false, true]
+
+- name: Case 34, GA post-admission same-facility recipient omitted AU size ($1,000 passes; exact $2,982 tie fails closed as UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      ga_app_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ga_rec_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ga_app_tie:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ga_rec_tie:
+        # $1,000.01 earned + $1,982.02 unearned - $0.03 VA aid = exactly $2,982.00 cap -> couple budget UNMODELED.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_reported_gross_earned_income: 1_000.01
+        medicaid_ltss_reported_gross_unearned_income: 1_982.02
+        medicaid_ltss_va_aid_and_attendance_income: 0.03
+    marital_units:
+      m_pass:
+        members: [ga_app_pass, ga_rec_pass]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_tie:
+        members: [ga_app_tie, ga_rec_tie]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_pass: {members: [ga_app_pass, ga_rec_pass], state_code: {2026: GA}}
+      h_tie: {members: [ga_app_tie, ga_rec_tie], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, false, false]
+
+- name: Case 35, WA exact float64 income-limit routing (sub-cent excess routes MN & fails; direct $2,982.12 tie and exact $2,982.00 derived tie route SPECIAL_INCOME & pass).
+  period: 2026-07
+  input:
+    people:
+      wa_subcent_over:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_783}
+        self_employment_income: {2026: 1.084}
+        medicaid_ltss_cost_of_care: 2_982
+      wa_derived_tie:
+        # $12,000.12/12 + $23,783.88/12 = exact $2,982.00 (float64 sum 2982.0000000000005) <= $2,982.00.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 12_000.12}
+        taxable_private_pension_income: {2026: 23_783.88}
+    marital_units:
+      m1: {members: [wa_subcent_over]}
+      m2: {members: [wa_derived_tie]}
+    households:
+      h1: {members: [wa_subcent_over], state_code: {2026: WA}}
+      h2: {members: [wa_derived_tie], state_code: {2026: WA}}
+  output:
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [false, true]
+
+- name: Case 36, WA direct income and special-income-limit exact ties ($2,982.13 reported and $2,982.12 direct) route SPECIAL_INCOME & pass.
+  period: 2026-07
+  input:
+    people:
+      wa_rep_tie:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.13
+        medicaid_ltss_special_income_limit: 2_982.13
+    marital_units:
+      m1: {members: [wa_rep_tie]}
+    households:
+      h1: {members: [wa_rep_tie], state_code: {2026: WA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 37, WA equal direct individual countable income and special-income-limit overrides ($2,982.12) route SPECIAL_INCOME & pass.
+  period: 2026-07
+  input:
+    people:
+      wa_direct_tie:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_income: 2_982.12
+        medicaid_ltss_special_income_limit: 2_982.12
+    marital_units:
+      m1: {members: [wa_direct_tie]}
+    households:
+      h1: {members: [wa_direct_tie], state_code: {2026: WA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [true]

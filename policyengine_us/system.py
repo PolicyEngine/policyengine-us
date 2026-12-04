@@ -52,6 +52,7 @@ from .tools.social_security_inputs import (
     migrate_social_security_inputs,
 )
 from .tools.section_911 import validate_section_911_batch_inputs
+from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
@@ -84,6 +85,7 @@ from policyengine_us.spm import (
 
 install_social_security_input_compatibility()
 install_start_month_validation()
+install_ltss_home_share_sync()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -156,6 +158,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
+    _ltss_home_share_sync = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -179,6 +182,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     return None
 
             default_period_obj = _parse_period(default_period)
+            if default_period_obj is not None and str(default_period_obj) != str(
+                default_period
+            ):
+                from policyengine_core.periods import ETERNITY as _PE_ETERNITY
+
+                canon_dp = str(default_period_obj)
+                for ent_plural in (
+                    "people",
+                    "households",
+                    "families",
+                    "tax_units",
+                    "marital_units",
+                    "spm_units",
+                ):
+                    ent_dict = situation.get(ent_plural)
+                    if not isinstance(ent_dict, dict):
+                        continue
+                    for inst_data in ent_dict.values():
+                        if not isinstance(inst_data, dict):
+                            continue
+                        for k_var, raw_v in list(inst_data.items()):
+                            if (
+                                k_var == "members"
+                                or raw_v is None
+                                or isinstance(raw_v, dict)
+                            ):
+                                continue
+                            v_obj = self.variables.get(k_var)
+                            if (
+                                v_obj is not None
+                                and getattr(v_obj, "definition_period", None)
+                                != _PE_ETERNITY
+                            ):
+                                inst_data[k_var] = {canon_dp: raw_v}
             num_key = "medicaid_ltss_home_ownership_share_numerator"
             den_key = "medicaid_ltss_home_ownership_share_denominator"
             ord_key = "medicaid_ltss_home_ownership_share"
