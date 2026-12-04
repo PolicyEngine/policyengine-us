@@ -601,3 +601,34 @@
     # Individual: 1,055 - (994 - 20) = 81.
     mn_msa_net_income_eligible: [true, true, true]
     mn_msa_person: [55.5, 55.5, 81]
+
+- name: A pre-1994 couple living alone receives the grandfathered supplement.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 800
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+        ssi_claim_is_joint: true
+        ssi: 745.50
+      person2:
+        age: 68
+        ssi_countable_resources: 800
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+        ssi_claim_is_joint: true
+        ssi: 745.50
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Both spouses meet the pre-1994 receipt and eligibility continuity rule.
+    # $1,597 - (2 × $745.50 - $20) = $126, or $63 per spouse.
+    mn_msa_assistance_standard: [1_597, 1_597]
+    mn_msa_net_income_eligible: [true, true]
+    mn_msa_person: [63, 63]
+    mn_msa: 126

@@ -41,9 +41,7 @@ class mn_msa_payment_category(Variable):
             | person("mn_msa_hcbs_waiver_eligible", period)
             | person("mn_msa_housing_support_plan_approved", period)
         )
-        is_couple = (living_arrangement == LA.COUPLE_LIVING_ALONE) | (
-            living_arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(living_arrangement)
         apply_housing_standard = where(
             is_couple,
             (
@@ -54,24 +52,34 @@ class mn_msa_payment_category(Variable):
             ),
             living_alone_pathway,
         )
-        housing_standard_arrangement = select(
+        pre_1994_alone = living_arrangement == LA.COUPLE_LIVING_ALONE_PRE_1994
+        pre_1994_with_others = (
+            living_arrangement == LA.COUPLE_LIVING_WITH_OTHERS_PRE_1994
+        )
+        amount = parameters(period).gov.states.mn.dhs.msa.assistance_standard.amount
+        has_pre_1994_alone_amount = hasattr(
+            amount, LA.COUPLE_LIVING_ALONE_PRE_1994.name
+        )
+        has_pre_1994_with_others_amount = hasattr(
+            amount, LA.COUPLE_LIVING_WITH_OTHERS_PRE_1994.name
+        )
+
+        # Subdivision 2 specifies the ordinary living-alone standards.
+        # Use the ordinary category before a pre-1994 amount is available.
+        return select(
             [
-                living_arrangement == LA.INDIVIDUAL_LIVING_WITH_OTHERS,
-                living_arrangement == LA.COUPLE_LIVING_WITH_OTHERS,
+                in_medicaid_facility,
+                apply_housing_standard
+                & (living_arrangement == LA.INDIVIDUAL_LIVING_WITH_OTHERS),
+                (apply_housing_standard & is_couple)
+                | (pre_1994_alone & (not has_pre_1994_alone_amount)),
+                pre_1994_with_others & (not has_pre_1994_with_others_amount),
             ],
             [
-                LA.INDIVIDUAL_LIVING_ALONE,
-                LA.COUPLE_LIVING_ALONE,
+                LA.MEDICAID_FACILITY.index,
+                LA.INDIVIDUAL_LIVING_ALONE.index,
+                LA.COUPLE_LIVING_ALONE.index,
+                LA.COUPLE_LIVING_WITH_OTHERS.index,
             ],
             default=living_arrangement,
-        )
-        community_arrangement = where(
-            apply_housing_standard,
-            housing_standard_arrangement,
-            living_arrangement,
-        )
-        return where(
-            in_medicaid_facility,
-            LA.MEDICAID_FACILITY,
-            community_arrangement,
         )
