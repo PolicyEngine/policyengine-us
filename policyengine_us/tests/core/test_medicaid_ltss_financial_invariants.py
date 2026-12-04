@@ -4354,3 +4354,206 @@ def test_batch6_round8_per_person_direct_csra_override_isolation():
             assert list(
                 sibling.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
             ) == [h1_elig, True]
+
+
+def test_batch6_round10_regressions():
+    """Guard Round-10 P1 findings: 1-point axis CSRA override isolation, root set_input preserving explicit eligibility inputs, and dataset-supplied [101_000, 0] precedence."""
+    from policyengine_core.data import Dataset
+    from policyengine_core.periods import period as pe_period
+    from policyengine_us import Microsimulation
+
+    # 1. One-point axis (count=1) preserves Household 2's exact-cent CSRA ([False, True]).
+    for h2_key, h2_val in (
+        ("medicaid_ltss_csra_cents", 9_000_000),
+        (
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents",
+            18_000_000,
+        ),
+    ):
+        sim_ax1 = Simulation(
+            situation={
+                "people": {
+                    "h1_app": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_csra": {PERIOD: 0},
+                        "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 90_000
+                        },
+                    },
+                    "h2_app": {
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 90_000
+                        },
+                        h2_key: {PERIOD: h2_val},
+                    },
+                },
+                "marital_units": {
+                    "m1": {"members": ["h1_app"]},
+                    "m2": {"members": ["h2_app"]},
+                },
+                "households": {
+                    "h1": {"members": ["h1_app"], "state_code": {YEAR: "OK"}},
+                    "h2": {"members": ["h2_app"], "state_code": {YEAR: "OK"}},
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "medicaid_ltss_reported_gross_unearned_income",
+                            "period": PERIOD,
+                            "min": 1_000,
+                            "max": 1_000,
+                            "count": 1,
+                        }
+                    ]
+                ],
+            }
+        )
+        assert list(
+            sim_ax1.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+        ) == [False, True]
+        assert list(
+            sim_ax1.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+        ) == [False, True]
+
+    # 2. Root set_input("medicaid_ltss_csra", ...) preserves caller-supplied eligibility inputs.
+    sim_explicit_out = Simulation(
+        situation={
+            "people": {
+                "h1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 90_000
+                    },
+                },
+                "h2": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 90_000
+                    },
+                    "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["h1"]},
+                "m2": {"members": ["h2"]},
+            },
+            "households": {
+                "hh1": {"members": ["h1"], "state_code": {YEAR: "OK"}},
+                "hh2": {"members": ["h2"], "state_code": {YEAR: "OK"}},
+            },
+        }
+    )
+    sim_explicit_out.set_input(
+        "medicaid_ltss_csra_resource_eligible", PERIOD, [True, True]
+    )
+    sim_explicit_out.set_input(
+        "is_medicaid_ltss_financial_threshold_eligible", PERIOD, [True, True]
+    )
+    sim_explicit_out.set_input("medicaid_ltss_csra", PERIOD, [101_000.0, 0.0])
+    assert list(
+        sim_explicit_out.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+    ) == [True, True]
+    assert list(
+        sim_explicit_out.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        )
+    ) == [True, True]
+    assert (
+        pe_period(PERIOD)
+        in sim_explicit_out.get_holder(
+            "medicaid_ltss_csra_resource_eligible"
+        ).get_input_periods()
+    )
+
+    # 3. Dataset-supplied [101_000, 0] honors explicit $0 in both Simulation and Microsimulation.
+    class LtssCsraDataset(Dataset):
+        name = "ltss_csra_r10_test"
+        label = "LTSS CSRA R10 dataset"
+        file_path = "ltss_csra_r10_test.h5"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+
+        def generate(self):
+            pass
+
+        def load_dataset(self):
+            return self.load()
+
+        def load(self):
+            return {
+                "person_id": {2026: np.array([1, 2])},
+                "person_household_id": {2026: np.array([10, 20])},
+                "person_marital_unit_id": {2026: np.array([100, 200])},
+                "person_family_id": {2026: np.array([10, 20])},
+                "person_tax_unit_id": {2026: np.array([10, 20])},
+                "person_spm_unit_id": {2026: np.array([10, 20])},
+                "household_id": {2026: np.array([10, 20])},
+                "marital_unit_id": {2026: np.array([100, 200])},
+                "family_id": {2026: np.array([10, 20])},
+                "tax_unit_id": {2026: np.array([10, 20])},
+                "spm_unit_id": {2026: np.array([10, 20])},
+                "state_fips": {2026: np.array([40, 40])},
+                "is_ssi_aged_blind_disabled": {2026: np.array([True, True])},
+                "medicaid_ltss_setting": {
+                    PERIOD: np.array(["INSTITUTIONAL", "INSTITUTIONAL"])
+                },
+                "medicaid_ltss_waiver": {PERIOD: np.array(["NONE", "NONE"])},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    PERIOD: np.array([1, 1])
+                },
+                "medicaid_ltss_has_community_spouse": {PERIOD: np.array([True, True])},
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    PERIOD: np.array([True, True])
+                },
+                "medicaid_ltss_countable_resources": {
+                    PERIOD: np.array([2_000.0, 2_000.0])
+                },
+                "medicaid_ltss_community_spouse_countable_resources": {
+                    PERIOD: np.array([90_000.0, 90_000.0])
+                },
+                "medicaid_ltss_csra": {PERIOD: np.array([101_000.0, 0.0])},
+                "medicaid_ltss_csra_cents": {PERIOD: np.array([9_000_000, 9_000_000])},
+            }
+
+    for sim_cls in (Simulation, Microsimulation):
+        ds_sim = sim_cls(dataset=LtssCsraDataset())
+        assert list(
+            ds_sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+        ) == [True, False]
+        assert list(
+            ds_sim.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+        ) == [True, False]

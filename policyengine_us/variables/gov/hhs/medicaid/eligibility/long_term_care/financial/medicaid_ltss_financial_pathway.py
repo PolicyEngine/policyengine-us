@@ -245,7 +245,6 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (person.marital_unit.sum(ar_nf_resident) == 2)
                 | ~person("medicaid_ltss_has_community_spouse", period)
             )
-            & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("ar_medicaid_ltss_is_month_of_institutional_entry", period)
         )
         # OAC 317:35-9-65 and 317:35-7-36: Oklahoma deems parental income and

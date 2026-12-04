@@ -1528,3 +1528,33 @@
   output:
     medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [true, false, true, false, false]
+
+- name: Case 35, Round-10 Arkansas MS E-502 & MS H-490 continuing reentry dual-entry couple fails closed to UNMODELED when entry-month flag is explicitly true.
+  period: 2026-07
+  input:
+    people:
+      ar_reentry_spouse_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 1_600
+        medicaid_ltss_individual_countable_resources: 1_600
+      ar_reentry_spouse_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 1_600
+        medicaid_ltss_individual_countable_resources: 1_600
+    marital_units:
+      m_ar_reentry: {members: [ar_reentry_spouse_a, ar_reentry_spouse_b]}
+    households:
+      h_ar: {members: [ar_reentry_spouse_a, ar_reentry_spouse_b], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false]

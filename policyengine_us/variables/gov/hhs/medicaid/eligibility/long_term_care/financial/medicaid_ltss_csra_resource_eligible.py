@@ -315,7 +315,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     n_base = len(base_keys)
                     is_axes_expanded = (
                         n_base > 0
-                        and person.count > n_base
+                        and person.count >= n_base
                         and person.count % n_base == 0
                         and all(
                             person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
@@ -393,11 +393,13 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                                 person.count, dtype=bool
                             )
                     else:
-                        direct_csra_override_mask = (csra_f32 != 0.0) | np.signbit(
+                        direct_csra_override_mask = (csra_f32 != 0.0) | ~np.signbit(
                             csra_f32
                         )
                 else:
-                    direct_csra_override_mask = (csra_f32 != 0.0) | np.signbit(csra_f32)
+                    direct_csra_override_mask = (csra_f32 != 0.0) | ~np.signbit(
+                        csra_f32
+                    )
         # If a caller supplies a direct dollar override on medicaid_ltss_csra
         # for a person, Core returns that dollar override directly for
         # medicaid_ltss_csra; honor the same precedence per person here so

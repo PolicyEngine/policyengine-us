@@ -165,7 +165,136 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        situation = infer_missing_marital_units(situation, default_period, self)
+        people = situation.get("people")
+        if isinstance(people, dict):
+            from policyengine_core import periods as pe_periods
+
+            csra_key = "medicaid_ltss_csra"
+            all_csra_periods = set()
+            person_csra_periods = {}
+            for pid, p_data in people.items():
+                if not isinstance(p_data, dict) or csra_key not in p_data:
+                    continue
+                raw_v = p_data[csra_key]
+                supplied = set()
+                if isinstance(raw_v, dict):
+                    for raw_p, v in raw_v.items():
+                        if v is None:
+                            continue
+                        try:
+                            supplied.add(str(pe_periods.period(str(raw_p))))
+                        except Exception:
+                            supplied.add(str(raw_p))
+                elif raw_v is not None and default_period is not None:
+                    try:
+                        supplied.add(str(pe_periods.period(str(default_period))))
+                    except Exception:
+                        supplied.add(str(default_period))
+                person_csra_periods[pid] = supplied
+                all_csra_periods.update(supplied)
+            axes = situation.get("axes")
+            if isinstance(axes, (list, tuple)):
+                person_keys = list(people.keys())
+                for dim in axes:
+                    if not isinstance(dim, (list, tuple)):
+                        continue
+                    for ax in dim:
+                        if isinstance(ax, dict) and ax.get("name") == csra_key:
+                            ax_p = ax.get("period") or default_period
+                            ax_idx = ax.get("index", 0)
+                            if (
+                                ax_p is not None
+                                and isinstance(ax_idx, int)
+                                and not isinstance(ax_idx, bool)
+                                and 0 <= ax_idx < len(person_keys)
+                            ):
+                                try:
+                                    cp = str(pe_periods.period(str(ax_p)))
+                                except Exception:
+                                    cp = str(ax_p)
+                                all_csra_periods.add(cp)
+                                person_csra_periods.setdefault(
+                                    person_keys[ax_idx], set()
+                                ).add(cp)
+            if all_csra_periods:
+                neg_zero = float("-0.0")
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict):
+                        continue
+                    supplied = person_csra_periods.get(pid, set())
+                    missing = all_csra_periods - supplied
+                    if not missing:
+                        continue
+                    raw_v = p_data.get(csra_key)
+                    if isinstance(raw_v, dict):
+                        out_d = {k: v for k, v in raw_v.items() if v is not None}
+                    elif raw_v is not None and default_period is not None:
+                        out_d = {str(default_period): raw_v}
+                    else:
+                        out_d = {}
+                    for mp in missing:
+                        out_d[mp] = neg_zero
+                    p_data[csra_key] = out_d
+            ar_entry_key = "ar_medicaid_ltss_is_month_of_institutional_entry"
+            init_key = "medicaid_ltss_is_initial_eligibility_determination"
+            ar_entry_periods = set()
+            person_ar_entry_periods = {}
+            for pid, p_data in people.items():
+                if not isinstance(p_data, dict) or ar_entry_key not in p_data:
+                    continue
+                raw_v = p_data[ar_entry_key]
+                supplied = set()
+                if isinstance(raw_v, dict):
+                    for raw_p, v in raw_v.items():
+                        if v is None:
+                            continue
+                        try:
+                            supplied.add(str(pe_periods.period(str(raw_p))))
+                        except Exception:
+                            supplied.add(str(raw_p))
+                elif raw_v is not None and default_period is not None:
+                    try:
+                        supplied.add(str(pe_periods.period(str(default_period))))
+                    except Exception:
+                        supplied.add(str(default_period))
+                person_ar_entry_periods[pid] = supplied
+                ar_entry_periods.update(supplied)
+            if ar_entry_periods:
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict):
+                        continue
+                    supplied = person_ar_entry_periods.get(pid, set())
+                    missing = ar_entry_periods - supplied
+                    if not missing:
+                        continue
+                    raw_v = p_data.get(ar_entry_key)
+                    if isinstance(raw_v, dict):
+                        out_d = {k: v for k, v in raw_v.items() if v is not None}
+                    elif raw_v is not None and default_period is not None:
+                        out_d = {str(default_period): raw_v}
+                    else:
+                        out_d = {}
+                    raw_init = p_data.get(init_key)
+                    for mp in missing:
+                        fallback_init = True
+                        if isinstance(raw_init, dict):
+                            for ip, iv in raw_init.items():
+                                if iv is None:
+                                    continue
+                                try:
+                                    if str(pe_periods.period(str(ip))) == mp:
+                                        fallback_init = bool(iv)
+                                        break
+                                except Exception:
+                                    if str(ip) == mp:
+                                        fallback_init = bool(iv)
+                                        break
+                        elif raw_init is not None:
+                            fallback_init = bool(raw_init)
+                        out_d[mp] = fallback_init
+                    p_data[ar_entry_key] = out_d
+        return situation
 
     def __init__(
         self,
@@ -641,7 +770,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                         "is_medicaid_ltss_financial_threshold_eligible",
                     ):
                         dep_h = self.get_holder(dep)
-                        if dep_h is not None:
+                        if dep_h is not None and p_obj not in dep_h.get_input_periods(
+                            branch_name=self.branch_name
+                        ):
                             dep_h.delete_arrays(p_obj)
 
 
@@ -901,7 +1032,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                         "is_medicaid_ltss_financial_threshold_eligible",
                     ):
                         dep_h = self.get_holder(dep)
-                        if dep_h is not None:
+                        if dep_h is not None and p_obj not in dep_h.get_input_periods(
+                            branch_name=self.branch_name
+                        ):
                             dep_h.delete_arrays(p_obj)
 
 
