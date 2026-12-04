@@ -737,3 +737,75 @@
       h_sc: {members: [sc_flat_max], state_code: {2026: SC}}
   output:
     medicaid_ltss_mmmna: [4_066.50, 4_066.50, 4_066.50]
+
+- name: Case 19, Wyoming flat federal-max MMMNA ($4,066.50) and Virginia/Pennsylvania exact Jan-Jun 2026 statutory shelter formula ($2,643.75 + $1,000 - $793.125 = $2,850.625, distinguishing VA M1480.410 $793.13 and PA 468 App A $2,644/$794).
+  period: 2026-06
+  input:
+    people:
+      wy_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      va_exact_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      pa_exact_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [wy_flat_max]}
+      m2: {members: [va_exact_shelter]}
+      m3: {members: [pa_exact_shelter]}
+    households:
+      h_wy: {members: [wy_flat_max], state_code: {2026: WY}}
+      h_va: {members: [va_exact_shelter], state_code: {2026: VA}}
+      h_pa: {members: [pa_exact_shelter], state_code: {2026: PA}}
+  output:
+    medicaid_ltss_mmmna: [4_066.50, 2_850.625, 2_850.625]
+
+- name: Case 20, Wyoming flat federal-max MMMNA and Virginia/Pennsylvania exact Jul-Dec 2026 statutory shelter formula ($2,705.00 + $1,000 - $811.50 = $2,893.50, distinguishing PA 468 App A $812 rounding).
+  period: 2026-07
+  input:
+    people:
+      wy_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      va_exact_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      pa_exact_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [wy_flat_max]}
+      m2: {members: [va_exact_shelter]}
+      m3: {members: [pa_exact_shelter]}
+    households:
+      h_wy: {members: [wy_flat_max], state_code: {2026: WY}}
+      h_va: {members: [va_exact_shelter], state_code: {2026: VA}}
+      h_pa: {members: [pa_exact_shelter], state_code: {2026: PA}}
+  output:
+    medicaid_ltss_mmmna: [4_066.50, 2_893.50, 2_893.50]

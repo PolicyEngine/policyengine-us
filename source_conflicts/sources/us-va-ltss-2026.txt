@@ -1,0 +1,39 @@
+Sources:
+1. Virginia DMAS Medical Assistance Eligibility Manual, Chapter M14 (Long-Term Care): M1460.150 (rev. Jan. 2026), M1460.611 (rev. Jan. 2026), M1460.710 (rev. Oct. 2025), M1480.225 (rev. Oct. 2024), M1480.231 (rev. Jan. 2026), M1480.240 (rev. July 2024), M1480.410 (rev. Oct. 2026)
+   URL: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+2. Virginia DMAS Medical Assistance Eligibility Manual, M00 Income Charts (pp. 17-20, rev. July 2026)
+   URL: https://www.dmas.virginia.gov/media/6468/m00-income-charts.pdf
+Retrieved: 2026-12-04
+
+=== Virginia DMAS M1460.150 (Substantial Home Equity Precludes Eligibility for LTSS, Rev. Jan. 2026) ===
+A. Applicability
+It does not apply to Medicaid recipients who were approved for LTSS prior to January 1, 2006, and who maintain continuous Medicaid eligibility.
+B. Policy
+Individuals with equity value (tax assessed value minus encumbrances) in home property that exceeds the limit are NOT eligible for Medicaid payment of LTSS unless the home is occupied by:
+- a spouse,
+- a dependent child under age 21 years, or
+- a blind or disabled child of any age.
+1. Home Equity Limit
+- Effective January 1, 2026: $752,000
+
+=== Virginia DMAS M1480.225 (Inability to Complete the Resource Assessment - Undue Hardship, Rev. Oct. 2024) ===
+Absent extraordinary circumstances, determined by DMAS, the requirements of A.1(a) cannot be met unless the applicant and spouse have lived separate and apart without cohabitation and without interruption for at least 36 months.
+
+=== Virginia DMAS M1480.231 (Spousal Resource Standards, Rev. Jan. 2026) ===
+B. Spousal Resource Standard: $32,532 (1-1-26)
+C. Maximum Spousal Resource Standard: $162,660 (1-1-26)
+
+=== Virginia DMAS M1480.240 (Intent to Transfer - Protected Period, Rev. July 2024) ===
+Resources in the institutionalized spouse's name are excluded only for one 90-day period.
+
+=== Virginia DMAS M1480.410 (Maintenance Standards and Allowances, Rev. Oct. 2026) ===
+B. Monthly Maintenance Needs Allowance: $2,705 (7-1-26); $2,643.75 (7-1-25)
+C. Maximum Monthly Maintenance Needs Allowance: $4,066.50 (1-1-26)
+D. Excess Shelter Standard: $811.50 (7-1-26); $793.13 (7-1-25)
+
+=== Virginia DMAS M00 Income Charts, pp. 17-18 (Rev. Jan./July 2026) ===
+C. Categorically Needy 300% of SSI: Family Unit Size 1 — 2026 Monthly Amount: $2,982
+D. ABD Medically Needy (Family Unit Size 1):
+- Group I: 7/1/25-6/30/26 Monthly $410.05 (Semi-annual $2,460.34); 7/1/26 Monthly $421.94 (Semi-annual $2,531.64)
+- Group II: 7/1/25-6/30/26 Monthly $473.14 (Semi-annual $2,838.87); 7/1/26 Monthly $485.58 (Semi-annual $2,913.53)
+- Group III: 7/1/25-6/30/26 Monthly $615.08 (Semi-annual $3,690.53); 7/1/26 Monthly $631.26 (Semi-annual $3,787.59)

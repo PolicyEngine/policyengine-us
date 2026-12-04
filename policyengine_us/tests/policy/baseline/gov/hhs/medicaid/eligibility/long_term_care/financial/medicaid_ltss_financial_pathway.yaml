@@ -1700,3 +1700,143 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false, false]
+
+- name: Case 33, Wyoming, Virginia, and Pennsylvania institutional pathways (WY NF & hospital SPECIAL_INCOME, short-stay death UNKNOWN fail-closed, VA & PA 300% SPECIAL_INCOME vs INSTITUTIONAL_MEDICALLY_NEEDY spenddown, PA acute hospital & same-facility couples UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      wy_nf:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_hosp:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_short_stay_death_unknown:
+        # Conflict us-wy:medicaid-ltss-short-stay-death-deemed-30-days: short stay ending in death (< 30 days) fails closed under federal 42 CFR 435.236 when setting=UNKNOWN.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_same_fac_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      wy_same_fac_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      va_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      va_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      va_hosp:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      pa_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      pa_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      pa_hosp_unmodeled:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      pa_same_fac_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      pa_same_fac_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [wy_nf]}
+      m2: {members: [wy_hosp]}
+      m3: {members: [wy_short_stay_death_unknown]}
+      m4:
+        members: [wy_same_fac_1, wy_same_fac_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m5: {members: [va_under_cap]}
+      m6: {members: [va_over_cap]}
+      m7: {members: [va_hosp]}
+      m8: {members: [pa_under_cap]}
+      m9: {members: [pa_over_cap]}
+      m10: {members: [pa_hosp_unmodeled]}
+      m11:
+        members: [pa_same_fac_1, pa_same_fac_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_wy:
+        members:
+          [
+            wy_nf,
+            wy_hosp,
+            wy_short_stay_death_unknown,
+            wy_same_fac_1,
+            wy_same_fac_2,
+          ]
+        state_code: {2026: WY}
+      h_va:
+        members: [va_under_cap, va_over_cap, va_hosp]
+        state_code: {2026: VA}
+      h_pa:
+        members:
+          [
+            pa_under_cap,
+            pa_over_cap,
+            pa_hosp_unmodeled,
+            pa_same_fac_1,
+            pa_same_fac_2,
+          ]
+        state_code: {2026: PA}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]

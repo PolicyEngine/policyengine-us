@@ -235,6 +235,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.KY)
                     | (state == states.NV)
                     | (state == states.SC)
+                    | (state == states.WY)
+                    | (state == states.VA)
+                    | (state == states.PA)
                 )
                 & person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
@@ -377,6 +380,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.OK)
             | (state == states.AR)
             | (state == states.IA)
+            | (state == states.PA)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -512,6 +516,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.IA)
                         | (state == states.NV)
                         | (state == states.SC)
+                        | (state == states.WY)
                     )
                 )
                 | (state == states.OH)
@@ -530,16 +535,25 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)
         )
-        washington_modeled_setting = (
-            (state == states.WA)
-            & aged_blind_disabled
-            & (institutional | washington_hcbs)
+        # Washington (WAC 182-513-1317, 182-513-1395), Virginia (DMAS M1460.611,
+        # M1460.710), and Pennsylvania (55 Pa. Code § 181.11(c), PA LTC
+        # Handbook 468.21-468.22) use 300% SSI SPECIAL_INCOME at or below the
+        # special income limit and route over-cap applicants to
+        # INSTITUTIONAL_MEDICALLY_NEEDY spenddown (no Miller Trust).
+        medically_needy_modeled_setting = (
+            aged_blind_disabled
             & (assistance_unit_size == 1)
+            & ~same_facility_unmodeled_couple
+            & ~unmodeled_hospital_inpatient
+            & (
+                ((state == states.WA) & (institutional | washington_hcbs))
+                | (((state == states.VA) | (state == states.PA)) & institutional)
+            )
         )
-        washington_special_income = washington_modeled_setting & (
+        mn_special_income = medically_needy_modeled_setting & (
             income <= special_income_limit
         )
-        washington_medically_needy = washington_modeled_setting & (
+        mn_medically_needy = medically_needy_modeled_setting & (
             income > special_income_limit
         )
 
@@ -547,8 +561,8 @@ class medicaid_ltss_financial_pathway(Variable):
             [
                 texas_or_delaware_institutional,
                 individual_income_cap_institutional,
-                washington_special_income,
-                washington_medically_needy,
+                mn_special_income,
+                mn_medically_needy,
             ],
             [
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,

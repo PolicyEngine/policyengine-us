@@ -154,6 +154,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         hospital_no_qit = (
             (state == state.possible_values.TN)
             | (state == state.possible_values.MS)
+            | (state == state.possible_values.WY)
             | (
                 (state == state.possible_values.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
@@ -173,7 +174,9 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | ia_invalid_trust
             | hospital_no_qit
             | nv_mixed_earned_qit_invalid
-            | (state == state.possible_values.WA),
+            | (state == state.possible_values.WA)
+            | (state == state.possible_values.VA)
+            | (state == state.possible_values.PA),
             income,
             np.maximum(income - deposits - additional_exclusion, 0.0),
         )

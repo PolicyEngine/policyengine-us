@@ -1,0 +1,43 @@
+Sources:
+1. Wyoming Medicaid State Plan, Attachment 2.6-A, Supplement 13 ("Section 1924 Provisions", TN No. 90-11, approved Aug. 31, 1990, eff. July 1, 1990)
+   URL: https://health.wyo.gov/wp-content/uploads/2025/03/2-Supplement-13-to-Attachment-2.6-A.pdf
+2. Wyoming Medicaid State Plan, Attachment 2.6-A, Supplement 15 (TN No. 06-010, approved Dec. 19, 2006, eff. July 1, 2006)
+   URL: https://health.wyo.gov/wp-content/uploads/2025/03/2-Supplement-15-to-Attachment-2.6-A.pdf
+3. CMS Approved State Plan Amendment WY-26-0004 (approved June 12, 2026, eff. July 1, 2026)
+   URL: https://www.medicaid.gov/medicaid/spa/downloads/WY-26-0004.pdf
+4. Wyoming Medicaid Eligibility Online Manual (EOM): Table 1A (eff. Jan. 1, 2026), POL M805, POL M806, POL M1001A, POL M1001D
+   URLs: https://sites.google.com/wyo.gov/ecom/tables/table1a
+         https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+Retrieved: 2026-12-04
+
+=== Wyoming State Plan Attachment 2.6A, Supplement 13 (TN 90-11) ===
+"SECTION 1924 PROVISIONS"
+A. Income and resource eligibility policies used to determine eligibility for institutionalized individuals who have spouses living in the community are consistent with 1924.
+B. In the determination of resource eligibility the State resource standard is the maximum allowed under Section 1924(f)(2)(A)(ii)(II) as adjusted annually in accordance with 1924(g).
+
+=== CMS Approval Letter — SPA WY-26-0004 (June 12, 2026, eff. July 1, 2026) ===
+This SPA increases the home equity limit for individuals applying for Wyoming Medicaid long-term care services to $1,000,000.
+This letter informs you that Wyoming's Medicaid SPA TN WY 26-0004 was approved on June 12, 2026, with an effective date of July 1, 2026.
+
+=== Wyoming EOM Table 1A (Effective Date: January 1, 2026) ===
+A. $2,982.00 is the maximum income standard for Nursing Home/Swing Bed, Community Choices Home and Community Based Waiver, Children's Mental Health Waiver, Employed Individuals with Disabilities (EID), Inpatient Hospital Care, Comprehensive and Support Waivers, INPAT PSYCH (Geriatric Hall at the State Hospital in Evanston), ICF-ID (Wyoming Life Resource Center), and Hospice.
+D. Spousal Maintenance Allowance: $4,066.50
+
+=== Wyoming EOM POL M805 #8 (Income Trusts / Miller Trusts) ===
+An Income Trust (Miller Trust) must meet all of the following criteria to be considered a special needs trust:
+- Created for the purpose of making the income beneficiary eligible for Medicaid.
+- Trust is irrevocable.
+- Consists only of pension, Social Security and other income to the beneficiary listed in Schedule A.
+- Provides for a monthly distribution equal to the income level for the applicable Medicaid group.
+- Monthly distribution is used to pay the cost of nursing facility services or HCBS furnished to the client.
+
+=== Wyoming EOM POL M806 #2 & #6 (Assessing Spousal Resources) ===
+2. Determine the total countable resources of the couple. Subtract the spousal resource allowance (refer to Medicaid Table 7) from the couple's total countable resources. The remainder must be equal to or less than the $2,000 single resource standard.
+6. Countable resources of an institutionalized spouse must be transferred to a community spouse once eligibility has been established. The resources must be transferred before the first scheduled periodic review.
+
+=== Wyoming EOM POL M1001A #4 & POL M1001D #3 (30-Day Requirement) ===
+Applicants must meet a 30-day requirement by any of the following:
+- Remain in an institution for 30 consecutive days.
+- Not completing the 30-day requirement due to death.
+- Verified as SSI eligible.
+- Receive Home and Community Based Waiver Services immediately prior to entering the nursing home [M1001A only].

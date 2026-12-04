@@ -170,9 +170,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
         )
         individual_ssi_resource_state = texas_or_delaware | (
-            transfer_window_state & (state != states.MS)
+            transfer_window_state & (state != states.MS) & (state != states.PA)
         )
         resource_limit = select(
             [
@@ -180,12 +183,20 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 texas_or_delaware & (assistance_unit_size == 2),
                 (state == states.WA) & (assistance_unit_size == 1),
                 (state == states.MS) & (assistance_unit_size == 1),
+                (state == states.PA)
+                & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                & (assistance_unit_size == 1),
+                (state == states.PA)
+                & (pathway != pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                & (assistance_unit_size == 1),
             ],
             [
                 ssi_resource_limit.individual,
                 ssi_resource_limit.couple,
                 p.wa.resources.individual,
                 p.ms.resources.individual,
+                p.pa.resources.mno_individual,
+                p.pa.resources.nmp_individual,
             ],
             default=0,
         )
@@ -324,6 +335,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.AR)
             | (state == states.IA)
             | (state == states.SC)
+            | (state == states.VA)
+            | (state == states.PA)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC],
@@ -365,6 +378,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         sc_pre_1989 = (state == states.SC) & person(
             "sc_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        wy_pre_1989 = (state == states.WY) & person(
+            "wy_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        va_pre_1989 = (state == states.VA) & person(
+            "va_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        pa_pre_1989 = (state == states.PA) & person(
+            "pa_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -376,6 +398,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~ia_pre_1989
             & ~nv_pre_1989
             & ~sc_pre_1989
+            & ~wy_pre_1989
+            & ~va_pre_1989
+            & ~pa_pre_1989
             & (not direct_csra_override)
             & (not csra_reformed)
         )
@@ -594,15 +619,23 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
             dtype=bool,
         )
-        batch7_refusal_state = (
-            (state == states.IA) | (state == states.NV) | (state == states.SC)
+        no_carryforward_refusal_state = (
+            (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
         )
-        if np.any(batch7_refusal_state & raw_refusal):
+        if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
             ref_has_period_input = False
             ref_has_formula = False
@@ -625,7 +658,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         ref_h.get_input_periods(branch_name=b_name)
                     )
             if not ref_has_formula and not ref_has_period_input:
-                raw_refusal = where(batch7_refusal_state, False, raw_refusal)
+                raw_refusal = where(no_carryforward_refusal_state, False, raw_refusal)
         spousal_refusal_exception = spousal_refusal_state & raw_refusal
         oh_solely_owned = person(
             "oh_medicaid_ltss_solely_owned_countable_resources", period
@@ -697,7 +730,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | ar_pre_1989
             | ia_pre_1989
             | nv_pre_1989
-            | sc_pre_1989,
+            | sc_pre_1989
+            | wy_pre_1989
+            | va_pre_1989
+            | pa_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

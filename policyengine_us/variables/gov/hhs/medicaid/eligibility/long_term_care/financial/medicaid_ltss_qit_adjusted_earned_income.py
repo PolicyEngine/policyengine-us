@@ -103,6 +103,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         hospital_no_qit = (
             (state == states.TN)
             | (state == states.MS)
+            | (state == states.WY)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
@@ -115,6 +116,8 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | ia_invalid_trust
             | hospital_no_qit
             | (state == states.WA)
+            | (state == states.VA)
+            | (state == states.PA)
             | (state == states.CO)
             | (state == states.NV),
             income,

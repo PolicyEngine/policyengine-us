@@ -154,15 +154,32 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.CO)
             | nm_grandfathered_max
         )
+        # CMS-approved SPA WY-26-0004 (approved June 12, 2026) increases
+        # Wyoming's home equity limit from the federal CPI-indexed floor
+        # ($752,000 Jan-Jun 2026) to $1,000,000 effective July 1, 2026.
+        wy_limit = min_(p.financial.wy.home_equity.limit, p.home_equity.limit)
+        wy_limit64 = min(
+            float(p.financial.wy.home_equity.limit), float(p.home_equity.limit)
+        )
         home_equity_limit = where(
-            elects_federal_maximum,
-            p.home_equity.limit,
-            min_(p.home_equity.minimum_limit, p.home_equity.limit),
+            state == states.WY,
+            wy_limit,
+            where(
+                elects_federal_maximum,
+                p.home_equity.limit,
+                min_(p.home_equity.minimum_limit, p.home_equity.limit),
+            ),
         )
         home_equity_limit64 = np.where(
-            elects_federal_maximum,
-            float(p.home_equity.limit),
-            np.minimum(float(p.home_equity.minimum_limit), float(p.home_equity.limit)),
+            state == states.WY,
+            wy_limit64,
+            np.where(
+                elects_federal_maximum,
+                float(p.home_equity.limit),
+                np.minimum(
+                    float(p.home_equity.minimum_limit), float(p.home_equity.limit)
+                ),
+            ),
         )
         home_value = person("medicaid_ltss_home_market_value", period)
         home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
@@ -346,6 +363,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.KY)
             | (state == states.IA)
             | (state == states.NV)
+            | (state == states.WY)
+            | (state == states.VA)
             | (
                 (state == states.SC)
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)

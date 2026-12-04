@@ -611,6 +611,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             hospital_no_qit = (
                 (state == states.TN)
                 | (state == states.MS)
+                | (state == states.WY)
                 | (
                     (state == states.SC)
                     & person(
@@ -625,6 +626,8 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | person("ia_medicaid_ltss_mait_invalid", period)
                 | hospital_no_qit
                 | (state == states.WA)
+                | (state == states.VA)
+                | (state == states.PA)
                 | (state == states.CO)
                 | (state == states.NV)
             )
@@ -749,6 +752,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             hospital_no_qit_u = (
                 (state == states.TN)
                 | (state == states.MS)
+                | (state == states.WY)
                 | (
                     (state == states.SC)
                     & person(
@@ -768,6 +772,8 @@ class medicaid_ltss_individual_countable_income(Variable):
                 | hospital_no_qit_u
                 | nv_mixed_earned_qit_invalid
                 | (state == states.WA)
+                | (state == states.VA)
+                | (state == states.PA)
             )
             unearned = where(
                 in_used_annual_unearned,
@@ -1033,6 +1039,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1094,6 +1103,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
         )
         federal_non_income_excluded = where(
             federal_non_income_state,
@@ -1247,7 +1259,8 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.AK)
             | (state == states.IA)
             | (state == states.NV)
-            | (state == states.SC),
+            | (state == states.SC)
+            | (state == states.WY),
             _recover_cents(
                 max_(
                     person("medicaid_ltss_qit_countable_distributions", period),

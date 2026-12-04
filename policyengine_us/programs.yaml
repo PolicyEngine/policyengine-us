@@ -603,6 +603,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.sc
         verified_years: "2026"
         notes: "Institutional (NF, ICF/IID, and qualifying 30-day hospital stays; entry-month unmarried minors under age 18 and through their 18th-birthday month per SC Reg. 126-365(H) and SSA POMS SI 00601.009, entry-month/same-facility dual couples, and HCBS waivers fail closed) 300% Medicaid Cap with Income Trust for NF and hospital swing-bed NF stays (disallowed for acute-care-only hospital inpatients per SC MPPM 304.19.01), continuing variable-income averaging via sc_medicaid_ltss_continuing_averaged_monthly_income (SC Reg. 126-365(H)(4)), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal statute-first CSRA max($66,480, min(snapshot/2, $162,660)) under 42 U.S.C. § 1396r-5(f)(2)(A)(i)-(ii), (g), and approved SPA SC-25-0011 p. 10 overriding flat $66,480 cap in SC MPPM 304.14/304.15.02B, 30-day notice transfer window (Form 3229), pre-Sept. 30, 1989 legacy guard (sc_medicaid_ltss_first_institutionalized_before_oct_1989), and month-scoped federal refusal exception, flat federal-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (exempting acute-care-only hospital inpatients—swing-bed NF care remains subject per SC Nursing Manual p. 14—and DRA § 6014(b) pre-2006 grandfathered beneficiaries)."
+      - state: WY
+        status: partial
+        name: Wyoming Medicaid LTSS financial screen
+        full_name: Wyoming Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wy
+        verified_years: "2026"
+        notes: "Institutional (NF/swing-bed, ICF/ID, INPAT PSYCH, hospice, and 30-day inpatient hospital care per WY EOM Table 1A, POL M1001A, and M1001D; same-facility dual couples and HCBS waivers fail closed) 300% special income limit ($2,982) with Miller Trust for nursing-facility stays (POL M805 #8; disallowed for acute-care hospital inpatients; countable trust distributions reported in medicaid_ltss_qit_countable_distributions), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, flat federal-maximum CSRA ($162,660 per approved WY State Plan Attachment 2.6-A Supplement 13 TN 90-11) with first-periodic-review transfer window (POL M806 #6) and federal refusal exception, flat federal-maximum MMMNA ($4,066.50 per Table 1A item D), and mid-year home-equity increase from $752,000 (Jan-Jun 2026, Supplement 15) to $1,000,000 effective July 1, 2026 (CMS-approved SPA WY-26-0004, approved June 12, 2026; acute-care hospital inpatients and DRA § 6014(b) pre-2006 applicants exempt)."
+      - state: VA
+        status: partial
+        name: Virginia Medicaid LTSS financial screen
+        full_name: Virginia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.va
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and 30-day inpatient hospital care per DMAS M1410.010, M1460.611, and M1460.710; same-facility dual couples and HCBS waivers fail closed) 300% special income limit ($2,982) or SSI-related ABD Medically Needy spenddown (no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)) with dated locality-group monthly income limits via va_medicaid_ltss_locality_group (M00 Charts p. 18: Group I $410.05/$421.94, Group II $473.14/$485.58, Group III $615.08/$631.26), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal-range 50%-snapshot CSRA ($32,532-$162,660 per M1480.231) with 90-day protected transfer period (M1480.240) and federal statute-first 42 U.S.C. § 1396r-5(c)(3) refusal exception (overriding M1480.225 36-month separation bar), exact federal shelter-formula MMMNA (42 U.S.C. § 1396r-5(d)(3)-(4)), and $752,000 home-equity limit (M1460.150, honoring federal resident child under 21 without dependency restriction, acute-hospital exemption, and DRA § 6014(b) pre-2006 application-date grandfathering)."
+      - state: PA
+        status: partial
+        name: Pennsylvania Medicaid LTSS financial screen
+        full_name: Pennsylvania Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.pa
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days per 55 Pa. Code § 181.11(c) and PA LTC Handbook 468.21-468.22; acute hospital stays, same-facility dual couples, and HCBS waivers fail closed) 300% FBR NMP special income limit ($2,982 in 2026 / $3,087 in 2027 per 468 Appendix A) or SSI-related MNO medically needy spenddown ($425/mo = $2,550/6; no Miller Trust per 42 U.S.C. § 1396p(d)(4)(B)(iii)), VA Aid & Attendance/UME exclusion, pathway-dependent individual resource limit ($8,000 NMP = $2,000 + $6,000 disregard for SPECIAL_INCOME vs $2,400 MNO for INSTITUTIONAL_MEDICALLY_NEEDY per 440.7 and 440 Appendix A), federal-range 50%-snapshot CSRA ($32,532-$162,660 in 2026 / $33,744-$168,720 in 2027) with 90-day transfer period (440.93; 55 Pa. Code § 178.124) and federal refusal exception, exact federal shelter-formula MMMNA (overriding whole-dollar rounded manual standards in 468 Appendix A), and federal CPI-indexed home-equity limit ($752,000 in 2026 / $780,000 in 2027) honoring DRA § 6014(b) Jan. 1, 2006 federal application grandfathering."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program

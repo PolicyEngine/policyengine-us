@@ -21035,3 +21035,173 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. Initial eligibility in 2026 uses the 2026 application-year federal maximum CSRA ($162,660) under 42 U.S.C. section 1396r-5(c)(2)(B); continuing determinations after an earlier Medicaid approval preserve the prior award via nv_medicaid_ltss_prior_csra_award.
+- id: us-wy:medicaid-ltss-short-stay-death-deemed-30-days
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Wyoming institutional applicant who dies before completing 30 consecutive days of institutionalization qualify for the 300% special income limit under Wyoming EOM POL M1001A #4 and M1001D #3, or require 30 consecutive days under 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_ii_V
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual POL M1001A #4 and POL M1001D #3
+    url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(V) and 42 C.F.R. section 435.236 condition the 300% special income group on being in a medical institution for not less than 30 consecutive days.
+    other: Wyoming EOM POL M1001A #4 and M1001D #3 treat an individual who dies prior to completing 30 days in an institution as meeting the 30-day requirement.
+  example: A Wyoming nursing-facility resident with $2,500 monthly income who dies on day 12 is outside the 30-consecutive-day institutional setting (setting=UNKNOWN -> UNMODELED) under the federal statute versus deemed eligible under POL M1001A #4.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. Callers set medicaid_ltss_setting=INSTITUTIONAL only when the federal 30-consecutive-day institutionalization requirement is satisfied.
+- id: us-va:medicaid-ltss-pre-2006-home-equity-approval-vs-application
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does pre-2006 home-equity grandfathering in Virginia cover beneficiaries who filed an LTSS application before January 1, 2006 under DRA 2005 section 6014(b), or require approval prior to January 1, 2006 per Virginia DMAS M1460.150(A)?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1460.150(A) (Rev. Jan. 2026)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: DRA 2005 section 6014(b) makes 42 U.S.C. section 1396p(f) effective only for individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: Virginia DMAS M1460.150(A) exempts only recipients who were approved for LTSS prior to January 1, 2006 and maintain continuous Medicaid eligibility.
+  example: A Virginia beneficiary who filed an LTSS application in December 2005, was approved in January 2006, and has $900,000 home equity is exempt under DRA section 6014(b) versus disqualified under M1460.150(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s application-filing date test.
+- id: us-va:medicaid-ltss-home-equity-child-dependency
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia's home-equity exemption for a resident child under age 21 apply to any child of the applicant under age 21 lawfully residing in the home per 42 U.S.C. section 1396p(f)(2)(B), or require the child to be a dependent child per Virginia DMAS M1460.150(B)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f_2
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1460.150(B) (Rev. Jan. 2026)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(2)(B) exempts the home whenever a child of the individual who is under age 21 lawfully resides in the home, with no dependency prerequisite.
+    other: Virginia DMAS M1460.150(B) restricts the under-21 occupancy exemption to a dependent child under age 21 years.
+  example: A Virginia LTSS applicant with $900,000 home equity whose non-dependent 19-year-old child lawfully resides in the home passes under 42 U.S.C. section 1396p(f)(2)(B) versus failing under M1460.150(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. Any resident child under age 21 (medicaid_ltss_home_occupied_by_child_under_21) exempts excess home equity.
+- id: us-va:medicaid-ltss-spousal-refusal-36-month-separation
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia's spousal refusal / undue-hardship exception under 42 U.S.C. section 1396r-5(c)(3) apply whenever the statutory support-assignment or undue-hardship conditions are met, or require 36 months of uninterrupted physical separation per Virginia DMAS M1480.225?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1480.225 (Rev. Oct. 2024)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(3) bars denial based on community-spouse resources when the institutionalized spouse assigns support rights, lacks capacity to assign, or denial would work an undue hardship, without a 36-month separation prerequisite.
+    other: Virginia DMAS M1480.225 states that absent extraordinary circumstances the inability-to-complete-assessment exception cannot be met unless the spouses have lived separate and apart without cohabitation for at least 36 uninterrupted months.
+  example: A Virginia institutionalized spouse with $1,500 in own resources who lived with their spouse until admission and assigns support rights while the community spouse refuses to contribute $200,000 passes under 42 U.S.C. section 1396r-5(c)(3) versus failing under M1480.225's 36-month separation rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. The screen honors the federal 42 U.S.C. section 1396r-5(c)(3) refusal exception without importing a 36-month separation bar.
+- id: us-va:medicaid-ltss-first-half-excess-shelter-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In January through June 2026, is Virginia's 30% excess shelter standard for MMMNA equal to the exact federal statutory value ($793.125 = 30% of $2,643.75 under 42 U.S.C. section 1396r-5(d)(4)) or rounded up to $793.13 per Virginia DMAS M1480.410(D)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_4
+  - kind: manual
+    citation: Virginia DMAS Medical Assistance Eligibility Manual M1480.410(D) (Rev. Oct. 2026)
+    url: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4) defines the excess shelter threshold as exactly 30% of the 150%-FPL minimum MMMNA ($2,643.75 * 0.30 = $793.125 in Jan-Jun 2026).
+    other: Virginia DMAS M1480.410(D) prints a rounded-up excess shelter standard of $793.13 for 7/1/25-6/30/26.
+  example: With $1,000 in January 2026 shelter expenses, exact 30% produces $2,643.75 + ($1,000 - $793.125) = $2,850.625 versus $2,850.62 under M1480.410(D).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes the exact statutory 30% shelter threshold from the federal minimum MMMNA parameter.
+- id: us-pa:medicaid-ltss-mmmna-rounded-standards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's shelter-formula MMMNA use the exact federal statutory minimum base and 30% shelter threshold ($2,643.75 and $793.125 in Jan-Jun 2026; $2,705.00 and $811.50 from July 1, 2026 under 42 U.S.C. section 1396r-5(d)(3)-(4)) or whole-dollar rounded manual figures ($2,644 / $794 Jan-Jun; $2,705 / $812 eff. July 1, 2026) per PA LTC Handbook Chapter 468 Appendix A?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_3
+  - kind: manual
+    citation: Pennsylvania DHS Long-Term Care Handbook Chapter 468 Appendix A (Updated Dec. 1, 2026)
+    url: null
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) sets exact statutory minimum MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026) and exact 30% shelter threshold ($793.125 Jan-Jun / $811.50 Jul-Dec 2026).
+    other: PA LTC Handbook Chapter 468 Appendix A rounds the standards up to whole dollars ($2,644 base and $794 shelter Jan-Jun 2026; $2,705 base and $812 shelter eff. July 1, 2026).
+  example: With $1,000 in July 2026 shelter expenses, exact federal statutory standards yield $2,705.00 + ($1,000 - $811.50) = $2,893.50 versus $2,893.00 under Chapter 468 Appendix A's rounded $812 shelter threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes Pennsylvania's MMMNA from the exact federal statutory minimum base and 30% shelter threshold.
+- id: us-pa:medicaid-ltss-home-equity-march-2007-grandfather-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries who applied between January 1, 2006 and March 4, 2007 per PA LTC Handbook Chapter 440.422?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Pennsylvania DHS Long-Term Care Handbook Chapter 440.422 (Excess Home Equity)
+    url: null
+  readings:
+    statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: PA LTC Handbook Chapter 440.422 applies the excess home-equity bar only to applicants who applied on or after March 5, 2007, grandfathering continuous recipients who began before March 5, 2007.
+  example: A Pennsylvania beneficiary who filed an LTSS application in June 2006 with $900,000 home equity is subject to the $752,000 home-equity bar (ineligible) under DRA section 6014(b) versus grandfathered under PA Handbook Chapter 440.422.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs: []
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 federal cutoff.

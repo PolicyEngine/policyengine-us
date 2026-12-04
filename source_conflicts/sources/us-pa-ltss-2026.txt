@@ -1,0 +1,37 @@
+Sources:
+1. Pennsylvania DHS Long-Term Care Handbook: Chapter 440.422, Chapter 440.7, Chapter 440.93, Chapter 440 Appendix A (updated Dec. 1, 2026), Chapter 468.21, Chapter 468.22, Chapter 468 Appendix A (updated Dec. 1, 2026)
+   URLs: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_Appendix_A.htm
+         http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_Appendix_A.htm
+         http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_4_Real_Property.htm
+         http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_2_MA_LTC_Eligibility_Step_1.htm
+2. 55 Pa. Code §§ 178.11, 178.12, 178.62, 178.121, 178.124, 181.11, 181.452
+   URL: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce
+Retrieved: 2026-12-04
+
+=== PA LTC Handbook Chapter 440.422 (Excess Home Equity) ===
+The limitation of home equity value equal to or less than the excess home equity limit in Chapter 468 Appendix A applies to:
+- Applicants who apply for payment of LTC services on or after March 5, 2007
+- Recipients, at each eligibility renewal, who applied for LTC services on or after March 5, 2007.
+The limitation of home equity value equal to or less than the excess home equity limit does not apply to:
+- Applicants and recipients whose spouse lives in the home.
+- Applicants and recipients whose child is under the age of 21 and lives in the home.
+- Applicants and recipients whose child is blind or meets Social Security's definition of permanently and totally disabled.
+- Recipients who were receiving MA LTC services before March 5, 2007 and who have otherwise remained continuously eligible for MA LTC services since March 5, 2007.
+
+=== PA LTC Handbook Chapter 440.7 & Chapter 440 Appendix A (Updated Dec. 1, 2026) ===
+Compare the individual's total resources to the NMP resource limit if his or her gross monthly income is less than or equal to 300% of the Federal Benefit Rate (FBR). If the individual's gross monthly income is more than 300% of the FBR, compare the person's total resources to the MNO limit.
+NOTE: The $6,000 resource disregard is only for NMP applicants and recipients whose LTC eligibility is determined using the special gross monthly income limit of 300% of the FBR. The $6,000 resource disregard does not apply to MNO categories.
+LTC Resource Limits:
+- NMP: $2,000 (plus a $6,000 Disregard)
+- MNO: $2,400
+Spousal Impoverishment - Spousal Share:
+- Effective 1/1/2026: Minimum $32,532 | Maximum $162,660
+- Effective 1/1/2027: Minimum $33,744 | Maximum $168,720
+
+=== PA LTC Handbook Chapter 468 Appendix A (Updated Dec. 1, 2026) ===
+- NMP-SSI Related Monthly Special Gross Income Limit (300% FBR): Effective 1/1/2026: $2,982.00 | Effective 1/1/2027: $3,087.00
+- MNO 6-Month Limit - 1 Person: $2,550.00 ($425.00/month)
+- Minimum Monthly Maintenance Needs Allowance (MinMMNA): Effective 7/1/2025: $2,644.00 | Effective 7/1/2026: $2,705.00
+- Maximum Monthly Maintenance Needs Allowance (MaxMMNA): Effective 1/1/2026: $4,066.50 | Effective 1/1/2027: $4,218.00
+- Excess Monthly Shelter Standard: Effective 7/1/2025: $794.00 | Effective 7/1/2026: $812.00
+- Excess Home Equity Limit: Effective 1/1/2026: $752,000 | Effective 1/1/2027: $780,000
