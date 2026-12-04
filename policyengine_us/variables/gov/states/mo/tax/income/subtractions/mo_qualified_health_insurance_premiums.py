@@ -11,7 +11,7 @@ class mo_qualified_health_insurance_premiums(Variable):
         # Subsection 7
         "https://revisor.mo.gov/main/OneSection.aspx?section=143.121",
         "https://dor.mo.gov/forms/5695.pdf",  # Lines 1-17
-        "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=15",
+        # PDF pages 7, 15
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=7",
         "https://www.irs.gov/pub/irs-pdf/f1040sa.pdf",
         # Subsection (a)(1): Part B premiums are deducted from Social
@@ -31,10 +31,10 @@ class mo_qualified_health_insurance_premiums(Variable):
         "premium, up to the person's Social Security benefits, as withheld, "
         "and counts other premiums in full (line 6). Premiums taken as the "
         "federal self-employed health insurance deduction come out of the "
-        "other premiums first. Dependents' benefits "
-        "are not on the filers' return and the model does not tax them, so "
-        "dependents' withheld premiums are excluded. Not modeled: Part D and "
-        "Medicare Advantage premiums withheld from benefits, and Part B "
+        "other premiums first. The filers' Social Security lines leave out "
+        "dependents' benefits, which belong on the dependents' own returns, "
+        "so dependents' withheld premiums are excluded. Not modeled: Part D "
+        "and Medicare Advantage premiums withheld from benefits, and Part B "
         "premiums withheld from railroad retirement annuities. "
         "Premium inputs follow "
         "payer attribution: record a person's premiums on the person who paid "
@@ -105,8 +105,9 @@ class mo_qualified_health_insurance_premiums(Variable):
         eligible_withheld_premiums = min_(withheld_premiums, person_eligible_premiums)
         other_premiums = person_eligible_premiums - eligible_withheld_premiums
         # Line 3 divides federal Form 1040 line 6b by line 6a. Those lines
-        # hold only the filers' benefits; the model does not tax dependents'
-        # benefits, so a dependent's withheld premiums count for nothing.
+        # hold only the filers' benefits. A dependent's benefits go on the
+        # dependent's own return, so a dependent's withheld premiums count
+        # for nothing here.
         filers_social_security = tax_unit(
             "tax_unit_social_security_for_taxability", period
         )

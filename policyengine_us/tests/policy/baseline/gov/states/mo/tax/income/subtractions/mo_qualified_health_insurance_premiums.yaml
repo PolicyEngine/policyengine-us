@@ -251,53 +251,63 @@
     people:
       person1:
         age: 70
-        social_security_retirement: 24_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_000
-        health_insurance_premiums_without_medicare_part_b: 1_500
+        social_security_retirement: 30_000
+        taxable_pension_income: 30_000
+        health_insurance_premiums_without_medicare_part_b: 1_800
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_taxable_social_security: 6_000
-        tax_unit_itemizes: false
-        taxable_income: 30_000
     households:
       household:
         members: [person1]
         state_code: MO
   output:
-    # Form 5695 lines 1-3: 6,000 / 24,000 = 25%.
-    # Line 4: Part B premium withheld from benefits = 2,000.
-    # Line 5: 2,000 * 25% = 500. Line 6: other premiums = 1,500.
-    # Lines 7-8: 500 + 1,500 = 2,000. Line 16: min(2,000, 30,000) = 2,000.
+    # 2025 standard Part B premium: 185 * 12 = 2,220.
+    medicare_part_b_premium: 2_220
+    # IRC 86: combined income = 30,000 + 30,000 / 2 = 45,000, over the
+    # 34,000 adjusted base amount. Paragraph (1) amount =
+    # min(50% * 30,000, 50% * (45,000 - 25,000)) = 10,000, limited to
+    # 50% * (34,000 - 25,000) = 4,500. Taxable =
+    # min(85% * (45,000 - 34,000) + 4,500, 85% * 30,000) = 13,850.
+    tax_unit_taxable_social_security: 13_850
+    # Federal AGI = 30,000 + 13,850 = 43,850. Taxable income =
+    # 43,850 - 17,750 standard deduction (15,750 + 2,000 aged) - 6,000
+    # senior deduction = 20,100.
+    taxable_income: 20_100
+    # Form 5695 line 3: 13,850 / 30,000. Line 4: Part B withheld = 2,220.
+    # Line 5: 2,220 * 13,850 / 30,000 = 1,024.90. Line 6: Medigap = 1,800.
+    # Lines 7-8: 1,024.90 + 1,800 = 2,824.90. Line 16: below 20,100.
     # https://dor.mo.gov/forms/5695.pdf
-    medical_expense_health_insurance_premiums: 3_500
-    mo_qualified_health_insurance_premiums: 2_000
+    mo_qualified_health_insurance_premiums: 2_824.90
 
-- name: Missouri excludes Part B premiums withheld from untaxed Social Security
+- name: Missouri excludes Part B premiums withheld from untaxed Social Security disability benefits
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 70
-        social_security_retirement: 24_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_000
+        age: 60
+        social_security_disability: 12_000
+        # Medicare starts after 24 months of disability benefits.
+        months_receiving_social_security_disability: 36
+        taxable_pension_income: 18_000
         health_insurance_premiums_without_medicare_part_b: 1_000
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_taxable_social_security: 0
-        tax_unit_itemizes: false
-        taxable_income: 30_000
     households:
       household:
         members: [person1]
         state_code: MO
   output:
-    # Line 3: 0 / 24,000 = 0%, so line 5 = 2,000 * 0% = 0.
-    # Lines 6-8: other premiums of 1,000 count in full.
+    medicare_part_b_premium: 2_220
+    # IRC 86: combined income = 18,000 + 12,000 / 2 = 24,000, under the
+    # 25,000 base amount, so no benefits are taxable.
+    tax_unit_taxable_social_security: 0
+    # Taxable income = 18,000 - 15,750 standard deduction = 2,250.
+    taxable_income: 2_250
+    # Form 5695 line 3: 0 / 12,000 = 0%, so line 5 = 2,220 * 0% = 0.
+    # Line 6: other premiums of 1,000 count in full. Line 16: below 2,250.
     mo_qualified_health_insurance_premiums: 1_000
 
 - name: Missouri prorates each spouse's withheld premiums before the Schedule A overlap
@@ -307,35 +317,44 @@
     people:
       person1:
         age: 70
-        social_security_retirement: 20_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_400
+        social_security_retirement: 24_000
+        taxable_pension_income: 40_000
+        other_medical_expenses: 36_000
       person2:
         age: 68
-        social_security_retirement: 10_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_400
+        social_security_retirement: 12_000
         health_insurance_premiums_without_medicare_part_b: 1_200
     tax_units:
       tax_unit:
         members: [person1, person2]
-        tax_unit_taxable_social_security: 15_000
-        tax_unit_itemizes: true
-        itemized_medical_expenses: 10_000
-        medical_expense_deduction: 4_000
-        taxable_income: 50_000
     households:
       household:
         members: [person1, person2]
         state_code: MO
   output:
-    # Line 3: 15,000 / 30,000 = 50%.
-    # Line 5: 2,400 * 50% = 1,200 for each spouse.
-    # Line 6: 0 and 1,200. Line 7: 1,200 and 2,400. Line 8: 3,600.
-    # Line 9: 1/3 and 2/3. Line 12: 4,000 / 10,000 = 40%.
-    # Lines 13-14: 3,600 * (1 - 0.40) = 2,160. Line 16: min(2,160, 50,000).
-    # Line 17: 2,160 / 3 = 720 and 2,160 * 2 / 3 = 1,440.
-    mo_qualified_health_insurance_premiums: [720, 1_440]
+    medicare_part_b_premium: [2_220, 2_220]
+    # IRC 86: combined income = 40,000 + 36,000 / 2 = 58,000, over the
+    # 44,000 joint adjusted base amount. Paragraph (1) amount =
+    # min(50% * 36,000, 50% * (58,000 - 32,000)) = 13,000, limited to
+    # 50% * (44,000 - 32,000) = 6,000. Taxable =
+    # min(85% * (58,000 - 44,000) + 6,000, 85% * 36,000) = 17,900.
+    tax_unit_taxable_social_security: 17_900
+    # Federal AGI = 40,000 + 17,900 = 57,900. Schedule A line 1:
+    # 2,220 + 2,220 + 1,200 + 36,000 = 41,640. Line 4:
+    # 41,640 - 7.5% * 57,900 = 37,297.50, above the 34,700 standard
+    # deduction, so the couple itemizes.
+    itemized_medical_expenses: 41_640
+    medical_expense_deduction: 37_297.50
+    tax_unit_itemizes: true
+    # Form 5695 line 3: 17,900 / 36,000. Line 5: 2,220 * 17,900 / 36,000
+    # = 1,103.83 for each spouse. Line 6: 0 and 1,200.
+    # Line 7: 1,103.83 and 2,303.83. Line 8: 3,407.67.
+    # Line 12: 37,297.50 / 41,640 = 89.57%, rounded to 90%.
+    # Lines 13-14: 3,407.67 * (1 - 0.90) = 340.77. Line 16: below the
+    # couple's federal taxable income of about 7,078.
+    # Line 17: 340.77 * 1,103.83 / 3,407.67 = 110.38 and
+    # 340.77 * 2,303.83 / 3,407.67 = 230.38.
+    mo_qualified_health_insurance_premiums: [110.38, 230.38]
 
 - name: Missouri takes the federal SE deduction from other premiums before withheld premiums
   period: 2025
@@ -345,28 +364,36 @@
       person1:
         age: 70
         social_security_retirement: 24_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_000
-        health_insurance_premiums: 3_000
-        self_employed_health_insurance_ald_person: 1_000
+        self_employment_income: 50_000
+        # Medigap paid through the business.
+        health_insurance_premiums_without_medicare_part_b: 1_000
+        self_employed_health_insurance_premiums: 1_000
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_taxable_social_security: 6_000
-        self_employed_health_insurance_ald: 1_000
-        tax_unit_itemizes: false
-        taxable_income: 30_000
     households:
       household:
         members: [person1]
         state_code: MO
   output:
-    # The direct premium input of 3,000 includes the 2,000 Part B premium.
-    # The 1,000 federal SE deduction leaves 3,000 - 1,000 = 2,000.
-    # It takes the 1,000 of other premiums first, leaving line 6 = 0 and
-    # line 4 = 2,000. Line 3: 6,000 / 24,000 = 25%.
-    # Line 5: 2,000 * 25% = 500. Lines 7-8 and 16: 500.
-    mo_qualified_health_insurance_premiums: 500
+    medicare_part_b_premium: 2_220
+    medical_expense_health_insurance_premiums: 3_220
+    self_employed_health_insurance_ald_person: 1_000
+    # SE tax = 50,000 * 92.35% * 15.3% = 7,064.77; half = 3,532.39.
+    # AGI before benefits = 50,000 - 3,532.39 - 1,000 = 45,467.61.
+    # IRC 86: combined income = 45,467.61 + 24,000 / 2 = 57,467.61. The
+    # paragraph (1) amount is limited to 4,500, and
+    # 85% * (57,467.61 - 34,000) + 4,500 = 24,447.47 exceeds the
+    # 85% * 24,000 = 20,400 cap. Taxable = 20,400.
+    tax_unit_taxable_social_security: 20_400
+    # Premium pool = 3,220 - 1,000 SE deduction = 2,220. The deduction
+    # takes the 1,000 of Medigap (line 6) first, leaving line 6 = 0 and
+    # line 4 = 2,220. Line 3: 20,400 / 24,000 = 85%.
+    # Line 5: 2,220 * 85% = 1,887. Lines 7-8: 1,887. Line 16: below
+    # federal taxable income of about 33,694.
+    # Taking the deduction from line 4 first would instead give
+    # (2,220 - 1,000) * 85% + 1,000 = 2,037.
+    mo_qualified_health_insurance_premiums: 1_887
 
 - name: Missouri excludes a dependent's premiums withheld from the dependent's own benefits
   period: 2025
@@ -375,28 +402,144 @@
     people:
       person1:
         age: 70
-        social_security_retirement: 20_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_000
+        social_security_retirement: 24_000
+        taxable_pension_income: 40_000
       person2:
-        age: 80
+        age: 90
         is_tax_unit_dependent: true
         social_security_retirement: 10_000
-        medicare_part_b_enrolled: true
-        medicare_part_b_premium: 2_000
+        # Savings above the Medicare Savings Program asset limit, so the
+        # parent pays the Part B premium.
+        bank_account_assets: 30_000
     tax_units:
       tax_unit:
         members: [person1, person2]
-        tax_unit_taxable_social_security: 10_000
-        tax_unit_itemizes: false
-        taxable_income: 30_000
     households:
       household:
         members: [person1, person2]
         state_code: MO
   output:
-    # Federal Form 1040 line 6a holds only the filer's 20,000 of benefits.
-    # Line 3: 10,000 / 20,000 = 50%. Filer line 5: 2,000 * 50% = 1,000.
-    # The dependent's benefits are not taxed, so none of the dependent's
-    # withheld premium is in federal taxable income.
-    mo_qualified_health_insurance_premiums: [1_000, 0]
+    medicare_part_b_premium: [2_220, 2_220]
+    # Federal Form 1040 line 6a holds only the filer's 24,000 of benefits.
+    # The dependent's 10,000 belongs on the dependent's own return.
+    tax_unit_social_security_for_taxability: 24_000
+    # IRC 86, head of household: combined income = 40,000 + 24,000 / 2
+    # = 52,000. Paragraph (1) amount = min(50% * 24,000,
+    # 50% * (52,000 - 25,000)) = 12,000, limited to
+    # 50% * (34,000 - 25,000) = 4,500. Taxable =
+    # min(85% * (52,000 - 34,000) + 4,500, 85% * 24,000) = 19,800.
+    tax_unit_taxable_social_security: 19_800
+    # Form 5695 line 3: 19,800 / 24,000 = 82.5%.
+    # Filer line 5: 2,220 * 82.5% = 1,831.50. The dependent's benefits are
+    # not on the filer's lines 6a and 6b, so none of the dependent's
+    # withheld premium counts. Line 16: below federal taxable income of
+    # 59,800 - 25,625 standard deduction (23,625 head of household + 2,000
+    # aged) - 6,000 senior deduction = 28,175.
+    mo_qualified_health_insurance_premiums: [1_831.50, 0]
+
+- name: Missouri caps withheld Part B premiums at the person's Social Security benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        # 150 a month, below the 185 monthly Part B premium.
+        social_security_retirement: 1_800
+        taxable_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    medicare_part_b_premium: 2_220
+    # IRC 86: combined income = 40,000 + 1,800 / 2 = 40,900. Paragraph (1)
+    # amount = min(50% * 1,800, 50% * (40,900 - 25,000)) = 900. Taxable =
+    # min(85% * (40,900 - 34,000) + 900, 85% * 1,800) = 1,530.
+    tax_unit_taxable_social_security: 1_530
+    # Form 5695 line 4: withheld premium = min(2,220, 1,800) = 1,800.
+    # Line 3: 1,530 / 1,800 = 85%. Line 5: 1,800 * 85% = 1,530.
+    # Line 6: the rest of the premium, 2,220 - 1,800 = 420, counts in full.
+    # Lines 7-8: 1,530 + 420 = 1,950. Line 16: below federal taxable
+    # income of 41,530 - 17,750 - 6,000 = 17,780.
+    mo_qualified_health_insurance_premiums: 1_950
+
+- name: Missouri counts in full the Part B premium of a spouse without Social Security
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 24_000
+      person2:
+        age: 70
+        taxable_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    medicare_part_b_premium: [2_220, 2_220]
+    # IRC 86: combined income = 40,000 + 24,000 / 2 = 52,000, over the
+    # 44,000 joint adjusted base amount. Paragraph (1) amount =
+    # min(50% * 24,000, 50% * (52,000 - 32,000)) = 10,000, limited to
+    # 50% * (44,000 - 32,000) = 6,000. Taxable =
+    # min(85% * (52,000 - 44,000) + 6,000, 85% * 24,000) = 12,800.
+    tax_unit_taxable_social_security: 12_800
+    # Federal taxable income = 52,800 - 34,700 standard deduction
+    # (31,500 + 2 * 1,600 aged) - 12,000 senior deductions = 6,100.
+    taxable_income: 6_100
+    # Form 5695 line 3: 12,800 / 24,000. Person1 line 5:
+    # 2,220 * 12,800 / 24,000 = 1,184. Person2 has no benefits to withhold
+    # from, so the Part B premium counts in full on line 6: 2,220.
+    # Line 16: 1,184 + 2,220 = 3,404, below 6,100.
+    mo_qualified_health_insurance_premiums: [1_184, 2_220]
+
+- name: Missouri tax with the withheld premium prorated at computed taxable benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        social_security_retirement: 16_000
+        employment_income: 25_000
+        health_insurance_premiums_without_medicare_part_b: 1_500
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    medicare_part_b_premium: 2_220
+    # IRC 86: combined income = 25,000 + 16,000 / 2 = 33,000, between the
+    # 25,000 base and 34,000 adjusted base amounts. Taxable =
+    # min(50% * 16,000, 50% * (33,000 - 25,000)) = 4,000.
+    tax_unit_taxable_social_security: 4_000
+    # Federal AGI = 25,000 + 4,000 = 29,000. Taxable income =
+    # 29,000 - 17,750 - 6,000 senior deduction = 5,250.
+    # Federal income tax = 10% * 5,250 = 525.
+    taxable_income: 5_250
+    income_tax: 525
+    # Form 5695 line 3: 4,000 / 16,000 = 25%. Line 5: 2,220 * 25% = 555.
+    # Line 6: 1,500. Lines 7-8: 2,055. Line 16: below 5,250.
+    mo_qualified_health_insurance_premiums: 2_055
+    # Missouri AGI = 29,000 - 2,055 = 26,945.
+    mo_adjusted_gross_income: 26_945
+    # Missouri deductions: 17,750 standard deduction; 4,000 of taxable
+    # Social Security (Form MO-A Part 3, Section C); and 25% of the 525
+    # federal tax for Missouri AGI from 25,000 to 50,000 = 131.25.
+    # Missouri taxable income = 26,945 - 17,750 - 4,000 - 131.25 = 5,063.75.
+    mo_taxable_income: 5_063.75
+    # 2025 rates: 2% * (2,626 - 1,313) + 2.5% * (3,939 - 2,626)
+    # + 3% * (5,063.75 - 3,939) = 26.26 + 32.825 + 33.7425 = 92.83.
+    mo_income_tax_before_credits: 92.83
