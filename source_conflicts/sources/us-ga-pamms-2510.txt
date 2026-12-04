@@ -1,104 +1,104 @@
-Source: Georgia DHS Medicaid Policy Manual § 2510 (Medicaid CAP)
-URL: https://pamms.dhs.ga.gov/dfcs/medicaid/2510/
+Source: https://pamms.dhs.ga.gov/dfcs/medicaid/2510/
+Extracted: Python HTMLParser text extraction from official Georgia DHS PAMMS page on 2026-12-03
 
 2510/
 
 2510 Medicaid Cap Budgeting :: Policy and Manual Management System (PAMMS)
-    
-    
-    
-    
-    
-    
-  
-  
 
-  
-    
 
-  
 
-  
+
+
+
+
+
+
+
+
+
+
+
+
     Division of Family and Children Services
-    
-  
 
-  
-    
+
+
+
+
       Division of Aging Services
 
-    
 
-    
+
+
       Division of Child Support Services
 
-    
 
-    
+
+
       Division of Family and Children Services
 
-    
 
-    
+
+
       Office of Budget Administration
 
-    
 
-    
+
+
       Office of Facilities and Support Services
 
-    
 
-    
+
+
       Office of Financial Services
 
-    
 
-    
+
+
       Office of General Counsel
 
-    
 
-    
+
+
       Office of Human Resources
 
-    
 
-    
+
+
       Office of Information Technology
 
-    
 
-    
+
+
       Office of Inspector General
 
-    
 
-    
+
+
       Office of Legislative Affairs and Outreach
 
-    
 
-    
+
+
       Office of Procurement Services
 
-    
 
-    
+
+
       Office of Refugee Services
 
-    
 
-    
+
+
       PAMMS Help
 
-    
 
-  
 
-    
 
-  
+
+
+
+
 
   ​
 
@@ -108,9 +108,9 @@ PDF
 
 Source
 
-  
 
-  
+
+
 
 2510 Medicaid Cap Budgeting | Medicaid
 
@@ -192,4 +192,25 @@ Do not allow the income deductions discussed in Section 2505, Income Deductions.
 
 If the A/R’s gross income is less than the Individual Medicaid CAP, the A/R is income eligible under the LA-D COA.
 
-Effective September 1, 2004, if the A/R’s gross income is greater than or equal to the Individual Medicaid CAP and the A/
+Effective September 1, 2004, if the A/R’s gross income is greater than or equal to the Individual Medicaid CAP and the A/R has not established a QIT, the A/R is income ineligible under any LA-D COA unless/until a QIT is established.
+Budget the A/R as Medically Needy.
+See Section 2150, AMN and Section 2407, QIT.
+
+​Special Considerations
+
+​Couple Medicaid CAP
+
+Use the Couple Medicaid CAP only when the following conditions are met:
+
+Both spouses of a Medicaid couple reside together in LA-D at home or in the same nursing home, hospice in the nursing home (Institutionalized Hospice) or hospital.
+
+AND
+
+Using the Individual Medicaid CAP results in Medicaid ineligibility for one of the spouses.
+
+If the Couple Medicaid CAP is used, complete the Medicaid CAP budget as follows:
+
+Combine the gross countable monthly income of the Medicaid couple.
+Do not include any income placed in a QIT.
+
+Compare the combined income to the Couple Medicaid CAP.

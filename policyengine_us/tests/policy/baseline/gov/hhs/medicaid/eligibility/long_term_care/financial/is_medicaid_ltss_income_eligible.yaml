@@ -2792,6 +2792,14 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_096.20
         medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      in_earned_qit_cent_boundary_passes:
+        # $4,096.20 earned - $1,114.20 earned QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_096.20
+        medicaid_ltss_earned_income_deposited_to_qit: 1_114.20
       in_ssi_excluded_passes:
         # 405 IAC 2-1.1-5(g): $3,000 gross including $30 reported SSI -> $2,970 <= $2,982.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -2800,6 +2808,22 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_000
         medicaid_ltss_ssi_income: 30
+      in_german_reparations_excluded_passes:
+        # Pub. L. 103-286; Medicaid PM 3400 p. 30: $3,000 incl. $30 reparations -> $2,970.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        in_medicaid_ltss_excluded_non_income: 30
+      in_reduced_va_90_pension_excluded_passes:
+        # 38 USC 5503(d); Medicaid PM 2800 p. 32: $2,950 + $90 reduced VA pension -> $2,950.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_040
+        in_medicaid_ltss_excluded_non_income: 90
       in_va_aa_annual_fallback:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2854,6 +2878,14 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 4_096.20
         medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      id_earned_qit_cent_boundary_passes:
+        # $4,096.20 earned - $1,114.20 earned QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_096.20
+        medicaid_ltss_earned_income_deposited_to_qit: 1_114.20
       id_community_property_fallback_passes:
         # IDAPA 16.03.05.763-.764: married applicant with $4,000 community income
         # and $0 community spouse income elects CP method -> $2,000 <= $2,982.
@@ -2864,6 +2896,30 @@
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_community_spouse_countable_income: 0
+      id_separate_income_not_split_fails:
+        # IDAPA 16.03.05.764: $4,000 legally separate applicant income + $0 spouse
+        # is not halved -> $4,000 > $2,982 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_applicant_separate_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 0
+      tx_couple_cent_boundary_spouse_a:
+        # Texas G-6120 cent regression: $2,889.40 + $3,074.60 = exact $5,964.00 -> unit 2 passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 2_889.40
+      tx_couple_cent_boundary_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 3_074.60
     marital_units:
       m1: {members: [ga_under_cap_passes]}
       m2: {members: [ga_at_cap_fails]}
@@ -2876,7 +2932,10 @@
       m8: {members: [in_at_cap_passes]}
       m9: {members: [in_qit_passes]}
       m9b: {members: [in_qit_cent_boundary_passes]}
+      m9b2: {members: [in_earned_qit_cent_boundary_passes]}
       m9c: {members: [in_ssi_excluded_passes]}
+      m9d: {members: [in_german_reparations_excluded_passes]}
+      m9e: {members: [in_reduced_va_90_pension_excluded_passes]}
       m10: {members: [in_va_aa_annual_fallback]}
       m11: {members: [id_at_cap_passes]}
       m12: {members: [id_over_cap_without_qit_fails]}
@@ -2884,7 +2943,10 @@
       m13: {members: [id_va_aa_passes]}
       m14: {members: [id_miller_trust_passes]}
       m14b: {members: [id_qit_cent_boundary_passes]}
+      m14b2: {members: [id_earned_qit_cent_boundary_passes]}
       m14c: {members: [id_community_property_fallback_passes]}
+      m14d: {members: [id_separate_income_not_split_fails]}
+      m15: {members: [tx_couple_cent_boundary_spouse_a, tx_couple_cent_boundary_spouse_b]}
     households:
       h_ga:
         members:
@@ -2905,7 +2967,10 @@
             in_at_cap_passes,
             in_qit_passes,
             in_qit_cent_boundary_passes,
+            in_earned_qit_cent_boundary_passes,
             in_ssi_excluded_passes,
+            in_german_reparations_excluded_passes,
+            in_reduced_va_90_pension_excluded_passes,
             in_va_aa_annual_fallback,
           ]
         state_code: {2026: IN}
@@ -2918,9 +2983,18 @@
             id_va_aa_passes,
             id_miller_trust_passes,
             id_qit_cent_boundary_passes,
+            id_earned_qit_cent_boundary_passes,
             id_community_property_fallback_passes,
+            id_separate_income_not_split_fails,
           ]
         state_code: {2026: ID}
+      h_tx:
+        members:
+          [
+            tx_couple_cent_boundary_spouse_a,
+            tx_couple_cent_boundary_spouse_b,
+          ]
+        state_code: {2026: TX}
   output:
     medicaid_ltss_countable_income:
       [
@@ -2935,7 +3009,10 @@
         2_982,
         2_900,
         2_982,
+        2_982,
         2_970,
+        2_970,
+        2_950,
         2_950,
         2_982,
         3_002,
@@ -2943,7 +3020,11 @@
         2_950,
         2_900,
         2_982,
+        2_982,
         2_000,
+        4_000,
+        5_964,
+        5_964,
       ]
     is_medicaid_ltss_income_eligible:
       [
@@ -2961,10 +3042,17 @@
         true,
         true,
         true,
+        true,
+        true,
+        true,
         false,
         false,
         true,
         true,
+        true,
+        true,
+        true,
+        false,
         true,
         true,
       ]

@@ -43,28 +43,45 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
     )
 
     def formula(person, period, parameters):
-        income = max_(person("medicaid_ltss_gross_earned_income", period), 0)
-        raw_deposits = max_(
-            person("medicaid_ltss_earned_income_deposited_to_qit", period), 0
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
+        income = _recover_cents(
+            max_(person("medicaid_ltss_gross_earned_income", period), 0)
         )
-        exempt_deposits = max_(
-            person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period), 0
+        raw_deposits = _recover_cents(
+            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)
         )
-        deposits = min_(max_(raw_deposits - exempt_deposits, 0), income)
-        covered = min_(
-            max_(person("medicaid_ltss_qit_covered_earned_income", period), 0),
+        exempt_deposits = _recover_cents(
+            max_(
+                person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period),
+                0,
+            )
+        )
+        deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
+        covered = np.minimum(
+            _recover_cents(
+                max_(person("medicaid_ltss_qit_covered_earned_income", period), 0)
+            ),
             income,
         )
-        covered_deposits = min_(
-            max_(
-                person("medicaid_ltss_qit_covered_earned_income_deposited", period), 0
+        covered_deposits = np.minimum(
+            _recover_cents(
+                max_(
+                    person("medicaid_ltss_qit_covered_earned_income_deposited", period),
+                    0,
+                )
             ),
-            min_(covered, deposits),
+            np.minimum(covered, deposits),
         )
         opening_month = person(
             "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
         )
-        additional_exclusion = where(opening_month, covered - covered_deposits, 0)
+        additional_exclusion = where(opening_month, covered - covered_deposits, 0.0)
         invalid_opening_deposit = person(
             "tx_medicaid_ltss_qit_opening_month_deposit_invalid", period
         )
@@ -77,5 +94,5 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.WA)
             | (state == states.CO),
             income,
-            max_(income - deposits - additional_exclusion, 0),
+            np.maximum(income - deposits - additional_exclusion, 0.0),
         )

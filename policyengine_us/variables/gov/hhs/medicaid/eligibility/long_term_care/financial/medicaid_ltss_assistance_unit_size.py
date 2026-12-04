@@ -108,9 +108,17 @@ class medicaid_ltss_assistance_unit_size(Variable):
             * fbr.individual
             * p.tx.special_income_limit.couple_multiplier
         )
-        texas_couple_passes = (couple_income <= texas_couple_limit) & (
-            couple_resources <= resources_limit.couple
-        )
+
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+
+        texas_couple_passes = (
+            _recover_cents(couple_income) <= _recover_cents(texas_couple_limit)
+        ) & (couple_resources <= resources_limit.couple)
         # G-6120: an ineligible institutional couple receives two individual
         # budgets. A community-spouse flag contradicts that couple contract.
         texas_fallback = (

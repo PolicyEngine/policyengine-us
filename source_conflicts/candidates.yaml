@@ -20008,21 +20008,21 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do Indiana's early-death deeming and expected-stay guidance under 405 IAC 2-1.1-5(g) relax the federal 30-consecutive-day institutionalization requirement in 42 C.F.R. section 435.236 and CMS MACPro Implementation Guide page 2?
+  question: Do Indiana's expected-stay and early-death deeming rules (405 IAC 2-1.1-5(g); Indiana Medicaid PM 3400, page 31) relax the federal 30-consecutive-day institutionalization requirement in 42 C.F.R. section 435.622(c)?
   sources:
   - kind: regulation
-    citation: 42 C.F.R. section 435.236
-    url: https://www.law.cornell.edu/cfr/text/42/435.236
+    citation: 42 C.F.R. sections 435.236 and 435.622(c)
+    url: https://www.law.cornell.edu/cfr/text/42/435.622
   - kind: guidance
     citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 2
     url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2
-  - kind: regulation
-    citation: 405 IAC 2-1.1-5(g)
-    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 3400, page 31 (and 405 IAC 2-1.1-5(g))
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=31
   readings:
-    statute: 42 C.F.R. section 435.236 and CMS MACPro IG page 2 require actual residence in a medical institution for at least 30 consecutive days (with federal early-death exception only where the individual died before day 30 and would have met the 30-day period).
-    other: Indiana's 405 IAC 2-1.1-5(g) and agency manual apply state expected-stay and early-death deeming rules when certifying the 30-day institutionalization requirement.
-  example: An Indiana applicant admitted to a nursing facility who leaves before 30 consecutive days without dying fails 42 C.F.R. section 435.236 even if initially expected to remain 30 days.
+    statute: 42 C.F.R. section 435.622(c) requires institutionalization for at least 30 consecutive days for the special-income-level group without creating a general early-death waiver in section 435.236 or CMS MACPro IG page 2.
+    other: Indiana's 405 IAC 2-1.1-5(g) and Medicaid PM 3400 page 31 deem the 30-day requirement met when an applicant dies before day 30 or is certified as expected to remain 30 consecutive days.
+  example: An Indiana nursing-facility applicant who dies before day 30 or discharges before day 30 after an expected-stay certification fails the strict 30-consecutive-day requirement in 42 C.F.R. section 435.622(c) versus being deemed compliant under Indiana Medicaid PM 3400 page 31.
   pe_us:
     follows: statute
     code:
@@ -20030,7 +20030,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization rule in 42 C.F.R. section 435.236 is satisfied.
+  note: Statute-first caller contract. Supplying medicaid_ltss_setting = INSTITUTIONAL asserts that the federal 30-consecutive-day institutionalization requirement in 42 C.F.R. section 435.622(c) is met; callers must not supply INSTITUTIONAL for stays under 30 consecutive days.
 - id: us-id:medicaid-ltss-aabd-disregards-above-federal-cap
   program: medicaid-ltss
   years:
