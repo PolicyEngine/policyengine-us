@@ -36,6 +36,6 @@ class mt_state_income_tax_itemized_add_back(Variable):
         )
         # Worksheet B isolates state income tax after the federal SALT cap.
         # Business-level state tax additions are separate from this ceiling.
-        deducted_state_income_tax = min_(state_income_tax, max_(0, salt - other_taxes))
+        deducted_state_income_tax = max_(0, min_(state_income_tax, salt - other_taxes))
         ceiling = max_(0, itemized - standard)
         return itemizes * ~deducts_sales_tax * min_(deducted_state_income_tax, ceiling)

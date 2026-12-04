@@ -13,3 +13,19 @@
   output:
     # The 3,000 on federal Schedule A is all sales tax, so the income tax addback is zero.
     mt_state_income_tax_itemized_add_back: 0
+
+- name: Montana floors the addback for negative elected income tax
+  period: 2025
+  input:
+    state_code: MT
+    adjusted_gross_income: 80_000
+    tax_unit_itemizes: true
+    state_and_local_tax_election: INCOME_TAX
+    state_withheld_income_tax: -100
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    charitable_deduction: 25_000
+  output:
+    state_and_local_sales_or_income_tax: 0
+    mt_state_income_tax_itemized_add_back: 0
