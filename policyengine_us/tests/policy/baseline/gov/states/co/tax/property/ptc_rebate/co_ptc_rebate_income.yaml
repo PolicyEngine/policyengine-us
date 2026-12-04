@@ -1,0 +1,80 @@
+- name: Case 1, Social Security counts in full alongside wages and interest.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security: 12_000
+        employment_income: 3_000
+        taxable_interest_income: 500
+        ssi: 0
+        co_oap: 0
+        co_state_supplement: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # Provisional income 3_500 + 0.5 * 12_000 = 9_500 is below the 25_000 base,
+    # so no Social Security is taxable: 3_000 + 500 + 12_000 = 15_500.
+    co_ptc_rebate_income: 15_500
+
+- name: Case 2, a dependent's income is excluded and nontaxable income counts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 68
+        taxable_pension_income: 10_000
+        tax_exempt_interest_income: 1_000
+        ssi: 0
+        co_oap: 0
+        co_state_supplement: 0
+      person2:
+        age: 66
+        ssi: 2_000
+        co_oap: 0
+        co_state_supplement: 0
+      person3:
+        age: 15
+        is_tax_unit_dependent: true
+        ssi: 3_000
+        co_oap: 0
+        co_state_supplement: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CO
+  output:
+    # 10_000 + 1_000 + 2_000 = 13_000; the dependent's 3_000 SSI is excluded.
+    co_ptc_rebate_income: 13_000
+
+- name: Case 3, income tax refunds are not income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 5_000
+        salt_refund_income: 400
+        ssi: 0
+        co_oap: 0
+        co_state_supplement: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_income: 5_000
