@@ -1,7 +1,9 @@
+# Supply dependency so the child cases test age, SSI, and immigration.
 - name: Case 1, age-eligible child under 18.
   period: 2025-01
   input:
     age: 10
+    is_tax_unit_dependent: true
     state_code: TX
   output:
     tx_tanf_eligible_child: true
@@ -10,6 +12,7 @@
   period: 2025-01
   input:
     age: 19
+    is_tax_unit_dependent: true
     state_code: TX
   output:
     tx_tanf_eligible_child: false
@@ -18,6 +21,7 @@
   period: 2025-01
   input:
     age: 10
+    is_tax_unit_dependent: true
     ssi: 900
     state_code: TX
   output:
@@ -27,6 +31,7 @@
   period: 2025-01
   input:
     age: 10
+    is_tax_unit_dependent: true
     ssi: 0
     immigration_status: UNDOCUMENTED
     state_code: TX

@@ -177,7 +177,7 @@
     va_up_tanf_eligibility: true
 
 # Experiment 4: Only children in household (edge case)
-- name: Experiment 4, only children - no head or spouse.
+- name: Experiment 4, only children with one inferred head.
   period: 2023-01
   input:
     people:
@@ -196,10 +196,10 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # Both are children, no head or spouse
-    is_tax_unit_head: [false, false]
+    # The older minor heads the return. TANF-UP requires two eligible adults.
+    is_tax_unit_head: [true, false]
     is_tax_unit_spouse: [false, false]
-    is_tax_unit_head_or_spouse: [false, false]
+    is_tax_unit_head_or_spouse: [true, false]
     va_up_tanf_eligibility: false
 
 # Experiment 5: One adult, one teenager (17)

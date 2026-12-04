@@ -253,3 +253,81 @@
     # leaves the unit without a spouse.
     is_tax_unit_head: [true, false, false]
     is_tax_unit_spouse: [false, false, false]
+
+- name: A solo minor reports wages on their own return.
+  period: 2021
+  input:
+    age: 17
+    employment_income: 10_000
+  output:
+    is_tax_unit_head: true
+    is_tax_unit_spouse: false
+    is_tax_unit_dependent: false
+    filing_status: SINGLE
+    # Gross income is $10,000 of wages. AGI is $10,000 minus $0 adjustments.
+    irs_gross_income: 10_000
+    adjusted_gross_income: 10_000
+
+- name: A minor parent reports wages as head of household.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 24_000
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    # The model treats the one-year-old as the unmarried parent's qualifying child.
+    filing_status: HEAD_OF_HOUSEHOLD
+    # Gross income is $24,000 of wages. AGI is $24,000 + $0 minus $0 adjustments.
+    irs_gross_income: [24_000, 0]
+    adjusted_gross_income: 24_000
+
+- name: Explicit flags keep a minor return headless.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 24_000
+        is_tax_unit_head: false
+        is_tax_unit_dependent: false
+      child:
+        age: 1
+        is_tax_unit_head: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    is_tax_unit_head: [false, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    filing_status: HEAD_OF_HOUSEHOLD
+    # AGI is $24,000 of nondependent wages minus $0 adjustments.
+    irs_gross_income: [24_000, 0]
+    adjusted_gross_income: 24_000
+
+- name: An explicit spouse remains separate from the inferred minor head.
+  period: 2021
+  input:
+    people:
+      spouse:
+        age: 17
+        is_tax_unit_spouse: true
+      filer:
+        age: 16
+    tax_units:
+      tax_unit:
+        members: [spouse, filer]
+  output:
+    is_tax_unit_head: [false, true]
+    is_tax_unit_spouse: [true, false]
+    is_tax_unit_dependent: [false, false]

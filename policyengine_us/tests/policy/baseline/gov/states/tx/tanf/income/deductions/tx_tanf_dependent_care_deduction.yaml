@@ -1,11 +1,14 @@
+# Supply dependency so each child contributes the age-based cap.
 - name: Case 1, actual expenses below maximum.
   period: 2025-01
   input:
     people:
       person1:
         age: 1
+        is_tax_unit_dependent: true
       person2:
         age: 5
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -23,8 +26,10 @@
     people:
       person1:
         age: 1
+        is_tax_unit_dependent: true
       person2:
         age: 5
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -42,6 +47,7 @@
     people:
       person1:
         age: 1
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1]

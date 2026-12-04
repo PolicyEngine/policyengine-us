@@ -24,7 +24,7 @@
   output:
     hi_food_excise_credit_minor_child_count: 1
 
-- name: 2 minor child over half support
+- name: An inferred filer does not count as a supported minor child
   period: 2022
   input:
     people:
@@ -48,7 +48,8 @@
         members: [person1, person2]
         state_code: HI
   output:
-    hi_food_excise_credit_minor_child_count: 2
+    # Both minors meet the support test. The older minor heads the return.
+    hi_food_excise_credit_minor_child_count: 1
 
 - name: 1 minor child over half support
   period: 2022

@@ -183,8 +183,10 @@
     people:
       person1:
         age: 15
+        is_tax_unit_dependent: true
       person2:
         age: 12
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -226,8 +228,10 @@
     people:
       person1:
         age: 17
+        is_tax_unit_dependent: true
       person2:
         age: 5
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -249,6 +253,7 @@
     people:
       person1:
         age: 15
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1]
@@ -267,24 +272,34 @@
     people:
       person1:
         age: 17
+        is_tax_unit_dependent: true
       person2:
         age: 16
+        is_tax_unit_dependent: true
       person3:
         age: 15
+        is_tax_unit_dependent: true
       person4:
         age: 14
+        is_tax_unit_dependent: true
       person5:
         age: 13
+        is_tax_unit_dependent: true
       person6:
         age: 12
+        is_tax_unit_dependent: true
       person7:
         age: 11
+        is_tax_unit_dependent: true
       person8:
         age: 10
+        is_tax_unit_dependent: true
       person9:
         age: 9
+        is_tax_unit_dependent: true
       person10:
         age: 8
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]

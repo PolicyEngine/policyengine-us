@@ -649,7 +649,7 @@
     # is a dependent other than a child: 42 CFR 435.603(f)(2)(i) sends him to
     # the non-filer rules, where he lives alone.
     medicaid_claimed_by_parent_in_tax_unit: [false, false, false]
-    medicaid_tax_dependent_exception_other_than_spouse_or_child: [false, true, true]
+    medicaid_tax_dependent_exception_other_than_spouse_or_child: [false, false, true]
     medicaid_uses_non_filer_rules: [false, true, true]
     medicaid_household_size: [2, 2, 1]
     medicaid_household_income: [20_000, 20_000, 0]
@@ -909,7 +909,7 @@
     # has no ids: 42 CFR 435.603(f)(2)(i) and (f)(3) give him alone. Without
     # any ids the model would presume the parent is his parent (2/$20,000).
     medicaid_claimed_by_parent_in_tax_unit: [false, false, false]
-    medicaid_tax_dependent_exception_other_than_spouse_or_child: [false, true, true]
+    medicaid_tax_dependent_exception_other_than_spouse_or_child: [false, false, true]
     medicaid_household_size: [2, 2, 1]
     medicaid_household_income: [20_000, 20_000, 0]
 
@@ -1355,6 +1355,7 @@
         person_id: 2
         age: 10
         parent_1_id: 1
+        is_tax_unit_dependent: true
         medicaid_claiming_tax_unit_id: 1
     tax_units:
       parent_unit:
@@ -1382,9 +1383,8 @@
         members: [child]
         state_code: OH
   output:
-    # The child has no head in a unit of its own, so PE makes it that unit's
-    # dependent, but the known claiming unit is the parent's, whose head the
-    # id names. So (f)(2)(i) does not apply, and under (f)(2) the child's
+    # The parent claims the child, and the parent id names that return's
+    # head. The (f)(2)(i) exception does not apply. Under (f)(2), the child's
     # household is the parent's: the parent and the child, with the parent's
     # $30,000.
     medicaid_claimed_by_parent_in_tax_unit: [false, true]
@@ -1407,6 +1407,7 @@
         # Both parents live elsewhere.
         parent_1_id: 50
         parent_2_id: 51
+        is_tax_unit_dependent: true
         medicaid_claiming_tax_unit_id: 1
     tax_units:
       grandparent_unit:
@@ -1456,6 +1457,7 @@
         age: 10
         # The ids record only the mother, the spouse on the claiming return.
         parent_1_id: 2
+        is_tax_unit_dependent: true
         medicaid_claiming_tax_unit_id: 1
     tax_units:
       couple_unit:
@@ -1507,6 +1509,7 @@
         person_id: 2
         age: 10
         parent_1_id: 1
+        is_tax_unit_dependent: true
         medicaid_claiming_tax_unit_id: 1
       grandparent:
         # Ids are distinct only within a household and a tax unit.
@@ -1979,6 +1982,7 @@
         age: 10
         parent_1_id: 77
         parent_2_id: 1
+        is_tax_unit_dependent: true
         medicaid_claiming_tax_unit_id: 1
       grandparent:
         person_id: 1

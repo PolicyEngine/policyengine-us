@@ -1,7 +1,9 @@
+# Supply dependency so each case tests age and school attendance.
 - name: Case 1, age at 18, not in school.
   period: 2025-01
   input:
     age: 18
+    is_tax_unit_dependent: true
     state_code: TX
   output:
     tx_tanf_age_eligible_child: false
@@ -21,6 +23,7 @@
   input:
     age: 19
     is_full_time_student: true
+    is_tax_unit_dependent: true
     state_code: TX
   output:
     tx_tanf_age_eligible_child: false
@@ -29,6 +32,7 @@
   period: 2025-01
   input:
     age: 17
+    is_tax_unit_dependent: true
     state_code: TX
   output:
     tx_tanf_age_eligible_child: true
