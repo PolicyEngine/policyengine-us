@@ -1,1 +1,1 @@
-# Santa Clara County, CA
+# Santa Clara

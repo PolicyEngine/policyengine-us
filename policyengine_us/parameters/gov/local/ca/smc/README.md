@@ -1,1 +1,1 @@
-# San Mateo County, CA
+# San Mateo

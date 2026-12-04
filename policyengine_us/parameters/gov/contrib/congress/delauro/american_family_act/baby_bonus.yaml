@@ -2,7 +2,7 @@ description: The Child Tax Credit increases by this amount for newborns, above t
 values:
   2000-01-01: 0
 metadata:
-  unit: float
+  unit: currency-USD
   period: year
   label: American Family Act baby bonus
   reference:

@@ -1,1 +1,1 @@
-# San Bernardino County, CA
+# San Bernardino

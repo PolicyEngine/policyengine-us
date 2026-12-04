@@ -1,9 +1,9 @@
 all:
-  description: Substitution elasticity of labor supply, as a decimal (not a percentage), the percent change in labor supply for each 1% change in the effective marginal wage; for example, 0.25 means a 1% rise in the effective marginal wage raises labor supply by 0.25%. This parameter overrides all other substitution elasticities if provided.
+  description: Percent change (of the change in the effective marginal wage) in labor supply given a 1% change in the effective marginal wage. This parameter overrides all other substitution elasticities if provided.
   values:
     2020-01-01: 0
   metadata:
-    unit: float
+    unit: /1
     label: substitution elasticity of labor supply
 age_threshold:
   description: Age at which the substitution elasticity multiplier begins to apply.
@@ -17,12 +17,12 @@ age_multiplier_over_threshold:
   values:
     2020-01-01: 2.0
   metadata:
-    unit: float
+    unit: /1
     label: substitution elasticity multiplier for people at or above the age threshold
 by_position_and_decile:
   metadata:
     label: by position and decile
-    unit: float
+    unit: /1
     propagate_metadata_to_children: true
   primary:
     metadata:

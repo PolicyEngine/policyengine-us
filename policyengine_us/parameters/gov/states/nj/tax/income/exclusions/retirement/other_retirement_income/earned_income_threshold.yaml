@@ -1,6 +1,7 @@
 description: New Jersey filers with more than this amount of earned income are not eligible for other retirement exclusion.
 metadata:
-  type: currency-USD
+  unit: currency-USD
+  period: year
   label: NJ other retirement earned income exclusion threshold
   reference:
     - title: 2021 New Jersey NJ-1040 Resident Return

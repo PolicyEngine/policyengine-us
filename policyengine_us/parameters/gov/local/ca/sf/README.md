@@ -1,1 +1,1 @@
-# San Francisco, CA
+# San Francisco
