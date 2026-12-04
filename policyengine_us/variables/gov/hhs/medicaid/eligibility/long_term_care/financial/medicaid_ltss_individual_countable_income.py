@@ -1113,6 +1113,12 @@ class medicaid_ltss_individual_countable_income(Variable):
         ar_other_excluded_raw = _recover_cents(
             max_(person("ar_medicaid_ltss_excluded_income", period), 0)
         )
+        ia_ltci_reimb_raw = _recover_cents(
+            max_(
+                person("ia_medicaid_ltss_qualifying_ltci_reimbursements", period),
+                0,
+            )
+        )
         ar_ltci_excluded = where(
             state == states.AR,
             np.minimum(
@@ -1120,12 +1126,13 @@ class medicaid_ltss_individual_countable_income(Variable):
                 np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
             ),
             where(
-                # Iowa HHS Employees' Manual Title 8 Ch. I p. 27 & 20 CFR
-                # § 416.1103(a)(3): qualifying LTC insurance reimbursements for
-                # covered medical/nursing care are excluded from countable income.
+                # 20 CFR § 416.1103(a)(5)(i)-(ii) & Iowa HHS Employees' Manual
+                # Title 8 Ch. E (printed p. 23 / PDF p. 26): only qualifying
+                # medical/nursing-care LTCI reimbursements are excluded;
+                # retained/unrestricted LTCI payments remain countable.
                 state == states.IA,
                 np.minimum(
-                    ar_ltci_raw,
+                    ia_ltci_reimb_raw,
                     np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
                 ),
                 0.0,

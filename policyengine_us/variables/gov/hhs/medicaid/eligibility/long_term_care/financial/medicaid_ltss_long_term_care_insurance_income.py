@@ -16,11 +16,19 @@ class medicaid_ltss_long_term_care_insurance_income(Variable):
         "post-eligibility patient payment), and Arkansas excludes LTCI "
         "payments from the 300% income cap under MS H-112 (Code of AR Rules "
         "Part 1333, p. 265) without requiring a Miller Income Trust unless "
-        "other countable income exceeds the cap."
+        "other countable income exceeds the cap. In Iowa, unrestricted or "
+        "retained LTCI payments remain countable income under 20 CFR "
+        "§ 416.1103(a)(5)(i)-(ii) and Iowa HHS Employees' Manual, Title 8, "
+        "Chapter E (printed p. 23 / PDF p. 26); report only qualifying "
+        "direct-to-provider or medical-reimbursement LTCI amounts in "
+        "ia_medicaid_ltss_qualifying_ltci_reimbursements to exclude them "
+        "from Iowa's 300% Special Income and 125% MAIT ceilings."
     )
     reference = (
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=265",
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm",
+        "https://hhs.iowa.gov/media/4015/download#page=26",
     )
 
     def formula(person, period, parameters):

@@ -214,14 +214,17 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d) & 42 CFR 435.602:
+        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d), Iowa HHS Employees' Manual Title
+        # 8 Ch. I p. 17, & 42 CFR 435.602:
         # - Iowa combines institutionalized spouses only when they share the
         #   same room (ia_medicaid_ltss_spouses_share_same_room) or during the
-        #   actual calendar month of institutional admission/separation
-        #   (medicaid_ltss_is_month_of_institutional_admission); spouses living
-        #   in separate rooms (even within the same facility) or separate
-        #   facilities after the entry month—including delayed first
-        #   applications—are budgeted individually.
+        #   same-facility calendar month of institutional admission/separation
+        #   (medicaid_ltss_is_month_of_institutional_admission /
+        #   medicaid_ltss_is_month_of_marital_separation); spouses living in
+        #   different facilities are budgeted individually even in the admission
+        #   month, and spouses in separate rooms within the same facility are
+        #   budgeted individually after the entry month (including delayed first
+        #   applications).
         # - Nevada and South Carolina (42 CFR § 435.602(a)(2)(iii)-(iv), NV MAM
         #   E-245.2.1, S.C. Code Regs. 126-365(H)): states may elect couple or
         #   individual budgeting (whichever is more advantageous) when both
