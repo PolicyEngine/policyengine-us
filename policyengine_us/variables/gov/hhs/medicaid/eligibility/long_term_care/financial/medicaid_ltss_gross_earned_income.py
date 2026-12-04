@@ -61,8 +61,13 @@ class medicaid_ltss_gross_earned_income(Variable):
             pretax_offset = np.minimum(wages, pretax_premiums)
             raw_component_total = raw_component_total - pretax_offset
             in_component_total = np.maximum(in_component_total - pretax_offset, 0.0)
-        ssi_overridden = "ssi_earned_income" in getattr(
-            person.simulation, "input_variables", ()
+        earned_holder = (
+            person.simulation.get_holder("ssi_earned_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ssi_overridden = (
+            earned_holder is not None and year in earned_holder.get_input_periods()
         )
         if ssi_overridden:
             annual_total = _recover_cents(person("ssi_earned_income", year))

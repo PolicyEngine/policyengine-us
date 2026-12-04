@@ -1,183 +1,110 @@
 Source: https://pamms.dhs.ga.gov/dfcs/medicaid/2235/
-Extracted: HTML text extraction from official Georgia DHS PAMMS Section 2235 (Length of Stay) on 2026-12-03
+Extracted: Full main-content HTML text extraction from Georgia DHS PAMMS Section 2235 (Length of Stay) on 2026-12-03
 
-2235 Length of Stay for ABD Medicaid :: Policy and Manual Management System (PAMMS)
-Policy and Manual Management System (PAMMS)
-Georgia Department of Human Services
+​
 Division of Family and Children Services
-ADA and Section 504
-Civil Rights
-Voter Registration
-Child Welfare Services
-Child Welfare Policy Manual
-Chapter 1 Administration
-1.0 Administration of Child Welfare Services
-1.1 Access, Distribution and Review of Child Welfare Policies
-1.4 Non-Discriminatory Child Welfare Practices
-1.5 Americans with Disabilities Act (ADA)/Section 504 and Reasonable Modifications
-1.6 Indian Child Welfare Act (ICWA) and Transfer of Responsibility for Placement and Care to a Tribal Agency
-1.7 Monitoring, Reviews, Reporting, and Independent Audits
-1.8 Volunteer Services
-1.9 Public Review and Inspection of Child and Family Services Review Materials and Federal Plans
-1.10 Child Fatality Review
-1.11 Specific Goals in State Law for Children in Foster Care Over 24 Months
-1.12 Review of Payments and Approval Standards
-1.13 Sex Trafficking Overview
-1.14 Emergency Operations Plans
-1.15 Child Abuse Protocol
-1.16 Civil Rights Complaint Process
-Chapter 2 Information Management
-2.0 Introduction to Information Management
-2.1 Case Record Maintenance
-2.2 Adoption Case Records
-2.3 Adoption Assistance Case Records
-2.5 Health Insurance Portability and Accountability Act (HIPAA)
-2.6 Confidentiality/Safeguarding Information
-2.8 Subpoenas (Testimony and Case Records)
-2.9 Open Records Act of Georgia
-2.10 J.J. v. Ledbetter Parent or Guardian Request for Information
-2.11 Public Access to Records in Child Fatality and Near Fatality Cases
-Chapter 3 Intake
-3.0 Introduction to Intake
-3.1 Receiving Intake Reports
-3.2 Making an Intake Decision
-3.3 Intakes Involving Active Cases
-3.4 Intakes Involving Substance Use or Abuse, Prenatal Abuse, or Fetal Alcohol Syndrome Disorder (FASD)
-3.5 Intakes Involving Infants Born Alive
-3.6 Intakes Involving Family Violence, Domestic Violence or Intimate Partner Violence
-3.7 Intakes Involving Human Trafficking
-3.8 Intakes Involving Unaccompanied Homeless Youth
-3.9 Intakes Involving DFCS or Child Placement Agency Foster or Adoptive Homes
-3.10 Intakes Involving Foster Care Kinship Placements
-3.11 Intakes Involving Residential and Non-Residential Facilities
-3.12 Intakes Involving Public or Private Non-Residential Schools and Overnight Camps
-3.13 Intakes Involving Child Death, Near Fatality or Serious Injury
-3.14 Special Circumstance Intakes Involving Child Withdrawn from Public School
-3.15 Special Circumstance Intakes Involving Juvenile or Superior Court (No Maltreatment)
-3.16 Special Circumstance: Intakes Involving Child in Need of Services (No Maltreatment)
-3.17 Special Circumstance Intakes Involving Safe Place for Newborns
-3.18 Special Circumstance Intakes Involving Prenatal Exposure (No Maltreatment)
-3.19 Special Circumstance Intakes Involving Voluntary Placement Agreements (VPA)
-3.20 Special Circumstance Intakes Involving Voluntary Surrender of Parental Rights
-3.21 Special Circumstance Intakes Involving Short Term Emergency Care (Emergency or Illness)
-3.22 Special Circumstance Intakes Involving Short Term Emergency Care (Human Trafficking)
-3.23 Special Circumstance Intakes Involving Temporary Protective Custody of a Child by Physician
-3.24 Mandated Reporters
-3.25 Sharing Intake Reports with Law Enforcement, District Attorney or Military
-3.26 Screen-Out Refer Process
-3.27 Administrative Opening
-3.28 Information and Referrals
-3.29 Request for Courtesy Interviews
-3.30 Non-Incident Request Types (DJJ, ICPC, PAD and PFC)
-3.31 Intakes Involving a Child in Need of Services (Maltreatment)
-3.32 Assigned Response Time
-Chapter 4 Initial Safety Assessment (ISA)
-4.0 Introduction to Initial Safety Assessment
-4.1 Preparing for the Initial Safety Assessment
-4.2 Conducting the Initial Safety Assessment
-4.3 Purposeful Contacts During Initial Safety Assessments
-Chapter 5 Investigations
-5.0 Introduction to Investigations
-5.1 Conducting an Investigation
-5.2 Purposeful Contacts During an Investigation
-5.3 Making an Investigation Determination
-5.4 Notifications in Investigations
-5.5 Child Protective Services Administrative Reviews
-5.9 Family Refuses to Cooperate During an Investigation
-Chapter 6 Special Investigations
-6.0 Introduction to Special Investigations
-6.1 Preparing for Special Investigations
-6.2 Purposeful Contacts in Special Investigations
-6.3 Conducting Special Investigations on DFCS or Child Placing Agency Foster or Adoptive Homes
-6.4 Conducting Special Investigations on Foster Care Kinship Placements
-6.5 Conducting Special Investigations on Residential or Non-Residential Facilities
-6.6 Conducting Special Investigations on Public or Private Non-Residential Schools
-6.7 Conducting Special Investigations of a Child Death, Near Fatality, or Serious Injury
-6.8 Making a Special Investigation Determination
-6.9 Notifications in Special Investigations
-6.10 Reporting of a Child Death, Near Fatality or Serious Injury
-6.11 Special Investigations and Policy Violations Review Process
-Chapter 7 Family Support Services
-7.0 Introduction to Family Support Services
-7.1 Conducting Family Support Services Assessments
-7.2 Purposeful Contacts During Family Support Services
-7.3 Making a Family Support Services Determination
-7.4 Agreement Strategy
-Chapter 8 Family Preservation Services
-8.0 Introduction to Family Preservation Services
-8.1 Initiation of Family Preservation Services
-8.2 Purposeful Contacts with Families Receiving Family Preservation Services
-8.3 Case Planning
-8.4 Case Evaluation
-8.5 Case Closure
-Chapter 9 Eligibility
-9.1 Foster Care Maintenance Payments
-9.2 Applying for Medical Services at Initial Entry and Exit
-9.3 Applying for Initial Funding
-9.4 Removal from the Home
-9.5 Reasonable Efforts
-9.6 Aid to Families with Dependent Children (AFDC) Relatedness Criteria
-9.9 IV-E Reimbursability
-9.10 Special Situations (Trial Home Visits, Runaway, Parenting Youth in Foster Care and Out-of-State IV-E Foster Care)
-9.12 Child Support
-Chapter 10 Foster Care
-10.0 Introduction to Foster Care
-10.1 Placement of a Child
-10.2 Placement of a Child via Voluntary Placement Agreement (VPA)
-10.3 Changes in Placement
-10.4 Selecting a Placement Resource
-10.10 Comprehensive Child and Family Assessment (CCFA)
-10.11 Medical, Dental, and Developmental Needs
-10.12 Psychological and Behavioral Health Needs
-10.13 Educational Needs
-10.14 Promoting Normalcy for Children in Foster Care
-10.15 Child Safety Equipment
-10.16 Childcare
-10.17 Early Childhood Education
-10.18 Purposeful Contacts in Foster Care
-10.19 Visitation
-10.20 Preserving Sibling Connections
-10.21 Expectant or Parenting Youth in Foster Care
-10.22 Permanency Planning
-10.23 Case Planning
-10.24 Trial Home Visit
-10.25 Youth Absent Without Permission (AWOP)
-10.26 Case Closure
-10.27 Aftercare
-10.28 End of Life Decisions for Children in Foster Care
-Chapter 11 Adoption
-11.0 Introduction to Adoption
-11.1 Adoption Preparation
-11.2 Putative Father Registry & Birth Certificates
-11.3 Placement with Siblings
-11.4 Wait List
-11.5 Child Life History
-11.6 Foster Parent Adoption Consideration Evaluation
-11.7 Child Specific Recruitment Efforts
-11.8 Adoption Pre-Placement Staffing & Visitation
-11.9 Adoption Placement Signing
-11.10 Post-Placement Supervision
-11.11 Family Moves to Another State Prior to Finalization
-11.12 Adoption Placement Disruptions
-11.13 Support Services: Post Adoptive Placement & Post Adoption
-11.14 Finalizing the Adoption
-11.15 Post Adoption Contact Agreement
-11.16 Child Re-Enters Foster Care Following Adoption Finalization
-11.17 Adoption Reunion Registry
-11.18 Placement of a Georgia Child Into Another State for the Purpose of Adoption
-11.19 Placement of a Child From Another State Into Georgia for the Purpose of Adoption
-11.20 Disruption of an Interstate Compact on the Placement of Children (ICPC) Child
-11.21 Interstate Compact on the Placement of Children (ICPC) Private or Independent Adoption - Georgia Is Sending State
-11.22 Interstate Compact on the Placement of Children (ICPC) Private or Independent Adoption - Georgia Is Receiving State
-11.23 Independent Adoption Investigations - Appointed by the Court
-11.24 Independent Adoption - Family Evaluation for the Purpose of Adoption by a Third Party
-Chapter 12 Adoption Assistance
-12.0 Introduction to Adoption Assistance
-12.1 Eligibility - Adoption Assistance Payments, Medicaid & Non-Recurring
-12.2 Adoption Assistance Application
-12.3 Adoption Assistance Specialized Rate
-12.4 Supplemental Security Income (SSI) & Adoption Assistance
-12.5 Negotiating the Adoption Assistance Agreement
-12.6 Reviewing and Signing the Adoption Assistance Agreement
-12.7 Initiating Adoption Assistance Benefits
-12.8 Subsequent Determinations - Deferred Adoption Assistance
+Medicaid
+2200 Basic Eligibility Criteria
+2235 Length of Stay for ABD Medicaid
+Show Diff
+PDF
+Source
+2235 Length of Stay for ABD Medicaid
+| Medicaid
+Georgia Division of Family and Children Services
+Medicaid Policy Manual
+Policy Title:
+Length of Stay for ABD Medicaid
+Effective Date:
+October 2022
+Chapter:
+2200
+Policy Number:
+2235
+Previous MT Number(s):
+MT 58
+Updated or Reviewed in MT:
+MT-67
+​
+Requirements
+Length of Stay (LOS) is a basic eligibility requirement for the following ABD Medicaid CAP Classes of Assistance (COA):
+Elderly Disabled Waiver Program (EDWP) formerly known as Community Care Services Program (CCSP)
+Hospice Care
+Hospital
+Independent Care Waiver Program (ICWP)
+Nursing Home
+New Options Waiver (NOW)
+Comprehensive Supports Waiver Program (COMP)
+An individual must remain in one of the above COAs for 30 continuous days to meet the LOS requirement.
+​
+Basic Considerations
+Once LOS is met, the Medicaid CAP is used to determine financial eligibility for each month the A/R resides in a Medicaid participating hospital or nursing home, or for each month the A/R receives either hospice services from an approved provider or a NOW/COMP, ICWP or EDWP waivered service.
+If income exceeds the Medicaid CAP, refer to
+2407 Qualified Income Trust
+.
+The LOS requirement is
+not
+applicable to individuals already receiving Medicaid at the time of admission to one of the institutions or programs listed above.
+Individuals receiving only Q Track COAs who enter one of these institutions or programs must meet the LOS requirement in order for the COA to be changed.
+LOS may be assumed where permissible.
+Refer to
+Chart 2235.1, Computing Length of Stay
+.
+The LOS requirement is waived for individuals who die while residing in Living Arrangement D (LA-D).
+Refer to PROCEDURES in this section for a list of LA-D situations.
+The LOS requirement can be assumed to have been met before 30 continuous days of confinement has elapsed in certain situations.
+Refer to
+Chart 2235.1, Computing Length of Stay
+.
+​
+Procedures
+Compute the LOS by adding the continuous days of confinement in LA-D, including days of confinement from a month in which an individual is ineligible for Medicaid.
+The LOS requirement is met after 30 continuous days of LA-D confinement.
+Consider the following to be LA-D confinement:
+Case management days in EDWP (CCSP) or ICWP
+Confinement in a Medicaid participating hospital or nursing home
+Enrollment in NOW/COMP
+Confinement in a non-Medicaid participating hospital or nursing home
+Confinement in an out-of-state medical institution
+Confinement in a state hospital
+Receipt of hospice services from an approved provider.
+Always
+disregard the day of discharge when computing the LOS.
+If the LOS requirement is
+not
+met, complete a Continuing Medicaid Determination (CMD) to consider Medicaid eligibility under all COAs other than those using the Medicaid CAP.
+Use the following chart to determine how to compute and verify the LOS requirement for specific situations:
+Chart 2235.1 – Computing Length of Stay
+IF the A/R is in
+THEN compute the LOS beginning with the day
+AND the LOS requirement is
+EDWP (CCSP)
+of admission to care coordination
+assumed to have been met unless notification of discharge is received prior to approval of the case.
+Verify by a Community Care Communicator from the EDWP (CCSP) Care Coordinator.
+Hospice care at home or in a nursing home
+of admission to hospice services
+assumed to have been met unless notification of discharge is received prior to approval of the case.
+Verify by a Hospice Care Communicator (HCC), from the hospice care provider.
+a hospital
+of admission to a hospital
+met after 30 continuous days of hospital confinement.
+Verify in writing or by a telephone contact with the hospital.
+ICWP
+of admission to case management services
+assumed to have been met unless notification of discharge is received prior to approval of the case.
+Verify by an Independent Care Waiver Communicator from the ICWP case manager.
+NOW/COMP
+of admission to NOW/COMP (use enrollment date or date services begin)
+assumed to have been met unless notification of discharge is received prior to approval of the case.
+Verify by an NOW/COMP Communicator from the CET.
+a nursing home or hospital swing bed
+of admission to a nursing home
+assumed to have been met unless notification of discharge is received prior to approval of the case.
+Verify by Form DMA-59.
+any combination of the above situations
+of the first admission to LA-D, as long as the A/R goes directly from one LA-D to the other without interruption
+met using the requirement for the COA under which ongoing eligibility is approved.
+Verify each of the admissions and discharges.
+2230 Third Party Liability
+2240 Level of Care

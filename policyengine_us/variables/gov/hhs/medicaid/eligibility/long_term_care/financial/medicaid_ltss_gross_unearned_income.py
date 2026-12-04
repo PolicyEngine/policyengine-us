@@ -48,8 +48,13 @@ class medicaid_ltss_gross_unearned_income(Variable):
         component_total = np.zeros_like(reported, dtype=np.float64)
         for source in sources:
             component_total = component_total + _recover_cents(person(source, year))
-        ssi_overridden = "ssi_unearned_income" in getattr(
-            person.simulation, "input_variables", ()
+        unearned_holder = (
+            person.simulation.get_holder("ssi_unearned_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        ssi_overridden = (
+            unearned_holder is not None and year in unearned_holder.get_input_periods()
         )
         if ssi_overridden:
             annual_total = _recover_cents(person("ssi_unearned_income", year))
