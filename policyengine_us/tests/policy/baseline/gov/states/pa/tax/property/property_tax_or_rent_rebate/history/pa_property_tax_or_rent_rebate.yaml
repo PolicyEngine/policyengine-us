@@ -1,0 +1,750 @@
+# Claim year 2026 covers 2026 income and property taxes or rent, not 2026 filing.
+# The Bulletin publishes whole-dollar bands; these cases do not choose a
+# fractional-income rounding rule.
+# https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-30/1061.html
+# Stipulate one age-65 claimant per full-year PA primary residence, sole tenure,
+# no subsidy, cash public-assistance months, partial occupancy, or mixed claim.
+# Owner homes lie outside Philadelphia, Pittsburgh, and Scranton.
+# https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/2025_pa-1000_inst.pdf#page=3
+# https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/2025_pa-1000_inst.pdf#page=13
+
+- name: Case 1, sole homeowners receive the 2026 base amounts at each income boundary.
+  period: 2026
+  # Taxes of $1,000 cover the largest base rebate and remain below 15% of
+  # every income here, so the owner scenarios do not trigger a supplement.
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person2:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person3:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person4:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person5:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person6:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person7:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+      person8:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 1_000
+        rent: 0
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pa_property_tax_or_rent_rebate_income: 8_900
+      tax_unit2:
+        members: [person2]
+        pa_property_tax_or_rent_rebate_income: 8_901
+      tax_unit3:
+        members: [person3]
+        pa_property_tax_or_rent_rebate_income: 16_700
+      tax_unit4:
+        members: [person4]
+        pa_property_tax_or_rent_rebate_income: 16_701
+      tax_unit5:
+        members: [person5]
+        pa_property_tax_or_rent_rebate_income: 20_030
+      tax_unit6:
+        members: [person6]
+        pa_property_tax_or_rent_rebate_income: 20_031
+      tax_unit7:
+        members: [person7]
+        pa_property_tax_or_rent_rebate_income: 50_080
+      tax_unit8:
+        members: [person8]
+        pa_property_tax_or_rent_rebate_income: 50_081
+    households:
+      household1:
+        members: [person1]
+        state_code: PA
+      household2:
+        members: [person2]
+        state_code: PA
+      household3:
+        members: [person3]
+        state_code: PA
+      household4:
+        members: [person4]
+        state_code: PA
+      household5:
+        members: [person5]
+        state_code: PA
+      household6:
+        members: [person6]
+        state_code: PA
+      household7:
+        members: [person7]
+        state_code: PA
+      household8:
+        members: [person8]
+        state_code: PA
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 770, 770, 460, 460, 380, 380, 0]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, true, true, true, true, true, false]
+
+- name: Case 2, sole renters receive the 2026 base amounts at each income boundary.
+  period: 2026
+  # Qualified annual rent of $10,000 supplies a $2,000 expense ceiling
+  # at the statutory 20% rate, above every ordinary base amount.
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person2:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person3:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person4:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person5:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person6:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person7:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+      person8:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 0
+        rent: 10_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pa_property_tax_or_rent_rebate_income: 8_900
+      tax_unit2:
+        members: [person2]
+        pa_property_tax_or_rent_rebate_income: 8_901
+      tax_unit3:
+        members: [person3]
+        pa_property_tax_or_rent_rebate_income: 16_700
+      tax_unit4:
+        members: [person4]
+        pa_property_tax_or_rent_rebate_income: 16_701
+      tax_unit5:
+        members: [person5]
+        pa_property_tax_or_rent_rebate_income: 20_030
+      tax_unit6:
+        members: [person6]
+        pa_property_tax_or_rent_rebate_income: 20_031
+      tax_unit7:
+        members: [person7]
+        pa_property_tax_or_rent_rebate_income: 50_080
+      tax_unit8:
+        members: [person8]
+        pa_property_tax_or_rent_rebate_income: 50_081
+    households:
+      household1:
+        members: [person1]
+        state_code: PA
+      household2:
+        members: [person2]
+        state_code: PA
+      household3:
+        members: [person3]
+        state_code: PA
+      household4:
+        members: [person4]
+        state_code: PA
+      household5:
+        members: [person5]
+        state_code: PA
+      household6:
+        members: [person6]
+        state_code: PA
+      household7:
+        members: [person7]
+        state_code: PA
+      household8:
+        members: [person8]
+        state_code: PA
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 770, 770, 460, 460, 380, 380, 0]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, true, true, true, true, true, false]
+
+- name: Case 3, a sole wage earner receives the 2026 base rebate from raw financial facts.
+  period: 2026
+  # Stipulate $50,000 of gross wages as the only income, no payroll deductions,
+  # and $2,000 of qualifying taxes on the sole full-year primary residence.
+  # Wages count in full (PA-1000 line 11a); income exceeds the separate
+  # $33,390 supplement ceiling. No programme-income or eligibility input
+  # supplies the result, and the case does not establish actual receipt.
+  # https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/2025_pa-1000_inst.pdf#page=8
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 50_000
+        real_estate_taxes: 2_000
+        rent: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    pa_property_tax_or_rent_rebate: 380
+    pa_property_tax_or_rent_rebate_income: 50_000
+    pa_property_tax_or_rent_rebate_eligible: true
+
+- name: Cohabiting spouses filing separately include both incomes
+  period: 2026
+  # $50,000 + $2,000 = $52,000, above the $50,080 income limit.
+  # The sole homeowner's $2,000 in qualifying taxes yields no rebate.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE, cohabitating_spouses: true}
+      spouse_return: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: Spousal income respects the shared exclusion and living arrangements
+  period: 2026
+  # Cohabiting separate filers count $48,000 in wages plus $3,000 in
+  # death benefits ($4,000 + $4,000 - $5,000). The spouse's $1,000 loss
+  # cannot offset the other spouse's income. Apart, each counts only their
+  # own $50,000 or $2,000. A joint return counts $50,000 + $2,000 once.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 48_000, pa_property_tax_or_rent_rebate_death_benefits: 4_000}
+      spouse: {age: 64, capital_gains: -1_000, pa_property_tax_or_rent_rebate_death_benefits: 4_000}
+      apart_claimant: {age: 65, employment_income_before_lsr: 50_000}
+      apart_spouse: {age: 64, employment_income_before_lsr: 2_000}
+      joint_claimant: {age: 65, employment_income_before_lsr: 50_000}
+      joint_spouse: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+      apart_claimant_return: {members: [apart_claimant], filing_status: SEPARATE}
+      apart_spouse_return: {members: [apart_spouse], filing_status: SEPARATE}
+      joint_return: {members: [joint_claimant, joint_spouse], filing_status: JOINT}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      apart_couple: {members: [apart_claimant, apart_spouse]}
+      joint_couple: {members: [joint_claimant, joint_spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+      apart_claimant_home: {members: [apart_claimant], state_code: PA}
+      apart_spouse_home: {members: [apart_spouse], state_code: PA}
+      joint_home: {members: [joint_claimant, joint_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [51_000, 51_000, 50_000, 2_000, 52_000]
+
+- name: Zero income and nonpositive expenses in 2026
+  period: 2026
+  # The $0 band pays up to $1,000. Twenty percent of $10,000 is $2,000,
+  # so the first renter gets $1,000. A $1,000 capital loss leaves $0
+  # program income and 20% of $1,000 rent caps the second rebate at $200.
+  # Zero or negative rent leaves no eligible expense and no rebate.
+  input:
+    people:
+      full: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      loss: {age: 65, ssi: 0, pa_ssp: 0, capital_gains: -1_000, rent: 1_000}
+      zero: {age: 65, ssi: 0, pa_ssp: 0, rent: 0}
+      negative: {age: 65, ssi: 0, pa_ssp: 0, rent: -100}
+    tax_units:
+      a: {members: [full]}
+      b: {members: [loss]}
+      c: {members: [zero]}
+      d: {members: [negative]}
+    households:
+      a: {members: [full], state_code: PA}
+      b: {members: [loss], state_code: PA}
+      c: {members: [zero], state_code: PA}
+      d: {members: [negative], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [0, 0, 0, 0]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, false, false]
+    pa_property_tax_or_rent_rebate: [1_000, 200, 0, 0]
+
+- name: Separate filers living with roommates do not count roommate income
+  period: 2026
+  # The claimant counts $50,000, below $50,080. The $2,000 in taxes
+  # covers the $380 rebate. The roommate counts $2,000 and has no expense.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      roommate: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE, cohabitating_spouses: false}
+      roommate_return: {members: [roommate], filing_status: SEPARATE, cohabitating_spouses: false}
+    households:
+      home: {members: [claimant, roommate], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 2_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: A spouse nets their own Pennsylvania rebate business income
+  period: 2026
+  # The spouse nets $4,000 - $1,000 from their two sole proprietorships.
+  # $47,000 + $3,000 = $50,000. The claimant's $2,000 in tax allows $380.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 47_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, sstb_self_employment_income: 4_000, self_employment_income: -1_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 50_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: A nonfiling spouse's municipal interest counts for the Pennsylvania rebate
+  period: 2026
+  # $50,000 + $2,000 tax-exempt municipal interest = $52,000, above $50,080.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, tax_exempt_interest_income: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_unit: {members: [spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: Non-death life insurance proceeds count in full for the Pennsylvania rebate
+  period: 2026
+  # $49,000 + $2,000 in non-death proceeds = $51,000, above $50,080.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 49_000, real_estate_taxes: 2_000}
+      spouse:
+        age: 64
+        life_insurance_benefits: 2_000
+        pa_property_tax_or_rent_rebate_death_benefits: 0
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [51_000, 51_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: Pennsylvania rebate excludes spouse wages earned before moving in
+  period: 2026
+  # The spouse earned all $2,000 before the July move-in. The claimant
+  # counts $50,000 + $0 and receives $380. The spouse counts their own
+  # $2,000 plus the claimant's $50,000, all earned after the move-in.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse:
+        age: 64
+        employment_income_before_lsr: 2_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 2_000
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: Pennsylvania rebate applies the death benefit exclusion after residence timing
+  period: 2026
+  # Only $4,000 of death benefits belong on the claimant's claim, so the
+  # $5,000 exclusion leaves $49,000 in wages and a $380 rebate. The spouse
+  # counts $49,000 + ($4,000 + $4,000 - $5,000) = $52,000.
+  input:
+    people:
+      claimant:
+        age: 65
+        employment_income_before_lsr: 49_000
+        real_estate_taxes: 2_000
+        pa_property_tax_or_rent_rebate_death_benefits: 4_000
+      spouse:
+        age: 64
+        pa_property_tax_or_rent_rebate_death_benefits: 4_000
+        pa_property_tax_or_rent_rebate_death_benefits_while_apart: 4_000
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      spouse_return: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [49_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: Separate insurance payments keep ordinary proceeds countable
+  period: 2026
+  # Each couple has $49,000 in wages and $2,000 in ordinary proceeds.
+  # The $3,000 death benefit is fully excluded, so $51,000 yields $0.
+  # The second household's general proceeds include the death benefit.
+  # The legacy household counts $50,000 + max($0, $4,000 - $5,000)
+  # = $50,000. It receives $380.
+  input:
+    people:
+      separate: {age: 65, employment_income_before_lsr: 49_000, real_estate_taxes: 2_000}
+      separate_spouse: {age: 64, life_insurance_benefits: 2_000, pa_property_tax_or_rent_rebate_death_benefits: 3_000}
+      inclusive: {age: 65, employment_income_before_lsr: 49_000, real_estate_taxes: 2_000}
+      inclusive_spouse: {age: 64, life_insurance_benefits: 5_000, pa_property_tax_or_rent_rebate_death_benefits: 3_000}
+      explicit: {age: 65, employment_income_before_lsr: 48_000, real_estate_taxes: 2_000}
+      explicit_spouse:
+        age: 64
+        life_insurance_benefits: 3_000
+        pa_property_tax_or_rent_rebate_death_benefits: 3_000
+        # Equal but separate amounts. $48,000 + $3,000 = $51,000.
+        pa_property_tax_or_rent_rebate_death_benefits_overlap: 0
+      legacy: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      legacy_spouse: {age: 64, life_insurance_benefits: 4_000}
+    tax_units:
+      a: {members: [separate], filing_status: SEPARATE}
+      b: {members: [separate_spouse], filing_status: SEPARATE}
+      c: {members: [inclusive], filing_status: SEPARATE}
+      d: {members: [inclusive_spouse], filing_status: SEPARATE}
+      e: {members: [explicit], filing_status: SEPARATE}
+      f: {members: [explicit_spouse], filing_status: SEPARATE}
+      g: {members: [legacy], filing_status: SEPARATE}
+      h: {members: [legacy_spouse], filing_status: SEPARATE}
+    marital_units:
+      a: {members: [separate, separate_spouse]}
+      b: {members: [inclusive, inclusive_spouse]}
+      c: {members: [explicit, explicit_spouse]}
+      d: {members: [legacy, legacy_spouse]}
+    households:
+      a: {members: [separate, separate_spouse], state_code: PA}
+      b: {members: [inclusive, inclusive_spouse], state_code: PA}
+      c: {members: [explicit, explicit_spouse], state_code: PA}
+      d: {members: [legacy, legacy_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [51_000, 51_000, 51_000, 51_000, 51_000, 51_000, 50_000, 50_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false, false, false, false, false, true, false]
+    pa_property_tax_or_rent_rebate: [0, 0, 0, 0, 0, 0, 380, 0]
+    state_property_tax_refunds: [0, 0, 0, 0, 0, 0, 380, 0]
+
+- name: Prior-year residence flag does not suppress the current spouse link
+  period: 2026
+  # While apart they count $50,000 and $2,000 separately. While together
+  # both count $52,000, above the 2026 limit of $50,080.
+  input:
+    people:
+      claimant:
+        age: {2025: 65, 2026: 66}
+        employment_income_before_lsr: {2025: 50_000, 2026: 50_000}
+        real_estate_taxes: {2025: 2_000, 2026: 2_000}
+      spouse:
+        age: {2025: 64, 2026: 65}
+        employment_income_before_lsr: {2025: 2_000, 2026: 2_000}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE, cohabitating_spouses: {2025: false, 2026: true}}
+      spouse_return: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: {2025: false, 2026: true}}
+    households:
+      home: {members: [claimant, spouse], state_code: {2025: PA, 2026: PA}}
+  output:
+    pa_property_tax_or_rent_rebate_income:
+      2025: [50_000, 2_000]
+      2026: [52_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: A business loss while apart cannot offset a gain while living together
+  period: 2026
+  # Annual spouse business income is $4,000 - $4,000 = $0. Removing
+  # the $4,000 loss incurred before move-in leaves $4,000 for the
+  # claimant, who counts $47,000 + $4,000 = $51,000. The spouse still
+  # counts their own full year and the claimant's $47,000.
+  # With only annual amounts and no reported timing, both count $47,000.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 47_000, real_estate_taxes: 2_000}
+      spouse:
+        age: 64
+        self_employment_income: -4_000
+        sstb_self_employment_income: 4_000
+        pa_property_tax_or_rent_rebate_income_while_apart: -4_000
+      explicit_claimant: {age: 65, employment_income_before_lsr: 47_000, real_estate_taxes: 2_000}
+      explicit_spouse:
+        age: 64
+        self_employment_income: -4_000
+        sstb_self_employment_income: 4_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 0
+        pa_property_tax_or_rent_rebate_business_income_while_apart: -4_000
+      annual_claimant: {age: 65, employment_income_before_lsr: 47_000, real_estate_taxes: 2_000}
+      annual_spouse:
+        age: 64
+        self_employment_income: -4_000
+        sstb_self_employment_income: 4_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 0
+    tax_units:
+      a: {members: [claimant], filing_status: SEPARATE}
+      b: {members: [spouse], filing_status: SEPARATE}
+      c: {members: [explicit_claimant], filing_status: SEPARATE}
+      d: {members: [explicit_spouse], filing_status: SEPARATE}
+      e: {members: [annual_claimant], filing_status: SEPARATE}
+      f: {members: [annual_spouse], filing_status: SEPARATE}
+    marital_units:
+      a: {members: [claimant, spouse]}
+      b: {members: [explicit_claimant, explicit_spouse]}
+      c: {members: [annual_claimant, annual_spouse]}
+    households:
+      a: {members: [claimant, spouse], state_code: PA}
+      b: {members: [explicit_claimant, explicit_spouse], state_code: PA}
+      c: {members: [annual_claimant, annual_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [51_000, 47_000, 51_000, 47_000, 47_000, 47_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false, false, false, true, false]
+    pa_property_tax_or_rent_rebate: [0, 0, 0, 0, 380, 0]
+    state_property_tax_refunds: [0, 0, 0, 0, 380, 0]
+
+- name: Joint return excludes the spouse's income before moving in
+  period: 2026
+  # $52,000 - $2,000 of spouse wages before move-in leaves $50,000
+  # and a $380 rebate. Both cases have $2,000 of property tax.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse:
+        age: 64
+        employment_income_before_lsr: 2_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 2_000
+      death_claimant: {age: 65, employment_income_before_lsr: 49_000, real_estate_taxes: 2_000, pa_property_tax_or_rent_rebate_death_benefits: 4_000}
+      death_spouse:
+        age: 64
+        pa_property_tax_or_rent_rebate_death_benefits: 4_000
+        pa_property_tax_or_rent_rebate_death_benefits_while_apart: 4_000
+    tax_units:
+      wages: {members: [claimant, spouse], filing_status: JOINT}
+      deaths: {members: [death_claimant, death_spouse], filing_status: JOINT}
+    marital_units:
+      wages: {members: [claimant, spouse]}
+      deaths: {members: [death_claimant, death_spouse]}
+    households:
+      wages: {members: [claimant, spouse], state_code: PA}
+      deaths: {members: [death_claimant, death_spouse], state_code: PA}
+  output:
+    # $49,000 + max($0, $4,000 - $5,000) = $49,000, also yielding $380.
+    pa_property_tax_or_rent_rebate_income: [50_000, 49_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true]
+    pa_property_tax_or_rent_rebate: [380, 380]
+    state_property_tax_refunds: [380, 380]
+
+- name: Linked spouse claimed by an adult child contributes their own income
+  period: 2026
+  # $50,000 + $2,000 of spouse municipal interest = $52,000 and no
+  # rebate. The child's $30,000 belongs only to the child's return.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, tax_exempt_interest_income: 2_000, tax_unit_role_input: DEPENDENT}
+      child: {age: 40, employment_income_before_lsr: 30_000, tax_unit_role_input: HEAD}
+    tax_units:
+      claimant_return: {members: [claimant], filing_status: SEPARATE}
+      child_return: {members: [child, spouse], filing_status: SINGLE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000, 30_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+    state_property_tax_refunds: [0, 0]
+
+- name: Death benefit exclusion includes $5,000 but leaves the next dollar
+  period: 2026
+  # $50,080 + max($0, $5,000 - $5,000) yields $380. $50,081 exceeds
+  # the limit after including $1 of the second claimant's $5,001.
+  input:
+    people:
+      at: {age: 65, employment_income_before_lsr: 50_080, real_estate_taxes: 2_000, pa_property_tax_or_rent_rebate_death_benefits: 5_000}
+      above: {age: 65, employment_income_before_lsr: 50_080, real_estate_taxes: 2_000, pa_property_tax_or_rent_rebate_death_benefits: 5_001}
+    tax_units:
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_081]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+    state_property_tax_refunds: [380, 0]
+
+- name: One apart flag on either return prevents roommate inference
+  period: 2026
+  # Each homeowner counts $50,000 and receives $380. Each roommate's
+  # separate $2,000 is below the limit but they have no eligible expense.
+  input:
+    people:
+      left: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      left_roommate: {age: 64, employment_income_before_lsr: 2_000}
+      right: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      right_roommate: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      a: {members: [left], filing_status: SEPARATE, cohabitating_spouses: false}
+      b: {members: [left_roommate], filing_status: SEPARATE}
+      c: {members: [right], filing_status: SEPARATE}
+      d: {members: [right_roommate], filing_status: SEPARATE, cohabitating_spouses: false}
+    households:
+      a: {members: [left, left_roommate], state_code: PA}
+      b: {members: [right, right_roommate], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 2_000, 50_000, 2_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false, true, false]
+    pa_property_tax_or_rent_rebate: [380, 0, 380, 0]
+
+- name: Explicit singleton marital units prevent roommate inference
+  period: 2026
+  # The claimant's $50,000 is below $50,080 and gives a $380 rebate.
+  # The roommate's $2,000 stays on their own return.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      roommate: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      a: {members: [claimant], filing_status: SEPARATE}
+      b: {members: [roommate], filing_status: SEPARATE}
+    marital_units:
+      a: {members: [claimant]}
+      b: {members: [roommate]}
+    households:
+      home: {members: [claimant, roommate], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_000, 2_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, false]
+    pa_property_tax_or_rent_rebate: [380, 0]
+
+- name: Two separate filers inferred as spouses count full-year income without timing
+  period: 2026
+  # $50,000 + $2,000 = $52,000, above $50,080 with no timing supplied.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, employment_income_before_lsr: 2_000}
+      flagged_claimant: {age: 65, employment_income_before_lsr: 50_000, real_estate_taxes: 2_000}
+      flagged_spouse: {age: 64, employment_income_before_lsr: 2_000}
+    tax_units:
+      a: {members: [claimant], filing_status: SEPARATE}
+      b: {members: [spouse], filing_status: SEPARATE}
+      c: {members: [flagged_claimant], filing_status: SEPARATE, cohabitating_spouses: true}
+      d: {members: [flagged_spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+      flagged_home: {members: [flagged_claimant, flagged_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000, 52_000, 52_000, 52_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false, false, false]
+    pa_property_tax_or_rent_rebate: [0, 0, 0, 0]
+
+- name: One spouse cannot use a business loss to offset the other's gain
+  period: 2026
+  # $47,000 in wages and $4,000 of claimant profit give $51,000.
+  # The spouse's $1,000 business loss cannot offset the claimant's profit.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 47_000, real_estate_taxes: 2_000, sstb_self_employment_income: 4_000}
+      spouse: {age: 64, self_employment_income: -1_000}
+    tax_units:
+      a: {members: [claimant], filing_status: SEPARATE}
+      b: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [51_000, 51_000]
+    pa_property_tax_or_rent_rebate_eligible: [false, false]
+    pa_property_tax_or_rent_rebate: [0, 0]
+
+- name: A 2025 claim uses that year's $48,110 ceiling
+  period: 2025
+  # $49,000 exceeds $48,110. The $2,000 in taxes yields no rebate.
+  input:
+    people:
+      claimant: {age: 65, employment_income_before_lsr: 49_000, real_estate_taxes: 2_000}
+    households:
+      home: {members: [claimant], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: 49_000
+    pa_property_tax_or_rent_rebate_eligible: false
+    pa_property_tax_or_rent_rebate: 0
