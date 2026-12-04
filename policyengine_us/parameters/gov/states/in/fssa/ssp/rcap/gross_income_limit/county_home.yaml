@@ -1,0 +1,12 @@
+description: Indiana limits applicants' gross monthly income to this amount for the Residential Care Assistance Program in county homes.
+
+values:
+  2017-09-07: 1_125.41
+
+metadata:
+  label: Indiana RCAP county home gross monthly income limit
+  unit: currency-USD
+  period: month
+  reference:
+    - title: Indiana FSSA Residential Care Assistance Program Provider Guide (September 2017), FAQ 4(c), p. 11
+      href: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11
