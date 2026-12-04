@@ -637,9 +637,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
         )
         e_additional = where(e_opening_month, e_covered - e_covered_dep, 0.0)
-        hospital_no_qit = ((state == states.TN) | (state == states.MS)) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
-        )
+        hospital_no_qit = (
+            (state == states.TN)
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
+        ) & person("medicaid_ltss_is_hospital_inpatient", period)
         e_no_qit = (
             person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
@@ -769,7 +773,15 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | person("co_medicaid_ltss_income_trust_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
             | (
-                ((state == states.TN) | (state == states.MS))
+                (
+                    (state == states.TN)
+                    | (
+                        (state == states.MS)
+                        & person(
+                            "ms_medicaid_ltss_is_acute_care_only_hospital_stay", period
+                        )
+                    )
+                )
                 & person("medicaid_ltss_is_hospital_inpatient", period)
             )
             | (state == states.WA)

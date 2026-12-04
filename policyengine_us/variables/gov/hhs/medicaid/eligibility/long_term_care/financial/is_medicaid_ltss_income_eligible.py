@@ -89,9 +89,12 @@ class is_medicaid_ltss_income_eligible(Variable):
 
         income_cents = _recover_cents(income)
         limit_cents = _recover_cents(special_income_limit)
+        ms_acute_only_hospital = person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        ) & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
         ms_valid_non_hospital_income_trust = (
             (state == states.MS)
-            & ~person("medicaid_ltss_is_hospital_inpatient", period)
+            & ~ms_acute_only_hospital
             & person("ms_medicaid_ltss_has_valid_income_trust", period)
         )
         special_income_eligible = (

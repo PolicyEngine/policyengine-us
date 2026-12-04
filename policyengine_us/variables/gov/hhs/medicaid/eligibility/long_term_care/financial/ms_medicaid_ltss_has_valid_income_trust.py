@@ -31,10 +31,13 @@ class ms_medicaid_ltss_has_valid_income_trust(Variable):
         "income-eligible in subsequent months even when $0 is retained in "
         "the trust (all income less authorized deductions paid directly to "
         "the facility) or only partial income above the cost of care is "
-        "retained in the trust. Ignored for acute-care long-term "
-        "hospitalization (medicaid_ltss_is_hospital_inpatient=True), where "
+        "retained in the trust. Ignored for acute-care-only long-term "
+        "hospitalization (medicaid_ltss_is_hospital_inpatient=True and "
+        "ms_medicaid_ltss_is_acute_care_only_hospital_stay=True), where "
         "Income Trusts are disallowed under R. 5.17(B) and Pt. 105, "
-        "R. 6.3(A)(2). Defaults to False."
+        "R. 6.3(A)(2); hospital swing-bed LTSS stays covered under MS State "
+        "Plan Attachment 3.1-A (p. 18) remain eligible for Income Trusts. "
+        "Defaults to False."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-5.17",

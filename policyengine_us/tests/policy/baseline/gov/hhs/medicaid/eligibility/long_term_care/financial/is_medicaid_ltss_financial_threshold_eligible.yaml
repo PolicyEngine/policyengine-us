@@ -940,6 +940,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
         medicaid_ltss_reported_gross_unearned_income: 2_900
         medicaid_ltss_individual_countable_resources: 4_000
         medicaid_ltss_home_market_value: 900_000

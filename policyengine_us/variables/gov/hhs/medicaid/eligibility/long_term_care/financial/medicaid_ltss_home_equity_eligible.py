@@ -321,7 +321,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # requiring sd_medicaid_ltss_is_acute_care_only_hospital_stay=True so
         # hospital swing-bed LTSS stays remain subject to § 1396p(f) per the
         # SD Swing Bed Manual p. 2), and Mississippi (23 Miss. Admin. Code
-        # Pt. 105, R. 6.3(A)(2)) provide no LTSS and are exempt from § 1396p(f).
+        # Pt. 105, R. 6.3(A)(2), requiring
+        # ms_medicaid_ltss_is_acute_care_only_hospital_stay=True so hospital
+        # swing-bed LTSS stays covered under MS State Plan Attachment 3.1-A
+        # p. 18 remain subject to § 1396p(f)) provide no LTSS and are exempt
+        # from § 1396p(f).
         acute_hospital_only_exempt = (
             (state == states.IN)
             | (state == states.TN)
@@ -330,7 +334,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 (state == states.SD)
                 & person("sd_medicaid_ltss_is_acute_care_only_hospital_stay", period)
             )
-            | (state == states.MS)
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            )
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         exception = (
             (

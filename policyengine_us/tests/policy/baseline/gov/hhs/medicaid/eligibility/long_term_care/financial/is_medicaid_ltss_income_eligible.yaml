@@ -4618,21 +4618,23 @@
         medicaid_ltss_unearned_income_deposited_to_qit: 600
       ms_hospital_income_trust_disallowed_fails:
         # 23 Miss. Admin. Code Pt. 103, R. 5.17(B) & Pt. 105, R. 6.3(A)(2):
-        # Income Trust is unavailable for acute-care long-term hospitalization.
+        # Income Trust is unavailable for acute-care-only long-term hospitalization.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 600
       ms_hospital_earned_income_trust_disallowed_fails:
-        # Pt. 103, R. 5.17(B) & Pt. 105, R. 6.3(A)(2): earned-income trust deposit also disallowed.
+        # Pt. 103, R. 5.17(B) & Pt. 105, R. 6.3(A)(2): earned-income trust deposit also disallowed for acute-only stay.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
         medicaid_ltss_reported_gross_earned_income: 3_000
         medicaid_ltss_earned_income_deposited_to_qit: 25
       ms_va_aa_excluded_passes:
@@ -4661,7 +4663,17 @@
         medicaid_ltss_unearned_income_deposited_to_qit: 420
         ms_medicaid_ltss_has_valid_income_trust: true
       ms_hospital_valid_income_trust_ignored_fails:
-        # R. 5.17(B) & Pt. 105, R. 6.3(A)(2): Income Trust cannot qualify acute hospital inpatient.
+        # R. 5.17(B) & Pt. 105, R. 6.3(A)(2): Income Trust cannot qualify acute-only hospital inpatient.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        ms_medicaid_ltss_has_valid_income_trust: true
+      ms_swing_bed_valid_income_trust_passes:
+        # MS State Plan Attachment 3.1-A p. 18 & R. 6.3(A)(2): hospital swing-bed LTSS stays remain eligible for Income Trusts.
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_is_hospital_inpatient: true
         is_ssi_aged_blind_disabled: {2026: true}
@@ -4690,6 +4702,7 @@
       m12: {members: [ms_valid_income_trust_zero_funding_passes]}
       m13: {members: [ms_valid_income_trust_partial_funding_passes]}
       m14: {members: [ms_hospital_valid_income_trust_ignored_fails]}
+      m15: {members: [ms_swing_bed_valid_income_trust_passes]}
     households:
       h_sd:
         members:
@@ -4724,6 +4737,7 @@
             ms_valid_income_trust_zero_funding_passes,
             ms_valid_income_trust_partial_funding_passes,
             ms_hospital_valid_income_trust_ignored_fails,
+            ms_swing_bed_valid_income_trust_passes,
           ]
         state_code: {2026: MS}
   output:
@@ -4749,6 +4763,7 @@
         5_000,
         5_580,
         5_000,
+        5_000,
       ]
     is_medicaid_ltss_income_eligible:
       [
@@ -4772,6 +4787,7 @@
         true,
         true,
         false,
+        true,
       ]
 
 
@@ -4874,6 +4890,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         taxable_private_pension_income: {2026: 36_000}
         medicaid_ltss_unearned_income_deposited_to_qit: 100
@@ -4882,6 +4899,7 @@
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         employment_income: {2026: 36_000}
         medicaid_ltss_earned_income_deposited_to_qit: 100
