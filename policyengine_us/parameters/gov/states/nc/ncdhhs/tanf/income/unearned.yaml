@@ -12,6 +12,20 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
+  2024-01-01:
+    - veterans_benefits
+    - rental_income
+    - alimony_income
+    - dividend_income
+    - interest_income
+    - miscellaneous_income
+    - pension_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+    # WF-114 p. 22 treats workers' compensation as unearned if a private
+    # insurer pays it or the person is no longer employed.
+    - workers_compensation
     # general_assistance is not counted per the WF-114 income chart, which
     # starts on the referenced page 6; the General Assistance row is on page 11
 metadata:
@@ -19,5 +33,5 @@ metadata:
   period: year
   label: North Carolina TANF unearned income
   reference:
-    - title: WORK FIRST | Income and Budgeting (Change No. 04-2023, January 1, 2024)
+    - title: "WORK FIRST | Income and Budgeting (Change No. 04-2023, January 1, 2024) #page 6,22"
       href: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=6
