@@ -1,0 +1,43 @@
+# Actual2025Form1 instructions p18 distinguishes married/unmarried head-of-household filers.
+# SHAREDv4 uses explicit legal/source-return marital status, never a family/partner heuristic.
+- name: Case 1, the ceiling is known for other filing statuses and for explicitly classified head-of-household filers.
+  period: 2025
+  input:
+    state_code: [WI, WI, WI, WI, WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SEPARATE, SINGLE, JOINT]
+    wi_school_property_tax_credit_marital_status: [MARRIED, UNMARRIED, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN]
+  output:
+    wi_property_tax_credit_limit_available: [true, true, false, true, true, true]
+
+# DefaultUNKNOWNmustnotbeinterpretedasUNMARRIED; availabilitycertifiesonlytheceiling.
+- name: Case 2, an omitted head-of-household marital fact does not establish the ordinary ceiling.
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    wi_property_tax_credit_limit_available: false
+
+# 12% × $3,000 = $360. The separate and married HOH ceilings are $150.
+# The ordinary ceiling is $300, used as a fallback for HOH with unknown status.
+- name: Known 2024 School ceilings are available.
+  period: 2024
+  input:
+    state_code: [WI, WI, WI, WI]
+    filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    wi_school_property_tax_credit_marital_status: [UNKNOWN, MARRIED, UNMARRIED, UNKNOWN]
+    real_estate_taxes: [3_000, 3_000, 3_000, 3_000]
+  output:
+    wi_property_tax_credit_potential: [150, 150, 300, 300]
+    wi_property_tax_credit_limit_available: [true, true, true, false]
+
+# The known separate-return ceiling limits 12% × $3,000 = $360 to $150.
+- name: The known separate School ceiling is available in 2020.
+  period: 2020
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    real_estate_taxes: 3_000
+  output:
+    wi_property_tax_credit_potential: 150
+    wi_property_tax_credit_limit_available: true
