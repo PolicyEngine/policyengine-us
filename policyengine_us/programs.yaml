@@ -579,6 +579,30 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ar
         verified_years: "2026"
         notes: "Institutional (NF and ICF/IID >= 30 days; acute hospital stays, entry-month dual-institutional couples via ar_medicaid_ltss_is_month_of_institutional_entry per MS E-502, and HCBS waivers fail closed) 300% special income limit with partial/excess-only Miller Trust (MS H-111 #2 eff. 08/29/22), LTCI exclusion (MS H-112 via medicaid_ltss_long_term_care_insurance_income), participating life-insurance dividends and first-3-month temporary SSI exclusions (MS E-451(6) / H-401 via ar_medicaid_ltss_excluded_income), VA Aid & Attendance/CME/UME exclusion, $2,000 individual resource limit, federal-range CSRA with 12-month transfer window (MS H-210; callers expire awaiting-transfer inputs after window) and additive federal refusal exception, federal shelter-formula MMMNA ($2,643.75 Jan-Jun / $2,705.00 Jul-Dec 2026 base; $4,066.50 cap), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 application grandfathering via medicaid_ltss_grandfathered_pre_2006_home_equity)."
+      - state: IA
+        status: partial
+        name: Iowa Medicaid LTSS financial screen
+        full_name: Iowa Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ia
+        verified_years: "2026"
+        notes: "Institutional nursing-facility >= 30 days (ICF/IID via ia_medicaid_ltss_is_icf_iid, acute hospital stays, and HCBS waivers fail closed) 300% special income limit with Medical Assistance Income Trust strict < 125% statewide NF average charge ceiling ($12,128.4625 Jan-Jun 2026 / $12,298.70 Jul-Dec 2026 per Iowa Code § 633C.3(1)-(2)), countable MAIT distributions via medicaid_ltss_qit_countable_distributions, VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal-range CSRA with transfer window, pre-Sept. 30, 1989 legacy guard (ia_medicaid_ltss_first_institutionalized_before_oct_1989), and additive federal refusal exception, federal flat-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (with DRA § 6014(b) pre-2006 grandfathering)."
+      - state: NV
+        status: partial
+        name: Nevada Medicaid LTSS financial screen
+        full_name: Nevada Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nv
+        verified_years: "2026"
+        notes: "Institutional (NF and ICF/IID >= 30 days; acute hospital stays and HCBS waivers fail closed) 300% special income limit with unearned-only Miller Trust (NV MAM F-520.6(a)(2)), countable QIT withdrawals (NV MAM F-530 via medicaid_ltss_qit_countable_distributions), Equal Division of Income fallback for married over-cap applicants (NV MAM F-110.1(d)), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, flat federal-maximum CSRA ($162,660) with transfer window, pre-Sept. 30, 1989 legacy guard (nv_medicaid_ltss_first_institutionalized_before_oct_1989), and additive federal refusal exception, flat federal-maximum MMMNA ($4,066.50), and federal CPI-indexed $752,000 home-equity limit (42 U.S.C. § 1396p(f) overriding unindexed $688,000 in NV MAM F-115.4)."
+      - state: SC
+        status: partial
+        name: South Carolina Medicaid LTSS financial screen
+        full_name: South Carolina Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.sc
+        verified_years: "2026"
+        notes: "Institutional (NF, ICF/IID, and qualifying 30-day hospital stays; HCBS waivers fail closed) 300% Medicaid Cap with Income Trust for NF (disallowed for acute hospital inpatients per SC MPPM 304.19.01), VA Aid & Attendance/UME exclusion, $2,000 individual resource limit, federal statute-first CSRA max($66,480, min(snapshot/2, $162,660)) under 42 U.S.C. § 1396r-5(f)(2)(A)(i)-(ii) and (g) overriding flat $66,480 cap in SC MPPM 304.14/304.15.02B, transfer window, pre-Sept. 30, 1989 legacy guard (sc_medicaid_ltss_first_institutionalized_before_oct_1989), and additive federal refusal exception, flat federal-maximum MMMNA ($4,066.50), and $752,000 home-equity limit (exempting acute hospital inpatients and DRA § 6014(b) pre-2006 grandfathered beneficiaries)."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program

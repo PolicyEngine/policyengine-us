@@ -1,0 +1,13 @@
+Source: https://www.legis.iowa.gov/docs/code/633C.3.pdf ; https://hhs.iowa.gov/programs/welcome-iowa-medicaid/iowa-medicaid-programs/ltss
+Extracted: Verbatim Iowa Code 2026 § 633C.3(1)-(3) and Iowa HHS LTSS Nursing Facility Average Cost / MAIT webpage text on 2026-12-04
+
+=== Iowa Code 2026, Section 633C.3 (1)-(2) (Strict < 125% MAIT Ceiling) ===
+1. Regardless of the terms of a medical assistance income trust, if the beneficiary’s total monthly income is less than one hundred twenty-five percent of the average statewide charge for nursing facility services to a private-pay resident of a nursing facility, then, during the life of the beneficiary, any property received or held by the trust shall be expended only as follows, as applicable, and in the following order of priority:
+2. Regardless of the terms of a medical assistance income trust, if the beneficiary’s total monthly income is at or above one hundred twenty-five percent of the average statewide charge for nursing facility services to a private-pay resident, then, during the life of the beneficiary, any property received or held by the trust shall be expended only as follows, as applicable, in the following order of priority:
+a. A reasonable amount may be paid or set aside each month for necessary expenses of the trust, not to exceed ten dollars per month without court approval.
+b. All remaining property received or held by the trust shall be paid to or otherwise made available to the beneficiary on a monthly basis, to be counted as income or a resource in determining eligibility for medical assistance under chapter 249A.
+
+=== Iowa HHS LTSS Webpage (Statewide Average Cost of Nursing Facility Services & MAIT Text) ===
+A person with such a trust qualifies for LTSS payment only if the person's total gross monthly income does not exceed 125 percent of the statewide average change for the type of facility or level of care the person meets.
+July 1, 2026 to June 30, 2027 $9,838.96 $323.65
+July 1, 2025, to June 30, 2026 $9,702.77 $319.17

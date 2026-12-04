@@ -608,16 +608,18 @@ class medicaid_ltss_individual_countable_income(Variable):
                 "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
             )
             e_additional = where(e_opening_month, e_covered - e_covered_dep, 0.0)
-            hospital_no_qit = ((state == states.TN) | (state == states.MS)) & person(
-                "medicaid_ltss_is_hospital_inpatient", period
-            )
+            hospital_no_qit = (
+                (state == states.TN) | (state == states.MS) | (state == states.SC)
+            ) & person("medicaid_ltss_is_hospital_inpatient", period)
             e_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | person("ok_medicaid_ltss_income_trust_invalid", period)
+                | person("ia_medicaid_ltss_mait_invalid", period)
                 | hospital_no_qit
                 | (state == states.WA)
                 | (state == states.CO)
+                | (state == states.NV)
             )
             earned = where(
                 in_used_annual_earned,
@@ -737,14 +739,15 @@ class medicaid_ltss_individual_countable_income(Variable):
                 "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
             )
             u_additional = where(u_opening_month, u_covered - u_covered_dep, 0.0)
-            hospital_no_qit_u = ((state == states.TN) | (state == states.MS)) & person(
-                "medicaid_ltss_is_hospital_inpatient", period
-            )
+            hospital_no_qit_u = (
+                (state == states.TN) | (state == states.MS) | (state == states.SC)
+            ) & person("medicaid_ltss_is_hospital_inpatient", period)
             u_no_qit = (
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | person("ok_medicaid_ltss_income_trust_invalid", period)
+                | person("ia_medicaid_ltss_mait_invalid", period)
                 | hospital_no_qit_u
                 | (state == states.WA)
             )
@@ -1009,6 +1012,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.OK)
             | (state == states.KY)
             | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
         )
         va_aa_excluded = where(
             va_aa_state,
@@ -1067,6 +1073,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             | (state == states.OK)
             | (state == states.KY)
             | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
         )
         federal_non_income_excluded = where(
             federal_non_income_state,
@@ -1210,11 +1219,17 @@ class medicaid_ltss_individual_countable_income(Variable):
             np.minimum(ak_collection_raw, ak_collection_cap),
             0.0,
         )
-        # South Dakota (ARSD 67:46:05:33.01) and Alaska (7 AAC 100.606(c))
-        # count monthly QIT/Miller Trust distributions paid to or for the
+        # South Dakota (ARSD 67:46:05:33.01), Alaska (7 AAC 100.606(c)),
+        # Iowa (441 IAC 75.24(3)(b)), Nevada (NV MAM F-530), and South
+        # Carolina (42 USC 1396p(d)(4)(B); SC MPPM 304.19.10) count monthly
+        # non-exempt QIT/Miller Trust distributions paid to or for the
         # beneficiary as income independently of that month's trust deposits.
         sd_ak_qit_distributions = where(
-            (state == states.SD) | (state == states.AK),
+            (state == states.SD)
+            | (state == states.AK)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC),
             _recover_cents(
                 max_(
                     person("medicaid_ltss_qit_countable_distributions", period),
@@ -1273,10 +1288,11 @@ class medicaid_ltss_individual_countable_income(Variable):
         ssi_fbr = parameters(period).gov.ssa.ssi.amount.individual
         id_sil_default = round(float(ssi_fbr * p_fin.id.special_income_limit.rate), 2)
         az_sil_default = round(float(ssi_fbr * p_fin.az.special_income_limit.rate), 2)
+        nv_sil_default = round(float(ssi_fbr * p_fin.nv.special_income_limit.rate), 2)
         sil_overridden = _has_direct_input(
             "medicaid_ltss_special_income_limit", period
         ) or not _is_unmodified_baseline("medicaid_ltss_special_income_limit", period)
-        if np.any((state == states.ID) | (state == states.AZ)):
+        if np.any((state == states.ID) | (state == states.AZ) | (state == states.NV)):
             sil_var = _recover_cents(
                 person("medicaid_ltss_special_income_limit", period)
             )
@@ -1290,6 +1306,11 @@ class medicaid_ltss_individual_countable_income(Variable):
                 if sil_overridden
                 else where(sil_var > 0.0, sil_var, az_sil_default)
             )
+            nv_sil = (
+                np.maximum(sil_var, 0.0)
+                if sil_overridden
+                else where(sil_var > 0.0, sil_var, nv_sil_default)
+            )
         elif sil_overridden:
             try:
                 sil_var = _recover_cents(
@@ -1297,12 +1318,15 @@ class medicaid_ltss_individual_countable_income(Variable):
                 )
                 id_sil = np.maximum(sil_var, 0.0)
                 az_sil = np.maximum(sil_var, 0.0)
+                nv_sil = np.maximum(sil_var, 0.0)
             except Exception:
                 id_sil = id_sil_default
                 az_sil = az_sil_default
+                nv_sil = nv_sil_default
         else:
             id_sil = id_sil_default
             az_sil = az_sil_default
+            nv_sil = nv_sil_default
         cs_income_raw = _recover_cents(
             person("medicaid_ltss_community_spouse_countable_income", period)
         )
@@ -1526,6 +1550,22 @@ class medicaid_ltss_individual_countable_income(Variable):
         non_de_budget = where(
             (state == states.NM) & married_individual & has_cs_income,
             np.minimum(non_de_budget, cp_post_qit),
+            non_de_budget,
+        )
+        # Nevada Equal Division of Income (NV MAM F-110.1(d)): compare
+        # name-on-check gross countable income to the 300% institutional limit
+        # first; if it exceeds the limit and the applicant is married with
+        # spouse community income explicitly supplied (>= 0), fall back to
+        # equal division (one-half of combined gross community income plus
+        # separate income, minus valid unearned Miller Trust deposit, plus any
+        # countable QIT distributions).
+        nv_cp_budget = cp_post_qit + sd_ak_qit_distributions
+        non_de_budget = where(
+            (state == states.NV)
+            & married_individual
+            & has_cs_income
+            & (np.round(non_de_budget, 6) > nv_sil),
+            np.minimum(non_de_budget, nv_cp_budget),
             non_de_budget,
         )
         return where(

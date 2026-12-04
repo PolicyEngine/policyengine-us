@@ -136,6 +136,7 @@ class medicaid_ltss_assistance_unit_size(Variable):
             not np.any(
                 (state == state.possible_values.ID)
                 | (state == state.possible_values.AZ)
+                | (state == state.possible_values.NV)
             )
             or indiv_direct_input
             or indiv_reformed

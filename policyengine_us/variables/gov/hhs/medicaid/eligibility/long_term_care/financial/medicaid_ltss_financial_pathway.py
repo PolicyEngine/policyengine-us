@@ -202,15 +202,30 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
         same_facility_unmodeled_couple = (
-            ((state == states.NJ) | (state == states.GA) | (state == states.KY))
+            (
+                (state == states.NJ)
+                | (state == states.GA)
+                | (state == states.KY)
+                | (state == states.IA)
+                | (state == states.NV)
+                | (state == states.SC)
+            )
             & (person.marital_unit.nb_persons() == 2)
             & (
                 person.marital_unit(
                     "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                     period,
                 )
-                | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
+                | (
+                    ((state == states.KY) | (state == states.IA) | (state == states.SC))
+                    & (person.marital_unit.sum(institutional) == 2)
+                )
             )
+        )
+        # Iowa Code § 633C.3(3)(a): ICF/IID uses a separate MAIT ceiling
+        # (maximum monthly ICF/IID Medicaid payment rate); fail closed.
+        ia_unmodeled_icf_iid = (state == states.IA) & person(
+            "ia_medicaid_ltss_is_icf_iid", period
         )
         # AR DHS MS E-502: when both spouses enter a nursing facility, the
         # $3,000 couple resource standard applies for the month of entry
@@ -290,6 +305,7 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.AZ)
             | (state == states.OK)
             | (state == states.AR)
+            | (state == states.IA)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         # IDAPA 16.03.05.762: for a non-FSI married couple (no community
         # spouse) where either spouse receives SSI/AABD cash or has an
@@ -422,6 +438,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.OK)
                         | (state == states.KY)
                         | (state == states.AR)
+                        | (state == states.IA)
+                        | (state == states.NV)
+                        | (state == states.SC)
                     )
                 )
                 | (state == states.OH)
@@ -434,6 +453,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~ky_unmodeled_entry_month_minor
             & ~ok_unmodeled_entry_month_minor
             & ~ky_unmodeled_icf_iid
+            & ~ia_unmodeled_icf_iid
             & ~unmodeled_hospital_inpatient
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)

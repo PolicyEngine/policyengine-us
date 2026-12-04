@@ -20899,3 +20899,84 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. The screen counts ordinary unreduced VA pensions in full against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C) and CMS MACPro guidance, while continuing to exclude federally reduced $90 VA nursing-facility pensions under 38 U.S.C. section 5503(d) when reported in medicaid_ltss_excluded_non_income.
+- id: us-ia:medicaid-ltss-mait-ceiling-strict-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Iowa's Medical Assistance Income Trust (MAIT) ceiling require total monthly income strictly less than 125% of the statewide average private-pay nursing facility charge under Iowa Code section 633C.3(1)-(2), or does it include income exactly equal to 125% as stated on the Iowa HHS LTSS webpage ("does not exceed")?
+  sources:
+  - kind: statute
+    citation: Iowa Code section 633C.3(1)-(2) (2026)
+    url: https://www.legis.iowa.gov/docs/code/633C.3.pdf
+  - kind: guidance
+    citation: Iowa HHS LTSS Nursing Facility Average Cost and MAIT webpage (July 1, 2025 - June 30, 2027)
+    url: https://hhs.iowa.gov/programs/welcome-iowa-medicaid/iowa-medicaid-programs/ltss
+  readings:
+    statute: Iowa Code section 633C.3(1) applies only when "the beneficiary's total monthly income is less than one hundred twenty-five percent of the average statewide charge for nursing facility services", while section 633C.3(2) requires all remaining trust funds to be paid out and counted as income when total monthly income is "at or above one hundred twenty-five percent".
+    other: The Iowa HHS LTSS webpage states that a person with a MAIT qualifies "only if the person's total gross monthly income does not exceed 125 percent of the statewide average".
+  example: In July 2026 (125% ceiling = $12,298.70), an Iowa nursing-facility applicant with exactly $12,298.70 in monthly gross income deposited into a MAIT has an invalid MAIT under Iowa Code section 633C.3(2) and fails ($12,298.70 countable), versus passing under the webpage's "does not exceed" phrasing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ia/income_trust/maximum_monthly_income.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_mait_invalid.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Statute-first rule applies. Iowa Code section 633C.3(1)-(2) uses an unambiguous strict less-than boundary ("is less than" vs "is at or above"), invalidating a MAIT at exact equality ($12,128.4625 Jan-Jun 2026; $12,298.70 Jul-Dec 2026).
+- id: us-nv:medicaid-ltss-unindexed-home-equity-manual
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Nevada's 2026 Medicaid LTSS home-equity limit — the CPI-indexed federal minimum floor of $752,000 under 42 U.S.C. section 1396p(f)(1)(B)-(C), or the unindexed $688,000 figure printed in Nevada DWSS Medical Assistance Manual section F-115.4?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm
+  - kind: guidance
+    citation: CMS Informational Bulletin (Dec. 9, 2025), 2026 SSI and Spousal Impoverishment Standards ($752,000 minimum home-equity limit)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual section F-115.4 (MTL 02/24)
+    url: https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Home/Features/Manuals/MAM_Section_F-100.pdf
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) requires mandatory annual CPI-U indexing of the $500,000 federal minimum home-equity floor, which equals $752,000 for calendar year 2026.
+    other: Nevada DWSS Medical Assistance Manual section F-115.4 still prints the 2023 figure of $688,000 ("Individuals with home equity interest exceeding $688,000 are ineligible for long-term care services").
+  example: A Nevada nursing-facility applicant with $720,000 in countable home equity passes the 2026 federal statutory $752,000 floor under 42 U.S.C. section 1396p(f) versus failing under NV MAM F-115.4's unindexed $688,000 text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. The screen enforces the CPI-indexed 2026 federal minimum ($752,000) under 42 U.S.C. section 1396p(f) rather than the unindexed manual figure.
+- id: us-sc:medicaid-ltss-csra-flat-cap-below-federal-half
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a South Carolina institutional Medicaid applicant with a community spouse and high snapshot countable resources, is the CSRA governed by the federal statutory formula max($66,480, min(snapshot / 2, $162,660)) under 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii) and (g), or capped at a flat $66,480 as described in SC DHHS MPPM sections 304.14 and 304.15.02B?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii) and (g)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
+  - kind: manual
+    citation: South Carolina DHHS Medicaid Policy and Procedures Manual sections 304.14 and 304.15.02B (eff. 01/01/26)
+    url: https://msp.scdhhs.gov/mppm/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii) and (g) define the community spouse resource allowance as the greatest of (i) the state minimum standard (which a state may set up to the federal maximum, here $66,480) or (ii) the lesser of one-half of the couple's snapshot countable resources or the indexed federal maximum ($162,660 in 2026); the statute does not authorize a state to cap the 50% spousal share below the federal maximum.
+    other: SC MPPM sections 304.14 and 304.15.02B instruct workers to deduct a community spouse share "not to exceed $66,480" regardless of the couple's snapshot resources.
+  example: A South Carolina couple with $200,000 in first-institutionalization snapshot resources and $102,000 in current countable resources receives a $100,000 CSRA (half of snapshot, bounded between $66,480 and $162,660) and passes under 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii), versus receiving only $66,480 and failing under SC MPPM 304.14/304.15.02B.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/sc/csra/state_minimum.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US sets South Carolina's state minimum CSRA standard to $66,480 under 42 U.S.C. section 1396r-5(f)(2)(A)(i) while preserving the statutory 50%-of-snapshot share up to the $162,660 federal maximum under section 1396r-5(f)(2)(A)(ii) and (g).
