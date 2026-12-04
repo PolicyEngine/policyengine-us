@@ -331,3 +331,46 @@
   output:
     # $300 gross capital gain property gifts - max(-$100, $0) = $300.
     az_increased_standard_deduction_for_charitable_contributions: 300
+
+- name: A blank 2027 credit input does not deduct the 2026 election twice
+  period: 2026
+  input:
+    state_code: {'2026': AZ, '2027': AZ}
+    employment_income: {'2026': 60_000, '2027': 60_000}
+    charitable_cash_donations: {'2026': 600, '2027': 1_000}
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2026': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2026': 400}
+  output:
+    # 2027 current-return credit is min($0 QCO, $513 cap) + $0 QFCO = $0.
+    az_charitable_contributions_credit: {'2027': 0}
+    az_increased_standard_deduction_for_charitable_contributions:
+      # 2026 QCO credit is min($400, $506 cap) = $400, all paid in 2027.
+      '2026': 600 # min($600 - ($400 - $400), $1,000) = $600.
+      '2027': 600 # min($1,000 - ($0 + $400), $1,000) = $600.
+
+- name: Only the credited part of a late payment reduces payment-year gifts
+  period: 2026
+  input:
+    state_code: {'2026': AZ, '2027': AZ}
+    employment_income: {'2026': 60_000, '2027': 60_000}
+    charitable_cash_donations: {'2026': 600, '2027': 1_400}
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2026': 800, '2027': 0}
+    az_charitable_credit_contributions_paid_after_year_end: {'2026': 506}
+  output:
+    az_charitable_contributions_credit:
+      # 2026 pre-credit tax is ($60,000 - $16,100 - $600) * 2.5% = $1,082.50.
+      '2026': 506 # min($800 late gift, $506 QCO cap, $1,082.50 tax) = $506.
+      '2027': 0 # min($0 QCO, $513 cap) + $0 QFCO = $0.
+    az_increased_standard_deduction_for_charitable_contributions:
+      '2026': 600 # min($600 - ($506 - $506), $1,000) = $600.
+      '2027': 894 # min($1,400 - ($0 + $506), $1,000) = $894.
+
+- name: Arizona qualifying gift with zero AGI
+  period: 2026
+  input: {state_code: AZ, charitable_cash_donations: 600}
+  output:
+    # Federal cash ceiling = 60% * $0 = $0. Floor = 0.5% * $0 = $0.
+    # max(min($600, $0 ceiling) - $0 floor, $0) = $0.
+    charitable_deduction: 0
+    # min(max($600 gross gifts - $0 credited, $0), $1,000 cap) = $600.
+    az_increased_standard_deduction_for_charitable_contributions: 600
