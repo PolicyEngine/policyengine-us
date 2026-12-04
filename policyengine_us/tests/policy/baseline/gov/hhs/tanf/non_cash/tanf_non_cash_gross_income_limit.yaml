@@ -351,7 +351,10 @@
 - name: NY household without earned income stays at 130% FPL after July 1, 2016
   # 16-ADM-06 Section IV.E: a household without budgeted earned income,
   # dependent care expenses or an elderly or disabled member keeps the 130%
-  # limit. 130% x 11,770 / 12 = 1,275.08 on the 2015 guidelines.
+  # limit. 130% x 11,770 / 12 = 1,275.08 on the 2015 guidelines. The hours
+  # input carries no pay; it meets the SNAP ABAWD work requirement so the
+  # adult stays in the SNAP unit. Without it the unit size is 0 and the
+  # limit falls to 130% x 7,610 / 12 = 824.42.
   period: 2016
   absolute_error_margin: 0.01
   input:
