@@ -21141,9 +21141,15 @@ candidates:
     type: calendar
   question: When married spouses living together are simultaneously admitted to different nursing facilities in the same calendar month, does Iowa combine both spouses' resources against the $3,000 couple limit in the month of entry under 441 IAC 75.82(4)(d) (while exempting spouses who already separated in a prior month under IA-25-0031 section C.1.a and 42 CFR section 435.602), or treat them as single individuals even in the month of entry under Iowa HHS Employees' Manual Title 8 Ch. I p. 17?
   sources:
-  - kind: statute
-    citation: Iowa Admin. Code r. 441-75.82(4)(d) (Spouses institutionalized and living apart — month of entry resource combination) and Approved Iowa State Plan Amendment IA-25-0031 section C.1.a / 42 CFR section 435.602
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.82(4)(d) (Spouses institutionalized and living apart — month of entry resource combination)
     url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+  - kind: plan
+    citation: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a (Non-MAGI Methodologies, eff. Jan. 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0031.pdf#page=8
+  - kind: regulation
+    citation: 42 C.F.R. section 435.602 (Financial responsibility of relatives and other individuals)
+    url: https://www.law.cornell.edu/cfr/text/42/435.602
   - kind: manual
     citation: Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 17 (PDF p. 20, When Both Spouses Are in an Institution)
     url: https://hhs.iowa.gov/media/4015/download#page=20

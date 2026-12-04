@@ -2112,3 +2112,127 @@
       ]
     is_medicaid_ltss_financial_threshold_eligible:
       [true, true, true, true, false, false]
+
+- name: "Case 37, Batch 7 Round-24 IA/NV/SC single-opt-in couples reporting either same-room residence or simultaneous admission in the same month fail closed as UNMODELED even when the other spouse's setting is omitted."
+  period: 2026-07
+  input:
+    people:
+      ia_room_optin:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_individual_countable_resources: 1_800
+      ia_room_omitted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_individual_countable_resources: 1_400
+      nv_room_optin:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_individual_countable_resources: 1_800
+      nv_room_omitted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_individual_countable_resources: 1_400
+      sc_room_optin:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_individual_countable_resources: 1_800
+      sc_room_omitted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_individual_countable_resources: 1_400
+      ia_adm_optin:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_individual_countable_resources: 1_800
+      ia_adm_omitted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_individual_countable_resources: 1_400
+      nv_adm_optin:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_individual_countable_resources: 1_800
+      nv_adm_omitted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_individual_countable_resources: 1_400
+      sc_adm_optin:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+        medicaid_ltss_individual_countable_resources: 1_800
+      sc_adm_omitted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_individual_countable_resources: 1_400
+    marital_units:
+      m_ia_room:
+        members: [ia_room_optin, ia_room_omitted]
+        ia_medicaid_ltss_spouses_share_same_room: true
+      m_nv_room:
+        members: [nv_room_optin, nv_room_omitted]
+        nv_medicaid_ltss_spouses_share_same_room: true
+      m_sc_room:
+        members: [sc_room_optin, sc_room_omitted]
+        sc_medicaid_ltss_spouses_share_same_room: true
+      m_ia_adm: {members: [ia_adm_optin, ia_adm_omitted]}
+      m_nv_adm: {members: [nv_adm_optin, nv_adm_omitted]}
+      m_sc_adm: {members: [sc_adm_optin, sc_adm_omitted]}
+    households:
+      h_ia:
+        members: [ia_room_optin, ia_room_omitted, ia_adm_optin, ia_adm_omitted]
+        state_code: {2026: IA}
+      h_nv:
+        members: [nv_room_optin, nv_room_omitted, nv_adm_optin, nv_adm_omitted]
+        state_code: {2026: NV}
+      h_sc:
+        members: [sc_room_optin, sc_room_omitted, sc_adm_optin, sc_adm_omitted]
+        state_code: {2026: SC}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [false, false, false, false, false, false, false, false, false, false, false, false]

@@ -696,8 +696,9 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
         _fast_cache = getattr(simulation, "_fast_cache", None)
         # Clear carried-over and spanning non-input arrays (including annual
-        # aggregates spanning period_obj) on exclude_var itself (e.g., deleting
-        # July LTCI or resources after an annual aggregate or August carry-over).
+        # aggregates and earlier same-year months reading the annual aggregate)
+        # on exclude_var itself (e.g., deleting July LTCI or resources).
+        cutoff_start = period_obj.this_year.start if period_obj is not None else None
         if (
             exclude_var is not None
             and period_obj is not None
@@ -714,7 +715,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         and len(ck) >= 2
                         and ck[0] == exclude_var
                         and ck[1] not in self_inputs
-                        and ck[1].stop >= period_obj.start
+                        and ck[1].stop >= cutoff_start
                     ]:
                         _fast_cache.pop(k, None)
                 for vis_branch in visible_branches:
@@ -724,7 +725,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         for p_k in list(
                             self_h.get_known_periods(branch_name=vis_branch)
                         )
-                        if p_k not in vis_self_in and p_k.stop >= period_obj.start
+                        if p_k not in vis_self_in and p_k.stop >= cutoff_start
                     ]
                     if not self_to_del:
                         continue
@@ -734,7 +735,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                             inp_p.start <= td.stop and td.start <= inp_p.stop
                             for td in self_to_del
                         ):
-                            arr_c = self_h.get_array(inp_p, branch_name=vis_branch)
+                            arr_c = self_h._get_array_from_storage(inp_p, vis_branch)
                             if arr_c is not None:
                                 saved_self_in[inp_p] = arr_c.copy()
                     for kp in self_to_del:
@@ -761,7 +762,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                     and len(ck) >= 2
                     and ck[0] == dep_var
                     and ck[1] not in input_periods
-                    and (period_obj is None or ck[1].stop >= period_obj.start)
+                    and (cutoff_start is None or ck[1].stop >= cutoff_start)
                 ]:
                     _fast_cache.pop(k, None)
             for vis_branch in visible_branches:
@@ -770,7 +771,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                     kp
                     for kp in list(holder.get_known_periods(branch_name=vis_branch))
                     if kp not in vis_inputs
-                    and (period_obj is None or kp.stop >= period_obj.start)
+                    and (cutoff_start is None or kp.stop >= cutoff_start)
                 ]
                 if not to_delete:
                     continue
@@ -780,7 +781,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         inp_p.start <= td.stop and td.start <= inp_p.stop
                         for td in to_delete
                     ):
-                        arr = holder.get_array(inp_p, branch_name=vis_branch)
+                        arr = holder._get_array_from_storage(inp_p, vis_branch)
                         if arr is not None:
                             saved_inputs[inp_p] = arr.copy()
                 for td in to_delete:

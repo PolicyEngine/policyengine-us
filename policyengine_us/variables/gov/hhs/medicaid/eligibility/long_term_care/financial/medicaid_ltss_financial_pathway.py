@@ -219,28 +219,32 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d), Approved SPA IA-25-0031 § C.1.a,
-        # Iowa HHS Employees' Manual Title 8 Ch. I p. 17, & 42 CFR § 435.602:
-        # - Iowa combines institutionalized spouses when they share the same
-        #   room (ia_medicaid_ltss_spouses_share_same_room, even if only one
-        #   spouse has opted into INSTITUTIONAL) or during the calendar month
-        #   of marital separation (defaulting to institutional admission month
-        #   for both same-facility and different-facility simultaneous
-        #   admissions under 441 IAC 75.82(4)(d) and conflict
-        #   us-ia:medicaid-ltss-entry-month-different-facility-couple, unless
-        #   explicit medicaid_ltss_is_month_of_marital_separation=False
-        #   establishes prior-month separation under IA-25-0031 § C.1.a &
-        #   42 CFR § 435.602); spouses in separate rooms or different facilities
-        #   are budgeted individually after the separation month (including
-        #   delayed first applications).
+        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d), Approved SPA IA-25-0031 § C.1.a
+        # (eff. Jan. 1, 2026), Iowa HHS Employees' Manual Title 8 Ch. I p. 17,
+        # & 42 CFR § 435.602:
+        # - Iowa: under Approved SPA IA-25-0031 § C.1.a.i.(1), same-room
+        #   institutionalized spouses are evaluated as living together or
+        #   separately whichever is more advantageous (with no waiting period);
+        #   we fail closed as UNMODELED whenever ia_medicaid_ltss_spouses_share_same_room
+        #   is reported (even if only one spouse opts into INSTITUTIONAL). In
+        #   the calendar month of marital separation (defaulting to simultaneous
+        #   institutional admission even when only one spouse opts into
+        #   INSTITUTIONAL, under 441 IAC 75.82(4)(d) and conflict
+        #   us-ia:medicaid-ltss-entry-month-different-facility-couple), couples
+        #   fail closed as UNMODELED unless explicit
+        #   medicaid_ltss_is_month_of_marital_separation=False establishes
+        #   prior-month separation under IA-25-0031 § C.1.a & 42 CFR § 435.602;
+        #   spouses in separate rooms or different facilities are budgeted
+        #   individually after the separation month (including delayed first
+        #   applications).
         # - Nevada and South Carolina (42 CFR § 435.602(a)(2)(iii)-(iv), NV MAM
         #   E-245.2.1, S.C. Code Regs. 126-365(H)): states may elect couple or
         #   individual budgeting (whichever is more advantageous) when both
         #   spouses share the same room; we fail closed as UNMODELED when the
-        #   marital unit reports sharing a room (even if only one spouse has
-        #   opted into INSTITUTIONAL) or both enter concurrently in the same
-        #   admission/separation month, while budgeting staggered admissions and
-        #   post-admission separate-room couples individually.
+        #   marital unit reports sharing a room or both spouses enter
+        #   concurrently in the same admission/separation month (even if only
+        #   one spouse opts into INSTITUTIONAL), while budgeting staggered
+        #   admissions and post-admission separate-room couples individually.
         is_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
         )
@@ -305,6 +309,9 @@ class medicaid_ltss_financial_pathway(Variable):
             sep_explicit_mask & raw_sep_flag
         ) | person.marital_unit.all(resolved_sep)
         both_institutional = person.marital_unit.sum(institutional) == 2
+        both_entering_institutional = both_institutional | person.marital_unit.all(
+            is_admission_month
+        )
         same_room_reported = (
             (
                 (state == states.IA)
@@ -338,7 +345,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 | ((state == states.KY) & both_institutional)
                 | (
                     ((state == states.IA) | (state == states.NV) | (state == states.SC))
-                    & both_institutional
+                    & both_entering_institutional
                     & couple_in_separation_month
                 )
             )

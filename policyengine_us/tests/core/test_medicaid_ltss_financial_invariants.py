@@ -6035,79 +6035,23 @@ def test_batch7_round21_regressions():
 
 
 def test_batch7_round22_regressions():
-    """Verify Batch 7 Round-22 P1 fixes (same-room couple rule applies even when only one spouse opts in; delete_arrays invalidates spanning annual aggregates on exclude_var)."""
+    """Verify Batch 7 Round-22 & Round-23 dynamic delete_arrays and named-branch inheritance fixes.
+
+    Static single-opt-in same-room and simultaneous-admission couple cases across IA/NV/SC
+    are covered in vectorized YAML Case 37 of medicaid_ltss_financial_pathway.yaml.
+    """
     from policyengine_core.reforms import Reform
     from policyengine_core.variables import Variable
 
     YEAR = "2026"
-    PERIOD = "2026-07"
 
-    # P1 #1: Marital unit reporting same-room residence fails closed (UNMODELED / False)
-    # in IA, NV, and SC even when only one spouse opts into INSTITUTIONAL.
-    for st_code, room_var in (
-        ("IA", "ia_medicaid_ltss_spouses_share_same_room"),
-        ("NV", "nv_medicaid_ltss_spouses_share_same_room"),
-        ("SC", "sc_medicaid_ltss_spouses_share_same_room"),
-    ):
-        sim_room = Simulation(
-            situation={
-                "people": {
-                    "applicant": {
-                        "age": {YEAR: 75},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                        "medicaid_ltss_reported_gross_unearned_income": {
-                            PERIOD: 1_500.0
-                        },
-                        "medicaid_ltss_individual_countable_resources": {
-                            PERIOD: 1_800.0
-                        },
-                    },
-                    "other_spouse": {
-                        "age": {YEAR: 75},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_individual_countable_resources": {
-                            PERIOD: 1_400.0
-                        },
-                    },
-                },
-                "marital_units": {
-                    "m1": {
-                        "members": ["applicant", "other_spouse"],
-                        room_var: {PERIOD: True},
-                    }
-                },
-                "households": {
-                    "h1": {
-                        "members": ["applicant", "other_spouse"],
-                        "state_code": {YEAR: st_code},
-                    }
-                },
-            }
-        )
-        assert (
-            sim_room.calculate(
-                "medicaid_ltss_financial_pathway", PERIOD
-            ).decode_to_str()[0]
-            == "UNMODELED"
-        ), f"Expected UNMODELED for single-opt-in same-room couple in {st_code}"
-        assert (
-            bool(
-                sim_room.calculate(
-                    "is_medicaid_ltss_financial_threshold_eligible", PERIOD
-                )[0]
-            )
-            is False
-        )
-
-    # P1 #2: Deleting July LTCI invalidates a warmed 2026 annual aggregate on the deleted
-    # variable itself so an August reform consuming the annual average recomputes cleanly.
-    class _AugAnnualAvgLtciReform(Reform):
+    # P1 #1 (R23) & P1 #2 (R22): Deleting July LTCI invalidates BOTH earlier (June) and
+    # later (August) same-year cached outputs plus the 2026 annual aggregate on default AND
+    # named branches, without copying inherited parent inputs onto the child branch.
+    class _AnnualAvgLtciReform(Reform):
         def apply(self):
             class medicaid_ltss_individual_countable_income(Variable):
-                def formula_2026_08_01(person, period, parameters):
+                def formula_2026_06_01(person, period, parameters):
                     avg_ltci = (
                         person("medicaid_ltss_long_term_care_insurance_income", "2026")
                         / 12.0
@@ -6117,23 +6061,30 @@ def test_batch7_round22_regressions():
             self.update_variable(medicaid_ltss_individual_countable_income)
 
     sim_ann = Simulation(
-        reform=_AugAnnualAvgLtciReform,
+        reform=_AnnualAvgLtciReform,
         situation={
             "people": {
                 "a": {
                     "age": {YEAR: 75},
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {
+                        "2026-06": "INSTITUTIONAL",
                         "2026-07": "INSTITUTIONAL",
                         "2026-08": "INSTITUTIONAL",
                     },
-                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_waiver": {
+                        "2026-06": "NONE",
+                        "2026-07": "NONE",
+                        "2026-08": "NONE",
+                    },
                     "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-06": 1,
                         "2026-07": 1,
                         "2026-08": 1,
                     },
                     "medicaid_ltss_long_term_care_insurance_income": {
-                        "2026-07": 2_400.0
+                        "2026-06": 240.0,
+                        "2026-07": 2_400.0,
                     },
                 }
             },
@@ -6141,41 +6092,84 @@ def test_batch7_round22_regressions():
             "households": {"h1": {"members": ["a"], "state_code": {YEAR: "IA"}}},
         },
     )
-    # Warm 2026 annual aggregate ($2,400 / 12 = $200 -> $3,100 -> False).
-    assert np.isclose(
-        float(
-            sim_ann.calculate("medicaid_ltss_individual_countable_income", "2026-08")[0]
-        ),
-        3_100.0,
-    )
-    assert (
-        bool(
-            sim_ann.calculate(
-                "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
-            )[0]
+    # Warm June ($2,900 + ($240+$2,400)/12 = $3,120 -> False) & August ($3,120 -> False) on default.
+    for m in ("2026-06", "2026-08"):
+        assert np.isclose(
+            float(sim_ann.calculate("medicaid_ltss_individual_countable_income", m)[0]),
+            3_120.0,
         )
-        is False
+        assert (
+            bool(
+                sim_ann.calculate("is_medicaid_ltss_financial_threshold_eligible", m)[0]
+            )
+            is False
+        )
+
+    # Create named branch inheriting June ($240) and overriding July ($2,400 -> $1,200).
+    child = sim_ann.get_branch("child_ltci")
+    child.set_input(
+        "medicaid_ltss_long_term_care_insurance_income", "2026-07", [1_200.0]
     )
-    sim_ann.delete_arrays("medicaid_ltss_long_term_care_insurance_income", "2026-07")
+    # Warm June & August on child ($2,900 + ($240+$1,200)/12 = $3,020 -> False).
+    for m in ("2026-06", "2026-08"):
+        assert np.isclose(
+            float(child.calculate("medicaid_ltss_individual_countable_income", m)[0]),
+            3_020.0,
+        )
+        assert (
+            bool(child.calculate("is_medicaid_ltss_financial_threshold_eligible", m)[0])
+            is False
+        )
+    # Delete July on child: June & August must invalidate ($2,900 + $240/12 = $2,920 -> True),
+    # and inherited June ($240) must NOT be copied as an override onto child_ltci!
+    child.delete_arrays("medicaid_ltss_long_term_care_insurance_income", "2026-07")
+    for m in ("2026-06", "2026-08"):
+        assert np.isclose(
+            float(child.calculate("medicaid_ltss_individual_countable_income", m)[0]),
+            2_920.0,
+        )
+        assert (
+            bool(child.calculate("is_medicaid_ltss_financial_threshold_eligible", m)[0])
+            is True
+        )
+    # Updating child's private inherited ("default") June value ($240 -> $1,440) must
+    # NOT be shadowed by a spuriously copied "child_ltci" override!
+    child_h = child.get_holder("medicaid_ltss_long_term_care_insurance_income")
+    child_h.set_input("2026-06", [1_440.0], branch_name="default")
     assert np.isclose(
         float(
-            sim_ann.calculate("medicaid_ltss_long_term_care_insurance_income", "2026")[
+            child.calculate("medicaid_ltss_long_term_care_insurance_income", "2026-06")[
                 0
             ]
         ),
-        0.0,
+        1_440.0,
     )
+    child.drop_computed_arrays()
     assert np.isclose(
         float(
-            sim_ann.calculate("medicaid_ltss_individual_countable_income", "2026-08")[0]
+            child.calculate("medicaid_ltss_individual_countable_income", "2026-06")[0]
         ),
-        2_900.0,
+        3_020.0,
     )
     assert (
         bool(
-            sim_ann.calculate(
-                "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
-            )[0]
+            child.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-06")[
+                0
+            ]
         )
-        is True
+        is False
     )
+
+    # Also verify default-branch July delete invalidates both June and August ($3,120 -> $2,920 -> True).
+    sim_ann.delete_arrays("medicaid_ltss_long_term_care_insurance_income", "2026-07")
+    for m in ("2026-06", "2026-08"):
+        assert np.isclose(
+            float(sim_ann.calculate("medicaid_ltss_individual_countable_income", m)[0]),
+            2_920.0,
+        )
+        assert (
+            bool(
+                sim_ann.calculate("is_medicaid_ltss_financial_threshold_eligible", m)[0]
+            )
+            is True
+        )
