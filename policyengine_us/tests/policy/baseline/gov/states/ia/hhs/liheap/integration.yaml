@@ -384,3 +384,38 @@
     ia_liheap_fuel_points: 4
     # 5 + 3 + 4 = 12; 40 x 12
     ia_liheap: 480
+
+- name: FY2027 two workers in a detached house with natural gas heat.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 16_000
+      person2:
+        age: 36
+        employment_income: 11_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # FY27 manual Section 6.20 counts both adults' gross wages.
+    # https://hhs.iowa.gov/media/19560/download?inline=#page=28
+    # 16,000 + 11,000 = 27,000.
+    ia_liheap_countable_income: 27_000
+    # Appendix B gives 31,920 + 11,360 = 43,280 for two people.
+    # https://hhs.iowa.gov/media/19560/download?inline=#page=97
+    ia_liheap_income_limit: 43_280
+    # 27,000 is below 43,280, and the household pays for natural gas.
+    ia_liheap_eligible: true
+    # Appendix I: 27,000 / 21,640 rounds up to 125%, worth 5 points.
+    # https://hhs.iowa.gov/media/19560/download?inline=#page=147
+    # (5 + 1 detached + 4 natural gas) x 40 = 400.
+    ia_liheap: 400

@@ -365,3 +365,60 @@
     # single-family points + 1 natural gas point = 6 x $25 = $150, plus the
     # $50 higher-income electric allowance.
     in_eap: [200, 0]
+
+# IHCDA PY2027 manual, PDF pages 64–68 and 71–72.
+# https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=64
+- name: Case 18, PY2027 low-income natural gas heating and electric allowance.
+  # $17,200 / 4 = $4,300, within the one-person $4,329 ceiling (pp. 64 and 67).
+  # (9 income + 3 single-family + 1 natural gas) x $25 + $125 electric = $450
+  # (pp. 66–67 and 71–72).
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    in_eap_eligible: true
+    in_eap_income: 17_200
+    in_eap_dwelling_type: SINGLE_FAMILY
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap: 450
+
+- name: Case 19, PY2027 middle-income propane heating and electric allowance.
+  # $33,600 / 4 = $8,400, above $5,661 and within $8,492 for two people (pp. 64–65).
+  # (5 income + 2 mobile home + 6 propane) x $25 + $100 electric = $425
+  # (pp. 66, 68 and 71–72).
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    in_eap_eligible: true
+    in_eap_household_size: 2
+    in_eap_income: 33_600
+    in_eap_dwelling_type: MOBILE_HOME
+    heating_type: PROPANE
+    bottled_gas_expense: 1_800
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap: 425
+
+- name: Case 20, PY2027 heat in rent with separately billed electricity.
+  # The tenant pays $9,000 / 12 = $750 monthly rent, above the $1 minimum (pp. 30–31).
+  # $25,600 / 4 = $6,400, above $4,329 and within $6,494 for one person (pp. 67–68).
+  # (2 income + 0 dwelling + 0 fuel) x $25 + $100 electric = $150
+  # (pp. 64, 66, 68 and 71–72).
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    in_eap_eligible: true
+    in_eap_income: 25_600
+    rent: 9_000
+    in_eap_dwelling_type: MULTI_UNIT
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap: 150

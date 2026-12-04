@@ -132,3 +132,42 @@
   output:
     # ia_liheap_household_size is zero outside Iowa, so 2.0 x 0 = 0.
     ia_liheap_income_limit: 0
+
+# Iowa HHS FY27 manual, Appendix B (October 2026 through September 2027).
+# https://hhs.iowa.gov/media/19560/download?inline=#page=97
+
+- name: FY2027 income limit for one person.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 2 x 15,960 = 31,920.
+    ia_liheap_income_limit: 31_920
+
+- name: FY2027 income limit for two people.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 38
+      person2:
+        age: 36
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # 31,920 + 11,360 = 43,280.
+    ia_liheap_income_limit: 43_280

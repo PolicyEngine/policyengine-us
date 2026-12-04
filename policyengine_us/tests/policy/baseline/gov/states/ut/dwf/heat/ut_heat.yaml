@@ -1799,3 +1799,110 @@
   output:
     ut_heat_energy_cost_standard: 3_444
     ut_heat: 264
+
+# FY2027 plan pp. 8-9 and the HEAT worksheet pp. 1-2 cover these awards.
+# https://liheapch.acf.gov/docs/2027/state-plans/UT_Plan_2027.pdf#page=8
+# https://jobs.utah.gov/infosource/heatpolicy/assets/docs/Training/FY26/3.1.26%20Benefit%20Calculation%20Worksheet.pdf#page=1
+# The worksheet workbook, cell C8, gives the 20% earnings disregard.
+# https://jobs.utah.gov/infosource/heatpolicy/assets/docs/Training/FY26/3.1.26%20Benefit%20Calculation%20Worksheet.xlsx
+# HEAT manual §§602, 603 and 609 give rounding and monthly cost standards.
+# https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/602_Percent_of_Poverty.htm
+# https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/603_Energy_Burden.htm
+# https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/609_Table_III_Monthly_Energy_Cost_Standards.htm
+
+# $1,725 × 80% = $1,380 countable, or $115 monthly. A citizen adult
+# paying for heat qualifies at $115 ≤ $1,995. Round $115 / $1,330 up to
+# 9%. Cap $211 / $115 × 100 at 25 points.
+# The award is $250 - 9 + 25 × $10 = $491.
+- name: FY2027 wages through HEAT eligibility and the gas house award
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 1_725
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        ut_heat_dwelling_type: HOUSE
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    ut_heat_countable_income: 1_380
+    ut_heat_eligible: true
+    ut_heat: 491
+
+# $3,750 × 80% / 12 = $250 monthly. Round $250 / $1,330 up to 19%.
+# The propane standard is $541 × 12 = $6,492 annually.
+# Cap $541 / $250 × 100 at 25 points. The award is $250 - 19 + 25 × $10 + $150 = $631.
+- name: FY2027 propane house receives the fuel credit
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 3_750
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: PROPANE
+        heating_expense: 1_200
+        ut_heat_dwelling_type: HOUSE
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    ut_heat_energy_cost_standard: 6_492
+    ut_heat: 631
+
+# HEAT manual §208 recognizes energy costs included in unsubsidized rent.
+# https://jobs.utah.gov/infosource/heatpolicy/Policy/200_Program_Standards/208_Vulnerability.htm
+# $10,260 × 80% / 12 = $684 monthly. Round $684 / $2,750 up to 25%.
+# For natural gas in an apartment, $161 × 12 = $1,932 annually.
+# Round $161 / $684 × 100 to 24 points. The award is $250 - 25 + 24 × $10 = $465.
+- name: FY2027 unsubsidized renter with gas heat included in rent
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 10_260
+        rent: 12_000
+      person2:
+        age: 12
+        immigration_status: CITIZEN
+        ssi: 0
+      person3:
+        age: 10
+        immigration_status: CITIZEN
+        ssi: 0
+      person4:
+        age: 8
+        immigration_status: CITIZEN
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: NATURAL_GAS
+        heating_expense: 0
+        ut_heat_dwelling_type: APARTMENT
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: UT
+  output:
+    ut_heat_energy_cost_standard: 1_932
+    ut_heat: 465

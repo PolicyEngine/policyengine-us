@@ -134,3 +134,18 @@
     # 110% x (15,060 + 5,380 x 14) = 99,418 for 15 people, above the 98,571
     # PY2025 60% SMI limit.
     in_eap_eligible: [true, false]
+
+- name: Case 9, PY2027 annual income limits for one and two people.
+  # IHCDA PY2027 manual, p. 21 and the annual 60% SMI table on p. 65.
+  # https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=65
+  # $34,635 and $45,292 are at their respective limits and qualify.
+  # $34,636 and $45,293 each exceed the applicable limit by $1 and do not qualify.
+  period: 2027
+  input:
+    state_code: [IN, IN, IN, IN]
+    age: [40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    in_eap_household_size: [1, 1, 2, 2]
+    in_eap_income: [34_635, 34_636, 45_292, 45_293]
+  output:
+    in_eap_eligible: [true, false, true, false]

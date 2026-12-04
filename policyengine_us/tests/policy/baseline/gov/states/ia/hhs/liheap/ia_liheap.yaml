@@ -465,3 +465,75 @@
     ia_liheap_targeting_points: -4
     ia_liheap_points: 5
     ia_liheap: 200
+
+# Iowa HHS FY27 manual, Appendix B (income limits) and Appendix I (matrix).
+# https://hhs.iowa.gov/media/19560/download?inline=#page=97
+# https://hhs.iowa.gov/media/19560/download?inline=#page=147
+
+- name: FY2027 worker in a detached house with natural gas heat.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 11_900
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 11,900 / 15,960 rounds up to 75%, worth 8 points.
+    # (8 + 1 detached + 4 natural gas) x 40 = 520.
+    ia_liheap: 520
+
+- name: FY2027 worker in a detached house with electric heat.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 19_700
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_200
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 19,700 / 15,960 rounds up to 124%, worth 5 points.
+    # (5 + 1 detached + 4 electric) x 40 = 400.
+    ia_liheap: 400
+
+- name: FY2027 worker renting an unsubsidized apartment with gas heat in rent.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_800
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        ia_liheap_dwelling_type: ATTACHED_5_OR_MORE_UNITS
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # Appendix D p. 131 treats utilities in unsubsidized rent as a burden.
+    # https://hhs.iowa.gov/media/19560/download?inline=#page=131
+    # 15,800 / 15,960 rounds up to 99%, worth 6 points.
+    # (6 - 1 building size - 4 heat in rent + 4 natural gas) x 40 = 200.
+    ia_liheap: 200

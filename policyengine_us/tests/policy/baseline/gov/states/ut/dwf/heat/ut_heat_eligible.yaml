@@ -186,6 +186,62 @@
     ut_heat_energy_cost_standard: 0
     ut_heat_eligible: false
 
+# FY2027 plan p. 8 and HEAT manual §202 set an inclusive 150% limit.
+# Period 2027 projects the federal guideline. Supply the published guideline
+# in effect through February 2027 to isolate the state eligibility rule.
+# https://liheapch.acf.gov/docs/2027/state-plans/UT_Plan_2027.pdf#page=8
+# https://jobs.utah.gov/infosource/heatpolicy/Policy/200_Program_Standards/202_Eligibility_Standards.htm
+# https://jobs.utah.gov/infosource/heatpolicy/assets/docs/Training/FY26/3.1.26%20Benefit%20Calculation%20Worksheet.pdf#page=2
+# https://jobs.utah.gov/infosource/heatpolicy/assets/docs/Training/FY26/3.1.26%20Benefit%20Calculation%20Worksheet.xlsx
+
+# $29,925 × 80% = $23,940, equal to 150% × $15,960.
+- name: FY2027 HEAT eligibility at the limit using the published guideline
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 29_925
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        ut_heat_dwelling_type: HOUSE
+        ut_heat_fpg: 15_960
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    ut_heat_eligible: true
+
+# $29,926.25 × 80% = $23,941, which exceeds the $23,940 limit by $1.
+- name: FY2027 HEAT ineligibility one dollar over the limit using the published guideline
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        employment_income: 29_926.25
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        ut_heat_dwelling_type: HOUSE
+        ut_heat_fpg: 15_960
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    ut_heat_eligible: false
+
 # No supplied responsibility.
 - name: "Case 9, no energy costs or rent responsibility."
   period: 2026

@@ -263,3 +263,47 @@
     # size 1, income 24,000 <= 31,300.
     ia_liheap_household_size: 1
     ia_liheap_eligible: true
+
+# Iowa HHS FY27 manual, Section 5.10 (inclusive limit) and Appendix B.
+# https://hhs.iowa.gov/media/19560/download?inline=#page=20
+# https://hhs.iowa.gov/media/19560/download?inline=#page=97
+
+- name: FY2027 worker at the one-person income limit qualifies.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 31_920
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 31,920 equals 200% of 15,960, and the household pays for gas.
+    ia_liheap_eligible: true
+
+- name: FY2027 worker one dollar over the one-person income limit fails.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 31_921
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 31,921 exceeds the Appendix B limit of 31,920 by 1.
+    ia_liheap_eligible: false

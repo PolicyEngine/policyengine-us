@@ -293,3 +293,22 @@
     in_eap_income: [22_880, 22_880, 22_880, 22_880]
     in_eap_eligible: [true, true, true, true]
     in_eap: [100, 100, 0, 0]
+
+- name: Case 10, PY2027 wages to the regular electric heating benefit.
+  # IHCDA PY2027 manual, pp. 44–45 for wage income and pp. 65–68 and 71–72 for the award.
+  # https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=44
+  # Countable wages are $16.50 x 2,080 = $34,320, or $8,580 over 13 weeks.
+  # For one person, $6,494 < $8,580 <= $8,658, so income qualifies for the third band.
+  # (2 income + 1 multi-unit + 1 electric heat) x $25 + $50 electric = $150.
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 34_320
+    in_eap_dwelling_type: MULTI_UNIT
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_500
+  output:
+    in_eap_income: 34_320
+    in_eap: 150
