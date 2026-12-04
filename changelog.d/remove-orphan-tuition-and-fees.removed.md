@@ -1,1 +1,0 @@
-Remove the unused `tuition_and_fees` input; `qualified_tuition_expenses` is the only postsecondary tuition input, and a household that still sets `tuition_and_fees` now gets an unknown-variable error.
