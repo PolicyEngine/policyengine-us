@@ -63,7 +63,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "oh_medicaid_ltss_solely_owned_countable_resources is supplied) "
         "against the individual limit. Court and "
         "fair-hearing adjustments, resource-hardship overrides, and "
-        "detailed state asset exclusions are not modeled."
+        "detailed state asset exclusions are not modeled. Note on numeric "
+        "precision: PolicyEngine Core stores float currency inputs as "
+        "IEEE-754 float32, which preserves every cent injectively below "
+        "$131,072 (half-ULP < $0.005), where this formula applies exact "
+        "cent recovery; for individual resource balances at or above "
+        "$131,072 (ULP >= $0.015625), adjacent one-cent inputs such as "
+        "$132,000.01 and $132,000.02 quantize to identical float32 bit "
+        "patterns at input ingestion before formulas execute, so pairs "
+        "involving any balance >= $131,072 use symmetric float32 "
+        "arithmetic rather than asymmetric one-sided cent recovery."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2",
@@ -151,13 +160,25 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         csra = person("medicaid_ltss_csra", period)
         csra64 = _recover_cents(csra)
-        spouse_resources64 = _recover_cents(
-            person(
-                "medicaid_ltss_community_spouse_countable_resources",
-                period,
-            )
+        spouse_resources = person(
+            "medicaid_ltss_community_spouse_countable_resources",
+            period,
         )
-        current_couple_resources = resources64 + spouse_resources64
+        spouse_resources64 = _recover_cents(spouse_resources)
+        resources_f32 = np.asarray(resources, dtype=np.float32)
+        spouse_resources_f32 = np.asarray(spouse_resources, dtype=np.float32)
+        both_cent_injective_init = (
+            0.5 * np.spacing(np.abs(resources_f32)).astype(np.float64) < 0.005
+        ) & (0.5 * np.spacing(np.abs(spouse_resources_f32)).astype(np.float64) < 0.005)
+        current_couple_resources = where(
+            both_cent_injective_init,
+            resources64 + spouse_resources64,
+            np.round(
+                resources_f32.astype(np.float64)
+                + spouse_resources_f32.astype(np.float64),
+                2,
+            ),
+        )
         has_community_spouse = person("medicaid_ltss_has_community_spouse", period)
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period

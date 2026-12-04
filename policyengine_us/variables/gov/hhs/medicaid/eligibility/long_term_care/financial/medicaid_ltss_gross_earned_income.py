@@ -61,32 +61,12 @@ class medicaid_ltss_gross_earned_income(Variable):
             pretax_offset = np.minimum(wages, pretax_premiums)
             raw_component_total = raw_component_total - pretax_offset
             in_component_total = np.maximum(in_component_total - pretax_offset, 0.0)
-        ssi_earned_raw = np.asarray(person("ssi_earned_income", year), dtype=np.float32)
-        ssi_earned = _recover_cents(ssi_earned_raw)
-        # Replicate ssi_earned_income's exact float32 formula so ordinary
-        # float32 accumulation error across annual components is never mistaken
-        # for an explicit override, while even a 1-cent explicit positive
-        # override is honored without clobbering co-simulated people.
-        computed_earned_f32 = np.asarray(add(person, year, sources), dtype=np.float32)
-        if "employment_income" in sources:
-            wages_f32 = np.maximum(
-                np.asarray(person("employment_income", year), dtype=np.float32),
-                np.float32(0.0),
-            )
-            pretax_f32 = np.maximum(
-                np.asarray(
-                    person("pre_tax_health_insurance_premiums", year), dtype=np.float32
-                ),
-                np.float32(0.0),
-            )
-            computed_earned_f32 = np.asarray(
-                computed_earned_f32 - np.minimum(wages_f32, pretax_f32),
-                dtype=np.float32,
-            )
-        use_override = (ssi_earned_raw > np.float32(0.0)) & (
-            ssi_earned_raw != computed_earned_f32
+        ssi_overridden = "ssi_earned_income" in getattr(
+            person.simulation, "input_variables", ()
         )
-        component_total = np.where(is_indiana, in_component_total, raw_component_total)
-        annual_total = np.where(use_override, ssi_earned, component_total)
+        if ssi_overridden:
+            annual_total = _recover_cents(person("ssi_earned_income", year))
+        else:
+            annual_total = np.where(is_indiana, in_component_total, raw_component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         return where(use_annual, annual_default, np.maximum(reported, 0.0))

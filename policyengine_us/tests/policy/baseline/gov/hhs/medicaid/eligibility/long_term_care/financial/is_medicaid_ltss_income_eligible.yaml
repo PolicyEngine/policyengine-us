@@ -3228,25 +3228,11 @@
         true,
       ]
 
-- name: Case 51, Round-5 regressions for explicit SSI override, state-scoped business-loss offset (GA/TX vs IN), and Idaho shared CP method for two institutionalized spouses (IDAPA § 761).
+- name: Case 51, Round-5 regressions for state-scoped business-loss offset (GA/TX vs IN) and Idaho shared CP method for two institutionalized spouses (IDAPA § 761).
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      in_explicit_ssi_unearned_override_fails:
-        # Explicit ssi_unearned_income: 36_000 with no component inputs -> $3,000/mo -> fails.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        ssi_unearned_income: {2026: 36_000}
-      in_explicit_ssi_earned_override_fails:
-        # Explicit ssi_earned_income: 36_000 with no component inputs -> $3,000/mo -> fails.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        ssi_earned_income: {2026: 36_000}
       ga_business_loss_offsets_wages_passes:
         # GA PAMMS § 2415: $36,000 wages + (-$1,200) SE loss = $34,800/yr = $2,900/mo < $2,982.
         medicaid_ltss_setting: INSTITUTIONAL
@@ -3284,43 +3270,22 @@
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 5_600
     marital_units:
-      m1: {members: [in_explicit_ssi_unearned_override_fails]}
-      m2: {members: [in_explicit_ssi_earned_override_fails]}
       m3: {members: [ga_business_loss_offsets_wages_passes]}
       m4: {members: [tx_business_loss_offsets_wages_passes]}
       m5: {members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails]}
     households:
-      h_in:
-        members: [in_explicit_ssi_unearned_override_fails, in_explicit_ssi_earned_override_fails]
-        state_code: {2026: IN}
       h_ga: {members: [ga_business_loss_offsets_wages_passes], state_code: {2026: GA}}
       h_tx: {members: [tx_business_loss_offsets_wages_passes], state_code: {2026: TX}}
       h_id: {members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails], state_code: {2026: ID}}
   output:
-    medicaid_ltss_countable_income: [3_000, 3_000, 2_900, 2_900, 2_800, 5_770]
-    is_medicaid_ltss_income_eligible: [false, false, true, true, true, false]
+    medicaid_ltss_countable_income: [2_900, 2_900, 2_800, 5_770]
+    is_medicaid_ltss_income_eligible: [true, true, true, false]
 
-- name: Case 52, Round-6 regressions for small positive SSI overrides, Idaho omitted-spouse shared CP, and exact-limit Idaho CP non-trigger.
+- name: Case 52, Round-6/7/8 regressions for Idaho omitted-spouse shared CP, exact-limit non-trigger, hospital gate, and IDAPA 762 SSI-method mandate.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      ga_small_ssi_earned_override_fails:
-        # $35,783.96 wages + explicit ssi_earned_income $35,784.00 -> $2,982.00 fails GA strict cap.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        employment_income: {2026: 35_783.96}
-        ssi_earned_income: {2026: 35_784.00}
-      ga_small_ssi_unearned_override_fails:
-        # $35,783.96 pension + explicit ssi_unearned_income $35,784.00 -> $2,982.00 fails GA strict cap.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        pension_income: {2026: 35_783.96}
-        ssi_unearned_income: {2026: 35_784.00}
       id_shared_omitted_a_passes:
         # IDAPA 16.03.05.761: Spouse A elects CP; Spouse B omits reciprocal input (-1)
         # and still inherits the shared CP method ($5,770 -> false).
@@ -3378,16 +3343,30 @@
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 5_600
+      id_ssi_couple_a_no_cp_fails:
+        # IDAPA 16.03.05.762: non-FSI couple where spouse B gets SSI must use SSI method, not CP.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 30
+      id_ssi_couple_b_gets_ssi_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 30
+        medicaid_ltss_ssi_income: 30
+        medicaid_ltss_community_spouse_countable_income: 5_000
     marital_units:
-      m1: {members: [ga_small_ssi_earned_override_fails]}
-      m2: {members: [ga_small_ssi_unearned_override_fails]}
       m3: {members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails]}
       m4: {members: [id_exact_cap_a_passes, id_exact_cap_b_passes]}
       m5: {members: [id_hospital_a_no_shared_cp, id_nf_b_keeps_own_passes]}
+      m6: {members: [id_ssi_couple_a_no_cp_fails, id_ssi_couple_b_gets_ssi_passes]}
     households:
-      h_ga:
-        members: [ga_small_ssi_earned_override_fails, ga_small_ssi_unearned_override_fails]
-        state_code: {2026: GA}
       h_id:
         members:
           [
@@ -3397,11 +3376,13 @@
             id_exact_cap_b_passes,
             id_hospital_a_no_shared_cp,
             id_nf_b_keeps_own_passes,
+            id_ssi_couple_a_no_cp_fails,
+            id_ssi_couple_b_gets_ssi_passes,
           ]
         state_code: {2026: ID}
   output:
-    medicaid_ltss_countable_income: [2_982, 2_982, 2_800, 5_770, 2_982, 2_970, 2_800, 2_970]
-    is_medicaid_ltss_income_eligible: [false, false, true, false, true, true, false, true]
+    medicaid_ltss_countable_income: [2_800, 5_770, 2_982, 2_970, 2_800, 2_970, 5_000, 30]
+    is_medicaid_ltss_income_eligible: [true, false, true, true, false, true, false, true]
 
 - name: Case 53, Round-7 regression for unoverridden multi-component annual earned sum avoiding float32 override false positive.
   period: 2026-01
@@ -3426,3 +3407,63 @@
   output:
     medicaid_ltss_countable_income: [2_982.00]
     is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 54, Round-8 explicit annual ssi_earned_income and ssi_unearned_income override regressions (small, zero, and exact-float32-match overrides).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_small_ssi_earned_override_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_783.96}
+        ssi_earned_income: {2026: 35_784.00}
+        ssi_unearned_income: {2026: 0}
+      ga_small_ssi_unearned_override_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        pension_income: {2026: 35_783.96}
+        ssi_earned_income: {2026: 0}
+        ssi_unearned_income: {2026: 35_784.00}
+      ga_zero_ssi_earned_override_passes:
+        # Explicit ssi_earned_income: 0 overrides $36,000 annual wages -> $0 monthly passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        ssi_earned_income: {2026: 0}
+        ssi_unearned_income: {2026: 0}
+      ga_exact_35784_ssi_earned_override_fails:
+        # Explicit ssi_earned_income: 35,784 overrides component sum $35,783.99 -> $2,982 fails GA strict <.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 100_000.02}
+        self_employment_income: {2026: 30_000.02}
+        sstb_self_employment_income: {2026: -94_216.05}
+        ssi_earned_income: {2026: 35_784.00}
+        ssi_unearned_income: {2026: 0}
+    marital_units:
+      m1: {members: [ga_small_ssi_earned_override_fails]}
+      m2: {members: [ga_small_ssi_unearned_override_fails]}
+      m3: {members: [ga_zero_ssi_earned_override_passes]}
+      m4: {members: [ga_exact_35784_ssi_earned_override_fails]}
+    households:
+      h_ga:
+        members:
+          [
+            ga_small_ssi_earned_override_fails,
+            ga_small_ssi_unearned_override_fails,
+            ga_zero_ssi_earned_override_passes,
+            ga_exact_35784_ssi_earned_override_fails,
+          ]
+        state_code: {2026: GA}
+  output:
+    medicaid_ltss_countable_income: [2_982, 2_982, 0, 2_982]
+    is_medicaid_ltss_income_eligible: [false, false, true, false]
