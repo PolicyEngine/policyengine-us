@@ -926,19 +926,19 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 "medicaid_ltss_countable_resources_cents",
                 "medicaid_ltss_community_spouse_countable_resources_cents",
                 "medicaid_ltss_csra_resources_awaiting_transfer_cents",
-            ):
-                _invalidation_deps = (
-                    "medicaid_ltss_csra",
-                    "medicaid_ltss_csra_resource_eligible",
-                    "is_medicaid_ltss_financial_threshold_eligible",
-                )
-            elif variable_name in (
                 "medicaid_ltss_home_market_value",
                 "medicaid_ltss_home_market_value_cents",
                 "medicaid_ltss_home_encumbrances",
                 "medicaid_ltss_home_encumbrances_cents",
             ):
                 _invalidation_deps = (
+                    "medicaid_ltss_assistance_unit_size",
+                    "medicaid_ltss_individual_countable_income",
+                    "medicaid_ltss_countable_income",
+                    "medicaid_ltss_financial_pathway",
+                    "is_medicaid_ltss_income_eligible",
+                    "medicaid_ltss_csra",
+                    "medicaid_ltss_csra_resource_eligible",
                     "medicaid_ltss_home_equity_eligible",
                     "is_medicaid_ltss_financial_threshold_eligible",
                 )
@@ -1229,19 +1229,19 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 "medicaid_ltss_countable_resources_cents",
                 "medicaid_ltss_community_spouse_countable_resources_cents",
                 "medicaid_ltss_csra_resources_awaiting_transfer_cents",
-            ):
-                _invalidation_deps = (
-                    "medicaid_ltss_csra",
-                    "medicaid_ltss_csra_resource_eligible",
-                    "is_medicaid_ltss_financial_threshold_eligible",
-                )
-            elif variable_name in (
                 "medicaid_ltss_home_market_value",
                 "medicaid_ltss_home_market_value_cents",
                 "medicaid_ltss_home_encumbrances",
                 "medicaid_ltss_home_encumbrances_cents",
             ):
                 _invalidation_deps = (
+                    "medicaid_ltss_assistance_unit_size",
+                    "medicaid_ltss_individual_countable_income",
+                    "medicaid_ltss_countable_income",
+                    "medicaid_ltss_financial_pathway",
+                    "is_medicaid_ltss_income_eligible",
+                    "medicaid_ltss_csra",
+                    "medicaid_ltss_csra_resource_eligible",
                     "medicaid_ltss_home_equity_eligible",
                     "is_medicaid_ltss_financial_threshold_eligible",
                 )

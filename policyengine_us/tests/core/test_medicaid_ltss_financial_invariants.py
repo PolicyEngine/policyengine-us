@@ -4969,3 +4969,68 @@ def test_batch6_round13_set_input_cents_invalidation():
             "ok_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
         )
     )[0::2] == [False, True]
+
+    # Round-15 P1 #1: Updating medicaid_ltss_countable_resources_cents clears Idaho's CP income & pathway cache.
+    sit_id_cp = {
+        "people": {
+            "sp_a": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: False},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100},
+                "medicaid_ltss_countable_resources": {PERIOD: 1_000},
+            },
+            "sp_b": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: False},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 0},
+                "medicaid_ltss_countable_resources": {PERIOD: 1_000},
+            },
+        },
+        "marital_units": {"m": {"members": ["sp_a", "sp_b"]}},
+        "households": {"h": {"members": ["sp_a", "sp_b"], "state_code": {YEAR: "ID"}}},
+    }
+    sim_id_cached = Simulation(situation=sit_id_cp)
+    assert not bool(
+        sim_id_cached.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        )[0]
+    )
+    sim_id_cached.set_input(
+        "medicaid_ltss_countable_resources_cents", PERIOD, [300_000, 0]
+    )
+    sit_id_fresh = {
+        **sit_id_cp,
+        "people": {
+            "sp_a": {
+                **sit_id_cp["people"]["sp_a"],
+                "medicaid_ltss_countable_resources_cents": {PERIOD: 300_000},
+            },
+            "sp_b": {
+                **sit_id_cp["people"]["sp_b"],
+                "medicaid_ltss_countable_resources_cents": {PERIOD: 0},
+            },
+        },
+    }
+    sim_id_fresh = Simulation(situation=sit_id_fresh)
+    for var_name in (
+        "medicaid_ltss_individual_countable_income",
+        "is_medicaid_ltss_income_eligible",
+        "medicaid_ltss_csra_resource_eligible",
+        "is_medicaid_ltss_financial_threshold_eligible",
+    ):
+        assert list(sim_id_cached.calculate(var_name, PERIOD)) == list(
+            sim_id_fresh.calculate(var_name, PERIOD)
+        )
+    assert bool(
+        sim_id_cached.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        )[0]
+    )
