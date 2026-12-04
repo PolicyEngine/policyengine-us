@@ -77,3 +77,24 @@
     state_code: MT
   output:
     mt_taxable_social_security: 85
+
+- name: 2024 Montana uses federal taxable Social Security before subtracting US government interest
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 62
+    employment_income: 24_000
+    taxable_interest_income: 1_000
+    us_govt_interest_person: 1_000
+    social_security_retirement: 10_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 0
+    local_income_tax: 0
+    local_sales_tax: 0
+    state_code: MT
+  output:
+    taxable_social_security: 2_500
+    mt_taxable_social_security: 2_500
+    mt_taxable_social_security_joint: 2_500
+    mt_taxable_income: 11_900
+    mt_income_tax: 559.30
