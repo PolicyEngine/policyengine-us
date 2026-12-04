@@ -246,11 +246,17 @@ class medicaid_ltss_financial_pathway(Variable):
         has_deemable_parent_in_admission = person(
             "medicaid_ltss_has_deemable_parent_in_admission_month", period
         )
+        birth_month = person("social_security_birth_month", period.this_year)
         birth_day = person("social_security_birth_day", period.this_year)
-        ga_in_minor_deemable_age = ((state == states.GA) & (monthly_age < 18)) | (
-            (state == states.IN)
-            & ((monthly_age < 18) | ((monthly_age == 18) & (birth_day != 1)))
+        cur_month = period.start.month
+        in_turning_18_deemable = (monthly_age == 18) & (
+            ((birth_month > 0) & (birth_month > cur_month))
+            | (((birth_month == 0) | (birth_month == cur_month)) & (birth_day != 1))
         )
+        ga_in_minor_deemable_age = (
+            (state == states.GA)
+            & ((monthly_age < 18) | ((monthly_age == 18) & (birth_month > cur_month)))
+        ) | ((state == states.IN) & ((monthly_age < 18) | in_turning_18_deemable))
         ga_in_unmodeled_admission_month_minor = (
             ga_in_minor_deemable_age
             & (person.marital_unit.nb_persons() == 1)

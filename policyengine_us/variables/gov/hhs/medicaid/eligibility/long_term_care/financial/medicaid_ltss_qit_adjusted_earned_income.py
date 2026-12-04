@@ -111,12 +111,19 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         raw_deposits = _recover_cents(raw_dep_f32)
         exempt_deposits = _recover_cents(exempt_dep_f32)
         deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
-        net_dep_f32 = np.minimum(
-            np.maximum(raw_dep_f32 - exempt_dep_f32, np.float32(0.0)), raw_income_f32
+        exempt_cent_injective = (
+            0.5 * np.spacing(np.abs(exempt_dep_f32)).astype(np.float64) < 0.005
+        )
+        exempt_f64 = where(
+            exempt_cent_injective, exempt_deposits, exempt_dep_f32.astype(np.float64)
+        )
+        net_dep_f64 = np.minimum(
+            np.maximum(raw_dep_f32.astype(np.float64) - exempt_f64, 0.0),
+            raw_income_f32.astype(np.float64),
         )
         both_cent_injective = (
             0.5 * np.spacing(np.abs(raw_income_f32)).astype(np.float64) < 0.005
-        ) & (0.5 * np.spacing(np.abs(net_dep_f32)).astype(np.float64) < 0.005)
+        ) & (0.5 * np.spacing(np.abs(raw_dep_f32)).astype(np.float64) < 0.005)
         covered = np.minimum(
             _recover_cents(
                 max_(person("medicaid_ltss_qit_covered_earned_income", period), 0)
@@ -145,7 +152,7 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         base_net = where(
             both_cent_injective,
             income - deposits,
-            raw_income_f32.astype(np.float64) - net_dep_f32.astype(np.float64),
+            raw_income_f32.astype(np.float64) - net_dep_f64,
         )
         return where(
             invalid_opening_deposit

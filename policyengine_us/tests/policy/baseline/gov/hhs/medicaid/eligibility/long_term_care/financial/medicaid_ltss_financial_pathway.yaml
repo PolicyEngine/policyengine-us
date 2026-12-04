@@ -1144,3 +1144,74 @@
     is_medicaid_ltss_financial_threshold_eligible:
       2026-06: [false, false, true, false, false, true, true]
       2026-07: [true, true, true, false, false, false, false]
+
+- name: Case 29, Round-27 Indiana birthday-month check for age-18 first-of-month parental deeming exception (IN PM § 2635.10.00 p. 66).
+  period: 2026-07
+  input:
+    people:
+      in_age18_oct1_still17_unmodeled:
+        # Turning 18 on Oct 1 -> still 17 in July admission month -> parental deeming applies (UNMODELED).
+        age: {2026: 18}
+        social_security_birth_month: {2026: 10}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_jul1_exempt:
+        # Turns 18 on July 1 in July admission month -> exempt (SPECIAL_INCOME).
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_jul15_unmodeled:
+        # Turns 18 on July 15 in July admission month -> parental deeming applies (UNMODELED).
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_may15_past_birthday_exempt:
+        # Turned 18 in May -> past 18th-birthday month in July -> SPECIAL_INCOME.
+        age: {2026: 18}
+        social_security_birth_month: {2026: 5}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+    marital_units:
+      m1: {members: [in_age18_oct1_still17_unmodeled]}
+      m2: {members: [in_age18_jul1_exempt]}
+      m3: {members: [in_age18_jul15_unmodeled]}
+      m4: {members: [in_age18_may15_past_birthday_exempt]}
+    households:
+      h_in:
+        members:
+          [
+            in_age18_oct1_still17_unmodeled,
+            in_age18_jul1_exempt,
+            in_age18_jul15_unmodeled,
+            in_age18_may15_past_birthday_exempt,
+          ]
+        state_code: {2026: IN}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, true]

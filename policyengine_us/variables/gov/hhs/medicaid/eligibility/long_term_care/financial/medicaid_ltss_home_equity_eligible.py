@@ -138,18 +138,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
         eff_share_den = np.asarray(share_den, dtype=np.int64).copy()
         rat_latest = np.full(n_people, -1, dtype=np.int64)
         ord_latest = np.full(n_people, -1, dtype=np.int64)
+        ord_override_latest = np.full(n_people, -1, dtype=np.int64)
+
+        def _has_active_formula(var_name):
+            if sim is None:
+                return False
+            v_obj = sim.tax_benefit_system.variables.get(var_name)
+            return v_obj is not None and (
+                v_obj.get_formula(period) is not None
+                or getattr(v_obj, "adds", None) is not None
+                or getattr(v_obj, "subtracts", None) is not None
+            )
+
         if sim is not None:
 
             def _period_ord(p):
                 return p.start.year * 10000 + p.start.month * 100 + p.start.day
-
-            def _has_active_formula(var_name):
-                v_obj = sim.tax_benefit_system.variables.get(var_name)
-                return v_obj is not None and (
-                    v_obj.get_formula(period) is not None
-                    or getattr(v_obj, "adds", None) is not None
-                    or getattr(v_obj, "subtracts", None) is not None
-                )
 
             sit_people = (
                 sim.situation_input.get("people", {})
@@ -157,6 +161,23 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 else {}
             )
             person_ids = list(getattr(person, "ids", ()))
+            total_default_inputs = sum(
+                len(h.get_input_periods(branch_name="default"))
+                for pop in sim.populations.values()
+                for h in pop._holders.values()
+            )
+            has_default_overwrite = (
+                getattr(sim, "_inputs_set", 0) > total_default_inputs
+            )
+
+            num_h = person.get_holder("medicaid_ltss_home_ownership_share_numerator")
+            den_h = person.get_holder("medicaid_ltss_home_ownership_share_denominator")
+            ord_h = person.get_holder("medicaid_ltss_home_ownership_share")
+            num_periods_set = (
+                set(num_h.get_input_periods(branch_name=branch_name))
+                if num_h is not None
+                else set()
+            )
 
             def _explicit_mask(holder, var_name, p_in, arr_np):
                 # A named branch override written via branch.set_input supplies
@@ -165,7 +186,15 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     branch_name != "default"
                     and holder._get_array_from_storage(p_in, branch_name) is not None
                 ):
-                    return np.ones(n_people, dtype=bool)
+                    return np.ones(n_people, dtype=bool), True
+                # A default-branch set_input overwrite on an already-populated
+                # period increments sim._inputs_set beyond len(_journal); treat
+                # medicaid_ltss_home_ownership_share as a full-vector overwrite.
+                if (
+                    var_name == "medicaid_ltss_home_ownership_share"
+                    and has_default_overwrite
+                ):
+                    return np.ones(n_people, dtype=bool), True
                 if len(person_ids) == n_people and sit_people:
                     p_str = str(p_in)
                     y_str = str(p_in.start.year)
@@ -182,28 +211,37 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             mask[idx] = True
                             any_sit_for_period = True
                     if any_sit_for_period:
-                        # If default-branch set_input later overwrote the array
-                        # for a person who was omitted in situation_input, detect
-                        # non-default values at omitted indices and treat as full.
                         default_val = holder.variable.default_value
                         omitted = ~mask
                         if np.any(omitted) and np.any(arr_np[omitted] != default_val):
-                            return np.ones(n_people, dtype=bool)
-                        return mask
-                    return np.ones(n_people, dtype=bool)
+                            return np.ones(n_people, dtype=bool), True
+                        return mask, False
+                    if var_name in (
+                        "medicaid_ltss_home_ownership_share_numerator",
+                        "medicaid_ltss_home_ownership_share_denominator",
+                    ):
+                        non_default = arr_np != holder.variable.default_value
+                        if np.any(non_default):
+                            return non_default, False
+                    return np.ones(n_people, dtype=bool), True
                 # When built via SimulationBuilder without situation_input (e.g.
                 # YAML test runner), infer sparse per-person entries from
-                # non-default values unless every entry equals default_value.
+                # non-default values. For medicaid_ltss_home_ownership_share
+                # all-zero arrays at a period where preprocess_situation already
+                # recorded explicit zero overrides on numerator/denominator,
+                # defer to the exact per-person rational mask unless overwritten.
                 default_val = holder.variable.default_value
                 non_default = arr_np != default_val
                 if np.any(non_default):
-                    return non_default
-                return np.ones(n_people, dtype=bool)
+                    return non_default, False
+                if (
+                    var_name == "medicaid_ltss_home_ownership_share"
+                    and p_in in num_periods_set
+                ):
+                    return np.zeros(n_people, dtype=bool), False
+                return np.ones(n_people, dtype=bool), True
 
             cur_ord = _period_ord(period)
-            num_h = person.get_holder("medicaid_ltss_home_ownership_share_numerator")
-            den_h = person.get_holder("medicaid_ltss_home_ownership_share_denominator")
-            ord_h = person.get_holder("medicaid_ltss_home_ownership_share")
             num_reformed = _has_active_formula(
                 "medicaid_ltss_home_ownership_share_numerator"
             )
@@ -226,7 +264,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     arr = num_h.get_array(p_in, branch_name=branch_name)
                     if arr is not None:
                         arr_np = np.asarray(arr, dtype=np.int64)
-                        exp_mask = _explicit_mask(
+                        exp_mask, _ = _explicit_mask(
                             num_h,
                             "medicaid_ltss_home_ownership_share_numerator",
                             p_in,
@@ -255,7 +293,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     arr = den_h.get_array(p_in, branch_name=branch_name)
                     if arr is not None:
                         arr_np = np.asarray(arr, dtype=np.int64)
-                        exp_mask = _explicit_mask(
+                        exp_mask, _ = _explicit_mask(
                             den_h,
                             "medicaid_ltss_home_ownership_share_denominator",
                             p_in,
@@ -284,7 +322,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     arr = ord_h.get_array(p_in, branch_name=branch_name)
                     if arr is not None:
                         arr_np = np.asarray(arr, dtype=np.float64)
-                        exp_mask = _explicit_mask(
+                        exp_mask, is_override = _explicit_mask(
                             ord_h,
                             "medicaid_ltss_home_ownership_share",
                             p_in,
@@ -296,12 +334,20 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             np.maximum(ord_latest, p_ord),
                             ord_latest,
                         )
+                        if is_override:
+                            ord_override_latest = np.where(
+                                exp_mask,
+                                np.maximum(ord_override_latest, p_ord),
+                                ord_override_latest,
+                            )
                 if in_periods:
                     eff_ownership_share = tracked_ord
         ownership_share = eff_ownership_share.astype(np.float32)
         share_num = eff_share_num
         share_den = eff_share_den
-        ordinary_supersedes_rational = (ord_latest > rat_latest) & (ord_latest >= 0)
+        ordinary_supersedes_rational = (
+            (ord_latest > rat_latest) & (ord_latest >= 0)
+        ) | ((ord_override_latest >= rat_latest) & (ord_override_latest >= 0))
         has_rational_share = ((share_num >= 0) | (share_den != 0)) & (
             ~ordinary_supersedes_rational
         )
@@ -464,7 +510,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         )
         in_hosp_flag = (
             raw_hosp
-            if (period in hosp_periods or period.this_year in hosp_periods)
+            if (
+                _has_active_formula("medicaid_ltss_is_hospital_inpatient")
+                or period in hosp_periods
+                or period.this_year in hosp_periods
+            )
             else False
         )
         in_acute_hospital = (state == states.IN) & in_hosp_flag

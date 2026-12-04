@@ -334,9 +334,28 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             0.0,
         )
         pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
-        covered_wages = np.maximum(wages_for_fica - pretax_offset, 0.0)
-        apply_nese = ((se_sum * nese_factor) >= se_tax_threshold) & (
-            (state != states.ID) | (covered_wages < ss_wage_base)
+        fica_deductions_64 = np.zeros_like(earned, dtype=np.float64)
+        try:
+            fica_contrib_sources = parameters(
+                year
+            ).gov.irs.gross_income.fica_pre_tax_contributions
+            for f_src in fica_contrib_sources:
+                if f_src in tbs_vars:
+                    fica_deductions_64 = fica_deductions_64 + _exact_annual_64(f_src)
+            covered_wages = np.maximum(wages_for_fica - fica_deductions_64, 0.0)
+        except Exception:
+            covered_wages = np.maximum(_exact_annual_64("payroll_tax_gross_wages"), 0.0)
+        if "payroll_tax_gross_wages" in tbs_vars:
+            payroll_wages_64 = np.maximum(
+                _exact_annual_64("payroll_tax_gross_wages"), 0.0
+            )
+            if np.any(np.abs(payroll_wages_64 - covered_wages) > 0.05):
+                covered_wages = payroll_wages_64
+        apply_nese = np.where(
+            state == states.ID,
+            ((se_sum * nese_factor) >= se_tax_threshold)
+            & (covered_wages < ss_wage_base),
+            se_sum > 0.0,
         )
         nese_se_sum = np.where(
             apply_nese,
@@ -742,7 +761,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 )
             )
     id_sil_overridden = id_sil_direct or id_sil_structural_reform
-    if id_sil_defined_for is not None:
+    if (
+        (not id_sil_overridden)
+        and id_sil_defined_for is not None
+        and np.any(state == states.ID)
+    ):
         _df_var = tbs_vars.get(id_sil_defined_for)
         _df_entity_key = getattr(getattr(_df_var, "entity", None), "key", "person")
         _df_period = (

@@ -121,9 +121,14 @@ class medicaid_ltss_gross_earned_income(Variable):
         # (farm_operations_income), and K-1 Box 14 partnership self-employment
         # earnings (partnership_self_employment_net_earnings) are combined and
         # multiplied by the statutory 0.9235 NESE factor (1 - employer OASDI -
-        # employer HI under IRC § 1402(a)(12)) only when SE tax is payable
-        # (se_total * nese_factor >= $400 net earnings exemption under
-        # 26 USC 1402(b)(2), POMS SI 00820.210, and IDAPA 16.03.05.401.04).
+        # employer HI under 42 USC 411(a)(11) / IRC § 1402(a)(12)). Under
+        # 42 USC 1382a(a)(1)(B) and 411(a)(11) (incorporated for GA/IN),
+        # positive net earnings receive the 0.9235 deduction without the $400
+        # taxable-income floor in § 411(b)(2) / POMS SI 00820.210. Under
+        # IDAPA 16.03.05.401.04, Idaho disallows the deduction when no
+        # self-employment Social Security (OASDI) tax is payable (adjusted
+        # net earnings < $400 under 26 USC 1402(b)(2) or FICA-covered wages
+        # at/above the OASDI wage base under 26 USC 1402(b)(1)).
         se_source_names = {
             "self_employment_income",
             "sstb_self_employment_income",
@@ -167,13 +172,30 @@ class medicaid_ltss_gross_earned_income(Variable):
             0.0,
         )
         pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
-        covered_wages = np.maximum(wages_for_fica - pretax_offset, 0.0)
-        # IDAPA 16.03.05.401.04 disallows the 7.65% deduction when no
-        # self-employment Social Security (OASDI) tax is payable, including
-        # when FICA-covered wages already exhaust the OASDI wage base
-        # (26 USC 1402(b)(1); $184,500 in 2026).
-        apply_nese = ((se_total * nese_factor) >= se_tax_threshold) & (
-            (state != states.ID) | (covered_wages < ss_wage_base)
+        fica_deductions_64 = np.zeros_like(reported, dtype=np.float64)
+        try:
+            fica_contrib_sources = parameters(
+                year
+            ).gov.irs.gross_income.fica_pre_tax_contributions
+            for f_src in fica_contrib_sources:
+                if f_src in tbs_vars:
+                    fica_deductions_64 = fica_deductions_64 + _exact_annual_64(f_src)
+            covered_wages = np.maximum(wages_for_fica - fica_deductions_64, 0.0)
+        except Exception:
+            covered_wages = np.maximum(_exact_annual_64("payroll_tax_gross_wages"), 0.0)
+        if "payroll_tax_gross_wages" in tbs_vars:
+            payroll_wages_64 = np.maximum(
+                _exact_annual_64("payroll_tax_gross_wages"), 0.0
+            )
+            # Honor direct overrides or reforms to payroll_tax_gross_wages /
+            # fica_pre_tax_contributions while keeping float64 precision when unchanged.
+            if np.any(np.abs(payroll_wages_64 - covered_wages) > 0.05):
+                covered_wages = payroll_wages_64
+        apply_nese = np.where(
+            state == states.ID,
+            ((se_total * nese_factor) >= se_tax_threshold)
+            & (covered_wages < ss_wage_base),
+            se_total > 0.0,
         )
         nese_se_total = np.where(
             apply_nese,
