@@ -202,6 +202,70 @@ def install_ltss_mn_input_hooks():
     if getattr(set_input, "_captures_ltss_mn_precision", False):
         return
 
+    _LTSS_DOWNSTREAM_VARS = (
+        "medicaid_ltss_individual_countable_income",
+        "medicaid_ltss_countable_income",
+        "medicaid_ltss_financial_pathway",
+        "is_medicaid_ltss_income_eligible",
+        "medicaid_ltss_csra_resource_eligible",
+        "medicaid_ltss_home_equity_eligible",
+        "is_medicaid_ltss_financial_threshold_eligible",
+    )
+
+    def _invalidate_ltss_downstream(
+        sim,
+        raw_delete_arrays,
+        raw_set_input,
+        exclude_var,
+        period=None,
+        branch_name="default",
+    ):
+        p_obj = None
+        if period is not None:
+            try:
+                p_obj = pe_periods.period(period)
+            except Exception:
+                p_obj = period
+        get_vis = getattr(sim, "_get_visible_branch_names", None)
+        vis_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        for dep in _LTSS_DOWNSTREAM_VARS:
+            if dep == exclude_var or dep not in sim.tax_benefit_system.variables:
+                continue
+            dep_h = sim.get_holder(dep)
+            if dep_h is None:
+                continue
+            for vb in vis_branches:
+                vis_inputs = set(dep_h.get_input_periods(branch_name=vb))
+                to_delete = [
+                    kp
+                    for kp in list(dep_h.get_known_periods(branch_name=vb))
+                    if kp not in vis_inputs
+                    and (
+                        p_obj is None
+                        or (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
+                    )
+                ]
+                if not to_delete:
+                    continue
+                saved_inputs = {}
+                for inp_p in vis_inputs:
+                    if any(
+                        inp_p.start <= td.stop and td.start <= inp_p.stop
+                        for td in to_delete
+                    ):
+                        arr = dep_h.get_array(inp_p, branch_name=vb)
+                        if arr is not None:
+                            saved_inputs[inp_p] = arr.copy()
+                for td in to_delete:
+                    raw_delete_arrays(dep_h, td, branch_name=vb)
+                for inp_p, arr_copy in saved_inputs.items():
+                    raw_set_input(dep_h, inp_p, arr_copy, branch_name=vb)
+        fc = getattr(sim, "_fast_cache", None)
+        if isinstance(fc, dict):
+            fc.clear()
+
+    raw_delete_arrays_orig = Holder.delete_arrays
+
     @wraps(set_input)
     def set_input_with_ltss_precision(holder, period, array, branch_name="default"):
         var_name = holder.variable.name
@@ -221,8 +285,8 @@ def install_ltss_mn_input_hooks():
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
         result = set_input(holder, period, array, branch_name)
+        sim = getattr(holder, "simulation", None)
         if residual is not None:
-            sim = getattr(holder, "simulation", None)
             if sim is not None and res_name in sim.tax_benefit_system.variables:
                 res_holder = sim.get_holder(res_name)
                 if not res_holder.variable.is_neutralized:
@@ -232,7 +296,6 @@ def install_ltss_mn_input_hooks():
             and not _IN_BUILDER_LOAD.get()
             and not holder.variable.is_neutralized
         ):
-            sim = getattr(holder, "simulation", None)
             if (
                 sim is not None
                 and COST_OF_CARE_MARKER_VAR in sim.tax_benefit_system.variables
@@ -249,7 +312,6 @@ def install_ltss_mn_input_hooks():
             and not _IN_BUILDER_LOAD.get()
             and not holder.variable.is_neutralized
         ):
-            sim = getattr(holder, "simulation", None)
             if (
                 sim is not None
                 and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
@@ -264,31 +326,30 @@ def install_ltss_mn_input_hooks():
                         set_input(
                             ov_holder, period, arr64.astype(np.float32), branch_name
                         )
-                    try:
-                        p_obj = pe_periods.period(period)
-                    except Exception:
-                        p_obj = period
-                    for dep in (
-                        "medicaid_ltss_financial_pathway",
-                        "is_medicaid_ltss_income_eligible",
-                        "medicaid_ltss_csra_resource_eligible",
-                        "is_medicaid_ltss_financial_threshold_eligible",
-                    ):
-                        if dep in sim.tax_benefit_system.variables:
-                            dep_h = sim.get_holder(dep)
-                            if dep_h is not None and p_obj not in set(
-                                dep_h.get_input_periods(branch_name=branch_name)
-                            ):
-                                dep_h.delete_arrays(p_obj)
-                    fc = getattr(sim, "_fast_cache", None)
-                    if isinstance(fc, dict):
-                        fc.clear()
+        if (
+            sim is not None
+            and not _IN_BUILDER_LOAD.get()
+            and not holder.variable.is_neutralized
+            and (
+                var_name == COST_OF_CARE_VAR
+                or var_name == COUNTABLE_INCOME_VAR
+                or res_name is not None
+            )
+        ):
+            _invalidate_ltss_downstream(
+                sim,
+                raw_delete_arrays_orig,
+                set_input,
+                exclude_var=var_name,
+                period=None,
+                branch_name=branch_name,
+            )
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
     Holder.set_input = set_input_with_ltss_precision
 
-    delete_arrays = Holder.delete_arrays
+    delete_arrays = raw_delete_arrays_orig
     if not getattr(delete_arrays, "_clears_ltss_mn_overrides", False):
 
         @wraps(delete_arrays)
@@ -321,20 +382,18 @@ def install_ltss_mn_input_hooks():
                     if ch is not None:
                         delete_arrays(ch, period, *args, **kwargs)
             if cleanup_vars:
-                for dep in (
-                    "medicaid_ltss_countable_income",
-                    "medicaid_ltss_financial_pathway",
-                    "is_medicaid_ltss_income_eligible",
-                    "medicaid_ltss_csra_resource_eligible",
-                    "is_medicaid_ltss_financial_threshold_eligible",
-                ):
-                    if dep != var_name and dep in sim.tax_benefit_system.variables:
-                        dep_h = sim.get_holder(dep)
-                        if dep_h is not None:
-                            delete_arrays(dep_h, period, *args, **kwargs)
-                fc = getattr(sim, "_fast_cache", None)
-                if isinstance(fc, dict):
-                    fc.clear()
+                bn = kwargs.get(
+                    "branch_name",
+                    args[0] if args else getattr(sim, "branch_name", "default"),
+                )
+                _invalidate_ltss_downstream(
+                    sim,
+                    delete_arrays,
+                    set_input,
+                    exclude_var=var_name,
+                    period=None,
+                    branch_name=bn,
+                )
             return result
 
         delete_arrays_with_ltss_cleanup._clears_ltss_mn_overrides = True

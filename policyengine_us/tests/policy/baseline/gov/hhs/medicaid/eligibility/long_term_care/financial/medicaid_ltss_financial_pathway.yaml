@@ -2067,12 +2067,53 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_earned_income: 2_000
         medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_age55_no_medicare_unmodeled:
+        # 210-RICR-50-00-6 § 6.4(C)(2)(b): age 55 disabled without SSI or Medicare eligibility/enrollment -> UNMODELED.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_age55_with_medicare_special:
+        # 210-RICR-50-00-6 § 6.4(C)(2)(b): age 55 disabled with Medicare eligibility/enrollment -> SPECIAL_INCOME.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ri_medicaid_ltss_has_medicare_eligibility_or_enrollment: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_override_above_gross_mn:
+        # Batch 9 Round-4 P1 #3: $2,990 gross + $3,010 explicit countable_income override -> $2,990 after $20 disregard -> INSTITUTIONAL_MEDICALLY_NEEDY.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_990
+        medicaid_ltss_countable_income: 3_010
+        ri_medicaid_ltss_private_pay_rate: 10_190
+      ri_override_below_gross_unmodeled:
+        # Batch 9 Round-4 P1 #3: $3,010 gross + $2,990 explicit countable_income override -> $2,970 after $20 disregard -> UNMODELED.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        medicaid_ltss_countable_income: 2_990
+        ri_medicaid_ltss_private_pay_rate: 10_190
     marital_units:
       m1: {members: [ri_below_mn_floor_unmodeled]}
       m2: {members: [ri_above_mn_floor_mn]}
       m3: {members: [ri_va_aa_floor_unmodeled]}
       m4: {members: [ri_exact_cent_floor_unmodeled]}
       m5: {members: [ri_student_floor_unmodeled]}
+      m6: {members: [ri_age55_no_medicare_unmodeled]}
+      m7: {members: [ri_age55_with_medicare_special]}
+      m8: {members: [ri_override_above_gross_mn]}
+      m9: {members: [ri_override_below_gross_unmodeled]}
     households:
       h_ri:
         members:
@@ -2082,8 +2123,22 @@
             ri_va_aa_floor_unmodeled,
             ri_exact_cent_floor_unmodeled,
             ri_student_floor_unmodeled,
+            ri_age55_no_medicare_unmodeled,
+            ri_age55_with_medicare_special,
+            ri_override_above_gross_mn,
+            ri_override_below_gross_unmodeled,
           ]
         state_code: {2026: RI}
   output:
     medicaid_ltss_financial_pathway:
-      [UNMODELED, INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED, UNMODELED, UNMODELED]
+      [
+        UNMODELED,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+      ]

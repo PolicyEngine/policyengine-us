@@ -4651,14 +4651,43 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 30_000_010
         medicaid_ltss_countable_resources_cents: 995_000
         medicaid_ltss_community_spouse_countable_resources_cents: 15_000_005
+      wi_mn_child_birth_year_only_pass:
+        # Batch 9 Round-4 P2 #3: birth_year=2009 without explicit age -> age 17 under WI MN child asset disregard -> pass.
+        birth_year: {2026: 2009}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_cost_of_care: 4_000
+        medicaid_ltss_countable_resources: 5_000
+      wi_special_income_child_fail:
+        # Conflict us-wi:medicaid-ltss-under-19-resource-disregard-special-income: 17yo under SPECIAL_INCOME ($2,000 income) with $5,000 resources fails $2,000 cash-assistance limit per WI-25-0005 p. 65 (vs MEH 16.1).
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_countable_resources: 5_000
     marital_units:
       m1: {members: [wi_mn_child_exempt_pass]}
       m2: {members: [wi_mn_adult_fail]}
       m3: {members: [mi_existing_ssi_csra_zero]}
       m4: {members: [mi_exact_cent_csra_pass]}
+      m5: {members: [wi_mn_child_birth_year_only_pass]}
+      m6: {members: [wi_special_income_child_fail]}
     households:
-      h_wi: {members: [wi_mn_child_exempt_pass, wi_mn_adult_fail], state_code: {2026: WI}}
+      h_wi:
+        members:
+          [
+            wi_mn_child_exempt_pass,
+            wi_mn_adult_fail,
+            wi_mn_child_birth_year_only_pass,
+            wi_special_income_child_fail,
+          ]
+        state_code: {2026: WI}
       h_mi: {members: [mi_existing_ssi_csra_zero, mi_exact_cent_csra_pass], state_code: {2026: MI}}
   output:
-    medicaid_ltss_csra_resource_eligible: [true, false, true, true]
-    medicaid_ltss_csra: [0, 0, 0, 150_000.05]
+    medicaid_ltss_csra_resource_eligible: [true, false, true, true, true, false]
+    medicaid_ltss_csra: [0, 0, 0, 150_000.05, 0, 0]

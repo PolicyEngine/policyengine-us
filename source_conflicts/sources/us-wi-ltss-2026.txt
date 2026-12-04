@@ -28,5 +28,25 @@ a. SSI methodologies. Please refer as necessary to Non-MAGI Methodologies, compl
 b. Less restrictive methodologies are used in calculating countable income. Yes
 
 === Wis. Stat. § 49.47(4)(c)1.-2. (verbatim, https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/c) ===
-In this subdivision "income" includes earned or unearned income that would be included in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled under 42 USC 1381 to 1385. "Income" does not include earned or unearned income which would be excluded in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled individual under 42 USC 1381 to 1385.
-Whenever an applicant has excess income under subd. 1. or par. (am), no certification may be issued until the excess income above the applicable limits has been obligated or expended for medical care or for any other type of remedial care recognized under state law or for personal health insurance premiums or both.
+1. To the extent approved by the federal government and except as provided in par. (am), eligibility exists if income does not exceed 100 percent of the poverty line for the applicant’s family size. In this subdivision “income” includes earned or unearned income that would be included in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled under 42 USC 1381 to 1385. “Income” does not include earned or unearned income which would be excluded in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled individual under 42 USC 1381 to 1385.
+2. Whenever an applicant has excess income under subd. 1. or par. (am), no certification may be issued until the excess income above the applicable limits has been obligated or expended for medical care or for any other type of remedial care recognized under state law or for personal health insurance premiums or both.
+
+=== Approved Wisconsin Medicaid State Plan SPA WI-19-0011 & SPA WI-25-0005 (verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=29 & #page=93) — 6-Month Spenddown Budget, Projected Institutional Care & Medically Needy Income Standard ===
+SPA WI-19-0011 (Handling of Excess Income (Spenddown), pp. 29-30):
+A. Budget Periods
+1. In determining income eligibility, countable income is reduced by the amount of incurred medical or remedial care expenses during the budget period specified below:
+a. One budget period of: [x] i. 6 months
+B. Types of Eligible Expenses
+2. The state also includes medical institutional expenses projected to the end of the budget period at the Medicaid reimbursement rate. [x] Yes
+SPA WI-25-0005 (Medically Needy Populations Based on Age, Blindness or Disability, p. 93):
+D. Income Standard Used
+The income standard used for this group is described in the Medically Needy Income Level RU.
+
+=== Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (p. 65) vs. WI MEH §§ 16.1 & 27.5.1 (Release 26-03) — Under-19 Resource Disregard in Special Income Institutional Group ===
+Approved State Plan SPA WI-25-0005 (Individuals in Institutions Eligible under a Special Income Level, PDF p. 65, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65):
+2. In calculating household resources, the methodologies of the most closely related cash assistance program are used Please refer as necessary to Non-MAGI Methodologies, completed by the state.
+3. Less restrictive methodologies are used in calculating countable resources. Yes (lists Irrevocable burial trust interest, Disregard of the "first moment of the month" rule, Reimbursement of incorrectly collected cost shares, Independence Accounts, Medicare Advantage Special Supplemental Benefits — no under-19 general resource disregard).
+WI MEH § 16.1 (Assets Introduction, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm):
+Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid, including MAPP, community waivers, FamilyCare, etc.
+WI MEH § 27.5.1 (ILTC Assets, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.5.htm):
+Refer to 16.1 Assets Introduction to determine when an asset is countable. If countable assets exceed the appropriate limit, the Medicaid applicant/member is ineligible.

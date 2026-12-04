@@ -21479,23 +21479,53 @@ candidates:
   question: Must Wisconsin institutional medically needy eligibility permit federal SSI income disregards under 42 U.S.C. section 1396a(a)(10)(C)(i)(III), 42 U.S.C. section 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2., and Approved State Plan WI-25-0005 p. 88, or restrict applicants to gross countable income against Monthly Need under DHS Worksheet 04 and WI MEH sections 27.5.2 and 27.6.1?
   sources:
   - kind: statute
-    citation: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2); Wis. Stat. section 49.47(4)(c)1.-2.; Approved WI State Plan SPA WI-25-0005 (approved June 9, 2025, p. 88)
-    url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=88
+    citation: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2); Wis. Stat. section 49.47(4)(c)1.-2.
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/c
+  - kind: plan
+    citation: Approved WI State Plan SPA WI-25-0005 (pp. 88, 93) and SPA WI-19-0011 (pp. 29-30)
+    url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=29
   - kind: manual
-    citation: Wisconsin DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2 and 27.6.1
+    citation: Wisconsin DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2, 27.6.1, and 39.4.1
     url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.6.htm
   readings:
-    statute: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2., and Approved State Plan WI-25-0005 p. 88 require ABD medically needy income methodology to be no more restrictive than SSI methodology (applying the $20 general disregard, $65 plus one-half earned income disregard, student earned-income exclusion, IRWE, and post-halving BWE before deducting incurred unreimbursed care and medical expenses).
-    other: WI DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2 and 27.6.1 test gross countable monthly income without SSI earned or general disregards against Total Monthly Need ($55 PNA plus institutional care cost, medical expenses, and qualifying work expenses).
-  example: A 67-year-old Wisconsin institutional applicant with $6,000 monthly wages and $4,000 incurred unreimbursed institutional care passes under SSI methodology ($2,957.50 countable income fully absorbed by $4,000 care) versus failing DHS Worksheet 04 gross comparison ($6,000 > $4,055 Monthly Need).
+    statute: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2. (100% FPL income standard with SSI income exclusions), Approved State Plan WI-25-0005 pp. 88 and 93, and Approved Spenddown WI-19-0011 pp. 29-30 apply SSI income methodology over a 6-month budget period using the SSI-Related Medically Needy Income Standard ($1,304.17/mo Jan 2026; $1,330.00/mo eff. Feb 1, 2026 per MEH 39.4.1) and allowing incurred medical expenses plus institutional expenses projected at the Medicaid reimbursement rate.
+    other: WI DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2 and 27.6.1 test gross countable monthly income without SSI earned or general disregards against a single-month Total Monthly Need ($55 PNA plus institutional care cost, medical expenses, and qualifying IRWE).
+  example: A 67-year-old Wisconsin institutional applicant with $6,000 monthly wages and $2,902.49 monthly qualifying institutional care from July through December 2026 has $17,745.00 six-month SSI-method countable income less $7,980.00 six-month MNIL ($9,765.00 excess), fully covered by $17,414.94 projected institutional care (eligible under the approved State Plan), versus failing DHS Worksheet 04 ($6,000 > $2,957.49 Monthly Need).
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/wi/medically_needy/income_level.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/wi/medically_needy/spenddown_budget_months.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Federal/state statute and Approved State Plan WI-25-0005 govern over more-restrictive manual worksheets. Wisconsin institutional medically needy passes when either the statutory SSI-method spenddown or the Worksheet 04 Monthly Need test (including full post-65 IRWE and optional strict-< combined couple need) is satisfied.
+  note: Federal/state statute and Approved State Plan SPAs WI-25-0005 and WI-19-0011 govern over more-restrictive manual worksheets. Wisconsin institutional medically needy passes when either the statutory 6-month SSI-method spenddown (using the SSI-Related MNIL) or the Worksheet 04 Monthly Need test (including full post-65 IRWE and optional strict-< combined couple need) is satisfied.
+- id: us-wi:medicaid-ltss-under-19-resource-disregard-special-income
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wisconsin's under-age-19 total resource disregard apply only to medically needy children under Approved State Plan Attachment 2.6-A Supplement 8b section E (leaving Special Income institutional children subject to the $2,000 cash-assistance resource limit under Approved State Plan SPA WI-25-0005 p. 65), or across all EBD institutional categories including Special Income under WI MEH sections 16.1 and 27.5.1?
+  sources:
+  - kind: plan
+    citation: Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (Individuals in Institutions Eligible under a Special Income Level, p. 65) and Attachment 2.6-A Supplement 8b section E (TN 13-017)
+    url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook sections 16.1 and 27.5.1 (Release 26-03, Aug. 12, 2026)
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm
+  readings:
+    statute: Approved State Plan SPA WI-25-0005 p. 65 applies cash-assistance ($2,000 SSI) resource methodologies to the Special Income institutional group and enumerates only five specific less-restrictive resource disregards (none of which is a general under-19 child resource disregard), confining the under-19 total resource disregard to medically needy groups covered by Attachment 2.6-A Supplement 8b section E.
+    other: WI MEH section 16.1 states that "Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid," and MEH section 27.5.1 incorporates section 16.1 into ILTC asset determinations without carving out the Special Income group.
+  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income (routing to SPECIAL_INCOME) and $5,000 countable resources fails the $2,000 cash-assistance resource limit under Approved State Plan SPA WI-25-0005 p. 65 (versus passing under WI MEH sections 16.1 and 27.5.1), whereas the same child with $3,500 monthly income (routing to INSTITUTIONAL_MEDICALLY_NEEDY) is exempt from the resource test under Supplement 8b section E.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Approved State Plan governs over broader manual text. PolicyEngine US applies the under-19 total resource disregard strictly to WI INSTITUTIONAL_MEDICALLY_NEEDY per Supplement 8b section E while applying the $2,000 cash-assistance resource limit to WI SPECIAL_INCOME per SPA WI-25-0005 p. 65.
 - id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:

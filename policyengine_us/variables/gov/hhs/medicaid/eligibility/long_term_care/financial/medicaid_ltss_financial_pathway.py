@@ -696,15 +696,14 @@ class medicaid_ltss_financial_pathway(Variable):
             # January up to the annual cap before $20/$65/IRWE/half/BWE.
             ri_stu_p = ssi_ex.blind_or_disabled_working_student
             ri_yr = period.this_year
-            ri_is_student = (
-                (state == states.RI)
-                & person("is_full_time_student", ri_yr)
-                & (person("age", ri_yr) < ri_stu_p.age_limit)
-                & (
-                    person("is_blind", ri_yr)
-                    | person("meets_ssi_disability_criteria", ri_yr)
-                )
+            ri_stu_attending = person("is_full_time_student", ri_yr) | person(
+                "medicaid_ltss_is_ssi_regularly_attending_student", period
             )
+            ri_stu_age_abd = (person("age", ri_yr) < ri_stu_p.age_limit) & (
+                person("is_blind", ri_yr)
+                | person("meets_ssi_disability_criteria", ri_yr)
+            )
+            ri_is_student = (state == states.RI) & ri_stu_attending & ri_stu_age_abd
             ri_student_excl = np.zeros_like(ri_earned, dtype=np.float64)
             if np.any(ri_is_student):
                 stu_mo = float(ri_stu_p.amount)
@@ -713,11 +712,30 @@ class medicaid_ltss_financial_pathway(Variable):
                 cur_m = period.start.month
                 for prev_m in range(1, cur_m):
                     prev_p = period.offset(prev_m - cur_m, "month")
-                    prev_e = _ri_recover_cents(
-                        max_(
-                            person("medicaid_ltss_qit_adjusted_earned_income", prev_p),
-                            0,
-                        )
+                    prev_in_scope = (
+                        person("medicaid_ltss_setting", prev_p)
+                        == settings.INSTITUTIONAL
+                    )
+                    prev_attending = person("is_full_time_student", ri_yr) | person(
+                        "medicaid_ltss_is_ssi_regularly_attending_student", prev_p
+                    )
+                    prev_elig = (
+                        (state == states.RI)
+                        & prev_in_scope
+                        & prev_attending
+                        & ri_stu_age_abd
+                    )
+                    prev_e = np.where(
+                        prev_elig,
+                        _ri_recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_qit_adjusted_earned_income", prev_p
+                                ),
+                                0,
+                            )
+                        ),
+                        0.0,
                     )
                     prev_ex = np.minimum(
                         np.minimum(stu_mo, prev_e),
@@ -742,9 +760,7 @@ class medicaid_ltss_financial_pathway(Variable):
             ri_aged_thr = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
             ri_bwe_elig = person("is_blind", ri_yr) & (
                 (person("age", ri_yr) < ri_aged_thr)
-                | person(
-                    "medicaid_ltss_received_disability_payments_before_age_65", period
-                )
+                | person("medicaid_ltss_received_blind_payments_before_age_65", period)
             )
             ri_bwe = np.where(
                 ri_bwe_elig,
@@ -766,17 +782,104 @@ class medicaid_ltss_financial_pathway(Variable):
                 0.0,
             )
             ri_ssi_ci = ri_unearned - ri_u_dis + ri_c_earned
-            ri_no_gross = (ri_earned == 0.0) & (ri_unearned_gross == 0.0)
-            ri_ssi_ci = np.where(
-                ri_no_gross,
-                np.maximum(pathway_income64 - ri_gen_excl, 0.0),
-                ri_ssi_ci,
+            ri_ov_t = person("medicaid_ltss_countable_income_override", period)
+            ri_ov_res_t = person(
+                "medicaid_ltss_countable_income_precision_residual", period
             )
+            ri_has_ov = ri_ov_t >= 0
+            ri_ov64 = _ri_with_res64(ri_ov_t, ri_ov_res_t)
+            ri_sim = getattr(person, "simulation", None)
+            ri_bn = getattr(ri_sim, "branch_name", "default")
+            ri_countable_h = (
+                person.get_holder("medicaid_ltss_countable_income")
+                if ri_sim is not None
+                else None
+            )
+            ri_ind_h = (
+                person.get_holder("medicaid_ltss_individual_countable_income")
+                if ri_sim is not None
+                else None
+            )
+            ri_direct_holder_override = (
+                ri_countable_h is not None
+                and period
+                in (
+                    set(ri_countable_h.get_input_periods(branch_name=ri_bn))
+                    & set(ri_countable_h.get_known_periods(branch_name=ri_bn))
+                )
+            ) or (
+                ri_ind_h is not None
+                and period
+                in (
+                    set(ri_ind_h.get_input_periods(branch_name=ri_bn))
+                    & set(ri_ind_h.get_known_periods(branch_name=ri_bn))
+                )
+            )
+            ri_no_gross = (ri_earned == 0.0) & (ri_unearned_gross == 0.0)
+            if np.any(ri_has_ov):
+                ri_ssi_ci = np.where(
+                    ri_has_ov,
+                    np.maximum(ri_ov64 - ri_gen_excl, 0.0),
+                    ri_ssi_ci,
+                )
+            elif ri_direct_holder_override:
+                ri_ssi_ci = np.where(
+                    ri_no_gross & (pathway_income64 > 0.0),
+                    np.maximum(pathway_income64 - ri_gen_excl, 0.0),
+                    ri_ssi_ci,
+                )
+            else:
+                ri_ssi_ci = np.where(
+                    ri_no_gross,
+                    np.maximum(pathway_income64 - ri_gen_excl, 0.0),
+                    ri_ssi_ci,
+                )
             ri_mn_below_floor = (state == states.RI) & (
                 np.round(ri_ssi_ci, 6) <= np.round(special_limit64, 6)
             )
-        mn_special_income = medically_needy_modeled_setting & (
-            np.round(pathway_income64, 9) <= np.round(special_limit64, 9)
+        # Rhode Island 210-RICR-50-00-6 § 6.4(C)(2)(a)-(c): the 300% SSI
+        # Special Income institutional pathway covers SSI-eligible beneficiaries,
+        # elders age 65+, and adults ages 19-64 ONLY when Medicare eligible or
+        # enrolled.
+        ri_19_64_special_barred = np.zeros_like(
+            medically_needy_modeled_setting, dtype=bool
+        )
+        if np.any(medically_needy_modeled_setting & (state == states.RI)):
+            ri_yr_sp = period.this_year
+            ri_age_sp = person("age", ri_yr_sp)
+            ri_sim_sp = getattr(person, "simulation", None)
+            ri_bn_sp = getattr(ri_sim_sp, "branch_name", "default")
+            ri_ssi_h = (
+                person.get_holder("ssi")
+                if ri_sim_sp is not None
+                and "ssi" in ri_sim_sp.tax_benefit_system.variables
+                else None
+            )
+            ri_ssi_explicit = ri_ssi_h is not None and ri_yr_sp in (
+                set(ri_ssi_h.get_input_periods(branch_name=ri_bn_sp))
+                & set(ri_ssi_h.get_known_periods(branch_name=ri_bn_sp))
+            )
+            ri_ssi_elig = (person("medicaid_ltss_ssi_income", period) > 0) | (
+                (person("ssi", ri_yr_sp) > 0) if ri_ssi_explicit else False
+            )
+            ri_medicare_ok = (
+                person(
+                    "ri_medicaid_ltss_has_medicare_eligibility_or_enrollment", period
+                )
+                | person("is_medicare_eligible", ri_yr_sp)
+                | person("medicare_enrolled", ri_yr_sp)
+            )
+            ri_19_64_special_barred = (
+                (state == states.RI)
+                & (ri_age_sp >= 19)
+                & (ri_age_sp < 65)
+                & ~ri_ssi_elig
+                & ~ri_medicare_ok
+            )
+        mn_special_income = (
+            medically_needy_modeled_setting
+            & ~ri_19_64_special_barred
+            & (np.round(pathway_income64, 9) <= np.round(special_limit64, 9))
         )
         mn_medically_needy = (
             medically_needy_modeled_setting
