@@ -5793,27 +5793,242 @@ def test_batch7_round20_regressions():
         br_res.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
     )
 
-    # 3 (P1 #3): Concurrent deletes in two threads do NOT suppress each other's invalidation.
+    # 3 (P1 #3): Concurrent deletes forced to overlap INSIDE _invalidate_ltss_sep_dependents
+    # do NOT suppress each other's invalidation (fails deterministically on a shared boolean,
+    # passes deterministically on ContextVar).
+    from policyengine_core.holders import Holder as _CoreHolder
+
     sims = [Simulation(situation=res_sit), Simulation(situation=res_sit)]
     for s in sims:
         assert not bool(
             s.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
         )
-    barrier = threading.Barrier(2)
+    entered_t1 = threading.Event()
+    release_t1 = threading.Event()
+    orig_get_known = _CoreHolder.get_known_periods
+    t1_id = [None]
     results = [None, None]
 
-    def _worker(idx):
-        barrier.wait()
-        sims[idx].delete_arrays("medicaid_ltss_individual_countable_resources", PERIOD)
-        results[idx] = bool(
-            sims[idx].calculate(
-                "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+    def _synced_get_known(self, *args, **kwargs):
+        if threading.get_ident() == t1_id[0] and not entered_t1.is_set():
+            entered_t1.set()
+            release_t1.wait(timeout=5.0)
+        return orig_get_known(self, *args, **kwargs)
+
+    _CoreHolder.get_known_periods = _synced_get_known
+    try:
+
+        def _worker0():
+            t1_id[0] = threading.get_ident()
+            sims[0].delete_arrays(
+                "medicaid_ltss_individual_countable_resources", PERIOD
+            )
+            results[0] = bool(
+                sims[0].calculate(
+                    "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+                )[0]
+            )
+
+        def _worker1():
+            assert entered_t1.wait(timeout=5.0)
+            sims[1].delete_arrays(
+                "medicaid_ltss_individual_countable_resources", PERIOD
+            )
+            release_t1.set()
+            results[1] = bool(
+                sims[1].calculate(
+                    "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+                )[0]
+            )
+
+        t0 = threading.Thread(target=_worker0)
+        t1 = threading.Thread(target=_worker1)
+        t0.start()
+        t1.start()
+        t0.join()
+        t1.join()
+    finally:
+        _CoreHolder.get_known_periods = orig_get_known
+    assert results == [True, True]
+
+
+def test_batch7_round21_regressions():
+    """Verify all 3 Batch 7 Round-21 P1 fixes."""
+    from policyengine_core.periods import MONTH
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import Person
+
+    # 1 (P1 #1): Iowa spouses who separated in a prior month (explicit separation=False)
+    # and simultaneously enter different facilities in July budget individually per
+    # IA-25-0031 § C.1.a & 42 CFR § 435.602, while omitted separation defaults to entry-month UNMODELED.
+    ia_prior_sep = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 497.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_800.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_is_month_of_marital_separation": {PERIOD: False},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 400.0},
+                    "medicaid_ltss_individual_countable_resources": {PERIOD: 1_400.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a", "b"]}},
+            "households": {"h1": {"members": ["a", "b"], "state_code": {YEAR: "IA"}}},
+        }
+    )
+    assert list(
+        ia_prior_sep.calculate(
+            "medicaid_ltss_financial_pathway", PERIOD
+        ).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+    assert list(
+        ia_prior_sep.calculate(
+            "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+        ).astype(bool)
+    ) == [True, True]
+
+    # 2 (P1 #2a): Deleting CO LTCI input invalidates co_medicaid_ltss_excluded_ltci_income.
+    co_sim = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_100.0},
+                    "medicaid_ltss_long_term_care_insurance_income": {PERIOD: 200.0},
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "CO"}}},
+        }
+    )
+    assert bool(co_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is True
+    co_sim.delete_arrays("medicaid_ltss_long_term_care_insurance_income", PERIOD)
+    assert (
+        float(co_sim.calculate("medicaid_ltss_countable_income", PERIOD)[0]) == 3_100.0
+    )
+    assert (
+        bool(co_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]) is False
+    )
+
+    # 2 (P1 #2b): Deleting admission invalidates a reformed separation variable derived from admission.
+    class _NvSepFromAdmReform(Reform):
+        def apply(self):
+            class medicaid_ltss_is_month_of_marital_separation(Variable):
+                value_type = bool
+                entity = Person
+                definition_period = MONTH
+                label = "Derived separation from admission"
+                default_value = False
+
+                def formula(person, period, parameters):
+                    return person(
+                        "medicaid_ltss_is_month_of_institutional_admission", period
+                    )
+
+            self.replace_variable(medicaid_ltss_is_month_of_marital_separation)
+
+    nv_sim = Simulation(
+        reform=_NvSepFromAdmReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_500.0},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_is_month_of_institutional_admission": {PERIOD: True},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_500.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a", "b"]}},
+            "households": {"h1": {"members": ["a", "b"], "state_code": {YEAR: "NV"}}},
+        },
+    )
+    assert list(
+        nv_sim.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["UNMODELED", "UNMODELED"]
+    nv_sim.delete_arrays("medicaid_ltss_is_month_of_institutional_admission", PERIOD)
+    assert list(
+        nv_sim.calculate("medicaid_ltss_financial_pathway", PERIOD).decode_to_str()
+    ) == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+    # 3 (P1 #3): Deleting a July IA resource input clears warmed August carry-forward caches too.
+    ia_aug = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 1_500.0,
+                        "2026-08": 1_500.0,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-07": 3_000.0
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "IA"}}},
+        }
+    )
+    assert (
+        bool(
+            ia_aug.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
             )[0]
         )
-
-    threads = [threading.Thread(target=_worker, args=(i,)) for i in range(2)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
-    assert results == [True, True]
+        is False
+    )
+    ia_aug.delete_arrays("medicaid_ltss_individual_countable_resources", "2026-07")
+    assert (
+        float(ia_aug.calculate("medicaid_ltss_countable_resources", "2026-08")[0])
+        == 0.0
+    )
+    assert (
+        bool(
+            ia_aug.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
+            )[0]
+        )
+        is True
+    )

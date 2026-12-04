@@ -2016,7 +2016,7 @@
         UNMODELED,
       ]
 
-- name: "Case 33, Batch 7 Round-20 Iowa entry-month couple resource combination fails closed for BOTH same-facility and different-facility simultaneous admissions (441 IAC 75.82(4)(d)), while post-entry-month separate-room and different-facility couples budget individually under SPECIAL_INCOME."
+- name: "Case 33, Batch 7 Round-21 Iowa entry-month couple resource combination fails closed for simultaneous admissions of cohabiting spouses in different facilities (441 IAC 75.82(4)(d)), while spouses explicitly separated in an earlier month (IA-25-0031 § C.1.a & 42 CFR § 435.602) and post-entry-month couples budget individually under SPECIAL_INCOME."
   period: 2026-07
   input:
     people:
@@ -2103,12 +2103,12 @@
   output:
     medicaid_ltss_financial_pathway:
       [
-        UNMODELED,
-        UNMODELED,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
         SPECIAL_INCOME,
         SPECIAL_INCOME,
         UNMODELED,
         UNMODELED,
       ]
     is_medicaid_ltss_financial_threshold_eligible:
-      [false, false, true, true, false, false]
+      [true, true, true, true, false, false]

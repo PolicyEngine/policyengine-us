@@ -21134,3 +21134,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute (42 U.S.C. section 1396b(f)(4)(C)) and codified regulation (20 CFR section 416.1103(a)(5) & 441 IAC 75.80(1) incorporating SSA POMS SI 00815.050 D.2.c.1) govern over uncodified manual exceptions. Only qualifying medical reimbursements or restricted prospective medical payments under 20 CFR section 416.1103(a)(5) are reported in ia_medicaid_ltss_qualifying_ltci_reimbursements (nongovernmental social-service cash under 20 CFR section 416.1103(b)(3) belongs in medicaid_ltss_excluded_non_income); flat-rate per-diem benefits paid without regard to actual charges remain countable.
+- id: us-ia:medicaid-ltss-entry-month-different-facility-couple
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When married spouses living together are simultaneously admitted to different nursing facilities in the same calendar month, does Iowa combine both spouses' resources against the $3,000 couple limit in the month of entry under 441 IAC 75.82(4)(d) (while exempting spouses who already separated in a prior month under IA-25-0031 section C.1.a and 42 CFR section 435.602), or treat them as single individuals even in the month of entry under Iowa HHS Employees' Manual Title 8 Ch. I p. 17?
+  sources:
+  - kind: statute
+    citation: Iowa Admin. Code r. 441-75.82(4)(d) (Spouses institutionalized and living apart — month of entry resource combination) and Approved Iowa State Plan Amendment IA-25-0031 section C.1.a / 42 CFR section 435.602
+    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+  - kind: manual
+    citation: Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 17 (PDF p. 20, When Both Spouses Are in an Institution)
+    url: https://hhs.iowa.gov/media/4015/download#page=20
+  readings:
+    statute: 441 IAC 75.82(4)(d) mandates that partners in a marriage who are both institutionalized, although not residing in the same room of the institution, are treated as individuals effective the month after they cease living together, and that in the month of entry into a medical institution all resources of both spouses will be combined and subject to the $3,000 married-couple resource limit (whereas spouses who already permanently separated in an earlier month are budgeted individually under IA-25-0031 section C.1.a and 42 CFR section 435.602).
+    other: Iowa HHS Employees' Manual Title 8 Ch. I p. 17 states without an entry-month qualification that when both spouses are institutionalized and living in different facilities, each is treated as a single individual without counting the other spouse's income or resources.
+  example: Married spouses living together who enter different Iowa nursing facilities in July with $1,800 and $1,400 in countable resources ($3,200 combined > $3,000) have combined entry-month couple resources under 441 IAC 75.82(4)(d) (failing closed as UNMODELED in this individual-budget screen), whereas spouses who explicitly separated in June (medicaid_ltss_is_month_of_marital_separation=False in July) or are tested in August (post-entry) budget individually and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Codified 441 IAC 75.82(4)(d) governs over the unqualified manual statement in Iowa HHS Employees' Manual Title 8 Ch. I p. 17 for entry-month simultaneous admissions of cohabiting spouses, while explicit prior-month marital separation (IA-25-0031 section C.1.a & 42 CFR section 435.602) and post-entry months route to individual SPECIAL_INCOME budgeting.

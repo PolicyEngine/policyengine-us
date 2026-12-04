@@ -118,10 +118,15 @@ class medicaid_ltss_financial_pathway(Variable):
         "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed), "
         "Iowa aged, blind, or disabled NF residents aged 21+ (441 IAC "
         "75.6(4)(b) and Iowa Code § 633C.3; under-21, ICF/IID, specialized "
-        "NF care, same-room couples, and same-facility admission/separation-month "
-        "dual-institutional couples fail closed, while different-facility "
-        "spouses budget individually per Iowa HHS Employees' Manual Title 8 "
-        "Ch. I p. 17), Nevada aged, blind, or disabled NF/ICF-IID "
+        "NF care, same-room couples, and entry/separation-month "
+        "dual-institutional couples in same or different facilities fail "
+        "closed under 441 IAC 75.82(4)(d) — ruling over Iowa HHS Employees' "
+        "Manual Title 8 Ch. I p. 17 per "
+        "us-ia:medicaid-ltss-entry-month-different-facility-couple — while "
+        "post-entry spouses in separate rooms or different facilities and "
+        "spouses explicitly separated in a prior month under IA-25-0031 "
+        "§ C.1.a and 42 CFR § 435.602 budget individually), Nevada aged, "
+        "blind, or disabled NF/ICF-IID "
         "residents (NV MAM F-110.1 and E-245.2.1; entry-month unmarried "
         "minors through their 18th-birthday attainment month fail closed), "
         "and South Carolina aged, blind, or disabled NF and qualifying "
@@ -313,7 +318,6 @@ class medicaid_ltss_financial_pathway(Variable):
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
                     | couple_in_separation_month
-                    | person.marital_unit.all(is_admission_month)
                 )
             )
             | (

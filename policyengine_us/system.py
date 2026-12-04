@@ -695,12 +695,45 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         get_vis = getattr(simulation, "_get_visible_branch_names", None)
         visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
         _fast_cache = getattr(simulation, "_fast_cache", None)
-        for dep_var in _LTSS_SEP_INVALIDATION_VARS:
-            if (
-                dep_var == exclude_var
-                or dep_var not in simulation.tax_benefit_system.variables
-            ):
-                continue
+        # Clear carried-over non-input arrays for later months on exclude_var
+        # itself (e.g., deleting July resources after August carried forward).
+        if (
+            exclude_var is not None
+            and period_obj is not None
+            and exclude_var in simulation.tax_benefit_system.variables
+        ):
+            self_h = simulation.get_holder(exclude_var)
+            if self_h is not None:
+                self_inputs = set(self_h.get_input_periods(branch_name=branch_name))
+                if isinstance(_fast_cache, dict):
+                    for k in [
+                        ck
+                        for ck in list(_fast_cache.keys())
+                        if isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and ck[0] == exclude_var
+                        and ck[1] not in self_inputs
+                        and ck[1].start > period_obj.start
+                    ]:
+                        _fast_cache.pop(k, None)
+                for vis_branch in visible_branches:
+                    vis_self_in = set(self_h.get_input_periods(branch_name=vis_branch))
+                    for kp in [
+                        p_k
+                        for p_k in list(
+                            self_h.get_known_periods(branch_name=vis_branch)
+                        )
+                        if p_k not in vis_self_in and p_k.start > period_obj.start
+                    ]:
+                        self_h.delete_arrays(kp, branch_name=vis_branch)
+        dep_vars = [
+            v_name
+            for v_name in simulation.tax_benefit_system.variables
+            if "medicaid_ltss" in v_name
+            and v_name != exclude_var
+            and not v_name.endswith("_explicit_marker")
+        ]
+        for dep_var in dep_vars:
             holder = simulation.get_holder(dep_var)
             if holder is None:
                 continue
@@ -713,13 +746,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                     and len(ck) >= 2
                     and ck[0] == dep_var
                     and ck[1] not in input_periods
-                    and (
-                        period_obj is None
-                        or (
-                            ck[1].start <= period_obj.stop
-                            and period_obj.start <= ck[1].stop
-                        )
-                    )
+                    and (period_obj is None or ck[1].stop >= period_obj.start)
                 ]:
                     _fast_cache.pop(k, None)
             for vis_branch in visible_branches:
@@ -728,10 +755,7 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                     kp
                     for kp in list(holder.get_known_periods(branch_name=vis_branch))
                     if kp not in vis_inputs
-                    and (
-                        period_obj is None
-                        or (kp.start <= period_obj.stop and period_obj.start <= kp.stop)
-                    )
+                    and (period_obj is None or kp.stop >= period_obj.start)
                 ]
                 if not to_delete:
                     continue
