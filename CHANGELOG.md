@@ -1,3 +1,10 @@
+## [2.166.14] - 2026-12-04
+
+### Changed
+
+- Move the labor supply response weekly hours variables and their tests into the labor_supply_response folders, one variable per file.
+
+
 ## [2.166.13] - 2026-12-04
 
 ### Changed
