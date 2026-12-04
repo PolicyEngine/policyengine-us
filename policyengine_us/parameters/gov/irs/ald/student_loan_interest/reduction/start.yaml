@@ -1,10 +1,10 @@
-description: IRS allows for a student loan interest deduction of this amount, based on filing status.
+description: IRS begins to phase out the student loan interest deduction for filers with modified adjusted gross income above this amount, based on filing status.
 
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: year
-  label: Student loan interest deduction amount
+  label: Student loan interest deduction phase-out start
   breakdown:
     - filing_status
   reference:
@@ -26,10 +26,52 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=20
     - title: 2024 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-23-34.pdf#page=16
+    - title: 2003 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-02-70.pdf#page=14
+    - title: 2004 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-03-85.pdf#page=11
+    - title: 2005 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-04-71.pdf#page=11
+    - title: 2006 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-05-70.pdf#page=14
+    - title: 2007 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-06-53.pdf#page=16
+    - title: 2008 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-07-66.pdf#page=16
+    - title: 2009 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-08-66.pdf#page=16
+    - title: 2010 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-09-50.pdf#page=17
+    - title: 2011 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-11-12.pdf#page=8
+    - title: 2012 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-11-52.pdf#page=16
+    - title: 2013 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-13-15.pdf#page=11
+    - title: 2014 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-13-35.pdf#page=17
+    - title: 2015 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=17
+    - title: 2016 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=18
+    - title: 2017 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-16-55.pdf#page=20
+    - title: 2018 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-17-58.pdf#page=18
 
+# Section 221(f)(1) indexes these amounts for taxable years after 2002. The
+# IRS kept them at the 2002 amounts in 2003 and 2004. Rev. Proc. 2018-18 did
+# not change the 2018 amounts in section 3.28 of Rev. Proc. 2017-58.
 JOINT:
   values:
     2002-01-01: 100_000
+    2005-01-01: 105_000
+    2007-01-01: 110_000
+    2008-01-01: 115_000
+    2009-01-01: 120_000
+    2012-01-01: 125_000
+    2014-01-01: 130_000
+    2017-01-01: 135_000
     2019-01-01: 140_000
     2022-01-01: 145_000
     2023-01-01: 155_000
@@ -46,6 +88,9 @@ JOINT:
 SINGLE:
   values:
     2002-01-01: 50_000
+    2007-01-01: 55_000
+    2009-01-01: 60_000
+    2014-01-01: 65_000
     2019-01-01: 70_000
     2023-01-01: 75_000
     2024-01-01: 80_000
@@ -64,6 +109,9 @@ SEPARATE:
 HEAD_OF_HOUSEHOLD:
   values:
     2002-01-01: 50_000
+    2007-01-01: 55_000
+    2009-01-01: 60_000
+    2014-01-01: 65_000
     2019-01-01: 70_000
     2023-01-01: 75_000
     2024-01-01: 80_000
@@ -79,6 +127,9 @@ HEAD_OF_HOUSEHOLD:
 SURVIVING_SPOUSE:
   values:
     2002-01-01: 50_000
+    2007-01-01: 55_000
+    2009-01-01: 60_000
+    2014-01-01: 65_000
     2019-01-01: 70_000
     2023-01-01: 75_000
     2024-01-01: 80_000
