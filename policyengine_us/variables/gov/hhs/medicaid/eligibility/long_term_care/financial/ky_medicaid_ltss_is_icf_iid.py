@@ -12,9 +12,12 @@ class ky_medicaid_ltss_is_icf_iid(Variable):
         "Intermediate Care Facility for Individuals with Intellectual "
         "Disabilities (ICF/IID) coverage rather than nursing-facility care. "
         "Under 907 KAR 20:005 section 1(3)(c)3, Kentucky compares ICF/IID "
-        "income against the cost of care rather than the 300% special income "
-        "limit; when true, medicaid_ltss_financial_pathway fails closed to "
-        "UNMODELED. Defaults to false each month."
+        "income against the cost of care when gross income exceeds 300% of "
+        "the SSI benefit amount rather than capping eligibility at the 300% "
+        "special income limit; because the cost-of-care pathway is unmodeled, "
+        "medicaid_ltss_financial_pathway conservatively fails closed to "
+        "UNMODELED for all flagged ICF/IID applicants. Defaults to false "
+        "each month."
     )
     reference = "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/"
 

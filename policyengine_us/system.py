@@ -613,6 +613,36 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            p_obj = pe_periods.period(period)
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, p_obj)}
+            except Exception:
+                pass
+            if variable_name == "medicaid_ltss_csra":
+                if getattr(self, "parent_branch", None) is not None:
+                    self._drop_values_that_may_depend_on(variable_name, p_obj)
+                else:
+                    for dep in (
+                        "medicaid_ltss_csra_resource_eligible",
+                        "is_medicaid_ltss_financial_threshold_eligible",
+                    ):
+                        dep_h = self.get_holder(dep)
+                        if dep_h is not None:
+                            dep_h.delete_arrays(p_obj)
 
 
 def _download_or_explain(dataset_str, download):
@@ -843,6 +873,36 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        super().set_input(variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            p_obj = pe_periods.period(period)
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, p_obj)}
+            except Exception:
+                pass
+            if variable_name == "medicaid_ltss_csra":
+                if getattr(self, "parent_branch", None) is not None:
+                    self._drop_values_that_may_depend_on(variable_name, p_obj)
+                else:
+                    for dep in (
+                        "medicaid_ltss_csra_resource_eligible",
+                        "is_medicaid_ltss_financial_threshold_eligible",
+                    ):
+                        dep_h = self.get_holder(dep)
+                        if dep_h is not None:
+                            dep_h.delete_arrays(p_obj)
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

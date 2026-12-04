@@ -111,7 +111,10 @@ class medicaid_ltss_financial_pathway(Variable):
         "separation-month minors < 18 under OAC 317:35-9-65 / 317:35-7-36 "
         "fail closed), Kentucky aged, blind, or disabled NF and acute-care "
         "hospital >= 30-day residents (907 KAR 20:005 § 1(3)(c)1; ICF/IID via "
-        "ky_medicaid_ltss_is_icf_iid, dual-institutional couples, and "
+        "ky_medicaid_ltss_is_icf_iid—where § 1(3)(c)3 compares income against "
+        "cost of care when gross income exceeds 300% of SSI, so all flagged "
+        "ICF/IID applicants conservatively fail closed—dual-institutional "
+        "couples, and "
         "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
         "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
         "hospital stays and entry-month dual-institutional couples flagged "
@@ -265,9 +268,11 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("ky_medicaid_ltss_is_month_of_separation_from_parents", period)
         )
-        # 907 KAR 20:005 § 1(3)(c)3: Kentucky ICF/IID institutional income
-        # eligibility compares income against the cost of care rather than the
-        # 300% special income limit.
+        # 907 KAR 20:005 § 1(3)(c)3: when gross income exceeds 300% of SSI,
+        # Kentucky ICF/IID eligibility compares income against the cost of
+        # care; the screen conservatively fails closed to UNMODELED for all
+        # flagged ICF/IID applicants rather than partially modeling sub-300%
+        # ICF/IID cases.
         ky_unmodeled_icf_iid = (state == states.KY) & person(
             "ky_medicaid_ltss_is_icf_iid", period
         )

@@ -4253,59 +4253,104 @@ def test_batch5_reformed_csra_not_bypassed_by_exact_snapshot():
 
 
 def test_batch6_round8_per_person_direct_csra_override_isolation():
-    """Guard Batch 6 Round-8 P1: one household's direct medicaid_ltss_csra dollar
-    override (including an explicit $0 override) must not suppress an unrelated
-    household's medicaid_ltss_csra_cents allowance or financial eligibility."""
+    """Guard Batch 6 Round-8 & Round-9 P1: per-person isolation of direct
+    medicaid_ltss_csra dollar overrides (including explicit $0 vs monthly None,
+    both medicaid_ltss_csra_cents and exact snapshot cents, full-array
+    set_input() overrides, and branch isolation after drop_computed_arrays())."""
     for h1_csra, h1_elig in [(100_000, True), (0, False)]:
-        sim = Simulation(
-            situation={
-                "people": {
-                    "h1_applicant": {
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
-                        "medicaid_ltss_is_initial_eligibility_determination": {
-                            PERIOD: True
+        for h2_extra in (
+            {
+                "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                "medicaid_ltss_csra": {PERIOD: None},
+            },
+            {
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                    PERIOD: 18_000_000
+                },
+                "medicaid_ltss_csra": {PERIOD: None},
+            },
+        ):
+            sim = Simulation(
+                situation={
+                    "people": {
+                        "h1_applicant": {
+                            "is_ssi_aged_blind_disabled": {YEAR: True},
+                            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                            "medicaid_ltss_non_delaware_assistance_unit_size": {
+                                PERIOD: 1
+                            },
+                            "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                            "medicaid_ltss_is_initial_eligibility_determination": {
+                                PERIOD: True
+                            },
+                            "medicaid_ltss_csra": {PERIOD: h1_csra},
+                            "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                            "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                            "medicaid_ltss_community_spouse_countable_resources": {
+                                PERIOD: 90_000
+                            },
                         },
-                        "medicaid_ltss_csra": {PERIOD: h1_csra},
-                        "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
-                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
-                        "medicaid_ltss_community_spouse_countable_resources": {
-                            PERIOD: 100_000
+                        "h2_cents_only": {
+                            "is_ssi_aged_blind_disabled": {YEAR: True},
+                            "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                            "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                            "medicaid_ltss_non_delaware_assistance_unit_size": {
+                                PERIOD: 1
+                            },
+                            "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                            "medicaid_ltss_is_initial_eligibility_determination": {
+                                PERIOD: True
+                            },
+                            "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                            "medicaid_ltss_community_spouse_countable_resources": {
+                                PERIOD: 90_000
+                            },
+                            **h2_extra,
                         },
                     },
-                    "h2_cents_only": {
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
-                        "medicaid_ltss_is_initial_eligibility_determination": {
-                            PERIOD: True
-                        },
-                        "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
-                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
-                        "medicaid_ltss_community_spouse_countable_resources": {
-                            PERIOD: 90_000
+                    "marital_units": {
+                        "m1": {"members": ["h1_applicant"]},
+                        "m2": {"members": ["h2_cents_only"]},
+                    },
+                    "households": {
+                        "h1": {"members": ["h1_applicant"], "state_code": {YEAR: "OK"}},
+                        "h2": {
+                            "members": ["h2_cents_only"],
+                            "state_code": {YEAR: "OK"},
                         },
                     },
-                },
-                "marital_units": {
-                    "m1": {"members": ["h1_applicant"]},
-                    "m2": {"members": ["h2_cents_only"]},
-                },
-                "households": {
-                    "h1": {"members": ["h1_applicant"], "state_code": {YEAR: "OK"}},
-                    "h2": {"members": ["h2_cents_only"], "state_code": {YEAR: "OK"}},
-                },
-            }
-        )
-        assert list(sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
-            h1_elig,
-            True,
-        ]
-        assert list(
-            sim.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
-        ) == [h1_elig, True]
+                }
+            )
+            assert list(
+                sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+            ) == [h1_elig, True]
+            assert list(
+                sim.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+            ) == [h1_elig, True]
+
+            # Child branch set_input([101_000, 0]) applies explicit $0 to h2 on child only.
+            child = sim.get_branch("csra_override_child")
+            child.set_input("medicaid_ltss_csra", PERIOD, [101_000.0, 0.0])
+            assert list(
+                child.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+            ) == [True, False]
+            assert list(
+                child.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+            ) == [True, False]
+            # Unmodified sibling child branch must remain isolated from parent set_input.
+            sibling = sim.get_branch("csra_override_sibling")
+            assert list(
+                sibling.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+            ) == [h1_elig, True]
+            sim.set_input("medicaid_ltss_csra", PERIOD, [101_000.0, 0.0])
+            assert list(
+                sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+            ) == [True, False]
+            assert list(
+                sim.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+            ) == [True, False]
+            sibling.drop_computed_arrays()
+            assert list(
+                sibling.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+            ) == [h1_elig, True]
