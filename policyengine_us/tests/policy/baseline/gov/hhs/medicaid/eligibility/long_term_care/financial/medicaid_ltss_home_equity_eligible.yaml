@@ -1445,10 +1445,23 @@
         va_medicaid_ltss_home_tax_assessed_value: 752_001
         medicaid_ltss_home_encumbrances: 1.00
         medicaid_ltss_home_ownership_share: 1.0
+      va_high_enc_cent_over_fail:
+        # Round-6 P2 #1: $1,052,000 assessment - $299,999.99 ordinary encumbrance = $752,000.01 -> FAIL.
+        va_medicaid_ltss_home_tax_assessed_value: 1_052_000
+        medicaid_ltss_home_encumbrances: 299_999.99
+        medicaid_ltss_home_ownership_share: 1.0
     marital_units:
       m1: {members: [va_one_cent_over_fail]}
       m2: {members: [va_exact_cap_pass]}
+      m3: {members: [va_high_enc_cent_over_fail]}
     households:
-      h1: {members: [va_one_cent_over_fail, va_exact_cap_pass], state_code: {2026: VA}}
+      h1:
+        members:
+          [
+            va_one_cent_over_fail,
+            va_exact_cap_pass,
+            va_high_enc_cent_over_fail,
+          ]
+        state_code: {2026: VA}
   output:
-    medicaid_ltss_home_equity_eligible: [false, true]
+    medicaid_ltss_home_equity_eligible: [false, true, false]

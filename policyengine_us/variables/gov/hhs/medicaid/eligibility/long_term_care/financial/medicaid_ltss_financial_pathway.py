@@ -590,32 +590,56 @@ class medicaid_ltss_financial_pathway(Variable):
         special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
             np.float64
         )
-        # Virginia Families & Children institutional group (DMAS M1460.200 &
-        # M0330.501): non-ABD individuals under age 21 qualify in BOTH nursing
-        # facilities and ICF/IID (under 18 has no resource test; unmarried ages
-        # 18-20 have a $1,000 resource limit; married non-ABD ages 18-20 fail
-        # closed). Guard omitted-age fixtures with ((va_age > 0) | supplied).
+        # Virginia Families & Children institutional group (DMAS M1460.200,
+        # M0330.501, & M0310.105): non-ABD children under age 18 qualify in
+        # both NF and ICF/IID with no resource test; unmarried non-ABD
+        # individuals ages 18-20 qualify ONLY in an ICF/IID or qualifying
+        # foster care / adoption assistance (NOT ordinary NF on age alone)
+        # with a $1,000 resource limit. Under DMAS M0310.105, a person meets a
+        # maximum-age requirement through the end of their birthday month
+        # unless their birthday falls on the 1st of the month (with July 1
+        # assigned when only birth year is known).
         va_fc_under_21 = np.zeros_like(aged_blind_disabled, dtype=bool)
         if np.any(state == states.VA):
-            va_age = person("age", period.this_year)
             va_sim = getattr(person, "simulation", None)
             va_bn = getattr(va_sim, "branch_name", "default")
-            va_age_supplied = False
+            va_has_age_input = False
+            va_has_by_input = False
             if va_sim is not None:
-                for va_vname in ("age", "birth_year"):
-                    if va_vname in va_sim.tax_benefit_system.variables:
-                        va_h = person.get_holder(va_vname)
-                        if va_h is not None and bool(
-                            va_h.get_input_periods(branch_name=va_bn)
-                        ):
-                            va_age_supplied = True
-                            break
-            va_valid_age = (va_age > 0) | va_age_supplied
+                age_h = person.get_holder("age")
+                va_has_age_input = age_h is not None and bool(
+                    age_h.get_input_periods(branch_name=va_bn)
+                )
+                if "birth_year" in va_sim.tax_benefit_system.variables:
+                    by_h = person.get_holder("birth_year")
+                    va_has_by_input = by_h is not None and bool(
+                        by_h.get_input_periods(branch_name=va_bn)
+                    )
+            va_age = person("age", period.this_year)
+            if va_has_by_input and not va_has_age_input:
+                va_age = period.start.year - person("birth_year", period.this_year)
+            va_valid_age = (va_age > 0) | va_has_age_input | va_has_by_input
+            va_bm = person("social_security_birth_month", period.this_year)
+            va_bd = person("social_security_birth_day", period.this_year)
+            va_has_bm = (va_bm > 0) | (va_has_by_input and not va_has_age_input)
+            va_eff_bm = np.where(va_bm > 0, va_bm, 7)
+            va_eff_bd = np.where(va_bm > 0, np.where(va_bd > 0, va_bd, 2), 1)
+            cur_m = period.start.month
+            va_before_age_out = (cur_m < va_eff_bm) | (
+                (cur_m == va_eff_bm) & (va_eff_bd > 1)
+            )
+            va_eff_age = np.where(va_has_bm & va_before_age_out, va_age - 1, va_age)
+            va_18_to_20_category = person("va_medicaid_ltss_is_icf_iid", period) | (
+                person("va_medicaid_ltss_is_qualifying_foster_care_18_to_20", period)
+            )
             va_fc_under_21 = (
                 (state == states.VA)
                 & va_valid_age
-                & (va_age < 21)
-                & ((va_age < 18) | (person.marital_unit.nb_persons() == 1))
+                & (va_eff_age < 21)
+                & (
+                    (va_eff_age < 18)
+                    | ((person.marital_unit.nb_persons() == 1) & va_18_to_20_category)
+                )
             )
         medically_needy_modeled_setting = (
             (aged_blind_disabled | va_fc_under_21)

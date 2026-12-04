@@ -74,3 +74,15 @@ VERBATIM CAPTURE: Wyo. Stat. § 42-4-106(d) (https://www.wyoleg.gov/statutes/com
 VERBATIM CAPTURE: WY State Plan Attachment 2.6-A Supplement 1, Page 6a (https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=7)
 SPECIAL INCOME LEVEL INCOME STANDARDS 435.231
 Aged, blind, and disabled individuals requiring the service of medical institutions and eligible for medical assistance if their income is less than 300 percent of the SSI payment level and if they meet all other requirements established by the Supplemental Security Income program as specified in 42 CFR 435.1005.
+
+---
+VERBATIM CAPTURE: Wyoming Medicaid State Plan Section 2 (https://health.wyo.gov/wp-content/uploads/2025/03/2-State-Plan-Section-2-Printable-PDF.pdf) & 42 U.S.C. § 1396a(a)(10)(A)(ii)(VII)
+5. Individuals who would be eligible for Medicaid under the plan if they were in a medical institution, who are terminally ill, and who receive hospice care in accordance with a voluntary election described in section 1905(o) of the Act. [X] The State covers all individuals as described above.
+
+---
+VERBATIM CAPTURE: Wyoming Medicaid EOM POL M1001C Hospice Care (Eff. June 1, 2022; https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001c-hospice-care)
+1. Applicants Must Meet Basic Eligibility Factors Refer to Section M600 for a description of all basic eligibility factors.
+2. Applicants Must Elect Hospice Care And Have Physician Verification Applicants seeking hospice care must have a physician's statement with a medical prognosis indicating a life expectancy of six months or less and complete an Election Statement with a Hospice provider.
+3. Applicants Must Meet 30-Day Requirement Applicants must meet a 30-day requirement by any of the following: Completing 30 days of institutionalization immediately prior to the Hospice election. Completing an election statement 30 days prior to authorization of benefits with a particular Hospice. Not completing the 30-day requirement because of death. Verified as SSI eligible. Receive Home and Community Based Waiver Services immediately prior to Hospice election.
+8. Clients May Continue Receiving Hospice If Entering Nursing Home Clients on the Hospice program who enter a nursing home should remain on the Hospice program and will not have a patient contribution.
+Reference: Defining Group: 20CFR 435 Subpart F Social Security Act § 1902(a)(10)(A)(ii)(vii) Income: 42CFR 435 Subpart K Resources: 42CFR 435 Subpart K

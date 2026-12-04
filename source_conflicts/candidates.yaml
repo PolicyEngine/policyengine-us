@@ -21391,3 +21391,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute/regulation-first rule (42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1124(c)(2)) governs over more restrictive state code text in 55 Pa. Code section 181.131(b)(2); wholly state- or locally-funded needs-based assistance is excluded in full in PA MNO spenddown budgeting.
+- id: us-wy:medicaid-ltss-hospice-abd-requirement
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Wyoming's 300% Special Income institutional hospice pathway, must a hospice applicant independently satisfy an institutional Medicaid covered-group categorical requirement (such as aged, blind, or disabled under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2), or does Wyoming EOM POL M1001C waive the aged/blind/disabled factor for non-ABD hospice applicants?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: plan
+    citation: Wyoming Medicaid State Plan Section 2, Item 5 (1902(a)(10)(A)(ii)(VII) Hospice Group)
+    url: https://health.wyo.gov/wp-content/uploads/2025/03/2-State-Plan-Section-2-Printable-PDF.pdf
+  - kind: manual
+    citation: Wyoming Medicaid Eligibility Online Manual (EOM) POL M1001C Hospice Care (eff. June 1, 2022)
+    url: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001c-hospice-care
+  readings:
+    statute: 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2 cover terminally ill individuals electing hospice only if they "would be eligible for Medicaid under the plan if they were in a medical institution," requiring an independent institutional categorical eligibility basis (e.g. ABD under the 300% special-income group).
+    other: Wyoming EOM POL M1001C lists hospice requirements without requiring aged, blind, or disabled status as a separate eligibility factor, implying a standalone non-ABD hospice category.
+  example: A 50-year-old non-ABD Wyoming institutional hospice applicant with $2,500 monthly income fails closed as UNMODELED in the ABD institutional screen under 42 U.S.C. section 1396a(a)(10)(A)(ii)(VII) and Wyoming State Plan Section 2, versus qualifying for the 300% special-income hospice group under a standalone non-ABD reading of EOM POL M1001C.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11780
+  state: ruled
+  note: Federal statute and approved State Plan govern over manual omission of the ABD categorical requirement; non-ABD Wyoming hospice applicants fail closed as UNMODELED in this ABD institutional screen.

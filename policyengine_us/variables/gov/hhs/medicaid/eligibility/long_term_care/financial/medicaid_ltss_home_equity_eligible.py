@@ -182,6 +182,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             ),
         )
         home_market_value = person("medicaid_ltss_home_market_value", period)
+        home_market_res = person(
+            "medicaid_ltss_home_market_value_precision_residual", period
+        )
         va_tax_assessed = person("va_medicaid_ltss_home_tax_assessed_value", period)
         va_tax_res = person(
             "va_medicaid_ltss_home_tax_assessed_value_precision_residual", period
@@ -190,10 +193,23 @@ class medicaid_ltss_home_equity_eligible(Variable):
         home_value = where(use_va_tax, va_tax_assessed, home_market_value)
         home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
+        encumbrances_res = person(
+            "medicaid_ltss_home_encumbrances_precision_residual", period
+        )
         encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
         has_hv_cents = (home_value_cents >= 0) & ~use_va_tax
         has_enc_cents = encumbrances_cents >= 0
         has_va_tax_res = use_va_tax & (va_tax_res != 0)
+        is_b8_precision_state = (
+            (state == states.WY) | (state == states.VA) | (state == states.PA)
+        )
+        has_hv_res = (
+            is_b8_precision_state
+            & (~use_va_tax)
+            & (~has_hv_cents)
+            & (home_market_res != 0)
+        )
+        has_enc_res = is_b8_precision_state & (~has_enc_cents) & (encumbrances_res != 0)
         ownership_share = person("medicaid_ltss_home_ownership_share", period)
         share_num = person("medicaid_ltss_home_ownership_share_numerator", period)
         share_den = person("medicaid_ltss_home_ownership_share_denominator", period)
@@ -254,15 +270,21 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | has_hv_cents
             | has_enc_cents
             | use_va_tax
+            | has_hv_res
+            | has_enc_res
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
 
             within_limit = np.array(within_limit, dtype=bool, copy=True)
             hv_arr = np.asarray(home_value, dtype=np.float32)
+            hv_res_arr = np.asarray(home_market_res, dtype=np.float32)
+            has_hv_res_arr = np.asarray(has_hv_res, dtype=bool)
             va_tax_res_arr = np.asarray(va_tax_res, dtype=np.float32)
             has_va_tax_res_arr = np.asarray(has_va_tax_res, dtype=bool)
             enc_arr = np.asarray(encumbrances, dtype=np.float32)
+            enc_res_arr = np.asarray(encumbrances_res, dtype=np.float32)
+            has_enc_res_arr = np.asarray(has_enc_res, dtype=bool)
             share_num_arr = np.asarray(share_num, dtype=np.int64)
             share_den_arr = np.asarray(share_den, dtype=np.int64)
             own_arr = np.asarray(ownership_share, dtype=np.float32)
@@ -341,13 +363,23 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             f"{float(hv_arr[idx]) + float(va_tax_res_arr[idx]):.2f}"
                         )
                         if has_va_tax_res_arr[idx]
-                        else _currency_to_exact_fraction(hv_arr[idx])
+                        else (
+                            Fraction(
+                                f"{float(hv_arr[idx]) + float(hv_res_arr[idx]):.2f}"
+                            )
+                            if has_hv_res_arr[idx]
+                            else _currency_to_exact_fraction(hv_arr[idx])
+                        )
                     )
                 )
                 enc_frac = (
                     Fraction(int(enc_cents_arr[idx]), 100)
                     if has_enc_cents_arr[idx]
-                    else _currency_to_exact_fraction(enc_arr[idx])
+                    else (
+                        Fraction(f"{float(enc_arr[idx]) + float(enc_res_arr[idx]):.2f}")
+                        if has_enc_res_arr[idx]
+                        else _currency_to_exact_fraction(enc_arr[idx])
+                    )
                 )
                 net_frac = max(hv_frac - enc_frac, Fraction(0, 1))
                 limit_frac = Fraction(str(lim_val))

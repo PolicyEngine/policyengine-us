@@ -108,11 +108,61 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
             return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
 
-        income = _recover_cents(
-            max_(person("medicaid_ltss_gross_unearned_income", period), 0)
+        gross_raw = max_(person("medicaid_ltss_gross_unearned_income", period), 0)
+        income = _recover_cents(gross_raw)
+        rep_res = np.asarray(
+            person(
+                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
         )
-        raw_deposits = _recover_cents(
-            max_(person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0)
+        ov_u = person("medicaid_ltss_gross_unearned_income_override", period)
+        ov_res = np.asarray(
+            person(
+                "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        rep_u = person("medicaid_ltss_reported_gross_unearned_income", period)
+        gross_f32 = np.asarray(gross_raw, dtype=np.float32)
+        use_ov_res = (
+            (ov_u >= 0)
+            & (ov_res != 0)
+            & (gross_f32 == np.asarray(ov_u, dtype=np.float32))
+        )
+        use_rep_res = (
+            (ov_u < 0)
+            & (rep_res != 0)
+            & (gross_f32 == np.asarray(rep_u, dtype=np.float32))
+        )
+        income_res = np.where(use_ov_res, ov_res, np.where(use_rep_res, rep_res, 0.0))
+        income = np.where(
+            income_res != 0.0,
+            np.maximum(
+                gross_f32.astype(np.float64) + income_res.astype(np.float64), 0.0
+            ),
+            income,
+        )
+        raw_dep_val = max_(
+            person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0
+        )
+        dep_res = np.asarray(
+            person(
+                "medicaid_ltss_unearned_income_deposited_to_qit_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        raw_deposits = np.where(
+            dep_res != 0.0,
+            np.maximum(
+                np.asarray(raw_dep_val, dtype=np.float32).astype(np.float64)
+                + dep_res.astype(np.float64),
+                0.0,
+            ),
+            _recover_cents(raw_dep_val),
         )
         exempt_deposits = _recover_cents(
             max_(

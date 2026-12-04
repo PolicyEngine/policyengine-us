@@ -32,8 +32,12 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
         blind = person("is_blind", period.this_year)
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         below_aged_threshold = person("age", period.this_year) < aged_threshold
+        state = person.household("state_code", period)
         qualifying_prior_receipt = person(
             "medicaid_ltss_received_disability_payments_before_age_65", period
+        ) | (
+            (state == state.possible_values.PA)
+            & person("pa_medicaid_ltss_prior_disability_medicaid_before_age_65", period)
         )
         eligible = disabled & ~blind & (below_aged_threshold | qualifying_prior_receipt)
         expenses = max_(

@@ -1842,7 +1842,7 @@
       ]
 
 
-- name: Case 34, Round-2/3 WY admission-month minor (including turning-18 month), WY non-ABD hospice standalone category, VA ICF/IID medically needy exclusion (12VAC30-10-150), and VA direct countable_income override isolated from WY.
+- name: Case 34, Round-2/3 WY admission-month minor (including turning-18 month), WY non-ABD hospice fails closed as UNMODELED (us-wy:medicaid-ltss-hospice-abd-requirement), VA ICF/IID medically needy exclusion (12VAC30-10-150), and VA direct countable_income override isolated from WY.
   period: 2026-07
   input:
     people:
@@ -1951,47 +1951,105 @@
     is_medicaid_ltss_income_eligible:
       [false, false, true, false, true, false, true, false]
 
-- name: Case 35, Round-5 Virginia Families & Children under-21 non-ABD residents qualify for 300% SPECIAL_INCOME in both NF and ICF/IID (DMAS M1460.200) while over-cap or age-21+ non-ABD remains UNMODELED.
-  period: 2026-07
+- name: "Case 35, Round-5/6 Virginia Families & Children under-21 non-ABD institutional rules (DMAS M0330.501 & M0310.105: under-18 in NF/ICF, ages 18-20 require ICF/IID or qualifying foster care — ordinary NF fails closed as UNMODELED — and birthday-month rule keeps Aug 15 21st birthday eligible in August and UNMODELED in September)."
   input:
     people:
       va_u18_nf_si:
         age: {2026: 17}
         is_ssi_aged_blind_disabled: {2026: false}
-        medicaid_ltss_setting: INSTITUTIONAL
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
       va_u21_icf_si:
         age: {2026: 19}
         is_ssi_aged_blind_disabled: {2026: false}
-        medicaid_ltss_setting: INSTITUTIONAL
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        va_medicaid_ltss_is_icf_iid: true
-        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_19_ordinary_nf_unmodeled:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_19_foster_care_si:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_qualifying_foster_care_18_to_20: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_turns21_aug15_icf:
+        age: {2026: 21}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
       va_u21_icf_overcap:
         age: {2026: 19}
         is_ssi_aged_blind_disabled: {2026: false}
-        medicaid_ltss_setting: INSTITUTIONAL
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        va_medicaid_ltss_is_icf_iid: true
-        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 3_500, 2026-09: 3_500}
       va_adult_nonabd_icf:
         age: {2026: 25}
         is_ssi_aged_blind_disabled: {2026: false}
-        medicaid_ltss_setting: INSTITUTIONAL
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        va_medicaid_ltss_is_icf_iid: true
-        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
     marital_units:
       m0: {members: [va_u18_nf_si]}
       m1: {members: [va_u21_icf_si]}
+      m1b: {members: [va_19_ordinary_nf_unmodeled]}
+      m1c: {members: [va_19_foster_care_si]}
+      m1d: {members: [va_turns21_aug15_icf]}
       m2: {members: [va_u21_icf_overcap]}
       m3: {members: [va_adult_nonabd_icf]}
     households:
-      h1: {members: [va_u18_nf_si, va_u21_icf_si, va_u21_icf_overcap, va_adult_nonabd_icf], state_code: {2026: VA}}
+      h1:
+        members:
+          [
+            va_u18_nf_si,
+            va_u21_icf_si,
+            va_19_ordinary_nf_unmodeled,
+            va_19_foster_care_si,
+            va_turns21_aug15_icf,
+            va_u21_icf_overcap,
+            va_adult_nonabd_icf,
+          ]
+        state_code: {2026: VA}
   output:
-    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    medicaid_ltss_financial_pathway:
+      2026-08:
+        [
+          SPECIAL_INCOME,
+          SPECIAL_INCOME,
+          UNMODELED,
+          SPECIAL_INCOME,
+          SPECIAL_INCOME,
+          UNMODELED,
+          UNMODELED,
+        ]
+      2026-09:
+        [
+          SPECIAL_INCOME,
+          SPECIAL_INCOME,
+          UNMODELED,
+          SPECIAL_INCOME,
+          UNMODELED,
+          UNMODELED,
+          UNMODELED,
+        ]
