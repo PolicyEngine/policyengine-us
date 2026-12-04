@@ -40,7 +40,7 @@ class wa_sfa_eligible(Variable):
 
         show_all = spm_unit("wa_show_all_cash_assistance_programs", period)
         income_eligible = spm_unit("wa_tanf_income_eligible", period)
-        resources_eligible = spm_unit("wa_tanf_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("wa_tanf_resources_eligible", period)
         return (
             demographic_eligible
             & (immigration_pathway | student_pathway | show_all)

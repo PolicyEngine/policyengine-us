@@ -285,3 +285,19 @@
     # excludes units with TANF-immigration-eligible members), but the
     # student pathway fires independently.
     wa_sfa_eligible: true
+
+- name: SFA uses the February 2024 resource limit.
+  period: 2024-01
+  input:
+    state_code: WA
+    immigration_status: {"2024": LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {"2024": 2}
+    is_demographic_tanf_eligible:
+      2024-01: true
+      2024-02: true
+    bank_account_assets: {"2024": 8_000}
+  output:
+    # $6,000 < $8,000 <= $12,000.
+    wa_sfa_eligible:
+      2024-01: false
+      2024-02: true
