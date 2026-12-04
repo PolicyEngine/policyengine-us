@@ -67,7 +67,7 @@
         members: [person1]
         state_code: MO
   output:
-    mo_agi_subtractions: 12_000
+    mo_subtractions: 12_000
 
 
 - name: Post capital gains subtraction law and qualified premiums, capital gains
@@ -139,7 +139,7 @@
         members: [person1]
         state_code: MO
   output:
-    mo_agi_subtractions: 13_500
+    mo_subtractions: 13_500
 
 
 - name: Married couple - capital gains allocated by person
@@ -173,7 +173,7 @@
     # Person-level health insurance: 50%/50% of 12_000
     mo_qualified_health_insurance_premiums: [6_000, 6_000]
     # Total subtractions per person: 6_000+6_000=12_000 and 4_000+6_000=10_000
-    mo_agi_subtractions: [12_000, 10_000]
+    mo_subtractions: [12_000, 10_000]
 
 - name: Military retirement pay subtracted from MO AGI under MO-A line 10
   period: 2024
@@ -189,4 +189,4 @@
         members: [person1]
         state_code: MO
   output:
-    mo_agi_subtractions: 30_000
+    mo_subtractions: 30_000

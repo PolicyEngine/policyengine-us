@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class ne_agi_subtractions(Variable):
+class ne_subtractions(Variable):
     value_type = float
     entity = TaxUnit
     label = "Nebraska subtractions from federal adjusted gross income"

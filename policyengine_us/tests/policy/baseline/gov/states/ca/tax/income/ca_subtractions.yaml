@@ -30,7 +30,7 @@
     # The child's compensation is taxable on the child's own federal return.
     taxable_unemployment_compensation: [0, 0, 10_000]
     adjusted_gross_income: 110_000
-    ca_agi_subtractions: 0
+    ca_subtractions: 0
     ca_agi: 110_000
 
 - name: Case 2, the head's unemployment compensation is subtracted; the dependent's is not.
@@ -61,7 +61,7 @@
     # (federal Schedule 1, line 7).
     adjusted_gross_income: 118_000
     # Schedule CA (540), section B, line 7, column B: 8,000.
-    ca_agi_subtractions: 8_000
+    ca_subtractions: 8_000
     ca_agi: 110_000
 
 - name: Case 3, a dependent's state tax refund is not subtracted from the filer's CA AGI.
@@ -88,7 +88,7 @@
   output:
     adjusted_gross_income: 50_600
     # Schedule CA (540), section B, line 1, column B: the head's 600 only.
-    ca_agi_subtractions: 600
+    ca_subtractions: 600
     ca_agi: 50_000
 
 - name: Case 4, a dependent at the 2020 exclusion cutoff does not reduce the filer's CA AGI.
@@ -125,5 +125,5 @@
     dependent_taxable_uc_agi: [0, 150_000]
     taxable_unemployment_compensation: [0, 5_000]
     adjusted_gross_income: 40_000
-    ca_agi_subtractions: 0
+    ca_subtractions: 0
     ca_agi: 40_000

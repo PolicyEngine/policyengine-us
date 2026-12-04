@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class ny_agi_subtractions(Variable):
+class ny_subtractions(Variable):
     value_type = float
     entity = TaxUnit
     label = "New York AGI subtractions"

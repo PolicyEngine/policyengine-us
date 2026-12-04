@@ -30,7 +30,7 @@
   output:
     # Tax Law 612(c)(7) subtracts refunds only to the extent included in
     # federal gross income; the child's refund is on the child's own return.
-    ny_agi_subtractions: 0
+    ny_subtractions: 0
     ny_agi: 50_000
 
 - name: The head's refund and tax-unit U.S. government interest are subtracted, a dependent's refund is not
@@ -66,7 +66,7 @@
         state_code: NY
   output:
     # 1,000 (head's refund) + 500 (tax-unit U.S. government interest).
-    ny_agi_subtractions: 1_500
+    ny_subtractions: 1_500
 
 - name: Military retirement pay and survivor benefits subtracted from NY AGI under § 612(c)(3)
   period: 2024
@@ -77,5 +77,5 @@
     military_retirement_pay_survivors: 10_000
   output:
     adjusted_gross_income: 80_000
-    ny_agi_subtractions: 30_000
+    ny_subtractions: 30_000
     ny_agi: 50_000

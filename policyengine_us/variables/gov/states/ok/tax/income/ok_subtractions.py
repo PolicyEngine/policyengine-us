@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class ok_agi_subtractions(Variable):
+class ok_subtractions(Variable):
     value_type = float
     entity = TaxUnit
     label = "Oklahoma AGI subtractions from federal AGI"

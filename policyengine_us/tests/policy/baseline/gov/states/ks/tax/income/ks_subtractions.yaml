@@ -5,7 +5,7 @@
     taxable_social_security: 10_000
     state_code: KS
   output:
-    ks_agi_subtractions: 10_000
+    ks_subtractions: 10_000
 
 - name: Higher AGI with taxable social security benefits
   period: 2022
@@ -14,7 +14,7 @@
     taxable_social_security: 10_000
     state_code: KS
   output:
-    ks_agi_subtractions: 0
+    ks_subtractions: 0
 
 
 # A tax-unit dependent's income is not in the filer's federal AGI; the
@@ -46,7 +46,7 @@
         members: [head, child]
         state_code: KS
   output:
-    ks_agi_subtractions: 0
+    ks_subtractions: 0
     # Federal AGI of 50,000 (the child's pension is not in it); no subtractions.
     ks_agi: 50_000
     # Head of household: standard deduction 6,180; exemptions
@@ -81,7 +81,7 @@
         members: [head, child]
         state_code: KS
   output:
-    ks_agi_subtractions: 0
+    ks_subtractions: 0
 
 - name: Only the head's and spouse's public pensions and tax refunds are subtracted, not the dependent's
   absolute_error_margin: 0.01
@@ -115,7 +115,7 @@
         state_code: KS
   output:
     # Pensions 8,000 + 6,000 and the head's refund of 1,000.
-    ks_agi_subtractions: 15_000
+    ks_subtractions: 15_000
 
 - name: An aged head's tax is unchanged by a dependent child's public pension
   absolute_error_margin: 0.01
@@ -142,7 +142,7 @@
         members: [head, child]
         state_code: KS
   output:
-    ks_agi_subtractions: 0
+    ks_subtractions: 0
     ks_agi: 50_000
     # Head of household standard deduction 6,180 + 850 for age 65 or older;
     # exemptions 13,800. 50,000 - 7,030 - 13,800 = 29,170
@@ -158,5 +158,5 @@
     military_retirement_pay: 15_000
     military_retirement_pay_survivors: 10_000
   output:
-    ks_agi_subtractions: 25_000
+    ks_subtractions: 25_000
     ks_agi: 50_000

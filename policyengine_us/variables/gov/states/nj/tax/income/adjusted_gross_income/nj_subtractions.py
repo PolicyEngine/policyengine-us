@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-class nj_agi_subtractions(Variable):
+class nj_subtractions(Variable):
     value_type = float
     entity = Person
     label = "New Jersey subtractions from federal AGI by person"
