@@ -427,3 +427,67 @@
     # The stored sales tax is 200,000.03125. The 0.03125 gap exceeds half a cent,
     # so line 5a contributes zero and only the 10,000 in charity remains.
     va_itemized_deductions: 10_000
+
+- name: Virginia limits the 2025 deduction for a single filer donating $100,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 20_000
+    state_and_local_tax_election: INCOME_TAX
+  output:
+    adjusted_gross_income: 1_000_000
+    charitable_deduction: 100_000
+    va_capped_state_and_local_sales_or_income_tax: 10_000
+    va_itemized_deductions: 81_801
+
+- name: Virginia limits the 2025 deduction for a single filer donating $110,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 110_000
+    state_withheld_income_tax: 20_000
+    state_and_local_tax_election: INCOME_TAX
+  output:
+    adjusted_gross_income: 1_000_000
+    charitable_deduction: 110_000
+    va_capped_state_and_local_sales_or_income_tax: 10_000
+    va_itemized_deductions: 91_651
+
+- name: Virginia limits the 2026 deduction for a single filer donating $100,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 20_000
+    state_and_local_tax_election: INCOME_TAX
+  output:
+    adjusted_gross_income: 1_000_000
+    charitable_deduction: 95_000
+    va_capped_state_and_local_sales_or_income_tax: 10_000
+    va_itemized_deductions: 77_102.50
+
+- name: Virginia limits the 2026 deduction for a single filer donating $110,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 110_000
+    state_withheld_income_tax: 20_000
+    state_and_local_tax_election: INCOME_TAX
+  output:
+    adjusted_gross_income: 1_000_000
+    charitable_deduction: 105_000
+    va_capped_state_and_local_sales_or_income_tax: 10_000
+    va_itemized_deductions: 86_942.50
