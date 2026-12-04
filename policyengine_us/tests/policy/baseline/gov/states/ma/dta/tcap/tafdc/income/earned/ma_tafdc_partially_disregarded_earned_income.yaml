@@ -432,3 +432,32 @@
     ma_tafdc_countable_earned_income: [2_400, 0, 0]
     # ($901 - $2,400 / 12) x 12 = $8,412, plus the $500 clothing allowance.
     ma_tafdc: 8_912
+
+# 106 CMR 704.210(F)(4): income from a roomer or boarder gets the $200
+# work-related-expense deduction (704.270) and the 50% TAFDC earned income
+# disregard (704.281). The standard business expense is 75% for boarders and
+# 25% for roomers (704.210(F)(1)).
+
+- name: Boarder income of $1,000 a month gets the work expense deduction and the 50% disregard
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    ma_tafdc_dependent_care_deduction: 0
+    boarder_income: 12_000
+    state_code: MA
+  output:
+    # Net boarder income: $1,000 x 25% = $250 a month.
+    # $250 - $200 = $50; $50 x 50% = $25 a month; $25 x 12 = $300.
+    ma_tafdc_partially_disregarded_earned_income: 300
+
+- name: Roomer income of $800 a month gets the work expense deduction and the 50% disregard
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    ma_tafdc_dependent_care_deduction: 0
+    roomer_income: 9_600
+    state_code: MA
+  output:
+    # Net roomer income: $800 x 75% = $600 a month.
+    # $600 - $200 = $400; $400 x 50% = $200 a month; $200 x 12 = $2,400.
+    ma_tafdc_partially_disregarded_earned_income: 2_400
