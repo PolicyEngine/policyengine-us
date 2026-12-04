@@ -95,3 +95,42 @@
     dc_disabled_exclusion_subtraction: [0, 10_000]
     dc_income_subtractions: [0, 0]
     dc_taxable_income_joint: 7_500
+
+- name: The filer deducts only their $200 in U.S. government interest
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 60_000
+        us_govt_interest_person: 200
+        taxable_interest_income: 200
+      child:
+        age: 10
+        us_govt_interest_person: 50_000
+        taxable_interest_income: 50_000
+    household:
+      state_code: DC
+  output:
+    dc_income_subtractions: [200, 0]
+
+- name: A signed interest input leaves a dependent's subtraction at zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        us_govt_interest_person: 200
+        taxable_interest_income: 200
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        us_govt_interest_person: -50
+    household:
+      state_code: DC
+  output:
+    # A dependent's signed input cannot create a filer subtraction.
+    dc_income_subtractions: [200, 0]
