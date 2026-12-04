@@ -42,6 +42,7 @@
         age: 70
         taxable_pension_income: 12_000
         ssi: 3_000
+        mn_msa_person: 0  # Line 4 contains only SSI.
     tax_units:
       tax_unit:
         members: [head]
