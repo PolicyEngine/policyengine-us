@@ -204,6 +204,35 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
+
+        def _resolve_initial_default_flag(flag_name, marker_name):
+            raw_flag = person(flag_name, period)
+            sim_obj = getattr(person, "simulation", None)
+            if sim_obj is None:
+                return raw_flag
+            b_name = getattr(sim_obj, "branch_name", "default")
+            flag_h = person.get_holder(flag_name)
+            marker_h = person.get_holder(marker_name)
+            if (
+                flag_h is not None
+                and period in flag_h.get_input_periods(branch_name=b_name)
+                and marker_h is not None
+                and period in marker_h.get_input_periods(branch_name=b_name)
+            ):
+                explicit_mask = np.asarray(person(marker_name, period), dtype=bool)
+                return where(
+                    explicit_mask,
+                    raw_flag,
+                    person(
+                        "medicaid_ltss_is_initial_eligibility_determination", period
+                    ),
+                )
+            return raw_flag
+
+        ky_couple_separation_month = _resolve_initial_default_flag(
+            "ky_medicaid_ltss_is_month_of_institutional_separation",
+            "ky_medicaid_ltss_institutional_separation_explicit_marker",
+        )
         same_facility_unmodeled_couple = (
             ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
@@ -219,17 +248,31 @@ class medicaid_ltss_financial_pathway(Variable):
                         period,
                     )
                 )
-                | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
+                | (
+                    (state == states.KY)
+                    & (
+                        (person.marital_unit.sum(institutional) == 2)
+                        | (
+                            ~person("medicaid_ltss_has_community_spouse", period)
+                            & ky_couple_separation_month
+                        )
+                    )
+                )
             )
         )
-        # AR DHS MS E-502: when both spouses enter a nursing facility (excluding
-        # acute-care hospital inpatients), the $3,000 couple resource standard
-        # applies for the month of entry (unmodeled couple budget)—including
-        # when the other spouse pays privately or leaves before 30 days—while
-        # post-entry months (including delayed first applications) evaluate each
-        # spouse individually against $2,000.
+        # AR DHS MS E-502 & MS H-490: when both spouses enter or reenter a
+        # nursing facility (excluding acute-care hospital inpatients), the
+        # $3,000 couple resource standard applies for the month of entry
+        # (unmodeled couple budget)—including when the other spouse pays
+        # privately or leaves before 30 days—while post-entry months (including
+        # delayed first applications) evaluate each spouse individually against
+        # $2,000.
         ar_nf_resident = institutional & ~person(
             "medicaid_ltss_is_hospital_inpatient", period
+        )
+        ar_entry_month = _resolve_initial_default_flag(
+            "ar_medicaid_ltss_is_month_of_institutional_entry",
+            "ar_medicaid_ltss_entry_month_explicit_marker",
         )
         ar_entry_month_unmodeled_couple = (
             (state == states.AR)
@@ -245,27 +288,33 @@ class medicaid_ltss_financial_pathway(Variable):
                 | (person.marital_unit.sum(ar_nf_resident) == 2)
                 | ~person("medicaid_ltss_has_community_spouse", period)
             )
-            & person("ar_medicaid_ltss_is_month_of_institutional_entry", period)
+            & ar_entry_month
         )
         # OAC 317:35-9-65 and 317:35-7-36: Oklahoma deems parental income and
         # resources through the month of separation for unmarried minors under
         # age 18 entering NF/ICF-IID from the parental home outside TEFRA.
+        ok_minor_sep_month = _resolve_initial_default_flag(
+            "ok_medicaid_ltss_is_month_of_separation_from_parents",
+            "ok_medicaid_ltss_minor_separation_explicit_marker",
+        )
         ok_unmodeled_entry_month_minor = (
             (state == states.OK)
             & (person("monthly_age", period) < 18)
             & (person.marital_unit.nb_persons() == 1)
-            & person("medicaid_ltss_is_initial_eligibility_determination", period)
-            & person("ok_medicaid_ltss_is_month_of_separation_from_parents", period)
+            & ok_minor_sep_month
         )
         # 907 KAR 20:040 § 1 and Kentucky DCBS MS 1820: parental income and
         # resources are deemed in the separation month (and applicable
         # retroactive months) for unmarried minors under age 18.
+        ky_minor_sep_month = _resolve_initial_default_flag(
+            "ky_medicaid_ltss_is_month_of_separation_from_parents",
+            "ky_medicaid_ltss_minor_separation_explicit_marker",
+        )
         ky_unmodeled_entry_month_minor = (
             (state == states.KY)
             & (person("monthly_age", period) < 18)
             & (person.marital_unit.nb_persons() == 1)
-            & person("medicaid_ltss_is_initial_eligibility_determination", period)
-            & person("ky_medicaid_ltss_is_month_of_separation_from_parents", period)
+            & ky_minor_sep_month
         )
         # 907 KAR 20:005 § 1(3)(c)3: when gross income exceeds 300% of SSI,
         # Kentucky ICF/IID eligibility compares income against the cost of

@@ -1558,3 +1558,66 @@
   output:
     medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
     is_medicaid_ltss_financial_threshold_eligible: [false, false]
+
+- name: Case 36, Round-11 OK & KY continuing minor explicit separation-month fail-closed (OAC 317:35-7-36(2)(A); 907 KAR 20:040 § 1(4)(g)) and KY separation-month married applicant with privately-paying spouse in another NF (907 KAR 20:040 § 1(4)(c)-(d)).
+  period: 2026-07
+  input:
+    people:
+      ok_minor_cont_sep:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ok_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ky_minor_cont_sep:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        ky_medicaid_ltss_is_month_of_separation_from_parents: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ky_sep_privpay_applicant:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+      ky_sep_privpay_spouse:
+        medicaid_ltss_setting: UNKNOWN
+      ky_post_sep_applicant:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 1_500
+      ky_post_sep_spouse:
+        medicaid_ltss_setting: UNKNOWN
+    marital_units:
+      m_ok: {members: [ok_minor_cont_sep]}
+      m_ky_m: {members: [ky_minor_cont_sep]}
+      m_ky_sep: {members: [ky_sep_privpay_applicant, ky_sep_privpay_spouse]}
+      m_ky_post: {members: [ky_post_sep_applicant, ky_post_sep_spouse]}
+    households:
+      h_ok: {members: [ok_minor_cont_sep], state_code: {2026: OK}}
+      h_ky:
+        members:
+          [
+            ky_minor_cont_sep,
+            ky_sep_privpay_applicant,
+            ky_sep_privpay_spouse,
+            ky_post_sep_applicant,
+            ky_post_sep_spouse,
+          ]
+        state_code: {2026: KY}
+  output:
+    medicaid_ltss_financial_pathway:
+      [UNMODELED, UNMODELED, UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED]

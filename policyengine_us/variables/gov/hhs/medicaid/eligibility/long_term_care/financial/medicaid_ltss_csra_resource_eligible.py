@@ -275,147 +275,29 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_f32 = np.asarray(csra, dtype=np.float32)
         direct_csra_override_mask = np.zeros(person.count, dtype=bool)
         if direct_csra_period:
-            # Isolate direct dollar medicaid_ltss_csra overrides per person so
-            # one household's dollar override does not suppress an unrelated
-            # household's medicaid_ltss_csra_cents or snapshot-cents allowance,
-            # while honoring full-array set_input() and branch overrides.
-            sim = person.simulation
-            anc_branches = []
-            cur_sim = sim
-            while cur_sim is not None:
-                b_name = getattr(cur_sim, "branch_name", "default")
-                if b_name not in anc_branches:
-                    anc_branches.append(b_name)
-                cur_sim = getattr(cur_sim, "parent_branch", None)
-            full_override = False
-            for anc_b in anc_branches:
-                if (
-                    anc_b != "default"
-                    and csra_holder._get_array_from_storage(period, anc_b) is not None
-                ):
-                    full_override = True
-                    break
-            if not full_override:
-                recorded_set = getattr(csra_holder, "_ltss_set_inputs", None)
-                if recorded_set:
-                    for anc_b in anc_branches:
-                        if (anc_b, period) in recorded_set:
-                            full_override = True
-                            break
-            if full_override:
-                direct_csra_override_mask = np.ones(person.count, dtype=bool)
+            # Isolate direct dollar medicaid_ltss_csra overrides per person via
+            # medicaid_ltss_csra_explicit_input_marker (populated by
+            # preprocess_situation for sparse inputs/axes and set all-True by
+            # dense set_input calls), so omitted households preserve statutory
+            # CSRA calculations while explicit $0 / -0.0 inputs are honored.
+            marker_holder = (
+                person.get_holder("medicaid_ltss_csra_explicit_input_marker")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            has_marker_for_period = (
+                marker_holder is not None
+                and period in marker_holder.get_input_periods(branch_name=branch_name)
+            )
+            if has_marker_for_period:
+                direct_csra_override_mask = np.asarray(
+                    person("medicaid_ltss_csra_explicit_input_marker", period),
+                    dtype=bool,
+                )
             else:
-                sit = getattr(sim, "situation_input", None)
-                sit_people = sit.get("people") if isinstance(sit, dict) else None
-                if isinstance(sit_people, dict) and hasattr(person, "ids"):
-                    from policyengine_core import periods as pe_periods
-
-                    person_ids = list(person.ids)
-                    base_keys = list(sit_people.keys())
-                    n_base = len(base_keys)
-                    is_axes_expanded = (
-                        n_base > 0
-                        and person.count >= n_base
-                        and person.count % n_base == 0
-                        and all(
-                            person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
-                            for i in range(person.count)
-                        )
-                    )
-                    if person.count == n_base or is_axes_expanded:
-                        default_input_period = getattr(
-                            sim, "default_input_period", None
-                        )
-                        sit_mask = np.zeros(person.count, dtype=bool)
-                        any_sit_entry = False
-                        for idx, pid in enumerate(person_ids):
-                            orig_pid = (
-                                base_keys[idx % n_base] if is_axes_expanded else pid
-                            )
-                            p_entry = sit_people.get(orig_pid)
-                            if (
-                                not isinstance(p_entry, dict)
-                                or "medicaid_ltss_csra" not in p_entry
-                            ):
-                                continue
-                            val = p_entry["medicaid_ltss_csra"]
-                            if isinstance(val, dict):
-                                for raw_p, raw_v in val.items():
-                                    if raw_v is None:
-                                        continue
-                                    try:
-                                        if pe_periods.period(str(raw_p)) == period:
-                                            sit_mask[idx] = True
-                                            any_sit_entry = True
-                                            break
-                                    except Exception:
-                                        continue
-                            elif val is not None and default_input_period is not None:
-                                try:
-                                    dp = pe_periods.period(str(default_input_period))
-                                    if dp == period or (
-                                        dp.unit == "year"
-                                        and dp.start.year == period.start.year
-                                    ):
-                                        sit_mask[idx] = True
-                                        any_sit_entry = True
-                                except Exception:
-                                    pass
-                        if is_axes_expanded:
-                            axes = sit.get("axes")
-                            if isinstance(axes, (list, tuple)):
-                                for ax_group in axes:
-                                    if not isinstance(ax_group, (list, tuple)):
-                                        continue
-                                    for ax in ax_group:
-                                        if (
-                                            isinstance(ax, dict)
-                                            and ax.get("name") == "medicaid_ltss_csra"
-                                        ):
-                                            ax_p_raw = ax.get(
-                                                "period", default_input_period
-                                            )
-                                            try:
-                                                if (
-                                                    pe_periods.period(str(ax_p_raw))
-                                                    == period
-                                                ):
-                                                    ax_idx = int(ax.get("index", 0))
-                                                    if 0 <= ax_idx < n_base:
-                                                        sit_mask[ax_idx::n_base] = True
-                                                        any_sit_entry = True
-                                            except Exception:
-                                                pass
-                        if any_sit_entry:
-                            direct_csra_override_mask = sit_mask | (csra_f32 != 0.0)
-                        else:
-                            direct_csra_override_mask = np.ones(
-                                person.count, dtype=bool
-                            )
-                    else:
-                        direct_csra_override_mask = (csra_f32 != 0.0) | ~np.signbit(
-                            csra_f32
-                        )
-                else:
-                    direct_csra_override_mask = (csra_f32 != 0.0) | ~np.signbit(
-                        csra_f32
-                    )
-        # If a caller supplies a direct dollar override on medicaid_ltss_csra
-        # for a person, Core returns that dollar override directly for
-        # medicaid_ltss_csra; honor the same precedence per person here so
-        # simultaneous inputs agree without suppressing unrelated households'
-        # medicaid_ltss_csra_cents allowances.
-        has_csra_cents = (csra_cents >= 0) & ~direct_csra_override_mask
-        # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
-        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up,
-        # while exact-cent integer overrides (medicaid_ltss_csra_cents) preserve
-        # exact float64 cent precision above Core's $131,072 float32 ceiling.
-        csra64 = where(
-            has_csra_cents,
-            csra_cents.astype(np.float64) / 100.0,
-            _recover_cents_legacy(csra),
-        )
+                direct_csra_override_mask = np.ones(person.count, dtype=bool)
         csra_reformed = False
+        var_fn = None
         if getattr(person, "simulation", None) is not None:
             from policyengine_us.system import system as _baseline_system
 
@@ -463,6 +345,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         )
                     )
                 )
+        has_csra_cents = (csra_cents >= 0) & ~direct_csra_override_mask
+        base_csra64 = _recover_cents_legacy(csra)
+        if (
+            direct_csra_period
+            and np.any(~direct_csra_override_mask)
+            and var_fn is not None
+        ):
+            fallback_csra64 = _recover_cents_legacy(var_fn(person, period, parameters))
+            base_csra64 = where(
+                direct_csra_override_mask,
+                base_csra64,
+                fallback_csra64,
+            )
+        csra64 = where(
+            has_csra_cents,
+            csra_cents.astype(np.float64) / 100.0,
+            base_csra64,
+        )
         # Preserve exact float64 50% CSRA precision when an exact-cent
         # first-institutionalization snapshot override is supplied (above
         # PolicyEngine Core's $131,072 float32 ceiling, e.g., $300,000.10

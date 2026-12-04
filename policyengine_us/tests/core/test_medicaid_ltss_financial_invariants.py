@@ -4557,3 +4557,256 @@ def test_batch6_round10_regressions():
         assert list(
             ds_sim.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
         ) == [True, False]
+
+
+def test_batch6_round11_regressions():
+    """Guard Round-11 P1 findings: sparse CSRA ordinary snapshot preservation, explicit dataset -0.0, AR carry-forward & axis isolation, OK exact annual ceiling & exempt earned QIT deposit, OK/KY continuing minor separation, and KY non-community separation-month spouse."""
+    from policyengine_core.data import Dataset
+    from policyengine_us import Microsimulation
+
+    # 1 (P1 #1): Sparse CSRA override on HH1 preserves HH2 ordinary $200k snapshot CSRA ($100k -> True).
+    sim_sparse = Simulation(
+        situation={
+            "people": {
+                "h1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 50_000
+                    },
+                    "medicaid_ltss_csra": {PERIOD: 50_000},
+                },
+                "h2": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 200_000
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                    "medicaid_ltss_community_spouse_countable_resources": {
+                        PERIOD: 100_000
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["h1"]},
+                "m2": {"members": ["h2"]},
+            },
+            "households": {
+                "hh1": {"members": ["h1"], "state_code": {YEAR: "OK"}},
+                "hh2": {"members": ["h2"], "state_code": {YEAR: "OK"}},
+            },
+        }
+    )
+    assert list(
+        sim_sparse.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+    ) == [True, True]
+    assert list(
+        sim_sparse.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)
+    ) == [True, True]
+
+    # 2 (P1 #2): Dataset-supplied [101_000, -0.0] honors explicit -0.0 in both Simulation and Microsimulation.
+    class LtssCsraNegZeroDataset(Dataset):
+        name = "ltss_csra_r11_negzero_test"
+        label = "LTSS CSRA R11 negzero dataset"
+        file_path = "ltss_csra_r11_negzero_test.h5"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+
+        def generate(self):
+            pass
+
+        def load_dataset(self):
+            return self.load()
+
+        def load(self):
+            return {
+                "person_id": {2026: np.array([1, 2])},
+                "person_household_id": {2026: np.array([10, 20])},
+                "person_marital_unit_id": {2026: np.array([100, 200])},
+                "person_family_id": {2026: np.array([10, 20])},
+                "person_tax_unit_id": {2026: np.array([10, 20])},
+                "person_spm_unit_id": {2026: np.array([10, 20])},
+                "household_id": {2026: np.array([10, 20])},
+                "marital_unit_id": {2026: np.array([100, 200])},
+                "family_id": {2026: np.array([10, 20])},
+                "tax_unit_id": {2026: np.array([10, 20])},
+                "spm_unit_id": {2026: np.array([10, 20])},
+                "state_fips": {2026: np.array([40, 40])},
+                "is_ssi_aged_blind_disabled": {2026: np.array([True, True])},
+                "medicaid_ltss_setting": {
+                    PERIOD: np.array(["INSTITUTIONAL", "INSTITUTIONAL"])
+                },
+                "medicaid_ltss_waiver": {PERIOD: np.array(["NONE", "NONE"])},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    PERIOD: np.array([1, 1])
+                },
+                "medicaid_ltss_has_community_spouse": {PERIOD: np.array([True, True])},
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    PERIOD: np.array([True, True])
+                },
+                "medicaid_ltss_countable_resources": {
+                    PERIOD: np.array([2_000.0, 2_000.0])
+                },
+                "medicaid_ltss_community_spouse_countable_resources": {
+                    PERIOD: np.array([90_000.0, 90_000.0])
+                },
+                "medicaid_ltss_csra": {PERIOD: np.array([101_000.0, np.float32(-0.0)])},
+                "medicaid_ltss_csra_cents": {PERIOD: np.array([9_000_000, 9_000_000])},
+            }
+
+    for sim_cls in (Simulation, Microsimulation):
+        ds_sim = sim_cls(dataset=LtssCsraNegZeroDataset())
+        assert list(
+            ds_sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)
+        ) == [True, False]
+
+    # 3 (P1 #3): AR continuing couple (June initial=False carried into July) stays SPECIAL_INCOME despite another HH's July entry flag or 1-point axis.
+    sit_ar_carry = {
+        "people": {
+            "other_reentry": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: False},
+                "ar_medicaid_ltss_is_month_of_institutional_entry": {PERIOD: True},
+            },
+            "cont_s1": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {
+                    "2026-06": "INSTITUTIONAL",
+                    PERIOD: "INSTITUTIONAL",
+                },
+                "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    "2026-06": 1,
+                    PERIOD: 1,
+                },
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    "2026-06": False
+                },
+            },
+            "cont_s2": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {
+                    "2026-06": "INSTITUTIONAL",
+                    PERIOD: "INSTITUTIONAL",
+                },
+                "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {
+                    "2026-06": 1,
+                    PERIOD: 1,
+                },
+                "medicaid_ltss_is_initial_eligibility_determination": {
+                    "2026-06": False
+                },
+            },
+        },
+        "marital_units": {
+            "m_other": {"members": ["other_reentry"]},
+            "m_cont": {"members": ["cont_s1", "cont_s2"]},
+        },
+        "households": {
+            "h_other": {"members": ["other_reentry"], "state_code": {YEAR: "AR"}},
+            "h_cont": {"members": ["cont_s1", "cont_s2"], "state_code": {YEAR: "AR"}},
+        },
+    }
+    sim_ar_c = Simulation(situation=sit_ar_carry)
+    assert sim_ar_c.calculate(
+        "medicaid_ltss_financial_pathway", PERIOD
+    ).decode_to_str().tolist()[1:] == [
+        "SPECIAL_INCOME",
+        "SPECIAL_INCOME",
+    ]
+    sit_ar_axis = {
+        **sit_ar_carry,
+        "people": {
+            "other_reentry": {
+                k: v
+                for k, v in sit_ar_carry["people"]["other_reentry"].items()
+                if k != "ar_medicaid_ltss_is_month_of_institutional_entry"
+            },
+            "cont_s1": sit_ar_carry["people"]["cont_s1"],
+            "cont_s2": sit_ar_carry["people"]["cont_s2"],
+        },
+        "axes": [
+            [
+                {
+                    "name": "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "period": PERIOD,
+                    "index": 0,
+                    "min": 1,
+                    "max": 1,
+                    "count": 1,
+                }
+            ]
+        ],
+    }
+    sim_ar_ax = Simulation(situation=sit_ar_axis)
+    assert sim_ar_ax.calculate(
+        "medicaid_ltss_financial_pathway", PERIOD
+    ).decode_to_str().tolist()[1:] == [
+        "SPECIAL_INCOME",
+        "SPECIAL_INCOME",
+    ]
+
+    # 4 & 5 (P1 #4 & #5): OK exact annual ceiling ($12,000.01 + $79,643.99 = $7,637/mo -> invalid) and $25 exempt earned QIT deposit (invalid).
+    sim_ok = Simulation(
+        situation={
+            "people": {
+                "ok_ann_ceil": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "employment_income": {YEAR: 12_000.01},
+                    "taxable_private_pension_income": {YEAR: 79_643.99},
+                    "medicaid_ltss_earned_income_deposited_to_qit": {PERIOD: 1_000.01},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {
+                        PERIOD: 6_637.00
+                    },
+                },
+                "ok_exempt_earned": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 4_000},
+                    "medicaid_ltss_earned_income_deposited_to_qit": {PERIOD: 4_000},
+                    "medicaid_ltss_exempt_earned_income_deposited_to_qit": {PERIOD: 25},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ok_ann_ceil"]},
+                "m2": {"members": ["ok_exempt_earned"]},
+            },
+            "households": {
+                "h_ok": {
+                    "members": ["ok_ann_ceil", "ok_exempt_earned"],
+                    "state_code": {YEAR: "OK"},
+                }
+            },
+        }
+    )
+    assert list(sim_ok.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)) == [
+        True,
+        True,
+    ]
+    assert list(sim_ok.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        False,
+        False,
+    ]

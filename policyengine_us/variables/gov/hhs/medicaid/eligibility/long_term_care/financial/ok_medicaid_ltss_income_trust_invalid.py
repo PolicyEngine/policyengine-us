@@ -54,6 +54,130 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         unearned_64 = np.maximum(
             _recover_cents(person("medicaid_ltss_gross_unearned_income", period)), 0.0
         )
+        # When annual SSI earned/unearned sources drive gross monthly income,
+        # sum the exact float64 annual components before dividing by 12 so
+        # exact monthly ceiling sums (e.g. $12,000.01 + $79,643.99 = $91,644 /
+        # 12 = $7,637.00) do not fall below the strict ceiling via separate
+        # float32 monthly rounding.
+        gross_total_64 = earned_64 + unearned_64
+        rep_e = _recover_cents(
+            person("medicaid_ltss_reported_gross_earned_income", period)
+        )
+        rep_u = _recover_cents(
+            person("medicaid_ltss_reported_gross_unearned_income", period)
+        )
+        use_ann_e = rep_e == -1
+        use_ann_u = rep_u == -1
+        if (
+            np.any((state == state.possible_values.OK) & (use_ann_e | use_ann_u))
+            and getattr(person, "simulation", None) is not None
+        ):
+            year = period.this_year
+            tbs_vars = person.simulation.tax_benefit_system.variables
+            branch_name = getattr(person.simulation, "branch_name", "default")
+            from policyengine_us.system import system as _baseline_system
+
+            def _exact_ann_64(var_name):
+                val = _recover_cents(person(var_name, year))
+                h = person.get_holder(var_name)
+                if h is not None and year in h.get_input_periods(
+                    branch_name=branch_name
+                ):
+                    return val
+                v_obj = tbs_vars.get(var_name)
+                b_obj = _baseline_system.variables.get(var_name)
+                if v_obj is None or b_obj is None:
+                    return val
+                if (
+                    v_obj.get_formula(year) is None
+                    and getattr(v_obj, "adds", None) == getattr(b_obj, "adds", None)
+                    and not getattr(v_obj, "subtracts", None)
+                    and getattr(v_obj, "defined_for", None)
+                    == getattr(b_obj, "defined_for", None)
+                ):
+                    adds_list = getattr(v_obj, "adds", None)
+                    if adds_list and isinstance(adds_list, (list, tuple)):
+                        tot = np.zeros_like(val, dtype=np.float64)
+                        for sub in adds_list:
+                            if sub in tbs_vars:
+                                sub_v = tbs_vars[sub]
+                                if sub_v.entity.key != "person":
+                                    tot = tot + _recover_cents(
+                                        person.simulation.calculate(
+                                            sub, year, map_to="person"
+                                        )
+                                    )
+                                else:
+                                    tot = tot + _exact_ann_64(sub)
+                            else:
+                                tot = tot + float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        sub
+                                    )(year)
+                                )
+                        return tot
+                return val
+
+            ssi_e_h = person.get_holder("ssi_earned_income")
+            ssi_u_h = person.get_holder("ssi_unearned_income")
+            has_ssi_e_in = ssi_e_h is not None and year in ssi_e_h.get_input_periods(
+                branch_name=branch_name
+            )
+            has_ssi_u_in = ssi_u_h is not None and year in ssi_u_h.get_input_periods(
+                branch_name=branch_name
+            )
+            ann_e = np.zeros_like(earned_64, dtype=np.float64)
+            if np.any(use_ann_e):
+                if has_ssi_e_in:
+                    ann_e = np.maximum(
+                        _recover_cents(person("ssi_earned_income", year)), 0.0
+                    )
+                else:
+                    e_tot = np.zeros_like(earned_64, dtype=np.float64)
+                    for src in parameters(year).gov.ssa.ssi.income.sources.earned:
+                        e_tot = e_tot + (
+                            _exact_ann_64(src)
+                            if src in tbs_vars
+                            else float(
+                                person.simulation.tax_benefit_system.parameters.get_child(
+                                    src
+                                )(year)
+                            )
+                        )
+                    ann_e = np.maximum(e_tot, 0.0)
+            ann_u = np.zeros_like(unearned_64, dtype=np.float64)
+            if np.any(use_ann_u):
+                if has_ssi_u_in:
+                    ann_u = np.maximum(
+                        _recover_cents(person("ssi_unearned_income", year)), 0.0
+                    )
+                else:
+                    u_tot = np.zeros_like(unearned_64, dtype=np.float64)
+                    for src in parameters(year).gov.ssa.ssi.income.sources.unearned:
+                        val_u = (
+                            _exact_ann_64(src)
+                            if src in tbs_vars
+                            else np.full_like(
+                                unearned_64,
+                                float(
+                                    person.simulation.tax_benefit_system.parameters.get_child(
+                                        src
+                                    )(year)
+                                ),
+                            )
+                        )
+                        u_tot = u_tot + np.maximum(val_u, 0.0)
+                    ann_u = np.maximum(u_tot, 0.0)
+            exact_e = where(use_ann_e, ann_e / 12.0, earned_64)
+            exact_u = where(use_ann_u, ann_u / 12.0, unearned_64)
+            earned_64 = exact_e
+            unearned_64 = exact_u
+            gross_total_64 = where(
+                use_ann_e & use_ann_u,
+                (ann_e + ann_u) / 12.0,
+                exact_e + exact_u,
+            )
+
         va_aa_64 = np.minimum(
             np.maximum(
                 _recover_cents(
@@ -70,16 +194,21 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             ),
             np.maximum(unearned_64 - va_aa_64, 0.0),
         )
-        countable_pre_trust = np.maximum(
-            earned_64 + unearned_64 - va_aa_64 - fed_excl_64, 0.0
+        countable_pre_trust = np.maximum(gross_total_64 - va_aa_64 - fed_excl_64, 0.0)
+        raw_earned_dep_64 = np.maximum(
+            _recover_cents(
+                person("medicaid_ltss_earned_income_deposited_to_qit", period)
+            ),
+            0.0,
+        )
+        exempt_earned_dep_64 = np.maximum(
+            _recover_cents(
+                person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period)
+            ),
+            0.0,
         )
         earned_dep_64 = np.minimum(
-            np.maximum(
-                _recover_cents(
-                    person("medicaid_ltss_earned_income_deposited_to_qit", period)
-                ),
-                0.0,
-            ),
+            np.maximum(raw_earned_dep_64 - exempt_earned_dep_64, 0.0),
             earned_64,
         )
         raw_unearned_dep_64 = np.maximum(
@@ -99,7 +228,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             np.maximum(unearned_64 - va_aa_64 - fed_excl_64, 0.0),
         )
         deposited_total = earned_dep_64 + countable_unearned_dep_64
-        any_deposit = (earned_dep_64 > 0.0) | (raw_unearned_dep_64 > 0.0)
+        any_deposit = (raw_earned_dep_64 > 0.0) | (raw_unearned_dep_64 > 0.0)
         # OAC 317:35-5-41.6(a)(6)(B)(i): MIPT applies only when pre-trust
         # countable income is strictly ABOVE the categorically needy standard
         # (300% SSI FBR) and strictly LESS THAN the statewide average monthly

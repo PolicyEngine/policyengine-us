@@ -168,132 +168,145 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
+            import numpy as np
             from policyengine_core import periods as pe_periods
 
-            csra_key = "medicaid_ltss_csra"
-            all_csra_periods = set()
-            person_csra_periods = {}
-            for pid, p_data in people.items():
-                if not isinstance(p_data, dict) or csra_key not in p_data:
-                    continue
-                raw_v = p_data[csra_key]
-                supplied = set()
-                if isinstance(raw_v, dict):
-                    for raw_p, v in raw_v.items():
-                        if v is None:
-                            continue
-                        try:
-                            supplied.add(str(pe_periods.period(str(raw_p))))
-                        except Exception:
-                            supplied.add(str(raw_p))
-                elif raw_v is not None and default_period is not None:
-                    try:
-                        supplied.add(str(pe_periods.period(str(default_period))))
-                    except Exception:
-                        supplied.add(str(default_period))
-                person_csra_periods[pid] = supplied
-                all_csra_periods.update(supplied)
+            sparse_marker_pairs = (
+                ("medicaid_ltss_csra", "medicaid_ltss_csra_explicit_input_marker"),
+                (
+                    "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "ar_medicaid_ltss_entry_month_explicit_marker",
+                ),
+                (
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ok_medicaid_ltss_minor_separation_explicit_marker",
+                ),
+                (
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_minor_separation_explicit_marker",
+                ),
+                (
+                    "ky_medicaid_ltss_is_month_of_institutional_separation",
+                    "ky_medicaid_ltss_institutional_separation_explicit_marker",
+                ),
+            )
             axes = situation.get("axes")
-            if isinstance(axes, (list, tuple)):
-                person_keys = list(people.keys())
-                for dim in axes:
-                    if not isinstance(dim, (list, tuple)):
-                        continue
-                    for ax in dim:
-                        if isinstance(ax, dict) and ax.get("name") == csra_key:
-                            ax_p = ax.get("period") or default_period
-                            ax_idx = ax.get("index", 0)
-                            if (
-                                ax_p is not None
-                                and isinstance(ax_idx, int)
-                                and not isinstance(ax_idx, bool)
-                                and 0 <= ax_idx < len(person_keys)
-                            ):
-                                try:
-                                    cp = str(pe_periods.period(str(ax_p)))
-                                except Exception:
-                                    cp = str(ax_p)
-                                all_csra_periods.add(cp)
-                                person_csra_periods.setdefault(
-                                    person_keys[ax_idx], set()
-                                ).add(cp)
-            if all_csra_periods:
-                neg_zero = float("-0.0")
+            person_keys = list(people.keys())
+            for var_key, marker_key in sparse_marker_pairs:
+                all_periods = set()
+                person_periods = {}
                 for pid, p_data in people.items():
-                    if not isinstance(p_data, dict):
+                    if not isinstance(p_data, dict) or var_key not in p_data:
                         continue
-                    supplied = person_csra_periods.get(pid, set())
-                    missing = all_csra_periods - supplied
-                    if not missing:
-                        continue
-                    raw_v = p_data.get(csra_key)
+                    raw_v = p_data[var_key]
+                    supplied = set()
                     if isinstance(raw_v, dict):
-                        out_d = {k: v for k, v in raw_v.items() if v is not None}
+                        for raw_p, v in raw_v.items():
+                            if v is None:
+                                continue
+                            try:
+                                supplied.add(str(pe_periods.period(str(raw_p))))
+                            except Exception:
+                                supplied.add(str(raw_p))
                     elif raw_v is not None and default_period is not None:
-                        out_d = {str(default_period): raw_v}
-                    else:
-                        out_d = {}
-                    for mp in missing:
-                        out_d[mp] = neg_zero
-                    p_data[csra_key] = out_d
-            ar_entry_key = "ar_medicaid_ltss_is_month_of_institutional_entry"
+                        try:
+                            supplied.add(str(pe_periods.period(str(default_period))))
+                        except Exception:
+                            supplied.add(str(default_period))
+                    person_periods[pid] = supplied
+                    all_periods.update(supplied)
+                if isinstance(axes, (list, tuple)):
+                    for dim in axes:
+                        if not isinstance(dim, (list, tuple)):
+                            continue
+                        for ax in dim:
+                            if isinstance(ax, dict) and ax.get("name") == var_key:
+                                ax_p = ax.get("period") or default_period
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, (int, np.integer))
+                                    and not isinstance(ax_idx, bool)
+                                    and 0 <= int(ax_idx) < len(person_keys)
+                                ):
+                                    try:
+                                        cp = str(pe_periods.period(str(ax_p)))
+                                    except Exception:
+                                        cp = str(ax_p)
+                                    all_periods.add(cp)
+                                    person_periods.setdefault(
+                                        person_keys[int(ax_idx)], set()
+                                    ).add(cp)
+                if all_periods:
+                    for pid, p_data in people.items():
+                        if not isinstance(p_data, dict):
+                            continue
+                        supplied = person_periods.get(pid, set())
+                        m_dict = {}
+                        if isinstance(p_data.get(marker_key), dict):
+                            m_dict.update(p_data[marker_key])
+                        for cp in all_periods:
+                            m_dict[cp] = cp in supplied
+                        p_data[marker_key] = m_dict
+            # Preserve per-person carry-forward for
+            # medicaid_ltss_is_initial_eligibility_determination when one
+            # household specifies a later month while another household only
+            # specified an earlier month (preventing Core's sparse default_value
+            # padding from overwriting an earlier False with True).
             init_key = "medicaid_ltss_is_initial_eligibility_determination"
-            ar_entry_periods = set()
-            person_ar_entry_periods = {}
+            init_periods = set()
+            person_init_map = {}
             for pid, p_data in people.items():
-                if not isinstance(p_data, dict) or ar_entry_key not in p_data:
+                if not isinstance(p_data, dict) or init_key not in p_data:
                     continue
-                raw_v = p_data[ar_entry_key]
-                supplied = set()
+                raw_v = p_data[init_key]
+                p_map = {}
                 if isinstance(raw_v, dict):
                     for raw_p, v in raw_v.items():
                         if v is None:
                             continue
                         try:
-                            supplied.add(str(pe_periods.period(str(raw_p))))
+                            p_obj = pe_periods.period(str(raw_p))
+                            p_map[p_obj] = bool(v)
+                            init_periods.add(p_obj)
                         except Exception:
-                            supplied.add(str(raw_p))
+                            pass
                 elif raw_v is not None and default_period is not None:
                     try:
-                        supplied.add(str(pe_periods.period(str(default_period))))
+                        p_obj = pe_periods.period(str(default_period))
+                        p_map[p_obj] = bool(raw_v)
+                        init_periods.add(p_obj)
                     except Exception:
-                        supplied.add(str(default_period))
-                person_ar_entry_periods[pid] = supplied
-                ar_entry_periods.update(supplied)
-            if ar_entry_periods:
+                        pass
+                person_init_map[pid] = p_map
+            if len(init_periods) >= 2:
+                sorted_init_periods = sorted(init_periods, key=lambda p: p.start)
                 for pid, p_data in people.items():
                     if not isinstance(p_data, dict):
                         continue
-                    supplied = person_ar_entry_periods.get(pid, set())
-                    missing = ar_entry_periods - supplied
-                    if not missing:
+                    p_map = person_init_map.get(pid)
+                    if not p_map:
                         continue
-                    raw_v = p_data.get(ar_entry_key)
+                    raw_v = p_data.get(init_key)
                     if isinstance(raw_v, dict):
-                        out_d = {k: v for k, v in raw_v.items() if v is not None}
+                        out_d = dict(raw_v)
                     elif raw_v is not None and default_period is not None:
                         out_d = {str(default_period): raw_v}
                     else:
-                        out_d = {}
-                    raw_init = p_data.get(init_key)
-                    for mp in missing:
-                        fallback_init = True
-                        if isinstance(raw_init, dict):
-                            for ip, iv in raw_init.items():
-                                if iv is None:
-                                    continue
-                                try:
-                                    if str(pe_periods.period(str(ip))) == mp:
-                                        fallback_init = bool(iv)
-                                        break
-                                except Exception:
-                                    if str(ip) == mp:
-                                        fallback_init = bool(iv)
-                                        break
-                        elif raw_init is not None:
-                            fallback_init = bool(raw_init)
-                        out_d[mp] = fallback_init
-                    p_data[ar_entry_key] = out_d
+                        continue
+                    changed = False
+                    for target_p in sorted_init_periods:
+                        if target_p in p_map:
+                            continue
+                        earlier = [
+                            ep for ep in p_map.keys() if ep.start < target_p.start
+                        ]
+                        if earlier:
+                            latest_ep = max(earlier, key=lambda ep: ep.start)
+                            out_d[str(target_p)] = p_map[latest_ep]
+                            changed = True
+                    if changed:
+                        p_data[init_key] = out_d
         return situation
 
     def __init__(
@@ -761,6 +774,25 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     ) | {(self.branch_name, p_obj)}
             except Exception:
                 pass
+            _explicit_markers = {
+                "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
+                "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+                "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+                "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+                "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+            }
+            if variable_name in _explicit_markers:
+                try:
+                    import numpy as np
+
+                    n_persons = self.populations["person"].count
+                    super().set_input(
+                        _explicit_markers[variable_name],
+                        period,
+                        np.ones(n_persons, dtype=bool),
+                    )
+                except Exception:
+                    pass
             if variable_name == "medicaid_ltss_csra":
                 if getattr(self, "parent_branch", None) is not None:
                     self._drop_values_that_may_depend_on(variable_name, p_obj)
@@ -1023,6 +1055,25 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     ) | {(self.branch_name, p_obj)}
             except Exception:
                 pass
+            _explicit_markers = {
+                "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
+                "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+                "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+                "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+                "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+            }
+            if variable_name in _explicit_markers:
+                try:
+                    import numpy as np
+
+                    n_persons = self.populations["person"].count
+                    super().set_input(
+                        _explicit_markers[variable_name],
+                        period,
+                        np.ones(n_persons, dtype=bool),
+                    )
+                except Exception:
+                    pass
             if variable_name == "medicaid_ltss_csra":
                 if getattr(self, "parent_branch", None) is not None:
                     self._drop_values_that_may_depend_on(variable_name, p_obj)

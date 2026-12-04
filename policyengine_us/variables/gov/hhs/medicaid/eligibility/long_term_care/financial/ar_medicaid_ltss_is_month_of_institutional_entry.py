@@ -6,7 +6,7 @@ class ar_medicaid_ltss_is_month_of_institutional_entry(Variable):
     entity = Person
     label = "Arkansas applicant is in the calendar month of institutional entry"
     definition_period = MONTH
-    default_value = True
+    default_value = False
     documentation = (
         "Indicator that an Arkansas institutional Medicaid applicant is being "
         "evaluated for the calendar month of entry or reentry into the nursing "
