@@ -176,8 +176,13 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # validation (<= 1), net equity subtraction, and equity <= limit using
         # exact Python Fractions with zero floating-point rounding.
         is_de = state == states.DE
+        is_batch3_exact = (
+            (state == states.GA) | (state == states.IN) | (state == states.ID)
+        )
         any_rational_in_unit = person.marital_unit.sum(has_rational_share) > 0
-        use_exact_fraction = np.where(is_de, any_rational_in_unit, has_rational_share)
+        use_exact_fraction = np.where(
+            is_de, any_rational_in_unit, has_rational_share | is_batch3_exact
+        )
         if np.any(use_exact_fraction):
             from fractions import Fraction
 
@@ -216,9 +221,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     if not valid_ind_arr[idx]:
                         within_limit[idx] = False
                         continue
-                    total_share = Fraction(
-                        int(share_num_arr[idx]), int(share_den_arr[idx])
-                    )
+                    if has_rat_arr[idx]:
+                        total_share = Fraction(
+                            int(share_num_arr[idx]), int(share_den_arr[idx])
+                        )
+                    else:
+                        total_share = Fraction(str(np.float32(own_arr[idx])))
                 lim_val = float(limit_broadcast[idx])
                 hv_val = float(hv_arr[idx])
                 enc_val = float(enc_arr[idx])
