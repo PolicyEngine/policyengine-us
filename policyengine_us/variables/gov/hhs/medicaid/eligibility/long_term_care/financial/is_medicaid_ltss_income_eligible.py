@@ -68,9 +68,15 @@ class is_medicaid_ltss_income_eligible(Variable):
         # keeps an unmodeled person from passing with zero income.
         special_income_limit = person("medicaid_ltss_special_income_limit", period)
 
+        # Georgia's strict less-than comparison is evaluated at cent precision
+        # in float64 so float32 arithmetic rounding cannot falsely pass exact
+        # cap boundary totals (e.g., $1,000 + $1,982.07 - $0.07 = $2,982.00).
+        ga_strict_below = np.round(np.asarray(income, dtype=np.float64), 2) < np.round(
+            np.asarray(special_income_limit, dtype=np.float64), 2
+        )
         special_income_eligible = where(
             state == states.GA,
-            income < special_income_limit,
+            ga_strict_below,
             income <= special_income_limit,
         )
 

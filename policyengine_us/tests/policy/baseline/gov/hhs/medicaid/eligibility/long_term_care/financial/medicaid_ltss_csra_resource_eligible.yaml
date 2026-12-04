@@ -2527,9 +2527,20 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
         medicaid_ltss_individual_countable_resources: 164_660
         medicaid_ltss_csra_resources_awaiting_transfer: 0
+      ga_spousal_refusal_passes:
+        # 42 USC 1396r-5(c)(3) support assignment / undue hardship exception.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 300_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 298_000
       in_individual_2000_passes:
-        # IC 12-15-3-1.5 / 1634 SSI alignment ($2,000) supersedes legacy $1,500
-        # text in 405 IAC 2-3-15(a)(1).
+        # 405 IAC 2-3-14(c)(1): $2,000 individual resource limit.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2606,10 +2617,23 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
         medicaid_ltss_individual_countable_resources: 102_000
         medicaid_ltss_csra_resources_awaiting_transfer: 0
+      id_spousal_refusal_passes:
+        # 42 USC 1396r-5(c)(3) & Idaho SPA ID-21-0010 p. 4.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 202_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 200_000
     marital_units:
       m1: {members: [ga_flat_max_csra]}
       m2: {members: [ga_continuing_transfer]}
       m3: {members: [ga_expired_transfer_fails]}
+      m3b: {members: [ga_spousal_refusal_passes]}
       m4: {members: [in_individual_2000_passes]}
       m5: {members: [in_initial_csra]}
       m6: {members: [in_support_assignment_passes]}
@@ -2618,9 +2642,16 @@
       m9: {members: [id_initial_floor]}
       m10: {members: [id_continuing_rta_transfer]}
       m11: {members: [id_expired_rta_transfer_fails]}
+      m12: {members: [id_spousal_refusal_passes]}
     households:
       h_ga:
-        members: [ga_flat_max_csra, ga_continuing_transfer, ga_expired_transfer_fails]
+        members:
+          [
+            ga_flat_max_csra,
+            ga_continuing_transfer,
+            ga_expired_transfer_fails,
+            ga_spousal_refusal_passes,
+          ]
         state_code: {2026: GA}
       h_in:
         members:
@@ -2638,11 +2669,13 @@
             id_initial_floor,
             id_continuing_rta_transfer,
             id_expired_rta_transfer_fails,
+            id_spousal_refusal_passes,
           ]
         state_code: {2026: ID}
   output:
     medicaid_ltss_csra:
       [
+        162_660,
         162_660,
         162_660,
         162_660,
@@ -2654,6 +2687,7 @@
         32_532,
         100_000,
         100_000,
+        101_000,
       ]
     medicaid_ltss_csra_resource_eligible:
-      [true, true, false, true, true, true, true, false, true, true, false]
+      [true, true, false, true, true, true, true, true, false, true, true, false, true]

@@ -594,7 +594,7 @@
       - UNMODELED
 
 
-- name: Case 24, Georgia, Indiana, and Idaho institutional pathways (including Idaho hospital fail-closed).
+- name: Case 24, Georgia, Indiana, and Idaho institutional pathways (including Georgia/Idaho hospital and Georgia same-facility couple fail-closed).
   period: 2026-01
   input:
     people:
@@ -603,12 +603,23 @@
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-      ga_hospital:
+      ga_hospital_fail:
+        # GA § 2137 acute-only Hospital COA is exempt from LTSS home-equity bar (§ 2316) and unmodeled.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_hospital_inpatient: true
+      ga_same_facility_spouse_a:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ga_same_facility_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
       in_nf:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -650,7 +661,10 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
     marital_units:
       m1: {members: [ga_nf]}
-      m2: {members: [ga_hospital]}
+      m2: {members: [ga_hospital_fail]}
+      m_ga_couple:
+        members: [ga_same_facility_spouse_a, ga_same_facility_spouse_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
       m3: {members: [in_nf]}
       m4: {members: [in_hospital]}
       m5: {members: [id_nf]}
@@ -660,7 +674,14 @@
       m9: {members: [id_non_abd]}
     households:
       h_ga:
-        members: [ga_nf, ga_hospital, ga_hcbs]
+        members:
+          [
+            ga_nf,
+            ga_hospital_fail,
+            ga_same_facility_spouse_a,
+            ga_same_facility_spouse_b,
+            ga_hcbs,
+          ]
         state_code: {2026: GA}
       h_in:
         members: [in_nf, in_hospital, in_unit_two]
@@ -671,7 +692,9 @@
   output:
     medicaid_ltss_financial_pathway:
       - SPECIAL_INCOME
-      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
       - SPECIAL_INCOME
       - SPECIAL_INCOME
       - SPECIAL_INCOME

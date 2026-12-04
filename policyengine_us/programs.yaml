@@ -488,7 +488,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ga
         verified_years: "2026"
-        notes: Institutional (nursing-home, institutionalized hospice, and hospital LA-D) strict less-than-300% Medicaid CAP with QIT, interest/dividend exclusion on countable resources, and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and same-facility couple CAP fallback are unmodeled.
+        notes: Institutional (nursing-home and institutionalized-hospice LA-D; acute-only Hospital COA and same-facility couples fail closed) strict less-than-300% Medicaid CAP (federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling) with QIT and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and federal support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
       - state: IN
         status: partial
         name: Indiana Medicaid LTSS financial screen
@@ -496,7 +496,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.in
         verified_years: "2026"
-        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT and VA Aid and Attendance exclusion, $2,000 individual resource limit (IC 12-15-3-1.5), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and support-assignment exception, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT (405 IAC 2-3-29) and VA Aid and Attendance exclusion, $2,000 individual resource limit (405 IAC 2-3-14(c)(1)), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum home-equity limit with Long-Term Care Partnership equity protection (405 IAC 2-3-14(d)(3)) for individual budgets; HCBS waivers are unmodeled.
       - state: ID
         status: partial
         name: Idaho Medicaid LTSS financial screen
@@ -504,7 +504,7 @@ programs:
         variable: is_medicaid_ltss_financial_threshold_eligible
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.id
         verified_years: "2026"
-        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit with Miller Trust, VA Aid and Attendance exclusion, and AABD cash disregards ($20 general, $65 + 1/2 earned, IRWE), $2,000 individual resource limit, federal-range 50%-snapshot CSRA with 60-day RTA transfer-window protection and support-assignment exception, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and 6-month same-room couple election are unmodeled.
+        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling and 1396r-5(b)(2) name-on-the-check attribution with Miller Trust (IDAPA 16.03.05.872.02) and VA Aid and Attendance exclusion, $2,000 individual resource limit, federal-range 50%-snapshot CSRA (approved SPAs ID-20-0001 and ID-21-0010) with 60-day RTA transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum fail-closed home-equity floor for individual budgets; HCBS waivers, PAARR disability deeming, and 6-month same-room couple election are unmodeled.
 
   - id: chip
     name: CHIP

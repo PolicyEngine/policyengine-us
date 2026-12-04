@@ -12,7 +12,7 @@ class medicaid_ltss_couple_countable_resources_at_first_institutionalization(Var
     documentation = (
         "Trusted historical snapshot for Texas, Delaware, New Jersey, Ohio, "
         "Oregon, Alabama, Indiana, and Idaho of the couple's total countable "
-        "the beginning of the first continuous period of "
+        "resources at the beginning of the first continuous period of "
         "institutionalization (42 USC 1396r-5(c)(1)(A) and (f)(2)). The same "
         "snapshot should be supplied in each modeled month; omitting it "
         "defaults to zero and yields the applicable CSRA floor. Washington "

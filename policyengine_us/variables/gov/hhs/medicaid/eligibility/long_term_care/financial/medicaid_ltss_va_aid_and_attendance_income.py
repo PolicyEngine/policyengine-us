@@ -30,5 +30,5 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2499/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
     )

@@ -19891,48 +19891,51 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. The screen consumes the caller-supplied first-period snapshot under 42 U.S.C. section 1396r-5(c)(1)(A) without reconstructing daily intra-month balance changes.
-- id: us-in:medicaid-ltss-individual-resource-limit
+- id: us-ga:medicaid-ltss-interest-dividend-above-federal-cap
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Is Indiana's individual countable resource limit for institutional ABD Medicaid $2,000 under Indiana's 1634 statutory framework (IC 12-15-3-1.5 and IC 12-15-2-3.5 / 20 CFR 416.1205) or $1,500 as still printed in 405 IAC 2-3-15(a)(1)?
+  question: Can Georgia's manual exclusion of interest and dividends earned on countable resources (GA DHS Medicaid Policy Manual §§ 2499 and 2504) pass an institutional Medicaid CAP applicant whose gross income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F)?
   sources:
   - kind: statute
-    citation: Ind. Code sections 12-15-3-1.5 and 12-15-2-3.5 (1634 SSI alignment; 20 CFR 416.1205)
-    url: https://www.in.gov/medicaid/members/apply-for-medicaid/eligibility-guide/
-  - kind: regulation
-    citation: 405 IAC 2-3-15(a)(1)
-    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V), 1396b(f)(4)(C), and 1382a(a)(2)(F)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: manual
+    citation: GA DHS Medicaid Policy Manual sections 2499 and 2504
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 3
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
   readings:
-    statute: Following Indiana's June 2014 transition from 209(b) to 1634 status under IC 12-15-3-1.5 and IC 12-15-2-3.5, Indiana aligns individual ABD and institutional Medicaid resource limits with the SSI standard ($2,000 individual), as published in FSSA's current Medicaid eligibility guide.
-    other: 405 IAC 2-3-15(a)(1) still prints the legacy pre-2014 209(b) limit of $1,500 for an individual.
-  example: In 2026, an Indiana nursing-facility applicant with $2,000 in countable resources passes under IC 12-15-3-1.5 and FSSA's published $2,000 limit versus failing under the legacy $1,500 text of 405 IAC 2-3-15(a)(1).
+    statute: 42 U.S.C. section 1396b(f)(4)(C) caps federal financial participation for the special-income-level group at 300% of the individual SSI FBR without section 1382a(b) disregards, and section 1382a(a)(2)(F) classifies interest and dividends as unearned income.
+    other: GA DHS Medicaid Policy Manual §§ 2499 and 2504 exclude interest and dividends earned on countable resources when testing the Medicaid CAP.
+  example: In 2026, a Georgia nursing-facility applicant with $3,000 gross unearned income including $25 of bank interest fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) without a QIT, whereas GA § 2499 would exclude the $25 and pass at $2,975.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Indiana's statutory transition to 1634 SSI alignment ($2,000 individual limit) supersedes the legacy $1,500 figure printed in 405 IAC 2-3-15(a)(1).
-- id: us-id:medicaid-ltss-home-equity-federal-minimum
+  note: Statute-first rule applies. Georgia's institutional special-income screen follows the 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without countable-resource interest/dividend exclusions.
+- id: us-in:medicaid-ltss-home-equity-child-dependency
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: Does Idaho's long-term care home-equity limit track the CPI-indexed federal statutory minimum ($752,000 in 2026 under 42 U.S.C. section 1396p(f)(1)(B)-(C)) or remain frozen at the unindexed $750,000 printed in IDAPA 16.03.05.238.02?
+  question: Does Indiana's resident-child exemption from the substantial home-equity payment bar apply to any lawfully residing child under age 21 (42 U.S.C. section 1396p(f)(2)(B)) or only a dependent child under age 21 (405 IAC 2-3-14(d)(1))?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    citation: 42 U.S.C. section 1396p(f)(2)(B)
     url: https://www.law.cornell.edu/uscode/text/42/1396p#f
   - kind: regulation
-    citation: IDAPA 16.03.05.238.02
-    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf
+    citation: 405 IAC 2-3-14(d)(1)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
   readings:
-    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) sets an indexed federal floor ($752,000 in 2026 per CMS CIB 11/18/2025) below which no state may bar Medicaid LTSS payment based on home equity.
-    other: IDAPA 16.03.05.238.02 (effective 7-1-24) prints a static $750,000 home-equity limit without an annual CPI indexing clause.
-  example: In 2026, an Idaho nursing-facility applicant with $752,000 in home equity passes under the federal statutory floor (42 U.S.C. section 1396p(f)) versus failing under the static $750,000 printed in IDAPA 16.03.05.238.02.
+    statute: 42 U.S.C. section 1396p(f)(2)(B) exempts the home from the substantial equity bar whenever the applicant's child who is under age 21 lawfully resides in the home, without requiring tax or financial dependency.
+    other: 405 IAC 2-3-14(d)(1) limits the under-21 child exemption to a "dependent child under twenty-one (21) years of age."
+  example: In 2026, an Indiana nursing-facility applicant with $800,000 in home equity and a non-dependent 19-year-old child residing in the home passes under 42 U.S.C. section 1396p(f)(2)(B) versus failing under 405 IAC 2-3-14(d)(1).
   pe_us:
     follows: statute
     code:
@@ -19940,4 +19943,141 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Federal statute prohibits barring LTSS payment for home equity at or below the CPI-indexed federal minimum ($752,000 in 2026).
+  note: Statute-first rule applies. The screen applies the broader federal statutory exemption in 42 U.S.C. section 1396p(f)(2)(B).
+- id: us-in:medicaid-ltss-mmmna-rounded-standards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Indiana's community spouse MMMNA use the exact federal statutory arithmetic under 42 U.S.C. section 1396r-5(d)(3)-(4) and CMS CIBs ($2,705.00 base, $811.50 shelter standard, $4,066.50 max in July 2026) or FSSA's whole-dollar rounded manual table figures ($812 shelter standard, $4,067 max in Medicaid PM 3000 p. 10)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: guidance
+    citation: CMS CIB April 27, 2026, page 2
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 3000, page 10
+    url: https://www.in.gov/dA/a7e1fb7d7d/Medicaid_PM_3000.pdf?language_id=1#page=10
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) compute the minimum MMMNA as 150% of FPL for 2 plus qualifying shelter expenses above 30% of that base, capped at the CPI-indexed federal maximum ($4,066.50 in 2026).
+    other: Indiana Medicaid PM 3000 publishes whole-dollar rounded shelter threshold ($812) and maximum MMMNA ($4,067) figures.
+  example: In July 2026, an Indiana community spouse with $1,000 in qualifying shelter expenses receives $2,893.50 under exact federal arithmetic versus $2,893.00 under FSSA's rounded $812 shelter threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. The screen computes Indiana's MMMNA using exact federal statutory arithmetic.
+- id: us-id:medicaid-ltss-aabd-disregards-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Idaho's AABD cash income disregards ($20 standard disregard, $65 earned disregard, IRWE, and half of remaining earned income under IDAPA 16.03.05.720.04.a and §§ 540-544) pass an institutional applicant whose gross income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V) and 1396b(f)(4)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: regulation
+    citation: IDAPA 16.03.05.720.04.a and sections 540-544
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+  - kind: guidance
+    citation: CMS MACPro Implementation Guide, Individuals in Institutions Eligible Under a Special Income Level, page 3
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=3
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) fixes the special-income-level FFP ceiling at 300% of the individual SSI FBR without section 1382a(b) income disregards.
+    other: IDAPA 16.03.05.720.04.a applies AABD cash disregards (§§ 540-544) before testing against 300% of the SSI FBR, passing $3,002 in unearned income or $6,049 in earned income without a Miller Trust.
+  example: In 2026, an Idaho nursing-facility applicant with $3,002 in gross unearned income and no Miller Trust fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) versus passing after the $20 disregard under IDAPA 16.03.05.720.04.a.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Idaho's institutional special-income screen follows the federal 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without section 1382a(b) disregards.
+- id: us-id:medicaid-ltss-community-property-income-fallback
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Idaho's community-property (CP) income fallback for married institutional applicants (IDAPA 16.03.05.733 and 763-768) attribute half of an institutionalized spouse's name-on-the-check income to the community spouse despite 42 U.S.C. section 1396r-5(b)(2) and section 1396b(f)(4)(C)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396r-5(b)(2) and 1396b(f)(4)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#b_2
+  - kind: regulation
+    citation: IDAPA 16.03.05.733 and 763-768
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=52
+  readings:
+    statute: 42 U.S.C. section 1396r-5(b)(2) mandates name-on-the-check income attribution "notwithstanding any other provision of this subchapter (including State laws relating to community property or the division of marital property)."
+    other: IDAPA 16.03.05.733 and 763-768 allow a married institutional applicant who fails FSI income budgeting to elect the community-property method, attributing half of community income paid in the applicant's name to the community spouse.
+  example: In 2026, an Idaho nursing-facility applicant receiving $4,000/month in community income paid solely in the applicant's name with a $0-income community spouse fails the $2,982 cap under 42 U.S.C. section 1396r-5(b)(2) without a Miller Trust, whereas IDAPA 16.03.05.764 attributes $2,000 to each spouse and passes.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. The screen attributes income under the federal name-on-the-check rule in 42 U.S.C. section 1396r-5(b)(2).
+- id: us-id:medicaid-ltss-csra-hundred-dollar-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do Idaho's CSRA floor and ceiling round up to the next even $100 under IDAPA 16.03.05.743 or follow the exact CMS-published federal amounts ($32,532 and $162,660 in 2026) under 42 U.S.C. section 1396r-5(f)(2) and Idaho's approved State Plan Amendments ID-20-0001 and ID-21-0010?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: plan
+    citation: Approved Idaho Medicaid State Plan Amendments ID-20-0001 and ID-21-0010, page 4
+    url: https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4
+  - kind: regulation
+    citation: IDAPA 16.03.05.743
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) and Idaho's approved SPAs set the CSRA floor and maximum to the exact CMS-indexed federal amounts ($32,532 and $162,660 in 2026).
+    other: IDAPA 16.03.05.743 instructs the Department to round the CPI-indexed minimum and maximum CSRA up to the next even $100 ($32,600 and $162,700).
+  example: In 2026, an Idaho couple with a $50,000 snapshot receives a $32,532 CSRA under federal statute and Idaho's approved State Plan versus $32,600 under IDAPA 16.03.05.743's next-$100 rounding text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first and approved State Plan rule applies. Exact CMS-published federal CSRA bounds ($32,532 and $162,660 in 2026) govern.
+- id: us-id:medicaid-ltss-home-equity-federal-minimum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Idaho's 2026 substantial home-equity limit given unindexed $750,000 text in IDAPA 16.03.05.238.02, Idaho's 2006 rulemaking electing the then-federal maximum ($750,000 -> $1,130,000 indexed in 2026), and the CPI-indexed federal statutory floor ($752,000 in 2026 under 42 U.S.C. section 1396p(f))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: guidance
+    citation: CMS CIB December 9, 2025, page 3 (2026 Home Equity Limits)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: IDAPA 16.03.05.238.02 and 2006 Idaho Administrative Bulletin Vol. 06-11, page 31
+    url: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=21
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) sets an indexed federal floor ($752,000 in 2026 per CMS CIB 12/9/2025) below which no state may bar Medicaid LTSS payment based on home equity, while allowing states to elect up to the indexed federal maximum ($1,130,000 in 2026).
+    other: IDAPA 16.03.05.238.02 (effective 7-1-24) prints an unindexed $750,000 figure originally adopted in 2006 as the then-federal maximum (2006/11.pdf#page=31); Idaho's current State Plan election between the indexed floor ($752,000) and indexed maximum ($1,130,000) is unverified online.
+  example: In 2026, an Idaho nursing-facility applicant with $752,000 in home equity passes under the federal statutory floor (42 U.S.C. section 1396p(f)) versus failing under static $750,000; equity above $752,000 fails closed until Idaho's State Plan election is verified.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first fail-closed rule applies. No state may bar payment at or below the $752,000 federal floor, and higher equity fails closed while Idaho's current State Plan election between floor and $1,130,000 maximum remains unverified.

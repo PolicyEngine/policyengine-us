@@ -15,9 +15,18 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "N.J.A.C. 10:71-3.14(e) (failing closed as UNMODELED). Colorado "
         "allows under-cap hospital stays under 10 CCR 2505-10 § 8.100.7.A "
         "but excludes hospital stays from the over-cap Income Trust route "
-        "under 10 CCR 2505-10 § 8.100.7.A.2.e."
+        "under 10 CCR 2505-10 § 8.100.7.A.2.e. Georgia's acute-only "
+        "Hospital COA (§ 2137) is exempt from the LTSS home-equity bar "
+        "under § 2316 and fails closed as UNMODELED here so acute hospital "
+        "applicants are not misclassified against the LTSS home-equity "
+        "screen. Idaho restricts its 300% long-term care pathway to "
+        "nursing facilities and ICF/IIDs and does not begin the 30-day "
+        "period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
+        "hospital stays fail closed as UNMODELED."
     )
     reference = (
         "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=101",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2137/",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=53",
     )

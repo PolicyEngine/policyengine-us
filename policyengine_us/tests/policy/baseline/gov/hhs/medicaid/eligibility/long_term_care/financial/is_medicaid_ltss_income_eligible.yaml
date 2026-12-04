@@ -2702,7 +2702,7 @@
       ]
 
 
-- name: Case 49, Georgia strict less-than-300% CAP, investment exclusion, Indiana 300% SIL, Idaho AABD disregards ($3,002 effective gross cap), QITs, and VA Aid and Attendance.
+- name: Case 49, Georgia strict less-than-300% CAP (including float64 cent boundary and QIT exempt overlap), Indiana 300% SIL, and Idaho federal statute-first 300% gross cap, QITs, and VA Aid and Attendance.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -2720,6 +2720,15 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 2_982
+      ga_arithmetic_exact_cap_fails:
+        # $1,000 earned + $1,982.07 unearned - $0.07 VA A&A = exact $2,982.00 -> fails strict <.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 1_982.07
+        medicaid_ltss_va_aid_and_attendance_income: 0.07
       ga_qit_passes:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2727,21 +2736,24 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
         medicaid_ltss_unearned_income_deposited_to_qit: 520
-      ga_bank_interest_excluded:
+      ga_gross_with_interest_fails_federal_cap:
+        # 42 USC 1396b(f)(4)(C) & 1382a(a)(2)(F): $3,000 gross incl. $25 bank interest fails without QIT.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_000
         medicaid_ltss_reported_interest_income: 25
-      ga_contract_interest_countable:
+      ga_qit_va_overlap_no_double_deduct:
+        # $3,250 gross incl. $200 VA A&A deposited to QIT ($200 overlap) -> $3,050 fails.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_unearned_income: 3_000
-        medicaid_ltss_reported_interest_income: 25
-        ga_medicaid_ltss_countable_interest_and_dividends: 25
+        medicaid_ltss_reported_gross_unearned_income: 3_250
+        medicaid_ltss_va_aid_and_attendance_income: 200
+        medicaid_ltss_unearned_income_deposited_to_qit: 200
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 200
       ga_va_aa_annual_fallback:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
@@ -2771,29 +2783,22 @@
         taxable_pension_income: {2026: 35_400}
         veterans_benefits: {2026: 1_200}
         medicaid_ltss_va_aid_and_attendance_income: 100
-      id_gross_3002_passes:
-        # IDAPA 16.03.05.720.04.a & § 540: $3,002 - $20 standard disregard = $2,982.
+      id_at_cap_passes:
+        # 42 USC 1396b(f)(4)(C): 300% gross cap ($2,982) passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      id_over_cap_without_qit_fails:
+        # 42 USC 1396b(f)(4)(C): $3,002 gross unearned without QIT fails federal 300% gross ceiling.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_002
-      id_gross_3003_fails:
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_unearned_income: 3_003
-      id_earned_disregards_passes:
-        # ($6,049 - $20 - $65) / 2 = $2,982 <= $2,982.
-        medicaid_ltss_setting: INSTITUTIONAL
-        is_ssi_aged_blind_disabled: {2026: true}
-        medicaid_ltss_waiver: NONE
-        medicaid_ltss_non_delaware_assistance_unit_size: 1
-        medicaid_ltss_reported_gross_earned_income: 6_049
-        medicaid_ltss_reported_gross_unearned_income: 0
-      id_va_aa_plus_disregard_passes:
-        # $2,950 pension + $100 VA A&A -> $2,950 - $20 = $2,930 <= $2,982.
+      id_va_aa_passes:
+        # $2,950 pension + $100 VA A&A -> $2,950 <= $2,982.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2802,27 +2807,27 @@
         veterans_benefits: {2026: 1_200}
         medicaid_ltss_va_aid_and_attendance_income: 100
       id_miller_trust_passes:
-        # $3,500 - $500 QIT = $3,000 -> - $20 disregard = $2,980 <= $2,982.
+        # IDAPA 16.03.05.872.02: $3,500 - $600 QIT = $2,900 <= $2,982.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 3_500
-        medicaid_ltss_unearned_income_deposited_to_qit: 500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
     marital_units:
       m1: {members: [ga_under_cap_passes]}
       m2: {members: [ga_at_cap_fails]}
-      m3: {members: [ga_qit_passes]}
-      m4: {members: [ga_bank_interest_excluded]}
-      m5: {members: [ga_contract_interest_countable]}
-      m6: {members: [ga_va_aa_annual_fallback]}
-      m7: {members: [in_at_cap_passes]}
-      m8: {members: [in_qit_passes]}
-      m9: {members: [in_va_aa_annual_fallback]}
-      m10: {members: [id_gross_3002_passes]}
-      m11: {members: [id_gross_3003_fails]}
-      m12: {members: [id_earned_disregards_passes]}
-      m13: {members: [id_va_aa_plus_disregard_passes]}
+      m3: {members: [ga_arithmetic_exact_cap_fails]}
+      m4: {members: [ga_qit_passes]}
+      m5: {members: [ga_gross_with_interest_fails_federal_cap]}
+      m6: {members: [ga_qit_va_overlap_no_double_deduct]}
+      m7: {members: [ga_va_aa_annual_fallback]}
+      m8: {members: [in_at_cap_passes]}
+      m9: {members: [in_qit_passes]}
+      m10: {members: [in_va_aa_annual_fallback]}
+      m11: {members: [id_at_cap_passes]}
+      m12: {members: [id_over_cap_without_qit_fails]}
+      m13: {members: [id_va_aa_passes]}
       m14: {members: [id_miller_trust_passes]}
     households:
       h_ga:
@@ -2830,9 +2835,10 @@
           [
             ga_under_cap_passes,
             ga_at_cap_fails,
+            ga_arithmetic_exact_cap_fails,
             ga_qit_passes,
-            ga_bank_interest_excluded,
-            ga_contract_interest_countable,
+            ga_gross_with_interest_fails_federal_cap,
+            ga_qit_va_overlap_no_double_deduct,
             ga_va_aa_annual_fallback,
           ]
         state_code: {2026: GA}
@@ -2842,10 +2848,9 @@
       h_id:
         members:
           [
-            id_gross_3002_passes,
-            id_gross_3003_fails,
-            id_earned_disregards_passes,
-            id_va_aa_plus_disregard_passes,
+            id_at_cap_passes,
+            id_over_cap_without_qit_fails,
+            id_va_aa_passes,
             id_miller_trust_passes,
           ]
         state_code: {2026: ID}
@@ -2854,25 +2859,26 @@
       [
         2_981.99,
         2_982,
+        2_982,
         2_980,
-        2_975,
         3_000,
+        3_050,
         2_950,
         2_982,
         2_900,
         2_950,
         2_982,
-        2_983,
-        2_982,
-        2_930,
-        2_980,
+        3_002,
+        2_950,
+        2_900,
       ]
     is_medicaid_ltss_income_eligible:
       [
         true,
         false,
+        false,
         true,
-        true,
+        false,
         false,
         true,
         true,
@@ -2880,7 +2886,6 @@
         true,
         true,
         false,
-        true,
         true,
         true,
       ]

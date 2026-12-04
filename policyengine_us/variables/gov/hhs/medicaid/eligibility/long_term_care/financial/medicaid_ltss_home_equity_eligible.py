@@ -20,8 +20,15 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "461-145-0220(2)(a)(B)(iii)), Alabama (Ala. Admin. Code r. "
         "560-X-25-.06(2)(e)1), Georgia (GA DHS Medicaid Policy Manual "
         "§ 2316 Step 5 and Appendix A1 Chart A1.15), Indiana (405 IAC "
-        "2-3-15(c)), and Idaho (42 USC 1396p(f) indexed federal minimum; "
-        "IDAPA 16.03.05.238.02) apply the "
+        "2-3-14(d); applying Indiana Long-Term Care Partnership equity "
+        "protection via in_medicaid_ltss_partnership_home_equity_disregard "
+        "under 405 IAC 2-3-14(d)(3) and Medicaid PM § 2640.10.15.06, and "
+        "following federal 42 USC 1396p(f)(2)(B) for any resident child "
+        "under 21), and Idaho (42 USC 1396p(f) CPI-indexed federal minimum "
+        "floor; IDAPA 16.03.05.238.02 prints $750,000 and Idaho's current "
+        "State Plan election between the $752,000 floor and the $1,130,000 "
+        "indexed maximum from its 2006 rulemaking is unverified online, so "
+        "equity above the federal minimum fails closed) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Pre-2006/2007 continuous-eligibility grandfathering "
@@ -56,7 +63,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396p#f",
-        "https://www.medicaid.gov/federal-policy-guidance/downloads/cib11182025.pdf#page=9",
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3",
         "https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-26-2.pdf#page=465",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=17",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1350",
@@ -72,8 +79,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.06",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2316/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
-        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=78",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=21",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -115,7 +123,19 @@ class medicaid_ltss_home_equity_eligible(Variable):
         ownership_share = where(
             state == states.DE, marital_ownership_share, ownership_share
         )
-        applicant_home_equity = max_(home_value - encumbrances, 0) * ownership_share
+        in_partnership_disregard = where(
+            state == states.IN,
+            max_(
+                person("in_medicaid_ltss_partnership_home_equity_disregard", period),
+                0,
+            ),
+            0,
+        )
+        applicant_home_equity = max_(
+            max_(home_value - encumbrances, 0) * ownership_share
+            - in_partnership_disregard,
+            0,
+        )
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
         # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001
