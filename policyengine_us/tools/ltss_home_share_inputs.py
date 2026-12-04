@@ -51,7 +51,7 @@ def install_ltss_home_share_sync():
                 orig_holder_set_input(
                     marker_h,
                     p_obj,
-                    np.ones(n_people, dtype=np.int32),
+                    np.full(n_people, 2, dtype=np.int32),
                     branch_name,
                 )
         finally:

@@ -4528,4 +4528,137 @@ def test_batch3_round32_regressions():
     sim_ord_post.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0])
     assert bool(
         sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
+    ) == bool(
+        sim_ord_post.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
     )
+    assert bool(
+        sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
+    )
+
+    # 7 (R33 P2 #3): default_input_period="year:2026" with null-period multidimensional axes preserves both unswept peers' scalar earnings ($12,000 and $24,000).
+    sim_alias_peers = Simulation(
+        default_input_period="year:2026",
+        situation={
+            "people": {
+                "swept": {"age": 70},
+                "p1": {"age": 70, "employment_income": 12_000},
+                "p2": {"age": 70, "employment_income": 24_000},
+            },
+            "households": {"h": {"members": ["swept", "p1", "p2"], "state_code": "GA"}},
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "index": 0,
+                        "period": None,
+                        "min": 0,
+                        "max": 1_000,
+                        "count": 2,
+                    }
+                ],
+                [
+                    {
+                        "name": "interest_income",
+                        "index": 0,
+                        "period": None,
+                        "min": 0,
+                        "max": 100,
+                        "count": 2,
+                    }
+                ],
+            ],
+        },
+    )
+    emp_vals = sim_alias_peers.calculate("employment_income", 2026).tolist()
+    assert emp_vals[1::3] == [12_000.0] * 4
+    assert emp_vals[2::3] == [24_000.0] * 4
+
+    # 8 (R33 P2 #4): Invalid num=-2 without denominator fails closed (does not revive older ordinary 0.5), and prior den=0 reset never erases newer invalid num=-2.
+    sim_inv_r33 = Simulation(
+        situation={
+            "people": {
+                "no_den": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-06": 0.5},
+                    "medicaid_ltss_home_ownership_share_numerator": {"2026-07": -2},
+                },
+                "after_reset": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                        "2026-08": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-06": 0.5},
+                    "medicaid_ltss_home_ownership_share_numerator": {
+                        "2026-06": 1,
+                        "2026-08": -2,
+                    },
+                    "medicaid_ltss_home_ownership_share_denominator": {
+                        "2026-06": 3,
+                        "2026-07": 0,
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["no_den"]},
+                "m2": {"members": ["after_reset"]},
+            },
+            "households": {
+                "h1": {"members": ["no_den"], "state_code": {YEAR: "GA"}},
+                "h2": {"members": ["after_reset"], "state_code": {YEAR: "GA"}},
+            },
+        }
+    )
+    assert not bool(
+        sim_inv_r33.calculate("medicaid_ltss_home_equity_eligible", "2026-07")[0]
+    )
+    assert not bool(
+        sim_inv_r33.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[1]
+    )
+
+    # 9 (R33 P2 #5 & R34 P2 #2): Standalone SimulationBuilder same-period dense overwrite [-0.0, 0.0] + immediate drop_computed_arrays() preserves both sparse marker override and same-period precedence over July 1/1 rational shares.
+    sb_same = SimulationBuilder().build_from_entities(
+        system,
+        {
+            "people": {
+                "p1": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-06": 1.0},
+                    "medicaid_ltss_home_ownership_share_numerator": {"2026-07": 1},
+                    "medicaid_ltss_home_ownership_share_denominator": {"2026-07": 1},
+                },
+                "p2": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-07": 0.0},
+                    "medicaid_ltss_home_ownership_share_numerator": {"2026-07": 1},
+                    "medicaid_ltss_home_ownership_share_denominator": {"2026-07": 1},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+            },
+            "households": {
+                "h": {"members": ["p1", "p2"], "state_code": {YEAR: "GA"}},
+            },
+        },
+    )
+    sb_same.set_input(
+        "medicaid_ltss_home_ownership_share",
+        "2026-07",
+        [np.float32(-0.0), np.float32(0.0)],
+    )
+    sb_same.drop_computed_arrays()
+    assert list(sb_same.calculate("medicaid_ltss_home_equity_eligible", "2026-07")) == [
+        True,
+        True,
+    ]

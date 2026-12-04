@@ -279,7 +279,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 period,
             )
             & person.marital_unit.any(
-                np.round(income_exact64, 6) >= np.round(ga_spouse_cap64, 6)
+                np.round(income_exact64, 9) >= np.round(ga_spouse_cap64, 9)
             )
         )
         person_admission_month = person(
@@ -487,10 +487,10 @@ class medicaid_ltss_financial_pathway(Variable):
             & (assistance_unit_size == 1)
         )
         washington_special_income = washington_modeled_setting & (
-            np.round(income_exact64, 6) <= np.round(sil_exact64, 6)
+            np.round(income_exact64, 9) <= np.round(sil_exact64, 9)
         )
         washington_medically_needy = washington_modeled_setting & (
-            np.round(income_exact64, 6) > np.round(sil_exact64, 6)
+            np.round(income_exact64, 9) > np.round(sil_exact64, 9)
         )
 
         return select(
