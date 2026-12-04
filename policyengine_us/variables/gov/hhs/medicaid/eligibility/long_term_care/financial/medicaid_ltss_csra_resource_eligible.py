@@ -249,6 +249,54 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             csra_holder is not None
             and period in csra_holder.get_input_periods(branch_name=branch_name)
         )
+        csra_reformed = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            v_obj = person.simulation.tax_benefit_system.variables.get(
+                "medicaid_ltss_csra"
+            )
+            b_obj = _baseline_system.variables.get("medicaid_ltss_csra")
+            if v_obj is None or b_obj is None:
+                csra_reformed = True
+            else:
+                v_fn = v_obj.get_formula(period)
+                b_fn = b_obj.get_formula(period)
+                v_end = getattr(v_obj, "end", None)
+                b_end = getattr(b_obj, "end", None)
+                end_changed = v_end != b_end and (
+                    v_end is not None and str(v_end) < str(period.start)
+                ) != (b_end is not None and str(b_end) < str(period.start))
+                abolished = False
+                try:
+                    ab = parameters(period).gov.abolitions
+                    abolished = "medicaid_ltss_csra" in ab and bool(
+                        ab["medicaid_ltss_csra"]
+                    )
+                except Exception:
+                    pass
+                csra_reformed = (
+                    getattr(v_obj, "is_neutralized", False)
+                    or getattr(v_obj, "is_deleted", False)
+                    or abolished
+                    or end_changed
+                    or getattr(v_obj, "defined_for", None)
+                    != getattr(b_obj, "defined_for", None)
+                    or getattr(v_obj, "default_value", None)
+                    != getattr(b_obj, "default_value", None)
+                    or getattr(v_obj, "adds", None) != getattr(b_obj, "adds", None)
+                    or getattr(v_obj, "subtracts", None)
+                    != getattr(b_obj, "subtracts", None)
+                    or (
+                        v_fn is not b_fn
+                        and (
+                            v_fn is None
+                            or b_fn is None
+                            or getattr(v_fn, "__code__", None)
+                            != getattr(b_fn, "__code__", None)
+                        )
+                    )
+                )
         # Preserve exact float64 50% CSRA precision when an exact-cent
         # first-institutionalization snapshot override is supplied (above
         # PolicyEngine Core's $131,072 float32 ceiling, e.g., $300,000.10
@@ -329,6 +377,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~nv_pre_1989
             & ~sc_pre_1989
             & (not direct_csra_override)
+            & (not csra_reformed)
         )
         csra64 = where(
             exact_snapshot_active,

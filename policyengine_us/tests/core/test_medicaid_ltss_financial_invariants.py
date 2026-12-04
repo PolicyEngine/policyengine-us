@@ -5030,3 +5030,99 @@ def test_batch7_round2_ia_mait_reform_compatibility():
     assert bool(
         sim_ia_monthly_reform.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+
+
+def test_batch7_round5_regressions():
+    """Guard Batch 7 Round-5 P1 #3/#4 (IA MAIT parameter-backed SSI sources & IA/SC exact-cent snapshot vs reformed CSRA)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.model_api import MONTH as PE_MONTH, Person, Variable
+
+    # 1 (Round-5 P1 #3): Parameter-backed SSI source-list reform adding $994
+    # gov.ssa.ssi.amount.individual to $143,100 annual pension -> $12,007.83/mo
+    # >= $12,002.50 July 2026 IA MAIT ceiling -> invalid (False).
+    ia_param_src_reform = Reform.from_dict(
+        {
+            "gov.ssa.ssi.income.sources.unearned": {
+                "2026-01-01.2100-12-31": [
+                    "taxable_private_pension_income",
+                    "gov.ssa.ssi.amount.individual",
+                ]
+            }
+        },
+        country_id="us",
+    )
+    sim_ia_param = Simulation(
+        reform=ia_param_src_reform,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 143_100},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 10_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert bool(sim_ia_param.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[0])
+    assert not bool(
+        sim_ia_param.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # 2 (Round-5 P1 #4): Exact-cent snapshot ($200,000 -> baseline $100,000 CSRA)
+    # must NOT override a reformed medicaid_ltss_csra = $120,000 in SC or IA
+    # ($112,000 combined resources <= $122,000 -> True).
+    class Csra120kReform(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_MONTH
+                label = "Reformed $120,000 CSRA"
+
+                def formula(person, period, parameters):
+                    return np.full(
+                        len(person("age", period)), 120_000.0, dtype=np.float32
+                    )
+
+            self.update_variable(medicaid_ltss_csra)
+
+    for st in ("SC", "IA"):
+        sim_csra_ref = Simulation(
+            reform=Csra120kReform,
+            situation={
+                "people": {
+                    "p": {
+                        "age": {YEAR: 75},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                        "medicaid_ltss_is_initial_eligibility_determination": {
+                            PERIOD: True
+                        },
+                        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents": {
+                            PERIOD: 20_000_000
+                        },
+                        "medicaid_ltss_countable_resources": {PERIOD: 2_000},
+                        "medicaid_ltss_community_spouse_countable_resources": {
+                            PERIOD: 110_000
+                        },
+                    }
+                },
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"], "state_code": {YEAR: st}}},
+            },
+        )
+        assert float(
+            sim_csra_ref.calculate("medicaid_ltss_csra", PERIOD)[0]
+        ) == pytest.approx(120_000.0, abs=0.01)
+        assert bool(
+            sim_csra_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
+        )

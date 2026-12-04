@@ -1386,9 +1386,24 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        ia_invalid_retained = where(ia_mait_invalid, ia_retained_earnings, 0.0)
+        ia_direct_medical_earnings = where(
+            state == states.IA,
+            _recover_cents(
+                max_(
+                    person("ia_medicaid_ltss_mait_direct_medical_earnings", period),
+                    0,
+                )
+            ),
+            0.0,
+        )
+        ia_invalid_retained = where(
+            ia_mait_invalid, ia_retained_earnings + ia_direct_medical_earnings, 0.0
+        )
         ia_current_trust_receipts = (
-            ia_total_qit_dep + ia_retained_earnings + ia_current_dist_earnings
+            ia_total_qit_dep
+            + ia_retained_earnings
+            + ia_direct_medical_earnings
+            + ia_current_dist_earnings
         )
         ia_trustee_fee_raw = where(
             ia_mait_invalid,

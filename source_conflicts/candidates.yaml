@@ -20915,7 +20915,7 @@ candidates:
   readings:
     statute: Iowa Code section 633C.3(1) applies only when "the beneficiary's total monthly income is less than one hundred twenty-five percent of the average statewide charge for nursing facility services", while section 633C.3(2) requires all remaining trust funds to be paid out and counted as income when total monthly income is "at or above one hundred twenty-five percent".
     other: The Iowa HHS LTSS webpage states that a person with a MAIT qualifies "only if the person's total gross monthly income does not exceed 125 percent of the statewide average".
-  example: In July 2026 (ordinary nursing-facility 125% MAIT ceiling = $12,002.50 per Iowa HHS Employee Manual 8-E p. 17; Jan-Jun 2026 = $11,713.75), an Iowa nursing-facility applicant with exactly $12,002.50 in monthly gross income deposited into a MAIT has an invalid MAIT under Iowa Code section 633C.3(2) and fails ($12,002.50 countable), versus passing under the webpage's "does not exceed" phrasing.
+  example: In July 2026 (ordinary nursing-facility 125% MAIT ceiling = $12,002.50 per Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 46 / PDF p. 17; Jan-Jun 2026 = $11,713.75), an Iowa nursing-facility applicant with exactly $12,002.50 in monthly gross income deposited into a MAIT has an invalid MAIT under Iowa Code section 633C.3(2) and fails ($12,002.50 countable), versus passing under the webpage's "does not exceed" phrasing.
   pe_us:
     follows: statute
     code:
@@ -20924,7 +20924,7 @@ candidates:
     prs:
       - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
-  note: Statute-first rule applies. Iowa Code section 633C.3(1)-(2) uses an unambiguous strict less-than boundary ("is less than" vs "is at or above"), invalidating a MAIT at exact equality ($11,713.75 Jan-Jun 2026; $12,002.50 Jul-Dec 2026 per Iowa HHS Employee Manual 8-E p. 17).
+  note: Statute-first rule applies. Iowa Code section 633C.3(1)-(2) uses an unambiguous strict less-than boundary ("is less than" vs "is at or above"), invalidating a MAIT at exact equality ($11,713.75 Jan-Jun 2026; $12,002.50 Jul-Dec 2026 per Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 46 / PDF p. 17).
 - id: us-ia:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:

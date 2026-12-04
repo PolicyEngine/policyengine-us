@@ -25,8 +25,11 @@ class medicaid_ltss_special_income_limit(Variable):
         "Comp. R. & Regs. 1200-13-20-.08(5)(c) and (e)), New Mexico "
         "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152), "
         "South Dakota (S.D. Admin. R. 67:46:04:14), Alaska (Alaska Stat. "
-        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), and Mississippi (23 "
-        "Miss. Admin. Code Pt. 105, R. 7.4) "
+        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), Mississippi (23 "
+        "Miss. Admin. Code Pt. 105, R. 7.4), Oklahoma (OAC 317:35-19-21), "
+        "Kentucky (907 KAR 20:005 § 1(3)(c)1), Arkansas (AR MS H-111), "
+        "Iowa (441 IAC 75.6(4)(b)), Nevada (NV MAM F-110.1), and South "
+        "Carolina (S.C. Code Regs. 126-365(H); SC MPPM 304.19) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )

@@ -156,6 +156,12 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 for src in earned_sources:
                     if src in tbs_vars:
                         annual_e = annual_e + _exact_annual_64(src)
+                    else:
+                        annual_e = annual_e + float(
+                            person.simulation.tax_benefit_system.parameters.get_child(
+                                src
+                            )(year)
+                        )
                 if "employment_income" in earned_sources:
                     wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
                     pretax = np.maximum(
@@ -178,6 +184,15 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 for src in unearned_sources:
                     if src in tbs_vars:
                         annual_u = annual_u + np.maximum(_exact_annual_64(src), 0.0)
+                    else:
+                        annual_u = annual_u + max(
+                            float(
+                                person.simulation.tax_benefit_system.parameters.get_child(
+                                    src
+                                )(year)
+                            ),
+                            0.0,
+                        )
             gross_u = where(
                 used_annual_u,
                 np.maximum(annual_u / float(MONTHS_IN_YEAR), 0.0),
@@ -193,6 +208,12 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         retained_trust_earnings = _recover_cents(
             max_(person("ia_medicaid_ltss_mait_retained_trust_earnings", period), 0)
         )
+        direct_medical_earnings = _recover_cents(
+            max_(
+                person("ia_medicaid_ltss_mait_direct_medical_earnings", period),
+                0,
+            )
+        )
         distributed_current_earnings = _recover_cents(
             max_(
                 person(
@@ -204,6 +225,7 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         pre_trust_countable = (
             np.maximum(gross_e + gross_u - va_aa - fed_non_inc, 0.0)
             + retained_trust_earnings
+            + direct_medical_earnings
             + distributed_current_earnings
         )
         return is_ia & (np.round(pre_trust_countable, 6) >= np.round(max_income, 6))

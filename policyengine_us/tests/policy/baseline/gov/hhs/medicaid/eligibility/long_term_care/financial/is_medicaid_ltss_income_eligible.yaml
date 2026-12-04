@@ -5182,6 +5182,26 @@
         medicaid_ltss_reported_gross_unearned_income: 11_990
         medicaid_ltss_unearned_income_deposited_to_qit: 10_000
         medicaid_ltss_qit_countable_distributions: 20
+      ia_direct_facility_trust_earnings_passes:
+        # Round-5 P1 #2 (Iowa Code § 633C.1(12), § 633C.3(1)(c), Iowa HHS Manual 8-I p. 48 item 5):
+        # $3,020 pension + $50 MAIT deposit + $50 trust interest paid directly to NF -> interest counts toward ceiling ($3,070 < $12,002.50)
+        # and is NOT eligibility income ($3,020 - $50 = $2,970 <= $2,982 -> passes).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_020
+        medicaid_ltss_unearned_income_deposited_to_qit: 50
+        ia_medicaid_ltss_mait_direct_medical_earnings: 50
+      ia_direct_facility_earnings_breaches_ceiling_fails:
+        # Direct-to-facility trust interest still counts toward 125% ceiling ($11,990 + $20 = $12,010 >= $12,002.50 -> MAIT invalid -> $12,010 fails).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_990
+        medicaid_ltss_unearned_income_deposited_to_qit: 10_000
+        ia_medicaid_ltss_mait_direct_medical_earnings: 20
       nv_sharing_room_no_equal_div_fails:
         # NV MAM E-210.3: spouses sharing a room (has_cs=false, living_apart=false) do NOT get Equal Division ($3,500 fails).
         medicaid_ltss_setting: INSTITUTIONAL
@@ -5239,6 +5259,8 @@
       m1b: {members: [ia_trustee_fee_cap_and_prior_principal_fails]}
       m2: {members: [ia_current_earnings_paid_out_breaches_fails]}
       m3: {members: [ia_prior_principal_dist_passes]}
+      m3b: {members: [ia_direct_facility_trust_earnings_passes]}
+      m3c: {members: [ia_direct_facility_earnings_breaches_ceiling_fails]}
       m4: {members: [nv_sharing_room_no_equal_div_fails, nv_sharing_room_spouse]}
       m5:
         members: [nv_apart_with_available_income_passes, nv_apart_spouse]
@@ -5254,6 +5276,8 @@
             ia_trustee_fee_cap_and_prior_principal_fails,
             ia_current_earnings_paid_out_breaches_fails,
             ia_prior_principal_dist_passes,
+            ia_direct_facility_trust_earnings_passes,
+            ia_direct_facility_earnings_breaches_ceiling_fails,
           ]
         state_code: {2026: IA}
       h_nv:
@@ -5274,5 +5298,5 @@
           ]
         state_code: {2026: SC}
   output:
-    medicaid_ltss_countable_income: [12_010, 12_790, 12_010, 2_010, 3_500, 0, 2_950, 0, 3_250, 2_500, 2_500]
-    is_medicaid_ltss_income_eligible: [false, false, false, true, false, false, true, false, false, true, true]
+    medicaid_ltss_countable_income: [12_010, 12_790, 12_010, 2_010, 2_970, 12_010, 3_500, 0, 2_950, 0, 3_250, 2_500, 2_500]
+    is_medicaid_ltss_income_eligible: [false, false, false, true, true, false, false, false, true, false, false, true, true]

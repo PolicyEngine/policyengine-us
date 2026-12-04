@@ -115,8 +115,19 @@ class medicaid_ltss_financial_pathway(Variable):
         "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
         "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
         "hospital stays and entry-month dual-institutional couples flagged "
-        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed) "
-        "route to SPECIAL_INCOME for individual budgets. For New "
+        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed), "
+        "Iowa aged, blind, or disabled NF residents aged 21+ (441 IAC "
+        "75.6(4)(b) and Iowa Code § 633C.3; under-21, ICF/IID, specialized "
+        "NF care, same-room couples, and entry-month dual-institutional "
+        "couples fail closed), Nevada aged, blind, or disabled NF/ICF-IID "
+        "residents (NV MAM F-110.1 and E-245.2.1; entry-month unmarried "
+        "minors through their 18th-birthday attainment month fail closed), "
+        "and South Carolina aged, blind, or disabled NF and qualifying "
+        "hospital >= 30-day residents (S.C. Code Regs. 126-365(H) and "
+        "SC MPPM 304.19; entry-month dual-institutional couples and "
+        "entry-month unmarried minors through their 18th-birthday attainment "
+        "month under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115 fail "
+        "closed) route to SPECIAL_INCOME for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
@@ -265,10 +276,21 @@ class medicaid_ltss_financial_pathway(Variable):
         # applications): fail closed as UNMODELED.
         monthly_age = person("monthly_age", period)
         birth_month = person("social_security_birth_month", period.this_year)
+        birth_day = person("social_security_birth_day", period.this_year)
         cur_month = period.start.month
         in_year_of_18 = (monthly_age >= 18) & (monthly_age < 19)
+        # Under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115, an individual
+        # born on the 1st of a month attains age 18 on the last day of the
+        # preceding month, so parental deeming has already ended by the birth
+        # month.
+        born_first_of_cur_month = (birth_month == cur_month) & (birth_day == 1)
         nv_sc_minor_deemable_age = (monthly_age < 18) | (
-            in_year_of_18 & ((birth_month == 0) | (birth_month >= cur_month))
+            in_year_of_18
+            & (
+                (birth_month == 0)
+                | (birth_month > cur_month)
+                | ((birth_month == cur_month) & ~born_first_of_cur_month)
+            )
         )
         ia_nv_sc_unmodeled_minor = ((state == states.IA) & (monthly_age < 21)) | (
             (person.marital_unit.nb_persons() == 1)

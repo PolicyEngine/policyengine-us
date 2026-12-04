@@ -1618,11 +1618,35 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_month_of_institutional_admission: true
         medicaid_ltss_reported_gross_unearned_income: 500
+      sc_july1_birthday_18_passes:
+        # Round-5 P1 #1 (20 CFR 416.120(c)(4) / SSA POMS SI 01310.115): born July 1 -> attained age 18 on June 30 -> deeming ended in June -> SPECIAL_INCOME in July.
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      sc_july2_birthday_18_unmodeled:
+        # Born July 2 -> attains age 18 on July 1 -> still in 18th-birthday month in July -> UNMODELED.
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 2}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
     marital_units:
       m1: {members: [nv_turns_18_in_july_unmodeled]}
       m2: {members: [nv_turned_18_in_may_passes]}
       m3: {members: [sc_turns_18_in_july_unmodeled]}
       m4: {members: [sc_turned_18_in_may_passes]}
+      m5: {members: [sc_july1_birthday_18_passes]}
+      m6: {members: [sc_july2_birthday_18_unmodeled]}
     households:
       h_nv:
         members:
@@ -1632,12 +1656,18 @@
           ]
         state_code: {2026: NV}
       h_sc:
-        members: [sc_turns_18_in_july_unmodeled, sc_turned_18_in_may_passes]
+        members:
+          [
+            sc_turns_18_in_july_unmodeled,
+            sc_turned_18_in_may_passes,
+            sc_july1_birthday_18_passes,
+            sc_july2_birthday_18_unmodeled,
+          ]
         state_code: {2026: SC}
   output:
     medicaid_ltss_financial_pathway:
-      [UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
-    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, true]
+      [UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, true, true, false]
 
 - name: Case 32b, Round-4/5 fractional monthly_age 18.04 in July 18th-birthday month triggers parental deeming (UNMODELED) in both NV and SC.
   period: 2026-07

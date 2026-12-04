@@ -1,5 +1,9 @@
-Source: https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/18990/download#page=17 ; https://hhs.iowa.gov/media/18990/download#page=18 ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
-Extracted: Complete verbatim Iowa Code 2026 § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.82(3)(d), and Iowa HHS Employees' Manual Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026, PDF pp. 1, 17-18 / printed pp. 46-47) on 2026-12-04
+Source: https://www.legis.iowa.gov/docs/code/2026/633C.1.pdf ; https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/18990/download#page=17 ; https://hhs.iowa.gov/media/18990/download#page=18 ; https://hhs.iowa.gov/media/18990/download#page=19 ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+Extracted: Complete verbatim Iowa Code 2026 § 633C.1(1),(12), § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.82(3)(d), and Iowa HHS Employees' Manual Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026, PDF pp. 1, 17-19 / printed pp. 46-48) on 2026-12-04
+
+=== Iowa Code 2026, Section 633C.1(1), (12) (Definitions) ===
+1. “Available monthly income” means in reference to a medical assistance income trust beneficiary, any income received directly by the beneficiary, not from the trust, that counts as income in determining eligibility for medical assistance and any amounts paid to or otherwise made available to the beneficiary by the trustee pursuant to section 633C.3, subsection 1, paragraph “b”, or section 633C.3, subsection 2, paragraph “b”.
+12. “Total monthly income” means in reference to a medical assistance income trust beneficiary, income received directly by the beneficiary, not from the trust, that counts as income in determining eligibility for medical assistance, income of the beneficiary received by the trust that would otherwise count as income in determining the beneficiary’s eligibility for medical assistance, and income or earnings of the trust received by the trust.
 
 === Iowa Code 2026, Section 633C.3 (Disposition of medical assistance income trusts) ===
 633C.3 Disposition of medical assistance income trusts.
@@ -14,21 +18,30 @@ b. All remaining property received or held by the trust shall be paid to or othe
 3. Subsections 1 and 2 shall apply to the following beneficiaries; however, the following amounts indicated shall be applied in lieu of the statewide average charge for nursing facility services:
 a. For a beneficiary who meets the medical assistance level of care requirements for services in an intermediate care facility for persons with an intellectual disability and who either resides in an intermediate care facility for persons with an intellectual disability or is eligible for services under the medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the maximum monthly medical assistance payment rate for services in an intermediate care facility for persons with an intellectual disability.
 b. For a beneficiary who meets the medical assistance level of care requirements for services in a psychiatric medical institution for children and who resides in a psychiatric medical institution for children, the applicable rate is the statewide average charge to private-pay patients for psychiatric medical institution for children care.
-c. For a beneficiary who meets the medical assistance level of care requirements for services in a state mental health institute and who either resides in a state mental health institute or is eligible for services under the medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the statewide average charge for state mental health institute care.
+c. For a beneficiary who meets the medical assistance level of care requirements for services in a state mental health institute and who either resides in a state mental health institute or is eligible for services under a medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the statewide average charge for state mental health institute care.
 d. For a beneficiary who meets the medical assistance level of care requirements for services in a nursing facility and is receiving care or is receiving specialized care such as an adult receiving Alzheimer’s care, a child receiving skilled nursing facility care, or an adult or child receiving skilled nursing facility care for neurological disorders, the applicable rate is the statewide average charge for nursing facility services for the services or specialized services provided.
 
 === Iowa Admin. Code r. 441-75.82(3)(d) (First-of-Month CSRA Snapshot vs Federal Beginning-of-Stay Snapshot) ===
 d. Method of attribution. The resources attributed to the institutionalized spouse shall be one-half of the documented resources of both the institutionalized spouse and the community spouse as of the first moment of the first day of the month of the spouse’s first entry to a medical facility. However, if one-half of the resources is less than the minimum set by the federal spousal impoverishment provisions, then the greater of $24,000 or the federally established minimum will be protected for the community spouse. Also, when one-half of the resources attributed to the community spouse exceeds the maximum amount allowed as a community spouse resource allowance under the federal spousal impoverishment provisions, the amount over the maximum will be attributed to the institutionalized spouse. (The minimum and maximum limits are indexed annually according to the consumer price index.) The federal spousal impoverishment provisions are defined in Section 1924(f)(2)(A)(i) of the Act (42 U.S.C. §1396r-5(f)(2)(A)(i)). If the institutionalized spouse has transferred resources to the community spouse under a court order for the support of the community spouse, the amount transferred will be the amount attributed to the community spouse if it exceeds the specified limits above.
 
 === Iowa HHS Employees' Manual, Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026 — PDF Page 1) ===
+321 E. 12th Street, Des Moines, IA 50319-0114
+
 July 10, 2026
 GENERAL LETTER NO. 8-I-90
-ISSUED BY: Bureau of Economic Assistance, Division of Community Access and Eligibility
+ISSUED BY: Bureau of Economic Assistance
+Division of Community Access and Eligibility
 SUBJECT: Employees’ Manual, Title 8, Chapter I, Medicaid Institutions, 24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83, revised.
-Summary: This chapter is revised to update the amounts that represent 125 percent of the statewide average charges for care in facilities. Use these amounts to determine if a person with a medical assistance income trust (MAIT) qualifies for facility payment.
-Effective Date: July 1, 2026.
-Material Superseded: Remove the following pages from Employees’ Manual, Title 8, Chapter I, and destroy them: Pages 24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83 (Date: May 22, 2026).
-Additional Information: Refer questions about this general letter to your area income maintenance administrator.
+Summary
+This chapter is revised to update the amounts that represent 125 percent of the statewide average charges for care in facilities. Use these amounts to determine if a person with a medical assistance income trust (MAIT) qualifies for facility payment.
+Effective Date
+July 1, 2026.
+Material Superseded
+Remove the following pages from Employees’ Manual, Title 8, Chapter I, and destroy them:
+Page | Date
+24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83 | May 22, 2026
+Additional Information
+Refer questions about this general letter to your area income maintenance administrator.
 
 === Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 46 (Revised July 10, 2026, PDF Page 17) ===
 Members With a Medical Assistance Income Trust (MAIT)
@@ -45,7 +58,7 @@ The following sections explain:
 125 Percent of the Statewide Average Charge for Care
 Legal reference: 441 IAC 75.24(3)“b”
 Charge for care figures are:
-Type of Care | July 1, 2025 - June 30, 2026 | July 1, 2026 – June 30, 2027
+Type of Care | July 1, 2025 June 30, 2026 | July 1, 2026 – June 30, 2027
 Nursing facility | $11,713.75 | $12,002.50
 PMIC | $26,477.50 | $25,275.00
 MHI | $37,795.00 | $37,795.00
@@ -67,3 +80,14 @@ If the total income received by the beneficiary of a medical assistance income t
 1. A reasonable amount may be paid or set aside for trust administration fee not to exceed $10 per month without court approval. This payment is not considered income to the client.
 2. An amount for the needs of the beneficiary:
 - A personal needs allowance of $55 for a medical facility resident plus additional amounts for personal needs in the month of entry or discharge, as appropriate. NOTE: Exclude $90 of VA pension income per Income Exempt from Client Participation.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 48 (Revised July 10, 2026, PDF Page 19) ===
+- A maintenance allowance of 300% of the current SSI income limit for a waiver member or a PACE enrollee.
+3. An amount for the needs of dependents:
+- An amount diverted to the community spouse to raise the spouse’s income to the minimum monthly maintenance needs allowance.
+- A deduction for minor or dependent children, dependent parents, or the dependent siblings of either spouse living at home.
+Determine the deduction according to Deduction for the Maintenance Needs of Spouse and Dependents.
+4. An amount for unmet medical needs, determined according to Deduction for Unmet Medical Needs.
+5. Any amount of income remaining, up to the Medicaid rate, is paid directly to the medical facility, a waiver service provider, or the PACE provider. This payment is not considered income to the client.
+6. At the trustee’s option, payment may be paid directly to other medical providers that would otherwise be covered by Medicaid or may be paid to reimburse Medicaid. This payment is not considered income to the client.
+7. Any remaining income must be retained in the trust until the beneficiary’s death, or, if the trust is abolished, must be paid to the state of Iowa.
