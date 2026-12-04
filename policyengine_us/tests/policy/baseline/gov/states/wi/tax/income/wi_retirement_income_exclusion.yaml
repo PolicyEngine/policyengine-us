@@ -60,7 +60,7 @@
 # End-to-end tests (no stubbed intermediate variables)
 
 - name: E2E - Single age 68 with pension and wages, exclusion reduces tax
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -78,15 +78,12 @@
         members: [person1]
         state_code: WI
   output:
-    # AGI = $45k → Line 17 ineligible (> $15k), Line 16 = $20k.
-    # The $20k Line 16 subtraction lowers WI income to $25k, where the
-    # standard deduction phaseout is smaller, so the standard deduction is
-    # $12,906 (vs $10,506 at $45k) — $2,400 larger. Exclusion taxable income
-    # = ($45k - $10,506 - $950 exemption) - $20k - $2,400 = $11,144;
-    # exclusion tax = $11,144 * 0.035 = $390.
-    # Standard tax ≈ $1,344 → min($1,344, $390) = $390 → exclusion path wins.
+    # 2025 Form 1 instructions, p. 35: Line 16 lowers income from $45,000
+    # to $25,000 and raises the deduction from $10,476 to $12,876.
+    # Taxable income is $25,000 - $12,876 - $950 = $11,174.
+    # Exclusion tax of 11,174 * 0.035 = 391.09 is lower than standard tax.
     wi_retirement_income_exclusion_amount: 20_000
-    wi_income_tax: 390
+    wi_income_tax: 391.09
 
 - name: E2E - Joint both 68, large pension, exclusion zeroes out tax
   absolute_error_margin: 1

@@ -85,8 +85,10 @@
   output:
     state_income_tax_before_refundable_credits: 0
     wi_capital_gain_loss_subtraction: 1125.90
-    # The standard path isolates the capital gain correction: 708.70 - 300.
-    wi_income_tax_before_credits: 708.70
+    # 2026 Form 1 instructions, p. 35: $32,608.81 of Wisconsin income
+    # gives a $12,444 deduction. After the $950 exemption, taxable income
+    # is $19,214.81 and tax is 15,110 * 0.035 + 4,104.81 * 0.044 = $709.46.
+    wi_income_tax_before_credits: 709.46
     wi_non_refundable_credits: 300
     state_refundable_credits: 0
     state_income_tax: 0
@@ -151,10 +153,13 @@
         members: [head]
         state_code: WI
   output:
-    state_income_tax_before_refundable_credits: 878.52
+    # 2026 Form 1 instructions, p. 35: $35,831.56 of Wisconsin income
+    # gives a $12,084 deduction. After the $700 exemption, taxable income
+    # is $23,047.56 and tax is 15,110 * 0.035 + 7,937.56 * 0.044 = $878.10.
+    state_income_tax_before_refundable_credits: 878.10
     wi_capital_gain_loss_subtraction: 351
     state_refundable_credits: 0
-    state_income_tax: 878.52
+    state_income_tax: 878.10
 
 - name: Minimal retirement election is reflected before refundable credits
   absolute_error_margin: 0.01

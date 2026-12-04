@@ -96,7 +96,7 @@
 # BEFORE the standard-deduction phaseout, so a large exclusion recovers
 # standard deduction that the pre-subtraction income had phased out.
 - name: E2E - Joint 67+ with retirement income above the standard-deduction phaseout
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -117,14 +117,12 @@
         members: [person1, person2]
         state_code: WI
   output:
-    # WI income (line 7) = $120,000; Line 16 exclusion = min($48k, $120k) = $48k.
-    # Standard deduction at $120k = $6,956; at ($120k - $48k) = $72k it is
-    # $16,449 — $9,493 larger (the phaseout is 0.19778 * $48k). Exclusion
-    # taxable income = $72k - $16,449 - $1,900 exemption = $53,651; joint tax
-    # = 19,580*0.035 + (53,651-19,580)*0.044 = $2,184. Before the fix the
-    # phaseout stayed keyed to $120k, giving ~$2,602 and over-taxing the couple.
+    # 2025 Form 1 instructions, pp. 35–36: Line 16 lowers income from
+    # $120,000 to $72,000 and raises the deduction from $6,906 to $16,400.
+    # Taxable income is $72,000 - $16,400 - $1,900 = $53,700.
+    # Joint tax = 19,580 * 0.035 + (53,700 - 19,580) * 0.044 = 2,186.58.
     wi_retirement_income_exclusion_amount: 48_000
-    wi_retirement_income_exclusion_tax: 2_184
+    wi_retirement_income_exclusion_tax: 2_186.58
 
 # --- Boundary tests for the #8817 standard-deduction-phaseout ordering fix ---
 
@@ -171,7 +169,7 @@
 # point (SD_full = 0) while reduced income ($116k) lands INSIDE the phaseout, so
 # the fix unlocks a positive partial deduction.
 - name: Exclusion path - partial unlock (full income past phaseout end, reduced income inside it)
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     age: 68
@@ -182,11 +180,11 @@
     wi_taxable_income: 40_000
     wi_retirement_income_subtraction: 0
   output:
-    # SD_full(140,000) = 0; line16 = 24,000; reduced = 116,000.
-    # SD_reduced(116,000) = 13,560 - 0.12*(116,000-19,550) = 1,986; extra_SD = 1,986.
-    # exclusion_taxinc = 40,000 - 24,000 - 1,986 = 14,014. tax = 14,014 * 0.035 = 490.49.
-    # (Without the fix extra_SD would be 0 -> 16,000 -> ~571.88.)
-    wi_retirement_income_exclusion_tax: 490.49
+    # 2025 Form 1 instructions, pp. 36–37: Line 16 lowers income from
+    # $140,000 to $116,000 and raises the deduction from $0 to $1,956.
+    # Taxable income is $40,000 - $24,000 - $1,956 = $14,044.
+    # Single tax = 14,044 * 0.035 = 491.54.
+    wi_retirement_income_exclusion_tax: 491.54
 
 # Joint with only ONE spouse age 67+: the exclusion uses the per-person single
 # cap ($24,000), NOT the $48,000 both-eligible joint pool.

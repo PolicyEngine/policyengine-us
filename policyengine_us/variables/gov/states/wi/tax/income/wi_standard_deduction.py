@@ -2,14 +2,33 @@ from policyengine_us.model_api import *
 
 
 def wi_standard_deduction_for_income(income, filing_status, parameters, period):
-    # Wisconsin standard deduction (Form 1 line 8) as a function of WI income.
-    # Factored out of the variable below so the retirement-income-exclusion
-    # path can look the deduction up on income reduced by the Schedule SB
-    # line-16 subtraction (the phaseout otherwise stays keyed to the higher
-    # pre-subtraction income).
-    deduction = parameters(period).gov.states.wi.tax.income.deductions
+    # Use Form 1 line 7 income for the ordinary deduction and the
+    # ordinary deduction cap in the dependent worksheet.
+    standard = parameters(period).gov.states.wi.tax.income.deductions.standard
+    table = standard.table
+    if not table.applies:
+        return _wi_standard_deduction_at_income(income, filing_status, standard)
+
+    width = table.band_width
+    first_band = income < table.first_band_end
+    grid_start = np.floor(min_(income, table.zero_band_start) / width) * width
+    band_start = where(first_band, 0, max_(table.first_band_end, grid_start))
+    band_end = where(
+        first_band,
+        table.first_band_end,
+        min_(table.zero_band_start, grid_start + width),
+    )
+    midpoint = (band_start + band_end) / 2
+    amount = _wi_standard_deduction_at_income(midpoint, filing_status, standard)
+    return where(income >= table.zero_band_start, 0, np.floor(amount + 0.5))
+
+
+def _wi_standard_deduction_at_income(income, filing_status, standard):
     statuses = filing_status.possible_values
-    max_amount = deduction.standard.max[filing_status]
+    max_amount = standard.max[filing_status]
+    phase_out = standard.phase_out
+    single_phase_out = phase_out.single.calc(income)
+    joint_phase_out = phase_out.joint.calc(income)
     phase_out_amount = select(
         [
             filing_status == statuses.SINGLE,
@@ -19,21 +38,17 @@ def wi_standard_deduction_for_income(income, filing_status, parameters, period):
             filing_status == statuses.HEAD_OF_HOUSEHOLD,
         ],
         [
-            deduction.standard.phase_out.single.calc(income),
-            deduction.standard.phase_out.joint.calc(income),
-            deduction.standard.phase_out.joint.calc(income),
-            deduction.standard.phase_out.separate.calc(income),
-            deduction.standard.phase_out.head_of_household.calc(income),
+            single_phase_out,
+            joint_phase_out,
+            joint_phase_out,
+            phase_out.separate.calc(income),
+            phase_out.head_of_household.calc(income),
         ],
     )
     amount = max_amount - phase_out_amount
-    # 71.05(22)(dp)1 and Form 1-ES use the single formula above the
-    # published HOH crossover. Continuing the HOH marginal scale after a
-    # rounded crossover retains a small rounding offset from that formula.
-    hoh_switch = deduction.standard.phase_out.head_of_household.thresholds[2]
-    single_amount = (
-        deduction.standard.max.SINGLE - deduction.standard.phase_out.single.calc(income)
-    )
+    # Above the published head-of-household crossover, apply the single formula.
+    hoh_switch = phase_out.head_of_household.thresholds[2]
+    single_amount = standard.max.SINGLE - single_phase_out
     amount = where(
         (filing_status == statuses.HEAD_OF_HOUSEHOLD) & (income > hoh_switch),
         single_amount,
