@@ -21,7 +21,13 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     # 1-A, line 11, drops any fraction of a $1,000 increment.
     increments = np.floor(magi_excess / p.phase_out.increment)
     phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
-    qualified_tip_income = tip_income * occupation_requirement_met
+    business_tips = person("self_employment_tip_income", period)
+    allowed_business_tips = person(
+        "self_employment_tips_after_net_income_limit", period
+    )
+    qualified_tip_income = (
+        tip_income - business_tips + allowed_business_tips
+    ) * occupation_requirement_met
     # 26 U.S.C. 224(e)(1): only tips received by a filer with a valid SSN
     # count. Dependents' tips belong on their own returns.
     eligible_person = person("tip_income_deduction_eligible_person", period)
@@ -44,7 +50,7 @@ class tip_income_deduction(Variable):
     definition_period = YEAR
     defined_for = "tip_income_deduction_ssn_requirement_met"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/224",
+        "https://uscode.house.gov/us/usc/t26/s224/",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
     )
 

@@ -86,3 +86,73 @@
     wagering_losses_deduction: 20_000
     # 20,000 + (10,000 - 500)
     dc_itemized_deductions: 29_500
+
+- name: 2026 joint and married separate itemized phaseout thresholds
+  period: 2026
+  input:
+    people:
+      joint_head: {dc_agi: 200_000}
+      joint_spouse: {dc_agi: 0}
+      separate_at: {dc_agi: 100_000}
+      separate_above: {dc_agi: 100_020}
+    tax_units:
+      joint:
+        members: [joint_head, joint_spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 0
+        dc_additional_deductions: 1_000
+      separate_at:
+        members: [separate_at]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 0
+        dc_additional_deductions: 1_000
+      separate_above:
+        members: [separate_above]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 0
+        dc_additional_deductions: 1_000
+    households:
+      joint: {members: [joint_head, joint_spouse], state_code: DC}
+      separate_at: {members: [separate_at], state_code: DC}
+      separate_above: {members: [separate_above], state_code: DC}
+  output:
+    # The reduction is $0 at either threshold and 5% * $20 = $1 above it.
+    dc_itemized_deductions: [1_000, 1_000, 999]
+
+- name: 2026 DC limits exempt investment interest to net investment income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 45
+    employment_income: 245_000
+    taxable_interest_income: 5_000
+    investment_interest_expense: 20_000
+    state_withheld_income_tax: 20_000
+  output:
+    tax_unit_itemizes: true
+    # Form 4952: min(20,000 of expense, 5,000 of investment income).
+    # The allowed interest is exempt and withholding is not deductible in DC.
+    dc_itemized_deductions: 5_000
+    # Taxable income = 250,000 - 5,000. Tax = 3,500 + 8.5% * (245,000 - 60,000).
+    dc_income_tax_before_credits: 19_225
+
+- name: 2026 Form 4952 counts preferential income only to the extent elected
+  period: 2026
+  input:
+    state_code: DC
+    age: 45
+    taxable_interest_income: 1_000
+    non_qualified_dividend_income: 2_000
+    qualified_dividend_income: 3_000
+    short_term_capital_gains: 4_000
+    long_term_capital_gains: 5_000
+    investment_income_elected_form_4952: 2_000
+    investment_interest_expense: 20_000
+  output:
+    # Interest + ordinary nonqualified dividends + short-term gains + the election.
+    # min(20,000, 1,000 + 2,000 + 4,000 + 2,000) = 9,000.
+    dc_itemized_deductions: 9_000
