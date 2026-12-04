@@ -192,6 +192,99 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             axes = situation.get("axes")
             person_keys = list(people.keys())
+            # Preserve per-person carry-forward for
+            # medicaid_ltss_is_initial_eligibility_determination when one
+            # household or an axis specifies a later month while another
+            # household only specified an earlier month (preventing Core's
+            # sparse default_value padding from overwriting an earlier False
+            # with True).
+            init_key = "medicaid_ltss_is_initial_eligibility_determination"
+            init_periods = set()
+            swept_init_targets = set()
+            person_init_map = {}
+            for pid, p_data in people.items():
+                if not isinstance(p_data, dict) or init_key not in p_data:
+                    continue
+                raw_v = p_data[init_key]
+                p_map = {}
+                if isinstance(raw_v, dict):
+                    for raw_p, v in raw_v.items():
+                        if v is None:
+                            continue
+                        try:
+                            p_obj = pe_periods.period(str(raw_p))
+                            p_map[p_obj] = bool(v)
+                            init_periods.add(p_obj)
+                        except Exception:
+                            pass
+                elif raw_v is not None and default_period is not None:
+                    try:
+                        p_obj = pe_periods.period(str(default_period))
+                        p_map[p_obj] = bool(raw_v)
+                        init_periods.add(p_obj)
+                    except Exception:
+                        pass
+                person_init_map[pid] = p_map
+            if isinstance(axes, (list, tuple)):
+                for dim in axes:
+                    if not isinstance(dim, (list, tuple)):
+                        continue
+                    for ax in dim:
+                        if isinstance(ax, dict) and ax.get("name") == init_key:
+                            ax_p = ax.get("period") or default_period
+                            ax_idx = ax.get("index", 0)
+                            if (
+                                ax_p is not None
+                                and isinstance(ax_idx, (int, np.integer))
+                                and not isinstance(ax_idx, bool)
+                                and 0 <= int(ax_idx) < len(person_keys)
+                            ):
+                                try:
+                                    p_obj = pe_periods.period(str(ax_p))
+                                    init_periods.add(p_obj)
+                                    swept_init_targets.add(
+                                        (person_keys[int(ax_idx)], p_obj)
+                                    )
+                                except Exception:
+                                    pass
+            if len(init_periods) >= 2:
+                sorted_init_periods = sorted(init_periods, key=lambda p: p.start)
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict):
+                        continue
+                    p_map = person_init_map.get(pid)
+                    if not p_map:
+                        continue
+                    raw_v = p_data.get(init_key)
+                    if isinstance(raw_v, dict):
+                        out_d = dict(raw_v)
+                    elif raw_v is not None and default_period is not None:
+                        out_d = {str(default_period): raw_v}
+                    else:
+                        continue
+                    changed = False
+                    for target_p in sorted_init_periods:
+                        if target_p in p_map or (pid, target_p) in swept_init_targets:
+                            continue
+                        earlier = [
+                            ep for ep in p_map.keys() if ep.start < target_p.start
+                        ]
+                        if earlier:
+                            latest_ep = max(earlier, key=lambda ep: ep.start)
+                            out_d[str(target_p)] = p_map[latest_ep]
+                            p_map[target_p] = p_map[latest_ep]
+                            changed = True
+                    if changed:
+                        p_data[init_key] = out_d
+
+            initial_default_flag_keys = frozenset(
+                (
+                    "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_is_month_of_institutional_separation",
+                )
+            )
             for var_key, marker_key in sparse_marker_pairs:
                 all_periods = set()
                 person_periods = {}
@@ -248,65 +341,42 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         for cp in all_periods:
                             m_dict[cp] = cp in supplied
                         p_data[marker_key] = m_dict
-            # Preserve per-person carry-forward for
-            # medicaid_ltss_is_initial_eligibility_determination when one
-            # household specifies a later month while another household only
-            # specified an earlier month (preventing Core's sparse default_value
-            # padding from overwriting an earlier False with True).
-            init_key = "medicaid_ltss_is_initial_eligibility_determination"
-            init_periods = set()
-            person_init_map = {}
-            for pid, p_data in people.items():
-                if not isinstance(p_data, dict) or init_key not in p_data:
-                    continue
-                raw_v = p_data[init_key]
-                p_map = {}
-                if isinstance(raw_v, dict):
-                    for raw_p, v in raw_v.items():
-                        if v is None:
-                            continue
-                        try:
-                            p_obj = pe_periods.period(str(raw_p))
-                            p_map[p_obj] = bool(v)
-                            init_periods.add(p_obj)
-                        except Exception:
-                            pass
-                elif raw_v is not None and default_period is not None:
-                    try:
-                        p_obj = pe_periods.period(str(default_period))
-                        p_map[p_obj] = bool(raw_v)
-                        init_periods.add(p_obj)
-                    except Exception:
-                        pass
-                person_init_map[pid] = p_map
-            if len(init_periods) >= 2:
-                sorted_init_periods = sorted(init_periods, key=lambda p: p.start)
-                for pid, p_data in people.items():
-                    if not isinstance(p_data, dict):
-                        continue
-                    p_map = person_init_map.get(pid)
-                    if not p_map:
-                        continue
-                    raw_v = p_data.get(init_key)
-                    if isinstance(raw_v, dict):
-                        out_d = dict(raw_v)
-                    elif raw_v is not None and default_period is not None:
-                        out_d = {str(default_period): raw_v}
-                    else:
-                        continue
-                    changed = False
-                    for target_p in sorted_init_periods:
-                        if target_p in p_map:
-                            continue
-                        earlier = [
-                            ep for ep in p_map.keys() if ep.start < target_p.start
-                        ]
-                        if earlier:
-                            latest_ep = max(earlier, key=lambda ep: ep.start)
-                            out_d[str(target_p)] = p_map[latest_ep]
-                            changed = True
-                    if changed:
-                        p_data[init_key] = out_d
+                        if var_key in initial_default_flag_keys:
+                            raw_f = p_data.get(var_key)
+                            if isinstance(raw_f, dict):
+                                f_dict = dict(raw_f)
+                            elif raw_f is not None and default_period is not None:
+                                f_dict = {str(default_period): raw_f}
+                            else:
+                                f_dict = {}
+                            f_changed = False
+                            p_init = person_init_map.get(pid, {})
+                            for cp in all_periods:
+                                if cp in supplied:
+                                    continue
+                                try:
+                                    cp_obj = pe_periods.period(cp)
+                                    if cp_obj in p_init:
+                                        resolved = p_init[cp_obj]
+                                    else:
+                                        earlier = [
+                                            ep
+                                            for ep in p_init.keys()
+                                            if ep.start < cp_obj.start
+                                        ]
+                                        resolved = (
+                                            p_init[
+                                                max(earlier, key=lambda ep: ep.start)
+                                            ]
+                                            if earlier
+                                            else True
+                                        )
+                                except Exception:
+                                    resolved = True
+                                f_dict[cp] = resolved
+                                f_changed = True
+                            if f_changed:
+                                p_data[var_key] = f_dict
         return situation
 
     def __init__(

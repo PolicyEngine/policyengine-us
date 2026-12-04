@@ -66,8 +66,30 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         rep_u = _recover_cents(
             person("medicaid_ltss_reported_gross_unearned_income", period)
         )
-        use_ann_e = rep_e == -1
-        use_ann_u = rep_u == -1
+        sim_cur = getattr(person, "simulation", None)
+        b_cur = (
+            getattr(sim_cur, "branch_name", "default")
+            if sim_cur is not None
+            else "default"
+        )
+        ge_h = (
+            person.get_holder("medicaid_ltss_gross_earned_income")
+            if sim_cur is not None
+            else None
+        )
+        gu_h = (
+            person.get_holder("medicaid_ltss_gross_unearned_income")
+            if sim_cur is not None
+            else None
+        )
+        direct_gross_e = ge_h is not None and period in ge_h.get_input_periods(
+            branch_name=b_cur
+        )
+        direct_gross_u = gu_h is not None and period in gu_h.get_input_periods(
+            branch_name=b_cur
+        )
+        use_ann_e = (rep_e == -1) & (not direct_gross_e)
+        use_ann_u = (rep_u == -1) & (not direct_gross_u)
         if (
             np.any((state == state.possible_values.OK) & (use_ann_e | use_ann_u))
             and getattr(person, "simulation", None) is not None

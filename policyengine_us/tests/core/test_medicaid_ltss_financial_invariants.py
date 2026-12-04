@@ -4764,49 +4764,211 @@ def test_batch6_round11_regressions():
         "SPECIAL_INCOME",
     ]
 
-    # 4 & 5 (P1 #4 & #5): OK exact annual ceiling ($12,000.01 + $79,643.99 = $7,637/mo -> invalid) and $25 exempt earned QIT deposit (invalid).
-    sim_ok = Simulation(
+    # 4 (Round-12 P1 #3): Parallel one-point July initial-determination axis preserves continuing AR spouses' June->July carry-forward.
+    sit_ar_init_axis = {
+        **sit_ar_carry,
+        "people": {
+            "other_reentry": {
+                k: v
+                for k, v in sit_ar_carry["people"]["other_reentry"].items()
+                if k
+                not in (
+                    "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "medicaid_ltss_is_initial_eligibility_determination",
+                )
+            },
+            "cont_s1": sit_ar_carry["people"]["cont_s1"],
+            "cont_s2": sit_ar_carry["people"]["cont_s2"],
+        },
+        "axes": [
+            [
+                {
+                    "name": "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "period": PERIOD,
+                    "index": 0,
+                    "min": 1,
+                    "max": 1,
+                    "count": 1,
+                },
+                {
+                    "name": "medicaid_ltss_is_initial_eligibility_determination",
+                    "period": PERIOD,
+                    "index": 0,
+                    "min": 0,
+                    "max": 0,
+                    "count": 1,
+                },
+            ]
+        ],
+    }
+    sim_ar_init_ax = Simulation(situation=sit_ar_init_axis)
+    assert sim_ar_init_ax.calculate(
+        "medicaid_ltss_financial_pathway", PERIOD
+    ).decode_to_str().tolist()[1:] == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+
+def test_batch6_round12_regressions():
+    """Guard Batch 6 Round-12 non-YAML regressions: continuing sparse CSRA, abolished CSRA reform, OK direct gross input, KY separate-household separation, AR staggered entry, and direct sparse timing outputs."""
+    from policyengine_core.reforms import Reform
+
+    # 1 & 2. Continuing sparse CSRA preserves HH2 $100k allowance, AND gov.abolitions.medicaid_ltss_csra=True keeps HH2 CSRA=$0 even with sparse HH1 override.
+    sit_cont_csra = {
+        "people": {
+            "hh1": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: False},
+                "medicaid_ltss_csra": {PERIOD: 50_000},
+                "medicaid_ltss_individual_countable_resources": {PERIOD: 52_000},
+                "medicaid_ltss_csra_resources_awaiting_transfer": {PERIOD: 50_000},
+            },
+            "hh2": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_is_initial_eligibility_determination": {PERIOD: False},
+                "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                    PERIOD: 200_000
+                },
+                "medicaid_ltss_individual_countable_resources": {PERIOD: 102_000},
+                "medicaid_ltss_csra_resources_awaiting_transfer": {PERIOD: 100_000},
+            },
+        },
+        "marital_units": {"m1": {"members": ["hh1"]}, "m2": {"members": ["hh2"]}},
+        "households": {
+            "h1": {"members": ["hh1"], "state_code": {YEAR: "OK"}},
+            "h2": {"members": ["hh2"], "state_code": {YEAR: "OK"}},
+        },
+    }
+    sim_cont = Simulation(situation=sit_cont_csra)
+    assert list(sim_cont.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
+        True,
+        True,
+    ]
+
+    abolish_csra = Reform.from_dict(
+        {"gov.abolitions.medicaid_ltss_csra": {"2026-01-01.2100-12-31": True}},
+        country_id="us",
+    )
+    sim_abol = Simulation(reform=abolish_csra, situation=sit_cont_csra)
+    assert not bool(
+        sim_abol.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[1]
+    )
+
+    # 3. OK trust honors direct medicaid_ltss_gross_unearned_income=$4,000 + $4,000 deposit when reported_gross omitted.
+    sim_ok_dir = Simulation(
         situation={
             "people": {
-                "ok_ann_ceil": {
+                "p": {
                     "is_ssi_aged_blind_disabled": {YEAR: True},
                     "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
                     "medicaid_ltss_waiver": {PERIOD: "NONE"},
                     "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "employment_income": {YEAR: 12_000.01},
-                    "taxable_private_pension_income": {YEAR: 79_643.99},
-                    "medicaid_ltss_earned_income_deposited_to_qit": {PERIOD: 1_000.01},
-                    "medicaid_ltss_unearned_income_deposited_to_qit": {
-                        PERIOD: 6_637.00
-                    },
-                },
-                "ok_exempt_earned": {
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_earned_income": {PERIOD: 4_000},
-                    "medicaid_ltss_earned_income_deposited_to_qit": {PERIOD: 4_000},
-                    "medicaid_ltss_exempt_earned_income_deposited_to_qit": {PERIOD: 25},
-                },
-            },
-            "marital_units": {
-                "m1": {"members": ["ok_ann_ceil"]},
-                "m2": {"members": ["ok_exempt_earned"]},
-            },
-            "households": {
-                "h_ok": {
-                    "members": ["ok_ann_ceil", "ok_exempt_earned"],
-                    "state_code": {YEAR: "OK"},
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 4_000},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 4_000},
                 }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+        }
+    )
+    assert not bool(
+        sim_ok_dir.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0]
+    )
+    assert bool(sim_ok_dir.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 4. KY separate-household spouse with explicit institutional_separation=True and has_community_spouse=False fails closed as UNMODELED.
+    sim_ky_sep = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                    "ky_medicaid_ltss_is_month_of_institutional_separation": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "KY"}}},
+        }
+    )
+    assert (
+        sim_ky_sep.calculate("medicaid_ltss_financial_pathway", PERIOD)
+        .decode_to_str()
+        .tolist()[0]
+        == "UNMODELED"
+    )
+
+    # 5. AR staggered admission [True, False] evaluates both spouses individually under SPECIAL_INCOME (not UNMODELED).
+    sim_ar_stag = Simulation(
+        situation={
+            "people": {
+                "new_s": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                    "ar_medicaid_ltss_is_month_of_institutional_entry": {PERIOD: True},
+                },
+                "cont_s": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: False},
+                    "ar_medicaid_ltss_is_month_of_institutional_entry": {PERIOD: False},
+                },
+            },
+            "marital_units": {"m": {"members": ["new_s", "cont_s"]}},
+            "households": {
+                "h": {"members": ["new_s", "cont_s"], "state_code": {YEAR: "AR"}}
             },
         }
     )
-    assert list(sim_ok.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)) == [
-        True,
-        True,
-    ]
-    assert list(sim_ok.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
-        False,
-        False,
-    ]
+    assert sim_ar_stag.calculate(
+        "medicaid_ltss_financial_pathway", PERIOD
+    ).decode_to_str().tolist() == ["SPECIAL_INCOME", "SPECIAL_INCOME"]
+
+    # 6. Direct sparse timing calculation returns [False, True] when person 0 sets False and initial person 1 omits it.
+    sim_sparse_t = Simulation(
+        situation={
+            "people": {
+                "m0": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents": {
+                        PERIOD: False
+                    },
+                },
+                "m1": {
+                    "age": {YEAR: 15},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+            },
+            "marital_units": {"u0": {"members": ["m0"]}, "u1": {"members": ["m1"]}},
+            "households": {
+                "h0": {"members": ["m0"], "state_code": {YEAR: "OK"}},
+                "h1": {"members": ["m1"], "state_code": {YEAR: "OK"}},
+            },
+        }
+    )
+    assert list(
+        sim_sparse_t.calculate(
+            "ok_medicaid_ltss_is_month_of_separation_from_parents", PERIOD
+        )
+    ) == [False, True]

@@ -347,12 +347,18 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 )
         has_csra_cents = (csra_cents >= 0) & ~direct_csra_override_mask
         base_csra64 = _recover_cents_legacy(csra)
-        if (
-            direct_csra_period
-            and np.any(~direct_csra_override_mask)
-            and var_fn is not None
-        ):
-            fallback_csra64 = _recover_cents_legacy(var_fn(person, period, parameters))
+        csra_abolished = bool(
+            parameters(period).gov.abolitions.medicaid_ltss_csra
+        ) or bool(getattr(var_obj, "is_neutralized", False))
+        if direct_csra_period and np.any(~direct_csra_override_mask):
+            if csra_abolished:
+                fallback_csra64 = np.zeros_like(base_csra64, dtype=np.float64)
+            elif var_fn is not None:
+                fallback_csra64 = _recover_cents_legacy(
+                    var_fn(person, period, parameters)
+                )
+            else:
+                fallback_csra64 = base_csra64
             base_csra64 = where(
                 direct_csra_override_mask,
                 base_csra64,
@@ -556,7 +562,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # operand uses an exact-cent integer override, and use exact float64
         # cents (preserving exact transfer_cap64) whenever either override is
         # supplied.
-        legacy_csra64 = _recover_cents_legacy(csra)
+        legacy_csra64 = base_csra64
         legacy_tn_declined64 = where(
             state == states.TN,
             np.minimum(

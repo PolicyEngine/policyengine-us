@@ -229,11 +229,37 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             return raw_flag
 
+        def _is_explicit_flag_true(flag_name, marker_name):
+            raw_flag = np.asarray(person(flag_name, period), dtype=bool)
+            sim_obj = getattr(person, "simulation", None)
+            if sim_obj is None:
+                return np.zeros_like(raw_flag, dtype=bool)
+            b_name = getattr(sim_obj, "branch_name", "default")
+            flag_h = person.get_holder(flag_name)
+            marker_h = person.get_holder(marker_name)
+            if flag_h is None or period not in flag_h.get_input_periods(
+                branch_name=b_name
+            ):
+                return np.zeros_like(raw_flag, dtype=bool)
+            if marker_h is not None and period in marker_h.get_input_periods(
+                branch_name=b_name
+            ):
+                return raw_flag & np.asarray(person(marker_name, period), dtype=bool)
+            return raw_flag
+
         ky_couple_separation_month = _resolve_initial_default_flag(
             "ky_medicaid_ltss_is_month_of_institutional_separation",
             "ky_medicaid_ltss_institutional_separation_explicit_marker",
         )
-        same_facility_unmodeled_couple = (
+        ky_explicit_sep_unmodeled = (
+            (state == states.KY)
+            & ~person("medicaid_ltss_has_community_spouse", period)
+            & _is_explicit_flag_true(
+                "ky_medicaid_ltss_is_month_of_institutional_separation",
+                "ky_medicaid_ltss_institutional_separation_explicit_marker",
+            )
+        )
+        same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
             ((state == states.NJ) | (state == states.GA) | (state == states.KY))
             & (person.marital_unit.nb_persons() == 2)
             & (
@@ -261,12 +287,13 @@ class medicaid_ltss_financial_pathway(Variable):
             )
         )
         # AR DHS MS E-502 & MS H-490: when both spouses enter or reenter a
-        # nursing facility (excluding acute-care hospital inpatients), the
-        # $3,000 couple resource standard applies for the month of entry
-        # (unmodeled couple budget)—including when the other spouse pays
-        # privately or leaves before 30 days—while post-entry months (including
-        # delayed first applications) evaluate each spouse individually against
-        # $2,000.
+        # nursing facility in the same month (excluding acute-care hospital
+        # inpatients and staggered admissions where one spouse was already a
+        # continuing NF resident), the $3,000 couple resource standard applies
+        # for the month of entry (unmodeled couple budget)—including when the
+        # other spouse pays privately or leaves before 30 days—while post-entry
+        # months (including delayed first applications and staggered entries)
+        # evaluate each spouse individually against $2,000.
         ar_nf_resident = institutional & ~person(
             "medicaid_ltss_is_hospital_inpatient", period
         )
@@ -274,6 +301,9 @@ class medicaid_ltss_financial_pathway(Variable):
             "ar_medicaid_ltss_is_month_of_institutional_entry",
             "ar_medicaid_ltss_entry_month_explicit_marker",
         )
+        ar_both_nf = person.marital_unit.sum(ar_nf_resident) == 2
+        ar_both_entering = person.marital_unit.sum(ar_nf_resident & ar_entry_month) == 2
+        ar_any_continuing_nf = person.marital_unit.any(ar_nf_resident & ~ar_entry_month)
         ar_entry_month_unmodeled_couple = (
             (state == states.AR)
             & (person.marital_unit.nb_persons() == 2)
@@ -281,14 +311,20 @@ class medicaid_ltss_financial_pathway(Variable):
                 person("medicaid_ltss_is_hospital_inpatient", period)
             )
             & (
-                person.marital_unit(
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                    period,
+                ar_both_entering
+                | (
+                    ~ar_both_nf
+                    & ~ar_any_continuing_nf
+                    & (
+                        person.marital_unit(
+                            "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                            period,
+                        )
+                        | ~person("medicaid_ltss_has_community_spouse", period)
+                    )
+                    & ar_entry_month
                 )
-                | (person.marital_unit.sum(ar_nf_resident) == 2)
-                | ~person("medicaid_ltss_has_community_spouse", period)
             )
-            & ar_entry_month
         )
         # OAC 317:35-9-65 and 317:35-7-36: Oklahoma deems parental income and
         # resources through the month of separation for unmarried minors under
