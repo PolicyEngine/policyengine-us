@@ -20065,7 +20065,71 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages and positive net earnings from self-employment use the 0.9235 NESE deduction in 42 U.S.C. section 411(a)(11) without the separate $400 taxable-income floor in 42 U.S.C. section 411(b)(2) or SSA POMS SI 00820.210.
+  note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages rather than being floored at $0 under PM 3400 page 14. See us-in:medicaid-ltss-positive-self-employment-nese-floor and us-ga:medicaid-ltss-positive-self-employment-nese-floor for the separate positive-SE 0.9235 NESE $400-threshold conflict.
+- id: us-in:medicaid-ltss-positive-self-employment-nese-floor
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do positive net earnings from self-employment below $400 receive the 0.9235 NESE deduction for an Indiana institutional Medicaid applicant under 405 IAC 2-1.1-5(a), 42 U.S.C. section 1382a(a)(1)(B), and 42 U.S.C. section 411(a)(11), or does SSA POMS SI 00820.210 withhold the 0.9235 deduction unless adjusted NESE is at least $400 under 42 U.S.C. section 411(b)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 411(a)(11) and (b)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: regulation
+    citation: 405 IAC 2-1.1-5(a)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+  - kind: manual
+    citation: SSA POMS SI 00820.210 (Net Earnings from Self-Employment)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0500820210
+  readings:
+    statute: 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a(a)(1)(B), which defines SSI earned income as net earnings from self-employment as defined in 42 U.S.C. section 411(a) (which includes paragraph (a)(11)'s 0.9235 deduction for all positive net earnings) without importing section 411(b)(2)'s $400 taxable-income floor.
+    other: SSA POMS SI 00820.210 applies the 0.9235 deduction only when net earnings multiplied by 0.9235 are at least $400 (mirroring section 411(b)(2)'s self-employment tax threshold).
+  example: In 2026, an Indiana nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Indiana's 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11)'s 0.9235 deduction for all positive net self-employment earnings without SSA POMS SI 00820.210's $400 floor.
+- id: us-ga:medicaid-ltss-positive-self-employment-nese-floor
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do positive net earnings from self-employment below $400 receive the 0.9235 NESE deduction for a Georgia institutional Medicaid applicant under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), or does SSA POMS SI 00820.210 withhold the 0.9235 deduction unless adjusted NESE is at least $400 under 42 U.S.C. section 411(b)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 411(a)(11) and (b)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: Georgia DHS Medicaid Policy Manual section 2499 (Treatment of Income)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2499/
+  - kind: manual
+    citation: SSA POMS SI 00820.210 (Net Earnings from Self-Employment)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0500820210
+  readings:
+    statute: Under 42 U.S.C. section 1396a(r)(2) and section 1382a(a)(1)(B), SSI earned income includes net earnings from self-employment as defined in 42 U.S.C. section 411(a), which incorporates paragraph (a)(11)'s 0.9235 deduction for all positive net earnings without importing section 411(b)(2)'s $400 taxable-income floor.
+    other: SSA POMS SI 00820.210 withholds the 0.9235 deduction unless net earnings multiplied by 0.9235 are at least $400.
+  example: In 2026, a Georgia nursing-facility applicant with $35,376/year in wages and $425/year in positive self-employment income has $2,980.71/month countable earned income and passes the $2,982 special income limit under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11), versus $2,983.42/month and failing under SSA POMS SI 00820.210.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_gross_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11745
+  state: ruled
+  note: Statute-first rule applies. Georgia follows federal SSI earned-income methodology under 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11) (0.9235 NESE deduction on all positive net earnings) without SSA POMS SI 00820.210's $400 threshold.
 - id: us-ga:medicaid-ltss-30-day-early-death
   program: medicaid-ltss
   years:

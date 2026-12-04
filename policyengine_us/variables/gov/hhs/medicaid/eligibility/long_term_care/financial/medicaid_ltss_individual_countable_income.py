@@ -349,8 +349,18 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             payroll_wages_64 = np.maximum(
                 _exact_annual_64("payroll_tax_gross_wages"), 0.0
             )
-            if np.any(np.abs(payroll_wages_64 - covered_wages) > 0.05):
-                covered_wages = payroll_wages_64
+            wage_tol = np.maximum(
+                0.05,
+                2.0
+                * np.spacing(np.abs(payroll_wages_64.astype(np.float32))).astype(
+                    np.float64
+                ),
+            )
+            covered_wages = np.where(
+                np.abs(payroll_wages_64 - covered_wages) > wage_tol,
+                payroll_wages_64,
+                covered_wages,
+            )
         apply_nese = np.where(
             state == states.ID,
             ((se_sum * nese_factor) >= se_tax_threshold)

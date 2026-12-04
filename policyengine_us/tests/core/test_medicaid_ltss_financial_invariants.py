@@ -3053,38 +3053,89 @@ def test_batch3_round25_reform_and_branch_regressions():
         False,
         True,
     ]
+    # Round-27 P2 #2: rewriting an unrelated June home market value must not
+    # trigger the July ownership overwrite path.
+    sim_unrelated = Simulation(situation=sit2)
+    sim_unrelated.set_input(
+        "medicaid_ltss_home_market_value", "2026-06", [900_000, 900_000]
+    )
+    assert list(
+        sim_unrelated.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [False, True]
+    # Round-27 P2 #2: scalar sparse zero with default_period="2026-07" via SimulationBuilder.
+    sit2_scalar = {
+        "people": {
+            "a": {
+                **sit2["people"]["a"],
+            },
+            "b": {
+                **{
+                    k: v
+                    for k, v in sit2["people"]["b"].items()
+                    if k != "medicaid_ltss_home_ownership_share"
+                },
+                "medicaid_ltss_home_ownership_share": 0,
+            },
+        },
+        "marital_units": sit2["marital_units"],
+        "households": sit2["households"],
+    }
+    sb_scalar = SimulationBuilder()
+    sb_scalar.set_default_period("2026-07")
+    sb_scalar_sim = sb_scalar.build_from_entities(system, sit2_scalar)
+    assert list(
+        sb_scalar_sim.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
+    ) == [False, True]
+    # Round-27 P2 #3: numeric string numerator "1" must not raise TypeError in preprocess_situation.
+    sit2_str = {
+        "people": {
+            "a": sit2["people"]["a"],
+            "b": {
+                **sit2["people"]["b"],
+                "medicaid_ltss_home_ownership_share_numerator": {"2026-06": "1"},
+            },
+        },
+        "marital_units": sit2["marital_units"],
+        "households": sit2["households"],
+    }
+    sim_str = Simulation(situation=sit2_str)
+    assert list(sim_str.calculate("medicaid_ltss_home_equity_eligible", "2026-07")) == [
+        False,
+        True,
+    ]
     sim_overwrite = Simulation(situation=sit2)
     sim_overwrite.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0, 0.0])
     assert list(
         sim_overwrite.calculate("medicaid_ltss_home_equity_eligible", "2026-07")
     ) == [True, True]
 
-    # 6 (Round-26 P2 #4). Explicit Idaho SIL with defined_for pointing at individual income avoids CycleError.
+    # 6 (Round-26 P2 #4 + Round-27 P2 #4). Explicit Idaho SIL with defined_for
+    # pointing at individual income avoids CycleError without mutating shared baseline.
     class CycleSafeSilReform(Reform):
         def apply(self):
             sil_var = self.get_variable("medicaid_ltss_special_income_limit")
             if sil_var is not None:
-                sil_var.defined_for = "medicaid_ltss_individual_countable_income"
+                cloned = sil_var.clone()
+                cloned.defined_for = "medicaid_ltss_individual_countable_income"
+                self.variables["medicaid_ltss_special_income_limit"] = cloned
 
-    sim_id_sil_cycle = Simulation(
-        reform=CycleSafeSilReform,
-        situation={
-            "people": {
-                "id_p": {
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
-                    "medicaid_ltss_special_income_limit": {PERIOD: 2_982},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
-                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 2_000},
-                },
+    id_cycle_sit = {
+        "people": {
+            "id_p": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                "medicaid_ltss_special_income_limit": {PERIOD: 2_982},
+                "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                "medicaid_ltss_community_spouse_countable_income": {PERIOD: 2_000},
             },
-            "marital_units": {"m_id": {"members": ["id_p"]}},
-            "households": {"h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}}},
         },
-    )
+        "marital_units": {"m_id": {"members": ["id_p"]}},
+        "households": {"h_id": {"members": ["id_p"], "state_code": {YEAR: "ID"}}},
+    }
+    sim_id_sil_cycle = Simulation(reform=CycleSafeSilReform, situation=id_cycle_sit)
     assert float(
         sim_id_sil_cycle.calculate("medicaid_ltss_individual_countable_income", PERIOD)[
             0
@@ -3093,6 +3144,26 @@ def test_batch3_round25_reform_and_branch_regressions():
     assert bool(
         sim_id_sil_cycle.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
     )
+    # Fresh baseline Idaho simulation in the same process must stay unmutated.
+    assert system.variables["medicaid_ltss_special_income_limit"].defined_for is None
+    sim_id_baseline_after = Simulation(
+        situation={
+            "people": {
+                "id_p": {
+                    k: v
+                    for k, v in id_cycle_sit["people"]["id_p"].items()
+                    if k != "medicaid_ltss_special_income_limit"
+                }
+            },
+            "marital_units": id_cycle_sit["marital_units"],
+            "households": id_cycle_sit["households"],
+        }
+    )
+    assert float(
+        sim_id_baseline_after.calculate(
+            "medicaid_ltss_individual_countable_income", PERIOD
+        )[0]
+    ) == pytest.approx(2_750.0, abs=0.01)
 
     # 7 (Round-26 P2 #5). Indiana home equity honors reform-produced hospital status.
     class InReformHospitalStatus(Reform):
