@@ -219,22 +219,26 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d), Iowa HHS Employees' Manual Title
-        # 8 Ch. I p. 17, & 42 CFR 435.602:
-        # - Iowa combines institutionalized spouses only when they share the
-        #   same room (ia_medicaid_ltss_spouses_share_same_room) or during the
-        #   same-facility calendar month of institutional admission/separation
-        #   (medicaid_ltss_is_month_of_institutional_admission /
-        #   medicaid_ltss_is_month_of_marital_separation); spouses living in
-        #   different facilities are budgeted individually even in the admission
-        #   month, and spouses in separate rooms within the same facility are
-        #   budgeted individually after the entry month (including delayed first
-        #   applications).
+        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d), Approved SPA IA-25-0031 § C.1.a,
+        # Iowa HHS Employees' Manual Title 8 Ch. I p. 17, & 42 CFR § 435.602:
+        # - Iowa combines institutionalized spouses when they share the same
+        #   room (ia_medicaid_ltss_spouses_share_same_room, even if only one
+        #   spouse has opted into INSTITUTIONAL) or during the calendar month
+        #   of marital separation (defaulting to institutional admission month
+        #   for both same-facility and different-facility simultaneous
+        #   admissions under 441 IAC 75.82(4)(d) and conflict
+        #   us-ia:medicaid-ltss-entry-month-different-facility-couple, unless
+        #   explicit medicaid_ltss_is_month_of_marital_separation=False
+        #   establishes prior-month separation under IA-25-0031 § C.1.a &
+        #   42 CFR § 435.602); spouses in separate rooms or different facilities
+        #   are budgeted individually after the separation month (including
+        #   delayed first applications).
         # - Nevada and South Carolina (42 CFR § 435.602(a)(2)(iii)-(iv), NV MAM
         #   E-245.2.1, S.C. Code Regs. 126-365(H)): states may elect couple or
         #   individual budgeting (whichever is more advantageous) when both
-        #   spouses share the same room; we fail closed as UNMODELED when both
-        #   spouses share a room or both enter concurrently in the same
+        #   spouses share the same room; we fail closed as UNMODELED when the
+        #   marital unit reports sharing a room (even if only one spouse has
+        #   opted into INSTITUTIONAL) or both enter concurrently in the same
         #   admission/separation month, while budgeting staggered admissions and
         #   post-admission separate-room couples individually.
         is_admission_month = person(
@@ -301,43 +305,41 @@ class medicaid_ltss_financial_pathway(Variable):
             sep_explicit_mask & raw_sep_flag
         ) | person.marital_unit.all(resolved_sep)
         both_institutional = person.marital_unit.sum(institutional) == 2
-        same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
+        same_room_reported = (
             (
-                ((state == states.NJ) | (state == states.GA) | (state == states.KY))
-                & person.marital_unit(
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                    period,
-                )
-            )
-            | ((state == states.KY) & both_institutional)
-            | (
                 (state == states.IA)
-                & both_institutional
-                & (
-                    person.marital_unit(
-                        "ia_medicaid_ltss_spouses_share_same_room", period
-                    )
-                    | couple_in_separation_month
+                & person.marital_unit(
+                    "ia_medicaid_ltss_spouses_share_same_room", period
                 )
             )
             | (
                 (state == states.NV)
-                & both_institutional
-                & (
-                    person.marital_unit(
-                        "nv_medicaid_ltss_spouses_share_same_room", period
-                    )
-                    | couple_in_separation_month
+                & person.marital_unit(
+                    "nv_medicaid_ltss_spouses_share_same_room", period
                 )
             )
             | (
                 (state == states.SC)
-                & both_institutional
-                & (
-                    person.marital_unit(
-                        "sc_medicaid_ltss_spouses_share_same_room", period
+                & person.marital_unit(
+                    "sc_medicaid_ltss_spouses_share_same_room", period
+                )
+            )
+        )
+        same_facility_unmodeled_couple = same_room_reported | (
+            (person.marital_unit.nb_persons() == 2)
+            & (
+                (
+                    ((state == states.NJ) | (state == states.GA) | (state == states.KY))
+                    & person.marital_unit(
+                        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                        period,
                     )
-                    | couple_in_separation_month
+                )
+                | ((state == states.KY) & both_institutional)
+                | (
+                    ((state == states.IA) | (state == states.NV) | (state == states.SC))
+                    & both_institutional
+                    & couple_in_separation_month
                 )
             )
         )

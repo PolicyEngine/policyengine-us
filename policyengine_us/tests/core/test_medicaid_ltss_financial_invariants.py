@@ -6032,3 +6032,150 @@ def test_batch7_round21_regressions():
         )
         is True
     )
+
+
+def test_batch7_round22_regressions():
+    """Verify Batch 7 Round-22 P1 fixes (same-room couple rule applies even when only one spouse opts in; delete_arrays invalidates spanning annual aggregates on exclude_var)."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    YEAR = "2026"
+    PERIOD = "2026-07"
+
+    # P1 #1: Marital unit reporting same-room residence fails closed (UNMODELED / False)
+    # in IA, NV, and SC even when only one spouse opts into INSTITUTIONAL.
+    for st_code, room_var in (
+        ("IA", "ia_medicaid_ltss_spouses_share_same_room"),
+        ("NV", "nv_medicaid_ltss_spouses_share_same_room"),
+        ("SC", "sc_medicaid_ltss_spouses_share_same_room"),
+    ):
+        sim_room = Simulation(
+            situation={
+                "people": {
+                    "applicant": {
+                        "age": {YEAR: 75},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                        "medicaid_ltss_reported_gross_unearned_income": {
+                            PERIOD: 1_500.0
+                        },
+                        "medicaid_ltss_individual_countable_resources": {
+                            PERIOD: 1_800.0
+                        },
+                    },
+                    "other_spouse": {
+                        "age": {YEAR: 75},
+                        "is_ssi_aged_blind_disabled": {YEAR: True},
+                        "medicaid_ltss_individual_countable_resources": {
+                            PERIOD: 1_400.0
+                        },
+                    },
+                },
+                "marital_units": {
+                    "m1": {
+                        "members": ["applicant", "other_spouse"],
+                        room_var: {PERIOD: True},
+                    }
+                },
+                "households": {
+                    "h1": {
+                        "members": ["applicant", "other_spouse"],
+                        "state_code": {YEAR: st_code},
+                    }
+                },
+            }
+        )
+        assert (
+            sim_room.calculate(
+                "medicaid_ltss_financial_pathway", PERIOD
+            ).decode_to_str()[0]
+            == "UNMODELED"
+        ), f"Expected UNMODELED for single-opt-in same-room couple in {st_code}"
+        assert (
+            bool(
+                sim_room.calculate(
+                    "is_medicaid_ltss_financial_threshold_eligible", PERIOD
+                )[0]
+            )
+            is False
+        )
+
+    # P1 #2: Deleting July LTCI invalidates a warmed 2026 annual aggregate on the deleted
+    # variable itself so an August reform consuming the annual average recomputes cleanly.
+    class _AugAnnualAvgLtciReform(Reform):
+        def apply(self):
+            class medicaid_ltss_individual_countable_income(Variable):
+                def formula_2026_08_01(person, period, parameters):
+                    avg_ltci = (
+                        person("medicaid_ltss_long_term_care_insurance_income", "2026")
+                        / 12.0
+                    )
+                    return 2_900.0 + avg_ltci
+
+            self.update_variable(medicaid_ltss_individual_countable_income)
+
+    sim_ann = Simulation(
+        reform=_AugAnnualAvgLtciReform,
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_long_term_care_insurance_income": {
+                        "2026-07": 2_400.0
+                    },
+                }
+            },
+            "marital_units": {"m1": {"members": ["a"]}},
+            "households": {"h1": {"members": ["a"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    # Warm 2026 annual aggregate ($2,400 / 12 = $200 -> $3,100 -> False).
+    assert np.isclose(
+        float(
+            sim_ann.calculate("medicaid_ltss_individual_countable_income", "2026-08")[0]
+        ),
+        3_100.0,
+    )
+    assert (
+        bool(
+            sim_ann.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
+            )[0]
+        )
+        is False
+    )
+    sim_ann.delete_arrays("medicaid_ltss_long_term_care_insurance_income", "2026-07")
+    assert np.isclose(
+        float(
+            sim_ann.calculate("medicaid_ltss_long_term_care_insurance_income", "2026")[
+                0
+            ]
+        ),
+        0.0,
+    )
+    assert np.isclose(
+        float(
+            sim_ann.calculate("medicaid_ltss_individual_countable_income", "2026-08")[0]
+        ),
+        2_900.0,
+    )
+    assert (
+        bool(
+            sim_ann.calculate(
+                "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
+            )[0]
+        )
+        is True
+    )

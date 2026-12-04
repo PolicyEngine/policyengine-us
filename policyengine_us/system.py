@@ -695,8 +695,9 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
         get_vis = getattr(simulation, "_get_visible_branch_names", None)
         visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
         _fast_cache = getattr(simulation, "_fast_cache", None)
-        # Clear carried-over non-input arrays for later months on exclude_var
-        # itself (e.g., deleting July resources after August carried forward).
+        # Clear carried-over and spanning non-input arrays (including annual
+        # aggregates spanning period_obj) on exclude_var itself (e.g., deleting
+        # July LTCI or resources after an annual aggregate or August carry-over).
         if (
             exclude_var is not None
             and period_obj is not None
@@ -713,19 +714,33 @@ def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
                         and len(ck) >= 2
                         and ck[0] == exclude_var
                         and ck[1] not in self_inputs
-                        and ck[1].start > period_obj.start
+                        and ck[1].stop >= period_obj.start
                     ]:
                         _fast_cache.pop(k, None)
                 for vis_branch in visible_branches:
                     vis_self_in = set(self_h.get_input_periods(branch_name=vis_branch))
-                    for kp in [
+                    self_to_del = [
                         p_k
                         for p_k in list(
                             self_h.get_known_periods(branch_name=vis_branch)
                         )
-                        if p_k not in vis_self_in and p_k.start > period_obj.start
-                    ]:
+                        if p_k not in vis_self_in and p_k.stop >= period_obj.start
+                    ]
+                    if not self_to_del:
+                        continue
+                    saved_self_in = {}
+                    for inp_p in vis_self_in:
+                        if any(
+                            inp_p.start <= td.stop and td.start <= inp_p.stop
+                            for td in self_to_del
+                        ):
+                            arr_c = self_h.get_array(inp_p, branch_name=vis_branch)
+                            if arr_c is not None:
+                                saved_self_in[inp_p] = arr_c.copy()
+                    for kp in self_to_del:
                         self_h.delete_arrays(kp, branch_name=vis_branch)
+                    for inp_p, arr_c in saved_self_in.items():
+                        self_h.set_input(inp_p, arr_c, branch_name=vis_branch)
         dep_vars = [
             v_name
             for v_name in simulation.tax_benefit_system.variables
