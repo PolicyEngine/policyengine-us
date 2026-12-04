@@ -230,6 +230,10 @@ class medicaid_ltss_financial_pathway(Variable):
         is_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
         )
+        is_marital_separation_month = person(
+            "medicaid_ltss_is_month_of_marital_separation", period
+        )
+        both_institutional = person.marital_unit.sum(institutional) == 2
         same_facility_unmodeled_couple = (person.marital_unit.nb_persons() == 2) & (
             (
                 ((state == states.NJ) | (state == states.GA) | (state == states.KY))
@@ -238,41 +242,35 @@ class medicaid_ltss_financial_pathway(Variable):
                     period,
                 )
             )
-            | ((state == states.KY) & (person.marital_unit.sum(institutional) == 2))
+            | ((state == states.KY) & both_institutional)
             | (
                 (state == states.IA)
+                & both_institutional
                 & (
                     person.marital_unit(
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
-                    | (
-                        person.marital_unit.all(is_admission_month)
-                        & (person.marital_unit.sum(institutional) == 2)
-                    )
+                    | person.marital_unit.all(is_marital_separation_month)
                 )
             )
             | (
                 (state == states.NV)
+                & both_institutional
                 & (
                     person.marital_unit(
                         "nv_medicaid_ltss_spouses_share_same_room", period
                     )
-                    | (
-                        person.marital_unit.all(is_admission_month)
-                        & (person.marital_unit.sum(institutional) == 2)
-                    )
+                    | person.marital_unit.all(is_marital_separation_month)
                 )
             )
             | (
                 (state == states.SC)
+                & both_institutional
                 & (
                     person.marital_unit(
                         "sc_medicaid_ltss_spouses_share_same_room", period
                     )
-                    | (
-                        person.marital_unit.all(is_admission_month)
-                        & (person.marital_unit.sum(institutional) == 2)
-                    )
+                    | person.marital_unit.all(is_marital_separation_month)
                 )
             )
         )

@@ -21,3 +21,6 @@ class sc_medicaid_ltss_spouses_share_same_room(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.602",
         "https://www.scstatehouse.gov/query?conid=7768413&key=98732&op=codeofregssearch&perpage=10&searchtext=Regulations&start=30",
     )
+
+    def formula(marital_unit, period, parameters):
+        return False

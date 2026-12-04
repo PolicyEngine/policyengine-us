@@ -7,25 +7,28 @@ class nv_medicaid_ltss_separate_income_deposited_to_qit(Variable):
     label = "Nevada separate unearned income deposited to QIT"
     unit = USD
     definition_period = MONTH
-    default_value = 0
+    default_value = -1
     documentation = (
         "Portion of an applicant's valid monthly unearned QIT deposit in "
         "Nevada (NV MAM F-520.6(a)(2), F-530) funded specifically from the "
-        "applicant's legally separate property income under NRS § 123.130 "
-        "and NV State Plan Attachment 2.6-A Supplement 14. When an applicant "
-        "receives both legally separate unearned income and community "
-        "unearned income and deposits unearned income into a QIT, any amount "
-        "explicitly reported here reduces applicant separate income first; "
-        "any remaining unearned QIT deposit reduces community unearned income "
-        "first (falling back to separate income only to the extent the "
-        "deposit exceeds community unearned income). Defaults to 0."
+        "applicant's legally separate unearned income under NRS § 123.130 "
+        "and NV State Plan Attachment 2.6-A Supplement 14. A nonnegative "
+        "value (including explicit 0) fixes the exact separate-income portion "
+        "of the QIT deposit so the remaining deposit reduces community "
+        "unearned income without spilling into separate wages or other "
+        "separate income. The default -1 means unspecified and allocates "
+        "unearned QIT deposits to community unearned income first (excluding "
+        "countable trust withdrawals from funding capacity), spilling to "
+        "separate income only to the extent the deposit exceeds pre-QIT "
+        "community unearned income. A monthly formula resets this input to "
+        "-1 in months where it is not explicitly supplied."
     )
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/F-500_-_Treatment_of_Trusts.pdf#page=5",
         "https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130",
-        "https://dhcfp.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf",
+        "https://dhcfp.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/CompleteSPAPages.pdf#page=195",
     )
 
     def formula(person, period, parameters):
         # A formula stops a one-month QIT attribution from carrying into later months.
-        return 0
+        return -1

@@ -19,3 +19,6 @@ class nv_medicaid_ltss_spouses_share_same_room(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.602",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=17",
     )
+
+    def formula(marital_unit, period, parameters):
+        return False

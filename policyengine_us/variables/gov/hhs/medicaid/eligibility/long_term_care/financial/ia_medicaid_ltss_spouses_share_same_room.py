@@ -18,3 +18,6 @@ class ia_medicaid_ltss_spouses_share_same_room(Variable):
         "Defaults to false."
     )
     reference = "https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf"
+
+    def formula(marital_unit, period, parameters):
+        return False

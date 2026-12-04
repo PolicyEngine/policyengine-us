@@ -21043,8 +21043,11 @@ candidates:
   question: Under Nevada's Equal Division of Income fallback for institutionalized spouses living separate and apart, does the 50/50 split apply only to combined community income while keeping each spouse's separate property income unsplit under NRS sections 123.130 and 123.220 and Nevada State Plan Attachment 2.6-A Supplement 14, or does it divide total combined income including separate property under the broader wording of Nevada MAM E-210.3?
   sources:
   - kind: statute
-    citation: Nev. Rev. Stat. sections 123.130 and 123.220; Nevada Medicaid State Plan Attachment 2.6-A Supplement 14
+    citation: Nev. Rev. Stat. sections 123.130 and 123.220
     url: https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130
+  - kind: plan
+    citation: Nevada Medicaid State Plan Attachment 2.6-A Supplement 14 (CompleteSPAPages.pdf, p. 195)
+    url: https://dhcfp.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/CompleteSPAPages.pdf#page=195
   - kind: manual
     citation: Nevada DWSS Medical Assistance Manual E-210.3 (Nov. 2024), p. 4
     url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=4

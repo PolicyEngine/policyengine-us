@@ -498,13 +498,20 @@ class medicaid_ltss_individual_countable_income(Variable):
         in_used_annual_earned = f64_annual_state & used_annual_earned
         in_used_annual_unearned = f64_annual_state & used_annual_unearned
         if np.any(in_used_annual_earned):
+            is_b7_state = (
+                (state == states.IA) | (state == states.NV) | (state == states.SC)
+            )
+
+            def _recover_earned_annual(v):
+                return where(is_b7_state, _recover_cents_az(v), _recover_cents(v))
+
             earned_sources = parameters(year).gov.ssa.ssi.income.sources.earned
             all_earned_vars = all(source in tbs_vars for source in earned_sources)
             raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
             in_earned_sum = np.zeros_like(earned, dtype=np.float64)
             for source in earned_sources:
                 val = (
-                    _exact_annual_64(source)
+                    _exact_annual_64(source, recover_fn=_recover_earned_annual)
                     if source in tbs_vars
                     else np.full_like(
                         earned,
@@ -519,9 +526,17 @@ class medicaid_ltss_individual_countable_income(Variable):
                 raw_earned_sum = raw_earned_sum + val
                 in_earned_sum = in_earned_sum + np.maximum(val, 0.0)
             if "employment_income" in earned_sources:
-                wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
+                wages = np.maximum(
+                    _exact_annual_64(
+                        "employment_income", recover_fn=_recover_earned_annual
+                    ),
+                    0.0,
+                )
                 pretax = np.maximum(
-                    _exact_annual_64("pre_tax_health_insurance_premiums"),
+                    _exact_annual_64(
+                        "pre_tax_health_insurance_premiums",
+                        recover_fn=_recover_earned_annual,
+                    ),
                     0.0,
                 )
                 pretax_offset = np.minimum(wages, pretax)
@@ -535,7 +550,9 @@ class medicaid_ltss_individual_countable_income(Variable):
             ) or not _is_unmodified_baseline("ssi_earned_income", year)
             if all_earned_vars or ssi_e_overridden:
                 try:
-                    ssi_e_val = _recover_cents(person("ssi_earned_income", year))
+                    ssi_e_val = _recover_earned_annual(
+                        person("ssi_earned_income", year)
+                    )
                 except AttributeError:
                     ssi_e_val = selected_earned_sum
                     _sh = getattr(person.simulation, "_store_history", None)
@@ -1457,6 +1474,19 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        ia_court_auth_fee = where(
+            ia_mait_invalid,
+            _recover_cents(
+                max_(
+                    person(
+                        "ia_medicaid_ltss_mait_court_authorized_trustee_expense",
+                        period,
+                    ),
+                    0,
+                )
+            ),
+            0.0,
+        )
         ia_trustee_expense_cap = float(
             parameters(
                 period
@@ -1465,7 +1495,10 @@ class medicaid_ltss_individual_countable_income(Variable):
         ia_authorized_fee_reduction = where(
             ia_mait_invalid,
             np.minimum(
-                np.minimum(ia_trustee_fee_raw, ia_trustee_expense_cap),
+                np.maximum(
+                    np.minimum(ia_trustee_fee_raw, ia_trustee_expense_cap),
+                    ia_court_auth_fee,
+                ),
                 ia_current_trust_receipts,
             ),
             0.0,
@@ -1848,30 +1881,36 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        nv_explicit_sep_qit_raw = _recover_cents(
+            person("nv_medicaid_ltss_separate_income_deposited_to_qit", period)
+        )
+        has_nv_explicit_sep_qit = nv_explicit_sep_qit_raw >= 0
         nv_explicit_sep_qit = where(
-            state == states.NV,
+            (state == states.NV) & has_nv_explicit_sep_qit,
             np.minimum(
-                np.maximum(
-                    _recover_cents(
-                        person(
-                            "nv_medicaid_ltss_separate_income_deposited_to_qit", period
-                        )
-                    ),
-                    0.0,
-                ),
+                np.maximum(nv_explicit_sep_qit_raw, 0.0),
                 np.minimum(nv_valid_qit_dep, nv_raw_separate),
             ),
             0.0,
         )
+        # Exclude countable trust withdrawals (sd_ak_qit_distributions) from
+        # pre-QIT unearned funding capacity; a trust withdrawal cannot fund a
+        # QIT deposit. When nv_medicaid_ltss_separate_income_deposited_to_qit
+        # is explicitly supplied (>= 0, including 0), honor that exact
+        # separate-income allocation without spilling community pension
+        # deposits into separate wages.
         nv_pre_qit_unearned_countable = (
-            np.maximum(non_de_budget - earned, 0.0) + nv_valid_qit_dep
+            np.maximum(non_de_budget - sd_ak_qit_distributions - earned, 0.0)
+            + nv_valid_qit_dep
         )
         nv_pre_qit_unearned_comm = np.maximum(
             nv_pre_qit_unearned_countable - nv_raw_separate, 0.0
         )
-        nv_rem_qit = np.maximum(nv_valid_qit_dep - nv_explicit_sep_qit, 0.0)
-        nv_comm_qit = np.minimum(nv_rem_qit, nv_pre_qit_unearned_comm)
-        nv_sep_qit = nv_explicit_sep_qit + np.maximum(nv_rem_qit - nv_comm_qit, 0.0)
+        nv_inferred_comm_qit = np.minimum(nv_valid_qit_dep, nv_pre_qit_unearned_comm)
+        nv_inferred_sep_qit = np.maximum(nv_valid_qit_dep - nv_inferred_comm_qit, 0.0)
+        nv_sep_qit = where(
+            has_nv_explicit_sep_qit, nv_explicit_sep_qit, nv_inferred_sep_qit
+        )
         nv_separate = np.minimum(
             np.maximum(nv_raw_separate - nv_sep_qit, 0.0),
             non_de_budget,
