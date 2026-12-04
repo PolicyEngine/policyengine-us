@@ -1,0 +1,153 @@
+# Iowa Code 422.7(42)(a): 33% of the elected employee-owner stock gain in
+# 2023, 66% in 2024 and 100% from 2025 (IA 100J line 16). Iowa Code 422.7(13)
+# and (44): 100% of the qualifying farm real property and livestock gain.
+
+- name: Case 1, employee-owner stock gain at 33 percent in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 30,000 x 0.33 = 9,900
+    ia_capital_gains_deduction: 9_900
+
+- name: Case 2, employee-owner stock gain at 66 percent in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 30,000 x 0.66 = 19,800
+    ia_capital_gains_deduction: 19_800
+
+- name: Case 3, employee-owner stock gain at 100 percent in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    ia_capital_gains_deduction: 30_000
+
+- name: Case 4, employee-owner stock gain stays at 100 percent in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    ia_capital_gains_deduction: 30_000
+
+- name: Case 5, farm gain counts in full alongside the phased-in stock gain in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: 10_000
+        ia_farm_capital_gain: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 10,000 x 0.66 + 50,000 = 56,600
+    ia_capital_gains_deduction: 56_600
+
+- name: Case 6, farm gain counts in full in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 66
+        ia_farm_capital_gain: 80_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    ia_capital_gains_deduction: 80_000
+
+- name: Case 7, net losses give no deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: -5_000
+        ia_farm_capital_gain: -2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    ia_capital_gains_deduction: 0
+
+- name: Case 8, no deduction outside Iowa.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: 30_000
+        ia_farm_capital_gain: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NE
+  output:
+    ia_capital_gains_deduction: 0
