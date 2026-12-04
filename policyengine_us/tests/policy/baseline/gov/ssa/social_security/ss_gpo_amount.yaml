@@ -1,0 +1,100 @@
+- name: Case 1, spouse's benefit partly offset in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    social_security_dependents_reported: 12_000
+    noncovered_pension: 12_000
+  output:
+    # Monthly pension $1,000; 2/3 = $666.67, rounded up to $666.70
+    # Annual offset = $666.70 x 12 = $8,000.40
+    # Spouse's benefit = $12,000 - $8,000.40 = $3,999.60
+    ss_gpo_amount: 8_000.40
+    social_security_dependents: 3_999.60
+
+- name: Case 2, offset can reduce the spouse's benefit to zero.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    social_security_dependents_reported: 6_000
+    noncovered_pension: 24_000
+  output:
+    # Monthly pension $2,000; 2/3 = $1,333.33, rounded up to $1,333.40
+    # Annual offset = $16,000.80, more than the $6,000 benefit
+    ss_gpo_amount: 16_000.80
+    social_security_dependents: 0
+
+- name: Case 3, widow's benefit offset in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    social_security_survivors_reported: 18_000
+    noncovered_pension: 15_000
+  output:
+    # Monthly pension $1,250; 2/3 = $833.33, rounded up to $833.40
+    # Annual offset = $10,000.80
+    # Survivor's benefit = $18,000 - $10,000.80 = $7,999.20
+    ss_gpo_amount: 10_000.80
+    social_security_survivors: 7_999.20
+
+- name: Case 4, offset applies once across spouse's and survivor's benefits in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    social_security_dependents_reported: 3_000
+    social_security_survivors_reported: 9_000
+    noncovered_pension: 9_000
+  output:
+    # Monthly pension $750; 2/3 = $500.00 exactly, so no rounding
+    # Annual offset = $6,000
+    # Spouse's benefit absorbs $3,000 first, leaving $3,000 of offset
+    # Survivor's benefit = $9,000 - $3,000 = $6,000
+    ss_gpo_amount: 6_000
+    social_security_dependents: 0
+    social_security_survivors: 6_000
+    social_security: 6_000
+
+- name: Case 5, the offset does not reduce own retirement benefits.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    social_security_retirement_reported: 20_000
+    noncovered_pension: 30_000
+  output:
+    # Monthly pension $2,500; 2/3 = $1,666.67, rounded up to $1,666.70
+    ss_gpo_amount: 20_000.40
+    social_security_retirement: 20_000
+
+- name: Case 6, no offset in 2024 after repeal.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    social_security_dependents_reported: 12_000
+    noncovered_pension: 12_000
+  output:
+    # The Social Security Fairness Act repealed the offset for benefits
+    # payable for months after December 2023.
+    ss_gpo_amount: 0
+    social_security_dependents: 12_000
+
+- name: Case 7, a household-entered spouse's benefit is offset.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    social_security_dependents: 12_000
+    noncovered_pension: 12_000
+  output:
+    ss_gpo_amount: 8_000.40
+    social_security_dependents: 3_999.60
+
+- name: Case 8, SSA example of a $736.10 monthly government pension.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    social_security_dependents_reported: 7_200
+    noncovered_pension: 8_833.20
+  output:
+    # POMS GN 02608.400: $736.10 x 2/3 = $490.73, rounded up to $490.80
+    # Annual offset = $490.80 x 12 = $5,889.60
+    # Spouse's benefit = $7,200 - $5,889.60 = $1,310.40
+    ss_gpo_amount: 5_889.60
+    social_security_dependents: 1_310.40
