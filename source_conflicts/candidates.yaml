@@ -21035,3 +21035,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. Initial eligibility in 2026 uses the 2026 application-year federal maximum CSRA ($162,660) under 42 U.S.C. section 1396r-5(c)(2)(B); continuing determinations after an earlier Medicaid approval preserve the prior award via nv_medicaid_ltss_prior_csra_award.
+- id: us-nv:medicaid-ltss-equal-division-community-only
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Nevada's Equal Division of Income fallback for institutionalized spouses living separate and apart, does the 50/50 split apply only to combined community income while keeping each spouse's separate property income unsplit under NRS sections 123.130 and 123.220 and Nevada State Plan Attachment 2.6-A Supplement 14, or does it divide total combined income including separate property under the broader wording of Nevada MAM E-210.3?
+  sources:
+  - kind: statute
+    citation: Nev. Rev. Stat. sections 123.130 and 123.220; Nevada Medicaid State Plan Attachment 2.6-A Supplement 14
+    url: https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual E-210.3 (Nov. 2024), p. 4
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=4
+  readings:
+    statute: NRS sections 123.130 and 123.220 and Nevada's approved Medicaid State Plan Attachment 2.6-A Supplement 14 classify rents, issues, and profits of inherited or pre-marriage property as each spouse's separate property, so Equal Division of Income splits only combined countable community income while leaving each spouse's separate income unsplit (plus any spouse income actually made available).
+    other: Nevada MAM E-210.3 states more broadly to "Divide the total income of spouses who are living separate and apart (due to institutionalization only) equally between them" without explicitly carving out separate property income.
+  example: An institutionalized Nevada spouse with $3,500 monthly inherited separate rental income and a community spouse with $1,500 monthly wages fails the $2,982 cap under NRS section 123.130 and State Plan Supplement 14 ($3,500 separate + $1,500/2 = $4,250, falling back to name-on-check $3,500 > $2,982), whereas dividing total combined income under literal MAM E-210.3 wording would halve $5,000 to $2,500 and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_applicant_separate_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/nv_medicaid_ltss_separate_income_deposited_to_qit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Statute and approved State Plan govern over broader manual wording. PolicyEngine US preserves legally separate income unsplit via medicaid_ltss_applicant_separate_income and supports explicit separate-income QIT funding attribution via nv_medicaid_ltss_separate_income_deposited_to_qit.

@@ -25,12 +25,14 @@ class medicaid_ltss_qit_countable_distributions(Variable):
         "A.R.S. § 36-2934.01(D), continue using "
         "az_medicaid_ltss_income_only_trust_countable_distributions. For "
         "Iowa Medical Assistance Income Trusts (MAITs) under Iowa Code "
-        "§§ 633C.1 and 633C.3, report countable distributions of prior "
-        "principal or current deposited principal actually returned to the "
-        "beneficiary by a below-ceiling MAIT (such as Iowa HHS Employees' "
-        "Manual Title 8, Chapter I, printed p. 48's $1,754 example) here, "
-        "while reporting current-month trust earnings "
-        "separately in ia_medicaid_ltss_mait_retained_trust_earnings "
+        "§§ 633C.1 and 633C.3 and 441 IAC 75.24(3)(b), report here (a) any "
+        "countable distributions of prior trust principal (countable "
+        "regardless of whether current-month income is below or above the "
+        "125% MAIT ceiling) and (b) current-month deposited principal "
+        "actually returned to the beneficiary by a valid below-ceiling MAIT "
+        "(such as Iowa HHS Employees' Manual Title 8, Chapter I, printed "
+        "p. 48's $1,754 example), while reporting current-month trust "
+        "earnings separately in ia_medicaid_ltss_mait_retained_trust_earnings "
         "(retained in the trust), "
         "ia_medicaid_ltss_mait_direct_medical_earnings (paid directly to "
         "the nursing facility, other medical providers, or Medicaid; not "
@@ -43,6 +45,8 @@ class medicaid_ltss_qit_countable_distributions(Variable):
     reference = (
         "https://sdlegislature.gov/Rules/Administrative/67:46:05:33.01",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.606",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
+        "https://hhs.iowa.gov/media/18990/download#page=19",
     )
 
     def formula(person, period, parameters):

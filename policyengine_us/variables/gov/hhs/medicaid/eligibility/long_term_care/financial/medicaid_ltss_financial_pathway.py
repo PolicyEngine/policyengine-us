@@ -220,10 +220,13 @@ class medicaid_ltss_financial_pathway(Variable):
         #   in separate rooms (even within the same facility) or separate
         #   facilities after the entry month—including delayed first
         #   applications—are budgeted individually.
-        # - South Carolina combines institutionalized spouses in the same
-        #   facility or during the physical entry/separation month
-        #   (medicaid_ltss_is_month_of_institutional_admission), not on a
-        #   delayed first application in a later month.
+        # - Nevada and South Carolina (42 CFR § 435.602(a)(2)(iii)-(iv), NV MAM
+        #   E-245.2.1, S.C. Code Regs. 126-365(H)): states may elect couple or
+        #   individual budgeting (whichever is more advantageous) when both
+        #   spouses share the same room; we fail closed as UNMODELED when both
+        #   spouses share a room or both enter concurrently in the same
+        #   admission/separation month, while budgeting staggered admissions and
+        #   post-admission separate-room couples individually.
         is_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
         )
@@ -243,7 +246,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         "ia_medicaid_ltss_spouses_share_same_room", period
                     )
                     | (
-                        person.marital_unit.any(is_admission_month)
+                        person.marital_unit.all(is_admission_month)
                         & (person.marital_unit.sum(institutional) == 2)
                     )
                 )
@@ -255,7 +258,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         "nv_medicaid_ltss_spouses_share_same_room", period
                     )
                     | (
-                        person.marital_unit.any(is_admission_month)
+                        person.marital_unit.all(is_admission_month)
                         & (person.marital_unit.sum(institutional) == 2)
                     )
                 )
@@ -267,7 +270,7 @@ class medicaid_ltss_financial_pathway(Variable):
                         "sc_medicaid_ltss_spouses_share_same_room", period
                     )
                     | (
-                        person.marital_unit.any(is_admission_month)
+                        person.marital_unit.all(is_admission_month)
                         & (person.marital_unit.sum(institutional) == 2)
                     )
                 )

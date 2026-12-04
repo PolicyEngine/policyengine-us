@@ -641,7 +641,14 @@ class medicaid_ltss_individual_countable_income(Variable):
             in_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
             tn_nm_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
             has_tn_nm = np.any(
-                in_used_annual_unearned & ((state == states.TN) | (state == states.NM))
+                in_used_annual_unearned
+                & (
+                    (state == states.TN)
+                    | (state == states.NM)
+                    | (state == states.IA)
+                    | (state == states.NV)
+                    | (state == states.SC)
+                )
             )
             if not ssi_u_overridden:
                 unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
@@ -667,14 +674,21 @@ class medicaid_ltss_individual_countable_income(Variable):
                             tn_nm_unearned_sum = tn_nm_unearned_sum + np.maximum(
                                 np.full_like(unearned, param_val, dtype=np.float64), 0.0
                             )
+            unique_cent_u_state = (
+                (state == states.TN)
+                | (state == states.NM)
+                | (state == states.IA)
+                | (state == states.NV)
+                | (state == states.SC)
+            )
             selected_unearned_sum = where(
-                (state == states.TN) | (state == states.NM),
+                unique_cent_u_state,
                 tn_nm_unearned_sum,
                 in_unearned_sum,
             )
             try:
                 ssi_u_val = where(
-                    (state == states.TN) | (state == states.NM),
+                    unique_cent_u_state,
                     _recover_cents_az(person("ssi_unearned_income", year)),
                     _recover_cents(person("ssi_unearned_income", year)),
                 )
@@ -1802,12 +1816,13 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
-        # Nevada QITs are unearned-only (NV MAM F-520.6(a)(2), F-530); when an
-        # applicant deposits unearned income into a valid QIT and holds
-        # separate unearned income (NRS 123.130, NV State Plan Supplement 14),
-        # deduct the valid QIT deposit from the applicant's separate income
-        # first before reducing the community pool so separate-income trust
-        # funding is not misattributed to community wages.
+        # Nevada QITs are unearned-only (NV MAM F-520.6(a)(2), F-530). Attribute
+        # valid unearned QIT deposits explicitly funded from separate income
+        # (nv_medicaid_ltss_separate_income_deposited_to_qit) to separate income
+        # first; attribute any remaining unearned QIT deposit to community
+        # unearned income first, spilling into separate income only to the
+        # extent the unearned deposit exceeds community unearned income (e.g.
+        # when community income is wages that cannot fund a Nevada QIT).
         nv_valid_qit_dep = where(
             (state == states.NV)
             & (person("medicaid_ltss_earned_income_deposited_to_qit", period) <= 0),
@@ -1833,8 +1848,32 @@ class medicaid_ltss_individual_countable_income(Variable):
             ),
             0.0,
         )
+        nv_explicit_sep_qit = where(
+            state == states.NV,
+            np.minimum(
+                np.maximum(
+                    _recover_cents(
+                        person(
+                            "nv_medicaid_ltss_separate_income_deposited_to_qit", period
+                        )
+                    ),
+                    0.0,
+                ),
+                np.minimum(nv_valid_qit_dep, nv_raw_separate),
+            ),
+            0.0,
+        )
+        nv_pre_qit_unearned_countable = (
+            np.maximum(non_de_budget - earned, 0.0) + nv_valid_qit_dep
+        )
+        nv_pre_qit_unearned_comm = np.maximum(
+            nv_pre_qit_unearned_countable - nv_raw_separate, 0.0
+        )
+        nv_rem_qit = np.maximum(nv_valid_qit_dep - nv_explicit_sep_qit, 0.0)
+        nv_comm_qit = np.minimum(nv_rem_qit, nv_pre_qit_unearned_comm)
+        nv_sep_qit = nv_explicit_sep_qit + np.maximum(nv_rem_qit - nv_comm_qit, 0.0)
         nv_separate = np.minimum(
-            np.maximum(nv_raw_separate - nv_valid_qit_dep, 0.0),
+            np.maximum(nv_raw_separate - nv_sep_qit, 0.0),
             non_de_budget,
         )
         nv_community = np.maximum(non_de_budget - nv_separate, 0.0)

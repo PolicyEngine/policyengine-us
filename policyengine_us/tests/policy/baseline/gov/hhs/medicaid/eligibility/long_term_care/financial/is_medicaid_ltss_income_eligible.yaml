@@ -5393,3 +5393,73 @@
   output:
     medicaid_ltss_countable_income: [2_900, 3_100, 3_050, 12_002.50]
     is_medicaid_ltss_income_eligible: [true, false, false, false]
+
+- name: Case 76, Round-9 NV separate-vs-community QIT attribution ($3,200 fail vs $2,900 pass), SC averaged exclusion non-carry-forward, and IA exact $2,982.00 annual pension minus QIT boundary.
+  input:
+    people:
+      nv_comm_qit_fail:
+        # $3,000 inherited separate rent + $1,000 community rent + $600 QIT funded from community rent -> $3,000 + $400/2 = $3,200 fail.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000, 2026-08: 4_000}
+        medicaid_ltss_applicant_separate_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 600, 2026-08: 600}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0, 2026-08: 0}
+      nv_sep_qit_explicit_pass:
+        # Same income, but $600 QIT explicitly funded from separate rent -> $2,400 + $1,000/2 = $2,900 pass.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000, 2026-08: 4_000}
+        medicaid_ltss_applicant_separate_income: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 600, 2026-08: 600}
+        nv_medicaid_ltss_separate_income_deposited_to_qit: {2026-07: 600}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0, 2026-08: 0}
+      sc_avg_va_no_carry:
+        # July averaged VA A&A $250 passes ($2,950), does not carry into August ($3,200 fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        sc_medicaid_ltss_continuing_averaged_monthly_income: {2026-07: 3_200, 2026-08: 3_200}
+        sc_medicaid_ltss_continuing_averaged_va_aid_and_attendance: {2026-07: 250}
+      sc_avg_excl_no_carry:
+        # July averaged federal exclusion $250 passes ($2,950), does not carry into August ($3,200 fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        sc_medicaid_ltss_continuing_averaged_monthly_income: {2026-07: 3_200, 2026-08: 3_200}
+        sc_medicaid_ltss_continuing_averaged_excluded_non_income: {2026-07: 250}
+      ia_exact_sil_pass:
+        # $139,000.92/12 = $11,583.41 - $8,601.41 QIT = exact $2,982.00 <= $2,982.00 -> pass.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        taxable_private_pension_income: {2026: 139_000.92}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 8_601.41, 2026-08: 8_601.41}
+    marital_units:
+      m1: {members: [nv_comm_qit_fail]}
+      m2: {members: [nv_sep_qit_explicit_pass]}
+      m3: {members: [sc_avg_va_no_carry]}
+      m4: {members: [sc_avg_excl_no_carry]}
+      m5: {members: [ia_exact_sil_pass]}
+    households:
+      h_nv: {members: [nv_comm_qit_fail, nv_sep_qit_explicit_pass], state_code: {2026: NV}}
+      h_sc: {members: [sc_avg_va_no_carry, sc_avg_excl_no_carry], state_code: {2026: SC}}
+      h_ia: {members: [ia_exact_sil_pass], state_code: {2026: IA}}
+  output:
+    medicaid_ltss_countable_income:
+      2026-07: [3_200, 2_900, 2_950, 2_950, 2_982]
+      2026-08: [3_200, 3_200, 3_200, 3_200, 2_982]
+    is_medicaid_ltss_income_eligible:
+      2026-07: [false, true, true, true, true]
+      2026-08: [false, false, false, false, true]

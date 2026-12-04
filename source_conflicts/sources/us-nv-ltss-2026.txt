@@ -18,3 +18,13 @@ Any withdrawals from the QIT are counted in financial eligibility determination 
 === NV MAM F-115.2.4 Community Spouse Resource Allowance (Preapplication Assessment Timing vs 42 USC 1396r-5(c)(2)(B)) ===
 Nevada automatically allows the community spouse the maximum federal spousal resource standard. This amount does not change from year to year; it is based upon the year the institutionalized spouse applies for Medicaid, or at the time a request is received by the Division, to determine the total value of a couple’s resources.
 The state Medicaid and spousal share maximums change annually. Use the annual amounts applicable to the year associated with the months of requested coverage.
+
+=== NRS 123.130 & NRS 123.220 (Separate Property vs. Community Property — https://www.leg.state.nv.us/NRS/NRS-123.html) ===
+NRS 123.130 Separate property of each spouse. All property of a spouse owned by him or her before marriage, and that was acquired by him or her afterwards by gift, bequest, devise, descent or by an award for personal injury damages, with the rents, issues and profits thereof, is his or her separate property.
+NRS 123.220 Community property defined. All property, other than that stated in NRS 123.130, acquired after marriage by either spouse or both spouses, is community property unless otherwise provided by: 1. An agreement in writing between the spouses. 2. A decree of separate maintenance issued by a court of competent jurisdiction. 3. NRS 123.190. 4. A decree issued or agreement in writing entered pursuant to NRS 123.259.
+
+=== NV MAM E-210.3 Dividing Income (Nov. 2024, p. 4 — https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=4) ===
+Divide the total income of spouses who are living separate and apart (due to institutionalization only) equally between them.
+Determine eligibility only using the applicant’s share.
+If a portion of the spouse's income is made available to the applicant, that portion would be counted as income to the customer in determining eligibility.
+Dividing income takes precedence over the joint bank account procedures; therefore, income deposited in a joint bank account held by both spouses will NOT be considered "being made available."

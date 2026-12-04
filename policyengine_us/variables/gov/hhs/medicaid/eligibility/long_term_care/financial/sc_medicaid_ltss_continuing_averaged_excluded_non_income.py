@@ -21,3 +21,7 @@ class sc_medicaid_ltss_continuing_averaged_excluded_non_income(Variable):
     reference = (
         "https://www.scstatehouse.gov/query?conid=7768413&key=98732&op=codeofregssearch&perpage=10&searchtext=Regulations&start=30",
     )
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month averaged exclusion from carrying into later months.
+        return 0

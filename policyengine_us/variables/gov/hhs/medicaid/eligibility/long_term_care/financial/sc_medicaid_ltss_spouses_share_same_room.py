@@ -10,10 +10,12 @@ class sc_medicaid_ltss_spouses_share_same_room(Variable):
     documentation = (
         "True when both spouses in a South Carolina marital unit share the "
         "same room in a medical institution. Under 42 CFR § 435.602(a)(2)(iii)-(iv) "
-        "and S.C. Code Regs. 126-365(H), spouses sharing a room are budgeted as "
-        "a couple (unmodeled here), whereas after the admission month spouses "
-        "in separate rooms—even in the same facility—are budgeted individually. "
-        "Defaults to false."
+        "and S.C. Code Regs. 126-365(H), states have the option to budget "
+        "room-sharing spouses as a couple or as individuals (whichever is more "
+        "advantageous); this screen fails closed as UNMODELED when both "
+        "spouses share a room or enter concurrently in the same admission "
+        "month, whereas post-admission separate-room couples and staggered "
+        "admissions are budgeted individually. Defaults to false."
     )
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.602",
