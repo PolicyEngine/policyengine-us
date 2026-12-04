@@ -1,5 +1,6 @@
 description: The US reduces the Social Security Primary Insurance Amount of workers with a pension from noncovered employment under the Windfall Elimination Provision if this is true.
 values:
+  0000-01-01: false
   2021-01-01: true
   2024-01-01: false
 metadata:
@@ -14,7 +15,7 @@ metadata:
     - title: SSA POMS RS 00605.360, Windfall Elimination Provision
       href: https://secure.ssa.gov/poms.nsf/lnx/0300605360
 documentation: |
-  PolicyEngine US models Social Security from 2021, so this switch starts then;
-  the provision applied to workers first eligible after 1985. The Social
-  Security Fairness Act repealed it for benefits payable for months after
-  December 2023.
+  PolicyEngine US models these provisions from 2021, so the switch is false
+  before then even though the provision applied to workers first eligible
+  after 1985. The Social Security Fairness Act repealed it for benefits payable
+  for months after December 2023.
