@@ -349,7 +349,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
         has_csra_cents = (
-            (csra_cents >= 0) & ~direct_csra_override_mask & (not csra_abolished)
+            (csra_cents >= 0)
+            & ~direct_csra_override_mask
+            & (not csra_abolished)
+            & (not csra_reformed)
         )
         base_csra64 = _recover_cents_legacy(csra)
         if direct_csra_period and np.any(~direct_csra_override_mask):

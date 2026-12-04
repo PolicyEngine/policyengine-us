@@ -943,16 +943,44 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                     "is_medicaid_ltss_financial_threshold_eligible",
                 )
             if _invalidation_deps is not None:
-                if getattr(self, "parent_branch", None) is not None:
-                    self._drop_values_that_may_depend_on(variable_name, p_obj)
-                for dep in _invalidation_deps:
-                    if dep == variable_name:
-                        continue
-                    dep_h = self.get_holder(dep)
-                    if dep_h is not None and p_obj not in dep_h.get_input_periods(
-                        branch_name=self.branch_name
-                    ):
-                        dep_h.delete_arrays(p_obj)
+                _invalidate_ltss_computed_dependents(
+                    self, variable_name, p_obj, _invalidation_deps
+                )
+
+
+def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps):
+    """Invalidate cached computed LTSS values overlapping p_obj while preserving explicit inputs."""
+    if getattr(simulation, "parent_branch", None) is not None:
+        simulation._drop_values_that_may_depend_on(variable_name, p_obj)
+    branch = simulation.branch_name
+    for dep in deps:
+        if dep == variable_name:
+            continue
+        dep_h = simulation.get_holder(dep)
+        if dep_h is None:
+            continue
+        input_periods = set(dep_h.get_input_periods(branch_name=branch))
+        to_delete = [
+            kp
+            for kp in list(dep_h.get_known_periods())
+            if kp not in input_periods
+            and kp.start <= p_obj.stop
+            and p_obj.start <= kp.stop
+        ]
+        if not to_delete:
+            continue
+        saved_inputs = {
+            inp_p: dep_h.get_array(inp_p, branch_name=branch).copy()
+            for inp_p in input_periods
+            if any(
+                inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_delete
+            )
+        }
+        for kp in to_delete:
+            dep_h.delete_arrays(kp, branch_name=branch)
+        for inp_p, inp_arr in saved_inputs.items():
+            if inp_p not in dep_h.get_input_periods(branch_name=branch):
+                dep_h.set_input(inp_p, inp_arr, branch_name=branch)
 
 
 def _download_or_explain(dataset_str, download):
@@ -1246,16 +1274,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                     "is_medicaid_ltss_financial_threshold_eligible",
                 )
             if _invalidation_deps is not None:
-                if getattr(self, "parent_branch", None) is not None:
-                    self._drop_values_that_may_depend_on(variable_name, p_obj)
-                for dep in _invalidation_deps:
-                    if dep == variable_name:
-                        continue
-                    dep_h = self.get_holder(dep)
-                    if dep_h is not None and p_obj not in dep_h.get_input_periods(
-                        branch_name=self.branch_name
-                    ):
-                        dep_h.delete_arrays(p_obj)
+                _invalidate_ltss_computed_dependents(
+                    self, variable_name, p_obj, _invalidation_deps
+                )
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

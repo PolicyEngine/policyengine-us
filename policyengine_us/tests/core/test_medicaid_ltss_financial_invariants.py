@@ -5034,3 +5034,148 @@ def test_batch6_round13_set_input_cents_invalidation():
             "is_medicaid_ltss_financial_threshold_eligible", PERIOD
         )[0]
     )
+
+    # Round-16 P1 #1a: Year-wide cents write preserves explicit monthly income inputs.
+    sit_yr_keep = {
+        "people": {
+            "sp_a": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {YEAR: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {YEAR: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {YEAR: 1},
+                "medicaid_ltss_individual_countable_income": {PERIOD: 999},
+                "medicaid_ltss_countable_resources": {YEAR: 1_000},
+            },
+            "sp_b": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {YEAR: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {YEAR: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {YEAR: 1},
+                "medicaid_ltss_individual_countable_income": {PERIOD: 998},
+                "medicaid_ltss_countable_resources": {YEAR: 1_000},
+            },
+        },
+        "marital_units": {"m": {"members": ["sp_a", "sp_b"]}},
+        "households": {"h": {"members": ["sp_a", "sp_b"], "state_code": {YEAR: "ID"}}},
+    }
+    sim_yr_keep = Simulation(situation=sit_yr_keep)
+    _ = sim_yr_keep.calculate("medicaid_ltss_individual_countable_income", YEAR)
+    sim_yr_keep.set_input("medicaid_ltss_countable_resources_cents", YEAR, [300_000, 0])
+    assert list(
+        sim_yr_keep.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    ) == [999.0, 998.0]
+
+    # Round-16 P1 #1b: July-only cents write invalidates cached annual sum.
+    sit_ann_inv = {
+        "people": {
+            "sp_a": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {YEAR: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {YEAR: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {YEAR: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {YEAR: 3_100},
+                "medicaid_ltss_countable_resources": {YEAR: 1_000},
+            },
+            "sp_b": {
+                "is_ssi_aged_blind_disabled": {YEAR: True},
+                "medicaid_ltss_setting": {YEAR: "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {YEAR: "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {YEAR: 1},
+                "medicaid_ltss_reported_gross_unearned_income": {YEAR: 0},
+                "medicaid_ltss_countable_resources": {YEAR: 1_000},
+            },
+        },
+        "marital_units": {"m": {"members": ["sp_a", "sp_b"]}},
+        "households": {"h": {"members": ["sp_a", "sp_b"], "state_code": {YEAR: "ID"}}},
+    }
+    sim_ann_cached = Simulation(situation=sit_ann_inv)
+    _ = sim_ann_cached.calculate("medicaid_ltss_individual_countable_income", YEAR)
+    sim_ann_cached.set_input(
+        "medicaid_ltss_countable_resources_cents", PERIOD, [300_000, 0]
+    )
+    sit_ann_fresh = {
+        **sit_ann_inv,
+        "people": {
+            "sp_a": {
+                **sit_ann_inv["people"]["sp_a"],
+                "medicaid_ltss_countable_resources_cents": {PERIOD: 300_000},
+            },
+            "sp_b": {
+                **sit_ann_inv["people"]["sp_b"],
+                "medicaid_ltss_countable_resources_cents": {PERIOD: 0},
+            },
+        },
+    }
+    sim_ann_fresh = Simulation(situation=sit_ann_fresh)
+    assert list(
+        sim_ann_cached.calculate("medicaid_ltss_individual_countable_income", YEAR)
+    ) == list(
+        sim_ann_fresh.calculate("medicaid_ltss_individual_countable_income", YEAR)
+    )
+
+    # Round-16 P1 #2: Oklahoma trust validator honors reformed ssi_unearned_income.
+    class OkHalfPensionReform(Reform):
+        def apply(self):
+            class ssi_unearned_income(Variable):
+                def formula(person, period, parameters):
+                    return person("taxable_private_pension_income", period) * 0.5
+
+            self.update_variable(ssi_unearned_income)
+
+    sim_ok_ref = Simulation(
+        reform=OkHalfPensionReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 96_000},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 4_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+        },
+    )
+    assert not bool(
+        sim_ok_ref.calculate("ok_medicaid_ltss_income_trust_invalid", PERIOD)[0]
+    )
+    assert bool(sim_ok_ref.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Round-16 P1 #3: Under a Kentucky-only CSRA reform, SD csra_cents does not diverge from reformed $0 CSRA.
+    class KyOnlyCsraReform(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                def formula(person, period, parameters):
+                    state = person.household("state_code", period)
+                    return np.where(state == state.possible_values.KY, 100_000.0, 0.0)
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_sd_ref = Simulation(
+        reform=KyOnlyCsraReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 80_000},
+                    "medicaid_ltss_csra_cents": {PERIOD: 9_000_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "SD"}}},
+        },
+    )
+    assert float(sim_sd_ref.calculate("medicaid_ltss_csra", PERIOD)[0]) == 0.0
+    assert not bool(
+        sim_sd_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
+    )

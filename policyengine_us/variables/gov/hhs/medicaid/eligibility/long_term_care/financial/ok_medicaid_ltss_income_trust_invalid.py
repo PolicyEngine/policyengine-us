@@ -150,6 +150,40 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                         return tot
                 return val
 
+            def _is_unmodified_baseline(var_name, p_check):
+                v_obj = tbs_vars.get(var_name)
+                b_obj = _baseline_system.variables.get(var_name)
+                if v_obj is None or b_obj is None:
+                    return False
+                if getattr(v_obj, "is_neutralized", False) or getattr(
+                    v_obj, "is_deleted", False
+                ):
+                    return False
+                try:
+                    ab = parameters(p_check).gov.abolitions
+                    if var_name in ab and bool(ab[var_name]):
+                        return False
+                except Exception:
+                    pass
+                v_fn = v_obj.get_formula(p_check)
+                b_fn = b_obj.get_formula(p_check)
+                if v_fn is not b_fn and (
+                    v_fn is None
+                    or b_fn is None
+                    or getattr(v_fn, "__code__", None)
+                    != getattr(b_fn, "__code__", None)
+                ):
+                    return False
+                return (
+                    getattr(v_obj, "adds", None) == getattr(b_obj, "adds", None)
+                    and getattr(v_obj, "subtracts", None)
+                    == getattr(b_obj, "subtracts", None)
+                    and getattr(v_obj, "defined_for", None)
+                    == getattr(b_obj, "defined_for", None)
+                    and getattr(v_obj, "default_value", None)
+                    == getattr(b_obj, "default_value", None)
+                )
+
             ssi_e_h = person.get_holder("ssi_earned_income")
             ssi_u_h = person.get_holder("ssi_unearned_income")
             has_ssi_e_in = ssi_e_h is not None and year in ssi_e_h.get_input_periods(
@@ -158,9 +192,11 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             has_ssi_u_in = ssi_u_h is not None and year in ssi_u_h.get_input_periods(
                 branch_name=branch_name
             )
+            ssi_e_reformed = not _is_unmodified_baseline("ssi_earned_income", year)
+            ssi_u_reformed = not _is_unmodified_baseline("ssi_unearned_income", year)
             ann_e = np.zeros_like(earned_64, dtype=np.float64)
             if np.any(use_ann_e):
-                if has_ssi_e_in:
+                if has_ssi_e_in or ssi_e_reformed:
                     ann_e = np.maximum(
                         _recover_cents(person("ssi_earned_income", year)), 0.0
                     )
@@ -186,7 +222,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     ann_e = np.maximum(e_tot, 0.0)
             ann_u = np.zeros_like(unearned_64, dtype=np.float64)
             if np.any(use_ann_u):
-                if has_ssi_u_in:
+                if has_ssi_u_in or ssi_u_reformed:
                     ann_u = np.maximum(
                         _recover_cents(person("ssi_unearned_income", year)), 0.0
                     )
