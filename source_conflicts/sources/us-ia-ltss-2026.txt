@@ -1,7 +1,8 @@
-Source: https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/18990/download#page=46 ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
-Extracted: Verbatim Iowa Code 2026 § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.82(3)(d), and Iowa HHS Employees' Manual Title 8, Chapter I (General Letter No. 8-I-90, Revised July 10, 2026, pp. 46-47) on 2026-12-04
+Source: https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/18990/download#page=17 ; https://hhs.iowa.gov/media/18990/download#page=18 ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+Extracted: Complete verbatim Iowa Code 2026 § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.82(3)(d), and Iowa HHS Employees' Manual Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026, PDF pp. 1, 17-18 / printed pp. 46-47) on 2026-12-04
 
 === Iowa Code 2026, Section 633C.3 (Disposition of medical assistance income trusts) ===
+633C.3 Disposition of medical assistance income trusts.
 1. Regardless of the terms of a medical assistance income trust, if the beneficiary’s total monthly income is less than one hundred twenty-five percent of the average statewide charge for nursing facility services to a private-pay resident of a nursing facility, then, during the life of the beneficiary, any property received or held by the trust shall be expended only as follows, as applicable, and in the following order of priority:
 a. A reasonable amount may be paid or set aside each month for necessary expenses of the trust, not to exceed ten dollars per month without court approval.
 b. From the remaining principal or income of the trust, amounts may be paid for expenses that qualify as required deductions from income pursuant to 42 C.F.R. §435.725(c) or 435.726(c) for purposes of determining the amount by which medical assistance payments under chapter 249A for institutional services or for home and community-based services provided under a federal waiver will be reduced based on the beneficiary’s income.
@@ -13,27 +14,56 @@ b. All remaining property received or held by the trust shall be paid to or othe
 3. Subsections 1 and 2 shall apply to the following beneficiaries; however, the following amounts indicated shall be applied in lieu of the statewide average charge for nursing facility services:
 a. For a beneficiary who meets the medical assistance level of care requirements for services in an intermediate care facility for persons with an intellectual disability and who either resides in an intermediate care facility for persons with an intellectual disability or is eligible for services under the medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the maximum monthly medical assistance payment rate for services in an intermediate care facility for persons with an intellectual disability.
 b. For a beneficiary who meets the medical assistance level of care requirements for services in a psychiatric medical institution for children and who resides in a psychiatric medical institution for children, the applicable rate is the statewide average charge to private-pay patients for psychiatric medical institution for children care.
-c. For a beneficiary who meets the medical assistance level of care requirements for services in a state mental health institute and who either resides in a state mental health institute or is eligible for services under the medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the statewide average charge for state mental health institute services.
+c. For a beneficiary who meets the medical assistance level of care requirements for services in a state mental health institute and who either resides in a state mental health institute or is eligible for services under the medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the statewide average charge for state mental health institute care.
 d. For a beneficiary who meets the medical assistance level of care requirements for services in a nursing facility and is receiving care or is receiving specialized care such as an adult receiving Alzheimer’s care, a child receiving skilled nursing facility care, or an adult or child receiving skilled nursing facility care for neurological disorders, the applicable rate is the statewide average charge for nursing facility services for the services or specialized services provided.
 
 === Iowa Admin. Code r. 441-75.82(3)(d) (First-of-Month CSRA Snapshot vs Federal Beginning-of-Stay Snapshot) ===
 d. Method of attribution. The resources attributed to the institutionalized spouse shall be one-half of the documented resources of both the institutionalized spouse and the community spouse as of the first moment of the first day of the month of the spouse’s first entry to a medical facility. However, if one-half of the resources is less than the minimum set by the federal spousal impoverishment provisions, then the greater of $24,000 or the federally established minimum will be protected for the community spouse. Also, when one-half of the resources attributed to the community spouse exceeds the maximum amount allowed as a community spouse resource allowance under the federal spousal impoverishment provisions, the amount over the maximum will be attributed to the institutionalized spouse. (The minimum and maximum limits are indexed annually according to the consumer price index.) The federal spousal impoverishment provisions are defined in Section 1924(f)(2)(A)(i) of the Act (42 U.S.C. §1396r-5(f)(2)(A)(i)). If the institutionalized spouse has transferred resources to the community spouse under a court order for the support of the community spouse, the amount transferred will be the amount attributed to the community spouse if it exceeds the specified limits above.
 
-=== Iowa HHS Employees' Manual, Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026, Effective July 1, 2026, Pages 1 & 46-47) ===
+=== Iowa HHS Employees' Manual, Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026 — PDF Page 1) ===
 July 10, 2026
 GENERAL LETTER NO. 8-I-90
+ISSUED BY: Bureau of Economic Assistance, Division of Community Access and Eligibility
 SUBJECT: Employees’ Manual, Title 8, Chapter I, Medicaid Institutions, 24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83, revised.
 Summary: This chapter is revised to update the amounts that represent 125 percent of the statewide average charges for care in facilities. Use these amounts to determine if a person with a medical assistance income trust (MAIT) qualifies for facility payment.
 Effective Date: July 1, 2026.
+Material Superseded: Remove the following pages from Employees’ Manual, Title 8, Chapter I, and destroy them: Pages 24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83 (Date: May 22, 2026).
+Additional Information: Refer questions about this general letter to your area income maintenance administrator.
 
-Page 46 — Members With a Medical Assistance Income Trust (MAIT) (Legal reference: 441 IAC 75.24(249A)):
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 46 (Revised July 10, 2026, PDF Page 17) ===
+Members With a Medical Assistance Income Trust (MAIT)
+Legal reference: 441 IAC 75.24(249A)
 People with income in excess of 300 percent of the SSI benefit for one person may qualify for Medicaid payment for institutional care using a medical assistance income trust. A person with such a trust qualifies for facility payment only if the person’s total gross monthly income does not exceed 125 percent of the statewide average charge for the type of facility or level of care the person meets.
 If the person’s total income is less than 125 percent of the statewide average charge for care, the trust makes payments to raise the person’s countable income up to but not above the 300% limit. This allows the person to be income-eligible for Medicaid payment for facility care. See 125 Percent of the Statewide Average Charge for Care.
+Unless the trust document provides otherwise, the trust is effective as of the date the document is executed and the trust is funded. If the trust document is signed but not funded, the trust becomes effective the first month that income is assigned to the trust. For example, if the trust document is signed after the first of the month, and the income for the month is assigned to that trust, then only income that the trustee makes available to the member is counted for eligibility during that month.
+See 8-D, Trusts for more information about requirements for medical assistance income trusts. Iowa law requires certain deductions be allowed from the trust beneficiary’s gross income when determining client participation.
+The following sections explain:
+- 125 Percent of the statewide average charges for care
+- Trust payments
+- Determination of client participation
 
-125 Percent of the Statewide Average Charge for Care (Legal reference: 441 IAC 75.24(3)“b”):
+125 Percent of the Statewide Average Charge for Care
+Legal reference: 441 IAC 75.24(3)“b”
 Charge for care figures are:
-Type of Care | July 1, 2025 - June 30, 2026 | July 1, 2026 - June 30, 2027
+Type of Care | July 1, 2025 - June 30, 2026 | July 1, 2026 – June 30, 2027
 Nursing facility | $11,713.75 | $12,002.50
 PMIC | $26,477.50 | $25,275.00
 MHI | $37,795.00 | $37,795.00
 ICF/ID | $55,721.25 | $61,526.25
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 47 (Revised July 10, 2026, PDF Page 18) ===
+Substitute a higher amount for 125 percent of the average statewide charge for nursing facility care in the following situations:
+If the trust beneficiary meets the level of care requirements for… | Then use this amount in the income comparison:
+Nursing facility care and receives some type of specialized care (e.g., care in a Medicare-certified hospital-based nursing facility or a nursing facility providing care to special populations such as an Alzheimer’s unit, pediatric skilled care, or skilled care for brain injury) | The cost of the type of specialized care being received. In general, use the rate charged by the facility.
+Skilled nursing care and is eligible for HCBS waiver or programs for all-inclusive care for the elderly (PACE) services except for income | The costs in a facility providing the type of care being received
+Services in a PMIC and resides in a PMIC | The 125 percent of the statewide average charge to private-pay patients for PMIC care
+Services in an MHI and resides in a state MHI | The 125 percent of the statewide average charge for state MHI care
+Services in an MHI and is eligible for HCBS waiver or PACE services except for income | The 125 percent of the statewide average charge for state MHI care
+Services in an ICF/ID and resides in an ICF/ID | The 125 percent of the maximum monthly Medicaid payment rate for services in an ICF/ID
+
+Trust Payments
+Legal reference: Iowa Code Section 633C.3
+If the total income received by the beneficiary of a medical assistance income trust, including income received or generated by the trust, is less than 125 percent of the applicable statewide average charge for care, Iowa law allows the following deductions (trust payments) from gross income to determine client participation:
+1. A reasonable amount may be paid or set aside for trust administration fee not to exceed $10 per month without court approval. This payment is not considered income to the client.
+2. An amount for the needs of the beneficiary:
+- A personal needs allowance of $55 for a medical facility resident plus additional amounts for personal needs in the month of entry or discharge, as appropriate. NOTE: Exclude $90 of VA pension income per Income Exempt from Client Participation.

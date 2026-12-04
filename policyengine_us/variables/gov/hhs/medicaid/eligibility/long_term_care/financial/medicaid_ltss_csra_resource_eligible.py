@@ -546,9 +546,38 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NV)
             | (state == states.SC)
         )
-        spousal_refusal_exception = spousal_refusal_state & person(
-            "medicaid_ltss_community_spouse_refusal_exception", period
+        raw_refusal = np.asarray(
+            person("medicaid_ltss_community_spouse_refusal_exception", period),
+            dtype=bool,
         )
+        batch7_refusal_state = (
+            (state == states.IA) | (state == states.NV) | (state == states.SC)
+        )
+        if np.any(batch7_refusal_state & raw_refusal):
+            sim_ref = getattr(person, "simulation", None)
+            ref_has_period_input = False
+            ref_has_formula = False
+            if sim_ref is not None:
+                ref_var = sim_ref.tax_benefit_system.variables.get(
+                    "medicaid_ltss_community_spouse_refusal_exception"
+                )
+                if ref_var is not None and (
+                    ref_var.get_formula(period) is not None
+                    or getattr(ref_var, "adds", None) is not None
+                    or getattr(ref_var, "subtracts", None) is not None
+                ):
+                    ref_has_formula = True
+                ref_h = person.get_holder(
+                    "medicaid_ltss_community_spouse_refusal_exception"
+                )
+                if ref_h is not None:
+                    b_name = getattr(sim_ref, "branch_name", "default")
+                    ref_has_period_input = period in set(
+                        ref_h.get_input_periods(branch_name=b_name)
+                    )
+            if not ref_has_formula and not ref_has_period_input:
+                raw_refusal = where(batch7_refusal_state, False, raw_refusal)
+        spousal_refusal_exception = spousal_refusal_state & raw_refusal
         oh_solely_owned = person(
             "oh_medicaid_ltss_solely_owned_countable_resources", period
         )

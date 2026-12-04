@@ -136,11 +136,13 @@ class ia_medicaid_ltss_mait_invalid(Variable):
             is_ia
             & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
             & (not _has_direct_input("medicaid_ltss_gross_earned_income", period))
+            & _is_unmodified_baseline("medicaid_ltss_gross_earned_income", period)
         )
         used_annual_u = (
             is_ia
             & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
             & (not _has_direct_input("medicaid_ltss_gross_unearned_income", period))
+            & _is_unmodified_baseline("medicaid_ltss_gross_unearned_income", period)
         )
 
         if np.any(used_annual_e):

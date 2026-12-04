@@ -259,25 +259,22 @@ class medicaid_ltss_financial_pathway(Variable):
         # with no marital exception), Nevada MAM E-245.2.1 (parental resource
         # deeming runs through the month an unmarried child turns 18 and ceases
         # the following month), and South Carolina Reg. 126-365(H) / 20 CFR
-        # 416.1202 (entry-month parental resource deeming for unmarried minors
-        # < 18 in the physical month of admission, not delayed first
+        # 416.1202 / SSA POMS SI 00601.009 (entry-month parental resource
+        # deeming for unmarried minors runs through the month of attaining age
+        # 18 in the physical month of admission, not delayed first
         # applications): fail closed as UNMODELED.
         monthly_age = person("monthly_age", period)
         birth_month = person("social_security_birth_month", period.this_year)
         cur_month = period.start.month
-        nv_minor_deemable_age = (monthly_age < 18) | (
-            (monthly_age == 18) & ((birth_month == 0) | (birth_month >= cur_month))
-        )
-        sc_minor_deemable_age = (monthly_age < 18) | (
-            (monthly_age == 18) & (birth_month > cur_month)
+        in_year_of_18 = (monthly_age >= 18) & (monthly_age < 19)
+        nv_sc_minor_deemable_age = (monthly_age < 18) | (
+            in_year_of_18 & ((birth_month == 0) | (birth_month >= cur_month))
         )
         ia_nv_sc_unmodeled_minor = ((state == states.IA) & (monthly_age < 21)) | (
             (person.marital_unit.nb_persons() == 1)
             & is_admission_month
-            & (
-                ((state == states.NV) & nv_minor_deemable_age)
-                | ((state == states.SC) & sc_minor_deemable_age)
-            )
+            & ((state == states.NV) | (state == states.SC))
+            & nv_sc_minor_deemable_age
         )
         # AR DHS MS E-502: when both spouses enter a nursing facility, the
         # $3,000 couple resource standard applies for the month of entry

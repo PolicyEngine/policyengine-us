@@ -1574,7 +1574,7 @@
     is_medicaid_ltss_financial_threshold_eligible:
       [false, false, false, false, false, true, false, true, true, true, true, true]
 
-- name: Case 32, Round-4 Nevada parental resource deeming through the 18th-birthday month (NV MAM E-245.2.1 p. 17).
+- name: Case 32, Round-4/5 Nevada and South Carolina parental resource deeming through the 18th-birthday month (NV MAM E-245.2.1 p. 17; SC Reg. 126-365(H) & SSA POMS SI 00601.009).
   period: 2026-07
   input:
     people:
@@ -1598,13 +1598,75 @@
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_is_month_of_institutional_admission: true
         medicaid_ltss_reported_gross_unearned_income: 500
+      sc_turns_18_in_july_unmodeled:
+        # Round-4 additional P1: SC Reg. 126-365(H) & SSA POMS SI 00601.009 keep parental deeming through the 18th-birthday month -> UNMODELED.
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      sc_turned_18_in_may_passes:
+        # Past 18th-birthday month in July -> SPECIAL_INCOME.
+        age: {2026: 18}
+        social_security_birth_month: {2026: 5}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
     marital_units:
       m1: {members: [nv_turns_18_in_july_unmodeled]}
       m2: {members: [nv_turned_18_in_may_passes]}
+      m3: {members: [sc_turns_18_in_july_unmodeled]}
+      m4: {members: [sc_turned_18_in_may_passes]}
     households:
       h_nv:
-        members: [nv_turns_18_in_july_unmodeled, nv_turned_18_in_may_passes]
+        members:
+          [
+            nv_turns_18_in_july_unmodeled,
+            nv_turned_18_in_may_passes,
+          ]
         state_code: {2026: NV}
+      h_sc:
+        members: [sc_turns_18_in_july_unmodeled, sc_turned_18_in_may_passes]
+        state_code: {2026: SC}
   output:
-    medicaid_ltss_financial_pathway: [UNMODELED, SPECIAL_INCOME]
-    is_medicaid_ltss_financial_threshold_eligible: [false, true]
+    medicaid_ltss_financial_pathway:
+      [UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, true]
+
+- name: Case 32b, Round-4/5 fractional monthly_age 18.04 in July 18th-birthday month triggers parental deeming (UNMODELED) in both NV and SC.
+  period: 2026-07
+  input:
+    people:
+      nv_turns_18_frac_in_july_unmodeled:
+        monthly_age: 18.04
+        social_security_birth_month: {2026: 7}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      sc_turns_18_frac_in_july_unmodeled:
+        monthly_age: 18.04
+        social_security_birth_month: {2026: 7}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+    marital_units:
+      m1: {members: [nv_turns_18_frac_in_july_unmodeled]}
+      m2: {members: [sc_turns_18_frac_in_july_unmodeled]}
+    households:
+      h_nv: {members: [nv_turns_18_frac_in_july_unmodeled], state_code: {2026: NV}}
+      h_sc: {members: [sc_turns_18_frac_in_july_unmodeled], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false]

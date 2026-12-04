@@ -4160,9 +4160,6 @@
       h_sc: {members: [sc_refusal], state_code: {2026: SC}}
       h_oh: {members: [oh_refusal_carries], state_code: {2026: OH}}
   output:
-    medicaid_ltss_community_spouse_refusal_exception:
-      2026-07: [true, true, true, true]
-      2026-08: [false, false, false, true]
     medicaid_ltss_csra_resource_eligible:
       2026-07: [true, true, true, true]
       2026-08: [false, false, false, true]

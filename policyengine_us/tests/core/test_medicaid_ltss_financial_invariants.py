@@ -4857,3 +4857,176 @@ def test_batch7_round2_ia_mait_reform_compatibility():
     assert bool(
         oh_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-08")[0]
     )
+
+    # 3 (Round-4 P1 #5). Ohio carry-forward across year boundary (2025-12 -> 2026-01
+    # branch invalidation and fresh 2025-12 -> 2026-12 without intermediate months).
+    oh_yb_sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2025": 75, "2026": 76},
+                    "is_ssi_aged_blind_disabled": {"2025": True, "2026": True},
+                    "medicaid_ltss_setting": {
+                        "2025-12": "INSTITUTIONAL",
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-12": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {
+                        "2025-12": "NONE",
+                        "2026-01": "NONE",
+                        "2026-12": "NONE",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2025-12": 1,
+                        "2026-01": 1,
+                        "2026-12": 1,
+                    },
+                    "medicaid_ltss_has_community_spouse": {
+                        "2025-12": True,
+                        "2026-01": True,
+                        "2026-12": True,
+                    },
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2025-12": True,
+                        "2026-01": True,
+                        "2026-12": True,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2025-12": 2_000,
+                        "2026-01": 2_000,
+                        "2026-12": 2_000,
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2025-12": 300_000,
+                        "2026-01": 300_000,
+                        "2026-12": 300_000,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {"2025": "OH", "2026": "OH"}}
+            },
+        }
+    )
+    oh_yb_branch = oh_yb_sim.get_branch("oh_dec_2025_update")
+    assert not bool(
+        oh_yb_branch.calculate(
+            "medicaid_ltss_community_spouse_refusal_exception", "2026-01"
+        )[0]
+    )
+    assert not bool(
+        oh_yb_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-01")[0]
+    )
+    oh_yb_branch.set_input(
+        "medicaid_ltss_community_spouse_refusal_exception", "2025-12", [True]
+    )
+    assert bool(
+        oh_yb_branch.calculate(
+            "medicaid_ltss_community_spouse_refusal_exception", "2026-01"
+        )[0]
+    )
+    assert bool(
+        oh_yb_branch.calculate("medicaid_ltss_csra_resource_eligible", "2026-01")[0]
+    )
+    oh_fresh_12mo = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2025": 75, "2026": 76},
+                    "is_ssi_aged_blind_disabled": {"2025": True, "2026": True},
+                    "medicaid_ltss_setting": {
+                        "2025-12": "INSTITUTIONAL",
+                        "2026-12": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2025-12": "NONE", "2026-12": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2025-12": 1,
+                        "2026-12": 1,
+                    },
+                    "medicaid_ltss_has_community_spouse": {
+                        "2025-12": True,
+                        "2026-12": True,
+                    },
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2025-12": True,
+                        "2026-12": True,
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2025-12": 2_000,
+                        "2026-12": 2_000,
+                    },
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2025-12": 300_000,
+                        "2026-12": 300_000,
+                    },
+                    "medicaid_ltss_community_spouse_refusal_exception": {
+                        "2025-12": True
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {"2025": "OH", "2026": "OH"}}
+            },
+        }
+    )
+    assert bool(
+        oh_fresh_12mo.calculate(
+            "medicaid_ltss_community_spouse_refusal_exception", "2026-12"
+        )[0]
+    )
+    assert bool(
+        oh_fresh_12mo.calculate("medicaid_ltss_csra_resource_eligible", "2026-12")[0]
+    )
+
+    # 4 (Round-4 additional P1). Iowa MAIT ceiling respects a reform returning
+    # $3,500 in monthly medicaid_ltss_gross_unearned_income instead of rebuilding
+    # $12,100 from annual pension inputs ($3,500 - $800 QIT = $2,700 passes).
+    from policyengine_us.model_api import MONTH as PE_MONTH
+    from policyengine_us.model_api import Person, Variable
+
+    class IaMonthlyGrossUnearnedReform(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                value_type = float
+                entity = Person
+                definition_period = PE_MONTH
+                label = "Reformed monthly gross unearned income"
+
+                def formula(person, period, parameters):
+                    return np.full(
+                        len(person("age", period)), 3_500.0, dtype=np.float32
+                    )
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_ia_monthly_reform = Simulation(
+        reform=IaMonthlyGrossUnearnedReform,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 145_200},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 800},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IA"}}},
+        },
+    )
+    assert not bool(
+        sim_ia_monthly_reform.calculate("ia_medicaid_ltss_mait_invalid", PERIOD)[0]
+    )
+    assert float(
+        sim_ia_monthly_reform.calculate(
+            "medicaid_ltss_individual_countable_income", PERIOD
+        )[0]
+    ) == pytest.approx(2_700.0, abs=0.01)
+    assert bool(
+        sim_ia_monthly_reform.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )

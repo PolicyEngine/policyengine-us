@@ -26,8 +26,11 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "acute-care hospital inpatients are exempt from the LTSS home-equity "
         "bar and ineligible for a QIT (SC MPPM 304.19.01), whereas hospital "
         "swing-bed nursing-facility services remain LTSS subject to the "
-        "home-equity bar (SC Nursing Facility Manual p. 14) so callers must "
-        "pass False for swing-bed nursing services."
+        "home-equity bar (SC Nursing Facility Manual p. 14) and QIT-eligible: "
+        "set medicaid_ltss_is_hospital_inpatient=True with the default "
+        "sc_medicaid_ltss_is_acute_care_only_hospital_stay=True for acute-care-only "
+        "stays, or set sc_medicaid_ltss_is_acute_care_only_hospital_stay=False "
+        "for hospital swing-bed nursing-facility stays."
     )
     reference = (
         "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=101",
