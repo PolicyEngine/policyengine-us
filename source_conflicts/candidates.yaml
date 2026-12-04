@@ -19083,9 +19083,8 @@ candidates:
   program: snap
   years:
     from: 2015
-    to: 2023
     type: program
-    note: PolicyEngine applies the pre-FRA age threshold from January 2015 through August 2023.
+    note: PolicyEngine applies the pre-FRA age threshold from January 2015 through August 2023, and again from October 2030 where the pre-HR1 branch applies after the FRA sunset.
   question: Before FRA, does the statutory over-50 exception start at completed age 51 or follow the CFR's 50-or-older boundary?
   sources:
   - kind: statute
@@ -19106,19 +19105,27 @@ candidates:
   - kind: regulation
     citation: 7 CFR 273.24(c)(1), 2017 edition
     url: https://www.govinfo.gov/content/pkg/CFR-2017-title7-vol4/pdf/CFR-2017-title7-vol4-sec273-24.pdf
+  - kind: statute
+    citation: Public Law 118-5 section 311(b)(2), 137 Stat. 37
+    url: https://www.congress.gov/118/plaws/publ5/PLAW-118publ5.pdf#page=29
+  - kind: regulation
+    citation: 7 CFR 273.24(c)(10), 89 FR 102362, effective January 16, 2025
+    url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=21
   readings:
     statute: Read age in completed years. The over-50 exception starts at age 51, consistent with the same section's over-15 work requirement starting at 16. A fractional age from 50 inclusive to 51 exclusive remains completed age 50.
-    other: The CFR exempts people age 50 or older, making the 50th birthday sufficient.
+    other: The CFR exempts people age 50 or older, making the 50th birthday sufficient. 7 CFR 273.24(c)(10) restates that age limit for the reversion on October 1, 2030.
   example: A pre-FRA person aged 50 or 50.99 with no other exemption is not age-exempt under the adopted statutory reading, while the CFR reading exempts that person. At age 51 both readings exempt the person. Veteran or homeless status alone supplies no pre-FRA exemption.
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/age_threshold/pre_fra_common_exempted.yaml
+    - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/fra_exemptions_apply.yaml
     - policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/is_snap_abawd_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
+    - https://github.com/PolicyEngine/policyengine-us/pull/11697
   state: ruled
-  note: PolicyEngine reads age in completed years from January 2015 through August 2023. We found the same age wording in the cited provisions in the 2015, 2016 and 2017 editions. People under 18 or aged 51 and older qualify by age. People aged at least 50 and under 51 do not qualify by age. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. USDA OIG favored consistent treatment of the two age clauses in finding 2. FNS defended its existing CFR interpretation and agreed to review it. PolicyEngine follows the statute for this pre-FRA ruling.
+  note: PolicyEngine reads age in completed years from January 2015 through August 2023. We found the same age wording in the cited provisions in the 2015, 2016 and 2017 editions. People under 18 or aged 51 and older qualify by age. People aged at least 50 and under 51 do not qualify by age. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. USDA OIG favored consistent treatment of the two age clauses in finding 2. FNS defended its existing CFR interpretation and agreed to review it. PolicyEngine follows the statute for this pre-FRA ruling. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to the same pre-FRA reading from October 2030.
 - id: us:snap-abawd-upper-age-wording
   program: snap
   years:
