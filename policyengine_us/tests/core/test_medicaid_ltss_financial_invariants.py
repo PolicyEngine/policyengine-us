@@ -7399,3 +7399,208 @@ def test_batch6_round23_regressions():
         )
         is True
     )
+
+
+def test_batch6_round24_regressions():
+    """Verify both Batch 6 Round-24 P1 fixes (P1-A dynamic LTSS invalidation & P1-B Microsimulation parity)."""
+    import pandas as pd
+    from policyengine_us.data import USSingleYearDataset
+    from policyengine_us.system import Microsimulation
+
+    # P1-A (1): Updating medicaid_ltss_reported_interest_income invalidates cached medicaid_ltss_interest_income.
+    tx_int_upd = Simulation(
+        situation={
+            "people": {
+                "t1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 42_000.02},
+                    "tx_medicaid_ltss_countable_interest_and_dividends": {
+                        PERIOD: 39_000.0
+                    },
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {
+                        PERIOD: 35_036.0
+                    },
+                },
+                "t2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 0.0},
+                },
+                "ok_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["t1", "t2"]},
+                "m2": {"members": ["ok_p"]},
+            },
+            "households": {
+                "h1": {"members": ["t1", "t2"], "state_code": {YEAR: "TX"}},
+                "h2": {"members": ["ok_p"], "state_code": {YEAR: "OK"}},
+            },
+        }
+    )
+    assert list(
+        tx_int_upd.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2].astype(
+            bool
+        )
+    ) == [False, True]
+    tx_int_upd.set_input(
+        "medicaid_ltss_reported_interest_income", PERIOD, [40_000.02, 0.0, 0.0]
+    )
+    assert list(
+        tx_int_upd.calculate("medicaid_ltss_assistance_unit_size", PERIOD)[:2]
+    ) == [2, 2]
+    assert list(
+        tx_int_upd.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2].astype(
+            bool
+        )
+    ) == [True, True]
+
+    # P1-A (2): Updating annual interest_income / taxable_interest_income invalidates
+    # cached medicaid_ltss_interest_income & tx_medicaid_ltss_excluded_interest_and_dividends.
+    tx_ann_int = Simulation(
+        situation={
+            "people": {
+                "t1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "pension_income": {YEAR: 24_000.0},
+                    "tx_medicaid_ltss_countable_interest_and_dividends": {
+                        PERIOD: 39_001.0
+                    },
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {
+                        PERIOD: 35_036.0
+                    },
+                },
+                "t2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                },
+            },
+            "marital_units": {"m1": {"members": ["t1", "t2"]}},
+            "households": {"h1": {"members": ["t1", "t2"], "state_code": {YEAR: "TX"}}},
+        }
+    )
+    assert list(
+        tx_ann_int.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    assert tx_ann_int.calculate("medicaid_ltss_interest_income", PERIOD)[0] == 0.0
+    tx_ann_int.set_input("taxable_interest_income", YEAR, [480_012.0, 0.0])
+    assert np.isclose(
+        tx_ann_int.calculate("medicaid_ltss_interest_income", PERIOD)[0], 40_001.0
+    )
+    assert np.isclose(
+        tx_ann_int.calculate(
+            "tx_medicaid_ltss_excluded_interest_and_dividends", PERIOD
+        )[0],
+        1_000.0,
+    )
+    assert list(
+        tx_ann_int.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, True]
+    tx_ann_int.set_input("interest_income", YEAR, [468_000.0, 0.0])
+    assert np.isclose(
+        tx_ann_int.calculate("medicaid_ltss_interest_income", PERIOD)[0], 39_000.0
+    )
+    assert list(
+        tx_ann_int.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+
+    # P1-B: Microsimulation.set_input shares invalidation & explicit-marker updates with Simulation.
+    # Person 0 & 1: TX couple (household 0, marital_unit 0); Person 2: KY minor (household 1, marital_unit 1).
+    ds = USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [0, 1, 2],
+                "person_household_id": [0, 0, 1],
+                "person_tax_unit_id": [0, 0, 1],
+                "person_spm_unit_id": [0, 0, 1],
+                "person_family_id": [0, 0, 1],
+                "person_marital_unit_id": [0, 0, 1],
+                "age": [75.0, 75.0, 15.0],
+                "is_ssi_aged_blind_disabled": [True, True, True],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [0, 1],
+                "state_fips": [48, 21],  # TX=48, KY=21
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [0, 1]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [0, 1]}),
+        family=pd.DataFrame({"family_id": [0, 1]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [0, 1]}),
+        time_period=2026,
+    )
+    msim = Microsimulation(dataset=ds)
+    msim.set_input(
+        "medicaid_ltss_setting",
+        "2026-06",
+        ["INSTITUTIONAL", "INSTITUTIONAL", "INSTITUTIONAL"],
+    )
+    msim.set_input("medicaid_ltss_waiver", "2026-06", ["NONE", "NONE", "NONE"])
+    msim.set_input(
+        "medicaid_ltss_non_delaware_assistance_unit_size", "2026-06", [2, 2, 1]
+    )
+    msim.set_input(
+        "medicaid_ltss_reported_gross_unearned_income",
+        PERIOD,
+        [6_000.0, 0.0, 500.0],
+    )
+    msim.set_input(
+        "medicaid_ltss_is_initial_eligibility_determination",
+        "2026-06",
+        [False, False, False],
+    )
+    # Warm TX couple income cache (fails at $6,000) & KY minor pathway (SPECIAL_INCOME at False).
+    assert list(
+        msim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2].astype(bool)
+    ) == [False, True]
+    assert (
+        str(msim.calculate("medicaid_ltss_financial_pathway", PERIOD).iloc[2])
+        == "SPECIAL_INCOME"
+    )
+    # Update TX income -> invalidates couple_countable_income & passes both spouses!
+    msim.set_input(
+        "medicaid_ltss_reported_gross_unearned_income",
+        PERIOD,
+        [5_900.0, 0.0, 500.0],
+    )
+    assert list(msim.calculate("medicaid_ltss_assistance_unit_size", PERIOD)[:2]) == [
+        2,
+        2,
+    ]
+    assert list(
+        msim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[:2].astype(bool)
+    ) == [True, True]
+    # Update June initial determination -> sets explicit marker & updates July KY pathway to UNMODELED!
+    msim.set_input(
+        "medicaid_ltss_is_initial_eligibility_determination",
+        "2026-06",
+        [True, True, True],
+    )
+    assert (
+        str(msim.calculate("medicaid_ltss_financial_pathway", PERIOD).iloc[2])
+        == "UNMODELED"
+    )

@@ -861,99 +861,80 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
 
     def set_input(self, variable_name, period, value):
         super().set_input(variable_name, period, value)
-        if getattr(self, "_ltss_init_done", False) or (
-            getattr(self, "parent_branch", None) is not None
-        ):
-            from policyengine_core import periods as pe_periods
+        _after_ltss_set_input(self, super().set_input, variable_name, period)
 
-            p_obj = pe_periods.period(period)
-            try:
-                holder = self.get_holder(variable_name)
-                if holder is not None:
-                    rec = getattr(holder, "_ltss_set_inputs", None)
-                    holder._ltss_set_inputs = (
-                        frozenset(rec) if rec is not None else frozenset()
-                    ) | {(self.branch_name, p_obj)}
-            except Exception:
-                pass
-            _explicit_markers = {
-                "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
-                "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
-                "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
-                "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
-                "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
-                "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
-                "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
-            }
-            if variable_name in _explicit_markers:
-                try:
-                    import numpy as np
 
-                    n_persons = self.populations["person"].count
-                    super().set_input(
-                        _explicit_markers[variable_name],
-                        period,
-                        np.ones(n_persons, dtype=bool),
-                    )
-                except Exception:
-                    pass
-            _all_ltss_deps = (
-                "medicaid_ltss_gross_earned_income",
-                "medicaid_ltss_gross_unearned_income",
-                "medicaid_ltss_needs_based_income",
-                "ar_medicaid_ltss_is_month_of_institutional_entry",
-                "ok_medicaid_ltss_is_month_of_separation_from_parents",
-                "ky_medicaid_ltss_is_month_of_separation_from_parents",
-                "ky_medicaid_ltss_is_month_of_institutional_separation",
-                "medicaid_ltss_non_delaware_assistance_unit_size",
-                "medicaid_ltss_assistance_unit_size",
-                "medicaid_ltss_special_income_limit",
-                "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
-                "tx_medicaid_ltss_qit_opening_month_deposit_invalid",
-                "tx_medicaid_ltss_excluded_interest_and_dividends",
-                "co_medicaid_ltss_income_trust_invalid",
-                "or_medicaid_ltss_income_trust_invalid",
-                "ok_medicaid_ltss_income_trust_invalid",
-                "medicaid_ltss_qit_adjusted_earned_income",
-                "medicaid_ltss_qit_adjusted_unearned_income",
-                "medicaid_ltss_qit_adjusted_needs_based_income",
-                "medicaid_ltss_qit_adjusted_income",
-                "medicaid_ltss_excluded_impairment_related_work_expenses",
-                "medicaid_ltss_va_aid_and_attendance_income",
-                "medicaid_ltss_individual_countable_income",
-                "medicaid_ltss_couple_countable_income",
-                "medicaid_ltss_countable_income",
-                "medicaid_ltss_financial_pathway",
-                "is_medicaid_ltss_income_eligible",
-                "medicaid_ltss_countable_resources",
-                "medicaid_ltss_community_spouse_countable_resources",
-                "medicaid_ltss_csra",
-                "medicaid_ltss_csra_resource_eligible",
-                "medicaid_ltss_home_equity_eligible",
-                "medicaid_ltss_mmmna",
-                "is_medicaid_ltss_financial_threshold_eligible",
+_LTSS_EXPLICIT_MARKERS = {
+    "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
+    "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+    "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+    "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
+    "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
+}
+
+
+def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
+    """Shared LTSS post-set_input marker sync and cache invalidation for Simulation & Microsimulation."""
+    if not (
+        getattr(simulation, "_ltss_init_done", False)
+        or getattr(simulation, "parent_branch", None) is not None
+    ):
+        return
+    from policyengine_core import periods as pe_periods
+
+    p_obj = pe_periods.period(period)
+    try:
+        holder = simulation.get_holder(variable_name)
+        if holder is not None:
+            rec = getattr(holder, "_ltss_set_inputs", None)
+            holder._ltss_set_inputs = (
+                frozenset(rec) if rec is not None else frozenset()
+            ) | {(simulation.branch_name, p_obj)}
+    except Exception:
+        pass
+    if variable_name in _LTSS_EXPLICIT_MARKERS:
+        try:
+            import numpy as np
+
+            n_persons = simulation.populations["person"].count
+            super_set_input(
+                _LTSS_EXPLICIT_MARKERS[variable_name],
+                period,
+                np.ones(n_persons, dtype=bool),
             )
-            _invalidation_deps = None
-            if "medicaid_ltss" in variable_name:
-                _invalidation_deps = _all_ltss_deps
-            else:
-                for _probe_v in (
-                    "medicaid_ltss_financial_pathway",
-                    "medicaid_ltss_couple_countable_income",
-                    "medicaid_ltss_assistance_unit_size",
-                    "is_medicaid_ltss_income_eligible",
-                    "is_medicaid_ltss_financial_threshold_eligible",
-                ):
-                    _ph = self.get_holder(_probe_v)
-                    if _ph is not None and _ph.get_known_periods(
-                        branch_name=self.branch_name
-                    ):
-                        _invalidation_deps = _all_ltss_deps
-                        break
-            if _invalidation_deps is not None:
-                _invalidate_ltss_computed_dependents(
-                    self, variable_name, p_obj, _invalidation_deps
-                )
+        except Exception:
+            pass
+    tbs_vars = simulation.tax_benefit_system.variables
+    all_ltss_deps = [
+        v_name
+        for v_name in tbs_vars
+        if "medicaid_ltss" in v_name
+        and v_name != variable_name
+        and not v_name.endswith("_explicit_marker")
+        and not v_name.endswith("_explicit_input_marker")
+    ]
+    should_invalidate = "medicaid_ltss" in variable_name
+    if not should_invalidate:
+        branch = simulation.branch_name
+        for dep_v in all_ltss_deps:
+            dh = simulation.get_holder(dep_v)
+            if dh is not None and dh.get_known_periods(branch_name=branch):
+                should_invalidate = True
+                break
+    if should_invalidate:
+        for extra_v in (
+            "ssi_earned_income",
+            "ssi_unearned_income",
+            "interest_income",
+            "dividend_income",
+        ):
+            if extra_v in tbs_vars and extra_v != variable_name:
+                all_ltss_deps.append(extra_v)
+        _invalidate_ltss_computed_dependents(
+            simulation, variable_name, p_obj, all_ltss_deps
+        )
 
 
 _INITIAL_DEFAULT_FLAG_MARKERS = {
@@ -1448,76 +1429,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
 
     def set_input(self, variable_name, period, value):
         super().set_input(variable_name, period, value)
-        if getattr(self, "_ltss_init_done", False) or (
-            getattr(self, "parent_branch", None) is not None
-        ):
-            from policyengine_core import periods as pe_periods
-
-            p_obj = pe_periods.period(period)
-            try:
-                holder = self.get_holder(variable_name)
-                if holder is not None:
-                    rec = getattr(holder, "_ltss_set_inputs", None)
-                    holder._ltss_set_inputs = (
-                        frozenset(rec) if rec is not None else frozenset()
-                    ) | {(self.branch_name, p_obj)}
-            except Exception:
-                pass
-            _explicit_markers = {
-                "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
-                "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
-                "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
-                "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
-                "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
-                "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
-            }
-            if variable_name in _explicit_markers:
-                try:
-                    import numpy as np
-
-                    n_persons = self.populations["person"].count
-                    super().set_input(
-                        _explicit_markers[variable_name],
-                        period,
-                        np.ones(n_persons, dtype=bool),
-                    )
-                except Exception:
-                    pass
-            _invalidation_deps = None
-            if "medicaid_ltss" in variable_name:
-                _invalidation_deps = (
-                    "medicaid_ltss_gross_earned_income",
-                    "medicaid_ltss_gross_unearned_income",
-                    "medicaid_ltss_needs_based_income",
-                    "ar_medicaid_ltss_is_month_of_institutional_entry",
-                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
-                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
-                    "ky_medicaid_ltss_is_month_of_institutional_separation",
-                    "medicaid_ltss_assistance_unit_size",
-                    "medicaid_ltss_special_income_limit",
-                    "tx_medicaid_ltss_qit_opening_month_exclusion_applies",
-                    "tx_medicaid_ltss_qit_opening_month_deposit_invalid",
-                    "co_medicaid_ltss_income_trust_invalid",
-                    "or_medicaid_ltss_income_trust_invalid",
-                    "ok_medicaid_ltss_income_trust_invalid",
-                    "medicaid_ltss_qit_adjusted_earned_income",
-                    "medicaid_ltss_qit_adjusted_unearned_income",
-                    "medicaid_ltss_qit_adjusted_needs_based_income",
-                    "medicaid_ltss_qit_adjusted_income",
-                    "medicaid_ltss_individual_countable_income",
-                    "medicaid_ltss_countable_income",
-                    "medicaid_ltss_financial_pathway",
-                    "is_medicaid_ltss_income_eligible",
-                    "medicaid_ltss_csra",
-                    "medicaid_ltss_csra_resource_eligible",
-                    "medicaid_ltss_home_equity_eligible",
-                    "medicaid_ltss_mmmna",
-                    "is_medicaid_ltss_financial_threshold_eligible",
-                )
-            if _invalidation_deps is not None:
-                _invalidate_ltss_computed_dependents(
-                    self, variable_name, p_obj, _invalidation_deps
-                )
+        _after_ltss_set_input(self, super().set_input, variable_name, period)
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated
