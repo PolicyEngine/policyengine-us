@@ -17,7 +17,7 @@
     tax_unit_itemizes: false
     charitable_deduction_for_non_itemizers: 1_000
   output:
-    # max(1,000, 2,910 + 1,000) = 3,910.
+    # 2,910 > 1,000, so take the standard deduction and add 1,000 = 3,910.
     or_deductions: 3_910
 
 - name: F2 Federal itemizer takes the Oregon standard deduction
@@ -30,7 +30,7 @@
     tax_unit_itemizes: true
     charitable_deduction_for_non_itemizers: 1_000
   output:
-    # The federal election makes the extra amount zero. max(1,000, 2,910) = 2,910.
+    # The federal election makes the extra amount zero. 2,910 > 1,000 -> 2,910.
     or_deductions: 2_910
 
 - name: F3 Oregon itemizer deducts the gift once
@@ -43,21 +43,24 @@
     tax_unit_itemizes: false
     charitable_deduction_for_non_itemizers: 1_000
   output:
-    # max(6,000, 2,910 + 1,000) = 6,000.
+    # 6,000 >= 2,910, so take itemized deductions (6,000) without adding 1,000.
     or_deductions: 6_000
 
-- name: F4 Oregon standard deduction plus charity exceeds itemized deductions
+- name: F4 Oregon picks the larger itemized line before federal charity
   period: 2026
   absolute_error_margin: 0.1
   input:
     state_code: OR
+    filing_status: SINGLE
+    employment_income: 50_000
     or_itemized_deductions: 3_500
     or_standard_deduction: 2_910
     tax_unit_itemizes: false
-    charitable_deduction_for_non_itemizers: 1_000
+    charitable_cash_donations: 1_000
   output:
-    # max(3,500, 2,910 + 1,000) = 3,910.
-    or_deductions: 3_910
+    # Oregon compares 3,500 with 2,910. The 1,000 federal amount stays off the Oregon itemized path.
+    charitable_deduction_for_non_itemizers: 1_000
+    or_deductions: 3_500
 
 - name: H1 Single Oregon filer keeps the 2026 non-itemizer deduction
   period: 2026
@@ -77,8 +80,8 @@
         state_code: OR
   output:
     # Itemized deductions are 1,000 - 0.5% x 75,000 = 625.
-    # The existing Oregon standard deduction parameter is 2,910.
-    # max(625, 2,910 + 1,000) = 3,910.
+    # The existing Oregon standard deduction parameter is 2,910 (> 625).
+    # Standard wins before charity: 2,910 + 1,000 = 3,910.
     or_deductions: 3_910
 
 - name: H2 Joint Oregon filers keep the 2026 non-itemizer deduction
@@ -104,8 +107,8 @@
         state_code: OR
   output:
     # Itemized deductions are 2,000 - 0.5% x 150,000 = 1,250.
-    # The existing Oregon standard deduction parameter is 5,820.
-    # max(1,250, 5,820 + 2,000) = 7,820.
+    # The existing Oregon standard deduction parameter is 5,820 (> 1,250).
+    # Standard wins before charity: 5,820 + 2,000 = 7,820.
     or_deductions: 7_820
 
 - name: H3 Integration check for 2026 single Oregon taxable income and tax
@@ -480,13 +483,106 @@
     # 49,700 - 2,315 Oregon standard deduction = 47,385.
     or_taxable_income: 47_385
 
-- name: 2025 Oregon ignores a non-itemizer charitable deduction override
+- name: Oregon follows a 2025 below-the-line federal charity override
   period: 2025
   input:
     state_code: OR
     filing_status: SINGLE
+    employment_income: 50_000
+    or_itemized_deductions: 0
     tax_unit_itemizes: false
     charitable_deduction_for_non_itemizers: 300
   output:
-    # 2,835 Oregon standard deduction + 0 section 170(p) deduction = 2,835.
-    or_deductions: 2_835
+    # 2,835 Oregon standard deduction + 300 supplied federal non-itemizer deduction = 3,135.
+    or_deductions: 3_135
+
+- name: A federal 2025 charity cap reform reaches Oregon
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    employment_income: 50_000
+    or_itemized_deductions: 0
+    tax_unit_itemizes: false
+    charitable_cash_donations: 1_000
+    gov.irs.deductions.itemized.charity.non_itemizers_amount.SINGLE: 400
+  output:
+    charitable_deduction_for_non_itemizers: 400
+    # 2,835 Oregon standard deduction + min(1,000, 400, 60% x 50,000) = 3,235.
+    or_deductions: 3_235
+
+- name: A 2021 Oregon deduction tie uses the itemized line
+  period: 2021
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    employment_income: 20_000
+    or_agi: 20_000
+    or_standard_deduction: 2_350
+    or_itemized_deductions: 2_350
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 300
+  output:
+    or_deductions: 2_350
+
+- name: A 2026 Oregon deduction tie uses the itemized line
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    employment_income: 50_000
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 2_910
+    tax_unit_itemizes: false
+    charitable_cash_donations: 1_000
+  output:
+    charitable_deduction_for_non_itemizers: 1_000
+    or_deductions: 2_910
+
+- name: Oregon adds federal charity after the standard deduction wins by one dollar
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    employment_income: 50_000
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 2_909
+    tax_unit_itemizes: false
+    charitable_cash_donations: 1_000
+  output:
+    or_deductions: 3_910
+
+- name: One linked 2026 Oregon spouse itemizes and the other has no deductions
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      first: {age: 40, employment_income: 50_000}
+      second: {age: 40, employment_income: 50_000}
+    tax_units:
+      first: {members: [first], filing_status: SEPARATE, or_standard_deduction: 2_910, or_itemized_deductions: 3_500, tax_unit_itemizes: false, charitable_deduction_for_non_itemizers: 1_000}
+      second: {members: [second], filing_status: SEPARATE, or_standard_deduction: 2_910, or_itemized_deductions: 0, tax_unit_itemizes: false}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: OR}
+  output:
+    or_deductions: [3_500, 0]
+
+- name: One linked 2025 Oregon spouse itemizes and the other has no deductions
+  period: 2025
+  input:
+    people:
+      first: {age: 40, employment_income: 50_000}
+      second: {age: 40, employment_income: 50_000}
+    tax_units:
+      first: {members: [first], filing_status: SEPARATE, or_itemized_deductions: 0}
+      second: {members: [second], filing_status: SEPARATE, or_itemized_deductions: 3_000}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: OR}
+  output:
+    or_deductions: [0, 3_000]

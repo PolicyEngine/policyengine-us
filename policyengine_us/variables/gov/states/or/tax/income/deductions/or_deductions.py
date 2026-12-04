@@ -24,10 +24,12 @@ class or_deductions(Variable):
     def formula(tax_unit, period, parameters):
         standard = tax_unit("or_standard_deduction", period)
         itemized = tax_unit("or_itemized_deductions", period)
-        year = period.start.year
-        code_363_applies = year == 2021
+        federal_deductions = parameters(period).gov.irs.deductions
         standard_option = standard
-        if code_363_applies or year >= 2026:
+        if (
+            "charitable_deduction_for_non_itemizers"
+            in federal_deductions.deductions_if_not_itemizing
+        ):
             itemizes_federally = tax_unit("tax_unit_itemizes", period)
             charity = max_(
                 0, tax_unit("charitable_deduction_for_non_itemizers", period)
@@ -36,12 +38,9 @@ class or_deductions(Variable):
                 ~itemizes_federally & (standard > 0), charity, 0
             )
 
-        # OR-17 p. 95 compares the deduction lines. Code 363 is a separate
-        # subtraction available when the 2021 filer takes the standard deduction.
-        if code_363_applies:
-            larger_deduction = where(standard > itemized, standard_option, itemized)
-        else:
-            larger_deduction = max_(itemized, standard_option)
+        # OR-17 p. 95 uses the standard deduction only when it is larger.
+        # Apply the separate charitable subtraction after this comparison.
+        larger_deduction = where(standard > itemized, standard_option, itemized)
 
         filing_status = tax_unit("filing_status", period)
         separate = (filing_status == filing_status.possible_values.SEPARATE) & (
@@ -50,7 +49,7 @@ class or_deductions(Variable):
         if not separate.any():
             return larger_deduction
 
-        # OR-17 pp. 17 and 95 bar the standard deduction when the spouse
+        # ORS 316.695(1)(c)(F)(i) bars the standard deduction when the spouse
         # itemizes in Oregon.
         person = tax_unit.members
         separate_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
@@ -58,19 +57,10 @@ class or_deductions(Variable):
         paired = separate_head & (marital_unit.nb_persons() == 2)
         paired = paired & (marital_unit.sum(separate_head) == 2)
         standard_unavailable = paired & tax_unit.project(standard <= 0)
-        if code_363_applies:
-            spouse_itemizes = paired & tax_unit.project(itemized >= standard)
-            pair_itemizes = marital_unit.any(spouse_itemizes | standard_unavailable)
-        else:
-            # Compare the combined deductions under each common election.
-            gain_from_itemizing = where(
-                paired, tax_unit.project(itemized - standard_option), 0
-            )
-            pair_itemizes = (marital_unit.sum(gain_from_itemizing) > 0) | (
-                marital_unit.any(standard_unavailable)
-            )
+        spouse_itemizes = paired & tax_unit.project(itemized >= standard)
+        both_itemize = marital_unit.any(spouse_itemizes | standard_unavailable)
         return where(
             tax_unit.any(paired),
-            where(tax_unit.any(paired & pair_itemizes), itemized, standard_option),
+            where(tax_unit.any(paired & both_itemize), itemized, standard_option),
             larger_deduction,
         )

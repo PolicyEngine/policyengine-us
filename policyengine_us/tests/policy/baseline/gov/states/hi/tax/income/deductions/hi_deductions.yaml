@@ -469,3 +469,19 @@
     charitable_deduction_for_non_itemizers: 600
     # Hawaii: 8,000 + min(1,000 gift, 1,000 cap, 60% x 20,000) = 9,000.
     hi_deductions: 9_000
+
+- name: The Hawaii cash ceiling binds below the federal cash ceiling
+  period: 2026
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    employment_income: 20_000
+    hi_agi: 1_000
+    hi_itemized_deductions: 0
+    charitable_cash_donations: 1_000
+  output:
+    # Federal: min(1,000 gift, 1,000 cap, 60% x 20,000) = 1,000.
+    charitable_deduction_for_non_itemizers: 1_000
+    hi_itemizes_effective: false
+    # Hawaii: 8,000 + min(1,000 gift, 1,000 cap, 60% x 1,000) = 8,600.
+    hi_deductions: 8_600
