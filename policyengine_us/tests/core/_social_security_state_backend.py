@@ -340,6 +340,9 @@ class Backend:
             # From Core 3.39.0 the selected bodies read Simulation.read_only.
             # This fixture never makes a simulation read-only.
             read_only = False
+            # From Core 3.41.0 clone and get_branch pass on the current-law
+            # values supplied for a simulation; this fixture supplies none.
+            _supplied_current_law = None
 
             def __init__(self, tax_benefit_system=None, populations=None, **kwargs):
                 self.tax_benefit_system = tax_benefit_system or system
@@ -547,6 +550,10 @@ class Backend:
             # have neither name and never look them up.
             refuse_on_read_only=getattr(core_simulation, "refuse_on_read_only", None),
             make_non_writable=getattr(core_simulation, "make_non_writable", None),
+            # Core 3.41.0 builds the current-law copy on demand: clone and
+            # get_branch read each simulation's record of where its current-law
+            # values come from, which _current_law_source makes on first use.
+            _CurrentLawSource=getattr(core_simulation, "_CurrentLawSource", None),
         )
         holder_methods = (
             "clone",
@@ -661,12 +668,14 @@ class Backend:
             "_input_set_meanwhile",
             "_drop_computed",
         )
-        sim_methods += tuple(
+        sim_methods = sim_methods + tuple(
             name
             for name in (
                 "_set_fallback_cache_status",
                 "_fallback_is_uncached",
                 "_uncached_fallback",
+                # From Core 3.41.0 clone and get_branch call it.
+                "_current_law_source",
             )
             if hasattr(core_simulation.Simulation, name)
         )
