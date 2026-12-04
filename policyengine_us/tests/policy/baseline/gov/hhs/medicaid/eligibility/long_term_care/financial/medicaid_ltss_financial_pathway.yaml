@@ -791,3 +791,56 @@
       - SPECIAL_INCOME
       - SPECIAL_INCOME
     is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, true, true]
+
+- name: Case 26, Round-21 Idaho admission-month explicit-CP couple fails closed for couple resource test and Georgia June admission-month flag resets in July.
+  period: 2026-07
+  input:
+    people:
+      id_adm_cp_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 1_600
+      id_adm_cp_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 1_600
+      ga_post_adm_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_000, 2026-07: 1_000}
+      ga_post_adm_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_000, 2026-07: 1_000}
+    marital_units:
+      m_id:
+        members: [id_adm_cp_a, id_adm_cp_b]
+        id_medicaid_ltss_elects_community_property_method: true
+      m_ga:
+        members: [ga_post_adm_a, ga_post_adm_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility:
+          2026-06: true
+    households:
+      h_id: {members: [id_adm_cp_a, id_adm_cp_b], state_code: {2026: ID}}
+      h_ga: {members: [ga_post_adm_a, ga_post_adm_b], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true]

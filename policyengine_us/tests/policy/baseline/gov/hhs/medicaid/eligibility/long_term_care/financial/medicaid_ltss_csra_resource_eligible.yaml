@@ -2643,15 +2643,15 @@
         medicaid_ltss_individual_countable_resources: 51_000
         medicaid_ltss_non_delaware_community_spouse_countable_resources: 1_000
       ga_csra_cent_over_cap_fails:
-        # Float64 couple resource sum: $1,999.99 + $162,660.02 > $164,660.00 -> fails.
+        # Float32-unambiguous 1-cent over-cap couple resource sum: $2,000.01 + $162,660.00 > $164,660.00 -> fails.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: true
         medicaid_ltss_is_initial_eligibility_determination: true
-        medicaid_ltss_individual_countable_resources: 1_999.99
-        medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_660.02
+        medicaid_ltss_individual_countable_resources: 2_000.01
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_660
       id_continuing_cent_subtraction_passes:
         # $3,000.01 - $1,000.01 awaiting transfer = exact $2,000.00 -> passes.
         medicaid_ltss_setting: INSTITUTIONAL

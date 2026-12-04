@@ -29,3 +29,6 @@ class medicaid_ltss_excluded_non_income(Variable):
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=30",
         "https://www.in.gov/dA/0080ff1385/Medicaid_PM_2800.pdf?language_id=1#page=32",
     )
+
+    def formula(person, period, parameters):
+        return 0

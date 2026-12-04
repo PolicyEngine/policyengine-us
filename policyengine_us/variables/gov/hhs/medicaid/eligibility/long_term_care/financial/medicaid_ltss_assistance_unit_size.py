@@ -69,7 +69,142 @@ class medicaid_ltss_assistance_unit_size(Variable):
         individual_resources = person(
             "medicaid_ltss_individual_countable_resources", period
         )
-        individual_income = person("medicaid_ltss_individual_countable_income", period)
+        branch_name = getattr(person.simulation, "branch_name", "default")
+        indiv_holder = (
+            person.get_holder("medicaid_ltss_individual_countable_income")
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        indiv_direct_input = (
+            indiv_holder is not None
+            and period in indiv_holder.get_input_periods(branch_name=branch_name)
+        )
+        indiv_reformed = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            var_obj = person.simulation.tax_benefit_system.variables.get(
+                "medicaid_ltss_individual_countable_income"
+            )
+            base_obj = _baseline_system.variables.get(
+                "medicaid_ltss_individual_countable_income"
+            )
+            if var_obj is None or base_obj is None:
+                indiv_reformed = True
+            else:
+                var_fn = var_obj.get_formula(period)
+                base_fn = base_obj.get_formula(period)
+                indiv_abolished = False
+                try:
+                    abolitions = parameters(period).gov.abolitions
+                    indiv_abolished = (
+                        "medicaid_ltss_individual_countable_income" in abolitions
+                        and bool(
+                            abolitions["medicaid_ltss_individual_countable_income"]
+                        )
+                    )
+                except Exception:
+                    pass
+                var_end = getattr(var_obj, "end", None)
+                base_end = getattr(base_obj, "end", None)
+                end_changed = False
+                if var_end != base_end:
+                    period_start = str(period.start)
+                    var_ended = var_end is not None and str(var_end) < period_start
+                    base_ended = base_end is not None and str(base_end) < period_start
+                    end_changed = var_ended != base_ended
+                indiv_reformed = (
+                    getattr(var_obj, "is_neutralized", False)
+                    or getattr(var_obj, "is_deleted", False)
+                    or indiv_abolished
+                    or end_changed
+                    or getattr(var_obj, "defined_for", None) is not None
+                    or getattr(var_obj, "default_value", 0) != 0
+                    or getattr(var_obj, "adds", None) is not None
+                    or getattr(var_obj, "subtracts", None) is not None
+                    or (
+                        var_fn is not base_fn
+                        and (
+                            var_fn is None
+                            or base_fn is None
+                            or getattr(var_fn, "__code__", None)
+                            != getattr(base_fn, "__code__", None)
+                        )
+                    )
+                )
+        if np.any(state == state.possible_values.DE) and (
+            not np.any(state == state.possible_values.ID)
+            or indiv_direct_input
+            or indiv_reformed
+        ):
+            individual_income = person(
+                "medicaid_ltss_individual_countable_income", period
+            )
+        else:
+            if (
+                np.any(state == state.possible_values.DE)
+                and getattr(person, "simulation", None) is not None
+            ):
+                _sh = getattr(person.simulation, "_store_history", None)
+                if _sh is not None:
+                    from policyengine_core.data_storage.store_history import (
+                        next_sequence_number,
+                    )
+
+                    _sh.record_store(
+                        "medicaid_ltss_individual_countable_income",
+                        period,
+                        next_sequence_number(),
+                    )
+
+            # Compute Delaware's individual SSI-disregard budget in float64
+            # with exact cent recovery matching
+            # medicaid_ltss_individual_countable_income so mixed ID+DE
+            # simulations never diverge or create a cycle.
+            def _recover_cents(values):
+                arr32 = np.asarray(values, dtype=np.float32)
+                arr64 = arr32.astype(np.float64)
+                rounded = np.round(arr64, 2)
+                half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+                return np.where(
+                    np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64
+                )
+
+            ssi_excl = parameters(period).gov.ssa.ssi.income.exclusions
+            de_e = _recover_cents(
+                person("medicaid_ltss_qit_adjusted_earned_income", period)
+            )
+            de_u = _recover_cents(
+                person("medicaid_ltss_qit_adjusted_unearned_income", period)
+            )
+            de_nb = _recover_cents(
+                person("medicaid_ltss_qit_adjusted_needs_based_income", period)
+            )
+            de_irwe = _recover_cents(
+                person(
+                    "medicaid_ltss_excluded_impairment_related_work_expenses", period
+                )
+            )
+            de_u_dis = np.minimum(
+                np.maximum(de_u - de_nb, 0.0), float(ssi_excl.general)
+            )
+            de_rem_gen = np.maximum(float(ssi_excl.general) - de_u_dis, 0.0)
+            de_ce = np.maximum(
+                de_e - de_rem_gen - float(ssi_excl.earned) - de_irwe, 0.0
+            ) * (1.0 - float(ssi_excl.earned_share))
+            de_ord = de_u - de_u_dis + de_ce
+            de_gross = de_e + de_u
+            de_cs = de_gross - np.minimum(
+                np.maximum(de_gross - de_nb, 0.0), float(ssi_excl.general)
+            )
+            individual_income = np.asarray(
+                where(
+                    person("medicaid_ltss_has_community_spouse", period),
+                    de_cs,
+                    de_ord,
+                ),
+                dtype=np.float32,
+            )
         individual_passes = (
             individual_income <= p.de.special_income_limit.rate * fbr.individual
         ) & (individual_resources <= resources_limit.individual)

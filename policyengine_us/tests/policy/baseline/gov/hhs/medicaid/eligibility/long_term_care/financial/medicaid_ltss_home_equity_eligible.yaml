@@ -748,32 +748,37 @@
         medicaid_ltss_home_market_value: 800_000
         medicaid_ltss_home_ownership_share: 1
       in_cent_subtraction_above_cap_fails:
-        # Float64 cent precision: $753,000 - $999.99 = $752,000.01 > $752,000 -> fails.
+        # Exact-rational path: $753,000 - $999.99 = $752,000.01 > $752,000 -> fails.
         medicaid_ltss_home_market_value: 753_000
         medicaid_ltss_home_encumbrances: 999.99
-        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 1
       in_resident_child_under_21_passes:
         # 42 USC 1396p(f)(2)(B): any resident child under 21 exempts home equity.
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1
         medicaid_ltss_home_occupied_by_child_under_21: true
       in_fractional_share_exact_cap_passes:
-        # Float64 share recovery: 80% of $940,000 = exact $752,000 -> passes.
+        # Exact-rational path: 4/5 of $940,000 = exact $752,000 -> passes.
         medicaid_ltss_home_market_value: 940_000
-        medicaid_ltss_home_ownership_share: 0.8
+        medicaid_ltss_home_ownership_share_numerator: 4
+        medicaid_ltss_home_ownership_share_denominator: 5
       in_exact_share_epsilon_passes:
-        # ($4,589,844 - $0.25) * 0.16384 = exact $752,000 -> passes without 1e-10 false fail.
+        # Exact-rational path: ($4,589,844 - $0.25) * 16384/100000 = exact $752,000 -> passes.
         medicaid_ltss_home_market_value: 4_589_844
         medicaid_ltss_home_encumbrances: 0.25
-        medicaid_ltss_home_ownership_share: 0.16384
+        medicaid_ltss_home_ownership_share_numerator: 16_384
+        medicaid_ltss_home_ownership_share_denominator: 100_000
       in_one_third_share_exact_passes:
-        # 1/3 of $2,256,000 = exact $752,000 -> passes via rational share recovery.
+        # Exact-rational path: 1/3 of $2,256,000 = exact $752,000 -> passes.
         medicaid_ltss_home_market_value: 2_256_000
-        medicaid_ltss_home_ownership_share: 0.33333334
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 3
       in_ten_elevenths_share_exact_passes:
-        # 10/11 of $827,200 = exact $752,000 -> passes via continued-fraction rational recovery.
+        # Exact-rational path: 10/11 of $827,200 = exact $752,000 -> passes.
         medicaid_ltss_home_market_value: 827_200
-        medicaid_ltss_home_ownership_share: 0.90909094
+        medicaid_ltss_home_ownership_share_numerator: 10
+        medicaid_ltss_home_ownership_share_denominator: 11
       id_pass_federal_min:
         # 42 USC 1396p(f) CPI-indexed federal floor ($752,000 per CMS CIB 12/9/2025)
         # governs over unindexed $750,000 text in IDAPA 16.03.05.238.02.
@@ -785,20 +790,34 @@
         medicaid_ltss_home_market_value: 752_001
         medicaid_ltss_home_ownership_share: 1
       tx_unique_float32_cent_mortgage_41_44_passes:
-        # Round-9 regression: $142,975.61 is >= $131,072 but uniquely encoded in float32;
-        # ($950,000 - $142,975.61) * 41/44 = $751,999.9997727... <= $752,000 -> true.
-        medicaid_ltss_home_market_value: 950_000
-        medicaid_ltss_home_encumbrances: 142_975.61
-        medicaid_ltss_home_ownership_share: 0.9318182
+        # Round-9/12/19 regression: $52,975.61 cent-injective mortgage (< $131,072); exact 41/44 rational share;
+        # ($860,000 - $52,975.61) * 41/44 = $751,999.9997727... <= $752,000 -> true.
+        medicaid_ltss_home_market_value: 860_000
+        medicaid_ltss_home_encumbrances: 52_975.61
+        medicaid_ltss_home_ownership_share_numerator: 41
+        medicaid_ltss_home_ownership_share_denominator: 44
       tx_six_digit_decimal_share_0_703629_passes:
-        # Round-10 regression: 6-digit decimal share 0.703629 must not be replaced by 349/496;
-        # $1,068,745 * 0.703629 = $751,999.975605 <= $752,000 -> true.
+        # Legacy float32 path preserves Batch 2: $1,068,745 * 0.703629 -> true.
         medicaid_ltss_home_market_value: 1_068_745
         medicaid_ltss_home_ownership_share: 0.703629
       tx_47_65_share_exact_cap_passes:
-        # Round-11 regression: 47/65 interest in $1,040,000 home = exact $752,000 -> true.
+        # Exact rational 47/65 interest in $1,040,000 home = exact $752,000 -> true.
         medicaid_ltss_home_market_value: 1_040_000
-        medicaid_ltss_home_ownership_share: 0.72307694
+        medicaid_ltss_home_ownership_share_numerator: 47
+        medicaid_ltss_home_ownership_share_denominator: 65
+      tx_seven_digit_decimal_0_9385593_passes:
+        # Legacy float32 path preserves Batch 2: $801,228 * 0.9385593 -> true.
+        medicaid_ltss_home_market_value: 801_228
+        medicaid_ltss_home_ownership_share: 0.9385593
+      de_combined_spouses_above_cap_a_fails:
+        # Exact-rational DE spouses holding 145937/1000000 + 5/9 of $1,072,000 = $752,000.019555... > $752,000 -> false.
+        medicaid_ltss_home_market_value: 1_072_000
+        medicaid_ltss_home_ownership_share_numerator: 145_937
+        medicaid_ltss_home_ownership_share_denominator: 1_000_000
+      de_combined_spouses_above_cap_b_fails:
+        medicaid_ltss_home_market_value: 1_072_000
+        medicaid_ltss_home_ownership_share_numerator: 5
+        medicaid_ltss_home_ownership_share_denominator: 9
     marital_units:
       m1: {members: [ga_pass]}
       m2: {members: [ga_fail]}
@@ -816,6 +835,8 @@
       m7: {members: [tx_unique_float32_cent_mortgage_41_44_passes]}
       m8: {members: [tx_six_digit_decimal_share_0_703629_passes]}
       m9: {members: [tx_47_65_share_exact_cap_passes]}
+      m10: {members: [tx_seven_digit_decimal_0_9385593_passes]}
+      m11: {members: [de_combined_spouses_above_cap_a_fails, de_combined_spouses_above_cap_b_fails]}
     households:
       h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
       h_in:
@@ -839,7 +860,158 @@
             tx_unique_float32_cent_mortgage_41_44_passes,
             tx_six_digit_decimal_share_0_703629_passes,
             tx_47_65_share_exact_cap_passes,
+            tx_seven_digit_decimal_0_9385593_passes,
           ]
         state_code: {2026: TX}
+      h_de:
+        members:
+          [
+            de_combined_spouses_above_cap_a_fails,
+            de_combined_spouses_above_cap_b_fails,
+          ]
+        state_code: {2026: DE}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true, true, true]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true, true, true, true, false, false]
+
+- name: Case 20, Delaware legacy 100% shares and exact-rational no-rounding threshold
+  period: 2026-07
+  input:
+    people:
+      de_legacy_spouse_a:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 0.4166667
+      de_legacy_spouse_b:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 0.5833333
+      tx_exact_just_over:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share_numerator: 7_520_001
+        medicaid_ltss_home_ownership_share_denominator: 7_520_011
+      tx_exact_at_cap:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share_numerator: 7_520_000
+        medicaid_ltss_home_ownership_share_denominator: 7_520_010
+      tx_exact_sub_at_cap:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_encumbrances: 65_536.18
+        medicaid_ltss_home_ownership_share_numerator: 37_600_000
+        medicaid_ltss_home_ownership_share_denominator: 41_723_191
+      tx_exact_sub_over_cap:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_encumbrances: 65_536.07
+        medicaid_ltss_home_ownership_share_numerator: 248_589_257
+        medicaid_ltss_home_ownership_share_denominator: 275_849_426
+      tx_legacy_41_44_float:
+        medicaid_ltss_home_market_value: 950_000
+        medicaid_ltss_home_encumbrances: 142_975.61
+        medicaid_ltss_home_ownership_share: 0.9318182
+      tx_legacy_0_9444444_float:
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_encumbrances: 3_764.70
+        medicaid_ltss_home_ownership_share: 0.9444444
+      tx_legacy_41_52_float:
+        medicaid_ltss_home_market_value: 960_000
+        medicaid_ltss_home_encumbrances: 6_243.91
+        medicaid_ltss_home_ownership_share: 0.78846157
+      tx_exact_binary_debt_at_cap:
+        medicaid_ltss_home_market_value: 940_000
+        medicaid_ltss_home_encumbrances: 1.40140950679779052734375
+        medicaid_ltss_home_ownership_share_numerator: 1_073_741_824
+        medicaid_ltss_home_ownership_share_denominator: 1_342_175_279
+    marital_units:
+      de_legacy:
+        members:
+          - de_legacy_spouse_a
+          - de_legacy_spouse_b
+      tx_over:
+        members: [tx_exact_just_over]
+      tx_cap:
+        members: [tx_exact_at_cap]
+      tx_sub_at:
+        members: [tx_exact_sub_at_cap]
+      tx_sub_over:
+        members: [tx_exact_sub_over_cap]
+      tx_leg_41_44:
+        members: [tx_legacy_41_44_float]
+      tx_leg_944:
+        members: [tx_legacy_0_9444444_float]
+      tx_leg_41_52:
+        members: [tx_legacy_41_52_float]
+      tx_bin_debt:
+        members: [tx_exact_binary_debt_at_cap]
+    households:
+      de_household:
+        members:
+          - de_legacy_spouse_a
+          - de_legacy_spouse_b
+        state_code: {2026: DE}
+      tx_household:
+        members:
+          - tx_exact_just_over
+          - tx_exact_at_cap
+          - tx_exact_sub_at_cap
+          - tx_exact_sub_over_cap
+          - tx_legacy_41_44_float
+          - tx_legacy_0_9444444_float
+          - tx_legacy_41_52_float
+          - tx_exact_binary_debt_at_cap
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+
+- name: Case 21, Delaware mixed-format ownership shares (7/10 exact + 0.3 float) sum to 100%
+  period: 2026-07
+  input:
+    people:
+      de_mixed_a:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share_numerator: 7
+        medicaid_ltss_home_ownership_share_denominator: 10
+      de_mixed_b:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 0.3
+    marital_units:
+      de_mixed:
+        members:
+          - de_mixed_a
+          - de_mixed_b
+    households:
+      h_de:
+        members:
+          - de_mixed_a
+          - de_mixed_b
+        state_code: {2026: DE}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]
+
+- name: Case 22, Round-21 Indiana acute-hospital home-equity exemption resets in July nursing-facility month.
+  period: 2026-07
+  input:
+    people:
+      in_hosp_june_only:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_home_market_value: {2026-06: 900_000, 2026-07: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-06: 1.0, 2026-07: 1.0}
+    marital_units:
+      m_in: {members: [in_hosp_june_only]}
+    households:
+      h_in: {members: [in_hosp_june_only], state_code: {2026: IN}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false]
+    is_medicaid_ltss_financial_threshold_eligible: [false]

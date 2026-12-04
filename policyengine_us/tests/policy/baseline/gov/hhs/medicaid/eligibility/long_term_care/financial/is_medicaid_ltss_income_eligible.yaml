@@ -3091,6 +3091,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 4_000
         medicaid_ltss_community_spouse_countable_income: 0
       id_cp_spouse_elsewhere_partner:
@@ -3161,7 +3162,9 @@
     marital_units:
       m1: {members: [id_cp_omitted_spouse_income_fails_closed]}
       m2: {members: [id_cp_explicit_spouse_income_fails]}
-      m3: {members: [id_cp_spouse_institutionalized_elsewhere_passes, id_cp_spouse_elsewhere_partner]}
+      m3:
+        members: [id_cp_spouse_institutionalized_elsewhere_passes, id_cp_spouse_elsewhere_partner]
+        id_medicaid_ltss_elects_community_property_method: true
       m4: {members: [id_cp_post_split_miller_trust_passes]}
       m5: {members: [ga_nazi_persecution_excluded_passes]}
       m6: {members: [id_nazi_persecution_excluded_passes]}
@@ -3257,6 +3260,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 5_600
         medicaid_ltss_community_spouse_countable_income: 0
       id_shared_cp_spouse_b_fails:
@@ -3266,13 +3270,16 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 5_600
     marital_units:
       m3: {members: [ga_business_loss_offsets_wages_passes]}
       m4: {members: [tx_business_loss_offsets_wages_passes]}
-      m5: {members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails]}
+      m5:
+        members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails]
+        id_medicaid_ltss_elects_community_property_method: true
     households:
       h_ga: {members: [ga_business_loss_offsets_wages_passes], state_code: {2026: GA}}
       h_tx: {members: [tx_business_loss_offsets_wages_passes], state_code: {2026: TX}}
@@ -3294,6 +3301,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 5_600
         medicaid_ltss_community_spouse_countable_income: 0
       id_shared_omitted_b_fails:
@@ -3302,6 +3310,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
       id_exact_cap_a_passes:
@@ -3311,6 +3320,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_earned_income: 1_000
         medicaid_ltss_reported_gross_unearned_income: 1_982.14
         medicaid_ltss_va_aid_and_attendance_income: 0.14
@@ -3321,6 +3331,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 2_982
@@ -3332,6 +3343,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 5_600
         medicaid_ltss_community_spouse_countable_income: 0
       id_nf_b_keeps_own_passes:
@@ -3340,6 +3352,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
         medicaid_ltss_reported_gross_unearned_income: 2_970
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 5_600
@@ -3364,7 +3377,9 @@
         medicaid_ltss_ssi_income: 30
         medicaid_ltss_community_spouse_countable_income: 5_000
     marital_units:
-      m3: {members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails]}
+      m3:
+        members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails]
+        id_medicaid_ltss_elects_community_property_method: true
       m4: {members: [id_exact_cap_a_passes, id_exact_cap_b_passes]}
       m5: {members: [id_hospital_a_no_shared_cp, id_nf_b_keeps_own_passes]}
       m6: {members: [id_ssi_couple_a_no_cp_fails, id_ssi_couple_b_gets_ssi_passes]}
@@ -3383,7 +3398,7 @@
           ]
         state_code: {2026: ID}
   output:
-    medicaid_ltss_countable_income: [2_800, 5_770, 2_982, 2_970, 2_800, 2_970, 5_000, 30]
+    medicaid_ltss_countable_income: [2_800, 5_770, 2_982, 2_970, 5_600, 2_970, 5_000, 30]
     is_medicaid_ltss_income_eligible: [true, false, true, true, false, true, false, true]
 
 - name: Case 53, Round-7 regression for unoverridden multi-component annual earned sum avoiding float32 override false positive.
@@ -3557,3 +3572,101 @@
   output:
     medicaid_ltss_countable_income: [2_982.00, 5_000, 0, 5_000, 0, 5_000, 0]
     is_medicaid_ltss_income_eligible: [true, false, true, false, true, false, true]
+
+- name: Case 56, Indiana annual fallback rental loss does not offset pension income
+  period: 2026-07
+  input:
+    people:
+      in_rental_loss:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        pension_income: {2026: 36_000}
+        rental_income: {2026: -1_200}
+    marital_units:
+      m1:
+        members: [in_rental_loss]
+    households:
+      h1:
+        members: [in_rental_loss]
+        state_code: {2026: IN}
+  output:
+    medicaid_ltss_individual_countable_income: 3_000
+    is_medicaid_ltss_income_eligible: false
+
+- name: Case 57, Indiana exact-cap annual fallback + QIT and Idaho explicit non-FSI CP election
+  period: 2026-07
+  input:
+    people:
+      in_mixed_annual_exact_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 1_202}
+        pension_income: {2026: 52_582}
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_500
+      id_cp_spouse_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_applicant_separate_income: 2_900
+      id_cp_spouse_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+    marital_units:
+      m_in:
+        members: [in_mixed_annual_exact_cap]
+      m_id:
+        members: [id_cp_spouse_a, id_cp_spouse_b]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_in:
+        members: [in_mixed_annual_exact_cap]
+        state_code: {2026: IN}
+      h_id:
+        members: [id_cp_spouse_a, id_cp_spouse_b]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_individual_countable_income: [2_982, 3_400, 500]
+    is_medicaid_ltss_income_eligible: [true, false, true]
+
+- name: Case 58, Round-21 raw QIT deposits reset monthly in July after June-only exempt deposits (FL earned and GA unearned).
+  period: 2026-07
+  input:
+    people:
+      fl_june_only_earned_qit:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-06: 3_020, 2026-07: 3_020}
+        fl_medicaid_ltss_excluded_income: {2026-06: 25, 2026-07: 25}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 25}
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: {2026-06: 25}
+      ga_june_only_unearned_qit:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 200}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: {2026-06: 200}
+    marital_units:
+      m_fl: {members: [fl_june_only_earned_qit]}
+      m_ga: {members: [ga_june_only_unearned_qit]}
+    households:
+      h_fl: {members: [fl_june_only_earned_qit], state_code: {2026: FL}}
+      h_ga: {members: [ga_june_only_unearned_qit], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_995, 3_100]
+    is_medicaid_ltss_income_eligible: [false, false]

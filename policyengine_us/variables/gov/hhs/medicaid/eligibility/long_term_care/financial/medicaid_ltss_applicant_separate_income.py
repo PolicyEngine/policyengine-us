@@ -24,3 +24,6 @@ class medicaid_ltss_applicant_separate_income(Variable):
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=56",
         "https://healthandwelfare.idaho.gov/services-programs/assisted-care-and-facilities/nursing-home-coverage",
     )
+
+    def formula(person, period, parameters):
+        return 0

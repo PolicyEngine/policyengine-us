@@ -23,3 +23,7 @@ class medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_sa
         "Defaults to false when these facts are not supplied."
     )
     reference = "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=67"
+
+    def formula(marital_unit, period, parameters):
+        # A formula stops a one-month admission/same-facility flag from carrying forward.
+        return False

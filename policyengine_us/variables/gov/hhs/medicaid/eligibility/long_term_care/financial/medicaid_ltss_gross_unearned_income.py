@@ -45,24 +45,144 @@ class medicaid_ltss_gross_unearned_income(Variable):
             return np.maximum(reported, 0.0)
         year = period.this_year
         sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+        tbs_vars = (
+            person.simulation.tax_benefit_system.variables
+            if getattr(person, "simulation", None) is not None
+            else {}
+        )
+        all_sources_are_vars = all(source in tbs_vars for source in sources)
+        branch_name = getattr(person.simulation, "branch_name", "default")
+
+        def _is_unmodified_leaf_base(var_name):
+            if getattr(person, "simulation", None) is None:
+                return False
+            holder = person.get_holder(var_name)
+            if holder is not None and year in holder.get_input_periods(
+                branch_name=branch_name
+            ):
+                return False
+            from policyengine_us.system import system as _baseline_system
+
+            v_obj = tbs_vars.get(var_name)
+            b_obj = _baseline_system.variables.get(var_name)
+            if v_obj is None or b_obj is None:
+                return False
+            if getattr(v_obj, "is_neutralized", False) or getattr(
+                v_obj, "is_deleted", False
+            ):
+                return False
+            try:
+                ab = parameters(year).gov.abolitions
+                if var_name in ab and bool(ab[var_name]):
+                    return False
+            except Exception:
+                pass
+            return (
+                v_obj.get_formula(year) is None
+                and getattr(v_obj, "adds", None) == getattr(b_obj, "adds", None)
+                and not getattr(v_obj, "subtracts", None)
+                and getattr(v_obj, "defined_for", None)
+                == getattr(b_obj, "defined_for", None)
+            )
+
+        def _exact_annual_64(var_name):
+            val = _recover_cents(person(var_name, year))
+            if not _is_unmodified_leaf_base(var_name):
+                return val
+            adds_list = getattr(tbs_vars.get(var_name), "adds", None)
+            if adds_list and isinstance(adds_list, (list, tuple)):
+                tot = np.zeros_like(val, dtype=np.float64)
+                for sub_name in adds_list:
+                    if sub_name in tbs_vars:
+                        tot = tot + _exact_annual_64(sub_name)
+                    else:
+                        tot = tot + float(
+                            person.simulation.tax_benefit_system.parameters.get_child(
+                                sub_name
+                            )(year)
+                        )
+                return tot
+            return val
+
         component_total = np.zeros_like(reported, dtype=np.float64)
         for source in sources:
-            component_total = component_total + _recover_cents(person(source, year))
-        branch_name = getattr(person.simulation, "branch_name", "default")
+            # Under SSI rules (20 CFR 416.1121; POMS SI 00830.505), net rental
+            # losses cannot offset unrelated unearned income such as pensions.
+            if source in tbs_vars:
+                val = _exact_annual_64(source)
+            else:
+                val = np.full_like(
+                    reported,
+                    float(
+                        person.simulation.tax_benefit_system.parameters.get_child(
+                            source
+                        )(year)
+                    ),
+                    dtype=np.float64,
+                )
+            component_total = component_total + np.maximum(val, 0.0)
         unearned_holder = (
             person.get_holder("ssi_unearned_income")
             if getattr(person, "simulation", None) is not None
             else None
         )
+        ssi_reformed = False
+        if getattr(person, "simulation", None) is not None:
+            from policyengine_us.system import system as _baseline_system
+
+            var_obj = person.simulation.tax_benefit_system.variables.get(
+                "ssi_unearned_income"
+            )
+            base_obj = _baseline_system.variables.get("ssi_unearned_income")
+            if var_obj is None or base_obj is None:
+                ssi_reformed = True
+            else:
+                var_fn = var_obj.get_formula(year)
+                base_fn = base_obj.get_formula(year)
+                var_end = getattr(var_obj, "end", None)
+                base_end = getattr(base_obj, "end", None)
+                end_changed = var_end != base_end and (
+                    var_end is not None and str(var_end) < str(year.start)
+                ) != (base_end is not None and str(base_end) < str(year.start))
+                abolished = False
+                try:
+                    abolitions = parameters(year).gov.abolitions
+                    abolished = "ssi_unearned_income" in abolitions and bool(
+                        abolitions["ssi_unearned_income"]
+                    )
+                except Exception:
+                    pass
+                ssi_reformed = (
+                    getattr(var_obj, "is_neutralized", False)
+                    or getattr(var_obj, "is_deleted", False)
+                    or abolished
+                    or end_changed
+                    or getattr(var_obj, "defined_for", None)
+                    != getattr(base_obj, "defined_for", None)
+                    or getattr(var_obj, "default_value", None)
+                    != getattr(base_obj, "default_value", None)
+                    or getattr(var_obj, "adds", None) != getattr(base_obj, "adds", None)
+                    or getattr(var_obj, "subtracts", None)
+                    != getattr(base_obj, "subtracts", None)
+                    or (
+                        var_fn is not base_fn
+                        and (
+                            var_fn is None
+                            or base_fn is None
+                            or getattr(var_fn, "__code__", None)
+                            != getattr(base_fn, "__code__", None)
+                        )
+                    )
+                )
         ssi_overridden = (
             unearned_holder is not None
             and year in unearned_holder.get_input_periods(branch_name=branch_name)
-        )
+        ) or ssi_reformed
         # Always evaluate ssi_unearned_income so PolicyEngine's dependency
         # tracker invalidates cached results if a named branch sets an
         # explicit override after initial calculation.
         ssi_unearned_value = _recover_cents(person("ssi_unearned_income", year))
-        if ssi_overridden:
+        if ssi_overridden or not all_sources_are_vars:
             annual_total = ssi_unearned_value
         else:
             annual_total = component_total
