@@ -76,6 +76,7 @@ UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
 # Utah Code 59-10-1018(5)(a) indexes the (4)(a) single and (4)(b) head of
 # household amounts; separate filers have single filing status ((1)(d)(ii)).
 UT_INDEXED_STATUSES = ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD")
+MT_TUITION = "gov.states.mt.tax.income.subtractions.tuition"
 ME_STFC_STATUSES = (
     "SINGLE",
     "SEPARATE",
@@ -106,6 +107,8 @@ def test_base_mode_covers_the_statutory_amounts():
         *(f"{ME_STFC_START}.{status}" for status in ME_STFC_STATUSES),
         f"{UT_TAXPAYER}.personal_exemption",
         *(f"{UT_THRESHOLD}.{status}" for status in UT_INDEXED_STATUSES),
+        f"{MT_TUITION}.cap",
+        f"{MT_TUITION}.joint_cap",
         *(
             "gov.irs.deductions.itemized.medical.long_term_care_premium_limit"
             f"[{bracket}].amount"
@@ -248,6 +251,7 @@ NYC_INDEX = f"{NYC_THRESHOLDS}.cpi"
 OR_INDEX = "gov.states.or.tax.income.credits.ctc.cpi"
 AZ_SD = "gov.states.az.tax.income.deductions.standard.amount"
 UT_INDEX = f"{UT_TAXPAYER}.cpi"
+MT_TUITION_INDEX = f"{MT_TUITION}.cpi"
 STATUTE = {
     "gov.irs.deductions.standard.amount.SINGLE": SD_SINGLE,
     # 63(c)(2)(C), "any other case", covers separate returns too.
@@ -418,6 +422,27 @@ STATUTE = {
             ("HEAD_OF_HOUSEHOLD", 22_643),
         ]
     },
+    # MCA 15-30-2120(5)(a) $4,500 and $9,000 (joint return); (11) multiplies
+    # them for each tax year after 2025 by the CPI-U for June of the previous
+    # tax year over June 2024, with no floor, rounded to the nearest $100.
+    f"{MT_TUITION}.cap": Statute(
+        "MCA 15-30-2120(5)(a), (11)",
+        MT_TUITION_INDEX,
+        4_500,
+        2025,
+        False,
+        "nearest",
+        100,
+    ),
+    f"{MT_TUITION}.joint_cap": Statute(
+        "MCA 15-30-2120(5)(a), (11)",
+        MT_TUITION_INDEX,
+        9_000,
+        2025,
+        False,
+        "nearest",
+        100,
+    ),
 }
 # NY Tax Law 1310(h)(1)(B)(iii): each 2025 amount times one plus the
 # percentage by which the CPI for the preceding year exceeds the 2024 CPI; no
@@ -991,5 +1016,20 @@ def test_ut_printed_amounts_against_the_statutory_formula(amount):
         if amount == "personal_exemption"
         else f"{UT_THRESHOLD}.{amount}"
     )
+    for year, value in printed.items():
+        assert _statutory_value(statute, base, year) == value, (amount, year)
+
+
+# The 2026 caps the Montana Department of Revenue published
+# (revenue.mt.gov/news/recent-news/529-changes: "$9,200 and $4,600"). Each
+# equals the statute's formula on the June CPI-U index: base x CPI-U(June
+# 2025) / CPI-U(June 2024), rounded to the nearest $100.
+MT_PRINTED = {"cap": (4_500, {2026: 4_600}), "joint_cap": (9_000, {2026: 9_200})}
+
+
+@pytest.mark.parametrize("amount", sorted(MT_PRINTED))
+def test_mt_printed_tuition_caps_against_the_statutory_formula(amount):
+    base, printed = MT_PRINTED[amount]
+    statute = _statute(f"{MT_TUITION}.{amount}")
     for year, value in printed.items():
         assert _statutory_value(statute, base, year) == value, (amount, year)
