@@ -1,3 +1,10 @@
+## [2.166.7] - 2026-12-04
+
+### Fixed
+
+- Fixed Arizona's charitable standard deduction increase from 2026 to use total qualifying gifts, ignore negative donation entries, and exclude credited gifts in the year paid.
+
+
 ## [2.166.6] - 2026-12-04
 
 ### Fixed
