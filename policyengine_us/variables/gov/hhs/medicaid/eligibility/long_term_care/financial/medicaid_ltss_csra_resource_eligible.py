@@ -332,7 +332,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     or csra_abolished
                     or end_changed
                     or getattr(var_obj, "defined_for", None) is not None
-                    or getattr(var_obj, "default_value", 0) != 0
                     or getattr(var_obj, "adds", None) is not None
                     or getattr(var_obj, "subtracts", None) is not None
                     or (
@@ -366,9 +365,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                         base_csra64, var_default, dtype=np.float64
                     )
                 else:
-                    fallback_csra64 = _recover_cents_legacy(
-                        var_fn(person, period, parameters)
+                    import inspect
+
+                    _n_args = len(inspect.signature(var_fn).parameters)
+                    _fn_out = (
+                        var_fn(person, period)
+                        if _n_args == 2
+                        else var_fn(person, period, parameters)
                     )
+                    fallback_csra64 = _recover_cents_legacy(_fn_out)
                     var_df = getattr(var_obj, "defined_for", None)
                     if var_df is not None:
                         df_mask = (

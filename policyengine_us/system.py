@@ -953,6 +953,7 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
     if getattr(simulation, "parent_branch", None) is not None:
         simulation._drop_values_that_may_depend_on(variable_name, p_obj)
     branch = simulation.branch_name
+    _fast_cache = getattr(simulation, "_fast_cache", None)
     for dep in deps:
         if dep == variable_name:
             continue
@@ -960,6 +961,17 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         if dep_h is None:
             continue
         input_periods = set(dep_h.get_input_periods(branch_name=branch))
+        if _fast_cache is not None:
+            fc_keys = [
+                k
+                for k in list(_fast_cache.keys())
+                if k[0] == dep
+                and k[1] not in input_periods
+                and k[1].start <= p_obj.stop
+                and p_obj.start <= k[1].stop
+            ]
+            for k in fc_keys:
+                _fast_cache.pop(k, None)
         to_delete = [
             kp
             for kp in list(dep_h.get_known_periods())
@@ -978,6 +990,8 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         }
         for kp in to_delete:
             dep_h.delete_arrays(kp, branch_name=branch)
+            if _fast_cache is not None:
+                _fast_cache.pop((dep, kp), None)
         for inp_p, inp_arr in saved_inputs.items():
             if inp_p not in dep_h.get_input_periods(branch_name=branch):
                 dep_h.set_input(inp_p, inp_arr, branch_name=branch)

@@ -5179,3 +5179,141 @@ def test_batch6_round13_set_input_cents_invalidation():
     assert not bool(
         sim_sd_ref.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
     )
+
+    # 8 (R17 P1 #1): Fast-cache eviction on July cents update (cache opt-out / _fast_cache).
+    sim_fc = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 300_000
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 152_001},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "ID"}}},
+        }
+    )
+    assert not bool(sim_fc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    sim_fc.set_input(
+        "medicaid_ltss_countable_resources_cents", PERIOD, np.array([15_200_000])
+    )
+    assert bool(sim_fc.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+    # 9 (R17 P1 #2): OK trust accepts full $4,000 deposit when gross_unearned_income is reformed directly.
+    class OkDirectGrossReform(Reform):
+        def apply(self):
+            class medicaid_ltss_gross_unearned_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 4_000.0)
+
+            self.update_variable(medicaid_ltss_gross_unearned_income)
+
+    sim_ok_g = Simulation(
+        reform=OkDirectGrossReform,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_private_pension_income": {YEAR: 96_000},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {PERIOD: 4_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "OK"}}},
+        },
+    )
+    assert bool(sim_ok_g.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 10 (R17 P1 #3): Metadata-only CSRA default_value reform preserves exact-cent precision.
+    class CsraMetaReform(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                default_value = 1.0
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_meta = Simulation(
+        reform=CsraMetaReform,
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources_cents": {PERIOD: 15_200_002},
+                    "medicaid_ltss_csra_cents": {PERIOD: 15_000_002},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "KY"}}},
+        },
+    )
+    assert bool(sim_meta.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+    # 11 (R17 P1 #4): Sparse CSRA inputs with two-argument CSRA reform do not raise TypeError.
+    class TwoArgCsraReform(Reform):
+        def apply(self):
+            class medicaid_ltss_csra(Variable):
+                def formula(person, period):
+                    return np.full(person.count, 50_000.0)
+
+            self.update_variable(medicaid_ltss_csra)
+
+    sim_2arg = Simulation(
+        reform=TwoArgCsraReform,
+        situation={
+            "people": {
+                "p1": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 80_000},
+                    "medicaid_ltss_csra": {PERIOD: 80_000},
+                },
+                "p2": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: True
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 52_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["p1"]}, "m2": {"members": ["p2"]}},
+            "households": {
+                "h1": {"members": ["p1"], "state_code": {YEAR: "KY"}},
+                "h2": {"members": ["p2"], "state_code": {YEAR: "KY"}},
+            },
+        },
+    )
+    assert list(sim_2arg.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)) == [
+        True,
+        True,
+    ]

@@ -194,6 +194,14 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
             )
             ssi_e_reformed = not _is_unmodified_baseline("ssi_earned_income", year)
             ssi_u_reformed = not _is_unmodified_baseline("ssi_unearned_income", year)
+            gross_e_reformed = not _is_unmodified_baseline(
+                "medicaid_ltss_gross_earned_income", period
+            )
+            gross_u_reformed = not _is_unmodified_baseline(
+                "medicaid_ltss_gross_unearned_income", period
+            )
+            use_ann_e = use_ann_e & (not gross_e_reformed)
+            use_ann_u = use_ann_u & (not gross_u_reformed)
             ann_e = np.zeros_like(earned_64, dtype=np.float64)
             if np.any(use_ann_e):
                 if has_ssi_e_in or ssi_e_reformed:
