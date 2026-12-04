@@ -169,3 +169,28 @@
   output:
     # Total: $45 - $50 exclusion = $0
     ri_works_countable_unearned_income: 0
+
+
+- name: An SSI parent's own Social Security is excluded and the child's Social Security counts
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        ssi: 550
+        social_security: 2_400
+      child:
+        age: 6
+        social_security: 1_200
+    spm_units:
+      unit:
+        members: &ssi_family [parent, child]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *ssi_family
+        state_code: RI
+  output:
+    # The parent's $200 is excluded. Only the child's $1,200 / 12 = $100 counts.
+    ri_works_countable_unearned_income: 100
+    ri_works_countable_income: 100
