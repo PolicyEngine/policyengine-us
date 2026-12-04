@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    has_marital_partner,
+)
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
 )
@@ -15,6 +18,15 @@ BUSINESS_LOSS_SOURCES = [
     "estate_income",
 ]
 
+# Rental and farm rental are passive in the model. The other Schedule E
+# totals have separately reported passive components.
+PASSIVE_BUSINESS_SOURCES = {
+    "rental_income": "rental_income",
+    "farm_rent_income": "farm_rent_income",
+    "partnership_s_corp_income": "passive_partnership_s_corp_income",
+    "estate_income": "passive_estate_income",
+}
+
 # Above-the-line deductions the model can attribute to one person, keyed by
 # their name in gov.irs.ald.deductions.
 PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
@@ -30,13 +42,60 @@ PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
 }
 
 
+def dependent_business_loss(person, period, p, sources):
+    business_income = 0
+    business_loss = 0
+    passive_income = 0
+    passive_loss = 0
+    for source in sources:
+        if source not in BUSINESS_LOSS_SOURCES:
+            continue
+        amount = person(source, period)
+        income = max_(0, amount)
+        loss = max_(0, -amount)
+        business_income += income
+        business_loss += loss
+        if source in PASSIVE_BUSINESS_SOURCES:
+            passive = person(PASSIVE_BUSINESS_SOURCES[source], period)
+            # Only classify the income and losses present in each net source.
+            passive_income += min_(income, max_(0, passive))
+            passive_loss += min_(loss, max_(0, -passive))
+
+    # Form 461 applies after the passive activity loss limitation.
+    allowance = max_(0, person("dependent_passive_loss_allowance", period))
+    business_loss -= max_(0, passive_loss - passive_income - allowance)
+
+    # IRC 461(l) applies on the dependent's own return.
+    threshold = where(
+        person("dependent_lives_with_spouse", period),
+        p.ald.loss.max["SEPARATE"],
+        p.ald.loss.max["SINGLE"],
+    )
+    return min_(business_loss, business_income + threshold)
+
+
+def dependent_net_capital_gains(person, period, p, sources, deduct_losses):
+    # Schedule D line 13 nets capital gain distributions with other gains
+    # and losses before applying the IRC 1211(b) limit.
+    capital_gains = person("capital_gains", period)
+    if "non_sch_d_capital_gains" in sources:
+        capital_gains = capital_gains + max_(
+            0, person("non_sch_d_capital_gains", period)
+        )
+    limit = p.ald.loss.capital.max
+    married = has_marital_partner(person, period) | person(
+        "dependent_lives_with_spouse", period
+    )
+    loss_limit = deduct_losses * where(married, limit["SEPARATE"], limit["SINGLE"])
+    return max_(capital_gains, -loss_limit)
+
+
 def dependent_income_and_deductions(person, period, parameters):
     """A dependent's own-return income before above-the-line deductions, and
     the person-level above-the-line deductions to subtract from it.
 
-    Income nets business losses (within the IRC 461(l) limit) and capital
-    losses (within the IRC 1211(b) limit) and leaves out Social Security, as
-    IRC 86(b)(2) requires.
+    Income nets allowable business and capital losses and leaves out
+    Social Security, as IRC 86(b)(2) requires.
     """
     p = parameters(period).gov.irs
     sources = p.gross_income.sources
@@ -50,52 +109,19 @@ def dependent_income_and_deductions(person, period, parameters):
         "capital_gains" in sources and "non_sch_d_capital_gains" in sources
     )
 
-    # A dependent who lives with their spouse files separately; any other
-    # files as single.
-    lives_with_spouse = person("dependent_lives_with_spouse", period)
-
     income = 0
-    business_income = 0
-    business_loss = 0
     for source in sources:
         components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
         for component in components:
             if net_distributions and component == "non_sch_d_capital_gains":
                 continue
-            amount = add(person, period, [component])
-            if deduct_losses and component in BUSINESS_LOSS_SOURCES:
-                business_income += max_(0, amount)
-                business_loss += max_(0, -amount)
-            else:
-                income += max_(0, amount)
+            income += max_(0, add(person, period, [component]))
 
     if deduct_losses:
-        # IRC 461(l), as limited_business_loss applies it to the filers:
-        # business losses are deductible up to business income plus the
-        # threshold, which is infinite while the limit is suspended (2018
-        # through 2020).
-        threshold = where(
-            lives_with_spouse,
-            p.ald.loss.max["SEPARATE"],
-            p.ald.loss.max["SINGLE"],
-        )
-        income += business_income - min_(business_loss, business_income + threshold)
+        income -= dependent_business_loss(person, period, p, sources)
 
     if "capital_gains" in sources:
-        # IRC 1211(b): net capital losses are deductible up to the limit,
-        # which is lower for a married individual filing separately.
-        capital_loss_limit = p.ald.loss.capital.max
-        loss_limit = deduct_losses * where(
-            lives_with_spouse,
-            capital_loss_limit["SEPARATE"],
-            capital_loss_limit["SINGLE"],
-        )
-        capital_gains = person("capital_gains", period)
-        if net_distributions:
-            capital_gains = capital_gains + max_(
-                0, person("non_sch_d_capital_gains", period)
-            )
-        income += max_(capital_gains, -loss_limit)
+        income += dependent_net_capital_gains(person, period, p, sources, deduct_losses)
 
     deductions = [
         PERSON_ABOVE_THE_LINE_DEDUCTIONS[deduction]
@@ -119,7 +145,7 @@ class dependent_taxable_ss_magi(Variable):
     it. Above-the-line deductions the model records only for the tax unit
     (health savings account contributions) are not attributed to
     dependents. The IRC 461(l) excess business loss limit applies to the
-    dependent's own business income and losses.
+    dependent's own business income and losses after passive loss limits.
     """
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -127,6 +153,8 @@ class dependent_taxable_ss_magi(Variable):
         "https://www.law.cornell.edu/uscode/text/26/86#b_2",
         "https://www.law.cornell.edu/uscode/text/26/62#a",
         "https://www.law.cornell.edu/uscode/text/26/1211#b",
+        "https://www.irs.gov/pub/irs-prior/i461--2025.pdf#page=1",
+        "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=3",
         # IRS Pub. 915 (2022), Worksheet 1, lines 3 through 8.
         "https://www.irs.gov/pub/irs-prior/p915--2022.pdf#page=16",
     )

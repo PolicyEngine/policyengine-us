@@ -62,7 +62,31 @@ class medicaid_person_is_required_to_file(Variable):
             )
             + additional_deduction
         )
-        spouse_itemizes = married & person.tax_unit("separate_filer_itemizes", period)
+        tax_unit = person.tax_unit
+        marital_unit = person.marital_unit
+        tax_unit_id = tax_unit.reference_entity.members_entity_id
+        separate_returns = married & (
+            marital_unit.min(tax_unit_id) != marital_unit.max(tax_unit_id)
+        )
+        # This input describes a filer's spouse. On a claimant's return it
+        # describes the claimant's marriage, even for a married dependent.
+        spouse_itemizes = (
+            married
+            & ~person("is_tax_unit_dependent", period)
+            & tax_unit("separate_filer_itemizes", period)
+        )
+        if separate_returns.any():
+            status = tax_unit("filing_status", period)
+            separate_filer = (
+                separate_returns
+                & person("is_tax_unit_head", period)
+                & (status == FilingStatus.SEPARATE)
+            )
+            if separate_filer.any():
+                itemizing_filer = separate_filer & tax_unit("tax_unit_itemizes", period)
+                spouse_itemizes |= separate_returns & (
+                    marital_unit.sum(itemizing_filer) > itemizing_filer
+                )
 
         return (
             (
