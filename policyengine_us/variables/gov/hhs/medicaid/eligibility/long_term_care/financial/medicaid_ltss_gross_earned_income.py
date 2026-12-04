@@ -28,7 +28,11 @@ class medicaid_ltss_gross_earned_income(Variable):
             arr64 = arr32.astype(np.float64)
             rounded = np.round(arr64, 2)
             half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
-            return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
 
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_earned_income", period)
@@ -37,22 +41,39 @@ class medicaid_ltss_gross_earned_income(Variable):
         if not use_annual.any():
             return np.maximum(reported, 0.0)
         year = period.this_year
+        state = person.household("state_code", period)
+        is_indiana = state == state.possible_values.IN
         sources = parameters(year).gov.ssa.ssi.income.sources.earned
-        # Floor each annual earned-income source separately at zero so a
-        # self-employment business loss cannot offset W-2 wages
-        # (20 CFR 416.1110(b); Indiana Medicaid Policy Manual § 3410.15).
-        annual_total = np.zeros_like(reported, dtype=np.float64)
+        # Compute both unfloored (SSI / GA PAMMS § 2415 / TX MEPD § E-6200,
+        # where verified self-employment losses offset wages) and separately
+        # floored (Indiana Medicaid Policy Manual § 3410.15) component sums.
+        raw_component_total = np.zeros_like(reported, dtype=np.float64)
+        in_component_total = np.zeros_like(reported, dtype=np.float64)
         for source in sources:
-            annual_total = annual_total + np.maximum(
-                _recover_cents(person(source, year)), 0.0
-            )
+            val = _recover_cents(person(source, year))
+            raw_component_total = raw_component_total + val
+            in_component_total = in_component_total + np.maximum(val, 0.0)
         if "employment_income" in sources:
             wages = np.maximum(_recover_cents(person("employment_income", year)), 0.0)
             pretax_premiums = np.maximum(
                 _recover_cents(person("pre_tax_health_insurance_premiums", year)), 0.0
             )
-            annual_total = np.maximum(
-                annual_total - np.minimum(wages, pretax_premiums), 0.0
-            )
+            pretax_offset = np.minimum(wages, pretax_premiums)
+            raw_component_total = raw_component_total - pretax_offset
+            in_component_total = np.maximum(in_component_total - pretax_offset, 0.0)
+        ssi_earned_raw = np.asarray(person("ssi_earned_income", year), dtype=np.float32)
+        ssi_earned = _recover_cents(ssi_earned_raw)
+        # Honor explicit positive ssi_earned_income overrides while preserving
+        # exact float64 component sums when they agree within float32 ULP (or
+        # when another person's simulation-level override leaves this person's
+        # ssi_earned_income slot at its default 0).
+        tol = np.maximum(
+            0.05, 2.0 * np.spacing(np.abs(ssi_earned_raw)).astype(np.float64)
+        )
+        use_override = (ssi_earned > 0.0) & (
+            np.abs(ssi_earned - raw_component_total) > tol
+        )
+        component_total = np.where(is_indiana, in_component_total, raw_component_total)
+        annual_total = np.where(use_override, ssi_earned, component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         return where(use_annual, annual_default, np.maximum(reported, 0.0))

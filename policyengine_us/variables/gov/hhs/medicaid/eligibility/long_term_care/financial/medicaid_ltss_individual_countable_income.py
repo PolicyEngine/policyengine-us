@@ -223,10 +223,9 @@ class medicaid_ltss_individual_countable_income(Variable):
         # community income is halved; each spouse retains legally separate
         # income, and valid Miller Trust deposits (IDAPA § 872.02(b)) are
         # deducted from the applicant's allocated CP share rather than halved.
-        id_married = (state == states.ID) & (
-            person("medicaid_ltss_has_community_spouse", period)
-            | (person.marital_unit.nb_persons() == 2)
-        )
+        id_has_cs = person("medicaid_ltss_has_community_spouse", period)
+        id_two_spouse_unit = person.marital_unit.nb_persons() == 2
+        id_married = (state == states.ID) & (id_has_cs | id_two_spouse_unit)
         p_id = parameters(
             period
         ).gov.hhs.medicaid.eligibility.long_term_care.financial.id
@@ -255,10 +254,24 @@ class medicaid_ltss_individual_countable_income(Variable):
         id_community_applicant = np.maximum(id_pre_qit_countable - id_separate, 0.0)
         id_cp_share = (id_community_applicant + id_cs_income) / 2.0 + id_separate
         id_cp_budget = np.maximum(id_cp_share - id_qit_excluded, 0.0)
+        # IDAPA 16.03.05.761: when both spouses in a two-spouse marital unit
+        # are institutionalized (neither has a community spouse) and one
+        # elects the CP method, both spouses must use the shared CP method
+        # rather than mixing CP for one spouse and name-on-check for the other.
+        id_shared_cp_unit = (
+            (state == states.ID)
+            & ~id_has_cs
+            & id_two_spouse_unit
+            & person.marital_unit.any((non_de_budget > id_sil) & id_has_cs_income)
+        )
         non_de_budget = where(
-            id_married & id_has_cs_income & (non_de_budget > id_sil),
-            np.minimum(non_de_budget, id_cp_budget),
-            non_de_budget,
+            id_shared_cp_unit & id_has_cs_income,
+            id_cp_budget,
+            where(
+                id_married & id_has_cs_income & (non_de_budget > id_sil),
+                np.minimum(non_de_budget, id_cp_budget),
+                non_de_budget,
+            ),
         )
         return where(
             state == states.DE,

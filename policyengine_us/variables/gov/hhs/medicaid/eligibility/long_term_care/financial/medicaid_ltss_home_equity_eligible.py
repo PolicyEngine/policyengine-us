@@ -60,7 +60,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "modeled here; that chassis applies the federal maximum in every "
         "state, so it passes Texas, Delaware, or Florida equity between "
         "the federal minimum and maximum that this screen bars (follow-up: "
-        "PolicyEngine/policyengine-us#9895)."
+        "PolicyEngine/policyengine-us#9895). Because PolicyEngine Core "
+        "stores currency inputs in float32 (ULP $0.0625 at $752,000), "
+        "cent recovery applies only below $131,072 where cents are "
+        "injective in float32; home values above $131,072 should be "
+        "supplied in whole dollars or float32-exact amounts."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396p#f",
@@ -131,11 +135,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
             arr64 = arr32.astype(np.float64)
             rounded = np.round(arr64, 2)
             half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+            return np.where(
+                (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                rounded,
+                arr64,
+            )
+
+        def _recover_share(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 6)
+            half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
             return np.where(np.abs(arr64 - rounded) <= half_ulp * 1.01, rounded, arr64)
 
         applicant_home_equity = np.maximum(
             _recover_cents(home_value) - _recover_cents(encumbrances), 0.0
-        ) * np.asarray(ownership_share, dtype=np.float64)
+        ) * _recover_share(ownership_share)
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
         # regardless of the equity amount, so these exceptions do not depend
         # on a valid ownership share. Under 42 USC 1396p(f), CMS SMD-14-001

@@ -757,6 +757,10 @@
         medicaid_ltss_home_market_value: 900_000
         medicaid_ltss_home_ownership_share: 1
         medicaid_ltss_home_occupied_by_child_under_21: true
+      in_fractional_share_exact_cap_passes:
+        # Float64 share recovery: 80% of $940,000 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 940_000
+        medicaid_ltss_home_ownership_share: 0.8
       id_pass_federal_min:
         # 42 USC 1396p(f) CPI-indexed federal floor ($752,000 per CMS CIB 12/9/2025)
         # governs over unindexed $750,000 text in IDAPA 16.03.05.238.02.
@@ -775,6 +779,7 @@
       m4b: {members: [in_above_cap_no_partnership_bypass_fails]}
       m4c: {members: [in_cent_subtraction_above_cap_fails]}
       m4d: {members: [in_resident_child_under_21_passes]}
+      m4e: {members: [in_fractional_share_exact_cap_passes]}
       m5: {members: [id_pass_federal_min]}
       m6: {members: [id_fail_closed_above_federal_floor]}
     households:
@@ -787,8 +792,9 @@
             in_above_cap_no_partnership_bypass_fails,
             in_cent_subtraction_above_cap_fails,
             in_resident_child_under_21_passes,
+            in_fractional_share_exact_cap_passes,
           ]
         state_code: {2026: IN}
       h_id: {members: [id_pass_federal_min, id_fail_closed_above_federal_floor], state_code: {2026: ID}}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, false]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, false]

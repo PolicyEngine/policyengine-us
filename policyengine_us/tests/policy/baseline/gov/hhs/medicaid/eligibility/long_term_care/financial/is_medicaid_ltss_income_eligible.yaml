@@ -3227,3 +3227,75 @@
         false,
         true,
       ]
+
+- name: Case 51, Round-5 regressions for explicit SSI override, state-scoped business-loss offset (GA/TX vs IN), and Idaho shared CP method for two institutionalized spouses (IDAPA § 761).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_explicit_ssi_unearned_override_fails:
+        # Explicit ssi_unearned_income: 36_000 with no component inputs -> $3,000/mo -> fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 36_000}
+      in_explicit_ssi_earned_override_fails:
+        # Explicit ssi_earned_income: 36_000 with no component inputs -> $3,000/mo -> fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 36_000}
+      ga_business_loss_offsets_wages_passes:
+        # GA PAMMS § 2415: $36,000 wages + (-$1,200) SE loss = $34,800/yr = $2,900/mo < $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        self_employment_income: {2026: -1_200}
+      tx_business_loss_offsets_wages_passes:
+        # TX MEPD § E-6200: $36,000 wages + (-$1,200) SE loss = $2,900/mo <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        self_employment_income: {2026: -1_200}
+      id_shared_cp_spouse_a_passes:
+        # IDAPA 16.03.05.761: both institutionalized spouses must share CP method.
+        # Spouse A ($5,600 community, $0 spouse community) -> $2,800 <= $2,982 (passes).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 5_600
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_shared_cp_spouse_b_fails:
+        # Spouse B ($2,970 separate, $5,600 spouse community) -> $2,800 + $2,970 = $5,770 (fails).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+        medicaid_ltss_community_spouse_countable_income: 5_600
+    marital_units:
+      m1: {members: [in_explicit_ssi_unearned_override_fails]}
+      m2: {members: [in_explicit_ssi_earned_override_fails]}
+      m3: {members: [ga_business_loss_offsets_wages_passes]}
+      m4: {members: [tx_business_loss_offsets_wages_passes]}
+      m5: {members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails]}
+    households:
+      h_in:
+        members: [in_explicit_ssi_unearned_override_fails, in_explicit_ssi_earned_override_fails]
+        state_code: {2026: IN}
+      h_ga: {members: [ga_business_loss_offsets_wages_passes], state_code: {2026: GA}}
+      h_tx: {members: [tx_business_loss_offsets_wages_passes], state_code: {2026: TX}}
+      h_id: {members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_countable_income: [3_000, 3_000, 2_900, 2_900, 2_800, 5_770]
+    is_medicaid_ltss_income_eligible: [false, false, true, true, true, false]

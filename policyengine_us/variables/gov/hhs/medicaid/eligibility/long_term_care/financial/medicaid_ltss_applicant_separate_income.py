@@ -11,8 +11,9 @@ class medicaid_ltss_applicant_separate_income(Variable):
     documentation = (
         "Monthly gross countable income of a married institutional "
         "applicant that is substantiated legally separate income (not "
-        "community property) included within the applicant's QIT-adjusted "
-        "gross income. Under IDAPA 16.03.05.764 (Idaho), each spouse "
+        "community property) included within the applicant's pre-QIT "
+        "gross countable income (before subtracting qualified income "
+        "trust deposits). Under IDAPA 16.03.05.764 (Idaho), each spouse "
         "retains their own separate income and only the couple's community "
         "income is split 50/50 under the community-property initial-income "
         "election. Defaults to zero (presuming income acquired during "
