@@ -9,8 +9,13 @@ class medicaid_ltss_unearned_income_deposited_to_qit(Variable):
     definition_period = MONTH
     default_value = 0
     documentation = (
-        "For Texas, report only non-exempt income: exclude interest and "
-        "dividends already exempt under MEPD E-3331.1 and E-3331.2. "
+        "Report only non-exempt unearned income deposited to a qualified "
+        "income trust: exclude already-exempt receipts such as exempt "
+        "interest and dividends in Texas (MEPD E-3331.1 and E-3331.2) or "
+        "Florida (65A-1.713(2)(e)) and long-term care insurance benefits in "
+        "Colorado (10 CCR 2505-10 § 8.100.7.C.3), or report any already-exempt "
+        "portion in medicaid_ltss_exempt_unearned_income_deposited_to_qit so "
+        "it is not deducted twice. "
         "Each person's own monthly unearned income validly deposited "
         "into a qualified income trust. Defaults to no deposits. Outside "
         "Washington, which has no qualified income trust exception under "
