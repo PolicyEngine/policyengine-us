@@ -195,9 +195,14 @@ class medicaid_ltss_couple_countable_income(Variable):
                 raw_e_sum = raw_e_sum + val
             if "employment_income" in earned_sources:
                 wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
-                pretax = np.maximum(
-                    _exact_annual_64("pre_tax_health_insurance_premiums"), 0.0
-                )
+                fica_pretax_sources = parameters(
+                    year
+                ).gov.irs.gross_income.fica_pre_tax_contributions
+                fica_pretax_sum = np.zeros_like(own_earned, dtype=np.float64)
+                for pt_src in fica_pretax_sources:
+                    if pt_src in tbs_vars:
+                        fica_pretax_sum = fica_pretax_sum + _exact_annual_64(pt_src)
+                pretax = np.maximum(fica_pretax_sum, 0.0)
                 raw_e_sum = raw_e_sum - np.minimum(wages, pretax)
             ssi_e_overridden = _has_direct_input(
                 "ssi_earned_income", year

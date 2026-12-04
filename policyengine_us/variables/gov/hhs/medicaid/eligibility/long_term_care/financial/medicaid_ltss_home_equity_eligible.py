@@ -229,16 +229,27 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         and cur_seq > first_seq
                     ):
                         rec = getattr(holder, "_ltss_set_inputs", None)
-                        if rec is None:
-                            rec = set()
-                            holder._ltss_set_inputs = rec
-                        rec.add((anc_branch, p_in))
+                        holder._ltss_set_inputs = (
+                            frozenset(rec) if rec is not None else frozenset()
+                        ) | {(anc_branch, p_in)}
                         return np.ones(n_people, dtype=bool), True
                 if len(person_ids) == n_people and sit_people:
+                    base_keys = list(sit_people.keys())
+                    n_base = len(base_keys)
+                    is_axes_expanded = (
+                        n_base > 0
+                        and n_people > n_base
+                        and n_people % n_base == 0
+                        and all(
+                            person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
+                            for i in range(n_people)
+                        )
+                    )
                     mask = np.zeros(n_people, dtype=bool)
                     any_sit_for_period = False
                     for idx, pid in enumerate(person_ids):
-                        p_data = sit_people.get(pid)
+                        orig_pid = base_keys[idx % n_base] if is_axes_expanded else pid
+                        p_data = sit_people.get(orig_pid)
                         if not isinstance(p_data, dict):
                             continue
                         if var_name not in p_data:
@@ -272,6 +283,32 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         ):
                             mask[idx] = True
                             any_sit_for_period = True
+                    if is_axes_expanded:
+                        axes = sim.situation_input.get("axes")
+                        if isinstance(axes, (list, tuple)):
+                            for ax_group in axes:
+                                if not isinstance(ax_group, (list, tuple)):
+                                    continue
+                                for ax in ax_group:
+                                    if (
+                                        isinstance(ax, dict)
+                                        and ax.get("name") == var_name
+                                    ):
+                                        ax_p = _parse_period(
+                                            ax.get("period", raw_default_in)
+                                        )
+                                        if ax_p is not None and (
+                                            ax_p == p_in
+                                            or (
+                                                p_in.unit == YEAR
+                                                and ax_p.unit == YEAR
+                                                and ax_p.start.year == p_in.start.year
+                                            )
+                                        ):
+                                            ax_idx = int(ax.get("index", 0))
+                                            if 0 <= ax_idx < n_base:
+                                                mask[ax_idx::n_base] = True
+                                                any_sit_for_period = True
                     if any_sit_for_period:
                         default_val = holder.variable.default_value
                         omitted = ~mask
@@ -287,27 +324,15 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             return non_default, False
                     return np.ones(n_people, dtype=bool), True
                 # When built via SimulationBuilder without situation_input (e.g.
-                # YAML test runner): for ordinary shares, only treat zero entries
-                # as padded for people who have an earlier rational share
-                # (explicit July zeros for rational holders are already mirrored
-                # to num=0/den=1 by preprocess_situation). People without earlier
-                # rational shares preserve explicit zeros normally.
+                # YAML test runner or direct SimulationBuilder): preprocess_situation
+                # tags omitted people on medicaid_ltss_home_ownership_share with
+                # IEEE -0.0, separating sparse zero-padded entries (signbit=True,
+                # value==0) from explicit 0.0 inputs and full-array overrides.
                 default_val = holder.variable.default_value
                 if var_name == "medicaid_ltss_home_ownership_share":
-                    p_ord_cur = _period_ord(p_in)
-                    has_prior_rat = (
-                        (prior_rat_latest >= 0) & (prior_rat_latest < p_ord_cur)
-                        if prior_rat_latest is not None
-                        else np.zeros(n_people, dtype=bool)
-                    )
-                    if not np.any(has_prior_rat):
-                        return np.ones(n_people, dtype=bool), False
-                    non_default = arr_np != default_val
-                    if np.any(non_default):
-                        return non_default | (~has_prior_rat), False
-                    if p_in in num_periods_set:
-                        return ~has_prior_rat, False
-                    return np.ones(n_people, dtype=bool), True
+                    arr_f32 = np.asarray(arr_np, dtype=np.float32)
+                    explicit_mask = (arr_f32 != 0.0) | (~np.signbit(arr_f32))
+                    return explicit_mask, False
                 non_default = arr_np != default_val
                 if np.any(non_default):
                     return non_default, False
@@ -321,6 +346,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 "medicaid_ltss_home_ownership_share_denominator"
             )
             ord_reformed = _has_active_formula("medicaid_ltss_home_ownership_share")
+            num_reset_latest = np.full(n_people, -1, dtype=np.int64)
+            num_pos_latest = np.full(n_people, -1, dtype=np.int64)
+            den_reset_latest = np.full(n_people, -1, dtype=np.int64)
+            den_pos_latest = np.full(n_people, -1, dtype=np.int64)
             if num_h is not None and not num_reformed:
                 tracked_num = np.full(n_people, -1, dtype=np.int64)
                 in_periods = sorted(
@@ -343,6 +372,16 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             arr_np,
                         )
                         tracked_num = np.where(exp_mask, arr_np, tracked_num)
+                        num_pos_latest = np.where(
+                            exp_mask & (arr_np >= 0),
+                            np.maximum(num_pos_latest, p_ord),
+                            num_pos_latest,
+                        )
+                        num_reset_latest = np.where(
+                            exp_mask & (arr_np < 0),
+                            np.maximum(num_reset_latest, p_ord),
+                            num_reset_latest,
+                        )
                         rat_latest = np.where(
                             exp_mask & (arr_np >= 0),
                             np.maximum(rat_latest, p_ord),
@@ -372,6 +411,16 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             arr_np,
                         )
                         tracked_den = np.where(exp_mask, arr_np, tracked_den)
+                        den_pos_latest = np.where(
+                            exp_mask & (arr_np > 0),
+                            np.maximum(den_pos_latest, p_ord),
+                            den_pos_latest,
+                        )
+                        den_reset_latest = np.where(
+                            exp_mask & (arr_np <= 0),
+                            np.maximum(den_reset_latest, p_ord),
+                            den_reset_latest,
+                        )
                         rat_latest = np.where(
                             exp_mask & (arr_np > 0),
                             np.maximum(rat_latest, p_ord),
@@ -379,6 +428,26 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         )
                 if in_periods:
                     eff_share_den = tracked_den
+            # If a later month explicitly resets numerator to -1 (strictly
+            # after the latest positive denominator) or resets denominator to 0
+            # (strictly after the latest non-negative numerator), clear the
+            # stale prior rational pair so carried ordinary shares take over
+            # cleanly while same-period malformed half-rationals still fail
+            # closed.
+            num_cleared_prior_den = (
+                (eff_share_num < 0)
+                & (num_reset_latest >= 0)
+                & (num_reset_latest > den_pos_latest)
+            )
+            eff_share_den = np.where(num_cleared_prior_den, 0, eff_share_den)
+            rat_latest = np.where(num_cleared_prior_den, -1, rat_latest)
+            den_cleared_prior_num = (
+                (eff_share_den <= 0)
+                & (den_reset_latest >= 0)
+                & (den_reset_latest > num_pos_latest)
+            )
+            eff_share_num = np.where(den_cleared_prior_num, -1, eff_share_num)
+            rat_latest = np.where(den_cleared_prior_num, -1, rat_latest)
             if ord_h is not None and not ord_reformed:
                 tracked_ord = np.zeros(n_people, dtype=np.float64)
                 in_periods = sorted(

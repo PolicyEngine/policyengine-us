@@ -3962,7 +3962,9 @@
         self_employment_income: {2026: 1_200}
         medicaid_ltss_earned_income_deposited_to_qit: 12_530
       id_se_at_oasdi_cap_hsa_statute_passes:
-        # Round-28 P1 #2/#3: $185,000.08 wages - $500.08 HSA + $1,200 SE -> 0.9235 applies under federal statute -> $2,979.02 passes.
+        # Round-28 P1 #2/#3 & Round-29 P1 #2: $185,000.08 wages - $500.08 HSA cafeteria-plan salary reduction (POMS SI 00820.102)
+        # + $1,200 * 0.9235 SE = $185,608.20/12 = $15,467.35 - $12,500 QIT = $2,967.35 <= $2,982 passes
+        # (without HSA exclusion it would be $3,009.02 -> false).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -3970,7 +3972,7 @@
         employment_income: {2026: 185_000.08}
         health_savings_account_payroll_contributions: {2026: 500.08}
         self_employment_income: {2026: 1_200}
-        medicaid_ltss_earned_income_deposited_to_qit: 12_530
+        medicaid_ltss_earned_income_deposited_to_qit: 12_500
       id_se_below_oasdi_cap_passes:
         # ($184,499 + $1,200 * 0.9235) / 12 - $12,490 = $2,977.27 passes.
         is_ssi_aged_blind_disabled: {2026: true}
@@ -4045,7 +4047,7 @@
       h_ga: {members: [ga_small_se_statute_passes, ga_farm_se_fails, ga_partnership_se_fails], state_code: {2026: GA}}
       h_id: {members: [id_small_se_statute_passes, id_se_above_oasdi_cap_statute_passes, id_se_at_oasdi_cap_hsa_statute_passes, id_se_below_oasdi_cap_passes], state_code: {2026: ID}}
   output:
-    medicaid_ltss_individual_countable_income: [2_980.71, 2_980.71, 2_980.71, 3_694, 3_694, 2_982, 2_979.02, 2_979.02, 2_977.27, 2_982.01, 2_982, 2_982, 2_982, 2_982]
+    medicaid_ltss_individual_countable_income: [2_980.71, 2_980.71, 2_980.71, 3_694, 3_694, 2_982, 2_979.02, 2_967.35, 2_977.27, 2_982.01, 2_982, 2_982, 2_982, 2_982]
     is_medicaid_ltss_income_eligible: [true, true, true, false, false, true, true, true, true, false, true, true, true, true]
 
 - name: Case 61c, Round-28 Idaho exact-cent auto-CP resource selection ([$2,000.01, $0] via cents selects CP -> [true, true]) and sparse ssi_earned_income isolation for GA ($36,000 wages stays $3,000 -> false).

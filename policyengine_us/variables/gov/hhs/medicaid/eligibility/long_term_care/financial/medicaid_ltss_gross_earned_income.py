@@ -160,10 +160,14 @@ class medicaid_ltss_gross_earned_income(Variable):
             if extra_se_source not in sources and extra_se_source in tbs_vars:
                 se_total = se_total + _exact_annual_64(extra_se_source)
         wages_for_fica = np.maximum(_exact_annual_64("employment_income"), 0.0)
-        pretax_for_fica = np.maximum(
-            _exact_annual_64("pre_tax_health_insurance_premiums"),
-            0.0,
-        )
+        fica_pretax_sources = parameters(
+            year
+        ).gov.irs.gross_income.fica_pre_tax_contributions
+        fica_pretax_sum = np.zeros_like(reported, dtype=np.float64)
+        for pt_src in fica_pretax_sources:
+            if pt_src in tbs_vars:
+                fica_pretax_sum = fica_pretax_sum + _exact_annual_64(pt_src)
+        pretax_for_fica = np.maximum(fica_pretax_sum, 0.0)
         pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
         nese_se_total = np.where(
             se_total > 0.0,
@@ -280,10 +284,22 @@ class medicaid_ltss_gross_earned_income(Variable):
                         default_in_p = pe_periods.period(str(raw_def))
                     except Exception:
                         default_in_p = None
+                base_keys = list(sit_people.keys())
+                n_base = len(base_keys)
+                is_axes_expanded = (
+                    n_base > 0
+                    and n_people > n_base
+                    and n_people % n_base == 0
+                    and all(
+                        person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
+                        for i in range(n_people)
+                    )
+                )
                 mask = np.zeros(n_people, dtype=bool)
                 any_sit = False
                 for idx, pid in enumerate(person_ids):
-                    p_data = sit_people.get(pid)
+                    orig_pid = base_keys[idx % n_base] if is_axes_expanded else pid
+                    p_data = sit_people.get(orig_pid)
                     if not isinstance(p_data, dict) or var_name not in p_data:
                         continue
                     v_in = p_data.get(var_name)
@@ -312,6 +328,30 @@ class medicaid_ltss_gross_earned_income(Variable):
                     ):
                         mask[idx] = True
                         any_sit = True
+                if is_axes_expanded:
+                    axes = sim.situation_input.get("axes")
+                    if isinstance(axes, (list, tuple)):
+                        for ax_group in axes:
+                            if not isinstance(ax_group, (list, tuple)):
+                                continue
+                            for ax in ax_group:
+                                if isinstance(ax, dict) and ax.get("name") == var_name:
+                                    ax_p_raw = ax.get("period", raw_def)
+                                    try:
+                                        ax_p = pe_periods.period(str(ax_p_raw))
+                                    except Exception:
+                                        ax_p = None
+                                    if ax_p is not None and (
+                                        ax_p == year
+                                        or (
+                                            ax_p.unit == YEAR
+                                            and ax_p.start.year == year.start.year
+                                        )
+                                    ):
+                                        ax_idx = int(ax.get("index", 0))
+                                        if 0 <= ax_idx < n_base:
+                                            mask[ax_idx::n_base] = True
+                                            any_sit = True
                 if any_sit:
                     omitted = ~mask
                     default_val = holder.variable.default_value
@@ -324,12 +364,7 @@ class medicaid_ltss_gross_earned_income(Variable):
                 if arr is not None
                 else np.zeros(n_people, dtype=np.float32)
             )
-            non_default = (arr_f32 != holder.variable.default_value) | np.signbit(
-                arr_f32
-            )
-            if np.any(non_default):
-                return non_default
-            return np.ones(n_people, dtype=bool)
+            return (arr_f32 != 0.0) | (~np.signbit(arr_f32))
 
         ssi_override_mask = _ssi_direct_override_mask(
             earned_holder, "ssi_earned_income"
