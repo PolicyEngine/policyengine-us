@@ -19394,3 +19394,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11703
   state: ruled
   note: For 2021, Form 40 Standard Deduction Worksheet line 6 expressly took Schedule A line 11 when the taxpayer itemized federally. TY2026 Form 40 instructions are not yet published; revisit when released.
+- id: us-md:tca-child-support-sanction-full-unit
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: From July 2021, does a Maryland Temporary Cash Assistance recipient who does not cooperate with child
+    support requirements without good cause lose 25% of the entire grant, or does the entire assistance unit become
+    ineligible?
+  sources:
+  - kind: statute
+    citation: Md. Code, Human Services § 5-312(e)(2) (Chapter 457 of 2020, effective July 1, 2021)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-312&enactments=false
+  - kind: regulation
+    citation: COMAR 07.03.03.10 D and 07.03.03.19 B(1)
+    url: https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx
+  - kind: manual
+    citation: Maryland TCA Manual, Section 1004 (rev. November 2022)
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/1000-Non-Compliance/1004%20Child%20Support%20Sanctions%20rev%2011.22.doc
+  readings:
+    statute: '"The local department shall impose a 25% reduction of the entire grant amount if an adult member or
+      minor parent is found to be in noncompliance without adequate reason or good cause with child support
+      requirements."'
+    other: COMAR 07.03.03.10 D still says noncooperation without good cause or adequate reason "shall result in
+      ineligibility of the entire assistance unit", and 07.03.03.19 B(1) makes the entire unit ineligible for an
+      adult's noncompliance. The TCA Manual and FIA Action Transmittal 21-19 apply the 25% reduction.
+  example: In January 2024 a noncooperating recipient with a $575 grant receives $431.25 under the statute and $0
+    under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/rate.yaml
+    - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_sanction_rate.py
+    prs: []
+  state: unreviewed
+  note: The regulation predates Chapter 457 of 2020 and has not been amended. The administering agency applies the
+    statute. Before July 2021 the model makes the entire unit ineligible, as the regulation provides.
