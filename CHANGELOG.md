@@ -1,3 +1,10 @@
+## [2.165.9] - 2026-12-04
+
+### Fixed
+
+- California CalWORKs now counts unemployment compensation as unearned income.
+
+
 ## [2.165.8] - 2026-12-04
 
 ### Fixed
