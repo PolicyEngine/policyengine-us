@@ -439,3 +439,11 @@ from the business. His monthly self-employment expenses are $2000 so he is not m
 a net profit and is losing $500.00 per month. He also earns $1000 a month from wages
 from a separate job. The loss is counted as $0 thus the total countable income for MED 1
 budgeting is $1000.
+
+=== Indiana Medicaid Policy Manual PM 2800 § 2840.50.00 p. 38 (https://secure.in.gov/fssa/ompp/files/Medicaid_PM_2800.pdf#page=38) ===
+2840.50.00      LONG-TERM CARE INSURANCE PAYMENTS (MED 1, 4)
+Payments from insurance, including a qualified Indiana Long Term Care Program (ILTCP) or other
+long-term care insurance policy, are not counted as unearned income if the applicant/recipient
+uses them to pay medical expenses. They are considered reimbursement of an expense even if
+payments are made directly to the individual to make the payment.  Workers must verify the
+applicants/recipient’s receipt and usage of the LTC insurance payments.

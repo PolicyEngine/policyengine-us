@@ -125,7 +125,61 @@ class medicaid_ltss_home_equity_eligible(Variable):
         ownership_share = person("medicaid_ltss_home_ownership_share", period)
         share_num = person("medicaid_ltss_home_ownership_share_numerator", period)
         share_den = person("medicaid_ltss_home_ownership_share_denominator", period)
-        has_rational_share = (share_num >= 0) | (share_den != 0)
+        # Rational ownership shares carry forward across months alongside
+        # medicaid_ltss_home_market_value, while a strictly newer ordinary
+        # medicaid_ltss_home_ownership_share input supersedes an earlier
+        # rational share for that person.
+        branch_name = getattr(person.simulation, "branch_name", "default")
+        n_people = len(np.asarray(ownership_share))
+        rat_latest = np.full(n_people, -1, dtype=np.int64)
+        ord_latest = np.full(n_people, -1, dtype=np.int64)
+        if getattr(person, "simulation", None) is not None:
+
+            def _period_ord(p):
+                return p.start.year * 10000 + p.start.month * 100 + p.start.day
+
+            cur_ord = _period_ord(period)
+            num_h = person.get_holder("medicaid_ltss_home_ownership_share_numerator")
+            den_h = person.get_holder("medicaid_ltss_home_ownership_share_denominator")
+            ord_h = person.get_holder("medicaid_ltss_home_ownership_share")
+            if num_h is not None:
+                for p_in in num_h.get_input_periods(branch_name=branch_name):
+                    p_ord = _period_ord(p_in)
+                    if p_ord <= cur_ord:
+                        arr = num_h.get_array(p_in)
+                        if arr is not None:
+                            mask = np.asarray(arr) >= 0
+                            rat_latest = np.where(
+                                mask, np.maximum(rat_latest, p_ord), rat_latest
+                            )
+            if den_h is not None:
+                for p_in in den_h.get_input_periods(branch_name=branch_name):
+                    p_ord = _period_ord(p_in)
+                    if p_ord <= cur_ord:
+                        arr = den_h.get_array(p_in)
+                        if arr is not None:
+                            mask = np.asarray(arr) != 0
+                            rat_latest = np.where(
+                                mask, np.maximum(rat_latest, p_ord), rat_latest
+                            )
+            if ord_h is not None:
+                for p_in in ord_h.get_input_periods(branch_name=branch_name):
+                    p_ord = _period_ord(p_in)
+                    if p_ord <= cur_ord:
+                        arr = ord_h.get_array(p_in)
+                        if arr is not None:
+                            arr_np = np.asarray(arr)
+                            nonzero = arr_np != 0
+                            if np.any(nonzero):
+                                ord_latest = np.where(
+                                    nonzero, np.maximum(ord_latest, p_ord), ord_latest
+                                )
+                            else:
+                                ord_latest = np.maximum(ord_latest, p_ord)
+        ordinary_supersedes_rational = (ord_latest > rat_latest) & (ord_latest >= 0)
+        has_rational_share = ((share_num >= 0) | (share_den != 0)) & (
+            ~ordinary_supersedes_rational
+        )
         valid_rational_share = (
             (share_num >= 0) & (share_den > 0) & (share_num <= share_den)
         )

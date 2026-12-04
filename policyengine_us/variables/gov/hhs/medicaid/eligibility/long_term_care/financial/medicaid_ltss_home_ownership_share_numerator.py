@@ -18,10 +18,8 @@ class medicaid_ltss_home_ownership_share_numerator(Variable):
         "must supply reduced integers satisfying "
         "0 <= numerator <= denominator <= 2,147,483,647 (2^31 - 1). "
         "Active when numerator >= 0 and denominator > 0; default -1 falls "
-        "back to medicaid_ltss_home_ownership_share."
+        "back to medicaid_ltss_home_ownership_share. Carries forward across "
+        "months like medicaid_ltss_home_market_value unless superseded by a "
+        "newer medicaid_ltss_home_ownership_share input or explicitly cleared."
     )
     reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f"
-
-    def formula(person, period, parameters):
-        # A formula stops a one-month rational override from carrying into later months.
-        return -1

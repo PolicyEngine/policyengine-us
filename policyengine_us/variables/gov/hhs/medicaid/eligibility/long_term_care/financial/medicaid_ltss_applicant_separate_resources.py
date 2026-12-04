@@ -17,11 +17,10 @@ class medicaid_ltss_applicant_separate_resources(Variable):
         "Used by Idaho (IDAPA 16.03.05.764) when evaluating a non-FSI "
         "married couple under the community-property method so only "
         "marital community resources are split 50/50 while each spouse "
-        "retains 100% of their legally separate resources. Defaults to zero."
+        "retains 100% of their legally separate resources. Defaults to zero "
+        "and carries forward across months with the same stock-inventory "
+        "semantics as medicaid_ltss_individual_countable_resources."
     )
     reference = (
         "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=56",
     )
-
-    def formula(person, period, parameters):
-        return 0

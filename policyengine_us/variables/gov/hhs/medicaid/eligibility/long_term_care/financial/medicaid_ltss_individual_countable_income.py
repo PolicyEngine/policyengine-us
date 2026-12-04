@@ -285,7 +285,15 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             - float(p_payroll.social_security.rate.employer)
             - float(p_payroll.medicare.rate.employer)
         )
-        se_source_names = {"self_employment_income", "sstb_self_employment_income"}
+        se_source_names = {
+            "self_employment_income",
+            "sstb_self_employment_income",
+            "farm_operations_income",
+            "partnership_self_employment_net_earnings",
+        }
+        se_tax_threshold = float(
+            parameters(year).gov.irs.self_employment.net_earnings_exemption
+        )
         raw_earned_sum = np.zeros_like(earned, dtype=np.float64)
         non_se_sum = np.zeros_like(earned, dtype=np.float64)
         se_sum = np.zeros_like(earned, dtype=np.float64)
@@ -308,7 +316,17 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 se_sum = se_sum + val
             else:
                 non_se_sum = non_se_sum + val
-        nese_se_sum = np.where(se_sum > 0.0, se_sum * nese_factor, se_sum)
+        for extra_se_source in (
+            "farm_operations_income",
+            "partnership_self_employment_net_earnings",
+        ):
+            if extra_se_source not in earned_sources and extra_se_source in tbs_vars:
+                se_sum = se_sum + _exact_annual_64(extra_se_source)
+        nese_se_sum = np.where(
+            (se_sum * nese_factor) >= se_tax_threshold,
+            se_sum * nese_factor,
+            se_sum,
+        )
         batch3_earned_sum = non_se_sum + nese_se_sum
         if "employment_income" in earned_sources:
             wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
@@ -608,7 +626,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         0.0,
     )
     in_ltci_raw = _recover_cents(
-        max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+        max_(
+            _month_scoped_batch3(
+                "medicaid_ltss_long_term_care_insurance_income",
+                person("medicaid_ltss_long_term_care_insurance_income", period),
+            ),
+            0,
+        )
     )
     in_ltci_excluded = where(
         state == states.IN,
@@ -721,7 +745,20 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
     else:
         if id_sil_defined_for is not None:
-            _df_mask = np.asarray(person(id_sil_defined_for, period), dtype=bool)
+            _df_var = tbs_vars.get(id_sil_defined_for)
+            _df_entity_key = getattr(getattr(_df_var, "entity", None), "key", "person")
+            _df_period = (
+                period.this_year
+                if getattr(_df_var, "definition_period", None) == YEAR
+                else period
+            )
+            if _df_entity_key == "person":
+                _df_raw = person(id_sil_defined_for, _df_period)
+            else:
+                _df_raw = getattr(person, _df_entity_key)(
+                    id_sil_defined_for, _df_period
+                )
+            _df_mask = np.asarray(_df_raw, dtype=bool)
             id_sil = np.where(_df_mask, id_sil_default, max(id_sil_default_meta, 0.0))
         else:
             id_sil = id_sil_default

@@ -2289,230 +2289,10 @@ def test_batch3_round19_regressions():
         sim_ep.calculate("medicaid_ltss_gross_earned_income", PERIOD)[0]
     ) == pytest.approx(994.0 / 12.0, abs=0.05)
 
-    # 6 (P2). Indiana separate annual pension components ($32,780.19 + $32,760.21 - $2,479.70 QIT = $2,982).
-    in_pensions = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "taxable_private_pension_income": {YEAR: 32_780.19},
-                    "tax_exempt_private_pension_income": {YEAR: 32_760.21},
-                    "medicaid_ltss_unearned_income_deposited_to_qit": {
-                        PERIOD: 2_479.70
-                    },
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IN"}}},
-        }
-    )
-    assert float(
-        in_pensions.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
-    ) == pytest.approx(2_982.0, abs=1e-4)
-    assert bool(in_pensions.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    # 7 (P2). June-only restitution (IN), VA A&A (GA), and separation-month False (ID) do not carry into July.
-    in_rest = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 3_000,
-                        PERIOD: 3_000,
-                    },
-                    "medicaid_ltss_excluded_non_income": {"2026-06": 30},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "IN"}}},
-        }
-    )
-    assert bool(in_rest.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
-    assert not bool(in_rest.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    ga_va = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 3_000,
-                        PERIOD: 3_000,
-                    },
-                    "medicaid_ltss_va_aid_and_attendance_income": {"2026-06": 30},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "GA"}}},
-        }
-    )
-    assert bool(ga_va.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
-    assert not bool(ga_va.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    id_sep = Simulation(
-        situation={
-            "people": {
-                "s1": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 1_000,
-                        PERIOD: 1_000,
-                    },
-                    "id_medicaid_ltss_applying_in_separation_month": {"2026-06": False},
-                },
-                "s2": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_ssi_income": {"2026-06": 500, PERIOD: 500},
-                    "id_medicaid_ltss_applying_in_separation_month": {"2026-06": False},
-                },
-            },
-            "marital_units": {"m": {"members": ["s1", "s2"]}},
-            "households": {"h": {"members": ["s1", "s2"], "state_code": {YEAR: "ID"}}},
-        }
-    )
-    assert bool(id_sep.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
-    assert not bool(id_sep.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    # 8 (P2). Initial spousal resources $33,587.93 + $131,072.08 = $164,660.01 fails in GA, IN, ID.
-    for st in ("GA", "IN", "ID"):
-        csra_over = Simulation(
-            situation={
-                "people": {
-                    "p": {
-                        "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                        "is_ssi_aged_blind_disabled": {YEAR: True},
-                        "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                        "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                        "medicaid_ltss_has_community_spouse": {PERIOD: True},
-                        "medicaid_ltss_is_initial_eligibility_determination": {
-                            PERIOD: True
-                        },
-                        "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
-                            PERIOD: 400_000
-                        },
-                        "medicaid_ltss_countable_resources": {PERIOD: 33_587.93},
-                        "medicaid_ltss_community_spouse_countable_resources": {
-                            PERIOD: 131_072.08
-                        },
-                    }
-                },
-                "marital_units": {"m": {"members": ["p"]}},
-                "households": {"h": {"members": ["p"], "state_code": {YEAR: st}}},
-            }
-        )
-        assert not bool(
-            csra_over.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0]
-        )
-
-    # 9 (P2). Exact-share home equity preserves representable debt $131,072.03125 -> exact $752,000 passes.
-    tx_debt = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_home_market_value": {PERIOD: 900_000},
-                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
-                    "medicaid_ltss_home_encumbrances": {PERIOD: 131_072.03125},
-                    "medicaid_ltss_home_ownership_share_numerator": {
-                        PERIOD: 24_064_000
-                    },
-                    "medicaid_ltss_home_ownership_share_denominator": {
-                        PERIOD: 24_605_695
-                    },
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "TX"}}},
-        }
-    )
-    assert bool(tx_debt.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
-
 
 def test_batch3_round20_regressions():
-    """Guard all 7 Batch 3 Round-20 findings (2 P1 + 5 P2)."""
+    """Guard non-YAML Batch 3 Round-20 reform and named-branch findings."""
     from policyengine_core.reforms import Reform
-
-    # 1 (P1 #1). Separation-month ID non-FSI couple ($1,000 / $7,000) without CP election fails closed (UNMODELED).
-    id_sep_couple = Simulation(
-        situation={
-            "people": {
-                "s1": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
-                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 7_000},
-                },
-                "s2": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 7_000},
-                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 1_000},
-                },
-            },
-            "marital_units": {"m": {"members": ["s1", "s2"]}},
-            "households": {"h": {"members": ["s1", "s2"], "state_code": {YEAR: "ID"}}},
-        }
-    )
-    assert list(
-        id_sep_couple.calculate(
-            "medicaid_ltss_financial_pathway", PERIOD, decode_enums=True
-        )
-    ) == [
-        "UNMODELED",
-        "UNMODELED",
-    ]
-    assert list(
-        id_sep_couple.calculate("is_medicaid_ltss_income_eligible", PERIOD)
-    ) == [
-        False,
-        False,
-    ]
 
     # 2 (P2 #1). Delaware assistance_unit_size respects named-branch overrides and abolition of individual_countable_income.
     de_base = Simulation(
@@ -2652,147 +2432,6 @@ def test_batch3_round20_regressions():
         tx_b.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(3_000.0, abs=0.01)
     assert not bool(tx_b.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    # 5 (P2 #4). Idaho shared CP respects direct medicaid_ltss_assistance_unit_size=1.
-    id_direct_au = Simulation(
-        situation={
-            "people": {
-                "s1": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_assistance_unit_size": {PERIOD: 1},
-                    "id_medicaid_ltss_applying_in_separation_month": {PERIOD: False},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 0},
-                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 5_000},
-                },
-                "s2": {
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_assistance_unit_size": {PERIOD: 1},
-                    "id_medicaid_ltss_applying_in_separation_month": {PERIOD: False},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 5_000},
-                    "medicaid_ltss_community_spouse_countable_income": {PERIOD: 0},
-                },
-            },
-            "marital_units": {"m": {"members": ["s1", "s2"]}},
-            "households": {"h": {"members": ["s1", "s2"], "state_code": {YEAR: "ID"}}},
-        }
-    )
-    np.testing.assert_allclose(
-        id_direct_au.calculate("medicaid_ltss_individual_countable_income", PERIOD),
-        [2_500.0, 2_500.0],
-        atol=0.01,
-    )
-    assert list(id_direct_au.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
-        True,
-        True,
-    ]
-
-    # 6 (P2 #5). June-only spouse income (ID), rational home share (TX), and exempt QIT deposit (GA) do not carry into July.
-    id_cs_carry = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_has_community_spouse": {
-                        "2026-06": True,
-                        PERIOD: True,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 4_000,
-                        PERIOD: 4_000,
-                    },
-                    "medicaid_ltss_community_spouse_countable_income": {"2026-06": 0},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "ID"}}},
-        }
-    )
-    assert bool(id_cs_carry.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0])
-    assert not bool(
-        id_cs_carry.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
-    )
-
-    tx_share_carry = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_home_market_value": {
-                        "2026-06": 900_000,
-                        PERIOD: 900_000,
-                    },
-                    "medicaid_ltss_home_ownership_share_numerator": {"2026-06": 1},
-                    "medicaid_ltss_home_ownership_share_denominator": {"2026-06": 2},
-                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "TX"}}},
-        }
-    )
-    assert bool(
-        tx_share_carry.calculate("medicaid_ltss_home_equity_eligible", "2026-06")[0]
-    )
-    assert not bool(
-        tx_share_carry.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
-    )
-
-    ga_exempt_carry = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "medicaid_ltss_setting": {
-                        "2026-06": "INSTITUTIONAL",
-                        PERIOD: "INSTITUTIONAL",
-                    },
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_waiver": {"2026-06": "NONE", PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {
-                        "2026-06": 1,
-                        PERIOD: 1,
-                    },
-                    "medicaid_ltss_reported_gross_unearned_income": {
-                        "2026-06": 3_100,
-                        PERIOD: 3_100,
-                    },
-                    "medicaid_ltss_unearned_income_deposited_to_qit": {
-                        "2026-06": 200,
-                        PERIOD: 200,
-                    },
-                    "medicaid_ltss_va_aid_and_attendance_income": {"2026-06": 200},
-                    "medicaid_ltss_exempt_unearned_income_deposited_to_qit": {
-                        "2026-06": 200
-                    },
-                }
-            },
-            "marital_units": {"m": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "state_code": {YEAR: "GA"}}},
-        }
-    )
-    assert bool(
-        ga_exempt_carry.calculate("is_medicaid_ltss_income_eligible", "2026-06")[0]
-    )
-    assert bool(
-        ga_exempt_carry.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
-    )
 
 
 def test_batch3_round21_regressions():
@@ -3046,6 +2685,13 @@ def test_batch3_round22_regressions():
 
             self.update_variable(medicaid_ltss_individual_countable_income)
 
+    class DefinedForGroupSilReform(Reform):
+        def apply(self):
+            class medicaid_ltss_special_income_limit(BaseSil):
+                defined_for = "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility"
+
+            self.update_variable(medicaid_ltss_special_income_limit)
+
     mixed_meta_sit = {
         "people": {
             "de1": {
@@ -3089,6 +2735,7 @@ def test_batch3_round22_regressions():
         DefaultValueOnlyReform,
         DefaultValueBothReform,
         DefinedForMatchingIDReform,
+        DefinedForGroupSilReform,
     ):
         sim = Simulation(reform=ref_cls, situation=mixed_meta_sit)
         assert list(sim.calculate("medicaid_ltss_assistance_unit_size", PERIOD)) == [
@@ -3096,7 +2743,13 @@ def test_batch3_round22_regressions():
             1,
             1,
         ]
-        assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[2])
+        if ref_cls is DefinedForGroupSilReform:
+            # ID person is not in a same-facility marital unit, so SIL evaluates to default 0.0 -> $2,500 fails.
+            assert not bool(
+                sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[2]
+            )
+        else:
+            assert bool(sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[2])
 
     # 2 (P2 #5). Delaware inline cent recovery matches medicaid_ltss_individual_countable_income
     # above $131,072 ($140,000.03125 earned, $20.01 unearned, $134,965.046875 IRWE) solo vs mixed ID+DE.
