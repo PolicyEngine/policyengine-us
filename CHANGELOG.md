@@ -1,3 +1,10 @@
+## [2.166.3] - 2026-12-04
+
+### Fixed
+
+- Limited the federal qualified passenger vehicle loan interest deduction to tax years 2025 through 2028 so each tax unit receives zero outside that window.
+
+
 ## [2.166.2] - 2026-12-04
 
 ### Fixed
