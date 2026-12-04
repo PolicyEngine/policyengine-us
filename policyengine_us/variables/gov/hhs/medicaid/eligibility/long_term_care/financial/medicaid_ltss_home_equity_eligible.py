@@ -35,9 +35,18 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "unmodeled), Tennessee (Tenn. Comp. R. & Regs. "
         "1200-13-20-.06(3)(c); acute-care Institutional Medicaid Hospital "
         "inpatients under TennCare Policy 115.015 receive no LTSS and are "
-        "exempt from the 42 USC 1396p(f)(1)(A) home-equity bar), and New "
-        "Mexico (N.M. Admin. Code "
-        "§§ 8.281.500.13(E)-(F) and 8.200.510.15) apply the "
+        "exempt from the 42 USC 1396p(f)(1)(A) home-equity bar), New "
+        "Mexico (N.M. Admin. Code §§ 8.281.500.13(E)-(F) and "
+        "8.200.510.15), South Dakota (S.D. Admin. R. 67:46:05:15, "
+        "$752,000 effective July 1, 2026 under 52 SDR 125 and 42 USC "
+        "1396p(f) CPI-indexed federal floor from January 1, 2026; "
+        "pre-January 1, 2006 grandfathering unmodeled), Alaska (42 USC "
+        "1396p(f) CPI-indexed $752,000 federal floor governing over "
+        "unindexed $500,000 text in 7 AAC 100.502(a)(3)), and "
+        "Mississippi (23 Miss. Admin. Code Pt. 103, R. 4.22, inapplicable "
+        "to acute-care long-term hospitalization under Pt. 105, R. "
+        "6.3(A)(2) and 42 USC 1396p(f) when "
+        "medicaid_ltss_is_hospital_inpatient is true) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Pre-2006/2007 continuous-eligibility grandfathering "
@@ -108,6 +117,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:05:15",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
+        "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-4.22",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -303,10 +316,16 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # 42 USC 1396p(f)(1)(A) & CMS DRA enclosure (p. 23) limit the
         # substantial home-equity payment bar to nursing-facility and other
         # long-term care services; acute-only hospital stays in Indiana,
-        # Tennessee (TennCare Policy 115.015), and New Mexico (8.281.400.10
-        # NMAC) provide no LTSS and are exempt from § 1396p(f).
+        # Tennessee (TennCare Policy 115.015), New Mexico (8.281.400.10
+        # NMAC), South Dakota (State Plan Attachment 2.6-A Supplement 17),
+        # and Mississippi (23 Miss. Admin. Code Pt. 105, R. 6.3(A)(2))
+        # provide no LTSS and are exempt from § 1396p(f).
         acute_hospital_only_exempt = (
-            (state == states.IN) | (state == states.TN) | (state == states.NM)
+            (state == states.IN)
+            | (state == states.TN)
+            | (state == states.NM)
+            | (state == states.SD)
+            | (state == states.MS)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         exception = (
             (

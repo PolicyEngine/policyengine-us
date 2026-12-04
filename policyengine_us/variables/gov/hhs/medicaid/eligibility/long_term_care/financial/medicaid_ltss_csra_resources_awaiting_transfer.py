@@ -42,7 +42,15 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "Comp. R. & Regs. 1200-13-20-.08(5)(n)5.(i) (formerly (m)5.(i)) "
         "and TennCare Resource Assessment Policy p. 5; and New Mexico's "
         "transfer window through the first periodic review (12 months) "
-        "under N.M. Admin. Code § 8.281.500.15(B)(5). Callers must supply "
+        "under N.M. Admin. Code § 8.281.500.15(B)(5); South Dakota's "
+        "transfer window until the next regularly scheduled "
+        "redetermination (which may occur before an annual review) under "
+        "S.D. Admin. R. 67:46:07:08; Alaska's transfer window until the "
+        "date of the first redetermination under 7 AAC 100.506(c); and "
+        "Mississippi's 90-day transfer period after written notice under "
+        "23 Miss. Admin. Code Pt. 105, R. 7.2(D)(3) (subject to federal "
+        "42 USC 1396r-5(f)(1) post-eligibility transfer protections; see "
+        "us-ms:medicaid-ltss-hospital-pre-determination-transfer). Callers must supply "
         "the state-determined protected amount; the screen caps this input "
         "at the modeled CSRA and does not independently adjudicate those "
         "state timing, written-intent, or community-spouse offset rules. "
@@ -70,4 +78,11 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
         "https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=5",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:07:08",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24",
     )
+
+    def formula(person, period, parameters):
+        # Reset monthly so an expired transfer-window allowance never carries into later months.
+        return 0

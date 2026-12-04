@@ -1137,3 +1137,77 @@
       h_nm: {members: [nm_pass, nm_fail, nm_grandfathered_pre_march_2018_passes, nm_grandfathered_over_858k_fails, nm_acute_hospital_exempt_passes], state_code: {2026: NM}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, true, true, false, true, true, false, true, false, true]
+
+- name: Case 21, South Dakota, Alaska (federal $752,000 floor overriding unindexed $500,000), and Mississippi (including long-term hospitalization exemption) home-equity limits.
+  period: 2026-07
+  input:
+    people:
+      sd_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      sd_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      sd_fractional_share_exact_passes:
+        # 4/5 (80%) of $940,000 = exact $752,000 -> passes via exact rational share inputs.
+        medicaid_ltss_home_market_value: 940_000
+        medicaid_ltss_home_ownership_share_numerator: 4
+        medicaid_ltss_home_ownership_share_denominator: 5
+      ak_pass_federal_floor:
+        # 42 USC 1396p(f) $752,000 floor overrides unindexed $500,000 in 7 AAC 100.502(a)(3).
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ak_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      ms_hospital_exempt_pass:
+        # 23 Miss. Admin. Code Pt. 105, R. 6.3(A)(2) & 42 USC 1396p(f): home-equity
+        # bar does not apply to acute-care long-term hospitalization.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
+    marital_units:
+      m1: {members: [sd_pass]}
+      m2: {members: [sd_fail]}
+      m2b: {members: [sd_fractional_share_exact_passes]}
+      m3: {members: [ak_pass_federal_floor]}
+      m4: {members: [ak_fail]}
+      m5: {members: [ms_nf_pass]}
+      m6: {members: [ms_nf_fail]}
+      m7: {members: [ms_hospital_exempt_pass]}
+    households:
+      h_sd: {members: [sd_pass, sd_fail, sd_fractional_share_exact_passes], state_code: {2026: SD}}
+      h_ak: {members: [ak_pass_federal_floor, ak_fail], state_code: {2026: AK}}
+      h_ms: {members: [ms_nf_pass, ms_nf_fail, ms_hospital_exempt_pass], state_code: {2026: MS}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, false, true]
+
+- name: Case 22, South Dakota June 2026 federal $752,000 home-equity floor overrides archived $730,000 rule prior to 52 SDR 125.
+  period: 2026-06
+  input:
+    people:
+      sd_june_752k_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      sd_june_752001_fails:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      sd_acute_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & SD State Plan Supplement 17: acute-only hospital care is exempt from home-equity bar.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [sd_june_752k_passes]}
+      m2: {members: [sd_june_752001_fails]}
+      m3: {members: [sd_acute_hospital_exempt_passes]}
+    households:
+      h_sd: {members: [sd_june_752k_passes, sd_june_752001_fails, sd_acute_hospital_exempt_passes], state_code: {2026: SD}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true]

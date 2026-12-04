@@ -1,0 +1,320 @@
+Source: https://sdlegislature.gov/Rules/Administrative/67:46:04:14 ; https://sdlegislature.gov/Rules/Administrative/67:46:05:15 ; https://sdlegislature.gov/Rules/Administrative/67:46:07:12 ; https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-04-03 ; https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-05-30 ; https://sdlegislature.gov/api/Rules/Archived/15109.pdf ; https://sdlegislature.gov/api/Rules/Archived/15110.pdf ; https://mylrc.sdlegislature.gov/api/Documents/Register/306924.pdf
+Extracted: Official South Dakota Legislature Rules API (sdlegislature.gov/api/Rules/) and Cornell LII text extraction on 2026-12-03
+
+=== S.D. Admin. R. 67:46:04:14 (300% SSI Special Income Limit) ===
+URL: https://sdlegislature.gov/Rules/Administrative/67:46:04:14
+
+67:46:04:14 . Ineligibility when income exceeds three hundred percent of maximum supplemental security income standard. An individual who is in a medical or nursing facility or is participating in a home and community-based waiver program is ineligible to receive assistance under this article when the individual's monthly income exceeds three hundred percent of the maximum supplemental security income standard benefit amount. Source: Transferred from § 67:46:04:13 , 20 SDR 92, effective December 21, 1993; 41 SDR 193, effective December 3, 2014 ; 49 SDR 125, effective July 3, 2023 . General Authority: SDCL 28-6-1 . Law Implemented: SDCL 28-6-1 . Cross-References: Long-term care residency requirement and beginning of eligibility, § 67:46:03:03 . Department to refer certain individuals to Social Security Administration to apply for supplemental security income, subdivision 67:46:04:13 (2). Medicaid income trust, § 67:46:05:33.01 .
+
+=== S.D. Admin. R. 67:46:05:15 (Home Property Exclusion — $752,000 eff. 7/1/2026) ===
+URL: https://sdlegislature.gov/Rules/Administrative/67:46:05:15
+
+67:46:05:15 . Home property exclusion. An individual's home property is excluded from assets if the individual's eligibility for long-term care assistance is based on an application that was received by the department before January 1, 2006, and so long as the property continues to be the individual's principal place of residence or continues to be occupied by and is the primary residence of the individual's spouse, child, stepchild, grandchild, parent, stepparent, grandparent, aunt, uncle, niece, nephew, brother, sister, stepbrother, stepsister, half - brother, half - sister, cousin , or in-law , who is dependent on the individual . The value of the individual's ownership interest in a jointly owned home is excluded from assets for as long as a sale of the property would cause undue hardship to a co-owner , due to loss of housing. To show an undue hardship , the individual must provide clear and convincing evidence that the co-owner uses the property as the co-owner's principal place of residence , would have to move if the property were sold , and has no other readily available housing. If an individual's eligibility for long-term care assistance is based on an application that was received by the department after December 31, 20 23 , the individual's home property interest , up to an equity value of seven hundred fifty-two thousand dollars, is excluded from the individual's assets if it continues to be the individual's principal place of residence. If the equity interest in the home is greater than the amount specified, the individual is ineligible for long-term care medical assistance , regardless of whether the individual is anticipated to return to the home to live. The equity limit contained in this section does not apply if the individual's spouse , or child who is under age twenty-one, is blind or permanently and totally disabled and is lawfully residing in the home. Nothing in this rule prevents the individual from using a reverse mortgage or home equity loan to reduce the total equity interest in the home. Source: 2 SDR 74, effective May 13, 1976; 4 SDR 10, effective August 28, 1977; 5 SDR 109, effective July 1, 1979; 7 SDR 23, effective September 18, 1980; 7 SDR 66, 7 SDR 89, effective July 1, 1981; 8 SDR 170, effective June 21, 1982; transferred from § 67:16:20:05, effective August 23, 1992; 33 SDR 44, effective August 31, 2006; 41 SDR 93, effective December 3, 2014; 41 SDR 218, effective June 30, 2015; 44 SDR 94, effective December 4, 2017; 47 SDR 24, effective September 10, 2020 ; 47 SDR 138, effective July 1, 2021; 48 SDR 131, effective July 4, 2022; 49 SDR 125, effective July 3, 2023; 51 SDR 3, effective July 1, 2024; 51 SDR 140, effective June 30, 2025; 52 SDR 125, effective July 1, 2026 . General Authority: SDCL 28-6-1 , 28-6-18 . Law Implemented: SDCL 28-6-1 (4)(6), 28-6-1 7 . Cross-References: Disqualification for long-term care assistance for individuals with substantial home equity , 42 U.S.C. § 1396p(f). Period of ineligibility waived under certain circumstances, § 67:46:05:10 .
+
+=== S.D. Admin. R. 67:46:07:12 (Community Spouse MMMNA — $4,066.50 cap eff. 7/1/2026) ===
+URL: https://sdlegislature.gov/Rules/Administrative/67:46:07:12
+
+67:46:07:12 . Computation of community spouse's maintenance allowance and excess shelter allowance. The community spouse's monthly minimum maintenance allowance is one hundred fifty percent of the federal poverty income level , established in accordance with § 67:11:01:03 , for two persons , divided by twelve . The excess shelter allowance is determined by subtracting thirty percent of the minimum maintenance allowance from the community spouse's shelter costs. Shelter costs include rent or mortgage costs, trailer parking space fees, taxes and insurance on the premises, and condominium or cooperative maintenance charges for the couple's principal residence. Shelter costs also include the applicable supplemental nutrition assistance program utility allowance pursuant to § 67:13:01:02 , 67:13:01:05 , or 67:13:01:06 . Rent, mortgage, taxes, insurance, and condominium and cooperative maintenance charges paid less frequently than monthly are prorated. The combined spousal allowances may not exceed four thousand sixty-six dollars and fifty cents, unless a greater allowance is provided for under a court order of support , or if , through the fair hearing process , it is determined that a greater need exists because of circumstances resulting in financial duress. These allowances are not permissible if the institutionalized spouse does not make the income available to the community spouse. Source: 16 SDR 203, effective May 27, 1990 and July 1, 1990; transferred from § 67:16:32:12, effective August 23, 1992; 19 SDR 141, effective March 25, 1993; 20 SDR 92, effective December 21, 1993; 20 SDR 170, effective April 21, 1994; 21 SDR 162, effective March 23, 1995; 31 SDR 107, effective February 1, 2005; 33 SDR 124, effective January 2, 2007; 34 SDR 271, effective April 17, 2007; 35 SDR 234, effective April 1, 2009; 41 SDR 7, effective July 29, 2014; 41 SDR 93, effective December 3, 2014; 41 SDR 218, effective June 30, 2015; 44 SDR 94, effective December 4, 2017; 47 SDR 24, effective September 10, 2020 ; 47 SDR 138, effective July 1, 2021; 48 SDR 131, effective July 4, 2022; 49 SDR 125, effective July 3, 2023; 51 SDR 3, effective June 30, 2024; 51 SDR 140, effective June 30, 2025; 52 SDR 125, effective July 1, 2026 . General Authority: SDCL 28-6-1 , 28-6-18 . Law Implemented: SDCL 28-6-1 (4)(6) , 28-6-1 7, 28-6-18 (6) .
+
+=== S.D. Admin. R. 67:46:05:30 (Resource Limit) ===
+The resource limit, including both liquid and nonliquid
+resources, for long-term care assistance is $2,000 for an individual and $3,000
+for an individual with a spouse if both spouses begin receiving long-term care
+services in the same month.
+Notes
+S.D. Admin. R.
+67:46:05:30
+2 SDR 74,
+effective 5/13/1976; 4 SDR 10,
+effective 8/28/1977; 7 SDR 23,
+effective 9/18/1980; 7 SDR 66, 7
+SDR 89, effective 7/1/1981; 9 SDR
+133, effective 4/27/1983; 12 SDR
+153, effective 3/23/1986; 13 SDR
+145, effective 4/12/1987; 14 SDR
+87, effective 12/27/1987;
+transferred from § 67:16:20:16, effective 8/23/1992; 30 SDR 193, effective
+6/13/2004;
+41
+SDR 93, effective
+12/3/2014.
+General Authority: SDCL 28-6-1.
+Law Implemented: SDCL
+28-6-1.
+Limitation on resources,
+20 C.F.R. §
+416.1205.
+
+=== S.D. Admin. R. 67:46:04:03 (Items Not Considered Income) ===
+The following are not considered income when determining
+eligibility for long-term care or medical assistance:
+(1)
+Third-party payments to medical
+providers;
+(2)
+County welfare
+payments to medical providers;
+(3)
+Money paid by a school district for educational purposes;
+(4)
+Income tax or sales tax
+refunds;
+(5)
+Unearned irregular
+income from all sources which totals $20 or less per month;
+(6)
+The following payments from the Veterans'
+Administration:
+(a)
+The $90 reduced pension
+benefit for single veterans or surviving spouses of veterans in nursing
+facilities who are Medicaid recipients;
+(b)
+Aid and attendance allowance;
+(c)
+The clothing allowance for veterans with
+a service-connected disability for which the veteran uses a prosthetic or
+orthopedic appliance;
+(d)
+Educational assistance;
+(e)
+A
+payment adjustment for unusual medical expenses; and
+(f)
+A payment to a Vietnam veteran's child
+who has spina bifida;
+(7)
+Life insurance dividends;
+(8)
+A benefit received under the provisions
+of the Older Americans Act of 1965, except wages or salary;
+(9)
+A payment to a volunteer under the
+National and Community Service Trust Act of 1993, such as from SCORE,
+AmeriCorp-VISTA, RSVP, senior companion program, or the foster grandparent
+program;
+(10)
+A payment received
+pursuant to the Agent Orange product liability settlement;
+(11)
+A gift from a tax-exempt organization to
+a minor child who has a life-threatening condition;
+(12)
+A hemophilia settlement fund
+payment;
+(13)
+Income of an SSI
+recipient that is used toward an SSI approved plan for achieving
+self-support;
+(14)
+Income provided
+to victims of a presidentially-declared disaster from federal programs and
+agencies, joint federal and state programs, state or local government programs,
+or private organizations; and
+(15)
+Income placed in a trust under the provisions of §
+67:46:05:32
+.03.
+Except for interest earned on unspent payments received under
+subsection (13) or (14), interest earned on unspent income from the above
+excluded income sources is countable income when determining eligibility for
+long-term care or medical assistance.
+Notes
+S.D. Admin. R.
+67:46:04:03
+8 SDR 170, effective
+6/21/1982
+; 9 SDR 133, effective
+4/27/1983
+; 14 SDR 87, effective
+12/27/1987
+; transferred from
+General Authority:
+SDCL 28-6-1.
+Law Implemented:
+SDCL
+28-6-1.
+Definitions, §
+67:46:04:02
+.
+Earned income,
+20 C.F.R. §
+416.1110
+.
+When we count unearned income,
+20 C.F.R. §
+416.1123 (b)(3)
+.
+Unearned income we do not count,
+20 C.F.R. §
+416.1124 (c)
+.
+Limited, improved pension for certain veterans receiving
+Medicaid-covered nursing home care,
+38 U.S.C. §
+5503
+.
+Aid and attendance compensation for service connected
+disability or death, 38
+U.S.C. §
+1114
+.
+Clothing allowance,
+38 U.S.C. §
+1162
+.
+Dependency compensation for unusual medical expenses,
+38 U.S.C §
+1315
+.
+Children of Vietnam veterans born with spina bifida,
+38 U.S.C. §
+1805
+.
+Exclusion of payments received pursuant to the Agent Orange
+product liability settlement,
+Pub. L. No.
+101-201
+.
+
+=== Archived S.D. Admin. R. 67:46:05:15 (prior to July 1, 2026 — $730,000 home equity) ===
+67:46:05:15. Home property exclusion. If an individual's eligibility for long-term care
+assistance is based on an application that was received by the department before January 1, 2006,
+the individual's home property is excluded from assets, if the property continues to be the
+individual's principal place of residence or continues to be occupied by and is the primary
+residence of the individual's spouse, child, stepchild, grandchild, parent, stepparent, grandparent,
+aunt, uncle, niece, nephew, brother, sister, stepbrother, stepsister, half-brother, half-sister, cousin,
+or in-law, who is dependent on the individual.
+The value of the individual's ownership interest in a jointly owned home is an excluded
+resource for as long as a sale of the property would cause undue hardship, due to loss of housing,
+to a co-owner. To show an undue hardship, the individual must provide clear and convincing
+evidence that the co-owner uses the property as the co-owner's principal place of residence,
+would have to move if the property were sold, and has no other readily available housing.
+If an individual's eligibility for long-term care assistance is based on an application that
+was received by the department after December 31, 2023, the individual's home property interest,
+up to an equity value of seven hundred thirty thousand dollars, is excluded from the individual's
+assets if it continues to be the individual's principal place of residence.
+If the equity interest in the home is greater than the amount specified, the individual is
+ineligible for long-term care medical assistance, regardless of whether the individual will be
+returning to the home to live.
+The equity limit contained in this section does not apply if the individual's spouse, or child
+who is under age twenty-one, is blind or permanently and totally disabled and is lawfully
+residing in the home.
+Nothing in this rule prevents the individual from using a reverse mortgage or home equity
+loan to reduce the total equity interest in the home.
+Source: 2 SDR 74, effective May 13, 1976; 4 SDR 10, effective August 28, 1977; 5 SDR
+109, effective July 1, 1979; 7 SDR 23, effective September 18, 1980; 7 SDR 66, 7 SDR 89,
+effective July 1, 1981; 8 SDR 170, effective June 21, 1982; transferred from § 67:16:20:05,
+effective August 23, 1992; 33 SDR 44, effective August 31, 2006; 41 SDR 93, effective
+December 3, 2014; 41 SDR 218, effective June 30, 2015; 44 SDR 94, effective December 4,
+2017; 47 SDR 24, effective September 10, 2020; 47 SDR 138, effective July 1, 2021; 48 SDR
+131, effective July 4, 2022; 49 SDR 125, effective July 3, 2023; 51 SDR 3, effective July 1,
+2024; 51 SDR 140, effective June 30, 2025.
+General Authority: SDCL 28-6-18.
+Law Implemented: SDCL 28-6-17.
+Cross-References:
+Disqualification for long-term care assistance for individuals with substantial home equity,
+42 U.S.C. § 1396p(f).
+Period of ineligibility waived under certain circumstances, § 67:46:05:10.
+
+=== Archived S.D. Admin. R. 67:46:07:12 (prior to July 1, 2026 — $3,948 MMMNA cap) ===
+67:46:07:12. Computation of community spouse's maintenance allowance and excess
+shelter allowance. The community spouse's monthly minimum maintenance allowance is one
+hundred fifty percent of the federal poverty income level, established in accordance with
+§ 67:11:01:03, for two persons, divided by twelve.
+The excess shelter allowance is determined by subtracting thirty percent of the minimum
+maintenance allowance from the community spouse's shelter costs. Shelter costs include rent or
+mortgage costs, trailer parking space fees, taxes and insurance on the premises, and
+condominium or cooperative maintenance charges for the couple's principal residence. Shelter
+costs also include the applicable supplemental nutrition assistance program utility allowance
+pursuant to § 67:13:01:02, 67:13:01:05, or 67:13:01:06.
+Rent, mortgage, taxes, insurance, and condominium and cooperative maintenance charges
+paid less frequently than monthly are prorated.
+The combined spousal allowances may not exceed three thousand nine hundred forty-eight
+dollars, unless a greater allowance is provided for under a court order of support, or if, through
+the fair hearing process, it is determined that a greater amount of need exists because of
+circumstances resulting in financial duress.
+These allowances are not permissible if the institutionalized spouse does not make the
+income available to the community spouse.
+Source: 16 SDR 203, effective May 27, 1990 and July 1, 1990; transferred from
+§ 67:16:32:12, effective August 23, 1992; 19 SDR 141, effective March 25, 1993; 20 SDR 92,
+effective December 21, 1993; 20 SDR 170, effective April 21, 1994; 21 SDR 162, effective
+March 23, 1995; 31 SDR 107, effective February 1, 2005; 33 SDR 124, effective January 2,
+2007; 34 SDR 271, effective April 17, 2007; 35 SDR 234, effective April 1, 2009; 41 SDR 7,
+effective July 29, 2014; 41 SDR 93, effective December 3, 2014; 41 SDR 218, effective June 30,
+2015; 44 SDR 94, effective December 4, 2017; 47 SDR 24, effective September 10, 2020; 47
+SDR 138, effective July 1, 2021; 48 SDR 131, effective July 4, 2022; 49 SDR 125, effective July
+3, 2023; 51 SDR 3, effective June 30, 2024; 51 SDR 140, effective June 30, 2025.
+General Authority: SDCL 28-6-1, 28-6-18.
+Law Implemented: SDCL 28-6-1, 28-6-17, 28-6-18.
+
+=== 52 SDR 125 (eff. July 1, 2026) ===
+SOUTH DAKOTA
+REGISTER
+Published weekly by the Legislative Research Council
+Volume 52
+
+Monday, 8:00 a.m., June 15, 2026
+
+FILINGS WITH THE OFFICE OF THE SECRETARY OF STATE
+Final Administrative Rules
+SOUTH DAKOTA COMMISSION ON GAMING (DEPARTMENT OF REVENUE): 20:18:16:15.25.
+History/Notice: 52 SDR 54, November 17, 2025
+Hearing: December 16, 2025
+Filed: June 9, 2026
+Effective: June 29, 2026
+DEPARTMENT OF GAME, FISH AND PARKS: 41:06:26:01.
+History/Notice: 52 SDR 97, April 20, 2026
+Hearing: May 7, 2026
+Filed: June 9, 2026
+Effective: June 29, 2026
+SOUTH DAKOTA DIVISION OF INSURANCE (DEPARTMENT OF LABOR AND REGULATION): 20:06:12:07; 20:06:13
+Appendix D; 20:06:19:04; 20:06:25:01, 20:06:25:01.01, 20:06:25:01.02, 20:06:25:02; 20:06:26:01; 20:06:36:01;
+20:06:59:01.
+History/Notice: 52 SDR 103, May 4, 2026
+Hearing: May 19, 2026
+Filed: June 11, 2026
+Effective: July 1, 2026
+SOUTH DAKOTA BOARD OF ACCOUNTANCY (DEPARTMENT OF LABOR AND REGULATION): 20:75:02:04; 20:75:03:04,
+20:75:03:12, 20:75:03:15.
+History/Notice: 52 SDR 94, April 13, 2026
+Hearing: April 30, 2026
+Filed: June 11, 2026
+Effective: July 1, 2026
+DEPARTMENT OF SOCIAL SERVICES: 67:10:05:03, 67:10:05:05; 67:46:04:13; 67:46:05:15; 67:46:07:12.
+History/Notice: 52 SDR 100, April 27, 2026
+Hearing: May 15, 2026
+Filed: June 11, 2026
+Effective: July 1, 2026
+
+125
+
+
+South Dakota Register
+
+Volume 52
+
+June 15, 2026
+
+DEPARTMENT OF SOCIAL SERVICES: 67:16:01:25, 67:16:01:26, 67:16:01:27, 67:16:01:29; 67:16:02:16.01, 67:16:02:17;
+67:16:03:01, 67:16:03:06, 67:16:03:06.01, 67:16:03:06.02, 67:16:03:06.03, 67:16:04:06.04, 67:16:03:06.06,
+67:16:03:06.08, 67:16:03:06.10, 67:16:03:06.11, 67:16:03:06.12, 67:16:03:06.13, 67:16:03:06.14, 67:16:03:06.15,
+67:16:03:06.16, 67:16:03:06.17, 67:16:03:06.18, 67:16:03:07.01, 67:16:03:11, 67:16:03:14, 67:16:03:14.02; 67:16:05:09;
+67:16:07:08; 67:16:09:08; 67:16:11:17, 67:16:11:19.02; 67:16:13:09; 67:16:16:06; 67:16:25:10; 67:16:28:10; 67:16:29:09,
+67:16:29:11; 67:16:35:06; 67:16:40:01, 67:16:40:02, 67:16:40:03, 67:16:40:04, 67:16:40:05, 67:16:40:06, 67:16:40:07,
+67:16:40:08, 67:16:40:09, 67:16:40:09.01, 67:16:40:10, 67:16:40:11, 67:16:40:12, 67:16:40:13, 67:16:40:14, 67:16:40:15,
+67:16:40:16, 67:16:40:16.01, 67:16:40:17, 67:16:40:18, 67:16:40:19, 67:16:40:20; 67:16:41:05, 67:16:41:13; 67:16:43:08,
+67:16:43:09; 67:16:44:10; 67:16:48:13; 67:45:02:12; 67:54:09:18, 67:54:09:19; 67:61:01:01; 67:62:01:01.
+History/Notice: 52 SDR 100, April 27, 2026
+Hearing: May 15, 2026
+Filed: June 11, 2026
+Effective: July 1
+
+=== S.D. Admin. R. 67:46:07:02 (Assessment of Community Spouse's Share of Resources) ===
+URL: https://sdlegislature.gov/api/Rules/Archived/576.pdf#page=1
+
+67:46:07:02. Assessment of community spouse's share of resources. The department shall assess a couple's combined countable resources to determine the community spouse's share if all of the following occur:
+(1) An application for long-term care assistance has been made or an institutionalized spouse, the community spouse, or the couple's authorized representative has requested the assessment;
+(2) The institutionalized spouse was admitted to a hospital, nursing home, or intermediate care facility or began receiving home and community based waivered services after September 29, 1989, and is expected to remain in the facility or continue receiving home and community-based waivered services for at least 30 consecutive days; and
+(3) The institutionalized spouse has a community spouse.
+The department shall reassess the couple's resources if the institutionalized spouse has a break in institutional care of at least 30 consecutive days and if subdivisions (1), (2), and (3) of this section occur.

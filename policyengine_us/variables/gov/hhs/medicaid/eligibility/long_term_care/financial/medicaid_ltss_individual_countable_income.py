@@ -107,7 +107,21 @@ class medicaid_ltss_individual_countable_income(Variable):
         "deposits whenever lower than name-on-the-check attribution, and "
         "tests the post-attribution gross total against the 300% SSI FFP "
         "ceiling without section 1382a(b) disregards per 42 USC "
-        "1396b(f)(4)(C), 42 CFR 435.1005, and Supplement 8a."
+        "1396b(f)(4)(C), 42 CFR 435.1005, and Supplement 8a. "
+        "South Dakota (S.D. Admin. R. 67:46:04:03(6)(a),(b),(e) and "
+        "67:46:04:14), Alaska (Alaska Stat. § 47.07.020(b)(6); 7 AAC "
+        "100.502(a)(4)), and Mississippi (23 Miss. Admin. Code Pt. 105, "
+        "R. 7.4) follow federal 42 USC 1396b(f)(4)(C) without SSI "
+        "disregards or state-level irregular-income/rounding overrides "
+        "above the 300% gross cap, excluding VA Aid and Attendance / "
+        "unreimbursed medical expense payments "
+        "(medicaid_ltss_va_aid_and_attendance_income) and federally "
+        "excluded Nazi persecution payments, reduced $90 VA nursing-"
+        "facility pensions, VA Ch. 18 allowances, and ANCSA Settlement "
+        "Trust distributions (medicaid_ltss_excluded_non_income), and "
+        "adding back countable QIT / Miller Trust distributions reported "
+        "in medicaid_ltss_qit_countable_distributions in South Dakota "
+        "(S.D. Admin. R. 67:46:05:33.01) and Alaska (7 AAC 100.606(c))."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -141,6 +155,10 @@ class medicaid_ltss_individual_countable_income(Variable):
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=176",
+        "https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-04-03",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -614,7 +632,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             "tx_medicaid_ltss_qit_opening_month_exclusion_applies", period
         )
         e_additional = where(e_opening_month, e_covered - e_covered_dep, 0.0)
-        hospital_no_qit = (state == states.TN) & person(
+        hospital_no_qit = ((state == states.TN) | (state == states.MS)) & person(
             "medicaid_ltss_is_hospital_inpatient", period
         )
         e_no_qit = (
@@ -745,7 +763,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | person("co_medicaid_ltss_income_trust_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
             | (
-                (state == states.TN)
+                ((state == states.TN) | (state == states.MS))
                 & person("medicaid_ltss_is_hospital_inpatient", period)
             )
             | (state == states.WA)
@@ -993,6 +1011,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.AZ)
         | (state == states.TN)
         | (state == states.NM)
+        | (state == states.SD)
+        | (state == states.AK)
+        | (state == states.MS)
     )
     va_aa_excluded = where(
         va_aa_state,
@@ -1018,6 +1039,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.AZ)
         | (state == states.TN)
         | (state == states.NM)
+        | (state == states.SD)
+        | (state == states.AK)
+        | (state == states.MS)
     )
     federal_non_income_excluded = where(
         federal_non_income_state,
@@ -1123,6 +1147,71 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     # 20 CFR 416.1123(b)(2), and approved SPA TN-21-0010 p. 124 (gross
     # income includes tax withholding; see
     # us-tn:medicaid-ltss-mandatory-withholding-above-federal-cap).
+    # Alaska (7 AAC 40.320(a)(7); 20 CFR 416.1123(b)(3); Alaska OAH
+    # Decision rec=7312) excludes ordinary and necessary expenses incurred
+    # in getting or receiving unearned income, strictly capped at the
+    # countable (post-QIT, post-exclusion) portion of the specific related
+    # unearned payment so expenses never offset unrelated income such as a
+    # pension (POMS SI 00830.100).
+    ak_collection_raw = _recover_cents(
+        max_(
+            person("ak_medicaid_ltss_unearned_income_collection_expenses", period),
+            0,
+        )
+    )
+    ak_related_payment_raw = _recover_cents(
+        max_(
+            person(
+                "ak_medicaid_ltss_unearned_income_subject_to_collection_expenses",
+                period,
+            ),
+            0,
+        )
+    )
+    ak_qit_unearned_excluded = np.maximum(
+        _recover_cents(max_(person("medicaid_ltss_gross_unearned_income", period), 0))
+        - unearned,
+        0.0,
+    )
+    ak_other_unearned_exclusions = (
+        ak_qit_unearned_excluded + va_aa_excluded + federal_non_income_excluded
+    )
+    ak_related_excluded_input = _recover_cents(
+        person(
+            "ak_medicaid_ltss_collection_expense_income_excluded_or_in_qit",
+            period,
+        )
+    )
+    ak_related_overlap = where(
+        ak_related_excluded_input >= 0.0,
+        ak_related_excluded_input,
+        ak_other_unearned_exclusions,
+    )
+    ak_countable_related_payment = np.maximum(
+        ak_related_payment_raw - ak_related_overlap, 0.0
+    )
+    ak_remaining_unearned = np.maximum(
+        unearned - va_aa_excluded - federal_non_income_excluded, 0.0
+    )
+    ak_collection_cap = np.minimum(ak_countable_related_payment, ak_remaining_unearned)
+    ak_collection_excluded = where(
+        state == states.AK,
+        np.minimum(ak_collection_raw, ak_collection_cap),
+        0.0,
+    )
+    # South Dakota (ARSD 67:46:05:33.01) and Alaska (7 AAC 100.606(c))
+    # count monthly QIT/Miller Trust distributions paid to or for the
+    # beneficiary as income independently of that month's trust deposits.
+    sd_ak_qit_distributions = where(
+        (state == states.SD) | (state == states.AK),
+        _recover_cents(
+            max_(
+                person("medicaid_ltss_qit_countable_distributions", period),
+                0,
+            )
+        ),
+        0.0,
+    )
     non_de_budget = (
         np.maximum(
             gross
@@ -1135,10 +1224,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             - in_ssi_excluded
             - federal_non_income_excluded
             - in_ltci_excluded
-            - az_interest_div_excluded,
+            - az_interest_div_excluded
+            - ak_collection_excluded,
             0.0,
         )
         + az_trust_distributions
+        + sd_ak_qit_distributions
     )
     # Community-property initial-eligibility income attribution (activates
     # only when spouse community income is explicitly supplied >= 0;
