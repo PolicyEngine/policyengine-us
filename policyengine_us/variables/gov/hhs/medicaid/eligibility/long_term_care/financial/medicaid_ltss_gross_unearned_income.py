@@ -276,7 +276,7 @@ class medicaid_ltss_gross_unearned_income(Variable):
                                 continue
                             for ax in ax_group:
                                 if isinstance(ax, dict) and ax.get("name") == var_name:
-                                    ax_p_raw = ax.get("period", raw_def)
+                                    ax_p_raw = ax.get("period") or raw_def
                                     try:
                                         ax_p = pe_periods.period(str(ax_p_raw))
                                     except Exception:

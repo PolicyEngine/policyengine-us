@@ -316,7 +316,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                                         isinstance(ax, dict)
                                         and ax.get("name") == var_name
                                     ):
-                                        ax_p_raw = ax.get("period", raw_def)
+                                        ax_p_raw = ax.get("period") or raw_def
                                         try:
                                             ax_p = pe_periods.period(str(ax_p_raw))
                                         except Exception:
@@ -569,7 +569,10 @@ class medicaid_ltss_couple_countable_income(Variable):
                                             ):
                                                 try:
                                                     ap = pe_periods.period(
-                                                        str(ax.get("period", raw_def_u))
+                                                        str(
+                                                            ax.get("period")
+                                                            or raw_def_u
+                                                        )
                                                     )
                                                 except Exception:
                                                     ap = None
