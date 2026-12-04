@@ -5851,8 +5851,8 @@
   input:
     people:
       pa_cap_6mo_fail:
-        # 62 P.S. § 442.1(c) & 42 CFR § 435.831(b): budget_months=9 is clamped to 6.
-        # Monthly balance = 3,470 - 20 - 3,000 = 450/mo -> 6 * 450 = 2,700 > 2,450 (MUST FAIL even with 3 zero-balance months after Dec).
+        # 62 P.S. § 442.1(c) & 42 CFR § 435.831(a)(1): budget_months=9 is clamped to 6.
+        # Monthly balance = 3,470 - 20 - 3,000 = 450/mo -> 6 * 450 = 2,700 > 2,450 (MUST FAIL even though Jan-Mar 2027 carry care costs against $0 income).
         is_ssi_aged_blind_disabled: {2026: true, 2027: true}
         medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
         medicaid_ltss_waiver: {2026-07: NONE}
@@ -5862,7 +5862,7 @@
         pa_medicaid_ltss_mno_budget_months: {2026-07: 9}
       pa_jan2026_retro_pass:
         # Retroactive offset=1 in 2026-01 evaluates 2025-12 without ParameterNotFoundError.
-        # 2-month window (Dec 2025 + Jan 2026): 3,400 - 20 - 3,000 = 380/mo -> 760 <= 816.67 -> pass.
+        # Shortened 2-month window (Dec 2025 + Jan 2026) with shortened_budget_permitted=true: 3,400 - 20 - 3,000 = 380/mo -> 760 <= 816.67 -> pass.
         is_ssi_aged_blind_disabled: {2025: true, 2026: true}
         medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
         medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
@@ -5871,6 +5871,7 @@
         medicaid_ltss_cost_of_care: {2025-12: 3_000, 2026-01: 3_000}
         pa_medicaid_ltss_mno_budget_start_offset: {2026-01: 1}
         pa_medicaid_ltss_mno_budget_months: {2026-01: 2}
+        pa_medicaid_ltss_mno_shortened_budget_permitted: {2026-01: true}
       pa_medicaid_rate_conflict_fail:
         # Conflict us-pa:medicaid-ltss-projected-cost-of-care-rate:
         # $5,000 gross unearned -> $4,980 SSI net; Medicaid reimbursement rate $4,400/mo leaves $580/mo ($3,480 > $2,450) -> FAIL (vs $9,000 private rate -> $0 -> PASS).
@@ -5891,4 +5892,55 @@
   output:
     is_medicaid_ltss_income_eligible:
       2026-01: [false, true, false]
+      2026-07: [false, false, false]
+
+- name: Case 80, Round-5 PA mandatory 6-month living-applicant budget (budget_months=1 fails without shortened_budget_permitted), PA Dec 2025 retro IRWE $120 exclusion, and VA ABD medically needy SSI student earned income exclusion (DMAS M1460.611 & 20 CFR § 416.1112(c)(3)).
+  input:
+    people:
+      pa_living_1mo_fail:
+        # 62 P.S. § 442.1(c) & 55 Pa. Code § 181.1(b): living applicant cannot shorten to 1 month -> 380 + 5*450 = 2,630 > 2,450 (fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_400, 2026-08: 3_470}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
+        pa_medicaid_ltss_mno_budget_months: {2026-07: 1}
+      pa_dec2025_irwe_pass:
+        # 6-month retro window starting Dec 2025 with $120 IRWE in Dec 2025: balance $2,445 <= $2,450 (pass).
+        age: {2025: 50, 2026: 50}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        medicaid_ltss_setting: {2025-12: INSTITUTIONAL, 2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2025-12: NONE, 2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2025-12: 1, 2026-01: 1}
+        medicaid_ltss_reported_gross_earned_income: {2025-12: 3_000}
+        medicaid_ltss_impairment_related_work_expenses: {2025-12: 120, 2026-01: 0}
+        medicaid_ltss_cost_of_care: {2025-12: 1_040}
+        pa_medicaid_ltss_mno_budget_start_offset: {2026-01: 1}
+        pa_medicaid_ltss_mno_budget_months: {2026-01: 6}
+      va_student_excl_pass:
+        # DMAS M1460.611 & 20 CFR § 416.1112(c)(3): 20yo disabled student excludes $1,000 Jan wages -> $2,000 - $20 - $1,600 = $380 <= $410.05 (pass).
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        va_medicaid_ltss_locality_group: {2026-01: GROUP_I}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 1_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 2_000}
+        medicaid_ltss_cost_of_care: {2026-01: 1_600}
+    marital_units:
+      m1: {members: [pa_living_1mo_fail]}
+      m2: {members: [pa_dec2025_irwe_pass]}
+      m3: {members: [va_student_excl_pass]}
+    households:
+      h_pa1: {members: [pa_living_1mo_fail], state_code: {2026: PA}}
+      h_pa2: {members: [pa_dec2025_irwe_pass], state_code: {2025: PA, 2026: PA}}
+      h_va: {members: [va_student_excl_pass], state_code: {2026: VA}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-01: [false, true, true]
       2026-07: [false, false, false]

@@ -153,50 +153,81 @@ class is_medicaid_ltss_income_eligible(Variable):
             <= p.wa.medically_needy.income_level
         )
         # Virginia (DMAS M1460.611, M1460.710; M00 Income Charts p. 20) and
-        # Pennsylvania (62 P.S. § 442.1; 55 Pa. Code §§ 181.11(c), 181.14,
-        # 181.131-.132; PA LTC Handbook 468.22 & 468 Appendix A) SSI-related
-        # ABD Medically Needy spenddown:
-        # - Apply SSI disregards ($20 general to eligible unearned then earned,
-        #   $65 + IRWE + 1/2 earned) to countable gross income (excluding VA
-        #   Aid & Attendance and federal excluded non-income from unearned; in
-        #   VA also excluding wholly state/local needs-based assistance per
-        #   DMAS M1460.611 & 20 CFR 416.1124(c)(2); in PA counting state/local
-        #   needs-based assistance in unearned while allowing the $20 general
-        #   disregard on it per 55 Pa. Code § 181.131(b)).
+        # Pennsylvania (62 P.S. § 442.1; 42 C.F.R. § 435.831(a)(1), (b)(2);
+        # 55 Pa. Code §§ 181.1(b), 181.11(c), 181.14, 181.131-.132; Approved PA
+        # State Plan Attachment 2.6-A p. 44; PA LTC Handbook 468.22 & 468
+        # Appendix A) SSI-related ABD Medically Needy spenddown:
+        # - Apply SSI disregards (student earned income exclusion under 20 CFR
+        #   § 416.1112(c)(3) in VA, $20 general to eligible unearned then
+        #   earned, $65 + IRWE + 1/2 earned) to countable gross income
+        #   (excluding VA Aid & Attendance, federal excluded non-income, and
+        #   wholly state/local needs-based assistance per 20 CFR § 416.1124(c)(2)
+        #   in both VA and PA).
         # - VA tests each monthly budget against the applicant's locality-group
         #   monthly limit (DMAS M1460.410, M1460.710).
-        # - PA tests the six-month prospective spenddown period
-        #   (period..period+5 months) against the six-month MNIL ($2,550).
+        # - PA tests the mandatory six-month spenddown period (or a shortened
+        #   period only when pa_medicaid_ltss_mno_shortened_budget_permitted is
+        #   True, e.g., death during the budget period per 62 P.S. § 442.1(c) &
+        #   55 Pa. Code § 181.1(b)) against the sum of monthly MNO limits
+        #   ($2,450 for 6 months in 2026 under PA State Plan Attachment 2.6-A).
         branch_name = getattr(person.simulation, "branch_name", "default")
 
         def _abd_mn_month_balance(target_period):
             ssi_ex = parameters(target_period).gov.ssa.ssi.income.exclusions
             st_t = person.household("state_code", target_period)
             st_vals = st_t.possible_values
-            rep_e = person("medicaid_ltss_reported_gross_earned_income", target_period)
+            dir_e = person("medicaid_ltss_gross_earned_income_override", target_period)
+            dir_e_res = person(
+                "medicaid_ltss_gross_earned_income_override_precision_residual",
+                target_period,
+            )
+            dir_u = person(
+                "medicaid_ltss_gross_unearned_income_override", target_period
+            )
+            dir_u_res = person(
+                "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                target_period,
+            )
             rep_e_res = person(
                 "medicaid_ltss_reported_gross_earned_income_precision_residual",
                 target_period,
-            )
-            rep_u = person(
-                "medicaid_ltss_reported_gross_unearned_income", target_period
             )
             rep_u_res = person(
                 "medicaid_ltss_reported_gross_unearned_income_precision_residual",
                 target_period,
             )
+            ge_h = (
+                person.get_holder("medicaid_ltss_gross_earned_income")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            gu_h = (
+                person.get_holder("medicaid_ltss_gross_unearned_income")
+                if getattr(person, "simulation", None) is not None
+                else None
+            )
+            has_direct_e = (dir_e >= 0) | (
+                ge_h is not None
+                and target_period in ge_h.get_input_periods(branch_name=branch_name)
+            )
+            has_direct_u = (dir_u >= 0) | (
+                gu_h is not None
+                and target_period in gu_h.get_input_periods(branch_name=branch_name)
+            )
+            eff_e_res = np.where(has_direct_e, dir_e_res, rep_e_res)
+            eff_u_res = np.where(has_direct_u, dir_u_res, rep_u_res)
             qit_e = person("medicaid_ltss_qit_adjusted_earned_income", target_period)
             qit_u = person("medicaid_ltss_qit_adjusted_unearned_income", target_period)
             # In VA and PA (no QIT), preserve float64 precision from reported or
             # directly supplied gross inputs above $131,072.
             mn_earned = np.where(
-                ((st_t == st_vals.VA) | (st_t == st_vals.PA)) & (rep_e_res != 0),
-                np.maximum(_with_residual64(qit_e, rep_e_res), 0.0),
+                ((st_t == st_vals.VA) | (st_t == st_vals.PA)) & (eff_e_res != 0),
+                np.maximum(_with_residual64(qit_e, eff_e_res), 0.0),
                 _recover_cents(max_(qit_e, 0)),
             )
             mn_unearned_gross = np.where(
-                ((st_t == st_vals.VA) | (st_t == st_vals.PA)) & (rep_u_res != 0),
-                np.maximum(_with_residual64(qit_u, rep_u_res), 0.0),
+                ((st_t == st_vals.VA) | (st_t == st_vals.PA)) & (eff_u_res != 0),
+                np.maximum(_with_residual64(qit_u, eff_u_res), 0.0),
                 _recover_cents(max_(qit_u, 0)),
             )
             mn_va_aa = _recover_cents(
@@ -253,6 +284,49 @@ class is_medicaid_ltss_income_eligible(Variable):
             mn_unused_general = np.maximum(
                 float(ssi_ex.general) - mn_unearned_disregard, 0.0
             )
+            # Virginia DMAS M1460.611 & 20 C.F.R. § 416.1112(c)(3): apply the
+            # SSI student earned income exclusion consecutively from January up
+            # to the annual cap before the $20 general and $65 + IRWE + 1/2
+            # earned disregards.
+            mn_student_excl = np.zeros_like(mn_earned, dtype=np.float64)
+            if np.any(st_t == st_vals.VA):
+                stu_p = ssi_ex.blind_or_disabled_working_student
+                tp_yr = target_period.this_year
+                is_va_student = (
+                    (st_t == st_vals.VA)
+                    & person("is_full_time_student", tp_yr)
+                    & (person("age", tp_yr) < stu_p.age_limit)
+                    & (
+                        person("is_blind", tp_yr)
+                        | person("meets_ssi_disability_criteria", tp_yr)
+                    )
+                )
+                if np.any(is_va_student):
+                    stu_mo = float(stu_p.amount)
+                    stu_cap = float(stu_p.cap)
+                    used_excl = np.zeros_like(mn_earned, dtype=np.float64)
+                    cur_m = target_period.start.month
+                    for prev_m in range(1, cur_m):
+                        prev_p = target_period.offset(prev_m - cur_m, "month")
+                        prev_e = _recover_cents(
+                            max_(
+                                person(
+                                    "medicaid_ltss_qit_adjusted_earned_income", prev_p
+                                ),
+                                0,
+                            )
+                        )
+                        prev_ex = np.minimum(
+                            np.minimum(stu_mo, prev_e),
+                            np.maximum(stu_cap - used_excl, 0.0),
+                        )
+                        used_excl = used_excl + prev_ex
+                    cur_stu_ex = np.minimum(
+                        np.minimum(stu_mo, mn_earned),
+                        np.maximum(stu_cap - used_excl, 0.0),
+                    )
+                    mn_student_excl = np.where(is_va_student, cur_stu_ex, 0.0)
+            mn_earned_after_student = np.maximum(mn_earned - mn_student_excl, 0.0)
             mn_irwe = _recover_cents(
                 max_(
                     person(
@@ -263,7 +337,10 @@ class is_medicaid_ltss_income_eligible(Variable):
                 )
             )
             mn_countable_earned = np.maximum(
-                mn_earned - mn_unused_general - float(ssi_ex.earned) - mn_irwe,
+                mn_earned_after_student
+                - mn_unused_general
+                - float(ssi_ex.earned)
+                - mn_irwe,
                 0.0,
             ) * (1.0 - float(ssi_ex.earned_share))
             abd_mn_ci = mn_unearned - mn_unearned_disregard + mn_countable_earned
@@ -381,7 +458,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
         )
         if np.any(pa_mn_active):
-            pa_budget_lens = np.clip(
+            pa_raw_lens = np.clip(
                 np.asarray(
                     person("pa_medicaid_ltss_mno_budget_months", period),
                     dtype=int,
@@ -389,6 +466,11 @@ class is_medicaid_ltss_income_eligible(Variable):
                 1,
                 6,
             )
+            pa_short_ok = np.asarray(
+                person("pa_medicaid_ltss_mno_shortened_budget_permitted", period),
+                dtype=bool,
+            )
+            pa_budget_lens = np.where(pa_short_ok, pa_raw_lens, 6)
             pa_start_offsets = np.clip(
                 np.asarray(
                     person("pa_medicaid_ltss_mno_budget_start_offset", period),

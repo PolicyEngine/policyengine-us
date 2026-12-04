@@ -27,7 +27,7 @@ class medicaid_ltss_excluded_impairment_related_work_expenses(Variable):
         "https://www.ssa.gov/OP_Home/cfr20/416/416-0976.htm",
     )
 
-    def formula_2026_01_01(person, period, parameters):
+    def formula(person, period, parameters):
         disabled = person("meets_ssi_disability_criteria", period.this_year)
         blind = person("is_blind", period.this_year)
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold

@@ -11,19 +11,26 @@ from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import eval_expression
 
 _IN_BUILDER_LOAD = ContextVar("_ltss_mn_in_builder_load", default=False)
+_CURRENT_BUILD_META = ContextVar("_ltss_mn_build_meta", default=None)
 
 PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_reported_gross_unearned_income": (
         "medicaid_ltss_reported_gross_unearned_income_precision_residual"
     ),
     "medicaid_ltss_gross_unearned_income": (
-        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
+        "medicaid_ltss_gross_unearned_income_override_precision_residual"
+    ),
+    "medicaid_ltss_gross_unearned_income_override": (
+        "medicaid_ltss_gross_unearned_income_override_precision_residual"
     ),
     "medicaid_ltss_reported_gross_earned_income": (
         "medicaid_ltss_reported_gross_earned_income_precision_residual"
     ),
     "medicaid_ltss_gross_earned_income": (
-        "medicaid_ltss_reported_gross_earned_income_precision_residual"
+        "medicaid_ltss_gross_earned_income_override_precision_residual"
+    ),
+    "medicaid_ltss_gross_earned_income_override": (
+        "medicaid_ltss_gross_earned_income_override_precision_residual"
     ),
     "medicaid_ltss_medically_needy_expenses": (
         "medicaid_ltss_medically_needy_expenses_precision_residual"
@@ -40,12 +47,9 @@ PRECISION_RESIDUAL_MAP = {
     ),
 }
 
-# When both a direct gross input and its reported gross input are supplied for
-# the same person and period, the direct gross input takes precedence and its
-# residual (even 0.0) must not be overwritten by the reported input's residual.
-DIRECT_GROSS_SUPERSEDES = {
-    "medicaid_ltss_reported_gross_unearned_income": "medicaid_ltss_gross_unearned_income",
-    "medicaid_ltss_reported_gross_earned_income": "medicaid_ltss_gross_earned_income",
+DIRECT_GROSS_OVERRIDE_MAP = {
+    "medicaid_ltss_gross_unearned_income": "medicaid_ltss_gross_unearned_income_override",
+    "medicaid_ltss_gross_earned_income": "medicaid_ltss_gross_earned_income_override",
 }
 
 CARRY_FORWARD_MONTHLY_VARS = (
@@ -54,12 +58,69 @@ CARRY_FORWARD_MONTHLY_VARS = (
     "medicaid_ltss_cost_of_care",
     "medicaid_ltss_state_local_needs_based_assistance",
     "medicaid_ltss_needs_based_income",
+    "va_medicaid_ltss_home_tax_assessed_value",
+    "medicaid_ltss_home_market_value",
+    "medicaid_ltss_home_encumbrances",
+    "medicaid_ltss_home_ownership_share",
+)
+
+INVALIDATION_TRIGGER_VARS = (
+    set(PRECISION_RESIDUAL_MAP)
+    | set(CARRY_FORWARD_MONTHLY_VARS)
+    | {
+        "medicaid_ltss_countable_income",
+        "medicaid_ltss_medically_needy_expenses",
+        "va_aid_and_attendance_income",
+        "medicaid_ltss_va_aid_and_attendance_income",
+        "medicaid_ltss_excluded_non_income",
+        "medicaid_ltss_impairment_related_work_expenses",
+        "medicaid_ltss_excluded_impairment_related_work_expenses",
+        "medicaid_ltss_home_market_value",
+        "medicaid_ltss_home_market_value_cents",
+        "medicaid_ltss_home_encumbrances",
+        "medicaid_ltss_home_encumbrances_cents",
+        "medicaid_ltss_home_ownership_share",
+        "medicaid_ltss_home_occupied_by_spouse",
+        "medicaid_ltss_home_occupied_by_child_under_21",
+        "medicaid_ltss_home_occupied_by_blind_or_disabled_child",
+        "medicaid_ltss_grandfathered_pre_2006_home_equity",
+        "medicaid_ltss_is_hospital_inpatient",
+        "medicaid_ltss_is_initial_eligibility_determination",
+        "pa_medicaid_ltss_mno_budget_months",
+        "pa_medicaid_ltss_mno_budget_start_offset",
+        "pa_medicaid_ltss_mno_shortened_budget_permitted",
+    }
+)
+
+INVALIDATED_DEPENDENT_VARS = (
+    "medicaid_ltss_va_aid_and_attendance_income",
+    "medicaid_ltss_excluded_impairment_related_work_expenses",
+    "medicaid_ltss_gross_unearned_income",
+    "medicaid_ltss_gross_earned_income",
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_qit_adjusted_income",
+    "medicaid_ltss_individual_countable_income",
+    "medicaid_ltss_countable_income",
+    "medicaid_ltss_financial_pathway",
+    "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_csra_resource_eligible",
+    "medicaid_ltss_home_equity_eligible",
+    "is_medicaid_ltss_financial_threshold_eligible",
 )
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
 COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
 MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
 MN_EXPENSES_MARKER_VAR = "medicaid_ltss_medically_needy_expenses_explicit_marker"
+
+
+def _canon_period_str(p_val):
+    try:
+        return str(pe_periods.period(str(p_val)))
+    except Exception:
+        return str(p_val)
 
 
 def _is_2026_or_later(period_str):
@@ -110,17 +171,17 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     """Preprocess LTSS MN inputs before SimulationBuilder casts floats to float32.
 
     1. Redirect explicit 2026+ per-person medicaid_ltss_countable_income inputs
-       into medicaid_ltss_countable_income_override so Core does not skip the
-       derived formula for non-overridden rows in mixed-person simulations
-       (leaving pre-2026 periods intact).
+       and sparse direct medicaid_ltss_gross_{unearned,earned}_income inputs
+       into per-person override variables so Core does not skip the derived
+       formula for non-overridden rows in mixed-person simulations.
     2. Preserve per-person carry-forward across multi-period monthly LTSS
-       inputs when another household supplies a later month.
+       inputs when another household supplies a later month (recording
+       synthesized carry-forward slots for post-build set_input propagation).
     3. Record explicit input months for medicaid_ltss_medically_needy_expenses
        so VA/PA do not carry one-time expenses across months while WA retains
        recurring-expense carry-forward.
     4. Compute float64-minus-float32 precision residuals for currency inputs
-       and 1- or 2-point axes so cent-exact thresholds above $131,072 are
-       preserved automatically.
+       (exact axis residuals for any count >= 1 are computed in expand_axes).
     """
     if not isinstance(situation, dict):
         return situation
@@ -128,7 +189,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     if not isinstance(people, dict):
         return situation
     axes = situation.get("axes")
-    ci_in_axes = False
+    axes_var_names = set()
     has_relevant_axis = False
     if isinstance(axes, (list, tuple)):
         for dim in axes:
@@ -138,13 +199,15 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 if not isinstance(ax, dict):
                     continue
                 ax_name = ax.get("name")
-                if ax_name == COUNTABLE_INCOME_VAR:
-                    ci_in_axes = True
+                if ax_name:
+                    axes_var_names.add(ax_name)
                 if ax_name in PRECISION_RESIDUAL_MAP or ax_name == MN_EXPENSES_VAR:
                     has_relevant_axis = True
+    ci_in_axes = COUNTABLE_INCOME_VAR in axes_var_names
     relevant_keys = (
         set(PRECISION_RESIDUAL_MAP)
         | set(CARRY_FORWARD_MONTHLY_VARS)
+        | set(DIRECT_GROSS_OVERRIDE_MAP)
         | {COUNTABLE_INCOME_VAR, MN_EXPENSES_VAR}
     )
     needs_copy = has_relevant_axis
@@ -160,7 +223,6 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     person_keys = list(out_people.keys())
     out_axes = out.get("axes")
     axes_list = None
-    axes_changed = False
     if isinstance(out_axes, (list, tuple)):
         axes_list = [
             [dict(ax) if isinstance(ax, dict) else ax for ax in dim]
@@ -179,11 +241,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
             continue
         supplied = set()
         for raw_p in _period_dict(p_data[MN_EXPENSES_VAR], default_period):
-            try:
-                cp = str(pe_periods.period(raw_p))
-            except Exception:
-                cp = raw_p
-            supplied.add(cp)
+            supplied.add(_canon_period_str(raw_p))
         exp_person_periods[pid] = supplied
         exp_all_periods.update(supplied)
     if axes_list is not None:
@@ -200,10 +258,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                         and not isinstance(ax_idx, bool)
                         and 0 <= int(ax_idx) < len(person_keys)
                     ):
-                        try:
-                            cp = str(pe_periods.period(str(ax_p)))
-                        except Exception:
-                            cp = str(ax_p)
+                        cp = _canon_period_str(ax_p)
                         exp_all_periods.add(cp)
                         exp_person_periods.setdefault(
                             person_keys[int(ax_idx)], set()
@@ -225,6 +280,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
     # 2. Preserve per-person carry-forward for monthly LTSS inputs when >= 2
     #    periods exist across people so an unrelated household's later-month
     #    entry does not pad another person with default_value.
+    synth_carry = []
     for var_key in CARRY_FORWARD_MONTHLY_VARS + (MN_EXPENSES_VAR,):
         all_p_objs = set()
         per_person_maps = {}
@@ -265,24 +321,32 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
         if len(all_p_objs) >= 2:
             sorted_ps = sorted(all_p_objs, key=lambda p: p.start)
             for pid, p_map in per_person_maps.items():
+                p_idx = person_keys.index(pid)
                 p_data = out_people[pid]
                 raw_v = p_data.get(var_key)
                 out_d = _period_dict(raw_v, default_period)
+                explicit_ps = set(p_map.keys())
                 changed = False
                 for target_p in sorted_ps:
                     if target_p in p_map or (pid, target_p) in swept_targets:
                         continue
-                    earlier = [ep for ep in p_map.keys() if ep.start < target_p.start]
+                    earlier = [ep for ep in explicit_ps if ep.start < target_p.start]
                     if earlier:
                         latest_ep = max(earlier, key=lambda ep: ep.start)
                         _, carry_val = p_map[latest_ep]
                         out_d[str(target_p)] = carry_val
                         p_map[target_p] = (str(target_p), carry_val)
+                        synth_carry.append((var_key, p_idx, target_p, latest_ep))
                         changed = True
                 if changed:
                     p_data[var_key] = out_d
 
+    meta = _CURRENT_BUILD_META.get()
+    if meta is not None and synth_carry:
+        meta["synth_carry"] = synth_carry
+
     # 3. Redirect 2026+ per-person medicaid_ltss_countable_income inputs and
+    #    sparse direct gross inputs into per-person override variables, then
     #    capture float64-minus-float32 precision residuals.
     for p_data in out_people.values():
         if not isinstance(p_data, dict):
@@ -294,7 +358,7 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 ge_2026 = {}
                 for k, v in raw_val.items():
                     if _is_2026_or_later(k):
-                        ge_2026[k] = v
+                        ge_2026[_canon_period_str(k)] = v
                     else:
                         pre_2026[k] = v
                 if ge_2026:
@@ -312,25 +376,27 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                 if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
                     p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
 
-        # Compute residuals: direct gross inputs take precedence over reported
-        # gross inputs for the same person and period.
+        for gross_var, gross_ov_var in DIRECT_GROSS_OVERRIDE_MAP.items():
+            if gross_var in axes_var_names or gross_var not in p_data:
+                continue
+            raw_val = p_data.pop(gross_var)
+            if isinstance(raw_val, dict):
+                canon_d = {
+                    _canon_period_str(k): v for k, v in raw_val.items() if v is not None
+                }
+                if canon_d:
+                    if gross_ov_var not in p_data:
+                        p_data[gross_ov_var] = canon_d
+                    elif isinstance(p_data[gross_ov_var], dict):
+                        for k, v in canon_d.items():
+                            p_data[gross_ov_var].setdefault(k, v)
+            elif raw_val is not None:
+                if gross_ov_var not in p_data:
+                    p_data[gross_ov_var] = raw_val
+
         for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
             if var_name not in p_data:
                 continue
-            superseding_var = DIRECT_GROSS_SUPERSEDES.get(var_name)
-            superseded_periods = set()
-            if superseding_var is not None and superseding_var in p_data:
-                sup_raw = p_data[superseding_var]
-                if isinstance(sup_raw, dict):
-                    superseded_periods = {
-                        str(k) for k, v in sup_raw.items() if v is not None
-                    }
-                elif sup_raw is not None:
-                    # Scalar direct gross supersedes scalar/default reported gross.
-                    if default_period is not None:
-                        superseded_periods = {str(default_period)}
-                    else:
-                        continue
             raw_val = p_data[var_name]
             if isinstance(raw_val, dict):
                 res_dict = (
@@ -339,90 +405,202 @@ def preprocess_ltss_mn_situation(situation, default_period=None):
                     else {}
                 )
                 for k, v in raw_val.items():
-                    if str(k) in superseded_periods:
+                    if v is None:
                         continue
+                    ck = _canon_period_str(k)
                     r = _scalar_residual(v)
-                    if r != 0.0 or k not in res_dict:
-                        res_dict[k] = r
+                    if r != 0.0 or ck not in res_dict:
+                        res_dict[ck] = r
                 if res_dict:
                     p_data[res_name] = res_dict
-            else:
-                if (
-                    default_period is not None
-                    and str(default_period) in superseded_periods
-                ):
-                    continue
+            elif raw_val is not None:
                 r = _scalar_residual(raw_val)
                 if r != 0.0:
                     p_data[res_name] = r
 
-    # 4. Append parallel residual axes for 1- or 2-point precision axes.
-    if axes_list is not None:
-        for dim in axes_list:
-            if not isinstance(dim, list):
-                continue
-            for ax in list(dim):
-                if not isinstance(ax, dict):
-                    continue
-                ax_name = ax.get("name")
-                res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
-                if res_name is None:
-                    continue
-                sup_var = DIRECT_GROSS_SUPERSEDES.get(ax_name)
-                if sup_var is not None:
-                    ax_idx = ax.get("index", 0)
-                    ax_p = ax.get("period") or default_period
-                    if (
-                        isinstance(ax_idx, (int, np.integer))
-                        and not isinstance(ax_idx, bool)
-                        and 0 <= int(ax_idx) < len(person_keys)
-                    ):
-                        target_p_data = out_people.get(person_keys[int(ax_idx)], {})
-                        if isinstance(target_p_data, dict) and sup_var in target_p_data:
-                            sup_raw = target_p_data[sup_var]
-                            if isinstance(sup_raw, dict):
-                                if ax_p is not None and str(ax_p) in {
-                                    str(k) for k, v in sup_raw.items() if v is not None
-                                }:
-                                    continue
-                            elif sup_raw is not None:
-                                continue
-                ax_cnt = ax.get("count", 1)
-                ax_min = ax.get("min")
-                ax_max = ax.get("max", ax_min)
-                if ax_min is None or ax_cnt not in (1, 2):
-                    continue
-                r_min = _scalar_residual(ax_min)
-                r_max = _scalar_residual(ax_max) if ax_cnt == 2 else r_min
-                if r_min != 0.0 or r_max != 0.0:
-                    res_ax = {
-                        **ax,
-                        "name": res_name,
-                        "min": r_min,
-                        "max": r_max,
-                    }
-                    dim.append(res_ax)
-                    axes_changed = True
-    if axes_changed and axes_list is not None:
-        out["axes"] = axes_list
     return out
 
 
+def _evict_fast_cache(sim, dep_name, period_obj=None):
+    fc = getattr(sim, "_fast_cache", None)
+    if not isinstance(fc, dict) or not fc:
+        return
+    to_del = []
+    for k in fc:
+        if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep_name:
+            if period_obj is None or k[1] == period_obj:
+                to_del.append(k)
+    for k in to_del:
+        fc.pop(k, None)
+
+
+def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
+    min_start = None
+    explicit_periods = set()
+    if getattr(period_obj, "unit", None) == pe_periods.MONTH:
+        for rel in range(-5, 6):
+            explicit_periods.add(period_obj.offset(rel, "month"))
+        min_start = period_obj.offset(-5, "month").start
+    elif getattr(period_obj, "unit", None) == pe_periods.YEAR:
+        yr = period_obj.start.year
+        for m in range(1, 13):
+            explicit_periods.add(pe_periods.period(f"{yr}-{m:02d}"))
+        min_start = pe_periods.period(f"{yr - 1}-08").start
+    else:
+        explicit_periods.add(period_obj)
+
+    for dep in INVALIDATED_DEPENDENT_VARS:
+        if dep not in sim.tax_benefit_system.variables:
+            continue
+        dep_h = sim.get_holder(dep)
+        if dep_h is None:
+            continue
+        dep_inputs = set(dep_h.get_input_periods(branch_name=branch_name))
+        # Collect all periods to delete: explicit window plus any cached/stored
+        # future periods that could carry forward or reference this update.
+        periods_to_clear = set(explicit_periods)
+        arrays_dict = getattr(dep_h, "_array_by_period", None)
+        if isinstance(arrays_dict, dict):
+            for stored_p in list(arrays_dict.keys()):
+                if min_start is None or getattr(stored_p, "start", None) is None:
+                    periods_to_clear.add(stored_p)
+                elif stored_p.start >= min_start:
+                    periods_to_clear.add(stored_p)
+        fc = getattr(sim, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for k in list(fc.keys()):
+                if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
+                    kp = k[1]
+                    if (
+                        kp in periods_to_clear
+                        or min_start is None
+                        or (
+                            getattr(kp, "start", None) is not None
+                            and kp.start >= min_start
+                        )
+                    ):
+                        if kp not in dep_inputs:
+                            fc.pop(k, None)
+        for p_del in periods_to_clear:
+            if p_del not in dep_inputs:
+                dep_h.delete_arrays(p_del)
+                _evict_fast_cache(sim, dep, p_del)
+
+
 def install_ltss_mn_input_hooks():
-    """Capture float64-minus-float32 precision residuals and markers on post-build set_input calls."""
+    """Capture exact float64 residuals (inputs & N-point axes) and invalidate caches."""
     build_from_entities = SimulationBuilder.build_from_entities
     if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
 
         @wraps(build_from_entities)
         def wrapped_build_from_entities(self, *args, **kwargs):
-            token = _IN_BUILDER_LOAD.set(True)
+            load_tok = _IN_BUILDER_LOAD.set(True)
+            meta = {}
+            meta_tok = _CURRENT_BUILD_META.set(meta)
             try:
-                return build_from_entities(self, *args, **kwargs)
+                sim = build_from_entities(self, *args, **kwargs)
+                if meta.get("synth_carry"):
+                    sim._ltss_synthesized_carry_forward = list(meta["synth_carry"])
+                return sim
             finally:
-                _IN_BUILDER_LOAD.reset(token)
+                _IN_BUILDER_LOAD.reset(load_tok)
+                _CURRENT_BUILD_META.reset(meta_tok)
 
         wrapped_build_from_entities._tracks_ltss_mn_builder_load = True
         SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    expand_axes = SimulationBuilder.expand_axes
+    if not getattr(expand_axes, "_captures_ltss_mn_axis_precision", False):
+
+        @wraps(expand_axes)
+        def wrapped_expand_axes(self, *args, **kwargs):
+            result = expand_axes(self, *args, **kwargs)
+            if not getattr(self, "axes", None):
+                return result
+            axes_counts = [
+                parallel_axes[0]["count"]
+                for parallel_axes in self.axes
+                if parallel_axes
+            ]
+            if not axes_counts:
+                return result
+            cell_count = int(np.prod(axes_counts))
+            if len(self.axes) == 1 and len(self.axes[0]):
+                parallel_axes = self.axes[0]
+                axis_count = parallel_axes[0]["count"]
+                for axis in parallel_axes:
+                    ax_name = axis.get("name")
+                    res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
+                    if res_name is None:
+                        continue
+                    if res_name not in self.variable_entities:
+                        continue
+                    ax_entity = self.get_variable_entity(ax_name)
+                    step = self.entity_counts[ax_entity.plural]
+                    ax_idx = axis.get("index", 0)
+                    ax_p = str(axis.get("period", self.default_period))
+                    vals64 = np.linspace(
+                        float(axis["min"]),
+                        float(axis["max"]),
+                        num=axis_count,
+                        dtype=np.float64,
+                    )
+                    res_vals = (
+                        vals64 - vals64.astype(np.float32).astype(np.float64)
+                    ).astype(np.float32)
+                    res_arr = self.get_input(res_name, ax_p)
+                    if res_arr is None:
+                        res_arr = np.zeros(axis_count * step, dtype=np.float32)
+                    elif res_arr.size == step:
+                        res_arr = np.tile(res_arr, axis_count).astype(np.float32)
+                    else:
+                        res_arr = np.array(res_arr, dtype=np.float32, copy=True)
+                    res_arr[ax_idx::step] = res_vals
+                    self.input_buffer[res_name][ax_p] = res_arr
+            else:
+                axes_linspaces = [
+                    np.linspace(0, c - 1, num=c, dtype=np.float64) for c in axes_counts
+                ]
+                axes_meshes = np.meshgrid(*axes_linspaces)
+                for parallel_axes, mesh in zip(self.axes, axes_meshes):
+                    if not parallel_axes:
+                        continue
+                    axis_count = parallel_axes[0]["count"]
+                    for axis in parallel_axes:
+                        ax_name = axis.get("name")
+                        res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
+                        if res_name is None:
+                            continue
+                        ax_entity = self.get_variable_entity(ax_name)
+                        if res_name not in ax_entity.tax_benefit_system.variables:
+                            continue
+                        step = self.entity_counts[ax_entity.plural]
+                        ax_idx = axis.get("index", 0)
+                        ax_p = str(axis.get("period") or self.default_period)
+                        if axis_count == 1:
+                            vals64 = np.full(
+                                cell_count, float(axis["min"]), dtype=np.float64
+                            )
+                        else:
+                            vals64 = float(axis["min"]) + mesh.reshape(cell_count) * (
+                                float(axis["max"]) - float(axis["min"])
+                            ) / float(axis_count - 1)
+                        res_vals = (
+                            vals64 - vals64.astype(np.float32).astype(np.float64)
+                        ).astype(np.float32)
+                        res_arr = self.get_input(res_name, ax_p)
+                        if res_arr is None:
+                            res_arr = np.zeros(cell_count * step, dtype=np.float32)
+                        elif res_arr.size == step:
+                            res_arr = np.tile(res_arr, cell_count).astype(np.float32)
+                        else:
+                            res_arr = np.array(res_arr, dtype=np.float32, copy=True)
+                        res_arr[ax_idx::step] = res_vals
+                        self.input_buffer[res_name][ax_p] = res_arr
+            return result
+
+        wrapped_expand_axes._captures_ltss_mn_axis_precision = True
+        SimulationBuilder.expand_axes = wrapped_expand_axes
 
     set_input = Holder.set_input
     if getattr(set_input, "_captures_ltss_mn_precision", False):
@@ -451,20 +629,55 @@ def install_ltss_mn_input_hooks():
                 period_obj = pe_periods.period(period)
             except Exception:
                 period_obj = period
+
+            # Propagate post-build updates from a source month to any
+            # synthetically copied carry-forward months (and detach slots that
+            # are explicitly updated post-build).
+            synth_list = getattr(sim, "_ltss_synthesized_carry_forward", None)
+            if synth_list:
+                # 1. Any explicit post-build write to a target period detaches
+                #    that slot from its earlier source.
+                remaining = []
+                to_propagate = []
+                for entry in synth_list:
+                    e_var, e_idx, e_target, e_source = entry
+                    if e_var == var_name and e_target == period_obj:
+                        continue
+                    remaining.append(entry)
+                    if e_var == var_name and e_source == period_obj:
+                        to_propagate.append((e_idx, e_target))
+                sim._ltss_synthesized_carry_forward = remaining
+                if to_propagate:
+                    new_arr = np.asarray(holder.get_array(period_obj))
+                    new_res = residual
+                    by_target = {}
+                    for e_idx, e_target in to_propagate:
+                        by_target.setdefault(e_target, []).append(e_idx)
+                    for e_target, idxs in by_target.items():
+                        cur_t = holder.get_array(e_target)
+                        if cur_t is not None:
+                            upd_t = np.array(cur_t, copy=True)
+                            for e_idx in idxs:
+                                if e_idx < len(upd_t) and e_idx < len(new_arr):
+                                    upd_t[e_idx] = new_arr[e_idx]
+                            set_input(holder, e_target, upd_t, branch_name)
+                        if (
+                            new_res is not None
+                            and res_name in sim.tax_benefit_system.variables
+                        ):
+                            res_h = sim.get_holder(res_name)
+                            cur_r = res_h.get_array(e_target)
+                            if cur_r is not None:
+                                upd_r = np.array(cur_r, copy=True)
+                                for e_idx in idxs:
+                                    if e_idx < len(upd_r) and e_idx < len(new_res):
+                                        upd_r[e_idx] = new_res[e_idx]
+                                set_input(res_h, e_target, upd_r, branch_name)
+
             if residual is not None and res_name in sim.tax_benefit_system.variables:
-                # Do not overwrite direct gross residual with reported gross residual.
-                skip_res = False
-                sup_var = DIRECT_GROSS_SUPERSEDES.get(var_name)
-                if sup_var is not None and sup_var in sim.tax_benefit_system.variables:
-                    sup_h = sim.get_holder(sup_var)
-                    if sup_h is not None and period_obj in sup_h.get_input_periods(
-                        branch_name=branch_name
-                    ):
-                        skip_res = True
-                if not skip_res:
-                    res_holder = sim.get_holder(res_name)
-                    if not res_holder.variable.is_neutralized:
-                        set_input(res_holder, period, residual, branch_name)
+                res_holder = sim.get_holder(res_name)
+                if not res_holder.variable.is_neutralized:
+                    set_input(res_holder, period, residual, branch_name)
             if (
                 var_name == MN_EXPENSES_VAR
                 and MN_EXPENSES_MARKER_VAR in sim.tax_benefit_system.variables
@@ -487,40 +700,8 @@ def install_ltss_mn_input_hooks():
                         arr64.astype(np.float32),
                         branch_name,
                     )
-            if (
-                var_name == COUNTABLE_INCOME_VAR
-                or var_name in PRECISION_RESIDUAL_MAP
-                or var_name in CARRY_FORWARD_MONTHLY_VARS
-                or var_name == MN_EXPENSES_VAR
-            ):
-                invalidate_periods = [period_obj]
-                if getattr(period_obj, "unit", None) == pe_periods.MONTH:
-                    invalidate_periods = [
-                        period_obj.offset(rel, "month") for rel in range(-5, 6)
-                    ]
-                for dep in (
-                    "medicaid_ltss_gross_unearned_income",
-                    "medicaid_ltss_gross_earned_income",
-                    "medicaid_ltss_qit_adjusted_unearned_income",
-                    "medicaid_ltss_qit_adjusted_earned_income",
-                    "medicaid_ltss_qit_adjusted_needs_based_income",
-                    "medicaid_ltss_qit_adjusted_income",
-                    "medicaid_ltss_individual_countable_income",
-                    "medicaid_ltss_countable_income",
-                    "medicaid_ltss_financial_pathway",
-                    "is_medicaid_ltss_income_eligible",
-                    "medicaid_ltss_csra_resource_eligible",
-                    "is_medicaid_ltss_financial_threshold_eligible",
-                ):
-                    if dep in sim.tax_benefit_system.variables:
-                        dep_h = sim.get_holder(dep)
-                        if dep_h is not None:
-                            dep_inputs = set(
-                                dep_h.get_input_periods(branch_name=branch_name)
-                            )
-                            for p_del in invalidate_periods:
-                                if p_del not in dep_inputs:
-                                    dep_h.delete_arrays(p_del)
+            if var_name in INVALIDATION_TRIGGER_VARS:
+                _invalidate_ltss_dependents(sim, period_obj, branch_name=branch_name)
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True

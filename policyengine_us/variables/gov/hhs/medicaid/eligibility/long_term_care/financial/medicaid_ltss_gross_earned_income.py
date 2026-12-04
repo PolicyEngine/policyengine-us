@@ -34,12 +34,20 @@ class medicaid_ltss_gross_earned_income(Variable):
                 arr64,
             )
 
+        direct_override = _recover_cents(
+            person("medicaid_ltss_gross_earned_income_override", period)
+        )
+        has_direct_override = direct_override >= 0
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_earned_income", period)
         )
-        use_annual = reported == -1
+        use_annual = (~has_direct_override) & (reported == -1)
         if not use_annual.any():
-            return np.maximum(reported, 0.0)
+            return np.where(
+                has_direct_override,
+                np.maximum(direct_override, 0.0),
+                np.maximum(reported, 0.0),
+            )
         year = period.this_year
         state = person.household("state_code", period)
         is_indiana = state == state.possible_values.IN
@@ -224,4 +232,8 @@ class medicaid_ltss_gross_earned_income(Variable):
         else:
             annual_total = np.where(is_indiana, in_component_total, raw_component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
-        return where(use_annual, annual_default, np.maximum(reported, 0.0))
+        return where(
+            has_direct_override,
+            np.maximum(direct_override, 0.0),
+            where(use_annual, annual_default, np.maximum(reported, 0.0)),
+        )

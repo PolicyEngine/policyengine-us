@@ -5350,3 +5350,226 @@ def test_batch8_round3_regressions():
         True,
         True,
     ]
+
+
+def test_batch8_round4_regressions():
+    """Verify Batch 8 Round-4 P1 #6-#9 and P2 #1-#2 regressions."""
+    import numpy as np
+
+    # 1 (P1 #6): Sparse direct medicaid_ltss_gross_unearned_income override must NOT zero another household.
+    sim_sparse = Simulation(
+        situation={
+            "people": {
+                "wy_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_200},
+                },
+                "wy_b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_gross_unearned_income": {PERIOD: 2_500},
+                },
+            },
+            "marital_units": {"m1": {"members": ["wy_a"]}, "m2": {"members": ["wy_b"]}},
+            "households": {
+                "h1": {"members": ["wy_a"], "state_code": {YEAR: "WY"}},
+                "h2": {"members": ["wy_b"], "state_code": {YEAR: "WY"}},
+            },
+        }
+    )
+    elig_sparse = sim_sparse.calculate("is_medicaid_ltss_income_eligible", PERIOD)
+    assert [bool(elig_sparse[0]), bool(elig_sparse[1])] == [False, True]
+
+    # 2 (P1 #7): Unrelated household August VA assessment must NOT reset applicant A's July assessment in August.
+    sim_va_cf = Simulation(
+        situation={
+            "people": {
+                "va_a": {
+                    "medicaid_ltss_home_market_value": {"2026-07": 700_000},
+                    "va_medicaid_ltss_home_tax_assessed_value": {"2026-07": 752_000.01},
+                    "medicaid_ltss_home_ownership_share": {"2026-07": 1.0},
+                },
+                "va_b": {
+                    "medicaid_ltss_home_market_value": {"2026-08": 700_000},
+                    "va_medicaid_ltss_home_tax_assessed_value": {"2026-08": 700_000},
+                    "medicaid_ltss_home_ownership_share": {"2026-08": 1.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["va_a"]}, "m2": {"members": ["va_b"]}},
+            "households": {
+                "h1": {"members": ["va_a"], "state_code": {YEAR: "VA"}},
+                "h2": {"members": ["va_b"], "state_code": {YEAR: "VA"}},
+            },
+        }
+    )
+    he_aug = sim_va_cf.calculate("medicaid_ltss_home_equity_eligible", "2026-08")
+    assert [bool(he_aug[0]), bool(he_aug[1])] == [False, True]
+
+    # 3 (P1 #8a): Post-build PA August va_aid_and_attendance_income update must invalidate cached July eligibility.
+    sim_pa_aa = Simulation(
+        situation={
+            "people": {
+                "pa_p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_500},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_000},
+                }
+            },
+            "marital_units": {"m": {"members": ["pa_p"]}},
+            "households": {"h": {"members": ["pa_p"], "state_code": {YEAR: "PA"}}},
+        }
+    )
+    assert not bool(sim_pa_aa.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_pa_aa.set_input(
+        "medicaid_ltss_va_aid_and_attendance_income", "2026-08", np.array([500.0])
+    )
+    assert bool(sim_pa_aa.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # 4 (P1 #8b): Post-build VA va_medicaid_ltss_home_tax_assessed_value update must invalidate cached home equity.
+    sim_va_he = Simulation(
+        situation={
+            "people": {
+                "va_p": {
+                    "va_medicaid_ltss_home_tax_assessed_value": {PERIOD: 752_000.0},
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["va_p"]}},
+            "households": {"h": {"members": ["va_p"], "state_code": {YEAR: "VA"}}},
+        }
+    )
+    assert bool(sim_va_he.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0])
+    sim_va_he.set_input(
+        "va_medicaid_ltss_home_tax_assessed_value", PERIOD, np.array([752_000.01])
+    )
+    assert not bool(
+        sim_va_he.calculate("medicaid_ltss_home_equity_eligible", PERIOD)[0]
+    )
+
+    # 5 (P1 #9): Post-build correction to July gross must propagate to synthetically copied August slot.
+    sim_pa_prop = Simulation(
+        situation={
+            "people": {
+                "pa_a": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_400},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_000},
+                },
+                "pa_b": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {"2026-08": 3_000},
+                },
+            },
+            "marital_units": {"m1": {"members": ["pa_a"]}, "m2": {"members": ["pa_b"]}},
+            "households": {
+                "h1": {"members": ["pa_a"], "state_code": {YEAR: "PA"}},
+                "h2": {"members": ["pa_b"], "state_code": {YEAR: "PA"}},
+            },
+        }
+    )
+    assert bool(sim_pa_prop.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    sim_pa_prop.set_input(
+        "medicaid_ltss_reported_gross_unearned_income",
+        PERIOD,
+        np.array([3_500.0, 0.0]),
+    )
+    assert not bool(
+        sim_pa_prop.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )
+
+    # 6 (P2 #1): Canonical period string (month:2026-07:1) + parallel direct-gross axis + no July->Aug residual leak.
+    sim_va_axis = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        PERIOD: "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {PERIOD: "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        PERIOD: 1,
+                        "2026-08": 1,
+                    },
+                    "va_medicaid_ltss_locality_group": {
+                        PERIOD: "GROUP_I",
+                        "2026-08": "GROUP_I",
+                    },
+                    "medicaid_ltss_gross_unearned_income": {"month:2026-07:1": 4_000},
+                    "medicaid_ltss_cost_of_care": {
+                        PERIOD: 3_558.06,
+                        "2026-08": 131_558.07,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "VA"}}},
+            "axes": [
+                [
+                    {
+                        "name": "medicaid_ltss_reported_gross_unearned_income",
+                        "min": 132_000.01,
+                        "max": 132_000.01,
+                        "count": 2,
+                        "period": PERIOD,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(sim_va_axis.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        True,
+        True,
+    ]
+    assert list(
+        sim_va_axis.calculate("is_medicaid_ltss_income_eligible", "2026-08")
+    ) == [
+        True,
+        True,
+    ]
+
+    # 7 (P2 #2): Three-point VA tax-assessed home value axis preserves exact cents ($752,000.00..$752,000.02).
+    sim_va_3pt = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "medicaid_ltss_home_ownership_share": {PERIOD: 1.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "VA"}}},
+            "axes": [
+                [
+                    {
+                        "name": "va_medicaid_ltss_home_tax_assessed_value",
+                        "min": 752_000.00,
+                        "max": 752_000.02,
+                        "count": 3,
+                        "period": PERIOD,
+                    }
+                ]
+            ],
+        }
+    )
+    assert list(sim_va_3pt.calculate("medicaid_ltss_home_equity_eligible", PERIOD)) == [
+        True,
+        False,
+        False,
+    ]

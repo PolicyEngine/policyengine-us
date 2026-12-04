@@ -177,8 +177,42 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state & (state != states.MS) & (state != states.PA)
         )
+        # Virginia Families & Children institutional group (DMAS M1460.200 &
+        # M0330.501): non-ABD children under age 18 have NO resource test;
+        # unmarried non-ABD individuals ages 18-20 have a $1,000 resource limit.
+        va_non_abd_under_18 = np.zeros_like(assistance_unit_size, dtype=bool)
+        va_non_abd_18_to_20_unmarried = np.zeros_like(assistance_unit_size, dtype=bool)
+        if np.any(state == states.VA):
+            va_abd = person("is_ssi_aged_blind_disabled", period.this_year)
+            va_age = person("age", period.this_year)
+            va_sim = getattr(person, "simulation", None)
+            va_bn = getattr(va_sim, "branch_name", "default")
+            va_age_supplied = False
+            if va_sim is not None:
+                for va_vname in ("age", "birth_year"):
+                    if va_vname in va_sim.tax_benefit_system.variables:
+                        va_h = person.get_holder(va_vname)
+                        if va_h is not None and bool(
+                            va_h.get_input_periods(branch_name=va_bn)
+                        ):
+                            va_age_supplied = True
+                            break
+            va_valid_age = (va_age > 0) | va_age_supplied
+            va_non_abd_under_18 = (
+                (state == states.VA) & (~va_abd) & va_valid_age & (va_age < 18)
+            )
+            va_non_abd_18_to_20_unmarried = (
+                (state == states.VA)
+                & (~va_abd)
+                & va_valid_age
+                & (va_age >= 18)
+                & (va_age < 21)
+                & (person.marital_unit.nb_persons() == 1)
+                & ~person("medicaid_ltss_has_community_spouse", period)
+            )
         resource_limit = select(
             [
+                va_non_abd_18_to_20_unmarried & (assistance_unit_size == 1),
                 individual_ssi_resource_state & (assistance_unit_size == 1),
                 texas_or_delaware & (assistance_unit_size == 2),
                 (state == states.WA) & (assistance_unit_size == 1),
@@ -191,6 +225,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & (assistance_unit_size == 1),
             ],
             [
+                p.va.resources.families_and_children_18_to_20_unmarried,
                 ssi_resource_limit.individual,
                 ssi_resource_limit.couple,
                 p.wa.resources.individual,
@@ -739,8 +774,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         )
         modeled_pathway = pathway != pathways.UNMODELED
 
-        return modeled_pathway & where(
-            has_community_spouse,
-            community_spouse_eligible,
-            no_community_spouse_eligible,
+        return modeled_pathway & (
+            va_non_abd_under_18
+            | where(
+                has_community_spouse,
+                community_spouse_eligible,
+                no_community_spouse_eligible,
+            )
         )

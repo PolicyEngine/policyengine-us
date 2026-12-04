@@ -503,9 +503,11 @@ class medicaid_ltss_financial_pathway(Variable):
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("wy_medicaid_ltss_is_month_of_separation_from_parents", period)
         )
-        wy_institutional_category = (state == states.WY) & (
-            aged_blind_disabled | person("wy_medicaid_ltss_is_hospice", period)
-        )
+        # Wyoming approved hospice election (42 U.S.C. § 1396a(a)(10)(A)(ii)(VII);
+        # WY State Plan Section 2) requires eligibility through a principal
+        # group (ABD) if institutionalized; hospice election alone is not a
+        # standalone non-ABD category.
+        wy_institutional_category = (state == states.WY) & aged_blind_disabled
         individual_income_cap_institutional = (
             institutional
             & (
@@ -588,13 +590,35 @@ class medicaid_ltss_financial_pathway(Variable):
         special_limit64 = np.asarray(special_income_limit, dtype=np.float32).astype(
             np.float64
         )
-        va_icf_iid_under_21 = (
-            (state == states.VA)
-            & person("va_medicaid_ltss_is_icf_iid", period)
-            & (person("age", period.this_year) < 21)
-        )
+        # Virginia Families & Children institutional group (DMAS M1460.200 &
+        # M0330.501): non-ABD individuals under age 21 qualify in BOTH nursing
+        # facilities and ICF/IID (under 18 has no resource test; unmarried ages
+        # 18-20 have a $1,000 resource limit; married non-ABD ages 18-20 fail
+        # closed). Guard omitted-age fixtures with ((va_age > 0) | supplied).
+        va_fc_under_21 = np.zeros_like(aged_blind_disabled, dtype=bool)
+        if np.any(state == states.VA):
+            va_age = person("age", period.this_year)
+            va_sim = getattr(person, "simulation", None)
+            va_bn = getattr(va_sim, "branch_name", "default")
+            va_age_supplied = False
+            if va_sim is not None:
+                for va_vname in ("age", "birth_year"):
+                    if va_vname in va_sim.tax_benefit_system.variables:
+                        va_h = person.get_holder(va_vname)
+                        if va_h is not None and bool(
+                            va_h.get_input_periods(branch_name=va_bn)
+                        ):
+                            va_age_supplied = True
+                            break
+            va_valid_age = (va_age > 0) | va_age_supplied
+            va_fc_under_21 = (
+                (state == states.VA)
+                & va_valid_age
+                & (va_age < 21)
+                & ((va_age < 18) | (person.marital_unit.nb_persons() == 1))
+            )
         medically_needy_modeled_setting = (
-            (aged_blind_disabled | va_icf_iid_under_21)
+            (aged_blind_disabled | va_fc_under_21)
             & (assistance_unit_size == 1)
             & ~same_facility_unmodeled_couple
             & ~unmodeled_hospital_inpatient
