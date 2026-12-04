@@ -168,6 +168,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
+            from policyengine_core import periods as pe_periods
+
+            def _parse_period(raw_p):
+                if raw_p is None:
+                    return None
+                try:
+                    return pe_periods.period(str(raw_p))
+                except Exception:
+                    return None
+
+            default_period_obj = _parse_period(default_period)
             num_key = "medicaid_ltss_home_ownership_share_numerator"
             den_key = "medicaid_ltss_home_ownership_share_denominator"
             ord_key = "medicaid_ltss_home_ownership_share"
@@ -175,16 +186,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 isinstance(p_data, dict) and num_key in p_data
                 for p_data in people.values()
             ):
-                from policyengine_core import periods as pe_periods
                 from policyengine_core import tools as pe_tools
-
-                def _parse_period(raw_p):
-                    if raw_p is None:
-                        return None
-                    try:
-                        return pe_periods.period(str(raw_p))
-                    except Exception:
-                        return None
 
                 def _as_period_dict(raw_val):
                     if isinstance(raw_val, dict):
@@ -277,41 +279,65 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     if changed:
                         p_data[num_key] = num_dict
                         p_data[den_key] = den_in
+
+            def _tag_omitted_sparse_zero_default_inputs(var_name):
+                per_person_periods = {}
+                all_periods = set()
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or var_name not in p_data:
+                        per_person_periods[pid] = set()
+                        continue
+                    raw_val = p_data[var_name]
+                    if raw_val is None:
+                        per_person_periods[pid] = set()
+                        continue
+                    if isinstance(raw_val, dict):
+                        ps = set()
+                        for k, v in list(raw_val.items()):
+                            if v is None:
+                                continue
+                            pk = _parse_period(k)
+                            if pk is not None:
+                                canon = str(pk)
+                                ps.add(canon)
+                                if canon != str(k):
+                                    raw_val[canon] = raw_val.pop(k)
+                        per_person_periods[pid] = ps
+                        all_periods.update(ps)
+                    elif default_period_obj is not None:
+                        canon = str(default_period_obj)
+                        per_person_periods[pid] = {canon}
+                        all_periods.add(canon)
+                    else:
+                        per_person_periods[pid] = set()
+                if not all_periods:
+                    return
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict):
+                        continue
+                    missing = all_periods - per_person_periods.get(pid, set())
+                    if not missing:
+                        continue
+                    raw_val = p_data.get(var_name)
+                    if isinstance(raw_val, dict):
+                        target_d = raw_val
+                    elif raw_val is not None and default_period_obj is not None:
+                        target_d = {str(default_period_obj): raw_val}
+                    else:
+                        target_d = {}
+                    for p_str in missing:
+                        target_d[p_str] = -0.0
+                    p_data[var_name] = target_d
+
+            _tag_omitted_sparse_zero_default_inputs(
+                "medicaid_ltss_home_ownership_share"
+            )
             if any(
                 isinstance(p_data, dict) and "medicaid_ltss_setting" in p_data
                 for p_data in people.values()
             ):
-                from policyengine_core import tools as pe_tools
-
-                def _is_explicit_zero(v):
-                    if v is None or isinstance(v, bool):
-                        return False
-                    if isinstance(v, str):
-                        try:
-                            return float(pe_tools.eval_expression(v)) == 0.0
-                        except Exception:
-                            return False
-                    try:
-                        return float(v) == 0.0
-                    except (TypeError, ValueError):
-                        return False
-
                 for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
-                    if not any(
-                        isinstance(p_data, dict) and ssi_key in p_data
-                        for p_data in people.values()
-                    ):
-                        continue
-                    for p_data in people.values():
-                        if not isinstance(p_data, dict) or ssi_key not in p_data:
-                            continue
-                        raw_ssi = p_data[ssi_key]
-                        if isinstance(raw_ssi, dict):
-                            for k, v in list(raw_ssi.items()):
-                                if _is_explicit_zero(v):
-                                    raw_ssi[k] = -0.0
-                        elif _is_explicit_zero(raw_ssi):
-                            p_data[ssi_key] = -0.0
+                    _tag_omitted_sparse_zero_default_inputs(ssi_key)
         return situation
 
     def __init__(
@@ -773,10 +799,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 holder = self.get_holder(variable_name)
                 if holder is not None:
                     rec = getattr(holder, "_ltss_set_inputs", None)
-                    if rec is None:
-                        rec = set()
-                        holder._ltss_set_inputs = rec
-                    rec.add((self.branch_name, pe_periods.period(period)))
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
 
@@ -1022,10 +1047,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 holder = self.get_holder(variable_name)
                 if holder is not None:
                     rec = getattr(holder, "_ltss_set_inputs", None)
-                    if rec is None:
-                        rec = set()
-                        holder._ltss_set_inputs = rec
-                    rec.add((self.branch_name, pe_periods.period(period)))
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
 
