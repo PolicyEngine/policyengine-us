@@ -1087,7 +1087,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual; obtain its version effective on 2010-01-01 to confirm historical overlap.
 - id: us-ar:sra-no-copay-threshold
@@ -1111,7 +1112,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ar/ade/oec/sra/rates/no_copay_smi_threshold.yaml
     - policyengine_us/variables/gov/states/ar/ade/oec/sra/rates/ar_sra_daily_copay.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the sheet from 2025-11-01; obtain the plan URL and verify dates and waiver conditions.
 - id: us-az:claim-of-right-addback-condition
@@ -1138,7 +1140,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/az/tax/income/az_additions.py
     - policyengine_us/variables/gov/states/az/tax/income/az_agi.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify the statutory reading and the instruction's limitation when Arizona uses its standard deduction.
 - id: us-az:claim-of-right-small-repayment-amendment
@@ -1163,7 +1166,8 @@ candidates:
   pe_us:
     follows: not-modelled
     code: []
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify the legal basis for the amended-return remedy and treatment of exactly $3,000.
 - id: us-az:military-survivor-benefit-recipient
@@ -1746,7 +1750,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows state rules; verify the report's period of 2022-10-01 through 2023-09-30.
 - id: us-ca:snap-sua-elderly-disabled-implementation-timing
@@ -1997,7 +2002,8 @@ candidates:
   pe_us:
     follows: not-modelled
     code: []
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Historical gap-fill candidate; verify contemporaneous law, the practice transition, eligible years, amount
     and refundability.
@@ -2083,7 +2089,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/co/tax/income/additions/federal_deductions/agi_threshold.yaml
     - policyengine_us/variables/gov/states/co/tax/income/additions/federal_deductions/co_federal_deduction_addback.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify the guide's year coverage and the model's comparison operator.
 - id: us-co:federal-deduction-addback-net-of-state-tax-addback
@@ -3094,7 +3101,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
@@ -4066,7 +4074,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
 - id: us-hi:tdi-wage-base-rounded-average
@@ -4977,7 +4986,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/il/idor/scretd/household_income_additions.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PolicyEngine adds tax_exempt_pension_income, the part of pension and annuity payments left out of gross income,
     because section 3.07(C) reaches annuities paid under "any other contract or agreement" and the form itself counts
@@ -5005,7 +5015,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
 - id: us-in:claim-of-right-federal-deduction-eligibility
@@ -5369,7 +5380,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ky/tax/income/deductions/ky_itemized_deductions_unit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: open
   note: A source-choice decision was requested; resolve the incorporated restriction and verify applicability beyond
     2025.
@@ -5574,7 +5586,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/la/tax/income/exemptions/personal/blind/la_blind_exemption.py
     - policyengine_us/variables/gov/states/la/tax/income/exemptions/personal/blind/la_blind_exemption_person.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: The statute-first rule requires adding the statutory qualifying conditions; first identify the section and
     verify the 2022 form treatment.
@@ -5601,7 +5614,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/la/tax/income/exempt_income/la_agi_exempt_income.py
     - policyengine_us/variables/gov/states/la/tax/income/la_agi.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify the ruling's authority and continuing application in 2022-2026 after itemized deductions were restricted.
 - id: us-la:cpi-u-indexing-method
@@ -5833,7 +5847,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the regulation from October 1, 2023; verify contemporaneous source versions.
 - id: us-ma:abd-couple-income-standard
@@ -6087,7 +6102,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the regulation; the October 2016-September 2024 span is approximate and needs contemporaneous-source
     verification.
@@ -6544,7 +6560,8 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/md/tax/income/agi/subtractions/pension/max_amount.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: The statute-first rule requires changing worksheet-based amounts after verifying the statutory benefit definition
     and annual comparisons.
@@ -6729,7 +6746,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows state rules; verify contemporaneous versions and precise years for the report editions.
 - id: us-md:unmarried-childless-eitc-filing-status
@@ -6750,7 +6768,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_qualifies_for_unmarried_childless_eitc.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
@@ -7027,7 +7046,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/mi/tax/income/credits/refundable.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
 - id: us-mi:household-resources-dependent-amounts
@@ -7117,7 +7137,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
@@ -7377,7 +7398,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
@@ -8146,7 +8168,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/mo/dss/ssp/mo_sab_countable_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual; establish applicable years and reconcile the table.
 - id: us-mo:snap-child-support-exclusion
@@ -8171,7 +8194,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows state sources; verify October 2017-September 2022 versions and the report page anchor.
 - id: us-mo:snap-student-child-care-claim-cap
@@ -8393,7 +8417,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/ms/mdhs/liheap/unearned_income_sources.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
@@ -9055,7 +9080,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nc/ncdhhs/lieap/nc_lieap_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual; verify the plan item and supplied page anchor and reconcile income definitions.
 - id: us-nc:lieap-insurance-payments
@@ -9080,7 +9106,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/nc/ncdhhs/lieap/unearned_income_sources.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the insurance category's scope and whether unchecked
     means excluded.
@@ -9105,7 +9132,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows state rules from October 1, 2017; obtain historical versions because the supplied manual is
     a 2026 revision.
@@ -9659,7 +9687,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/ne/tax/income/agi/subtractions/subtractions.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
 - id: us-ne:ui-new-employer-rate-2022
@@ -9990,7 +10019,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nj/dca/liheap/eligibility/nj_liheap_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the handbooks; establish authority for departure from the regulation readopted in 2025.
 - id: us-nj:liheap-income-floor-vs-smi-limit
@@ -10045,7 +10075,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/variables/gov/states/nj/dca/liheap/income/nj_liheap_countable_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US counts TANF under the handbook; obtain the plan URL, verify the anchor and General Assistance treatment,
     and do not infer a contrary handbook rule for strike pay.
@@ -10700,7 +10731,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_household_size.py
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_is_excluded_person.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual; resolve the regulation-manual hierarchy without assuming a statute ruling.
 - id: us-ny:heap-income-limits-for-large-households
@@ -10729,7 +10761,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ny/otda/heap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the manual and plan; verify the matrix discrepancy for sizes 14 and above.
 - id: us-ny:heap-other-income-catch-all
@@ -12220,7 +12253,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/or/ohcs/liheap/payment/income_band.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US extends the final band through the eligibility limit; verify the table bounds and payment effect at
     the boundary.
@@ -12471,7 +12505,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows the handbook; verify its historical applicability to the report periods.
 - id: us-pa:ssp-care-home-levels
@@ -12656,7 +12691,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify whether statutory silence permits the instruction's age restriction; no individual policy ruling
     is supplied.
@@ -12681,7 +12717,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Verify whether statutory silence permits the filing-status restriction; no individual policy ruling is supplied.
 - id: us-ri:liheap-income-floor-vs-smi-limit
@@ -14940,7 +14977,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/va/tax/income/credits/refundable.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: Retain as a disputable gap-fill; verify authority for the binding federal method and refundable withholding
     treatment.
@@ -15074,7 +15112,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
 - id: us-va:tanf-up-standards-below-tanf
@@ -15431,7 +15470,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/vt/tax/income/adjusted_gross_income/subtractions/vt_medical_expense_deduction.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US treats the worksheet as filling silence about actual itemization; verify that interpretation against
     the statutory phrase.
@@ -15705,7 +15745,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/child_support.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: unreviewed
   note: PE-US follows Vermont's deduction; evidence concerns federal fiscal 2016-2017 and 2024 only, with intervening
     years unasserted.
@@ -21311,7 +21352,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. Callers supply combined countable resources as of the actual start of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
 - id: us-ri:medicaid-ltss-home-equity-183-day-dependency
@@ -21335,7 +21377,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. Any lawfully residing spouse, child under 21, or blind/disabled child exempts excess home equity without a 183-day or dependency prerequisite.
 - id: us-ri:medicaid-ltss-csra-july-increase-date
@@ -21360,6 +21403,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Federal statute-first rule applies. The screen applies the January 1 CPI-indexed federal CSRA bounds ($32,532-$162,660 in 2026) throughout the calendar year.
