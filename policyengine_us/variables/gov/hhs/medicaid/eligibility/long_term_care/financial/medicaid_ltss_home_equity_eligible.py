@@ -378,9 +378,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
             ord_reformed = _has_active_formula("medicaid_ltss_home_ownership_share")
             num_reset_latest = np.full(n_people, -1, dtype=np.int64)
-            num_pos_latest = np.full(n_people, -1, dtype=np.int64)
+            num_nonclear_latest = np.full(n_people, -1, dtype=np.int64)
             den_reset_latest = np.full(n_people, -1, dtype=np.int64)
-            den_pos_latest = np.full(n_people, -1, dtype=np.int64)
+            den_nonclear_latest = np.full(n_people, -1, dtype=np.int64)
             if num_h is not None and not num_reformed:
                 tracked_num = np.full(n_people, -1, dtype=np.int64)
                 in_periods = sorted(
@@ -403,10 +403,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             arr_np,
                         )
                         tracked_num = np.where(exp_mask, arr_np, tracked_num)
-                        num_pos_latest = np.where(
-                            exp_mask & (arr_np >= 0),
-                            np.maximum(num_pos_latest, p_ord),
-                            num_pos_latest,
+                        num_nonclear_latest = np.where(
+                            exp_mask & (arr_np != -1),
+                            np.maximum(num_nonclear_latest, p_ord),
+                            num_nonclear_latest,
                         )
                         num_reset_latest = np.where(
                             exp_mask & (arr_np == -1),
@@ -442,10 +442,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             arr_np,
                         )
                         tracked_den = np.where(exp_mask, arr_np, tracked_den)
-                        den_pos_latest = np.where(
-                            exp_mask & (arr_np > 0),
-                            np.maximum(den_pos_latest, p_ord),
-                            den_pos_latest,
+                        den_nonclear_latest = np.where(
+                            exp_mask & (arr_np != 0),
+                            np.maximum(den_nonclear_latest, p_ord),
+                            den_nonclear_latest,
                         )
                         den_reset_latest = np.where(
                             exp_mask & (arr_np == 0),
@@ -460,22 +460,21 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 if in_periods:
                     eff_share_den = tracked_den
             # If a later month explicitly resets numerator to -1 (strictly
-            # after the latest positive denominator) or resets denominator to 0
-            # (strictly after the latest non-negative numerator), clear the
+            # after the latest non-clear denominator) or resets denominator to 0
+            # (strictly after the latest non-clear numerator), clear the
             # stale prior companion component so (a) carried ordinary shares
-            # take over when both sides are cleared, and (b) a subsequent
+            # take over when both sides are cleared, (b) a subsequent
             # half-pair (e.g. August num=1 after a July num=-1 reset) cannot
-            # reuse a pre-reset stale denominator and fails closed. Same-period
-            # malformed pairs (e.g. num=1, den=0 or num=-1, den=2) still fail
-            # closed because reset_latest == pos_latest is not strictly greater.
+            # reuse a pre-reset stale denominator and fails closed, and (c) a
+            # prior reset never erases a newer invalid companion (e.g. -2).
             if not den_reformed:
                 num_cleared_prior_den = (num_reset_latest >= 0) & (
-                    num_reset_latest > den_pos_latest
+                    num_reset_latest > den_nonclear_latest
                 )
                 eff_share_den = np.where(num_cleared_prior_den, 0, eff_share_den)
             if not num_reformed:
                 den_cleared_prior_num = (den_reset_latest >= 0) & (
-                    den_reset_latest > num_pos_latest
+                    den_reset_latest > num_nonclear_latest
                 )
                 eff_share_num = np.where(den_cleared_prior_num, -1, eff_share_num)
             fully_cleared = (eff_share_num == -1) & (eff_share_den == 0)
@@ -522,7 +521,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         ordinary_supersedes_rational = (
             (ord_latest > rat_latest) & (ord_latest >= 0)
         ) | ((ord_override_latest >= rat_latest) & (ord_override_latest >= 0))
-        has_rational_share = ((share_num >= 0) | (share_den != 0)) & (
+        has_rational_share = ((share_num != -1) | (share_den != 0)) & (
             ~ordinary_supersedes_rational
         )
         valid_rational_share = (

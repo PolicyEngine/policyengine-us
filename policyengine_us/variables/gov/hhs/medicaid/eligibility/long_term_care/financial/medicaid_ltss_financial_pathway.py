@@ -199,7 +199,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 arr64,
             )
 
-        income_exact64 = np.asarray(income, dtype=np.float64)
+        income_exact64 = _recover_cents_sil(income)
         sil_exact64 = _recover_cents_sil(special_income_limit)
         sim = getattr(person, "simulation", None)
         branch_name = getattr(sim, "branch_name", "default")
@@ -278,7 +278,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                 period,
             )
-            & person.marital_unit.any(income_exact64 >= ga_spouse_cap64)
+            & person.marital_unit.any(
+                np.round(income_exact64, 6) >= np.round(ga_spouse_cap64, 6)
+            )
         )
         person_admission_month = person(
             "medicaid_ltss_is_month_of_institutional_admission", period
@@ -485,10 +487,10 @@ class medicaid_ltss_financial_pathway(Variable):
             & (assistance_unit_size == 1)
         )
         washington_special_income = washington_modeled_setting & (
-            income_exact64 <= sil_exact64
+            np.round(income_exact64, 6) <= np.round(sil_exact64, 6)
         )
         washington_medically_needy = washington_modeled_setting & (
-            income_exact64 > sil_exact64
+            np.round(income_exact64, 6) > np.round(sil_exact64, 6)
         )
 
         return select(

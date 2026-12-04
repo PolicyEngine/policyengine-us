@@ -4327,109 +4327,13 @@ def test_batch3_round31_regressions():
 
 
 def test_batch3_round32_regressions():
-    """Guard Round-32 P1/P2 findings: GA same-facility applicant-recipient pairing, WA exact precision, default-period 'year:2026' alias on null-period axis, reformed-denominator reset & invalid -2 fail-closed, standalone SimulationBuilder post-build inputs, and ordinary 0.0 consistency."""
+    """Guard Round-32/33 non-YAML invariants: default-period 'year:2026' alias on null-period axes & unswept scalars, reformed-denominator reset & invalid -2 fail-closed, standalone SimulationBuilder post-build inputs across drop_computed_arrays, and ordinary 0.0 consistency."""
     from policyengine_core.reforms import Reform
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
     from policyengine_us.entities import Person
     from policyengine_us.model_api import MONTH as PE_MONTH, Variable
 
-    # 1 (P1 #1): GA post-admission same-facility applicant ($1,000, au_size=1) paired with recipient ($1,000, default au_size=0) passes SPECIAL_INCOME.
-    sim_ga_rec = Simulation(
-        situation={
-            "people": {
-                "applicant": {
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
-                },
-                "recipient": {
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
-                },
-            },
-            "marital_units": {
-                "m_ga": {
-                    "members": ["applicant", "recipient"],
-                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
-                        PERIOD: True
-                    },
-                }
-            },
-            "households": {
-                "h_ga": {
-                    "members": ["applicant", "recipient"],
-                    "state_code": {YEAR: "GA"},
-                }
-            },
-        }
-    )
-    assert (
-        sim_ga_rec.calculate("medicaid_ltss_financial_pathway", PERIOD)
-        .decode_to_str()
-        .tolist()[0]
-        == "SPECIAL_INCOME"
-    )
-    assert bool(
-        sim_ga_rec.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
-    )
-
-    # 2 (P2 #2): WA exact precision: $2,982.0000895 fails MN at $2,982 cost of care; $2,982.13 with $2,982.13 override routes SPECIAL_INCOME.
-    sim_wa_over = Simulation(
-        situation={
-            "people": {
-                "wa_over": {
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "employment_income": {YEAR: 35_783},
-                    "self_employment_income": {YEAR: 1.084},
-                    "medicaid_ltss_cost_of_care": {PERIOD: 2_982},
-                }
-            },
-            "marital_units": {"m1": {"members": ["wa_over"]}},
-            "households": {
-                "h_wa": {"members": ["wa_over"], "state_code": {YEAR: "WA"}}
-            },
-        }
-    )
-    assert sim_wa_over.calculate(
-        "medicaid_ltss_financial_pathway", PERIOD
-    ).decode_to_str().tolist() == ["INSTITUTIONAL_MEDICALLY_NEEDY"]
-    assert list(sim_wa_over.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
-        False
-    ]
-
-    sim_wa_ov = Simulation(
-        situation={
-            "people": {
-                "wa_exact_override": {
-                    "is_ssi_aged_blind_disabled": {YEAR: True},
-                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
-                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
-                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
-                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_982.13},
-                    "medicaid_ltss_special_income_limit": {PERIOD: 2_982.13},
-                }
-            },
-            "marital_units": {"m2": {"members": ["wa_exact_override"]}},
-            "households": {
-                "h_wa": {"members": ["wa_exact_override"], "state_code": {YEAR: "WA"}}
-            },
-        }
-    )
-    assert sim_wa_ov.calculate(
-        "medicaid_ltss_financial_pathway", PERIOD
-    ).decode_to_str().tolist() == ["SPECIAL_INCOME"]
-    assert list(sim_wa_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
-        True
-    ]
-
-    # 3 (P2 #3): Default-period alias "year:2026" preserves multidimensional period:None sweep.
+    # 1 (R32 P2 #3 & R33 P2 #3): Default-period alias "year:2026" preserves multidimensional period:None sweep AND unswept scalar inputs for multiple peers.
     sim_alias = Simulation(
         default_input_period="year:2026",
         situation={
@@ -4622,11 +4526,6 @@ def test_batch3_round32_regressions():
     }
     sim_ord_post = Simulation(situation=sit_ord0_post)
     sim_ord_post.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0])
-    assert bool(
-        sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
-    ) == bool(
-        sim_ord_post.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
-    )
     assert bool(
         sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
     )
