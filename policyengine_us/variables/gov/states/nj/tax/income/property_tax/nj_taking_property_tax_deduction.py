@@ -92,5 +92,5 @@ class nj_taking_property_tax_deduction(Variable):
             taxes_without_deduction - taxes_with_deduction + ctc_gain + cdcc_gain
         )
 
-        # Round away floating-point noise before comparing the benefit.
-        return np.round(deduction_benefit, 8) >= credit_amount
+        # Compare in cents to absorb rounding from float32 taxable income.
+        return np.round(deduction_benefit, 2) >= credit_amount

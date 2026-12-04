@@ -309,3 +309,16 @@
     cdcc: 0
   output:
     nj_taking_property_tax_deduction: true
+
+- name: Filer takes a $1,412.95 deduction at a $50 tie
+  # They save 3.5% of $1,385.95 and 5.525% of $27, for exactly $50.
+  period: 2023
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_property_tax_deduction_eligible: true
+    nj_taxable_income_before_property_tax_deduction: 40_027
+    nj_potential_property_tax_deduction: 1_412.95
+    cdcc: 0
+  output:
+    nj_taking_property_tax_deduction: true
