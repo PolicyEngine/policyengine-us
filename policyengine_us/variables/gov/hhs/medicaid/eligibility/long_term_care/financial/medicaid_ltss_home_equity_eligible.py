@@ -319,6 +319,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             return np.ones(n_people, dtype=bool), True
                         return mask, False
                     if var_name in (
+                        "medicaid_ltss_home_ownership_share",
                         "medicaid_ltss_home_ownership_share_numerator",
                         "medicaid_ltss_home_ownership_share_denominator",
                     ):
@@ -336,21 +337,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             ):
                                 return np.ones(n_people, dtype=bool), True
                             return m_mask, False
-                        non_default = arr_np != holder.variable.default_value
-                        if np.any(non_default):
-                            return non_default, False
+                        return np.ones(n_people, dtype=bool), True
                     return np.ones(n_people, dtype=bool), True
                 # When built via SimulationBuilder without situation_input (e.g.
-                # YAML test runner or direct SimulationBuilder): preprocess_situation
-                # tags omitted people on medicaid_ltss_home_ownership_share with
-                # IEEE -0.0 and records explicit numerator/denominator slots in
-                # internal explicit_marker variables without mutating public values.
+                # YAML test runner or standalone SimulationBuilder):
+                # preprocess_situation records explicit slots for sparse
+                # home-ownership inputs in internal *_explicit_marker variables;
+                # post-build set_input periods have no marker array and are
+                # treated as dense explicit overrides across all rows.
                 default_val = holder.variable.default_value
-                if var_name == "medicaid_ltss_home_ownership_share":
-                    arr_f32 = np.asarray(arr_np, dtype=np.float32)
-                    explicit_mask = (arr_f32 != 0.0) | (~np.signbit(arr_f32))
-                    return explicit_mask, False
                 if var_name in (
+                    "medicaid_ltss_home_ownership_share",
                     "medicaid_ltss_home_ownership_share_numerator",
                     "medicaid_ltss_home_ownership_share_denominator",
                 ):
@@ -366,9 +363,6 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         if np.any(omitted) and np.any(arr_np[omitted] != default_val):
                             return np.ones(n_people, dtype=bool), True
                         return m_mask, False
-                    non_default = arr_np != default_val
-                    if np.any(non_default):
-                        return non_default, False
                     return np.ones(n_people, dtype=bool), True
                 non_default = arr_np != default_val
                 if np.any(non_default):
@@ -415,12 +409,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             num_pos_latest,
                         )
                         num_reset_latest = np.where(
-                            exp_mask & (arr_np < 0),
+                            exp_mask & (arr_np == -1),
                             np.maximum(num_reset_latest, p_ord),
                             num_reset_latest,
                         )
                         rat_latest = np.where(
-                            exp_mask & (arr_np >= 0),
+                            exp_mask & (arr_np != -1),
                             np.maximum(rat_latest, p_ord),
                             rat_latest,
                         )
@@ -454,12 +448,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                             den_pos_latest,
                         )
                         den_reset_latest = np.where(
-                            exp_mask & (arr_np <= 0),
+                            exp_mask & (arr_np == 0),
                             np.maximum(den_reset_latest, p_ord),
                             den_reset_latest,
                         )
                         rat_latest = np.where(
-                            exp_mask & (arr_np > 0),
+                            exp_mask & (arr_np != 0),
                             np.maximum(rat_latest, p_ord),
                             rat_latest,
                         )
@@ -474,15 +468,17 @@ class medicaid_ltss_home_equity_eligible(Variable):
             # reuse a pre-reset stale denominator and fails closed. Same-period
             # malformed pairs (e.g. num=1, den=0 or num=-1, den=2) still fail
             # closed because reset_latest == pos_latest is not strictly greater.
-            num_cleared_prior_den = (num_reset_latest >= 0) & (
-                num_reset_latest > den_pos_latest
-            )
-            eff_share_den = np.where(num_cleared_prior_den, 0, eff_share_den)
-            den_cleared_prior_num = (den_reset_latest >= 0) & (
-                den_reset_latest > num_pos_latest
-            )
-            eff_share_num = np.where(den_cleared_prior_num, -1, eff_share_num)
-            fully_cleared = (eff_share_num < 0) & (eff_share_den <= 0)
+            if not den_reformed:
+                num_cleared_prior_den = (num_reset_latest >= 0) & (
+                    num_reset_latest > den_pos_latest
+                )
+                eff_share_den = np.where(num_cleared_prior_den, 0, eff_share_den)
+            if not num_reformed:
+                den_cleared_prior_num = (den_reset_latest >= 0) & (
+                    den_reset_latest > num_pos_latest
+                )
+                eff_share_num = np.where(den_cleared_prior_num, -1, eff_share_num)
+            fully_cleared = (eff_share_num == -1) & (eff_share_den == 0)
             rat_latest = np.where(fully_cleared, -1, rat_latest)
             if ord_h is not None and not ord_reformed:
                 tracked_ord = np.zeros(n_people, dtype=np.float64)

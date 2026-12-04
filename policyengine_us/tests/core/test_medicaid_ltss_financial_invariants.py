@@ -4324,3 +4324,309 @@ def test_batch3_round31_regressions():
             )
             == 0
         )
+
+
+def test_batch3_round32_regressions():
+    """Guard Round-32 P1/P2 findings: GA same-facility applicant-recipient pairing, WA exact precision, default-period 'year:2026' alias on null-period axis, reformed-denominator reset & invalid -2 fail-closed, standalone SimulationBuilder post-build inputs, and ordinary 0.0 consistency."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.entities import Person
+    from policyengine_us.model_api import MONTH as PE_MONTH, Variable
+
+    # 1 (P1 #1): GA post-admission same-facility applicant ($1,000, au_size=1) paired with recipient ($1,000, default au_size=0) passes SPECIAL_INCOME.
+    sim_ga_rec = Simulation(
+        situation={
+            "people": {
+                "applicant": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
+                },
+                "recipient": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_000},
+                },
+            },
+            "marital_units": {
+                "m_ga": {
+                    "members": ["applicant", "recipient"],
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility": {
+                        PERIOD: True
+                    },
+                }
+            },
+            "households": {
+                "h_ga": {
+                    "members": ["applicant", "recipient"],
+                    "state_code": {YEAR: "GA"},
+                }
+            },
+        }
+    )
+    assert (
+        sim_ga_rec.calculate("medicaid_ltss_financial_pathway", PERIOD)
+        .decode_to_str()
+        .tolist()[0]
+        == "SPECIAL_INCOME"
+    )
+    assert bool(
+        sim_ga_rec.calculate("is_medicaid_ltss_financial_threshold_eligible", PERIOD)[0]
+    )
+
+    # 2 (P2 #2): WA exact precision: $2,982.0000895 fails MN at $2,982 cost of care; $2,982.13 with $2,982.13 override routes SPECIAL_INCOME.
+    sim_wa_over = Simulation(
+        situation={
+            "people": {
+                "wa_over": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "employment_income": {YEAR: 35_783},
+                    "self_employment_income": {YEAR: 1.084},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_982},
+                }
+            },
+            "marital_units": {"m1": {"members": ["wa_over"]}},
+            "households": {
+                "h_wa": {"members": ["wa_over"], "state_code": {YEAR: "WA"}}
+            },
+        }
+    )
+    assert sim_wa_over.calculate(
+        "medicaid_ltss_financial_pathway", PERIOD
+    ).decode_to_str().tolist() == ["INSTITUTIONAL_MEDICALLY_NEEDY"]
+    assert list(sim_wa_over.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        False
+    ]
+
+    sim_wa_ov = Simulation(
+        situation={
+            "people": {
+                "wa_exact_override": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_982.13},
+                    "medicaid_ltss_special_income_limit": {PERIOD: 2_982.13},
+                }
+            },
+            "marital_units": {"m2": {"members": ["wa_exact_override"]}},
+            "households": {
+                "h_wa": {"members": ["wa_exact_override"], "state_code": {YEAR: "WA"}}
+            },
+        }
+    )
+    assert sim_wa_ov.calculate(
+        "medicaid_ltss_financial_pathway", PERIOD
+    ).decode_to_str().tolist() == ["SPECIAL_INCOME"]
+    assert list(sim_wa_ov.calculate("is_medicaid_ltss_income_eligible", PERIOD)) == [
+        True
+    ]
+
+    # 3 (P2 #3): Default-period alias "year:2026" preserves multidimensional period:None sweep.
+    sim_alias = Simulation(
+        default_input_period="year:2026",
+        situation={
+            "people": {
+                "swept": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                },
+                "peer": {
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "employment_income": {YEAR: 36_000},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["swept"]},
+                "m2": {"members": ["peer"]},
+            },
+            "households": {
+                "h1": {"members": ["swept"], "state_code": {YEAR: "GA"}},
+                "h2": {"members": ["peer"], "state_code": {YEAR: "GA"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "ssi_earned_income",
+                        "period": None,
+                        "index": 0,
+                        "min": 0,
+                        "max": 120,
+                        "count": 2,
+                    }
+                ],
+                [
+                    {
+                        "name": "age",
+                        "period": YEAR,
+                        "index": 0,
+                        "min": 70,
+                        "max": 70,
+                        "count": 1,
+                    }
+                ],
+            ],
+        },
+    )
+    alias_inc = sim_alias.calculate("medicaid_ltss_individual_countable_income", PERIOD)
+    assert float(alias_inc[0]) == pytest.approx(0.0, abs=0.01)
+    assert float(alias_inc[2]) == pytest.approx(10.0, abs=0.01)
+    assert float(alias_inc[1]) == pytest.approx(3_000.0, abs=0.01)
+
+    # 4 (P2 #4): Reformed denominator formula=2 survives July num=-1 reset into Aug num=1; out-of-range num=-2 fails closed.
+    class DenTwoReform(Reform):
+        def apply(self):
+            class medicaid_ltss_home_ownership_share_denominator(Variable):
+                def formula(person, period, parameters):
+                    return 2
+
+            self.update_variable(medicaid_ltss_home_ownership_share_denominator)
+
+    sim_ref_den = Simulation(
+        reform=DenTwoReform,
+        situation={
+            "people": {
+                "ga_ref": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                        "2026-08": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share_numerator": {
+                        "2026-06": 1,
+                        "2026-07": -1,
+                        "2026-08": 1,
+                    },
+                }
+            },
+            "marital_units": {"m": {"members": ["ga_ref"]}},
+            "households": {"h": {"members": ["ga_ref"], "state_code": {YEAR: "GA"}}},
+        },
+    )
+    assert bool(
+        sim_ref_den.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
+    )
+
+    sim_neg2 = Simulation(
+        situation={
+            "people": {
+                "ga_bad": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-06": 0.5},
+                    "medicaid_ltss_home_ownership_share_numerator": {
+                        "2026-06": 1,
+                        "2026-07": -2,
+                    },
+                    "medicaid_ltss_home_ownership_share_denominator": {"2026-06": 2},
+                }
+            },
+            "marital_units": {"m": {"members": ["ga_bad"]}},
+            "households": {"h": {"members": ["ga_bad"], "state_code": {YEAR: "GA"}}},
+        }
+    )
+    assert not bool(
+        sim_neg2.calculate("medicaid_ltss_home_equity_eligible", "2026-07")[0]
+    )
+
+    # 5 (P2 #5): Standalone SimulationBuilder preserves post-build [-1, 1] numerator reset & explicit -0.0 ordinary share.
+    sb = SimulationBuilder()
+    sb.set_default_period("2026-06")
+    sb_sim = sb.build_from_entities(
+        system,
+        {
+            "people": {
+                "p1": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-06": 0.5},
+                    "medicaid_ltss_home_ownership_share_numerator": {"2026-06": 2},
+                    "medicaid_ltss_home_ownership_share_denominator": {"2026-06": 3},
+                },
+                "p2": {
+                    "medicaid_ltss_home_market_value": {
+                        "2026-06": 1_200_000,
+                        "2026-07": 1_200_000,
+                    },
+                    "medicaid_ltss_home_ownership_share": {"2026-06": 1.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+            },
+            "households": {
+                "h": {"members": ["p1", "p2"], "state_code": {YEAR: "TX"}},
+            },
+        },
+    )
+    sb_sim.set_input("medicaid_ltss_home_ownership_share_numerator", "2026-07", [-1, 1])
+    assert list(sb_sim.calculate("medicaid_ltss_home_equity_eligible", "2026-07")) == [
+        True,
+        False,
+    ]
+    sb_sim.set_input(
+        "medicaid_ltss_home_ownership_share",
+        "2026-07",
+        [np.float32(-0.0), np.float32(-0.0)],
+    )
+    assert bool(sb_sim.calculate("medicaid_ltss_home_equity_eligible", "2026-07")[0])
+
+    # 6 (P2 #6): June 1/3 + July ordinary 0.0 + Aug num=1 gives identical result via situation vs post-build set_input without inventing public 0/1.
+    sit_ord0 = {
+        "people": {
+            "p": {
+                "medicaid_ltss_home_market_value": {
+                    "2026-06": 1_200_000,
+                    "2026-07": 1_200_000,
+                    "2026-08": 1_200_000,
+                },
+                "medicaid_ltss_home_ownership_share_numerator": {
+                    "2026-06": 1,
+                    "2026-08": 1,
+                },
+                "medicaid_ltss_home_ownership_share_denominator": {"2026-06": 3},
+                "medicaid_ltss_home_ownership_share": {"2026-07": 0.0},
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "GA"}}},
+    }
+    sim_ord_sit = Simulation(situation=sit_ord0)
+    sit_ord0_post = {
+        "people": {
+            "p": {
+                k: v
+                for k, v in sit_ord0["people"]["p"].items()
+                if k != "medicaid_ltss_home_ownership_share"
+            }
+        },
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "state_code": {YEAR: "GA"}}},
+    }
+    sim_ord_post = Simulation(situation=sit_ord0_post)
+    sim_ord_post.set_input("medicaid_ltss_home_ownership_share", "2026-07", [0.0])
+    assert bool(
+        sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
+    ) == bool(
+        sim_ord_post.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
+    )
+    assert bool(
+        sim_ord_sit.calculate("medicaid_ltss_home_equity_eligible", "2026-08")[0]
+    )

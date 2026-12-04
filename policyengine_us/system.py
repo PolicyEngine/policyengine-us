@@ -224,61 +224,32 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 canon_d[ck] = v
                             if needs_canon:
                                 p_data[k_var] = canon_d
-                    ord_in = _as_period_dict(p_data.get(ord_key))
-                    num_in_raw = p_data.get(num_key)
-                    num_in = _as_period_dict(num_in_raw)
-                    if ord_in is None or num_in is None:
-                        continue
-                    rat_starts = []
-                    for k, v in num_in.items():
-                        fv = _try_float(v)
-                        if fv is not None and fv >= 0:
-                            pk = _parse_period(k)
-                            if pk is not None:
-                                rat_starts.append(pk.start)
-                    if not rat_starts:
-                        continue
-                    earliest_rat_start = min(rat_starts)
-                    den_in_raw = p_data.get(den_key)
-                    if isinstance(den_in_raw, dict):
-                        den_in = den_in_raw
-                    elif den_in_raw is not None and default_period is not None:
-                        den_in = {str(default_period): den_in_raw}
+
+            axes_raw = situation.get("axes")
+            if isinstance(axes_raw, (list, tuple)):
+                norm_axes = []
+                for ax_group in axes_raw:
+                    if isinstance(ax_group, (list, tuple)):
+                        norm_group = []
+                        for ax in ax_group:
+                            if isinstance(ax, dict):
+                                ax_copy = dict(ax)
+                                raw_ax_p = ax_copy.get("period")
+                                if raw_ax_p is None and default_period is not None:
+                                    pk = _parse_period(default_period)
+                                    if pk is not None:
+                                        ax_copy["period"] = str(pk)
+                                elif raw_ax_p is not None:
+                                    pk = _parse_period(raw_ax_p)
+                                    if pk is not None and str(pk) != str(raw_ax_p):
+                                        ax_copy["period"] = str(pk)
+                                norm_group.append(ax_copy)
+                            else:
+                                norm_group.append(ax)
+                        norm_axes.append(norm_group)
                     else:
-                        den_in = {}
-                    num_dict = (
-                        num_in_raw if isinstance(num_in_raw, dict) else dict(num_in)
-                    )
-                    num_canon = {
-                        pk
-                        for k, v in num_dict.items()
-                        if v is not None and (pk := _parse_period(k)) is not None
-                    }
-                    den_canon = {
-                        pk
-                        for k, v in den_in.items()
-                        if v is not None and (pk := _parse_period(k)) is not None
-                    }
-                    changed = False
-                    for p_str, val in list(ord_in.items()):
-                        if _try_float(val) != 0.0:
-                            continue
-                        p_obj = _parse_period(p_str)
-                        if (
-                            p_obj is not None
-                            and p_obj.start > earliest_rat_start
-                            and p_obj not in num_canon
-                            and p_obj not in den_canon
-                        ):
-                            canon_str = str(p_obj)
-                            num_dict[canon_str] = 0
-                            den_in[canon_str] = 1
-                            num_canon.add(p_obj)
-                            den_canon.add(p_obj)
-                            changed = True
-                    if changed:
-                        p_data[num_key] = num_dict
-                        p_data[den_key] = den_in
+                        norm_axes.append(ax_group)
+                situation["axes"] = norm_axes
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -417,8 +388,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_str: (1 if p_str in supplied else 0) for p_str in all_periods
                     }
 
-            _tag_omitted_sparse_zero_default_inputs(
-                "medicaid_ltss_home_ownership_share", omitted_sentinel=-0.0
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share",
+                "medicaid_ltss_home_ownership_share_explicit_marker",
             )
             _mark_explicit_sparse_inputs(
                 "medicaid_ltss_home_ownership_share_numerator",
