@@ -1485,8 +1485,11 @@
         medicaid_ltss_individual_countable_resources: 1_000
       ky_19yo_disabled_student_admission_passes:
         # Conflict us-ky:medicaid-ltss-student-age-18-to-20-deeming:
-        # 907 KAR 20:040 § 1 & 20 CFR 416.1165 end parental deeming at age 18 (SPECIAL_INCOME -> true).
+        # 907 KAR 20:040 § 1 governs the deeming cutoff over MS 3560 (20 CFR 416.1165 ends deeming month after turning 18),
+        # so an enrolled disabled 19-year-old student enters SPECIAL_INCOME -> true.
         age: {2026: 19}
+        is_full_time_student: {2026: true}
+        is_full_time_college_student: {2026: true}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
@@ -1495,14 +1498,33 @@
         ky_medicaid_ltss_is_month_of_separation_from_parents: true
         medicaid_ltss_reported_gross_unearned_income: 500
         medicaid_ltss_individual_countable_resources: 1_000
+      ar_nf_private_pay_spouse_applicant:
+        # Round-7 P1 (AR MS E-502): both spouses enter NFs in July ($1,700 each = $3,400 > $3,000 couple limit);
+        # other spouse pays privately and leaves after 20 days (setting=NONE, has_community_spouse=false) -> UNMODELED.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_is_month_of_institutional_entry: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_700
+      ar_private_pay_20day_spouse:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_resources: 1_700
     marital_units:
       m_ar_mixed:
         members: [ar_nf_applicant, ar_hospital_spouse]
         medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
       m_ky_student: {members: [ky_19yo_disabled_student_admission_passes]}
+      m_ar_private_pay: {members: [ar_nf_private_pay_spouse_applicant, ar_private_pay_20day_spouse]}
     households:
-      h_ar: {members: [ar_nf_applicant, ar_hospital_spouse], state_code: {2026: AR}}
+      h_ar: {members: [ar_nf_applicant, ar_hospital_spouse, ar_nf_private_pay_spouse_applicant, ar_private_pay_20day_spouse], state_code: {2026: AR}}
       h_ky: {members: [ky_19yo_disabled_student_admission_passes], state_code: {2026: KY}}
   output:
-    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
-    is_medicaid_ltss_financial_threshold_eligible: [true, false, true]
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, true, false, false]

@@ -5499,14 +5499,23 @@
         medicaid_ltss_reported_gross_unearned_income: 3_050
         ky_medicaid_ltss_temporary_ssi_and_supplements: 100
       ky_interest_and_no_medicaid_scale_fails:
-        # Conflict us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards:
-        # $2,950 pension + $60 bank interest = $3,010 gross > $2,982 (no Medicaid-scale disregard or blanket investment exclusion).
+        # Conflict us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards (MS 2470(4)(NN) interest):
+        # $2,950 pension + $60 bank interest = $3,010 gross > $2,982 (no interest exclusion above federal 300% cap).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         taxable_private_pension_income: {2026: 35_400}
         taxable_interest_income: {2026: 720}
+      ky_cs_no_medicaid_scale_fails:
+        # Conflict us-ky:medicaid-ltss-medicaid-scale-and-investment-disregards (MS 3550(A)(1) community-spouse Medicaid scale):
+        # Applicant with community spouse and $3,010 pension counts $3,010 > $2,982 (no Medicaid-scale deduction above federal cap).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 3_010
     marital_units:
       m1: {members: [ar_unrestricted_ltci_cash_fails]}
       m2: {members: [ar_qualifying_ltci_reimbursement_passes]}
@@ -5514,6 +5523,7 @@
       m4: {members: [ar_countable_large_policy_dividend_fails]}
       m5: {members: [ky_cs_temp_ssi_not_section3_excluded_fails]}
       m6: {members: [ky_interest_and_no_medicaid_scale_fails]}
+      m7: {members: [ky_cs_no_medicaid_scale_fails]}
     households:
       h_ar:
         members:
@@ -5529,11 +5539,12 @@
           [
             ky_cs_temp_ssi_not_section3_excluded_fails,
             ky_interest_and_no_medicaid_scale_fails,
+            ky_cs_no_medicaid_scale_fails,
           ]
         state_code: {2026: KY}
   output:
-    medicaid_ltss_countable_income: [3_500, 2_500, 3_010, 3_010, 3_050, 3_010]
-    is_medicaid_ltss_income_eligible: [false, true, false, false, false, false]
+    medicaid_ltss_countable_income: [3_500, 2_500, 3_010, 3_010, 3_050, 3_010, 3_010]
+    is_medicaid_ltss_income_eligible: [false, true, false, false, false, false, false]
 
 - name: Case 78, Round-6 Colorado LTCI carry-forward preservation (July $1,000 carries into August) vs Arkansas month-scoping (July $1,000 resets in August).
   absolute_error_margin: 0.01

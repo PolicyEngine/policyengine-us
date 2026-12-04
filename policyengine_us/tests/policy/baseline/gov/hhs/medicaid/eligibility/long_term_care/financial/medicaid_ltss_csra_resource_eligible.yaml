@@ -4096,13 +4096,26 @@
         medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 10_000_000
         medicaid_ltss_countable_resources: 2_000
         medicaid_ltss_community_spouse_countable_resources: 100_000
+      ok_simultaneous_csra_and_cents_uses_dollar_passes:
+        # Round-7 P2 #1: direct medicaid_ltss_csra ($100,000) takes precedence over simultaneous medicaid_ltss_csra_cents ($90,000) for both outputs.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra: 100_000
+        medicaid_ltss_csra_cents: 9_000_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
     marital_units:
       m2: {members: [ok_explicit_csra_override_passes]}
+      m2b: {members: [ok_simultaneous_csra_and_cents_uses_dollar_passes]}
     households:
-      h_ok: {members: [ok_explicit_csra_override_passes], state_code: {2026: OK}}
+      h_ok: {members: [ok_explicit_csra_override_passes, ok_simultaneous_csra_and_cents_uses_dollar_passes], state_code: {2026: OK}}
   output:
-    medicaid_ltss_csra: [100_000]
-    medicaid_ltss_csra_resource_eligible: [true]
+    medicaid_ltss_csra: [100_000, 100_000]
+    medicaid_ltss_csra_resource_eligible: [true, true]
 
 - name: Case 51, Round-6 nonbinding medicaid_ltss_csra_cents ($150,000.02) preserves exact float32 continuing cancellation ($132,000.06 - $130,000.06 = $2,000.00 passes).
   period: 2026-07
@@ -4127,7 +4140,7 @@
     medicaid_ltss_csra: [150_000.02]
     medicaid_ltss_csra_resource_eligible: [true]
 
-- name: Case 51, Round-4 exact-cent direct CSRA override (medicaid_ltss_csra_cents) preserves cent precision above $131,072 ($150,000.02 CSRA + $152,000.02 passes vs $152,000.03 fails).
+- name: Case 52, Round-4 exact-cent direct CSRA override (medicaid_ltss_csra_cents) preserves cent precision above $131,072 ($150,000.02 CSRA + $152,000.02 passes vs $152,000.03 fails).
   period: 2026-07
   input:
     people:

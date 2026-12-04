@@ -8,18 +8,20 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
     definition_period = MONTH
     documentation = (
         "Under Okla. Admin. Code § 317:35-5-41.6(a)(6)(B)(i) and (iii), an "
-        "Oklahoma Medicaid Income Pension Trust (MIPT) requires both that "
-        "all monthly countable income be paid into the trust (partial "
-        "deposits do not comply) and that pre-trust monthly countable income "
-        "be strictly less than the statewide average monthly nursing-facility "
-        "cost ceiling on OKDHS Appendix C-1, Schedule VIII.B.1 ($7,535 "
-        "Jan–Jun 2026; $7,637 effective July 1, 2026 under SPA OK-26-0013; "
-        "see us-ok:medicaid-ltss-mipt-ceiling-strict-vs-inclusive). "
+        "Oklahoma Medicaid Income Pension Trust (MIPT) requires that all "
+        "monthly countable income be paid into the trust (partial deposits do "
+        "not comply) and that pre-trust monthly countable income be strictly "
+        "above the 300% SSI special income limit ($2,982 in 2026) and strictly "
+        "less than the statewide average monthly nursing-facility cost ceiling "
+        "on OKDHS Appendix C-1, Schedule VIII.B.1 ($7,535 Jan–Jun 2026; $7,637 "
+        "effective July 1, 2026 under SPA OK-26-0013; see "
+        "us-ok:medicaid-ltss-mipt-ceiling-strict-vs-inclusive). "
         "When any QIT deposit is reported for an Oklahoma applicant, this "
-        "variable invalidates the trust if pre-trust countable income reaches "
-        "or exceeds the ceiling or if total deposits fall short of pre-trust "
-        "countable income (excluding non-income VA Aid & Attendance and "
-        "federal non-income payments)."
+        "variable invalidates the trust if pre-trust countable income does not "
+        "exceed the special income limit ($2,982), reaches or exceeds the "
+        "ceiling, or if total deposits fall short of pre-trust countable "
+        "income (excluding non-income VA Aid & Attendance and federal "
+        "non-income payments)."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.6",

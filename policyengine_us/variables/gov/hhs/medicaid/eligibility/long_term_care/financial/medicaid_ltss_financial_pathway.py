@@ -221,8 +221,9 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         # AR DHS MS E-502: when both spouses enter a nursing facility (excluding
         # acute-care hospital inpatients), the $3,000 couple resource standard
-        # applies for the month of entry (unmodeled couple budget), while
-        # post-entry months—including delayed first applications—evaluate each
+        # applies for the month of entry (unmodeled couple budget)—including
+        # when the other spouse pays privately or leaves before 30 days—while
+        # post-entry months (including delayed first applications) evaluate each
         # spouse individually against $2,000.
         ar_nf_resident = institutional & ~person(
             "medicaid_ltss_is_hospital_inpatient", period
@@ -230,17 +231,16 @@ class medicaid_ltss_financial_pathway(Variable):
         ar_entry_month_unmodeled_couple = (
             (state == states.AR)
             & (person.marital_unit.nb_persons() == 2)
+            & ~person.marital_unit.any(
+                person("medicaid_ltss_is_hospital_inpatient", period)
+            )
             & (
-                (
-                    person.marital_unit(
-                        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
-                        period,
-                    )
-                    & ~person.marital_unit.any(
-                        person("medicaid_ltss_is_hospital_inpatient", period)
-                    )
+                person.marital_unit(
+                    "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                    period,
                 )
                 | (person.marital_unit.sum(ar_nf_resident) == 2)
+                | ~person("medicaid_ltss_has_community_spouse", period)
             )
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("ar_medicaid_ltss_is_month_of_institutional_entry", period)

@@ -20669,18 +20669,21 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For an Oklahoma Medicaid Income Pension Trust (MIPT), must pre-trust monthly countable income be strictly less than the statewide average monthly nursing-facility cost ($7,637 in 2026 under Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i)) or merely not exceed $7,637 as stated in OKDHS Appendix C-1 Schedule VIII.B.1?
+  question: For an Oklahoma Medicaid Income Pension Trust (MIPT), must pre-trust monthly countable income be strictly less than the statewide average monthly nursing-facility cost ($7,535 Jan-Jun 2026 and $7,637 effective July 1, 2026 under SPA OK-26-0013 and Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i)) or merely not exceed that ceiling as stated in OKDHS Appendix C-1 Schedule VIII.B.1?
   sources:
   - kind: regulation
     citation: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i)
     url: https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.6
   - kind: guidance
+    citation: OKHCA SPA OK-26-0013 NF Rebasing Public Notice (eff. July 1, 2026, $7,535 -> $7,637)
+    url: https://oklahoma.gov/content/dam/ok/en/okhca/docs/policy/public-notices/2026/OK%20SPA%2026-0013%20NF%20Rebasing%20Public%20Notice.pdf#page=1
+  - kind: guidance
     citation: OKDHS Form 08AX001E (Appendix C-1, Schedule VIII.B.1, eff. July 1, 2026)
     url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
   readings:
-    statute: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i) requires that the applicant have countable income above the categorically needy standard ($2,982) but "less than the average cost of nursing home care per month" ($7,637 in 2026), making exact $7,637 ineligible for a MIPT.
-    other: OKDHS Appendix C-1, Schedule VIII.B.1 states that "Maximum monthly countable income for a Medicaid Income Pensions Trust cannot exceed $7,637", allowing exact $7,637.
-  example: In 2026, an Oklahoma nursing-facility applicant with exact $7,637 monthly countable income deposited into a MIPT fails under codified Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i) ($7,637 is not less than $7,637) versus passing under OKDHS Appendix C-1 Schedule VIII.B.1 ($7,637 <= $7,637).
+    statute: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i) requires that the applicant have countable income above the categorically needy standard ($2,982) but "less than the average cost of nursing home care per month" ($7,535 Jan-Jun 2026; $7,637 effective July 1, 2026 under SPA OK-26-0013), making exact ceiling income ineligible for a MIPT.
+    other: OKDHS Appendix C-1, Schedule VIII.B.1 states that "Maximum monthly countable income for a Medicaid Income Pensions Trust cannot exceed $7,637" (previously $7,535 through June 30, 2026), allowing exact ceiling income.
+  example: In July 2026, an Oklahoma nursing-facility applicant with exact $7,637 monthly countable income (or exact $7,535 in January-June 2026) deposited into a MIPT fails under codified Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i) (strict less-than) versus passing under OKDHS Appendix C-1 Schedule VIII.B.1 ("cannot exceed").
   pe_us:
     follows: statute
     code:
@@ -20688,7 +20691,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Codified administrative regulation governs over agency schedule text. The screen enforces strict less-than (< $7,637 in 2026) under Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i).
+  note: Codified administrative regulation governs over agency schedule text. The screen enforces strict less-than (< $7,535 Jan-Jun 2026; < $7,637 eff. July 1, 2026 under SPA OK-26-0013) under Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i).
 - id: us-ky:medicaid-ltss-unindexed-csra-minimum
   program: medicaid-ltss
   years:
@@ -20961,7 +20964,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For an Arkansas institutional Medicaid applicant under the 300% special income cap, are cash dividends from participating life-insurance policies countable unearned income under 42 U.S.C. section 1396b(f)(4)(C), 42 U.S.C. section 1382a(a)(2)(F), and approved SPA AR-23-0015 (page 9), or excluded under Arkansas MS E-451(6)?
+  question: For an Arkansas institutional Medicaid applicant under the 300% special income cap, are cash dividends from participating life-insurance policies countable unearned income under 42 U.S.C. section 1396b(f)(4)(C), 42 U.S.C. section 1382a(a)(2)(F), approved SPA AR-23-0015 (page 9, through July 31, 2026), and superseding SPA AR-26-0009 (page 51, effective August 1, 2026), or excluded under Arkansas MS E-451(6)?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396b(f)(4)(C)
@@ -20970,13 +20973,16 @@ candidates:
     citation: 42 U.S.C. section 1382a(a)(2)(F)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVI-partA-sec1382a.htm
   - kind: plan
-    citation: Approved Arkansas Medicaid State Plan Amendment AR-23-0015, page 9
+    citation: Approved Arkansas Medicaid State Plan Amendment AR-23-0015, page 9 (effective through July 31, 2026)
     url: https://www.medicaid.gov/sites/default/files/2023-12/AR-23-0015.pdf#page=9
+  - kind: plan
+    citation: Approved Arkansas Medicaid State Plan Amendment AR-26-0009, page 51 (effective August 1, 2026, superseding AR-23-0015)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=51
   - kind: manual
     citation: Arkansas Medical Services Policy Manual MS E-451(6) (Code of AR Rules 20 CAR Part 500 / partID=1333, p. 163)
     url: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=163
   readings:
-    statute: 42 U.S.C. section 1396b(f)(4)(C) applies the 300% SSI FBR cap using 42 U.S.C. section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts dividends as unearned income (while the SSI countable-resource dividend exclusion in section 1382a(b)(23) is a subsection (b) disregard), and approved SPA AR-23-0015 page 9 disallows income disregards for the 300% institutional group.
+    statute: 42 U.S.C. section 1396b(f)(4)(C) applies the 300% SSI FBR cap using 42 U.S.C. section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts dividends as unearned income (while the SSI countable-resource dividend exclusion in section 1382a(b)(23) is a subsection (b) disregard), and approved SPAs AR-23-0015 (page 9, through July 31, 2026) and AR-26-0009 (page 51, effective August 1, 2026) retain that income methodology without disregards for the 300% institutional group.
     other: Arkansas MS E-451(6) states that dividends from life-insurance policies are not counted as income in determining eligibility.
   example: In 2026, an Arkansas nursing-facility applicant with $2,950 in pension income and a $60 cash dividend from a life-insurance policy (whether face value <= $1,500 or > $1,500) has $3,010 countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) versus $2,950 and passing under MS E-451(6).
   pe_us:
@@ -20987,7 +20993,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Federal statute-first rule applies. Under 42 U.S.C. section 1396b(f)(4)(C) (section 1382a without subsection (b)), section 1382a(a)(2)(F), and SPA AR-23-0015 page 9, cash dividends from participating life-insurance policies remain countable unearned income regardless of policy face value.
+  note: Federal statute-first rule applies. Under 42 U.S.C. section 1396b(f)(4)(C) (section 1382a without subsection (b)), section 1382a(a)(2)(F), SPA AR-23-0015 page 9 (through July 31, 2026), and superseding SPA AR-26-0009 page 51 (effective August 1, 2026), cash dividends from participating life-insurance policies remain countable unearned income regardless of policy face value.
 - id: us-ok:medicaid-ltss-short-stay-death-deemed-30-days
   program: medicaid-ltss
   years:
@@ -21081,7 +21087,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: For a Kentucky institutional Medicaid applicant under the 300% special income limit, does federal 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) count gross income (including countable bank interest and dividends without deducting a Medicaid-scale disregard), or does Kentucky DCBS Operations Manual Vol. IVA (MS 3550 p. 276 and MS 2470(4)-(5) pp. 196-197) deduct the Medicaid scale for 1 and exclude interest and dividends from specified holdings or reinvestments?
+  question: For a Kentucky institutional Medicaid applicant under the 300% special income limit, does federal 42 U.S.C. section 1396b(f)(4)(C) and section 1382a(a)(2)(F) count gross income (including bank interest and dividends without deducting a Medicaid-scale disregard for applicants with a community spouse), or does Kentucky DCBS Operations Manual Vol. IVA (MS 2470 pp. 196-197 and MS 3550 p. 276) exclude all interest, conditionally exclude dividends from specified holdings or reinvestments, and deduct the Medicaid scale for 1 for applicants with a community spouse?
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 U.S.C. section 1382a(a)(2)(F)
@@ -21093,9 +21099,9 @@ candidates:
     citation: Kentucky DCBS Operations Manual Vol. IVA, MS 2470(4)-(5) (pp. 196-197) and MS 3550(A)(1) (p. 276)
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=196
   readings:
-    statute: 42 U.S.C. section 1396b(f)(4)(C) enforces the 300% SSI FBR special income ceiling against gross income under section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts interest and dividends and permits no Medicaid-scale deduction above the 300% gross cap.
-    other: Kentucky DCBS Operations Manual MS 3550(A)(1) directs workers to deduct the Medicaid scale for 1 from gross income, and MS 2470(4)(NN) / (5)(UU) exclude interest and dividends on specified excluded/countable holdings or reinvested dividends for Non-MAGI Medicaid rather than enforcing the strict federal 300% gross cap.
-  example: In 2026, a Kentucky nursing-facility applicant with $2,950 Social Security and $60 monthly bank interest or countable dividends has $3,010 gross countable income and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(NN)/(UU) and MS 3550(A)(1).
+    statute: 42 U.S.C. section 1396b(f)(4)(C) enforces the 300% SSI FBR special income ceiling against gross income under section 1382a without subsection (b) disregards; section 1382a(a)(2)(F) counts interest and dividends and permits no community-spouse Medicaid-scale deduction above the 300% gross cap.
+    other: Kentucky DCBS Operations Manual MS 2470(4)(NN) excludes all interest, MS 2470(5)(UU) excludes dividends conditioned on specified holdings or reinvestment, and MS 3550(A)(1) deducts the Medicaid scale for 1 from gross income for applicants with a community spouse.
+  example: In 2026, (a) a single Kentucky nursing-facility applicant with $2,950 pension and $60 monthly bank interest counts $3,010 and fails the $2,982 federal cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing under MS 2470(4)(NN), and (b) a Kentucky applicant with a community spouse and $3,010 pension counts $3,010 and fails under 42 U.S.C. section 1396b(f)(4)(C) versus passing after MS 3550(A)(1)'s Medicaid-scale deduction.
   pe_us:
     follows: statute
     code:
@@ -21103,27 +21109,27 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Federal statute-first rule applies. Countable interest, dividends, and gross income without a Medicaid-scale disregard are tested against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C).
+  note: Federal statute-first rule applies. Countable interest, dividends, and gross income for applicants with a community spouse (without MS 3550's Medicaid-scale deduction) are tested against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C).
 - id: us-ky:medicaid-ltss-student-age-18-to-20-deeming
   program: medicaid-ltss
   years:
     from: 2026
     type: calendar
-  question: For a Kentucky blind or disabled institutional Medicaid applicant aged 18 through 20 who is a student, does parental deeming end at age 18 under Kentucky's binding regulation (907 KAR 20:040 section 1) and federal SSI deeming rules (20 C.F.R. section 416.1165), or does Kentucky DCBS Operations Manual MS 3560 (p. 279) deem parental income in the admission month through age 20?
+  question: For a Kentucky blind or disabled institutional Medicaid applicant aged 18 through 20 who is enrolled in school, does Kentucky's binding regulation (907 KAR 20:040 section 1) limit parental deeming to children under age 18 (with federal SSI regulation 20 C.F.R. section 416.1165 ending parental deeming the month after the child turns 18), or does Kentucky DCBS Operations Manual MS 3560 (p. 279) deem parental income in the admission month through age 20 for students?
   sources:
   - kind: regulation
     citation: 907 KAR 20:040 section 1 (Income and resource deeming for blind or disabled children under age 18)
     url: https://apps.legislature.ky.gov/law/kar/titles/907/020/040/
   - kind: regulation
     citation: 20 C.F.R. section 416.1165 and 42 C.F.R. section 435.602
-    url: https://www.law.cornell.edu/cfr/text/20/416.1165
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1165.htm
   - kind: manual
     citation: Kentucky DCBS Operations Manual Vol. IVA, MS 3560 (p. 279)
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=279
   readings:
-    statute: While 42 U.S.C. section 1396a(a)(17)(D) permits states to consider parental responsibility for children under age 21, Kentucky's binding administrative regulation 907 KAR 20:040 section 1 adopts federal SSI parental deeming (20 C.F.R. section 416.1165), which applies to blind or disabled children under age 18 rather than adult students aged 18 through 20.
+    statute: While 42 U.S.C. section 1396a(a)(17)(D) permits states to consider parental responsibility for children under age 21, Kentucky's binding administrative regulation 907 KAR 20:040 section 1 governs the state deeming cutoff for blind or disabled children under age 18 (consistent with federal SSI regulation 20 C.F.R. section 416.1165, which continues deeming through the month the child turns 18 and ends it for adult students aged 19-20).
     other: Kentucky DCBS Operations Manual MS 3560 (p. 279) applies admission-month parental deeming to blind or disabled children "under age 18 or age 18 through 20 if in school."
-  example: In 2026, a disabled 19-year-old student admitted to a Kentucky nursing facility with $500 monthly income is evaluated individually under 907 KAR 20:040 section 1 and 20 C.F.R. section 416.1165 (SPECIAL_INCOME -> true) rather than failing closed for parental deeming under MS 3560.
+  example: In 2026, a disabled 19-year-old enrolled full-time student admitted to a Kentucky nursing facility with $500 monthly income is evaluated individually under 907 KAR 20:040 section 1 and 20 C.F.R. section 416.1165 (SPECIAL_INCOME -> true) rather than failing closed for parental deeming under MS 3560.
   pe_us:
     follows: statute
     code:
@@ -21131,4 +21137,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
-  note: Binding regulation governs over manual. Kentucky entry-month minor deeming in medicaid_ltss_financial_pathway is scoped to unmarried applicants with monthly_age < 18 per 907 KAR 20:040 section 1 and 20 C.F.R. section 416.1165.
+  note: Binding regulation governs over manual. Kentucky entry-month minor deeming in medicaid_ltss_financial_pathway follows 907 KAR 20:040 section 1 (unmarried applicants under age 18; federal SSI 20 C.F.R. section 416.1165 ends parental deeming the month after turning 18) and does not extend deeming to enrolled students aged 19-20 under MS 3560.

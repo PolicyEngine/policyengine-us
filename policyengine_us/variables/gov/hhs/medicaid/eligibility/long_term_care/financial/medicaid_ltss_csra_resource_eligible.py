@@ -262,16 +262,6 @@ class medicaid_ltss_csra_resource_eligible(Variable):
 
         csra = person("medicaid_ltss_csra", period)
         csra_cents = person("medicaid_ltss_csra_cents", period)
-        has_csra_cents = csra_cents >= 0
-        # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
-        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up,
-        # while exact-cent integer overrides (medicaid_ltss_csra_cents) preserve
-        # exact float64 cent precision above Core's $131,072 float32 ceiling.
-        csra64 = where(
-            has_csra_cents,
-            csra_cents.astype(np.float64) / 100.0,
-            _recover_cents_legacy(csra),
-        )
         branch_name = getattr(person.simulation, "branch_name", "default")
         csra_holder = (
             person.get_holder("medicaid_ltss_csra")
@@ -281,6 +271,20 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         direct_csra_override = (
             csra_holder is not None
             and period in csra_holder.get_input_periods(branch_name=branch_name)
+        )
+        # If a caller supplies a direct dollar override on medicaid_ltss_csra,
+        # Core returns that dollar override directly for medicaid_ltss_csra;
+        # honor the same precedence here so medicaid_ltss_csra and
+        # medicaid_ltss_csra_resource_eligible never disagree.
+        has_csra_cents = (csra_cents >= 0) & (not direct_csra_override)
+        # Use half_ulp < 0.005 legacy recovery on the float32 CSRA so half-cent
+        # legacy snapshots (e.g. $300,000.15 -> $150,000.075) are not rounded up,
+        # while exact-cent integer overrides (medicaid_ltss_csra_cents) preserve
+        # exact float64 cent precision above Core's $131,072 float32 ceiling.
+        csra64 = where(
+            has_csra_cents,
+            csra_cents.astype(np.float64) / 100.0,
+            _recover_cents_legacy(csra),
         )
         csra_reformed = False
         if getattr(person, "simulation", None) is not None:

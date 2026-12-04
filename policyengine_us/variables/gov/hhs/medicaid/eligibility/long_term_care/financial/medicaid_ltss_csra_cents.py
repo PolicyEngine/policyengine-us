@@ -15,9 +15,13 @@ class medicaid_ltss_csra_cents(Variable):
         "medicaid_ltss_csra_resource_eligible evaluates cents / 100.0 in exact "
         "float64 so single-cent differences (such as $150,000.01 vs $150,000.02) "
         "are preserved for eligibility, while medicaid_ltss_csra returns the "
-        "float32 USD representation stored by PolicyEngine Core. A sentinel of "
-        "-1 defers to the standard medicaid_ltss_csra formula or dollar "
-        "override. Defaults to -1."
+        "float32 USD representation stored by PolicyEngine Core. Callers "
+        "should supply only one of medicaid_ltss_csra or "
+        "medicaid_ltss_csra_cents for a period; if both are supplied, the "
+        "direct medicaid_ltss_csra dollar override takes precedence for both "
+        "reported allowance and resource eligibility so the outputs always "
+        "agree. A sentinel of -1 defers to the standard medicaid_ltss_csra "
+        "formula or dollar override. Defaults to -1."
     )
     reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2"
 

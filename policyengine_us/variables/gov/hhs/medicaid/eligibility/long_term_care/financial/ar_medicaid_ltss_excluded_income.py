@@ -18,8 +18,10 @@ class ar_medicaid_ltss_excluded_income(Variable):
         "dividends from participating life-insurance policies (regardless of "
         "policy face value) are countable unearned income under 42 U.S.C. "
         "§ 1396b(f)(4)(C) and § 1382a(a)(2)(F) (without § 1382a(b)(23) "
-        "disregards, consistent with approved SPA AR-23-0015 p. 9) and must "
-        "NOT be reported here (see us-ar:medicaid-ltss-life-insurance-dividends). "
+        "disregards, consistent with approved SPA AR-23-0015 p. 9 through "
+        "July 31, 2026 and superseding SPA AR-26-0009 p. 51 effective "
+        "August 1, 2026) and must NOT be reported here (see "
+        "us-ar:medicaid-ltss-life-insurance-dividends). "
         "Do not duplicate VA Aid and Attendance/Housebound "
         "(medicaid_ltss_va_aid_and_attendance_income), VA CME/UME "
         "(medicaid_ltss_excluded_non_income), or qualifying LTC insurance "
@@ -29,6 +31,7 @@ class ar_medicaid_ltss_excluded_income(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C",
         "https://www.medicaid.gov/sites/default/files/2023-12/AR-23-0015.pdf#page=9",
+        "https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=51",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=299",
     )
 
