@@ -422,7 +422,7 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
                 needs,
                 person["has_community_spouse"] if person["state"] == "DE" else False,
             )
-            if person["state"] in ("DE", "ID")
+            if person["state"] == "DE"
             else earned + unearned
         )
     np.testing.assert_allclose(

@@ -19,7 +19,12 @@ class medicaid_ltss_mmmna(Variable):
         "Ohio (Ohio Admin. Code 5160:1-6-01.1 and 5160:1-6-07(I)(4)), "
         "Oregon (OAR 461-160-0620(3)(d)(A)), Alabama (42 USC "
         "1396r-5(d)(3)-(4); Ala. Admin. Code r. 560-X-25-.16(7)), Indiana "
-        "(405 IAC 2-3-17(b)(2)), and Idaho (IDAPA 16.03.05.725.01-.02) "
+        "(405 IAC 2-3-17(b)(2), following exact federal arithmetic rather "
+        "than FSSA's rounded table figures), and Idaho (IDAPA "
+        "16.03.05.725.01-.02, using the SNAP utility allowance reduced for "
+        "utilities already included in condo or co-op fees; Idaho rounds "
+        "only the later spousal income allocation after subtracting spouse "
+        "income) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -66,7 +71,7 @@ class medicaid_ltss_mmmna(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2554/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-17",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=50",
     )
 
     def formula_2026_01_01(person, period, parameters):

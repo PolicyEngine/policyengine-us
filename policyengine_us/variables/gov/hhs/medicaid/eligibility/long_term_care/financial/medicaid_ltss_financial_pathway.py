@@ -38,17 +38,24 @@ class medicaid_ltss_financial_pathway(Variable):
         "461-135-0745, and 461-135-0750; Ala. Admin. Code r. "
         "560-X-25-.10(1) and .11(2); GA DHS Medicaid Policy Manual §§ 2141 "
         "and 2510; 405 IAC 2-1.1-5(g) and 2-1-1(6); IDAPA 16.03.05.720). "
-        "Ohio, Oregon, Alabama, Georgia, and Indiana cover both "
+        "Ohio, Oregon, Alabama, and Indiana cover both "
         "nursing-facility and hospital stays of at least 30 consecutive "
         "days (Ohio Admin. Code 5160:1-6-01.1(A)(4), (20); OAR "
-        "461-135-0745; Ala. Admin. Code r. 560-X-25-.11(2); GA DHS § 2510; "
-        "405 IAC 2-1-1(6)). Idaho restricts the 300% long-term care "
+        "461-135-0745; Ala. Admin. Code r. 560-X-25-.11(2); 405 IAC "
+        "2-1-1(6)). Georgia's modeled institutional pathway covers "
+        "nursing-facility and institutionalized-hospice stays (GA DHS "
+        "§§ 2141 and 2510): acute-only Hospital COA (§ 2137) is exempt "
+        "from the LTSS home-equity bar under § 2316 and is unmodeled "
+        "(hospital inpatient stays fail closed), and Georgia same-facility "
+        "couples (§§ 2502 and 2510) fail closed when flagged via "
+        "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility. "
+        "Idaho restricts the 300% long-term care "
         "pathway to nursing facilities and ICF/IIDs and does not start the "
         "30-day period in a hospital (IDAPA 16.03.05.720 and .735.03), so "
-        "hospital inpatient stays fail closed. Georgia's same-facility "
-        "Couple Medicaid CAP fallback (§ 2510) and Idaho's 6-month "
-        "same-room couple election (IDAPA 16.03.05.720.01) are unmodeled "
-        "(assistance unit size 2 fails closed). For New Jersey and Colorado, "
+        "hospital inpatient stays fail closed; Idaho's PAARR disability "
+        "deeming for skilled-nursing residents (§ 720.05) and 6-month "
+        "same-room couple election (§ 720.01) are unmodeled (assistance "
+        "unit size 2 fails closed). For New Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
         "N.J.A.C. 10:71-3.14 and hospital stays outside Colorado's over-cap "
@@ -94,7 +101,7 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1-1",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -123,20 +130,17 @@ class medicaid_ltss_financial_pathway(Variable):
             & ((state == states.TX) | (state == states.DE))
             & ((assistance_unit_size == 1) | (assistance_unit_size == 2))
         )
-        nj_same_facility_couple = (
-            (state == states.NJ)
+        same_facility_unmodeled_couple = (
+            ((state == states.NJ) | (state == states.GA))
             & (person.marital_unit.nb_persons() == 2)
             & person.marital_unit(
                 "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
                 period,
             )
         )
-        nj_hospital_inpatient = (state == states.NJ) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
-        )
-        id_hospital_inpatient = (state == states.ID) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
-        )
+        unmodeled_hospital_inpatient = (
+            (state == states.NJ) | (state == states.GA) | (state == states.ID)
+        ) & person("medicaid_ltss_is_hospital_inpatient", period)
         individual_income_cap_institutional = (
             institutional
             & (
@@ -155,9 +159,8 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
                 | (state == states.OH)
             )
-            & ~nj_same_facility_couple
-            & ~nj_hospital_inpatient
-            & ~id_hospital_inpatient
+            & ~same_facility_unmodeled_couple
+            & ~unmodeled_hospital_inpatient
             & (assistance_unit_size == 1)
         )
         washington_modeled_setting = (

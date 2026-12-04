@@ -91,8 +91,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/",
-        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=54",
     )
 
     def formula_2026_01_01(person, period, parameters):

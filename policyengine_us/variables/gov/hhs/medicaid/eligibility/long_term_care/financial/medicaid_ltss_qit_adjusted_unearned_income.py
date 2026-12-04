@@ -38,9 +38,14 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "requires an Income Cap Trust to contain all of the individual's "
         "monthly income under OAR 461-145-0540(9)(c) and ODHS IM-26-010; "
         "partial deposits invalidate the trust. Georgia (GA DHS Medicaid "
-        "Policy Manual § 2407), Indiana (405 IAC 2-1.1-5(g)(4) and "
-        "2-3-22(i)(3)), and Idaho (IDAPA 16.03.05.872.02) exclude valid "
-        "QIT/Miller Trust deposits."
+        "Policy Manual § 2407, which requires full-dollar overage funding "
+        "not deposited directly from the income source and sets distinct "
+        "application and ongoing funding deadlines), Indiana (405 IAC "
+        "2-3-29 and 2-1.1-5(g)(4), whose cross-reference to repealed "
+        "2-3-22(i)(3) is superseded by 2-3-29), and Idaho (IDAPA "
+        "16.03.05.872.02, requiring direct same-calendar-month funding and "
+        "permitting partial deposits) exclude valid QIT/Miller Trust "
+        "deposits."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -56,8 +61,8 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
         "https://www.medicaid.alabama.gov/documents/9.0_Resources/9.4_Forms_Library/9.4.1_Applicant-Recipient_Forms/9.4.1_Form_262_QIT_Packet.pdf#page=2",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2407/",
-        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-22",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=71",
     )
 
     def formula(person, period, parameters):

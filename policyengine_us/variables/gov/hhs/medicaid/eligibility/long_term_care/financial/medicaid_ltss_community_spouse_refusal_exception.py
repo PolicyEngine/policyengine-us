@@ -19,19 +19,17 @@ class medicaid_ltss_community_spouse_refusal_exception(Variable):
         "assignment, or (C) the state determines that denial of eligibility "
         "would work an undue hardship (implemented in Ohio Admin. Code "
         "5160:1-6-04(E)(6), Oregon under 42 USC 1396r-5(c)(3), Ala. Admin. "
-        "Code r. 560-X-25-.16(10)-(11), GA DHS Medicaid Policy Manual "
-        "§ 2502, 405 IAC 2-3-15, and IDAPA 16.03.05.747). When true at "
-        "initial eligibility in Ohio, Oregon, Alabama, Georgia, Indiana, "
-        "and Idaho, the applicant is tested on their own countable "
-        "resources (or solely owned/titled resources in Ohio when "
-        "oh_medicaid_ltss_solely_owned_countable_resources is supplied) "
-        "against the individual limit."
+        "Code r. 560-X-25-.16(10)-(11), Georgia and Indiana under 42 USC "
+        "1396r-5(c)(3), and Idaho under 42 USC 1396r-5(c)(3) and approved "
+        "SPA ID-21-0010, page 4). When true at initial eligibility in "
+        "Ohio, Oregon, Alabama, Georgia, Indiana, and Idaho, the applicant "
+        "is tested on their own countable resources (or solely owned/titled "
+        "resources in Ohio when oh_medicaid_ltss_solely_owned_countable_resources "
+        "is supplied) against the individual limit."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
-        "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",
-        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-15",
-        "https://adminrules.idaho.gov/rules/current/16/160305.pdf",
+        "https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4",
     )
