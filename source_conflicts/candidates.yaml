@@ -10046,6 +10046,34 @@ candidates:
   state: ruled
   note: A filer separated under a decree of divorce or separate maintenance is not married (IRC 7703(a)(2)) and can
     claim the credit on a separate return.
+- id: us-nj:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a taxpayer claim and receive the federal EITC to qualify for the regular New Jersey match?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:4-7a.(1), as amended by P.L.2021, c.130
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM
+  - kind: instructions
+    citation: 2025 Form NJ-1040 instructions, PDF page 44, line 58
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44
+  readings:
+    statute: Eligibility under IRC section 32 controls. New Jersey matches the federal amount that would be allowed,
+      even if the taxpayer omitted the federal credit.
+    other: The NJ-1040 directs filers to enter a match on the federal credit they claimed and were allowed.
+  example: A single 40-year-old with $5,000 in wages in 2025 who files a federal return and omits the EITC
+    gets $153 under the statute on the model schedule and $0 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/eitc/nj_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10525
+  state: ruled
+  note: The statute conditions the match on eligibility and the federal credit that would be allowed.
+    The 2021 instructions use the same claim wording on line 57.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:
