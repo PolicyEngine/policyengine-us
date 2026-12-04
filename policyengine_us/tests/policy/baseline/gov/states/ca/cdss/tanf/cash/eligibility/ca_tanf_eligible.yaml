@@ -57,3 +57,27 @@
     ca_tanf_resources_eligible: true
   output:
     ca_tanf_eligible: true
+
+- name: Case 2, no one is left in the AU when every member receives SSI.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+        ssi: 10_000
+      person2:
+        age: 8
+        ssi: 10_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_demographic_tanf_eligible: true
+        ca_tanf_financial_eligible: true
+        ca_tanf_resources_eligible: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_tanf_assistance_unit_size: 0
+    ca_tanf_eligible: false

@@ -1,0 +1,88 @@
+# MPP 82-832.1(d): SSI/SSP recipients are excluded from the AU.
+
+- name: Case 1, two parents with one on SSI and three children form an AU of four.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        ssi: 10_000
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 9
+      person5:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: CA
+  output:
+    # The SSI parent is excluded; the other parent and three children remain.
+    ca_tanf_assistance_unit_size: 4
+
+- name: Case 2, single parent on SSI with two children forms an AU of two.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+        ssi: 10_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    ca_tanf_assistance_unit_size: 2
+
+- name: Case 3, single parent without SSI and two children form an AU of three.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 8
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    ca_tanf_assistance_unit_size: 3
+
+- name: Case 4, caretaker of an only child on SSI stays in an AU of one.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 8
+        ssi: 10_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # MPP 82-820.23 keeps the caretaker relative of an SSI/SSP child in the AU.
+    ca_tanf_assistance_unit_size: 1
