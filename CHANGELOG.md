@@ -1,3 +1,19 @@
+## [2.165.7] - 2026-12-03
+
+### Fixed
+
+- Reject a mistyped county in a reform simulation's baseline arm again under policyengine-core 3.41.0, which builds the current-law copy on demand, and fix the Social Security input state-machine test helper for that release.
+
+
+## [2.165.6] - 2026-12-03
+
+### Fixed
+
+- Apply the federal non-itemizer charitable deduction to Idaho standard-deduction filers.
+- Base New Jersey ANCHOR on NJ-1040 line 29 income, and leave dependents' income and the double-counted disability pension out of Stay NJ application income.
+- Count interest on U.S. obligations, life insurance proceeds, nontaxable scholarships and grants, and cash from persons outside the household in Pennsylvania tax forgiveness eligibility income.
+
+
 ## [2.165.5] - 2026-12-03
 
 ### Fixed

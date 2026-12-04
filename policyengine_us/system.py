@@ -510,10 +510,11 @@ def _sync_input_variables(simulation):
 def _rebuild_baseline_branch(simulation):
     """Branch a reformed simulation's baseline again, after the moves.
 
-    Core branches the baseline while it constructs a reformed simulation,
-    before the wrappers move inputs and backfill ``state_code``. The branch
-    therefore kept ``employment_income`` and ``weekly_hours_worked`` as
-    inputs, left ``employment_income_before_lsr`` and
+    Core branches the baseline while it constructs a reformed simulation
+    (from Core 3.41.0, when migrate_social_security_inputs first reads
+    ``baseline``), before the wrappers move inputs and backfill
+    ``state_code``. The branch therefore kept ``employment_income`` and
+    ``weekly_hours_worked`` as inputs, left ``employment_income_before_lsr`` and
     ``weekly_hours_worked_before_lsr`` empty, and kept the stale
     ``input_variables``. Its TANF counted no earnings, and the baseline
     marginal tax rate that labor supply responses compare against erased
@@ -535,6 +536,13 @@ def _rebuild_baseline_branch(simulation):
     rebuilt._rebind_holders()
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
+    # The rebuilt arm keeps that branch's policy and so its SPM provider.
+    # Before Core 3.41.0, Core's ``__init__`` built the branch, and the SPM
+    # mixin then told its provider which counties were not supplied as text.
+    # From 3.41.0 Core builds it only when something first reads ``baseline``
+    # (here, migrate_social_security_inputs), after the mixin has recorded
+    # them, so the arm accepted a mistyped county the reform arm rejects.
+    rebuilt._record_county_input_types()
 
 
 def _backfill_state_code_from_str(simulation):
