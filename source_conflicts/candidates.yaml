@@ -21506,18 +21506,18 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Wisconsin's under-age-19 total resource disregard apply only to medically needy children under Approved State Plan Attachment 2.6-A Supplement 8b section E (leaving Special Income institutional children subject to the $2,000 cash-assistance resource limit under Approved State Plan SPA WI-25-0005 p. 65), or across all EBD institutional categories including Special Income under WI MEH sections 16.1 and 27.5.1?
+  question: Does Wisconsin's child total resource disregard apply only to medically needy children strictly under age 18 under Approved State Plan SPA WI-20-0016 (leaving Special Income institutional children and 18-year-old ABD medically needy applicants subject to the $2,000 resource limit under SPA WI-25-0005 pp. 65-66 & 94 and WI-20-0013 p. 4), or across all EBD institutional categories for children under age 19 under WI MEH sections 16.1 and 27.5.1?
   sources:
   - kind: plan
-    citation: Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (Individuals in Institutions Eligible under a Special Income Level, p. 65) and Attachment 2.6-A Supplement 8b section E (TN 13-017)
+    citation: Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (pp. 65-66, 94), SPA WI-20-0016 (Medically Needy Children under Age 18, p. 83), and SPA WI-20-0013 (p. 4)
     url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65
   - kind: manual
     citation: Wisconsin Medicaid Eligibility Handbook sections 16.1 and 27.5.1 (Release 26-03, Aug. 12, 2026)
     url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm
   readings:
-    statute: Approved State Plan SPA WI-25-0005 pp. 65-66 applies cash-assistance ($2,000 SSI) resource methodologies to the Special Income institutional group and enumerates eight specific general less-restrictive resource disregards (Irrevocable burial trust interest, Availability of assets, Exclusion of real property, Disregard of "first moment of the month" rule, Reimbursement of incorrectly collected cost shares, Independence Accounts, Medicare Advantage Special Supplemental Benefits, and medical/social-service assistance) plus a burial-trust exemption — none of which is a general under-19 child resource disregard — confining the under-19 total resource disregard to medically needy groups covered by Attachment 2.6-A Supplement 8b section E (TN 13-017).
-    other: WI MEH section 16.1 states that "Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid," and MEH section 27.5.1 incorporates section 16.1 into ILTC asset determinations without carving out the Special Income group.
-  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income, $5,000 countable resources, and $0 care cannot qualify under SPECIAL_INCOME ($2,000 resource cap per WI-25-0005 pp. 65-66) and falls back to INSTITUTIONAL_MEDICALLY_NEEDY (where resources are disregarded under Supplement 8b section E, but the $3,900 6-month SSI-method deductible fails overall without care/medical expenses — versus passing SPECIAL_INCOME outright under WI MEH sections 16.1 and 27.5.1), whereas the same child with $2,000 monthly care passes overall via the medically needy fallback.
+    statute: Approved State Plan SPA WI-25-0005 pp. 65-66 and 94 (with WI-20-0013 p. 4 superseding the 2013 Attachment 2.6-A ABD medically needy supplement) apply the $2,000 SSI resource standard to the Special Income institutional group and to ABD medically needy adults (including 18-year-olds), enumerating specific disregards (burial trust excess up to $1,500, LTC partnership disregard, etc.) without a general under-19 child asset disregard. Current Approved SPA WI-20-0016 (MACPro p. 83) restricts the no-resource-test total disregard to the separate Medically Needy Children under Age 18 group.
+    other: WI MEH section 16.1 states that "Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid," and MEH section 27.5.1 incorporates section 16.1 into ILTC asset determinations without carving out the Special Income group or 18-year-olds.
+  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income, $5,000 countable resources, and $0 care cannot qualify under SPECIAL_INCOME ($2,000 resource cap per WI-25-0005 pp. 65-66) and falls back to INSTITUTIONAL_MEDICALLY_NEEDY (where resources are disregarded under SPA WI-20-0016, but the $3,900 6-month SSI-method deductible fails overall without care/medical expenses — whereas the same 17-year-old with $2,000 monthly care passes overall via medically needy), while an 18-year-old with $2,001 in own resources stays subject to the $2,000 resource test and fails (versus passing under WI MEH sections 16.1 and 27.5.1).
   pe_us:
     follows: statute
     code:
@@ -21526,7 +21526,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
-  note: Approved State Plan governs over broader manual text. PolicyEngine US enforces the $2,000 cash-assistance resource cap on WI SPECIAL_INCOME per SPA WI-25-0005 pp. 65-66, routing over-resource under-19 children to WI INSTITUTIONAL_MEDICALLY_NEEDY where Supplement 8b section E disregards resources and tests the 6-month medically needy deductible.
+  note: Approved State Plan governs over broader manual text. PolicyEngine US enforces the $2,000 resource standard on WI SPECIAL_INCOME and on 18-year-old ABD medically needy applicants per SPA WI-25-0005 pp. 65-66 & 94 and WI-20-0013 p. 4, routing only over-resource children strictly under age 18 to WI INSTITUTIONAL_MEDICALLY_NEEDY where SPA WI-20-0016 disregards resources and tests the 6-month medically needy deductible.
 - id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
   program: medicaid-ltss
   years:

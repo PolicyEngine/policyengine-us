@@ -797,10 +797,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             community_spouse_eligible,
         )
         modeled_pathway = pathway != pathways.UNMODELED
-        # Approved WI State Plan Attachment 2.6-A Supplement 8b § E (TN 13-017)
-        # & WI MEH § 16.1: all resources are disregarded for medically needy
-        # children under age 19. Only trigger when age or birth_date is
-        # supplied (avoiding treating omitted-age fixtures with default 0 as
+        # Approved WI State Plan SPA WI-20-0016 (Medically Needy Children under
+        # Age 18, MACPro p. 83, superseding TN 13-033 / 20-0013; while ABD
+        # medically needy under WI-25-0005 p. 94 keeps the $2,000 resource
+        # standard for 18-year-olds): all resources are disregarded for
+        # medically needy children strictly under age 18. Only trigger when age
+        # or birth_date is supplied (avoiding treating omitted-age fixtures as
         # newborns).
         wi_mn_child_exempt = np.zeros_like(modeled_pathway, dtype=bool)
         if np.any(
@@ -817,7 +819,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.WI)
                 & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
                 & wi_age_supplied
-                & (wi_age < 19)
+                & (wi_age < 18)
             )
 
         return modeled_pathway & (
