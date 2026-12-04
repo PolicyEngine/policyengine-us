@@ -26,6 +26,7 @@ CMS = "calibration.gov.hhs.cms.moop_per_capita"
 ESI = "calibration.gov.hhs.cms.esi_premium_per_enrollee"
 DIRECT_PURCHASE = "calibration.gov.hhs.cms.direct_purchase_premium_per_enrollee"
 CPI_U = "gov.bls.cpi.cpi_u"
+CPI_U_LESS_FOOD_AND_ENERGY = "gov.bls.cpi.cpi_u_less_food_and_energy"
 MEDICAL_CPI = "gov.bls.cpi.cpi_u_medical_care"
 PART_B = "calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee"
 COLA = "gov.ssa.uprating"
@@ -97,15 +98,18 @@ EXPECTED = {
     "veterans_benefits": COLA,
     # Consumption expenses, and the interest on debts, follow prices. The
     # per-mortgage balance and origination-year inputs stay on the default:
-    # the file's formulas are outside the selective coverage job.
-    "pre_subsidy_rent": CPI_U,
-    "pre_subsidy_care_expenses": CPI_U,
-    "spm_unit_pre_subsidy_childcare_expenses": CPI_U,
-    "after_school_expenses": CPI_U,
+    # the file's formulas are outside the selective coverage job. Expenses
+    # that are neither food nor energy follow CPI-U less food and energy;
+    # energy, transportation (which includes fuel), care and support costs
+    # and debts follow all-items CPI-U.
+    "pre_subsidy_rent": CPI_U_LESS_FOOD_AND_ENERGY,
+    "pre_subsidy_care_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
+    "spm_unit_pre_subsidy_childcare_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
+    "after_school_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
     "care_and_support_costs": CPI_U,
-    "qualified_tuition_expenses": CPI_U,
-    "tuition_and_fees": CPI_U,
-    "k12_tuition_and_fees": CPI_U,
+    "qualified_tuition_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
+    "tuition_and_fees": CPI_U_LESS_FOOD_AND_ENERGY,
+    "k12_tuition_and_fees": CPI_U_LESS_FOOD_AND_ENERGY,
     "pre_subsidy_electricity_expense": CPI_U,
     "gas_expense": CPI_U,
     "metered_gas_expense": CPI_U,
@@ -117,13 +121,13 @@ EXPECTED = {
     "cooking_fuel_expense": CPI_U,
     "heating_cooling_expense": CPI_U,
     "heating_expense_person": CPI_U,
-    "water_expense": CPI_U,
-    "sewage_expense": CPI_U,
-    "trash_expense": CPI_U,
-    "phone_cost": CPI_U,
-    "broadband_cost": CPI_U,
-    "homeowners_insurance": CPI_U,
-    "homeowners_association_fees": CPI_U,
+    "water_expense": CPI_U_LESS_FOOD_AND_ENERGY,
+    "sewage_expense": CPI_U_LESS_FOOD_AND_ENERGY,
+    "trash_expense": CPI_U_LESS_FOOD_AND_ENERGY,
+    "phone_cost": CPI_U_LESS_FOOD_AND_ENERGY,
+    "broadband_cost": CPI_U_LESS_FOOD_AND_ENERGY,
+    "homeowners_insurance": CPI_U_LESS_FOOD_AND_ENERGY,
+    "homeowners_association_fees": CPI_U_LESS_FOOD_AND_ENERGY,
     "pre_subsidy_transportation_expense": CPI_U,
     "home_mortgage_interest": CPI_U,
     "home_mortgage_points": CPI_U,
@@ -199,8 +203,8 @@ def test_alimony_series_is_labelled_as_alimony():
 
 
 def test_rent_override_matches_the_rent_input():
-    assert MICRODATA_UPRATING_OVERRIDES["rent"] == CPI_U
-    assert system.variables["pre_subsidy_rent"].uprating == CPI_U
+    assert MICRODATA_UPRATING_OVERRIDES["rent"] == CPI_U_LESS_FOOD_AND_ENERGY
+    assert system.variables["pre_subsidy_rent"].uprating == CPI_U_LESS_FOOD_AND_ENERGY
 
 
 METHODOLOGY_PAGE = (
@@ -311,3 +315,32 @@ def test_soi_series_follows_its_projection_from_its_last_authored_year(series):
         assert total(f"{year}-01-01") / total(f"{last}-01-01") == pytest.approx(
             uprater(f"{year}-01-01") / uprater(f"{last}-01-01"), rel=1e-12
         )
+
+
+@pytest.mark.parametrize(
+    "instant, expected",
+    [
+        # BLS series CUUR0000SA0L1E, not seasonally adjusted.
+        ("1957-01-01", 28.5),
+        ("2024-01-01", 313.623),
+        ("2026-10-01", 339.921),
+        # October 2025 was not published; September 2025 carries forward.
+        ("2025-10-15", 330.804),
+        # CBO's February 2026 calendar-year averages, CPI-U excluding food
+        # and energy.
+        ("2027-02-01", 347.626),
+        ("2036-02-01", 425.698),
+    ],
+)
+def test_cpi_u_less_food_and_energy_values(instant, expected):
+    parameter = get_parameter(system.parameters, CPI_U_LESS_FOOD_AND_ENERGY)
+    assert parameter(instant) == pytest.approx(expected, abs=1e-9)
+
+
+def test_cpi_u_less_food_and_energy_grows_at_cbo_final_rate_after_2036():
+    """After CBO's last projected year the series repeats CBO's 2035-2036
+    growth, 425.698 / 416.255, as CPI-U does."""
+    parameter = get_parameter(system.parameters, CPI_U_LESS_FOOD_AND_ENERGY)
+    growth = 425.698 / 416.255
+    assert parameter("2037-02-01") == pytest.approx(425.698 * growth, rel=1e-9)
+    assert parameter("2100-02-01") == pytest.approx(425.698 * growth**64, rel=1e-9)
