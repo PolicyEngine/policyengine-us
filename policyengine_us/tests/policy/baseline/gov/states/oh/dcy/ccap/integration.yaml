@@ -7,7 +7,7 @@
 #   15,650 + 5,500 * (size - 1). Monthly = annual / 12.
 #   Size 2 = 21,150/yr (1,762.50/mo); size 3 = 26,650/yr (2,220.83/mo);
 #   size 6 = 43,150/yr (3,595.83/mo).
-# Income and rate parameters take effect in late 2025, so all cases use 2026-01.
+# Income and rate parameters take effect in late 2025, so the cases use 2026.
 # Tests query oh_child_care_subsidies (a YEAR aggregator of the monthly oh_ccap);
 # in a MONTH-period test its output equals the monthly oh_ccap value.
 
@@ -508,3 +508,49 @@
     # (H) caps the subtracted copay at the 100 cost of care:
     # 125 - 100 = 25 (not max(125 - 156, 0) = 0).
     oh_ccap: 25
+
+- name: Case 14, court-ordered child support paid brings income below the intake limit.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        employment_income:
+          2026: 32_400
+        child_support_expense:
+          2026: 2_400
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 30_000  # 2,500/month customary charge
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        oh_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+  output:
+    # OAC 5180:6-1-03(F)(2): 32,400 / 12 - 2,400 / 12 = 2,500.
+    oh_ccap_countable_income: 2_500
+    # Procedure Letter 45, p. 2: 2,500 <= 2,615 for a family of two.
+    oh_ccap_income_eligible: true
+    # Procedure Letter 45, p. 4: 51/week * 52 / 12 = 221/month.
+    oh_ccap_copay: 221
+    # Appendix A, p. 9: 292.15/week * 52 / 12 - 221 = 1,044.98.
+    oh_ccap: 1_044.98

@@ -179,3 +179,55 @@
     # (D)(4)(a): person1's loss counts as zero, so countable income is
     # person2's 6,000/month — not 6,000 - 5,000 = 1,000.
     oh_ccap_countable_income: 6_000
+
+- name: Court-ordered child support paid can reduce countable income to zero.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        employment_income:
+          2026: 1_200
+        child_support_expense:
+          2026: 2_400
+      person2:
+        age:
+          2026: 2
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: OH
+  output:
+    # Floor 1,200 / 12 - 2,400 / 12 = -100 at zero.
+    oh_ccap_countable_income: 0
+
+- name: The former rule also excludes court-ordered child support paid.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        employment_income:
+          2026: 24_000
+        child_support_expense:
+          2026: 1_200
+      person2:
+        age:
+          2026: 2
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: OH
+  output:
+    # OAC 5180:2-16-03(F)(2): 24,000 / 12 - 1,200 / 12 = 1,900.
+    oh_ccap_countable_income: 1_900
