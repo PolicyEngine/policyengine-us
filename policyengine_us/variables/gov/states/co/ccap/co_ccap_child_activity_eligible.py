@@ -1,0 +1,129 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+)
+
+
+class co_ccap_child_activity_eligible(Variable):
+    value_type = bool
+    entity = Person
+    label = "Child meets Colorado CCAP eligibility and caretaker activity requirements"
+    definition_period = MONTH
+    defined_for = StateCode.CO
+    reference = (
+        # PDF pages 1-3, 11, 15, 17-21, 24-25, 30, 35, 37-40, 48
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=1",
+        # PDF pages 2, 31, 33-37, 39-40, 47-49, 63, 68-72
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=2",
+        # PDF pages 14-18
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=14",
+        "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21#p-98.21(a)",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov
+        year = period.this_year
+        minimum_wage = p.dol.minimum_wage
+
+        wages = person("co_ccap_work_wages", period)
+        work_hours = person("co_ccap_work_hours", period)
+        profit = person("co_ccap_business_profit", period)
+        business_hours = person("co_ccap_business_hours", period)
+        verified_work = ((work_hours > 0) & (wages >= work_hours * minimum_wage)) | (
+            (business_hours > 0) & (profit >= business_hours * minimum_wage)
+        )
+
+        # Annual records approximate ongoing work for streams without monthly
+        # hours. Combined annual hours are an upper bound on each stream's hours.
+        earnings = np.sum(
+            [
+                max_(person(source, year), 0)
+                * (
+                    work_hours < 0
+                    if source == "employment_income"
+                    else business_hours < 0
+                )
+                for source in p.states.co.ccap.activity.earned_income_sources
+            ],
+            axis=0,
+        )
+        weeks = person("weeks_worked", year)
+        weeks_at_work = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
+        # Pre-response hours avoid a circular labor-supply dependency.
+        annual_hours = person("weekly_hours_worked_before_lsr", year) * weeks_at_work
+        annual_work = (
+            (weeks_at_work == WEEKS_IN_YEAR)
+            & (annual_hours > 0)
+            & (earnings >= minimum_wage * annual_hours)
+        )
+        works = verified_work | annual_work
+
+        studies = person("co_ccap_in_eligible_education", year) & (
+            person("co_ccap_education_weeks_remaining", period) != 0
+        )
+        other = person("co_ccap_other_activity", period)
+        allowed_treatment = p.states.co.ccap.activity.substance_use_treatment
+        other_activity = (other != other.possible_values.NONE) & (
+            (other != other.possible_values.SUBSTANCE_USE_TREATMENT) | allowed_treatment
+        )
+        present = ~person("is_incarcerated", period)
+        active = present & (works | studies | other_activity)
+        blocking = present & ~active & ~person("co_ccap_incapacitated", period)
+
+        eligible_child = person("co_ccap_child_eligible", period)
+        low_income = child_caretakers_meet_activity(
+            person, year, active, blocking, p.states.co.ccap.age_limit
+        )
+        child_welfare = person("co_ccap_child_welfare_activity_waiver", period)
+        stabilization = person.spm_unit("co_ccap_homelessness_stabilization", period)
+        return eligible_child & (low_income | child_welfare | stabilization)
+
+
+def child_caretakers_meet_activity(person, year, active, blocking, child_age_limit):
+    # Attribute activity to the child even across SPM units.
+    first, second = co_resident_parent_indices(person, year)
+    linked = (first >= 0) | (second >= 0)
+    linked_active = ((first >= 0) & active[first]) | ((second >= 0) & active[second])
+    linked_blocking = ((first >= 0) & blocking[first]) | (
+        (second >= 0) & blocking[second]
+    )
+
+    # Fall back to co-resident filers. With no filer, infer a sole teen
+    # caretaker only when one older member can be distinguished from the child.
+    home = person.household.members_entity_id
+    row = np.arange(person.count)
+    filer = person("is_tax_unit_head_or_spouse", year)
+    age = person("age", year)
+    child = person("is_child", year)
+    has_filer = np.zeros(person.count, dtype=bool)
+    filer_active = np.zeros_like(has_filer)
+    filer_blocking = np.zeros_like(has_filer)
+    teen_count = np.zeros(person.count, dtype=int)
+    teen_active = np.zeros_like(has_filer)
+    for member in group_member_indices(person.tax_unit):
+        co_resident = (member >= 0) & (member != row) & (home[member] == home)
+        claims = co_resident & filer[member]
+        teen = (
+            co_resident
+            & (age[member] >= child_age_limit)
+            & child[member]
+            & (age[member] > age)
+        )
+        has_filer |= claims
+        filer_active |= claims & active[member]
+        filer_blocking |= claims & blocking[member]
+        teen_count += teen
+        teen_active |= teen & active[member]
+
+    unlinked = where(
+        has_filer, filer_active & ~filer_blocking, (teen_count == 1) & teen_active
+    )
+    # For a sole linked filer, the co-resident spouse or head in that
+    # filer's tax unit can be a second caretaker. A linked dependent's
+    # tax filers need not be the child's caretakers.
+    parent = where(first >= 0, first, second)
+    single_linked_filer = ((first >= 0) ^ (second >= 0)) & filer[parent]
+    linked_active |= single_linked_filer & filer_active[parent]
+    linked_blocking |= single_linked_filer & filer_blocking[parent]
+    return where(linked, linked_active & ~linked_blocking, unlinked)
