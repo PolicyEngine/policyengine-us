@@ -3942,3 +3942,143 @@
   output:
     medicaid_ltss_csra: [100_000]
     medicaid_ltss_csra_resource_eligible: [true]
+
+- name: Case 44, Iowa federal-range CSRA, Nevada flat federal-maximum CSRA, South Carolina statute-first CSRA max($66,480, min(snapshot/2, $162,660)) overriding flat $66,480 cap, transfer windows, spousal refusal, and pre-Oct. 1989 guards.
+  period: 2026-07
+  input:
+    people:
+      ia_range_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      ia_pre_1989_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ia_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 5_000
+        medicaid_ltss_community_spouse_countable_resources: 0
+      nv_flat_max_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+      nv_pre_1989_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        nv_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 300_000
+      sc_state_floor_66480_pass:
+        # Snapshot $100,000 -> half $50,000 < SC state minimum $66,480 -> CSRA $66,480.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 66_480
+      sc_statute_half_over_66480_pass:
+        # Conflict us-sc:medicaid-ltss-csra-flat-cap-below-federal-half:
+        # Snapshot $200,000 -> 42 USC 1396r-5(f)(2)(A)(ii) grants $100,000 CSRA (overriding SC MPPM flat $66,480 cap).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      sc_pre_1989_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        sc_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 3_000
+        medicaid_ltss_community_spouse_countable_resources: 0
+    marital_units:
+      m1: {members: [ia_range_pass]}
+      m2: {members: [ia_pre_1989_fail]}
+      m3: {members: [nv_flat_max_pass]}
+      m4: {members: [nv_pre_1989_pass]}
+      m5: {members: [sc_state_floor_66480_pass]}
+      m6: {members: [sc_statute_half_over_66480_pass]}
+      m7: {members: [sc_pre_1989_fail]}
+    households:
+      h_ia: {members: [ia_range_pass, ia_pre_1989_fail], state_code: {2026: IA}}
+      h_nv: {members: [nv_flat_max_pass, nv_pre_1989_pass], state_code: {2026: NV}}
+      h_sc: {members: [sc_state_floor_66480_pass, sc_statute_half_over_66480_pass, sc_pre_1989_fail], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_csra: [100_000, 0, 162_660, 0, 66_480, 100_000, 0]
+    medicaid_ltss_csra_resource_eligible: [true, false, true, true, true, true, false]
+
+- name: Case 45, multi-month non-carryover for awaiting-transfer CSRA protection across IA, NV, and SC.
+  input:
+    people:
+      ia_transfer:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000, 2026-08: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 102_000, 2026-08: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 100_000}
+      nv_transfer:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_countable_resources: {2026-07: 102_000, 2026-08: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 100_000}
+      sc_transfer:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000, 2026-08: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 102_000, 2026-08: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 100_000}
+    marital_units:
+      m_ia: {members: [ia_transfer]}
+      m_nv: {members: [nv_transfer]}
+      m_sc: {members: [sc_transfer]}
+    households:
+      h_ia: {members: [ia_transfer], state_code: {2026: IA}}
+      h_nv: {members: [nv_transfer], state_code: {2026: NV}}
+      h_sc: {members: [sc_transfer], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [true, true, true]
+      2026-08: [false, false, false]

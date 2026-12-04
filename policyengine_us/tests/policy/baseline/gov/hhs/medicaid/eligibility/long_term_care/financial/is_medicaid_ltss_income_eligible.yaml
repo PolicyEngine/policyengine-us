@@ -4966,3 +4966,87 @@
   output:
     medicaid_ltss_countable_income: [3_050, 2_900]
     is_medicaid_ltss_income_eligible: [false, true]
+
+- name: Case 63, Iowa MAIT strict < 125% ceiling (Jan-Jun $12,128.4625 vs Jul-Dec $12,298.70), Nevada unearned-only Miller Trust + Equal Division of Income + countable QIT withdrawals, and South Carolina 300% cap + hospital QIT bar.
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ia_jan_mait_below_ceiling_passes:
+        # Iowa Code § 633C.3(1): Jan 2026 ceiling $12,128.4625; $12,128.46 < ceiling -> valid MAIT.
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 12_128.46, 2026-07: 12_298.69}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-01: 10_000, 2026-07: 10_000}
+      ia_mait_at_ceiling_fails:
+        # Conflict us-ia:medicaid-ltss-mait-ceiling-strict-vs-inclusive:
+        # Iowa Code § 633C.3(2) invalidates MAIT at or above exact 125% ceiling ($12,128.47 Jan / $12,298.70 Jul).
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 12_128.47, 2026-07: 12_298.70}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-01: 10_000, 2026-07: 10_000}
+      nv_unearned_miller_trust_and_withdrawal:
+        # NV MAM F-520.6(a)(2) & F-530: Jan $3,500 unearned - $600 QIT = $2,900 (true);
+        # Jul adds $200 countable withdrawal -> $3,100 (false).
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_500, 2026-07: 3_500}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-01: 600, 2026-07: 600}
+        medicaid_ltss_qit_countable_distributions: {2026-01: 0, 2026-07: 200}
+      nv_earned_miller_trust_disallowed:
+        # NV MAM F-520.6(a)(2): Miller Trust is unearned-only; earned QIT deposit is ignored.
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 3_500, 2026-07: 3_500}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-01: 600, 2026-07: 600}
+      nv_equal_division_fallback:
+        # NV MAM F-110.1(d): $3,500 > $2,982 -> equal division ($3,500 + $1,500)/2 = $2,500 (true);
+        # Jul omits spouse income (-1) -> stays $3,500 (false).
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-01: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_500, 2026-07: 3_500}
+        medicaid_ltss_community_spouse_countable_income: {2026-01: 1_500}
+      sc_nf_qit_vs_hospital_no_qit:
+        # SC MPPM 304.19.01: Jan NF allows Income Trust ($3,500 - $600 = $2,900 -> true);
+        # Jul acute hospital disallows Income Trust ($3,500 -> false).
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-01: false, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_500, 2026-07: 3_500}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-01: 600, 2026-07: 600}
+    marital_units:
+      m1: {members: [ia_jan_mait_below_ceiling_passes]}
+      m2: {members: [ia_mait_at_ceiling_fails]}
+      m3: {members: [nv_unearned_miller_trust_and_withdrawal]}
+      m4: {members: [nv_earned_miller_trust_disallowed]}
+      m5: {members: [nv_equal_division_fallback]}
+      m6: {members: [sc_nf_qit_vs_hospital_no_qit]}
+    households:
+      h_ia:
+        members: [ia_jan_mait_below_ceiling_passes, ia_mait_at_ceiling_fails]
+        state_code: {2026: IA}
+      h_nv:
+        members: [nv_unearned_miller_trust_and_withdrawal, nv_earned_miller_trust_disallowed, nv_equal_division_fallback]
+        state_code: {2026: NV}
+      h_sc:
+        members: [sc_nf_qit_vs_hospital_no_qit]
+        state_code: {2026: SC}
+  output:
+    medicaid_ltss_countable_income:
+      2026-01: [2_128.46, 12_128.47, 2_900, 3_500, 2_500, 2_900]
+      2026-07: [2_298.69, 12_298.70, 3_100, 3_500, 3_500, 3_500]
+    is_medicaid_ltss_income_eligible:
+      2026-01: [true, false, true, false, true, true]
+      2026-07: [true, false, false, false, false, false]

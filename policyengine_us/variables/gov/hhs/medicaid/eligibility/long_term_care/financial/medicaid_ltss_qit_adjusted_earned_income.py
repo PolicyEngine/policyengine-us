@@ -94,18 +94,24 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         )
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
+        ia_invalid_trust = person("ia_medicaid_ltss_mait_invalid", period)
         state = person.household("state_code", period)
         states = state.possible_values
-        hospital_no_qit = ((state == states.TN) | (state == states.MS)) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
-        )
+        # SC MPPM 304.05.03 Ex. 1 & 304.19.01 disallow Income Trusts for acute
+        # hospital inpatients; NV MAM F-520.6(a)(2) restricts Miller Trusts to
+        # unearned income only.
+        hospital_no_qit = (
+            (state == states.TN) | (state == states.MS) | (state == states.SC)
+        ) & person("medicaid_ltss_is_hospital_inpatient", period)
         return where(
             invalid_opening_deposit
             | or_invalid_trust
             | ok_invalid_trust
+            | ia_invalid_trust
             | hospital_no_qit
             | (state == states.WA)
-            | (state == states.CO),
+            | (state == states.CO)
+            | (state == states.NV),
             income,
             np.maximum(income - deposits - additional_exclusion, 0.0),
         )

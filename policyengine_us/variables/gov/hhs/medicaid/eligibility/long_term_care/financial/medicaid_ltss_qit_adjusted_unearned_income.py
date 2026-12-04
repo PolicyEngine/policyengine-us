@@ -149,15 +149,19 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         co_invalid_trust = person("co_medicaid_ltss_income_trust_invalid", period)
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
+        ia_invalid_trust = person("ia_medicaid_ltss_mait_invalid", period)
         state = person.household("state_code", period)
         hospital_no_qit = (
-            (state == state.possible_values.TN) | (state == state.possible_values.MS)
+            (state == state.possible_values.TN)
+            | (state == state.possible_values.MS)
+            | (state == state.possible_values.SC)
         ) & person("medicaid_ltss_is_hospital_inpatient", period)
         return where(
             invalid_opening_deposit
             | co_invalid_trust
             | or_invalid_trust
             | ok_invalid_trust
+            | ia_invalid_trust
             | hospital_no_qit
             | (state == state.possible_values.WA),
             income,

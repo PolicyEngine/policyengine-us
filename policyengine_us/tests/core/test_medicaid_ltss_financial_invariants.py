@@ -38,6 +38,9 @@ STATES = [
     "OK",
     "KY",
     "AR",
+    "IA",
+    "NV",
+    "SC",
     "CA",
 ]
 PEOPLE_PER_STATE = 120
@@ -403,6 +406,7 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
         f"{PERIOD}-01"
     )
     ok_mipt_ceiling = FINANCIAL.ok.income_trust.maximum_monthly_income(f"{PERIOD}-01")
+    ia_mait_ceiling = FINANCIAL.ia.income_trust.maximum_monthly_income(f"{PERIOD}-01")
     ok_sil = FINANCIAL.ok.special_income_limit.rate(
         f"{PERIOD}-01"
     ) * system.parameters.gov.ssa.ssi.amount.individual(f"{PERIOD}-01")
@@ -441,12 +445,15 @@ def test_raw_components_determine_income_in_the_statutory_order(population):
                 or total_deposited < total_pre_qit
             )
         )
-        invalid_all_income_qit = or_invalid_qit or ok_invalid_qit
+        ia_invalid_qit = person["state"] == "IA" and total_pre_qit >= round(
+            float(ia_mait_ceiling), 2
+        )
+        invalid_all_income_qit = or_invalid_qit or ok_invalid_qit or ia_invalid_qit
         earned_qit = (
             person["earned_qit"]
             if (
                 has_qit_exception
-                and person["state"] != "CO"
+                and person["state"] not in ("CO", "NV")
                 and not invalid_all_income_qit
             )
             else 0
@@ -949,6 +956,9 @@ def test_special_income_limit_matches_rate_times_ssi_federal_benefit_rate(
         ("OK", 1): FINANCIAL.ok.special_income_limit.rate(instant) * individual,
         ("KY", 1): FINANCIAL.ky.special_income_limit.rate(instant) * individual,
         ("AR", 1): FINANCIAL.ar.special_income_limit.rate(instant) * individual,
+        ("IA", 1): FINANCIAL.ia.special_income_limit.rate(instant) * individual,
+        ("NV", 1): FINANCIAL.nv.special_income_limit.rate(instant) * individual,
+        ("SC", 1): FINANCIAL.sc.special_income_limit.rate(instant) * individual,
     }
     actual = base["medicaid_ltss_special_income_limit"]
     for index, (state, size) in enumerate(
@@ -1403,6 +1413,9 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         "OK",
         "KY",
         "AR",
+        "IA",
+        "NV",
+        "SC",
     ):
         mask = state == st
         assert (base["medicaid_ltss_financial_pathway"][mask] == "SPECIAL_INCOME").any()
@@ -1429,6 +1442,7 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         "OK",
         "KY",
         "AR",
+        "IA",
     ):
         st_spouse = (state == st) & has_spouse
         expected_st_csra = np.minimum(
@@ -1441,7 +1455,16 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
             atol=0.01,
         )
 
-    flat_max_spouse = ((state == "FL") | (state == "GA")) & has_spouse
+    sc_spouse = (state == "SC") & has_spouse
+    sc_floor = max(FINANCIAL.sc.csra.state_minimum(f"{PERIOD}-01"), csra_min)
+    expected_sc_csra = np.minimum(
+        np.maximum(column("snapshot")[sc_spouse] / 2, sc_floor), csra_max
+    )
+    np.testing.assert_allclose(
+        base["medicaid_ltss_csra"][sc_spouse], expected_sc_csra, rtol=1e-6, atol=0.01
+    )
+
+    flat_max_spouse = ((state == "FL") | (state == "GA") | (state == "NV")) & has_spouse
     np.testing.assert_allclose(
         base["medicaid_ltss_csra"][flat_max_spouse], csra_max, rtol=1e-6, atol=0.01
     )
@@ -1485,6 +1508,9 @@ def test_nj_fl_co_csra_sil_and_home_equity_invariants(population):
         ("OK", home_min),
         ("KY", home_min),
         ("AR", home_min),
+        ("IA", home_min),
+        ("NV", home_min),
+        ("SC", home_min),
     ):
         mask = state == st
         expected_home = exception[mask] | (valid_share[mask] & (equity[mask] <= limit))

@@ -1242,3 +1242,39 @@
     medicaid_ltss_home_equity_eligible:
       2026-07: [true, true, true]
       2026-08: [false, false, false]
+
+- name: Case 25, Iowa, Nevada ($752,000 federal floor overriding $688,000 manual), and South Carolina home-equity limits and exceptions.
+  period: 2026-07
+  input:
+    people:
+      ia_at_limit:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_720k_statute_passes:
+        # Conflict us-nv:medicaid-ltss-unindexed-home-equity-manual:
+        # $720,000 <= $752,000 federal CPI-indexed floor (passes vs $688,000 in NV MAM F-115.4).
+        medicaid_ltss_home_market_value: 720_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_one_cent_over_fails:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      sc_hospital_exempt_passes:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      sc_pre_2006_grandfathered_passes:
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ia_at_limit]}
+      m2: {members: [nv_720k_statute_passes]}
+      m3: {members: [nv_one_cent_over_fails]}
+      m4: {members: [sc_hospital_exempt_passes]}
+      m5: {members: [sc_pre_2006_grandfathered_passes]}
+    households:
+      h_ia: {members: [ia_at_limit], state_code: {2026: IA}}
+      h_nv: {members: [nv_720k_statute_passes, nv_one_cent_over_fails], state_code: {2026: NV}}
+      h_sc: {members: [sc_hospital_exempt_passes, sc_pre_2006_grandfathered_passes], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false, true, true]

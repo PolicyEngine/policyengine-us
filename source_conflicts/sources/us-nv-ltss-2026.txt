@@ -1,0 +1,16 @@
+Source: https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Home/Features/Manuals/MAM_Section_F-100.pdf ; https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Home/Features/Manuals/MAM_Section_F-500.pdf
+Extracted: Verbatim Nevada DWSS Medical Assistance Manual Sections F-110.1, F-115.4, F-520.6, and F-530 on 2026-12-04
+
+=== NV MAM F-110.1 Gross Countable Income Test & Equal Division of Income ===
+If the gross countable income is less than or equal to the income limit, the customer is eligible as a state institutional case.
+If gross countable income exceeds the income limit and the customer is married, apply the equal division of income rules using column 1, item C. If one-half of the countable gross marital income exceeds the income limit, the customer is ineligible for Medicaid.
+
+=== NV MAM F-115.4 Resource Limits (Unindexed $688,000 Home Equity Text) ===
+The value of all countable resources of the customer cannot be more than $2,000. When the resource limit is exceeded the case is ineligible. Individuals with home equity interest exceeding $688,000 are ineligible for long-term care services.
+
+=== NV MAM F-520.6(a)(2) & F-530 Miller Type or Qualified Income Trusts - QITs ===
+2. The trust must be established from income of the recipient, composed only of the individual’s pensions, Social Security, and any other unearned income which the individual receives, from whatever source, including accumulated interest in the trust.
+F-530 INCOME
+Income deposited into a QIT is excluded in the financial eligibility determination.
+Any income not deposited into the QIT is counted in the financial eligibility determination.
+Any withdrawals from the QIT are counted in financial eligibility determination unless used for: PNA; or spousal and family allowance; or medical expenses not covered by Medicaid; or patient liability.

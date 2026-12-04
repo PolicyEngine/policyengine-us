@@ -106,6 +106,9 @@ class medicaid_ltss_csra(Variable):
         oklahoma = state == states.OK
         kentucky = state == states.KY
         arkansas = state == states.AR
+        iowa = state == states.IA
+        nevada = state == states.NV
+        south_carolina = state == states.SC
         floor = select(
             [
                 (state == states.TX)
@@ -121,14 +124,17 @@ class medicaid_ltss_csra(Variable):
                 | south_dakota
                 | oklahoma
                 | kentucky
-                | arkansas,
+                | arkansas
+                | iowa,
                 state == states.DE,
                 washington,
+                south_carolina,
             ],
             [
                 p.federal.csra.minimum,
                 max_(p.de.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
+                max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -235,6 +241,15 @@ class medicaid_ltss_csra(Variable):
         ar_pre_1989 = (state == states.AR) & person(
             "ar_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        ia_pre_1989 = iowa & person(
+            "ia_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        nv_pre_1989 = nevada & person(
+            "nv_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        sc_pre_1989 = south_carolina & person(
+            "sc_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -248,8 +263,15 @@ class medicaid_ltss_csra(Variable):
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
-                nj_pre_1989 | sd_pre_1989 | ok_pre_1989 | ky_pre_1989 | ar_pre_1989,
-                florida | georgia | alaska | mississippi,
+                nj_pre_1989
+                | sd_pre_1989
+                | ok_pre_1989
+                | ky_pre_1989
+                | ar_pre_1989
+                | ia_pre_1989
+                | nv_pre_1989
+                | sc_pre_1989,
+                florida | georgia | alaska | mississippi | nevada,
                 colorado,
             ],
             [
@@ -284,6 +306,9 @@ class medicaid_ltss_csra(Variable):
             | oklahoma
             | kentucky
             | arkansas
+            | iowa
+            | nevada
+            | south_carolina
         )
         valid_onset = (
             (start_year >= 1)
