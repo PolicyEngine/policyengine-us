@@ -1,0 +1,186 @@
+- name: Case 1, single filer below the cap with one beneficiary.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(3,000, 4,000 x 1) = 3,000
+    ga_investment_in_529_plan_deduction: 3_000
+
+- name: Case 2, single filer above the cap with one beneficiary.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 6_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(6,000, 4,000 x 1) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 3, single filer contributing exactly the cap.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 4_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 4, joint filers with two beneficiaries above the cap.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        investment_in_529_plan_indv: 20_000
+        count_529_contribution_beneficiaries: 2
+      person2:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # min(20,000, 8,000 x 2) = 16,000
+    ga_investment_in_529_plan_deduction: 16_000
+
+- name: Case 5, joint filers who each contribute share one capped amount.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        investment_in_529_plan_indv: 12_000
+        count_529_contribution_beneficiaries: 1
+      person2:
+        age: 40
+        investment_in_529_plan_indv: 6_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # min(12,000 + 6,000, 8,000 x 2) = 16,000
+    ga_investment_in_529_plan_deduction: 16_000
+
+- name: Case 6, married filing separately uses the single cap.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SEPARATE
+    investment_in_529_plan_indv: 6_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(6,000, 4,000 x 1) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 7, head of household with two beneficiaries.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: HEAD_OF_HOUSEHOLD
+    investment_in_529_plan_indv: 9_000
+    count_529_contribution_beneficiaries: 2
+  output:
+    # min(9,000, 4,000 x 2) = 8,000
+    ga_investment_in_529_plan_deduction: 8_000
+
+- name: Case 8, surviving spouse uses the single cap.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 6_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(6,000, 4,000 x 1) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 9, contributions without a beneficiary count give no deduction.
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 0
+  output:
+    # min(5,000, 4,000 x 0) = 0
+    ga_investment_in_529_plan_deduction: 0
+
+- name: Case 10, 2019 joint cap was 4,000 per beneficiary.
+  period: 2019
+  input:
+    state_code: GA
+    filing_status: JOINT
+    investment_in_529_plan_indv: 6_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(6,000, 4,000 x 1) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 11, 2019 single cap was 2,000 per beneficiary.
+  period: 2019
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(3,000, 2,000 x 1) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 12, 2026 joint cap stays at 8,000 per beneficiary.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: JOINT
+    investment_in_529_plan_indv: 10_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(10,000, 8,000 x 1) = 8,000
+    ga_investment_in_529_plan_deduction: 8_000
+
+- name: Case 13, filers outside Georgia get no Georgia deduction.
+  period: 2024
+  input:
+    state_code: SC
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    ga_investment_in_529_plan_deduction: 0
+
+- name: Case 14, the capped deduction reduces Georgia adjusted gross income.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 6_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # min(6,000, 4,000 x 1) = 4,000; Georgia AGI = 50,000 - 4,000 = 46,000
+    ga_investment_in_529_plan_deduction: 4_000
+    ga_subtractions: 4_000
+    ga_agi: 46_000
