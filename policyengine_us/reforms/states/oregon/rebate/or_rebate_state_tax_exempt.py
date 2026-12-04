@@ -43,15 +43,11 @@ def create_or_rebate_state_tax_exempt() -> Reform:
 
 
 def create_or_rebate_state_tax_exempt_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.states.or.rebate.state_tax_exempt"
+    ):
         return create_or_rebate_state_tax_exempt()
-
-    p = parameters(period).gov.contrib.states["or"].rebate
-
-    if p.state_tax_exempt:
-        return create_or_rebate_state_tax_exempt()
-    else:
-        return None
+    return None
 
 
 or_rebate_state_tax_exempt = create_or_rebate_state_tax_exempt_reform(
