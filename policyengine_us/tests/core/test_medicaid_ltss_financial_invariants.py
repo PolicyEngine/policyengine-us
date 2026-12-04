@@ -32,6 +32,9 @@ STATES = [
     "AZ",
     "TN",
     "NM",
+    "SD",
+    "AK",
+    "MS",
     "CA",
 ]
 PEOPLE_PER_STATE = 120
@@ -324,7 +327,15 @@ def test_mmmna_stays_within_federal_bounds(population):
     assert (mmmna[receives] >= minimum - 1e-9).all()
     assert (mmmna[receives] <= maximum + 1e-9).all()
     assert (
-        mmmna[receives & ((column("state") == "TX") | (column("state") == "GA"))]
+        mmmna[
+            receives
+            & (
+                (column("state") == "TX")
+                | (column("state") == "GA")
+                | (column("state") == "AK")
+                | (column("state") == "MS")
+            )
+        ]
         == maximum
     ).all()
 
@@ -909,6 +920,9 @@ def test_special_income_limit_matches_rate_times_ssi_federal_benefit_rate(
         ("AZ", 1): FINANCIAL.az.special_income_limit.rate(instant) * individual,
         ("TN", 1): FINANCIAL.tn.special_income_limit.rate(instant) * individual,
         ("NM", 1): FINANCIAL.nm.special_income_limit.rate(instant) * individual,
+        ("SD", 1): FINANCIAL.sd.special_income_limit.rate(instant) * individual,
+        ("AK", 1): FINANCIAL.ak.special_income_limit.rate(instant) * individual,
+        ("MS", 1): FINANCIAL.ms.special_income_limit.rate(instant) * individual,
     }
     actual = base["medicaid_ltss_special_income_limit"]
     for index, (state, size) in enumerate(
@@ -4076,3 +4090,554 @@ def test_batch4_round15_regressions():
         tx_reported.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
     ) == pytest.approx(2_000.0, abs=0.01)
     assert bool(tx_reported.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+
+def test_batch5_one_month_inputs_do_not_carry_forward_and_co_ak_boundaries():
+    """Verify Round-5 Batch 5 invariants:
+    1) One-month SD/AK/cents inputs do not carry into subsequent months.
+    2) SD parental deeming covers unmarried children ages 18-20 (< 21).
+    3) AK collection expenses require related payment and respect QIT overlap.
+    4) AK continuing transfer cap preserves exact float64 cents ($167,660.02).
+    5) CO initial CSRA recovers legacy cents when combined with cents overrides.
+    """
+    # 1a. SD joint entry in Jan does NOT leave Feb UNMODELED;
+    #     SD delayed app entry-month=False in Jan does NOT bypass Feb entry guard;
+    #     SD unmarried 19-year-old fails closed, 21-year-old is SPECIAL_INCOME.
+    sd_sim = Simulation(
+        situation={
+            "people": {
+                "sp1": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                },
+                "sp2": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                },
+                "child_19": {
+                    "age": {YEAR: 19},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "sd_medicaid_ltss_is_month_of_institutional_entry": {
+                        "2026-01": False,
+                    },
+                },
+                "adult_21": {
+                    "age": {YEAR: 21},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                },
+            },
+            "marital_units": {
+                "couple": {
+                    "members": ["sp1", "sp2"],
+                    "sd_medicaid_ltss_spouses_begin_services_in_same_month": {
+                        "2026-01": True
+                    },
+                },
+                "m_child": {"members": ["child_19"]},
+                "m_adult": {"members": ["adult_21"]},
+            },
+            "households": {
+                "h": {
+                    "members": ["sp1", "sp2", "child_19", "adult_21"],
+                    "state_code": {YEAR: "SD"},
+                }
+            },
+        }
+    )
+    jan_pw = sd_sim.calculate(
+        "medicaid_ltss_financial_pathway", "2026-01"
+    ).decode_to_str()
+    feb_pw = sd_sim.calculate(
+        "medicaid_ltss_financial_pathway", "2026-02"
+    ).decode_to_str()
+    assert list(jan_pw) == [
+        "UNMODELED",
+        "UNMODELED",
+        "SPECIAL_INCOME",
+        "SPECIAL_INCOME",
+    ]
+    assert list(feb_pw)[:3] == ["SPECIAL_INCOME", "SPECIAL_INCOME", "UNMODELED"]
+
+    # 1b + 3. AK collection expenses: no carry-forward to Feb; omitted related
+    #         payment yields $0 deduction; QIT-deposited settlement blocks
+    #         deduction against pension; explicit 0 overlap allows deduction.
+    ak_sim = Simulation(
+        situation={
+            "people": {
+                "omitted_rel": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 3_200,
+                        "2026-02": 3_000,
+                    },
+                    "ak_medicaid_ltss_unearned_income_collection_expenses": {
+                        "2026-01": 250
+                    },
+                },
+                "qit_settlement": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {"2026-01": 3_200},
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {"2026-01": 200},
+                    "ak_medicaid_ltss_unearned_income_collection_expenses": {
+                        "2026-01": 50
+                    },
+                    "ak_medicaid_ltss_unearned_income_subject_to_collection_expenses": {
+                        "2026-01": 200
+                    },
+                },
+                "jan_valid_no_feb_carry": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 3_000,
+                        "2026-02": 3_000,
+                    },
+                    "ak_medicaid_ltss_unearned_income_collection_expenses": {
+                        "2026-01": 50
+                    },
+                    "ak_medicaid_ltss_unearned_income_subject_to_collection_expenses": {
+                        "2026-01": 200
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["omitted_rel"]},
+                "m2": {"members": ["qit_settlement"]},
+                "m3": {"members": ["jan_valid_no_feb_carry"]},
+            },
+            "households": {
+                "h": {
+                    "members": [
+                        "omitted_rel",
+                        "qit_settlement",
+                        "jan_valid_no_feb_carry",
+                    ],
+                    "state_code": {YEAR: "AK"},
+                }
+            },
+        }
+    )
+    jan_inc = ak_sim.calculate("medicaid_ltss_individual_countable_income", "2026-01")
+    feb_inc = ak_sim.calculate("medicaid_ltss_individual_countable_income", "2026-02")
+    np.testing.assert_allclose(jan_inc, [3_200.0, 3_000.0, 2_950.0], atol=0.01)
+    assert float(feb_inc[2]) == pytest.approx(3_000.0, abs=0.01)
+
+    # 1c + 4 + 5. Jan cents override does not carry to Feb explicit dollars;
+    #             AK continuing $169,660.02 cents - $167,660.02 cap passes;
+    #             CO initial CSRA $0.05 cents + $70,000.01 legacy = $70,000.06.
+    res_sim = Simulation(
+        situation={
+            "people": {
+                "ak_cents_no_carry": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_countable_resources_cents": {"2026-01": 200_000},
+                    "medicaid_ltss_individual_countable_resources": {"2026-02": 2_001},
+                },
+                "ak_cap_precision": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-01": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-01": False
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-01": 400_000
+                    },
+                    "medicaid_ltss_countable_resources_cents": {"2026-01": 16_966_002},
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {
+                        "2026-01": 168_000
+                    },
+                    "ak_medicaid_ltss_additional_csra_allowance": {"2026-01": 5_000.02},
+                },
+                "co_mixed_csra": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-01": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-01": True
+                    },
+                    "medicaid_ltss_countable_resources_cents": {"2026-01": 5},
+                    "medicaid_ltss_non_delaware_community_spouse_countable_resources": {
+                        "2026-01": 70_000.01
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ak_cents_no_carry"]},
+                "m2": {"members": ["ak_cap_precision"]},
+                "m3": {"members": ["co_mixed_csra"]},
+            },
+            "households": {
+                "h_ak": {
+                    "members": ["ak_cents_no_carry", "ak_cap_precision"],
+                    "state_code": {YEAR: "AK"},
+                },
+                "h_co": {"members": ["co_mixed_csra"], "state_code": {YEAR: "CO"}},
+            },
+        }
+    )
+    jan_res = res_sim.calculate("medicaid_ltss_csra_resource_eligible", "2026-01")
+    feb_res = res_sim.calculate("medicaid_ltss_csra_resource_eligible", "2026-02")
+    co_csra = res_sim.calculate("medicaid_ltss_csra", "2026-01")
+    assert bool(jan_res[0]) is True
+    assert bool(feb_res[0]) is False
+    assert bool(jan_res[1]) is True
+    assert float(co_csra[2]) == pytest.approx(70_000.06, abs=0.005)
+
+
+def test_batch5_round6_ak_continuing_and_sd_ak_ms_non_carryover():
+    """Verify Round-6 Batch 5 invariants:
+    1) AK continuing $164,000.08 applicant resources minus $162,000.08 awaiting
+       transfer passes at exact $2,000 (both legacy and cents overrides).
+    2) SD & AK Jan $100 QIT distribution does not carry into Feb ($2,900 -> true).
+    3) MS Jan valid-trust flag & QIT deposit do not carry into Feb ($7,000 -> false).
+    """
+    ak_res_sim = Simulation(
+        situation={
+            "people": {
+                "ak_legacy": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-01": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-01": False
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-01": 400_000
+                    },
+                    "medicaid_ltss_individual_countable_resources": {
+                        "2026-01": 164_000.08
+                    },
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {
+                        "2026-01": 162_000.08
+                    },
+                },
+                "ak_cents": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-01": "INSTITUTIONAL"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-01": 1},
+                    "medicaid_ltss_has_community_spouse": {"2026-01": True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        "2026-01": False
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        "2026-01": 400_000
+                    },
+                    "medicaid_ltss_countable_resources_cents": {"2026-01": 16_400_008},
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {
+                        "2026-01": 162_000.08
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ak_legacy"]},
+                "m2": {"members": ["ak_cents"]},
+            },
+            "households": {
+                "h": {
+                    "members": ["ak_legacy", "ak_cents"],
+                    "state_code": {YEAR: "AK"},
+                }
+            },
+        }
+    )
+    assert list(
+        ak_res_sim.calculate("medicaid_ltss_csra_resource_eligible", "2026-01")
+    ) == [
+        True,
+        True,
+    ]
+
+    # SD/AK distribution non-carryover & MS valid-trust + deposit non-carryover
+    carry_sim = Simulation(
+        situation={
+            "people": {
+                "sd_p": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 2_900,
+                        "2026-02": 2_900,
+                    },
+                    "medicaid_ltss_qit_countable_distributions": {"2026-01": 100},
+                },
+                "ak_p": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 2_900,
+                        "2026-02": 2_900,
+                    },
+                    "medicaid_ltss_qit_countable_distributions": {"2026-01": 100},
+                },
+                "ms_p": {
+                    "age": {YEAR: 70},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 4_000,
+                        "2026-02": 7_000,
+                    },
+                    "medicaid_ltss_unearned_income_deposited_to_qit": {
+                        "2026-01": 1_500
+                    },
+                    "ms_medicaid_ltss_has_valid_income_trust": {"2026-01": True},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["sd_p"]},
+                "m2": {"members": ["ak_p"]},
+                "m3": {"members": ["ms_p"]},
+            },
+            "households": {
+                "h_sd": {"members": ["sd_p"], "state_code": {YEAR: "SD"}},
+                "h_ak": {"members": ["ak_p"], "state_code": {YEAR: "AK"}},
+                "h_ms": {"members": ["ms_p"], "state_code": {YEAR: "MS"}},
+            },
+        }
+    )
+    assert list(carry_sim.calculate("is_medicaid_ltss_income_eligible", "2026-01")) == [
+        False,
+        False,
+        True,
+    ]
+    assert list(carry_sim.calculate("is_medicaid_ltss_income_eligible", "2026-02")) == [
+        True,
+        True,
+        False,
+    ]
+
+
+def test_batch5_tn_legacy_transfer_cap_and_non_carryover_exclusions_and_ms_rental():
+    """Verify Batch 5 Round-7 regressions: TN legacy transfer cap stays exact
+    against Batch 4 ($300,000.16 snapshot / $0.04 declined / $150,000.04 awaiting
+    / $152,000.05 resources -> False); one-month ANCSA & VA A&A exclusions do not
+    carry into later months; AK installment carryover works when reported in the
+    installment month; and MS annual fallback does not offset pensions with rental
+    losses."""
+    tn_sim = Simulation(
+        situation={
+            "people": {
+                "tn_p": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_has_community_spouse": {PERIOD: True},
+                    "medicaid_ltss_is_initial_eligibility_determination": {
+                        PERIOD: False
+                    },
+                    "medicaid_ltss_couple_countable_resources_at_first_institutionalization": {
+                        PERIOD: 300_000.16
+                    },
+                    "tn_medicaid_ltss_declined_csrma": {PERIOD: 0.04},
+                    "medicaid_ltss_csra_resources_awaiting_transfer": {
+                        PERIOD: 150_000.04
+                    },
+                    "medicaid_ltss_countable_resources": {PERIOD: 152_000.05},
+                }
+            },
+            "marital_units": {"m": {"members": ["tn_p"]}},
+            "households": {"h": {"members": ["tn_p"], "state_code": {YEAR: "TN"}}},
+        }
+    )
+    assert not bool(tn_sim.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+
+    ak_sim = Simulation(
+        situation={
+            "people": {
+                "ancsa": {
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE", "2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 3_000,
+                        "2026-02": 3_000,
+                    },
+                    "medicaid_ltss_excluded_non_income": {"2026-01": 300},
+                },
+                "va_aa": {
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE", "2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 3_000,
+                        "2026-02": 3_000,
+                    },
+                    "medicaid_ltss_va_aid_and_attendance_income": {"2026-01": 300},
+                },
+                "installment": {
+                    "medicaid_ltss_setting": {
+                        "2026-01": "INSTITUTIONAL",
+                        "2026-02": "INSTITUTIONAL",
+                    },
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {"2026-01": "NONE", "2026-02": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-01": 1,
+                        "2026-02": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-01": 3_000,
+                        "2026-02": 3_000,
+                    },
+                    "ak_medicaid_ltss_unearned_income_subject_to_collection_expenses": {
+                        "2026-01": 200,
+                        "2026-02": 200,
+                    },
+                    "ak_medicaid_ltss_unearned_income_collection_expenses": {
+                        "2026-01": 250,
+                        "2026-02": 50,
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["ancsa"]},
+                "m2": {"members": ["va_aa"]},
+                "m3": {"members": ["installment"]},
+            },
+            "households": {
+                "h_ak": {
+                    "members": ["ancsa", "va_aa", "installment"],
+                    "state_code": {YEAR: "AK"},
+                }
+            },
+        }
+    )
+    assert list(ak_sim.calculate("is_medicaid_ltss_income_eligible", "2026-01")) == [
+        True,
+        True,
+        True,
+    ]
+    assert list(ak_sim.calculate("is_medicaid_ltss_income_eligible", "2026-02")) == [
+        False,
+        False,
+        True,
+    ]
+    np.testing.assert_allclose(
+        ak_sim.calculate("medicaid_ltss_countable_income", "2026-02"),
+        [3_000.0, 3_000.0, 2_950.0],
+        atol=0.01,
+    )
+
+    ms_rental_sim = Simulation(
+        situation={
+            "people": {
+                "ms_p": {
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "taxable_pension_income": {YEAR: 36_000},
+                    "rental_income": {YEAR: -1_200},
+                }
+            },
+            "marital_units": {"m": {"members": ["ms_p"]}},
+            "households": {"h": {"members": ["ms_p"], "state_code": {YEAR: "MS"}}},
+        }
+    )
+    assert float(
+        ms_rental_sim.calculate("medicaid_ltss_countable_income", PERIOD)[0]
+    ) == pytest.approx(3_000.0, abs=0.01)
+    assert not bool(
+        ms_rental_sim.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0]
+    )

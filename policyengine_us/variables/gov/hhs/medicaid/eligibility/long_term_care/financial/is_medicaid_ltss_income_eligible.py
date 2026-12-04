@@ -33,10 +33,18 @@ class is_medicaid_ltss_income_eligible(Variable):
         "20200.2(f), 20240.1, and 20240.3). There is one general and "
         "earned exclusion per couple budget. "
         "Applicants with a community spouse receive only the eligible "
-        "$20 deduction (DSSM 20990). Georgia applies a strict less-than "
-        "test against its 300% Medicaid CAP (GA DHS Medicaid Policy Manual "
-        "§§ 2407 and 2510: countable income equal to or exceeding $2,982 in "
-        "2026 requires a QIT)."
+        "$20 deduction (DSSM 20990). Georgia (GA DHS Medicaid Policy "
+        "Manual §§ 2407 and 2510) and Mississippi (23 Miss. Admin. Code "
+        "Pt. 105, R. 6.3(A)(3) and R. 7.4) apply a strict less-than test "
+        "against their 300% special income limit (countable income equal "
+        "to or exceeding $2,982 in 2026 requires a QIT/Income Trust). In "
+        "Mississippi, a nursing-facility or ICF/IID resident with a caller-"
+        "validated Income Trust (ms_medicaid_ltss_has_valid_income_trust=True "
+        "per 23 Miss. Admin. Code Pt. 103, R. 5.17(A),(C)(4)) remains "
+        "income-eligible even when $0 or only partial excess income is "
+        "retained in the trust; acute-care long-term hospital inpatients "
+        "cannot use an Income Trust under R. 5.17(B) and Pt. 105, "
+        "R. 6.3(A)(2)."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
@@ -52,6 +60,7 @@ class is_medicaid_ltss_income_eligible(Variable):
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2407/",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -80,10 +89,18 @@ class is_medicaid_ltss_income_eligible(Variable):
 
         income_cents = _recover_cents(income)
         limit_cents = _recover_cents(special_income_limit)
-        special_income_eligible = where(
-            state == states.GA,
-            income_cents < limit_cents,
-            income_cents <= limit_cents,
+        ms_valid_non_hospital_income_trust = (
+            (state == states.MS)
+            & ~person("medicaid_ltss_is_hospital_inpatient", period)
+            & person("ms_medicaid_ltss_has_valid_income_trust", period)
+        )
+        special_income_eligible = (
+            where(
+                (state == states.GA) | (state == states.MS),
+                income_cents < limit_cents,
+                income_cents <= limit_cents,
+            )
+            | ms_valid_non_hospital_income_trust
         )
 
         medically_needy_expenses = person(

@@ -28,11 +28,11 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "deposits leave Colorado earned income unchanged. Oregon requires "
         "an Income Cap Trust to contain all of the individual's monthly "
         "income under OAR 461-145-0540(9)(c) and ODHS IM-26-010; partial "
-        "deposits invalidate both streams. Tennessee does not permit "
-        "Qualified Income Trusts for Institutional Medicaid Hospital "
-        "(acute-care hospital inpatient) applicants under TennCare Policy "
-        "115.015 (p. 3), so earned-income deposits leave Tennessee hospital "
-        "inpatient income unchanged."
+        "deposits invalidate both streams. Tennessee (TennCare Policy "
+        "115.015 p. 3) and Mississippi (23 Miss. Admin. Code Pt. 103, "
+        "R. 5.17(B) and Pt. 105, R. 6.3(A)(2)) disallow QIT/Income Trust "
+        "deductions for acute-care hospital inpatients, so earned-income "
+        "deposits leave hospital inpatient income unchanged."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -45,6 +45,8 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-145-0540",
         "https://www.oregon.gov/odhs/transmittals/oeptransmittals/im26010.pdf#page=2",
         "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
+        "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-5.17",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
     )
 
     def formula(person, period, parameters):
@@ -93,13 +95,13 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
         states = state.possible_values
-        tn_hospital_no_qit = (state == states.TN) & person(
+        hospital_no_qit = ((state == states.TN) | (state == states.MS)) & person(
             "medicaid_ltss_is_hospital_inpatient", period
         )
         return where(
             invalid_opening_deposit
             | or_invalid_trust
-            | tn_hospital_no_qit
+            | hospital_no_qit
             | (state == states.WA)
             | (state == states.CO),
             income,

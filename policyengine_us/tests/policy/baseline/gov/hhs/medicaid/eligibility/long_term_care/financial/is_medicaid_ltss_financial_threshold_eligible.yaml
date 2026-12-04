@@ -890,3 +890,71 @@
         state_code: {2026: NM}
   output:
     is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false]
+
+- name: Case 17, South Dakota, Alaska, and Mississippi composite institutional eligibility.
+  period: 2026-07
+  input:
+    people:
+      sd_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ak_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_660
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_981.99
+        medicaid_ltss_individual_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_exact_cap_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_hospital_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_individual_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [sd_composite_passes]}
+      m2: {members: [ak_composite_passes]}
+      m3: {members: [ms_nf_composite_passes]}
+      m4: {members: [ms_nf_exact_cap_fails]}
+      m5: {members: [ms_hospital_composite_passes]}
+    households:
+      h_sd: {members: [sd_composite_passes], state_code: {2026: SD}}
+      h_ak: {members: [ak_composite_passes], state_code: {2026: AK}}
+      h_ms:
+        members: [ms_nf_composite_passes, ms_nf_exact_cap_fails, ms_hospital_composite_passes]
+        state_code: {2026: MS}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false, true]

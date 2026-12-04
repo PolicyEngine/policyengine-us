@@ -1,0 +1,542 @@
+Source: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-100.560 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-100.606 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-100.610 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-40.270 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-40.350 ; https://www.law.cornell.edu/regulations/alaska/7-AAC-40.320 ; https://health.alaska.gov/media/ublbkvki/msp-section-206-attachment-a-supplement-13.pdf#page=1
+Extracted: Text extraction from Cornell LII (Alaska Administrative Code Title 7, Chapters 40 and 100) on 2026-12-03
+
+=== 7 AAC 100.502 (Financial Eligibility for Institutional and Waiver Services) ===
+(a)
+To be
+financially eligible for Medicaid under
+7
+AAC 100.002(d) (4)
+while living in a
+medical institution or under
+7
+AAC 100.002(d) (8)
+while receiving
+home and community-based waiver services, an applicant or recipient may not
+(1)
+be subject to or within a
+transfer-of-asset penalty period under
+7
+AAC 100.510(d)
+- (e);
+(2)
+have nonexcluded resources that exceed
+the limits applicable under
+7
+AAC 100.400(a) (14)
+, after the
+spousal allocation requirements of
+7
+AAC 100.506
+are applied;
+(3)
+own a home that has an equity value that
+exceeds $500,000; this paragraph does not apply if residing in the home is the
+applicant's or recipient's
+(A)
+spouse;
+(B)
+child under 21 years of
+age; or
+(C)
+child who is blind, as
+set out in
+7 AAC 40.140(a)
+,
+or disabled, as set out in
+7
+AAC 40.170(a)
+; or
+(4)
+have total monthly income that
+exceeds the amount set out in
+AS
+47.07.020(b)(6)
+.
+(b)
+In addition to the meeting the
+requirements of (a) of this section, to be eligible under
+7
+AAC 100.002(d) (4)
+an individual
+residing in a medical institution must
+(1)
+have resided in a medical institution for at least 30 consecutive
+days;
+(2)
+require the level of care
+provided in
+(A)
+an intermediate care facility
+or skilled nursing facility as determined by the department in accordance with
+7
+AAC 140.505
+; or
+(B)
+an intermediate care facility for the
+mentally retarded as determined by the department in accordance with
+7
+AAC 140.600
+; and
+(3)
+be authorized by the department for
+admission, transfer, or continuing placement in a long-term care facility in
+accordance with
+7
+AAC 140.500
+-
+7
+AAC 140.595
+or
+7
+AAC 140.600
+-
+7
+AAC 140.640
+.
+(c)
+If an individual dies on or before the
+30th consecutive day that the individual resides in a medical institution, the
+department considers the individual to have met the 30-day
+requirement.
+(d)
+In addition to
+meeting the requirements of (a) of this section, to be eligible under
+7
+AAC 100.002(d) (8)
+and receive home
+and community-based waiver services while living at home or in an assisted
+living home an individual must
+(1)
+meet the
+requirements of one of the home and community-based waiver recipient categories
+identified in
+7
+AAC 130.205(d)
+, as determined by the
+department; and
+(2)
+otherwise meet
+the requirements of
+7
+AAC 130.211
+-
+7
+AAC 130.219
+.
+(e)
+If an applicant under (d) of this section
+is a child who has already been determined to be disabled, the income and
+resources of the child's parent are not counted, even if the child is living at
+home with the child's parent.
+(f)
+An applicant or recipient who is ineligible under (a)(2) of this section, is
+not precluded from Medicaid eligibility under another eligibility category
+identified in
+7
+AAC 100.002
+.
+Notes
+7
+AAC 100.502
+Eff. 7/20/2007,
+Register 183; am 2/1/2010, Register 193; am 7/1/2013, Register
+206
+Authority:
+AS
+47.05.010
+AS
+47.07.020
+AS
+47.07.040
+
+=== 7 AAC 100.506 (Spousal Impoverishment Resource Allocation) ===
+(a)
+An applicant
+for, or recipient of, Medicaid under
+7
+AAC 100.500
+may allocate or transfer resources or
+income to a community spouse to prevent the community spouse from becoming
+impoverished while supporting the spouse residing in a medical institution or
+receiving home and community-based waiver services. A resource or income
+allocated or transferred under this section is not counted when determining
+whether the applicant or recipient meets the financial eligibility criteria of
+7
+AAC 100.502
+.
+(b)
+To determine eligibility under
+7
+AAC 100.502
+, all countable resources owned by one or
+both spouses are combined as of the date the applicant entered a medical
+institution or was approved under
+7
+AAC 130.205
+-
+7
+AAC 130.219
+for home and community-based waiver
+services. Before determining the total countable resources of the long-term
+care spouse, a portion of the combined resources may be allocated to the
+community spouse to keep that spouse from becoming impoverished, not to exceed
+the maximum community spouse resource allowance authorized under
+42 U.S.C.
+1396
+r - 5(f)(2)(A). The amount of combined
+resources, less the maximum community spouse resource allowance and any
+additional allowance ordered or authorized under (e) of this section, is
+considered available to the long-term care spouse when determining the amount
+of countable resources under
+7
+AAC 100.502(a) (2)
+, regardless of
+which spouse owns the remaining unallocated resources.
+(c)
+The long-term care spouse has until the
+date of the long-term care spouse's first redetermination under
+7
+AAC 100.020
+-
+7
+AAC 100.030
+to transfer to the community spouse legal
+ownership of all countable resources allocated to the community spouse under
+(b) of this section. After that date, all countable resources are considered
+available to the spouse in whose name they are held, with jointly held
+resources allocated one-half to each spouse unless the department determines
+that the value of the resources should be allocated differently.
+(d)
+Following the initial eligibility
+determination, if reported changes occur in the amount of countable resources
+available to the long-term care spouse, the department will reevaluate the
+eligibility of the long-term care spouse. The maximum community spouse resource
+allowance remains in effect until the first redetermination in accordance with
+(c) of this section. After the initial eligibility determination, any
+additional resource acquired by and held in the sole name of the community
+spouse is not a countable resource available to the long-term care
+spouse.
+(e)
+The maximum community
+spouse resource allowance may be augmented for the following reasons:
+(1)
+the commissioner or the commissioner's
+delegee acting under 7 AAC 49 decides that the community spouse must retain a
+higher amount of resources to raise the income generated from those resources
+to the minimum amount deductible as a community spouse allowance under
+7
+AAC 100.560
+;
+(2)
+the commissioner or the commissioner's
+delegee acting under 7 AAC 49 decides that the amount of countable resources
+used to determine eligibility was incorrect;
+(3)
+a court orders an additional amount of
+the long-term care spouse's resources be transferred to the community spouse or
+other dependents;
+(4)
+the
+department determines that denial of eligibility would create an undue hardship
+that could be adequately addressed by increasing the resource allowance; in
+this paragraph, "undue hardship" means that denial of eligibility would deprive
+the community spouse of
+(A)
+medical care to
+the degree that the community spouse's life or health would be endangered;
+or
+(B)
+food, clothing, shelter, or
+other basic necessities.
+Notes
+7
+AAC 100.506
+Eff. 7/20/2007,
+Register 183; am 2/1/2010, Register 193; am 4/4/2013, Register 206; am
+7/1/2013, Register 206
+Authority:
+AS
+47.05.010
+AS
+47.07.020
+AS
+47.07.040
+
+=== 7 AAC 100.560 (Community Spouse Allowance) ===
+(a)
+The community
+spouse allowance is the amount of the recipient's income that, when combined
+with the community spouse's own income, will bring the community spouse's total
+gross income as close as possible to the maximum community spouse monthly
+maintenance allowance authorized under
+42 U.S.C.
+1396
+r - 5(d)(3) without exceeding that
+allowance.
+(b)
+The community spouse
+allowance may be increased by a decision under 7 AAC 49 or court order that a
+greater monthly amount is needed based on extreme financial duress of the
+community spouse.
+Notes
+7
+AAC 100.560
+Eff. 7/20/2007,
+Register 183; am 4/4/2013, Register 206
+Authority:
+AS
+47.05.010
+AS
+47.07.020
+AS
+47.07.040
+
+=== 7 AAC 100.610 (Qualifying Income Trusts) ===
+To be approved by the department, a qualifying income
+trust
+(1)
+must consist exclusively of
+income to the applicant or recipient, including accumulated interest;
+(2)
+must be irrevocable;
+(3)
+may not contain an asset other than
+income;
+(4)
+must terminate upon a
+court order or the death of the recipient, whichever is earlier; and
+(5)
+must provide for reimbursement to the
+state under
+7
+AAC 100.608
+.
+Notes
+7
+AAC 100.610
+Eff. 7/20/2007,
+Register 183
+Authority:
+AS
+47.05.010
+AS
+47.07.020
+AS
+47.07.040
+
+=== 7 AAC 40.270 (Resource Limits) ===
+(a) To be eligible for assistance, an
+applicant, together with his or her spouse under
+7
+AAC 40.240, must have non-excludable resources which
+do not exceed (1) $2,000 for an individual;
+or
+(2) $3,000 for an individual
+living with a spouse, whether or not the spouse is otherwise eligible for
+assistance.
+(b) If an
+applicant has non-excludable resources that do not exceed the applicable
+resource limit at any time on the first day of a calendar month, the applicant
+is considered to meet the resource requirement for that month.
+Notes
+7 AAC
+40.270
+Eff. 5/12/82, Register
+82; am 9/30/83, Register 87; am 4/6/91, Register
+118
+Authority:AS
+47.05.010
+AS 47.25.430
+AS 47.25.435
+AS
+47.25.460
+
+=== 7 AAC 40.350 (Computation of Total Monthly Income) ===
+The following computations are made to determine total
+monthly income:
+(1) the monthly income
+available to the applicant is identified by source, type, and amount;
+(2) from the amounts identified are
+subtracted any amounts which are excluded under
+7
+AAC 40.320 or
+7
+AAC 40.330;
+(3) the resulting amounts, if any, are added
+and rounded to the nearest dollar. This amount, which cannot be less than zero,
+is the total monthly income.
+Notes
+7 AAC
+40.350
+Eff. 5/12/82, Register
+82; am 4/6/91, Register 118
+Authority:AS
+47.05.010
+AS 47.25.430
+AS 47.25.435
+AS
+47.25.460
+
+=== 7 AAC 40.320 (Income exclusions) ===
+7 AAC 40.320 - Income exclusions
+State Regulations
+Compare
+(a)
+The following income is excluded in
+determining the total monthly income of an applicant, together with the
+applicant's spouse under
+7
+AAC 40.240
+:
+(1)
+cash
+or other property received from the sale, exchange, or other disposition of a
+resource;
+(2)
+the premium payment
+for supplementary medical insurance under Title XVIII of the Social Security
+Act (42 U.S.C.
+1395
+s) if paid by a third party;
+(3)
+the value of any third-party payment for
+medical care or medical services, including payment for room and board
+furnished during medical confinement;
+(4)
+the value of any support and maintenance
+furnished the applicant in kind; the division will not increase or decrease the
+amount of a payment made under this chapter to reflect changes in SSI
+eligibility or payment amounts caused by the receipt of any support or
+maintenance furnished the applicant in kind;
+(5)
+the value of any social services
+furnished the applicant by a governmental or private agency;
+(6)
+income tax refunds;
+(7)
+the amount of any ordinary and necessary
+expense incurred in getting or receiving unearned income, except for income
+tax;
+(8)
+the amount of any ordinary
+and necessary expense of operating and maintaining property which is producing
+rent, except for depreciation and acquisition costs other than
+interest;
+(9)
+$1,500 of the
+proceeds of any life insurance policy or the amount expended by the beneficiary
+of the policy on the insured's last illness and burial, whichever is
+less;
+(10)
+any income which would
+be excluded under
+7
+AAC 40.280(a) (11)
+-
+(a)
+(17)
+if it were considered to be a resource;
+(11)
+any taxes on real property or food
+refunded by public agency;
+(12)
+any
+portion of a grant, scholarship, or fellowship which is not made or insured by
+the United States Commissioner of Education but which is used to pay for
+tuition, fees, books, or supplies at an educational institution;
+(13)
+the value of any agricultural products
+or foodstuffs obtained through subsistence activities if not obtained through a
+trade or business and consumed by the applicant or his immediate
+family;
+(14)
+any earned income
+which does not exceed $10 per month and either is received less frequently than
+twice per quarter or cannot be reasonably anticipated;
+(15)
+any unearned income which does not
+exceed $20 per month and either is received less frequently than twice per
+quarter or cannot be reasonably anticipated;
+(16)
+payments made under AS 47.45; the
+division will not increase or decrease the amount of a payment made under this
+chapter to reflect changes in SSI eligibility or payment amounts caused by
+receipt of countable longevity bonus payments;
+(17)
+payments for the foster care of a child
+who is ineligible for SSI or assistance under this chapter;
+(18)
+one-third of income received by a child
+from an absent parent; "child" includes a person who is not married, not the
+head of a household, and either under 18 or under 22 and attending a school,
+college, university or course of vocational or technical training to prepare
+for gainful employment;
+(19)
+$1,200
+per calendar quarter, not to exceed $1,620 per year, of the earned income of a
+blind or disabled individual under 22 who regularly attends school as provided
+in 20 C.F.R.
+416.1112
+;
+(20)
+$65 per month of any earned income plus
+one-half of the remainder;
+(21)
+the
+amount of any expenses of an applicant for aid to the blind which are
+reasonably attributable to the earning of income;
+(22)
+income needed to fulfill a plan for
+achieving self-support that has been approved by the Social Security
+Administration or by the division of vocational rehabilitation; and
+(23)
+the first $20 per month of income,
+earned or unearned, other than unearned income based on need.
+(b)
+The exclusions in
+(a) of this section apply first to unearned income and then to earned income in
+the order in which they are listed. Unless otherwise specified in this chapter,
+income which is excluded in this section is not included as a
+resource.
+Notes
+7 AAC
+40.320
+Eff. 5/12/82, Register
+82; am 9/30/83, Register 87; am 8/31/84, Register 91; am 1/4/85, Register 93;
+am 4/6/91, Register 118; am 10/1/93, Register 127; am 6/27/2004, Register
+170
+Authority:
+AS
+47.05.010
+AS
+47.25.430
+AS
+47.25.435
+AS
+47.25.460
+State regulations are updated quarterly; we currently have two versions available.
+Below is a
+comparison between our most recent version and the prior quarterly release.
+More comparison features will be added as we have more versions to compare.
+No prior version found.
+State Regulations Toolbox
+
+=== 7 AAC 100.606 (Recognized Medicaid Trust; Effect on Financial Eligibility) ===
+(a) A payment that would otherwise be available to an applicant or recipient that is deposited directly into a recognized Medicaid trust account, or earnings of the trust account that remain in the trust account, is not income for the purposes of determining Medicaid eligibility.
+(b) A payment or deposit of an asset belonging to the applicant or recipient that is placed into the applicant's or recipient's special needs trust or pooled trust is not a countable resource for the purposes of determining Medicaid eligibility.
+(c) A payment made by the trustee from the trust account to the applicant or recipient is income according to the provisions of this chapter that are applicable to the applicant's or recipient's eligibility category.
+(d) For eligibility categories identified under 7 AAC 100.002(b) or (d), a payment made from a recognized Medicaid trust directly to a third-party vendor is not a transfer of asset for less than fair market value and is not income to the applicant or recipient if the payment is not accessible to the applicant or recipient and the payment is
+(1) for a product or service that provides a direct and measurable contribution to the applicant or recipient under (g) of this section;
+(2) to a medical facility to pay for the applicant's or recipient's cost-of-care obligation; or
+(3) for medical care of a community spouse.
+(e) A payment from a trust account to a third party that is not payment for a product or service that makes a direct and measurable contribution to the applicant or recipient, or that does not otherwise satisfy an independent legal obligation of the applicant or recipient, is a transfer of an asset for less than fair market value under 7 AAC 100.510.
+(f) Except as provided under 7 AAC 40.320 for in-kind support and maintenance, a payment from a recognized Medicaid trust directly to a third-party vendor for food or shelter is income to the applicant or recipient up to $20 plus one-third of the SSI eligibility standard or, if applicable, up to a maximum amount determined under the presumed value rule in 20 C.F.R. 416.1140.
+(g) For purposes of this section, a product or service makes a direct and measurable contribution to the applicant or recipient if the
+(1) applicant or recipient is the primary beneficiary of the product or service purchased by the trust payment; and
+(2) value of the contribution to the applicant or recipient of that product or service can be measured by a health care provider or assigned a monetary value based upon readily available consumer economic or market data.
+
+=== Approved Alaska Medicaid State Plan, Supplement 13 to Attachment 2.6-A (TN No. 90-1, eff. 1/1/90, Page 1) ===
+SECTION 1924 PROVISIONS
+A. Income and resource eligibility policies used to determine eligibility for institutionalized individuals who have spouses living in the community are consistent with Section 1924.
+B. In the determination of resource eligibility the State spousal resources standard is the maximum amount allowed under Section 1924.

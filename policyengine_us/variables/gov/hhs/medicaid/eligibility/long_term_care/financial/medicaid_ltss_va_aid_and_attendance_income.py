@@ -45,4 +45,5 @@ class medicaid_ltss_va_aid_and_attendance_income(Variable):
     )
 
     def formula(person, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
         return 0

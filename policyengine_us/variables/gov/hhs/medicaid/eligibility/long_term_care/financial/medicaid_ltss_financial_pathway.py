@@ -77,7 +77,7 @@ class medicaid_ltss_financial_pathway(Variable):
         "pathways are unmodeled; short-stay hospice and early-death "
         "exceptions are caller-resolved; acute-care Institutional "
         "Medicaid Hospital provides no LTSS so it disallows QITs and is "
-        "exempt from the 42 USC 1396p(f) home-equity bar), and New Mexico "
+        "exempt from the 42 USC 1396p(f) home-equity bar), New Mexico "
         "aged, blind, or disabled Institutional Care Medicaid residents "
         "under N.M. Admin. Code §§ 8.281.400.10, 8.281.500.17, and "
         "8.281.500.18 (nursing facility, ICF/IID, and acute-care hospital "
@@ -91,9 +91,23 @@ class medicaid_ltss_financial_pathway(Variable):
         ".20 is outside modeled scope—callers must use this screen only "
         "for adults or for minors not subject to entry-month parental "
         "deeming (minors not entering from a parental household, or "
-        "minors after the initial month of institutional entry)) route to "
-        "SPECIAL_INCOME for individual "
-        "budgets. For New Jersey and Colorado, "
+        "minors after the initial month of institutional entry)), South "
+        "Dakota aged, blind, or disabled institutional residents (S.D. "
+        "Admin. R. 67:46:03:03 and 67:46:04:14: licensed hospital, "
+        "nursing facility, or ICF/IID >= 30 consecutive days; assisted "
+        "living and adult foster care without HCBS are outside "
+        "institutional scope; same-month dual-institutional couples with "
+        "a $3,000 combined limit under S.D. Admin. R. 67:46:05:30 and "
+        "67:46:05:42(8) fail closed when flagged via "
+        "sd_medicaid_ltss_spouses_begin_services_in_same_month), Alaska "
+        "aged, blind, or disabled medical-institution residents (Alaska "
+        "Stat. § 47.07.020(b)(6); 7 AAC 100.500(2) and 100.502(b): >= 30 "
+        "consecutive days requiring SNF/ICF/ICF-IID level of care), and "
+        "Mississippi aged, blind, or disabled institutional residents "
+        "(23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4: nursing "
+        "facility, ICF/IID, or long-term hospitalization >= 30 consecutive "
+        "days) route to SPECIAL_INCOME for individual budgets. For New "
+        "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
         "N.J.A.C. 10:71-3.14 and hospital stays outside Colorado's over-cap "
@@ -144,6 +158,11 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.medicaid.gov/sites/default/files/2022-10/az-hccc-ca-10142022.pdf#page=22",
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:03:03",
+        "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -177,6 +196,34 @@ class medicaid_ltss_financial_pathway(Variable):
             & (person.marital_unit.nb_persons() == 2)
             & person.marital_unit(
                 "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility",
+                period,
+            )
+        )
+        sd_same_month_unmodeled_couple = (
+            (state == states.SD)
+            & (person.marital_unit.nb_persons() == 2)
+            & person.marital_unit(
+                "sd_medicaid_ltss_spouses_begin_services_in_same_month",
+                period,
+            )
+        )
+        # ARSD 67:46:04:10(2)-(3), ARSD 67:46:05:42(2)-(3), and South Dakota
+        # Medicaid State Plan Attachment 2.6-A p. 21: South Dakota deems
+        # parental/stepparental income and resources in the calendar month of
+        # institutional entry for unmarried children under age 21 (including
+        # disabled children ages 18-20) unless born in a hospital and
+        # continuously hospitalized for 30+ consecutive days from birth. Fail
+        # closed for unmodeled entry-month child cases; model post-entry
+        # continuing months, delayed first applications in later months, and
+        # qualifying newborns individually.
+        sd_unmodeled_entry_month_minor = (
+            (state == states.SD)
+            & (person("age", period.this_year) < 21)
+            & (person.marital_unit.nb_persons() == 1)
+            & person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person("sd_medicaid_ltss_is_month_of_institutional_entry", period)
+            & ~person(
+                "sd_medicaid_ltss_child_continuously_hospitalized_from_birth",
                 period,
             )
         )
@@ -311,12 +358,17 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.ID)
                         | (state == states.TN)
                         | (state == states.NM)
+                        | (state == states.SD)
+                        | (state == states.AK)
+                        | (state == states.MS)
                     )
                 )
                 | (state == states.OH)
                 | (state == states.AZ)
             )
             & ~same_facility_unmodeled_couple
+            & ~sd_same_month_unmodeled_couple
+            & ~sd_unmodeled_entry_month_minor
             & ~unmodeled_hospital_inpatient
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)

@@ -1,0 +1,344 @@
+Source: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf ; https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-1.4 ; https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-1.7 ; https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-4.22 ; https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-5.17
+Extracted: PDF text extraction from Mississippi Secretary of State Administrative Code Title 23 Part 105 (00000524c.pdf) and Cornell LII (Title 23 Part 103) on 2026-12-03
+
+=== 23 Miss. Admin. Code Pt. 103, R. 1.4 ($4,000 Individual Resource Limit) ===
+A. Federal law
+establishes a limit on the value of resources an individual or couple may own
+and still be eligible for Medicaid.
+B. Countable resources must not exceed the
+limit in effect for the applicable time period.
+C. Beginning 07-01-2000 ongoing:
+1. The individual limit is $4,000;
+and
+2. The couple limit is $6,000.
+a) The increased limits above are applicable
+to most coverage groups subject to liberalized resource policies.
+Notes
+23
+Miss. Code. R. 103-1.4
+Social Security Act
+§1902 (r)(2); 42 CFR §435.601(b).
+
+=== 23 Miss. Admin. Code Pt. 103, R. 1.7 (Liberalized Resource Groups) ===
+A. Liberalized resource limits apply to the
+following coverage groups: 1. Long Term Care
+coverage groups (LTC);
+2. Home and
+Community Based Waiver groups (HCBS);
+3. Poverty Level Aged and Disabled (PLAD);
+a) Program ended December 31, 2005.
+4. Healthier Mississippi Waiver
+(HM);
+5. Working Disabled (WD)
+and
+6. Medicare Savings Programs
+(MSP)a) See discussion on these reduced
+coverage groups below.
+Notes
+23
+Miss. Code. R. 103-1.7
+Social Security Act
+§1902 (r)(2); 42 CFR §435.601(b) (Rev 1994).
+
+=== 23 Miss. Admin. Code Pt. 103, R. 4.22 (Substantial Home Equity) ===
+A. Reimbursement
+for nursing facility services and other long term care services must be denied
+for an individual who has substantial home equity. In 2009, equity interest in
+home property could not exceed $500,000. This amount is subject to increase
+based on the annual percentage increase in the urban component of the consumer
+price index beginning in 2011, rounded to the nearest $1,000.
+B. The disqualification for substantial home
+equity will not apply to an individual who has a spouse, child under age 21 or
+adult blind or disabled child residing in the individual's home.
+C. The substantial home equity limitation
+provision can be waived in cases of undue hardship as defined in Miss. Admin.
+Code, Part 103, Chapter 7.
+Notes
+23
+Miss. Code. R. 103-4.22
+Social Security Act §
+1917(f); Title XVI; Deficit Reduction Act; Omnibus Budget Reconciliation Act of
+1993.
+New to correspond with
+SPA 2008-003 (eff. 07/01/2008), eff. 09/01/2014.
+
+=== 23 Miss. Admin. Code Pt. 105, R. 6.3(A) (Long Term Hospitalization Exemptions) ===
+Rule 6.3: Institutional Coverage Groups Residing in a Medical Institution
+A. Long Term Hospitalization
+1. An individual can qualify for Medicaid using institutional rules after meeting the thirty
+(30) consecutive day requirement, as outlined in Miss. Admin. Code, Title 23, Part 105,
+Chapter 7, Rule 7.5. Individuals eligible in an at-home category of eligibility that grants
+full Medicaid coverage have acute care coverage paid as a Medicaid covered service and
+do not need to apply separately for long term hospitalization coverage.
+2. Institutional provisions that do not apply to an application to cover only long term
+hospitalization are the transfer of assets provision, the substantial home equity provision,
+the Income Trust provision, and payment of cost of care to the hospital, referred to as
+Medicaid Income. All other institutional requirements apply.
+3. Eligibility is determined using the individual’s own income or his proportionate share of
+jointly owned income which must be less than three hundred percent (300%) of the
+Supplemental Security Income (SSI) individual federal benefit rate.
+Spousal
+impoverishment rules apply if the individual is legally married, as outlined in Miss. Admin.
+Code, Title 23, Part 105, Chapter 7, Rule 7.2.
+
+=== 23 Miss. Admin. Code Pt. 105, R. 7.2 (Spousal Impoverishment) ===
+Rule 7.2: Spousal Impoverishment
+A. Federal law requires special treatment of income and resources for legally married couples
+when one (1) spouse remains in the community and the other spouse is institutionalized,
+referred to as spousal impoverishment rules.
+B. Spousal impoverishment rules are designed to ensure that the spouse in the community is able
+to maintain a certain level of financial security so that the community spouse does not become
+impoverished in order to secure Medicaid eligibility for the institutionalized spouse.
+C. For spousal impoverishment purposes:
+1. An Institutionalized Spouse (IS) resides in a nursing facility, acute care hospital or
+participates in a Home and Community-Based Services (HCBS) waiver program.
+2. The Community Spouse (CS) resides in a community setting such as a home, residential
+care facility or assisted living facility. A CS may also be a participant in a HCBS waiver
+program, but only for post-eligibility income allocation purposes from an IS in a facility.
+
+23
+
+
+3. A family member may be a minor or dependent child, a dependent parent and/or a
+dependent sibling of the parent who resides with the CS.
+D. At the initial eligibility determination, countable resources belonging to both the IS and the
+CS, whether owned individually or jointly with each other or their proportionate share of
+resources owned with other people, are combined.
+1. The CS share of combined countable resources is equal to the federal resource maximum,
+subject to annual adjustments.
+2. The IS share of countable resources is equal to the institutional resource limit for an
+individual plus the value of any resource(s) that exceeds the CS federal maximum as of the
+month of institutionalization. The IS cannot qualify for Medicaid until the excess resources
+are depleted.
+3. The IS can transfer resources to the CS to bring the CS spousal share up to the federal
+maximum provided the necessary transfers are accomplished with ninety (90) days after
+the CS is informed in writing of the need to transfer spousal resources.
+a) For long term hospitalization applicants that end after the required thirty (30)
+consecutive day admission, the spousal share must be transferred to the CS before
+eligibility can be determined.
+b) For allowable admissions to nursing facilities that end prior to the thirty (30)
+consecutive days, the spousal share must be transferred to the CS before eligibility can
+be approved.
+c) The exception for requiring resources to be transferred to the CS is the death of the IS
+during the ninety (90) day protected period for transferring spousal resources.
+d) Home property located out of state must be transferred to the CS unless the property
+can be excluded under another provision. Failure to transfer non-excludable out of state
+home property to the CS will result in residency issues for the IS.
+4. Excluded income producing resources may be transferred to the CS without any impact on
+the CS resource maximum. Non-excluded income producing resources may be transferred
+in order to maximize income available to the CS if the spousal share allows. To receive a
+spousal share that is greater than the federal maximum, a court order is required granting
+the CS a larger share of spousal resources.
+E. The following rules apply to ownership of income by an IS and a CS unless evidence to the
+contrary is presented.
+1. Income paid to one (1) spouse is income of that spouse.
+2. One-half (0.5) of income paid to both spouses is available to each member of the couple.
+24
+
+
+3. Each spouse’s proportionate share of income is counted toward each spouse. If individual
+interests are not specified, one-half (0.5) is available to each spouse.
+4. If there is no instrument establishing ownership, one-half (1/2) of any income is available
+to each member of the couple.
+5. Income paid from a trust is evaluated using the terms of the trust against applicable trust
+policy.
+6. A CS income allocation from income of the IS counts as income to the CS in determining
+Medicaid eligibility of the CS, as outlined in Miss. Admin. Code, Title 23, Part 105,
+Chapter 8.
+F. An assessment or snapshot of spousal resources may be provided upon request if an IS has
+entered a nursing facility but is not yet applying for Medicaid. The assessment provides an
+evaluation of spousal resources, i.e., how Medicaid would treat spousal resources if an
+application was filed.
+G. Married couples who are separated but not divorced at the time the IS enters long term care are
+subject to spousal impoverishment rules. The CS must provide resource and income
+information unless the CS receives SSI or Medicaid in an at-home category of eligibility and
+income/resource information is readily available. Spousal rules will apply unless undue
+hardship is determined to exist.
+H. Spousal rules no longer apply in the month following the death of the IS or CS, a divorce, the
+IS is discharged from long term care or the CS enters long term care. If the CS is eligible and
+participates in a HCBS waiver, spousal rules continue to apply if the IS is discharged from the
+nursing facility. Both spouses cannot be eligible in a HCBS waiver using spousal
+impoverishment rules. Both must be evaluated separately as individuals using institutional
+rules.
+Source: 42 U.S.C. § 1396r-5
+History: Revised eff. 12/01/2025; New rule eff. 01/01/2022.
+
+=== 23 Miss. Admin. Code Pt. 105, R. 7.4 (Institutional Eligibility Based on Total Income) ===
+Rule 7.4: Institutional Eligibility Based on Total Income
+Eligibility is based on total income. Total income does not include any averaged income that may
+have been used for at-home eligibility. Income subject to averaging in the post-eligibility process
+is counted in its entirety in the month received for eligibility purposes. Total income does not
+include any Veteran’s Assistance (VA) Aid & Attendance or VA payments for unreimbursed
+medical expenses received by a veteran or spouse of a veteran or any income excluded under
+federal statute. Net rental income is counted after allowable deductions have been verified. Total
+income is compared to the need standard that is three hundred percent (300%) of the SSI federal
+benefit rate, subject to annual adjustment. Individuals with income that is equal to or exceeds this
+limit must qualify for an Income Trust, as outlined in Miss. Admin. Code, Title 23, Part 103, Rule
+5.17, in order to be eligible for Medicaid in long term care. An individual must be eligible based
+on total income or through the use of an Income Trust before moving to the post-eligibility
+budgeting process that calculates the individual’s cost of care to the facility using income
+deductions and allowances that reduce total income.
+Source: 42 C.F.R. § 435.622
+History: New rule eff. 01/01/2022.
+
+=== 23 Miss. Admin. Code Pt. 105, R. 8.3(B) (Community Spouse Monthly Income Allocation) ===
+Rule 8.3: Allowable Deductions from Income Used in the Medicaid Income Calculation
+A. A Personal Needs Allowance (PNA) is deducted as appropriate to allow the individual in the
+nursing facility to keep funds on hand for their own needs on a monthly basis.
+1. The basic PNA that each individual is entitled to receive is forty-four dollars ($44), unless
+the individual qualifies for a higher PNA.
+2. Individuals enrolled in work therapy programs or otherwise engaged in paid activity while
+in a facility have a PNA applied to earnings that is equal to one-half (1/2) of the SSI federal
+benefit rate less forty-four dollars ($44). Remaining earned and unearned income is offset
+by the basic PNA of forty-four dollars ($44).
+3. Veterans or their dependents whose reduced pension payment is ninety dollars ($90) have
+a PNA equal to ninety dollars ($90).
+B. A Community Spouse (CS) income allocation is allowed if the CS’s income allows and the
+institutionalized spouse (IS) will make the income allocation available to the CS. Calculation
+of the CS allocation is determined as follows:
+
+28
+
+
+1. Income of the CS is determined using total income of the CS. Income that is not countable
+to the IS that is made available to the CS is countable income to the CS. An example would
+be Veterans Affairs (VA) Aid & Attendance received by the IS but transferred to the CS.
+2. The maximum CS allocation is based on the lesser of the following amounts:
+a) The federal Monthly Maintenance Needs Allowance, subject to annual adjustment, less
+the CS’s own income, or,
+b) The income of the IS after deducting the PNA.
+c) The CS may not qualify for a CS allocation based on his/her own income or the CS
+may refuse an income allocation. In either case, no CS allocation is allowed.
+3. The CS may opt to reduce the calculated CS income allocation in order to establish or
+maintain his/her own Medicaid eligibility.
+
+=== 23 Miss. Admin. Code Pt. 103, R. 5.17 (Income Trusts) ===
+A. The purpose of
+an Income Trust is to allow an individual with excess income who has exhausted
+all available resources to become eligible for Medicaid. The trust may be used
+only for income belonging to the individual. No resources (assets) may be used
+to establish or augment the trust. Inclusion of resources voids the trust
+exception. It is intended to assist individuals with excess recurring monthly
+income who have income that exceeds the Medicaid institutional limit in effect
+at the time eligibility is requested but have insufficient income to pay the
+private cost of institutional care. Individuals with income above the private
+pay rate for the facility in which the individual resides will not be eligible
+for Medicaid under the Income Trust provision.
+B. This type of trust established for the
+benefit of the individual is limited to institutionalized individuals, not
+those in an acute care hospital setting. Persons participating in the home and
+community-based services (HCBS) waiver may also utilize an Income Trust for
+eligibility purposes.
+C. An Income
+Trust must meet all the following requirements:
+1. The trust is composed only of the
+pension(s), Social Security, and other income due the individual from all
+sources, including accumulated interest in the trust. Total income does not
+include income that is not countable under Medicaid rules, such as payments
+from the Veterans' Administration for Aid and Attendance (A&A) and payments
+for unreimbursed medical expenses.
+2. Income Trusts, once accepted by the
+Division of Medicaid, cannot be modified without the Division of Medicaid's
+approval. An Income Trust must specify that the trust will terminate at the
+individual's death, when Medicaid eligibility is terminated, when the trust is
+no longer necessary or in the event the trust is otherwise terminated. Trusts
+may need to be terminated prior to an individual's death due to changes in the
+individual's income or changes in Medicaid policy regarding how certain income
+must be counted or in the event the individual is discharged from the nursing
+facility.
+3. A portion of the
+individual's income may be protected in the month of entry into a nursing
+facility. When income protection is applicable, there is no cost of care
+payable to the nursing facility for beneficiaries whose income is less than the
+institutional income limit. However, income above the amount that is one dollar
+($1.00) less than the Medicaid institutional limit is payable to the Division
+of Medicaid for beneficiaries eligible under an Income Trust within thirty (30)
+days after receipt of the notice approving eligibility issued by the Division
+of Medicaid. The approval notice informs the Trustee of the amount payable for
+the month of entry.
+4. For all
+subsequent month(s), if income of the individual is less than the individual's
+cost of care at the nursing facility, all income of the individual, less
+authorized deductions, must be paid directly to the nursing facility. In that
+case no funds will be retained in the trust. If the income of the individual
+exceeds the cost of care at the nursing facility in any month the individual is
+eligible under an Income Trust, the trust must retain the income in excess of
+the cost of care until such time that payment of the accumulated Income Trust
+fund is requested by the Division of Medicaid.
+5. Income Trusts for HCBS Waiver enrollees
+require that the trust must distribute to the individual, or for his/her
+benefit, an amount equal to not more than one dollar ($1.00) less than the then
+current Medicaid income limit as approved by the Division of Medicaid. The
+trust should not specify the amount of the individual's income as this amount
+may change each year and the amount to be released from the trust will change
+to an amount equal to one dollar ($1.00) less than the current Medicaid income
+limit.
+6. At the dissolution or
+termination of an Income Trust, the death of the individual, loss of the
+individual's Medicaid eligibility or in the event that the individual's income
+no longer exceeds the current Medicaid income limits, the trust agreement must
+provide that all amounts remaining in the trust up to an amount equal to the
+total medical assistance paid by the Division of Medicaid on behalf of the
+individual that has not previously been repaid will be paid to the Division of
+Medicaid.
+7. The trust agreement
+must provide that at the time of each review of the individual's Medicaid
+eligibility (at least annually) while this trust is in existence, when notified
+by the Division of Medicaid, the Trustee must pay to the Division of Medicaid
+the amount that should be accumulated in the trust up to the amount expended by
+the Division of Medicaid on behalf of the individual that has not previously
+been repaid. Failure to make the requested payments will result in the loss of
+Medicaid eligibility for the individual.
+8. The trust agreement must provide for an
+accounting of all receipts and disbursements of the trust during the prior
+calendar year when requested by the Division of Medicaid.
+9. No fees are allowed to be paid to the
+Trustee for their service. In the event funds are retained in the trust,
+administrative fees are limited to ten dollars ($10.00) per month and are
+intended to cover any bank charges required to maintain the trust account.
+10. Any disbursements not approved
+by the Division of Medicaid or provided for by the trust agreement will result
+in a loss of the trust exemption.
+11. The trust agreement must specify an
+effective date. Unless the applicant is requesting retroactive eligibility of
+up to ninety (90) days, which will require that the applicant have the funds
+necessary to fund the trust for that period, the effective date will be the
+date of execution. If a retroactive date is being sought, the effective date
+will be determined through consultation with the Division of Medicaid's
+Regional Office. In that case the Regional Office should be consulted to
+determine the effective date prior to execution of the agreement.
+D. An Income Trust will not be
+allowed on a temporary or intermittent basis except in instances when monthly
+excess income will be reduced at a future date. In such a case, an Income Trust
+will be allowed until such time as the excess monthly income no longer requires
+an Income Trust to allow eligibility. Income received less than monthly does
+not qualify as recurring excess monthly income that allows the use of an Income
+Trust. Income received irregularly or infrequently must be converted to monthly
+income before evaluating the need for an Income Trust.
+E. The Division of Medicaid will provide
+model Income Trust agreements for individuals in need of an Income Trust. Model
+agreements are provided for individuals in institutional care and for
+individuals enrolled in an HCBS waiver that need an Income Trust in order to
+qualify for Medicaid based on income. The only changes to these legally binding
+documents that the Division of Medicaid will accept are to add language
+regarding a successor trustee or co-trustee. Changes must be approved by the
+Division of Medicaid prior to execution of the trust. In completing the Income
+Trust document, the individual cannot be the Trustee of the Income Trust.
+F. It is possible to have an
+Income Trust during the time a transfer of assets penalty is in effect.
+Although the Division of Medicaid will not pay for an individual's room and
+board during a transfer penalty period, the Income Trust will allow an
+individual with excess income who otherwise requires an Income Trust in order
+to be eligible to qualify for all Medicaid covered services other than payment
+of room and board and will allow the penalty period to be implemented.
+G. An applicant or beneficiary
+requiring an Income Trust who has a court appointed conservator must furnish a
+copy of the Chancery Court Order authorizing the conservator to establish the
+Income Trust. The court must be made aware of the Income Trust requirement to
+pay the Division of Medicaid any accumulated trust funds up to an amount
+expended by the Division of Medicaid under the terms of the trust.
+
+=== 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e) vs. MS DOM Chapter 500 p. 20 (Income Trust Private-Pay Rate Ceiling) ===
+Source: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=21 ; https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20500%20Institutional%20Eligibility%20and%20Budgeting.%20Revised%20July%202025.pdf#page=20
+23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e) (p. 21): "The Income Trust provision applies for individuals whose income exceeds the three hundred percent (300%) need standard but whose income is less than the private pay rate for the facility in which the individual resides, as outlined in Miss. Admin. Code, Title 23, Part 103, Chapter 5, Rule 5.17."
+MS DOM Eligibility Policy and Procedures Manual Chapter 500 (p. 20): "An Income Trust is available for individuals whose income exceeds the 300% need standard but does not exceed the private pay rate for a 31-day month in the facility in which the individual resides."
