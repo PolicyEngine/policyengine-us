@@ -42,10 +42,21 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "not deposited directly from the income source and sets distinct "
         "application and ongoing funding deadlines), Indiana (405 IAC "
         "2-3-29 and 2-1.1-5(g)(4), whose cross-reference to 2-3-22(i)(2) "
-        "was renumbered to 2-3-22(i)(3) and superseded by 2-3-29), and Idaho (IDAPA "
+        "was renumbered to 2-3-22(i)(3) and superseded by 2-3-29), Idaho (IDAPA "
         "16.03.05.872.02, requiring direct same-calendar-month funding and "
-        "permitting partial deposits) exclude valid QIT/Miller Trust "
-        "deposits."
+        "permitting partial deposits), Arizona (A.R.S. § 36-2934.01; "
+        "callers must only report deposits for a trust satisfying "
+        "§ 36-2934.01(E)'s private-pay-rate ceiling and must report "
+        "countable beneficiary/food/shelter disbursements in "
+        "az_medicaid_ltss_income_only_trust_countable_distributions under "
+        "§ 36-2934.01(D)), Tennessee (Tenn. Comp. R. & Regs. "
+        "1200-13-20-.06(3)(h)4; disallowed for Institutional Medicaid "
+        "Hospital when medicaid_ltss_is_hospital_inpatient is true per "
+        "TennCare Institutional Medicaid Policy p. 3), and New Mexico "
+        "(N.M. Admin. Code § 8.281.510.11(C); callers must include any "
+        "countable trust food/shelter disbursements paid to or for the "
+        "beneficiary outside trust deposits) exclude valid QIT/Miller "
+        "Trust deposits."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -64,6 +75,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-29",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=71",
+        "https://www.azleg.gov/ars/36/02934-01.htm",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06",
+        "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
+        "https://www.srca.nm.gov/parts/title08/08.281.0510.html",
     )
 
     def formula(person, period, parameters):
@@ -115,10 +130,14 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         co_invalid_trust = person("co_medicaid_ltss_income_trust_invalid", period)
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
+        tn_hospital_no_qit = (state == state.possible_values.TN) & person(
+            "medicaid_ltss_is_hospital_inpatient", period
+        )
         return where(
             invalid_opening_deposit
             | co_invalid_trust
             | or_invalid_trust
+            | tn_hospital_no_qit
             | (state == state.possible_values.WA),
             income,
             np.maximum(income - deposits - additional_exclusion, 0.0),

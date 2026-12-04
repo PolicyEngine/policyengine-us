@@ -29,7 +29,15 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "floor; IDAPA 16.03.05.238.02 prints $750,000 and Idaho's current "
         "State Plan election between the $752,000 floor and the $1,130,000 "
         "indexed maximum from its 2006 rulemaking is unverified online, so "
-        "equity above the federal minimum fails closed) apply the "
+        "equity above the federal minimum fails closed), Arizona (42 USC "
+        "1396p(f); AHCCCS EPM Chapter 700 Home Property — $752,000 in "
+        "2026; pre-July 1, 2006 continuous-eligibility grandfathering is "
+        "unmodeled), Tennessee (Tenn. Comp. R. & Regs. "
+        "1200-13-20-.06(3)(c); acute-care Institutional Medicaid Hospital "
+        "inpatients under TennCare Policy 115.015 receive no LTSS and are "
+        "exempt from the 42 USC 1396p(f)(1)(A) home-equity bar), and New "
+        "Mexico (N.M. Admin. Code "
+        "§§ 8.281.500.13(E)-(F) and 8.200.510.15) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Pre-2006/2007 continuous-eligibility grandfathering "
@@ -95,6 +103,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-10-014-Att.pdf#page=8",
         "https://downloads.cms.gov/cmsgov/archived-downloads/SMDL/downloads/LTCEnclosure.pdf#page=4",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=21",
+        "https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_700_Resources/705_Resource_Types/K_Home_Property.htm",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06",
+        "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -107,8 +120,18 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # From 2028, P.L. 119-21 section 71108 deems an indexed
         # non-agricultural amount above $1,000,000 equal to $1,000,000, so
         # the uprated federal minimum cannot exceed the federal maximum.
+        nm_grandfathered_max = (
+            (state == states.NM)
+            & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+            & person(
+                "nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity", period
+            )
+        )
         elects_federal_maximum = (
-            (state == states.WA) | (state == states.NJ) | (state == states.CO)
+            (state == states.WA)
+            | (state == states.NJ)
+            | (state == states.CO)
+            | nm_grandfathered_max
         )
         home_equity_limit = where(
             elects_federal_maximum,
@@ -258,12 +281,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
             & person("or_medicaid_ltss_is_acute_care_only_determination", period)
             & person("or_medicaid_ltss_home_occupied_by_dependent_relative", period)
         )
-        # 42 USC 1396p(f)(1)(A) & CMS DRA enclosure (p. 23): the home-equity
-        # payment bar applies to nursing-facility services and other LTSS, not
-        # acute-only hospital inpatient stays.
-        in_acute_hospital = (state == states.IN) & person(
-            "medicaid_ltss_is_hospital_inpatient", period
-        )
+        # 42 USC 1396p(f)(1)(A) & CMS DRA enclosure (p. 23) limit the
+        # substantial home-equity payment bar to nursing-facility and other
+        # long-term care services; acute-only hospital stays in Indiana,
+        # Tennessee (TennCare Policy 115.015), and New Mexico (8.281.400.10
+        # NMAC) provide no LTSS and are exempt from § 1396p(f).
+        acute_hospital_only_exempt = (
+            (state == states.IN) | (state == states.TN) | (state == states.NM)
+        ) & person("medicaid_ltss_is_hospital_inpatient", period)
         exception = (
             (
                 add(
@@ -279,7 +304,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 > 0
             )
             | or_dependent_relative
-            | in_acute_hospital
+            | acute_hospital_only_exempt
         )
 
         return exception | within_limit

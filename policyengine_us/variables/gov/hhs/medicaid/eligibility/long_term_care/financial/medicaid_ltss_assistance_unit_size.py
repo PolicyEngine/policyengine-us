@@ -133,7 +133,10 @@ class medicaid_ltss_assistance_unit_size(Variable):
                     )
                 )
         if np.any(state == state.possible_values.DE) and (
-            not np.any(state == state.possible_values.ID)
+            not np.any(
+                (state == state.possible_values.ID)
+                | (state == state.possible_values.AZ)
+            )
             or indiv_direct_input
             or indiv_reformed
         ):
