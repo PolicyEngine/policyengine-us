@@ -6,7 +6,7 @@
     people:
       person1:
         age: 40
-        ssi: 10_000
+        receives_ssi: true
       person2:
         age: 38
       person3:
@@ -32,7 +32,7 @@
     people:
       person1:
         age: 35
-        ssi: 10_000
+        receives_ssi: true
       person2:
         age: 8
       person3:
@@ -75,7 +75,7 @@
         age: 35
       person2:
         age: 8
-        ssi: 10_000
+        receives_ssi: true
     spm_units:
       spm_unit:
         members: [person1, person2]

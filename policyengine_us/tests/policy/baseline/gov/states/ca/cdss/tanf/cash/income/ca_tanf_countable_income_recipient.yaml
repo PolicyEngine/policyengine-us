@@ -182,7 +182,8 @@
     people:
       person1:
         age: 40
-        ssi: 10_000
+        is_disabled: true
+        meets_ssi_disability_criteria: true
         social_security_disability: 6_000
         employment_income: 2_400
       person2:
@@ -200,6 +201,10 @@
         members: [person1, person2, person3, person4]
         state_code: CA
   output:
+    # person1's SSI: SSDI $500/month - $20 general disregard = $480 unearned;
+    # earnings ($200 - $65) / 2 = $67.50; countable income $547.50/month.
+    # $967 federal benefit rate - $547.50 = $419.50/month * 12 = $5,034.
+    ssi: [5_034, 0, 0, 0]
     # person1 receives SSI and is excluded from the AU, so their SSDI and
     # earnings are not counted (MPP 44-133.21).
     # monthly earned: 12,000 / 12 = 1,000; DBI: 0; remaining flat: 600

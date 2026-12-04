@@ -21,7 +21,9 @@ class ca_tanf_is_assistance_unit_member(Variable):
         # model computes as $0. The California state supplement covers
         # people paid SSP without a federal SSI payment.
         # NOTE: CalWORKs is computed annually, so receipt in any month of the
-        # year excludes the person for the whole year.
+        # year excludes the person for the whole year. Monthly ssi and state
+        # supplement amounts are summed over the year, and add() sums the 12
+        # monthly receives_ssi values, so one month of reported receipt counts.
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )

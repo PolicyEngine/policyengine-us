@@ -144,14 +144,15 @@
     # benefit = 8808
     ca_tanf: 8_808
 
-- name: Case 7, single parent on SSI with two children and no other income gets the full MAP for two.
+- name: Case 7, disabled single parent with computed SSI and SSP and two children gets the full MAP for two.
   period: 2025
   absolute_error_margin: 0.1
   input:
     people:
       person1:
         age: 35
-        ssi: 10_000
+        is_disabled: true
+        meets_ssi_disability_criteria: true
       person2:
         age: 8
       person3:
@@ -165,7 +166,17 @@
         state_code: CA
         ca_tanf_region1: true
   output:
-    # AU of two children; the parent's SSI is not counted (MPP 44-133.21).
+    # SSI with no countable income: 2025 federal benefit rate $967 * 12 = $11,604.
+    # CA SSP for an aged or disabled individual living independently:
+    # $1,206.94 combined - $967 = $239.94 * 12 = $2,879.28 (POMS SI 01415.057).
+    ssi: [11_604, 0, 0]
+    ca_state_supplement_person: [2_879.28, 0, 0]
+    # The parent is excluded from the AU (MPP 82-832.1(d)), leaving the two
+    # children, and the parent's SSI/SSP is not counted (MPP 44-133.21).
+    # The parent's SSI makes the AU exempt (MPP 89-110.211 and .221).
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_exempt: true
+    ca_tanf_countable_income_recipient: 0
     # Region 1 exempt MAP for 2 (ACL 24-55): $1,039 * 12 = $12,468.
     # Counting the parent would have paid the MAP for 3: $1,314 * 12 = $15,768.
     ca_tanf_eligible: true
@@ -178,7 +189,7 @@
     people:
       person1:
         immigration_status: CITIZEN
-        ssi: 10_000
+        receives_ssi: true
       person2:
         immigration_status: CITIZEN
       person3:
