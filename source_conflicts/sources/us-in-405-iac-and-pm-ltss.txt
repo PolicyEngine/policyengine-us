@@ -1,0 +1,381 @@
+Source: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5 ; https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14 ; https://www.in.gov/dA/a7e1fb7d7d/Medicaid_PM_3000.pdf?language_id=1#page=10 ; https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=31 ; https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=78
+Extracted: Text extraction from Cornell LII (Indiana Administrative Code Title 405) on 2026-12-03
+
+=== 405 IAC 2-1.1-5 ===
+(a)
+Individuals declared eligible for benefits by reason of age, disability, or
+blindness are subject to the income definition and exclusions set forth in
+42
+U.S.C.
+1382a
+and 20 CFR Part
+416
+, Subpart K
+Income.
+(b)
+The income standard to
+be used is one hundred percent (100%) of FPL.
+(c)
+The following apply in determining the
+household size of an applicant or member for purposes of determining income:
+(1)
+An unmarried applicant or member will be
+considered a household of one (1).
+(2)
+A married applicant or member will be
+considered a household of two (2).
+(3)
+A child applicant or member under
+eighteen (18) years of age living with only one (1) biological or adopted
+parent will be considered a household of one (1).
+(4)
+A child applicant or member under
+eighteen (18) years of age living with:
+(A)
+two (2) biological parents;
+(B)
+two
+(2) adopted parents; or
+(C)
+one (1)
+biological and one (1) adopted parent; will be considered a household of two
+(2).
+(d)
+A
+maximum allocation of three hundred ninety-two dollars ($392) for the year 2020
+can be deducted for the below individuals who live with the applicant or
+member. The allocation amount is adjusted yearly based on federal guidance.
+(1)
+Biological or adopted children of the
+applicant or member under eighteen (18) years of age not receiving adoption
+assistance or temporary assistance for needy families.
+(2)
+Biological or adopted children of the
+applicant or member under twenty-two (22) years of age if attending a college
+or university as at least a half-time student not receiving adoption assistance
+or temporary assistance for needy families.
+(3)
+An essential person as defined in
+405 IAC 2-1-1(3)
+.
+(4)
+A stepparent.
+(5)
+A biological or adoptive sibling under
+the care of the child applicant or member's parent or parents.
+(e)
+If the countable income
+calculated according to subsection (d) for any individual listed in subsection
+(d)(1) through (d)(5) is greater than three hundred sixty-one dollars ($361),
+there will not be a deduction for that individual. If the countable income
+calculated according to subsection (a) for any individual listed in subsection
+(d)(1) through (d)(5) is less than three hundred sixty-one dollars ($361), then
+the allocated amount to be deducted for such individual shall be the difference
+between three hundred sixty-one dollars ($361) and that individual's countable
+income.
+(f)
+Beginning in calendar
+year 2014, the allocation amount specified in subsection (d) shall increase
+annually in the same percentage amount that is applied to SSI benefits under
+42 U.S.C.
+1382f
+. The increase in the allocation amount
+shall be effective on the first day of the same month in which the office
+processes the Title II costs of living adjustments received by public
+assistance members under
+42 U.S.C.
+415(i)
+.
+(g)
+To be considered income eligible while
+either residing in an institution or while receiving home and community based
+waiver services, an individual must have countable income that is not more than
+the special income level as follows:
+(1)
+If
+residing in an institution, the individual must reside there for a period of
+not less than thirty (30) continuous days. If a person dies before the thirty
+(30) continuous days has passed, it is assumed that the thirty (30) continuous
+days has been met.
+(2)
+The
+countable income for an individual described in this subsection consists only
+of income of the individual, which includes the following:
+(A)
+Gross earnings.
+(B)
+Net rental income.
+(C)
+Net self-employment income.
+(D)
+All gross unearned income, excluding
+SSI.
+(3)
+Any income from
+another financially responsible relative described under
+405 IAC 2-3-4
+will not be included when determining whether an
+individual falls below the special income level.
+(4)
+Income that has been placed or delivered
+to a trust described in
+405 IAC 2-3-22(i)(2)
+will be disregarded for purposes of
+determining income eligibility under the special income level.
+
+=== 405 IAC 2-3-14 ===
+(a)
+Individuals eligible under
+405 IAC 2-1
+,
+405 IAC 2-2
+, and this rule, respectively, are subject to
+resource definitions and exclusions as provided in
+42
+U.S.C.
+1382b
+and at 20 CFR Part
+416
+, Subpart
+L Resources.
+(b)
+Resources
+identified in
+20 CFR
+416.1210
+are excluded, and other resources
+that are excluded include the following:
+(1)
+The equity value of personal property used to produce food for home consumption
+or used in the production of income.
+(2)
+Income-producing real property if the
+gross income produced from the real property is greater than the expenses of
+ownership.
+(3)
+For an applicant or
+member of Medicaid under the blind category, an amount of his or her resources,
+as specified in an approved plan for achieving self-support, is disregarded for
+a period of time not to exceed twelve (12) months. Such a plan will be approved
+by the office if the plan is in writing and fully documents that the resources
+to be disregarded will be used by the applicant or member in pursuing a bona
+fide activity aimed at achieving self-support.
+(4)
+The home including the shelter where at
+least one (1) of the following individuals resides:
+(A)
+The applicant or member.
+(B)
+The spouse of the applicant or
+member.
+(C)
+The parent or parents
+of the applicant or member.
+(D)
+The
+applicant's or member's biological or adoptive child or children under eighteen
+(18) years of age.
+(E)
+The
+applicant's or member's blind or disabled biological or adoptive child or
+children eighteen (18) years of age or older.
+The home also includes the land on which the shelter is
+located and related outbuildings. The home is exempt until such time as it is
+verified that none of the persons listed in clauses (A) through (E) intends to
+reside there.
+(c)
+An applicant or member is ineligible for
+Medicaid for any month in which the total equity value of all nonexempt
+property exceeds the applicable limitation, set forth as follows, on the first
+moment of the first day of the month:
+(1)
+Two
+thousand dollars ($2,000) for the applicant or member, in addition to the
+amount determined in subdivision (3), if applicable.
+(2)
+Three thousand dollars ($3,000) for the
+applicant or member and his or her spouse if the couple is living together, or
+if the most recent continuous period of institutionalization of one (1) member
+of the couple began prior to September 30, 1989.
+(3)
+Twenty-three thousand four hundred
+forty-eight dollars ($23,448), subject to adjustment under Section 1924(g) of
+the Social Security Act, as the spousal resource standard provided for in
+Section 1924(f)(2)(A)(i) of the Social Security Act, or a higher amount as
+determined under:
+(A)
+Section
+1924(f)(2)(A)(ii);
+(B)
+Section
+1924(f)(2)(A)(iii); or
+(C)
+Section
+1924(f)(2)(A)(iv); of the Social Security Act for a community spouse as defined
+in Section 1924(h) of the Social Security Act.
+(d)
+In determining eligibility of an
+individual applying for Medicaid with respect to nursing facility services or
+other long term care services, the individual shall not be eligible for such
+assistance if the individual's equity interest in the individual's home exceeds
+five hundred forty-three thousand dollars ($543,000). The dollar amount
+specified in this subsection shall be increased from year to year in accordance
+with federal law. The limitation in this subsection shall not apply if:
+(1)
+the individual's spouse or dependent
+child under twenty-one (21) years of age or blind or disabled child lawfully
+resides in the home;
+(2)
+a reverse
+mortgage or home equity loan has reduced the individual's equity interest in
+the home below the equity interest restriction;
+(3)
+the individual purchased a long term care
+insurance policy that will protect the excess home equity;
+(4)
+the individual can prove through the
+process in section 24 of this rule that the application of this subsection will
+create a hardship for the individual under the standards stated in that
+rule.
+(e)
+As a condition
+of eligibility for Medicaid for the aged, blind, and disabled, each applicant
+and member and his or her legally responsible relatives must sign an agreement
+to offer for sale or for rent all nonexempt real property that he or she or his
+or her legally responsible relatives own, except in those situations involving
+a community spouse and an institutionalized spouse, as defined in Section
+1924(h) of the Social Security Act, wherein the total equity value of all
+resources of the couple does not exceed the sum of the institutionalized
+spouse's resource limitation specified in subsection (c)(3) and the community
+spouse resource standard, as determined under Section 1924(f)(2)(A) of the
+Social Security Act.
+(f)
+If
+nonexempt real property is not offered for sale or for rent at current market
+value within thirty (30) days of written notification of Medicaid or within
+thirty (30) days after the agreement referenced in subsection (e) is signed,
+whichever is later, the member shall be ineligible for Medicaid.
+
+=== Indiana Medicaid Policy Manual (https://www.in.gov/dA/a7e1fb7d7d/Medicaid_PM_3000.pdf?language_id=1#page=10) ===
+applied.6 MEDWorks members with an approved HCBS waiver will continue to pay their
+premium (if applicable) rather than a waiver liability.
+Spousal allocation7 based on:
+• Spousal Income Standard -- $2705 effective 7-1-26 ($2644 effective 7-1-25; $2555
+effective 7-1-24; $2465 effective 7-1-23; $2289 effective 7-1-22; $2178 effective 71-21; $2155 effective 7-1-20; $2114 effective 7-1-19; $2058 effective 7-1-18; $2030
+effective 7-1-17 through 6-30-18; $2003 effective 7-1-16 through 06-30-17; $1992
+effective 7-1-15 through 6-30-16; $1967 effective 7-1-14 through 6-30-15; 1939
+effective 7-1-13 through 6-30-14; $1892 effective 7-1-12 through 6-30-13; $1839
+effective 7-1-11 through 6-30-12; corrected to $1822 effective 1-1-11 through 6-3011); $1823 effective 7-1-09 through 12-31-10; $1751 effective 7-1-08 through 6-3009)
+• Shelter Standard - $812 effective 7-1-26 ($793 effective 7-1-25; $767 effective 7-124; $740 effective 7-1-23; $687 effective 7-1-22; $653 effective 7-1-21; $647
+effective 7-1-20; $634 effective 7-1-19; $617 effective 7-1-18; $609 effective 7-1-17
+through 06/30/18; $601 effective 7-1-16 through 06/30/17; $597 effective 7-1-15
+through 6-30-16; $590 effective 7-1-14 through 6-30-15; $582 effective 7-1-13
+through 6-30-14; $568 effective 7-1-12 through 6-30-13; 552 effective 7-1-11
+through 6-30-12; $547 effective 7-1-09 through 6-30-11; $526 effective 7-1-08
+through 6-30-08)
+• Maximum Maintenance Standard – $4,067 effective 1-1-26 ($3,948 effective 1-1-25;
+$3,854 effective 1-1-24; $3,716 effective 1-1-23; $3,435 effective 1-1-22; $3,260
+effective 1-1-21; $3,216 effective 11-20; $3,161 effective 1-1-19; $3,090 effective 11-18; $3,023 effective 1-1-17; $2,981 effective 1-1-15; $2,931 effective 1-1-14:
+$2898 effective 1-1-13; $2841 effective 1-1-12; $2739 effective 1-1-09 through 1231-11; $2610 effective 1-1-08)
+Family allocation based on:
+•
+
+1/3 of the difference between a family member’s income and $2705 effective 7-1-26 (
+$2644 effective 7-1-25; $2555 effective 7-1-24; $2465 effective 7-1-23; $2289 effective
+7-1-22; $2178 effective 7-1-21; $2155 effective 7-1-20; $2114 effective 7-1-19; $2058
+effective 7-1-18; $2030 effective 7-1-17 through 6-30-18; $2003 effective 7-1-16
+through 06-30-17; $1992 effective 7-1-15 through 06-30-16; $1967 effective 7-1-14
+through 6-30-15; $1939 effective 7-1-13 through 6-30-14; $1892 effective 7-1-12
+through 6-30-13; $1839 effective 07-01-11 through 6-30-12; $1822 corrected effective
+01-01-11 through 06-30-11; $1823 effective 07-01-09 through 12-31-10; $1751
+effective 07-07-08 through 06-30-09)
+
+3010.20.15
+
+SPECIAL INCOME LEVEL USED FOR INSTITUTIONAL RESIDENTS, PACE members
+AND WAIVER SERVICES (MED 1)
+
+=== Indiana Medicaid Policy Manual (https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=31) ===
+The policies in this section apply to the MA A, MA B, MA D, MADW, and MADI categories of
+assistance.
+A post-eligibility budget is to be completed for the individual who passes the eligibility
+determination and is in a Medicaid certified long-term care (LTC) facility or hospital. Posteligibility is not completed for the individual who resides in his home not receiving HCBS waiver
+services or who resides in a non-Medicaid certified facility. Also, a post-eligibility budget is not
+completed for the individual who is disapproved for nursing home placement (Level of Care or
+Preadmission Screening denial) or who is serving a transfer of property penalty. When a
+MEDWorks recipient is subject to post-eligibility budgeting in a Medicaid certified facility, there
+is no premium charged, because a liability is applicable.
+The rules for when to apply the Special Income Limit (SIL) are same for married or single
+applicants who meet any of the following criteria:
+•
+•
+•
+
+Have been in a Medicaid-certified facility for at least 30 days
+Are expected to be in such an institution for at least 30 days
+Are approved for one of the HCBS Waivers listed in 3305.00.00.
+
+The SIL budget should apply beginning with the month where a member had at least one day
+where they met A-C criteria (above), or the first month being explored for retroactive eligibility,
+whichever is later.
+Liability will be applied as of the first month where the member was in the facility on the 1st day
+of that month.
+For example, if a member entered a nursing facility on 09/15/17, a Medicaid application was
+submitted 12/01/17 and approved for all retro months. A zero liability would be displayed for
+09/01/17 with the liability forming 10/01/17 ongoing.
+For recipients who are discharged from an LTC facility, the eligibility budget is applicable in the
+month following the month of discharge in accordance with change processing guidelines in
+Chapter 2200.
+When a recipient enters a hospital from his home the DFR will have to determine the anticipated
+length of his hospital stay. If it is expected that the hospital stay will continue for at least a full
+calendar month, a post-eligibility budget is required in accordance with change processing
+requirements in Chapter 2200.
+It is a general rule that the surplus income from the post-eligibility budget is a "liability”.
+A liability is designated for the individual who is residing in an LTC facility or hospital if the stay
+will continue for at least 30 consecutive days. The liability is the amount which Medicaid will not
+pay to the facility each month. If an individual dies prior to reaching 30 consecutive days, the
+30
+
+=== Indiana Medicaid Policy Manual PM 2600 p. 78 (https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=78) ===
+applicant’s equity interest or share of equity interest, in his or her home is greater than the home equity
+limit:
+•
+•
+•
+•
+•
+
+11-01-09 $500,000
+01-01-11 $506,000
+01-01-12 $525,000
+01-01-13 $536,000
+01-01-14 $543,000
+
+The penalty starts on the date that the applicant is otherwise eligible for Medicaid and would be
+receiving LTC services under Medicaid were it not for the equity restriction provision, but not before 1101-09. The penalty continues as long as the equity value remains over the home equity limit.
+The home is the applicant’s principal place of residence prior to requiring LTC services. A hospitalization,
+visit with friends or family, or other absence from the home does not change the home designation for
+the purpose of this provision. Income-producing home property is subject to the equity restriction.
+This restriction does not apply if the individual’s spouse, dependent child under the age of twenty-one
+(21), or blind or disabled (per SSI standards) child of any age, is lawfully residing in the home.
+Additionally, the amount of equity that would fall under the asset protection of a long-term care
+partnership policy reduces the amount of equity in excess of the limitation.
+The equity value of a home is the current fair market value (FMV) minus any encumbrance against the
+property. An encumbrance is a legally binding debt against the home. This can be a mortgage, reverse
+mortgage, home equity loan, or other debt secured by the home. The current property tax assessment
+must be obtained as verification of the FMV. Any such assessment other than the most current one is
+unacceptable. If the individual disputes the property tax assessment, a current arm’s length,
+independent professional appraisal can be submitted and will be used in lieu of the assessment. Arm’s
+length means that there can be no special relationship, directly or indirectly, between the appraiser and
+the applicant/recipient so that the interests of both are independent of each other.
+If there is an encumbrance against the property such as a mortgage, home equity loan, reverses
+mortgage, etc., the date that the encumbrance was established must be verified for the purposes of
+eligibility and whether or not an improper transfer occurred. If, for example, a home equity loan was
+taken out within the review period, the loan transaction in and of itself may not be a violative transfer.
+However, any subsequent transaction involving the proceeds from the loan must be evaluated for
+determination of whether an improper transfer occurred.
+The equity restriction works in conjunction with the existing eligibility provisions regarding the
+treatment of real property, not in lieu of them. Even if all other eligibility provisions are met, the home
+equity restriction may still be a factor in whether or not LTC services will be paid for on the individual’s
+behalf.
+Example:

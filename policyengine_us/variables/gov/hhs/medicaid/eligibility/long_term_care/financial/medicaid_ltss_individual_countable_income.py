@@ -62,15 +62,21 @@ class medicaid_ltss_individual_countable_income(Variable):
         "1396r-5(b)(2) governs post-eligibility income attribution, a "
         "married institutional applicant budgeted as an individual "
         "(whether with a community spouse or a spouse institutionalized "
-        "elsewhere) who fails federal name-on-the-check initial income "
-        "eligibility may elect the community-property method under IDAPA "
-        "16.03.05.763-.766 when the spouse's countable community income "
-        "is explicitly supplied (medicaid_ltss_community_spouse_countable_income "
-        ">= 0), attributing half of the couple's combined pre-QIT community "
+        "elsewhere) may use the community-property method under IDAPA "
+        "16.03.05.761 and .763-.766 when an over-cap spouse elects it "
+        "with spouse community income explicitly supplied "
+        "(medicaid_ltss_community_spouse_countable_income >= 0), "
+        "attributing half of the couple's combined pre-QIT community "
         "income plus the applicant's substantiated legally separate income "
         "(medicaid_ltss_applicant_separate_income) and then deducting any "
         "valid Miller Trust deposit (IDAPA 16.03.05.872.02) before testing "
-        "against the 300% SSI special income limit."
+        "against the 300% SSI special income limit. When both spouses in "
+        "a modeled non-FSI institutional marital unit have no SSI receipt "
+        "and one spouse elects CP, IDAPA 16.03.05.761 extends the shared "
+        "CP budget to the other institutionalized spouse (even if under "
+        "cap or omitting reciprocal spouse income); if either spouse in "
+        "a non-FSI couple receives SSI, IDAPA 16.03.05.762 mandates the "
+        "SSI method and precludes CP budgeting."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-3300-sources-unearned-income",
@@ -271,11 +277,20 @@ class medicaid_ltss_individual_countable_income(Variable):
             & ~person("medicaid_ltss_is_hospital_inpatient", period)
             & (person("medicaid_ltss_non_delaware_assistance_unit_size", period) == 1)
         )
+        # IDAPA 16.03.05.762: for a non-FSI married couple (no community
+        # spouse), the SSI method is mandatory whenever either spouse
+        # receives SSI, precluding CP budgeting.
+        id_non_fsi_ssi_mandatory = (
+            ~id_has_cs
+            & id_two_spouse_unit
+            & person.marital_unit.any(person("medicaid_ltss_ssi_income", period) > 0)
+        )
         id_over_sil = np.round(non_de_budget, 6) > id_sil
         id_cp_helps = np.round(id_cp_budget, 6) < np.round(non_de_budget, 6)
         id_cp_elects = (
             (state == states.ID)
             & id_institutional
+            & ~id_non_fsi_ssi_mandatory
             & id_has_cs_income
             & id_over_sil
             & id_cp_helps
@@ -284,6 +299,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             (state == states.ID)
             & id_institutional
             & ~id_has_cs
+            & ~id_non_fsi_ssi_mandatory
             & id_two_spouse_unit
             & person.marital_unit.any(id_cp_elects)
         )
@@ -304,7 +320,7 @@ class medicaid_ltss_individual_countable_income(Variable):
             id_shared_cp_unit,
             id_shared_cp_budget,
             where(
-                id_married & id_has_cs_income & id_over_sil,
+                id_married & ~id_non_fsi_ssi_mandatory & id_has_cs_income & id_over_sil,
                 np.minimum(non_de_budget, id_cp_budget),
                 non_de_budget,
             ),
