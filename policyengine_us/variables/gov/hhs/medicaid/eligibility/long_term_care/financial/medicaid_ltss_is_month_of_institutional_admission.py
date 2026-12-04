@@ -9,14 +9,16 @@ class medicaid_ltss_is_month_of_institutional_admission(Variable):
     default_value = False
     documentation = (
         "True in the calendar month in which the applicant is admitted to an "
-        "institutional long-term care facility from the community or an "
-        "ineligible parent's home. Used by Georgia (PAMMS § 2502) and Indiana "
-        "(Medicaid PM § 2635.10.00, pp. 66-67) to identify unmarried minors "
-        "under age 18 subject to unmodeled admission-month parental resource "
-        "deeming, distinguishing the actual month of admission from a delayed "
-        "first eligibility determination in a subsequent month. Defaults to "
-        "false each month so an admission-month flag does not carry forward "
-        "into post-admission months."
+        "institutional long-term care facility from the community. Used with "
+        "Georgia dual-institutional couples (PAMMS §§ 2502, 2503, and 2510, "
+        "whether in the same or separate facilities) and alongside "
+        "medicaid_ltss_has_deemable_parent_in_admission_month for Georgia "
+        "(PAMMS § 2502) and Indiana (Medicaid PM § 2635.10.00, pp. 66-67) "
+        "unmarried minors with a qualifying co-resident ineligible parent, "
+        "distinguishing the actual month of admission from a delayed first "
+        "eligibility determination in a subsequent month. Defaults to false "
+        "each month so an admission-month flag does not carry forward into "
+        "post-admission months."
     )
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2502/",

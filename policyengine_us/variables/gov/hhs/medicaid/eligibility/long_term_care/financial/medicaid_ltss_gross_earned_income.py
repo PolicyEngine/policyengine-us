@@ -133,6 +133,7 @@ class medicaid_ltss_gross_earned_income(Variable):
         se_tax_threshold = float(
             parameters(year).gov.irs.self_employment.net_earnings_exemption
         )
+        ss_wage_base = float(parameters(year).gov.irs.payroll.social_security.cap)
         raw_component_total = np.zeros_like(reported, dtype=np.float64)
         non_se_total = np.zeros_like(reported, dtype=np.float64)
         se_total = np.zeros_like(reported, dtype=np.float64)
@@ -160,19 +161,27 @@ class medicaid_ltss_gross_earned_income(Variable):
         ):
             if extra_se_source not in sources and extra_se_source in tbs_vars:
                 se_total = se_total + _exact_annual_64(extra_se_source)
+        wages_for_fica = np.maximum(_exact_annual_64("employment_income"), 0.0)
+        pretax_for_fica = np.maximum(
+            _exact_annual_64("pre_tax_health_insurance_premiums"),
+            0.0,
+        )
+        pretax_offset = np.minimum(wages_for_fica, pretax_for_fica)
+        covered_wages = np.maximum(wages_for_fica - pretax_offset, 0.0)
+        # IDAPA 16.03.05.401.04 disallows the 7.65% deduction when no
+        # self-employment Social Security (OASDI) tax is payable, including
+        # when FICA-covered wages already exhaust the OASDI wage base
+        # (26 USC 1402(b)(1); $184,500 in 2026).
+        apply_nese = ((se_total * nese_factor) >= se_tax_threshold) & (
+            (state != states.ID) | (covered_wages < ss_wage_base)
+        )
         nese_se_total = np.where(
-            (se_total * nese_factor) >= se_tax_threshold,
+            apply_nese,
             se_total * nese_factor,
             se_total,
         )
         batch3_component_total = non_se_total + nese_se_total
         if "employment_income" in sources:
-            wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
-            pretax_premiums = np.maximum(
-                _exact_annual_64("pre_tax_health_insurance_premiums"),
-                0.0,
-            )
-            pretax_offset = np.minimum(wages, pretax_premiums)
             raw_component_total = raw_component_total - pretax_offset
             batch3_component_total = batch3_component_total - pretax_offset
         selected_component_total = np.where(

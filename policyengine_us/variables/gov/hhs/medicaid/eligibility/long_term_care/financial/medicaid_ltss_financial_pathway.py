@@ -46,14 +46,18 @@ class medicaid_ltss_financial_pathway(Variable):
         "nursing-facility and institutionalized-hospice stays (GA DHS "
         "§§ 2141 and 2510): acute-only Hospital COA (§ 2137) is exempt "
         "from the LTSS home-equity bar under § 2316 and is unmodeled "
-        "(hospital inpatient stays fail closed), and Georgia same-facility "
-        "same-facility couples fail closed when flagged via "
+        "(hospital inpatient stays fail closed), post-admission Georgia "
+        "same-facility couples (§ 2510) are evaluated individually first "
+        "and fail closed only when at least one spouse reaches or exceeds "
+        "the 300% special income limit while flagged via "
         "medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility, "
         "and Georgia admission-month dual-institutional couples (§§ 2502, "
         "2503, and 2510, where a $3,000 combined couple resource limit "
-        "applies even across different facilities during the admission "
-        "month) fail closed when flagged via "
-        "ga_medicaid_ltss_is_month_of_admission (which resets each month). "
+        "applies in both same-facility and separate-facility placements "
+        "during the admission month) fail closed when flagged via "
+        "ga_medicaid_ltss_is_month_of_admission or "
+        "medicaid_ltss_is_month_of_institutional_admission (both reset each "
+        "month). "
         "Idaho restricts the 300% long-term care pathway to nursing "
         "facilities and ICF/IIDs, so active hospital-only inpatient stays "
         "fail closed (IDAPA 16.03.05.720); under federal 42 CFR 435.622(c) "
@@ -154,8 +158,22 @@ class medicaid_ltss_financial_pathway(Variable):
             if hosp_holder is not None
             else ()
         )
+        hosp_var = (
+            person.simulation.tax_benefit_system.variables.get(
+                "medicaid_ltss_is_hospital_inpatient"
+            )
+            if getattr(person, "simulation", None) is not None
+            else None
+        )
+        hosp_has_formula = hosp_var is not None and (
+            hosp_var.get_formula(period) is not None
+            or getattr(hosp_var, "adds", None) is not None
+            or getattr(hosp_var, "subtracts", None) is not None
+        )
         hosp_has_period_input = (
-            period in hosp_input_periods or period.this_year in hosp_input_periods
+            hosp_has_formula
+            or period in hosp_input_periods
+            or period.this_year in hosp_input_periods
         )
         batch3_state = (
             (state == states.GA) | (state == states.IN) | (state == states.ID)
@@ -207,29 +225,36 @@ class medicaid_ltss_financial_pathway(Variable):
         )
         # GA PAMMS § 2502 and IN Medicaid PM § 2635.10.00 (pp. 66-67):
         # parental resource deeming applies during the actual admission month
-        # for an unmarried minor under age 18 entering institutional care from
-        # an ineligible parent's home, and ends in the month following
-        # admission (even if the child's first application is delayed to a
-        # post-admission month). Under IN PM § 2635.10.00 p. 67, parental
-        # resources are also exempt beginning in the month of birth if an
-        # infant remains institutionalized/hospitalized in the following month.
+        # only when an unmarried child lived with a qualifying co-resident
+        # ineligible parent (medicaid_ltss_has_deemable_parent_in_admission_month),
+        # and ends in the month following admission (even if the child's first
+        # application is delayed to a post-admission month). Under IN PM
+        # § 2635.10.00 p. 66, parental resources are considered through the
+        # month the child turns 18 unless the child turns 18 on the first day
+        # of the month (social_security_birth_day == 1); under p. 67, parental
+        # resources are exempt beginning in the month of birth if an infant
+        # remains institutionalized/hospitalized in the following month.
+        monthly_age = person("monthly_age", period)
         in_birth_month_exempt = (
             (state == states.IN)
-            & (person("monthly_age", period) == 0)
+            & (monthly_age == 0)
             & person(
                 "in_medicaid_ltss_is_institutionalized_from_birth_through_following_month",
                 period,
             )
         )
-        ga_in_minor_in_admission_month = person_admission_month | (
-            (state == states.GA)
-            & person.marital_unit("ga_medicaid_ltss_is_month_of_admission", period)
+        has_deemable_parent_in_admission = person(
+            "medicaid_ltss_has_deemable_parent_in_admission_month", period
+        )
+        birth_day = person("social_security_birth_day", period.this_year)
+        ga_in_minor_deemable_age = ((state == states.GA) & (monthly_age < 18)) | (
+            (state == states.IN)
+            & ((monthly_age < 18) | ((monthly_age == 18) & (birth_day != 1)))
         )
         ga_in_unmodeled_admission_month_minor = (
-            ((state == states.GA) | (state == states.IN))
-            & (person("monthly_age", period) < 18)
+            ga_in_minor_deemable_age
             & (person.marital_unit.nb_persons() == 1)
-            & ga_in_minor_in_admission_month
+            & has_deemable_parent_in_admission
             & (~in_birth_month_exempt)
         )
         unmodeled_hospital_inpatient = (

@@ -3779,13 +3779,21 @@
         medicaid_ltss_reported_gross_unearned_income: 132_000.015625
         medicaid_ltss_unearned_income_deposited_to_qit: 129_018.015625
       in_high_earned_qit_ulp_passes:
-        # Above $131,072 float32 ULP boundary (earned): $132,000.015625 - $129,018.015625 = $2,982.00 -> passes.
+        # Above $131,072 float32 ULP boundary (earned): $132,000.03125 - $129,018.03 (float32 129_018.03125) = exact $2,982.00 passes; asymmetric cent-recovery would give $2,982.00125 and fail.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 132_000.03125
+        medicaid_ltss_earned_income_deposited_to_qit: 129_018.03
+      ga_high_earned_qit_ulp_strict_passes:
+        # GA strict < $2,982: $132,000.015625 - $129,018.0234375 = $2,981.9921875 < $2,982 passes; wrongly rounding both to cents gives $132,000.02 - $129,018.02 = $2,982.00 and fails GA.
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_earned_income: 132_000.015625
-        medicaid_ltss_earned_income_deposited_to_qit: 129_018.015625
+        medicaid_ltss_earned_income_deposited_to_qit: 129_018.0234375
       in_ltci_restricted_advance_passes:
         # 20 CFR 416.1103(a)(5): restricted future medical advance reported in LTCI input excluded -> $2,950 passes.
         is_ssi_aged_blind_disabled: {2026: true}
@@ -3850,6 +3858,7 @@
       m1: {members: [ga_sched_c_nese_passes]}
       m2: {members: [in_high_qit_ulp_passes]}
       m2b: {members: [in_high_earned_qit_ulp_passes]}
+      m2c: {members: [ga_high_earned_qit_ulp_strict_passes]}
       m3: {members: [in_ltci_restricted_advance_passes]}
       m4: {members: [in_ltci_unrestricted_cash_fails]}
       m5: {members: [wa_june_ssi_carries_forward_passes]}
@@ -3859,7 +3868,14 @@
         members: [id_sep_res_a, id_sep_res_b]
         id_medicaid_ltss_elects_community_property_method: true
     households:
-      h_ga: {members: [ga_sched_c_nese_passes, ga_june_va_aa_resets_fails], state_code: {2026: GA}}
+      h_ga:
+        members:
+          [
+            ga_sched_c_nese_passes,
+            ga_high_earned_qit_ulp_strict_passes,
+            ga_june_va_aa_resets_fails,
+          ]
+        state_code: {2026: GA}
       h_in:
         members:
           [
@@ -3874,25 +3890,25 @@
       h_id: {members: [id_sep_res_a, id_sep_res_b], state_code: {2026: ID}}
   output:
     medicaid_ltss_individual_countable_income:
-      [2_862.85, 2_982, 2_982, 2_950, 3_150, 2_900, 2_900, 3_100, 1_000, 1_000]
-    is_medicaid_ltss_income_eligible: [true, true, true, true, false, true, true, false, true, true]
-    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, true, true, true, false, true]
+      [2_862.85, 2_982, 2_982, 2_981.99, 2_950, 3_150, 2_900, 2_900, 3_100, 1_000, 1_000]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true, false, true, true, false, true, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, true, true, true, true, false, true]
     is_medicaid_ltss_financial_threshold_eligible:
-      [true, true, true, true, false, true, true, false, false, true]
+      [true, true, true, true, true, false, true, true, false, false, true]
 
-- name: Case 61, Round-25 SE $400 NESE threshold, Schedule F farm and K-1 partnership SE income, IN composite annual pensions, and ID direct assistance-unit-size shared CP (migrated from Python).
+- name: Case 61, Round-25/26 SE $400 adjusted NESE threshold, ID OASDI wage base SE cap, Schedule F farm and K-1 partnership SE income, and IN composite annual pensions.
   period: 2026-07
   absolute_error_margin: 0.01
   input:
     people:
       in_small_se_no_tax_fails:
-        # 26 USC 1402(b)(2) / POMS SI 00820.210: $399 * 0.9235 = $368.48 < $400 -> no 0.9235 factor; $2,950 + $399/12 = $2,983.25 fails.
+        # 26 USC 1402(b)(2) / POMS SI 00820.210: $425 >= $400 raw, but $425 * 0.9235 = $392.49 < $400 -> no 0.9235 factor; $2,948 + $425/12 = $2,983.42 fails (raw-profit threshold would yield $2,980.71 and wrongly pass).
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting: INSTITUTIONAL
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
-        self_employment_income: {2026: 399}
-        medicaid_ltss_reported_gross_unearned_income: 2_950
+        self_employment_income: {2026: 425}
+        medicaid_ltss_reported_gross_unearned_income: 2_948
       ga_farm_se_fails:
         # 42 USC 411: $48,000 active Schedule F farm profit * 0.9235 / 12 = $3,694.00 >= $2,982 fails.
         is_ssi_aged_blind_disabled: {2026: true}
@@ -3916,17 +3932,38 @@
         taxable_private_pension_income: {2026: 32_780.19}
         tax_exempt_private_pension_income: {2026: 32_760.21}
         medicaid_ltss_unearned_income_deposited_to_qit: 2_479.70
+      id_se_above_oasdi_cap_fails:
+        # IDAPA 16.03.05.401.04 & 26 USC 1402(b)(1): $185,000 covered wages >= $184,500 OASDI wage base -> no 7.65% deduction; ($185,000 + $1,200)/12 - $12,530 = $2,986.67 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 185_000}
+        self_employment_income: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 12_530
+      id_se_below_oasdi_cap_passes:
+        # IDAPA 16.03.05.401.04: $184,499 covered wages < $184,500 OASDI cap -> 0.9235 applies; ($184,499 + $1,200*0.9235)/12 - $12,490 = $2,977.27 passes (without 0.9235 would be $2,984.92 and fail).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 184_499}
+        self_employment_income: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 12_490
     marital_units:
       m1: {members: [in_small_se_no_tax_fails]}
       m2: {members: [ga_farm_se_fails]}
       m3: {members: [ga_partnership_se_fails]}
       m4: {members: [in_composite_pensions_passes]}
+      m5: {members: [id_se_above_oasdi_cap_fails]}
+      m6: {members: [id_se_below_oasdi_cap_passes]}
     households:
       h_in: {members: [in_small_se_no_tax_fails, in_composite_pensions_passes], state_code: {2026: IN}}
       h_ga: {members: [ga_farm_se_fails, ga_partnership_se_fails], state_code: {2026: GA}}
+      h_id: {members: [id_se_above_oasdi_cap_fails, id_se_below_oasdi_cap_passes], state_code: {2026: ID}}
   output:
-    medicaid_ltss_individual_countable_income: [2_983.25, 3_694, 3_694, 2_982]
-    is_medicaid_ltss_income_eligible: [false, false, false, true]
+    medicaid_ltss_individual_countable_income: [2_983.42, 3_694, 3_694, 2_982, 2_986.67, 2_977.27]
+    is_medicaid_ltss_income_eligible: [false, false, false, true, false, true]
 
 - name: Case 61b, Round-25 Idaho direct medicaid_ltss_assistance_unit_size=1 shared CP (migrated from Python).
   period: 2026-07

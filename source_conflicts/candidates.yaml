@@ -20065,7 +20065,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
-  note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages and positive net self-employment earnings use the 0.9235 NESE factor.
+  note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages and positive net self-employment earnings use the 0.9235 NESE factor only when adjusted net earnings reach the $400 self-employment tax threshold (26 U.S.C. section 1402(b)(2); POMS SI 00820.210).
 - id: us-ga:medicaid-ltss-30-day-early-death
   program: medicaid-ltss
   years:

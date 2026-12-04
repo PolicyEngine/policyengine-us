@@ -202,6 +202,19 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             period,
         )
         spouse_resources64 = _recover_cents(spouse_resources)
+        resources_cents = np.asarray(
+            person("medicaid_ltss_countable_resources_cents", period), dtype=np.int64
+        )
+        spouse_resources_cents = np.asarray(
+            person("medicaid_ltss_community_spouse_countable_resources_cents", period),
+            dtype=np.int64,
+        )
+        has_res_cents = resources_cents >= 0
+        has_sp_cents = spouse_resources_cents >= 0
+        resources64 = where(has_res_cents, resources_cents / 100.0, resources64)
+        spouse_resources64 = where(
+            has_sp_cents, spouse_resources_cents / 100.0, spouse_resources64
+        )
         resources_f32 = np.asarray(resources, dtype=np.float32)
         spouse_resources_f32 = np.asarray(spouse_resources, dtype=np.float32)
         res_r2 = np.round(resources_f32.astype(np.float64), 2)
@@ -219,15 +232,30 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         batch3_state = (
             (state == states.GA) | (state == states.IN) | (state == states.ID)
         )
-        current_couple_resources = where(
+        float_couple_resources = where(
             res_unique_cent & sp_unique_cent,
             res_r2 + sp_r2,
             where(
-                batch3_state,
+                batch3_state & (~res_unique_cent),
                 resources_f32.astype(np.float64)
                 + spouse_resources_f32.astype(np.float64),
                 (resources_f32 + spouse_resources_f32).astype(np.float64),
             ),
+        )
+        exact_res_for_sum = where(
+            has_res_cents,
+            resources_cents / 100.0,
+            where(res_unique_cent, res_r2, resources_f32.astype(np.float64)),
+        )
+        exact_sp_for_sum = where(
+            has_sp_cents,
+            spouse_resources_cents / 100.0,
+            where(sp_unique_cent, sp_r2, spouse_resources_f32.astype(np.float64)),
+        )
+        current_couple_resources = where(
+            has_res_cents | has_sp_cents,
+            exact_res_for_sum + exact_sp_for_sum,
+            float_couple_resources,
         )
         is_initial_determination = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
