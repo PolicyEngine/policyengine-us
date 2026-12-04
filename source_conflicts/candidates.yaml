@@ -2714,6 +2714,37 @@ candidates:
   state: unreviewed
   note: PE-US applies the floor to the prior year's guideline, rounded to cents, with the statute's strict "less
     than" (dc_liheap_eligible.py).
+- id: us-dc:paid-leave-employer-contribution-rate
+  program: paid-family-leave
+  years:
+    from: 2024
+    type: calendar
+  question: Which employer rate applies from July 1, 2024, when D.C. Code § 32-541.03(a) sets 0.75% and 7 DCMR § 3404.10(b) retains a 0.62% ceiling?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 32-541.03(a)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/32-541.03#(a)
+  - kind: statute
+    citation: D.C. Act 25-499 § 12
+    url: https://code.dccouncil.gov/us/dc/council/acts/25-499#§12
+  - kind: regulation
+    citation: 7 DCMR § 3404.10(b), adopted rule R0052399 effective January 27, 2023, page 2
+    url: https://www.dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=7-3404
+  - kind: guidance
+    citation: DOES Employer Information, Historical PFL Tax Rate Information
+    url: https://dcpaidfamilyleave.dc.gov/employer-information/
+  readings:
+    statute: The employer contributes 0.75% of covered wages from July 1, 2024. DOES applies that rate.
+    other: The regulation sets the rate at the lesser of 0.62% and the special rate under the former statutory rate-setting mechanism.
+  example: On $100,000 of covered wages in 2025, the statute and DOES give $750. The regulatory ceiling gives at most $620.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/payroll/paid_leave/employer_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10675
+  state: open
+  note: Project lead ruling pending. The statutory text is captured in source_conflicts/sources/us-dc/32-541.03-a.txt.
 - id: us-dc:schedule-h-claimable-unclaimed-claimant
   program: property-tax-credit
   years:
