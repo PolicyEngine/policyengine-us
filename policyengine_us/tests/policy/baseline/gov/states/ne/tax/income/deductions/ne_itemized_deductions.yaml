@@ -1,5 +1,5 @@
 # Neb. Rev. Stat. 77-2716.01(4) and Form 1040N lines 7-9: federal itemized
-# deductions (Schedule A line 17, or line 18 on the 2026 draft) minus the income
+# deductions (Schedule A line 17, or line 18 in 2026) minus the income
 # taxes on Schedule A line 5a, in full, before the federal SALT cap. Nothing is
 # removed when line 5a holds sales taxes.
 
@@ -120,6 +120,8 @@
   # The $9,000 SALT deduction holds $5,000 of real estate taxes, $3,000 of sales
   # taxes and $1,000 of value-based motor vehicle taxes. Line 5a holds sales
   # taxes, so Nebraska removes nothing from $9,000 plus $15,000 of interest.
+  # For supplied SALT at the cap, the sales-tax comparison assumes real
+  # estate taxes are the only property taxes. This supplied SALT is below it.
   period: 2024
   input:
     filing_status: SINGLE
@@ -259,3 +261,32 @@
     itemized_taxable_income_deductions: 52_500
     ne_itemized_deductions: 40_500
     ne_taxable_income: 659_500
+
+- name: Nebraska carries the federal charitable floor and section 68 limit through line 7
+  # 2026 Form 1040N lines 7-9. Apply the $5,000 charitable floor. Reduce
+  # $95,000 of gifts plus $10,000 of SALT by 2/37 on line 7. Remove
+  # the model's $44,796.46 of income taxes on line 8.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+  output:
+    ne_itemized_deductions: 54_527.87
+    ne_income_tax: 42_542.11
+
+- name: Nebraska applies section 68 to an additional $10,000 cash gift
+  # 2026 Form 1040N lines 7-9. The extra gift reduces taxable income by
+  # 10,000 × 35/37 and reduces Nebraska tax by that amount × 4.55%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 110_000
+  output:
+    ne_itemized_deductions: 63_987.32
+    ne_income_tax: 42_111.71
