@@ -1,44 +1,158 @@
-- name: Case 1, above threshold
+- name: 2021 eligible filer above the Colorado adjustment
   period: 2021
   input:
     co_charitable_contribution_subtraction_eligible: true
+    employment_income: 50_000
     charitable_cash_donations: 600
     charitable_non_cash_donations: 100
     state_code: CO
   output:
     co_charitable_contribution_subtraction: 200
-    # 700 - 500 = 200
+    # 600 + 100 = 700; 700 - 500 = 200.
 
-- name: Case 2, below threshold
+- name: 2021 eligible filer below the Colorado adjustment
   period: 2021
   input:
-    charitable_cash_donations: 200
     co_charitable_contribution_subtraction_eligible: true
+    employment_income: 50_000
+    charitable_cash_donations: 200
     charitable_non_cash_donations: 200
     state_code: CO
   output:
     co_charitable_contribution_subtraction: 0
-  # 0 if below threshold
+    # max(200 + 200 - 500, 0) = 0.
 
-- name: Case 3, above threshold
+- name: 2021 ineligible filer above the Colorado adjustment
   period: 2021
   input:
     co_charitable_contribution_subtraction_eligible: false
+    employment_income: 50_000
     charitable_cash_donations: 400
     charitable_non_cash_donations: 300
     state_code: CO
   output:
     co_charitable_contribution_subtraction: 0
+    # 0 (eligibility) x (400 + 300 - 500) = 0.
 
 - name: Sub-boxes and total resolved without dropping dollars
   period: 2024
   input:
     co_charitable_contribution_subtraction_eligible: true
+    employment_income: 100_000
     charitable_non_cash_donations: 10_000
     charitable_non_cash_donations_non_50_pct_orgs: 3_000
     state_code: CO
   output:
     co_charitable_contribution_subtraction: 9_500
-    # Total non-cash = 10,000 (7,000 to 50% orgs + 3,000 to non-50% orgs).
-    # Subtraction = 10,000 - 500 adjustment = 9,500.
+    # 10,000 - 3,000 = 7,000 to 50% organizations, below 0.50 x 100,000 = 50,000.
+    # 3,000 to other organizations is below 0.30 x 100,000 = 30,000.
+    # 7,000 + 3,000 - 500 = 9,500.
 
+- name: 2026 single filer above the floor and the Colorado adjustment
+  period: 2026
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    filing_status: SINGLE
+    age: 30
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 125
+    # 0.005 x 75,000 = 375; 1,000 - 375 - 500 = 125.
+
+- name: 2026 cash gift below the federal floor
+  period: 2026
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 200_000
+    charitable_cash_donations: 900
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 0
+    # 0.005 x 200,000 = 1,000; max(900 - 1,000, 0) = 0; max(0 - 500, 0) = 0.
+
+- name: 2026 federal deduction below the Colorado adjustment
+  period: 2026
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 75_000
+    charitable_cash_donations: 800
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 0
+    # 0.005 x 75,000 = 375; 800 - 375 = 425; max(425 - 500, 0) = 0.
+
+- name: 2026 cash gift above the federal ceiling
+  period: 2026
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 20_000
+    charitable_cash_donations: 15_000
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 11_400
+    # Section 170 ceiling: min(15,000, 0.60 x 20,000) = 12,000.
+    # Section 170 floor: 12,000 - 0.005 x 20,000 = 11,900.
+    # Colorado adjustment after section 170 limits: 11,900 - 500 = 11,400.
+
+- name: 2025, before the 0.5% floor applies
+  period: 2025
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    filing_status: SINGLE
+    age: 30
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 500
+    # 1,000 - 0 (no floor) - 500 = 500.
+
+- name: 2025 cash gift above the federal ceiling
+  period: 2025
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 20_000
+    charitable_cash_donations: 15_000
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 11_500
+    # Section 170 ceiling: min(15,000, 0.60 x 20,000) = 12,000.
+    # Colorado adjustment after section 170 limits: 12,000 - 500 = 11,500.
+
+- name: 2026 cash gift of 12,500 less a 2,500 floor and 500 adjustment
+  period: 2026
+  input:
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 500_000
+    charitable_cash_donations: 12_500
+    state_code: CO
+  output:
+    co_charitable_contribution_subtraction: 9_500
+    # 0.005 x 500,000 = 2,500; 12,500 - 2,500 - 500 = 9,500.
+
+- name: 2026 joint filers with one earner above the floor and adjustment
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 150_000
+        charitable_cash_donations: 2_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_charitable_contribution_subtraction_eligible: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    filing_status: JOINT
+    co_charitable_contribution_subtraction: 750
+    # 0.005 x 150,000 = 750; 2,000 - 750 - 500 = 750.
