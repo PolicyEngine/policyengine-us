@@ -1,0 +1,1 @@
+Restricted Maine’s property tax fairness credit match to veterans with the qualifying VA rating and service history, excluded separate filers from both credit amounts, and counted a spouse’s age only on joint returns.
