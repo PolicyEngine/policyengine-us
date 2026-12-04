@@ -48,16 +48,22 @@ class medicaid_ltss_gross_unearned_income(Variable):
         component_total = np.zeros_like(reported, dtype=np.float64)
         for source in sources:
             component_total = component_total + _recover_cents(person(source, year))
+        branch_name = getattr(person.simulation, "branch_name", "default")
         unearned_holder = (
-            person.simulation.get_holder("ssi_unearned_income")
+            person.get_holder("ssi_unearned_income")
             if getattr(person, "simulation", None) is not None
             else None
         )
         ssi_overridden = (
-            unearned_holder is not None and year in unearned_holder.get_input_periods()
+            unearned_holder is not None
+            and year in unearned_holder.get_input_periods(branch_name=branch_name)
         )
+        # Always evaluate ssi_unearned_income so PolicyEngine's dependency
+        # tracker invalidates cached results if a named branch sets an
+        # explicit override after initial calculation.
+        ssi_unearned_value = _recover_cents(person("ssi_unearned_income", year))
         if ssi_overridden:
-            annual_total = _recover_cents(person("ssi_unearned_income", year))
+            annual_total = ssi_unearned_value
         else:
             annual_total = component_total
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)

@@ -790,6 +790,11 @@
         medicaid_ltss_home_market_value: 950_000
         medicaid_ltss_home_encumbrances: 142_975.61
         medicaid_ltss_home_ownership_share: 0.9318182
+      tx_six_digit_decimal_share_0_703629_passes:
+        # Round-10 regression: 6-digit decimal share 0.703629 must not be replaced by 349/496;
+        # $1,068,745 * 0.703629 = $751,999.975605 <= $752,000 -> true.
+        medicaid_ltss_home_market_value: 1_068_745
+        medicaid_ltss_home_ownership_share: 0.703629
     marital_units:
       m1: {members: [ga_pass]}
       m2: {members: [ga_fail]}
@@ -805,6 +810,7 @@
       m5: {members: [id_pass_federal_min]}
       m6: {members: [id_fail_closed_above_federal_floor]}
       m7: {members: [tx_unique_float32_cent_mortgage_41_44_passes]}
+      m8: {members: [tx_six_digit_decimal_share_0_703629_passes]}
     households:
       h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
       h_in:
@@ -822,6 +828,12 @@
           ]
         state_code: {2026: IN}
       h_id: {members: [id_pass_federal_min, id_fail_closed_above_federal_floor], state_code: {2026: ID}}
-      h_tx: {members: [tx_unique_float32_cent_mortgage_41_44_passes], state_code: {2026: TX}}
+      h_tx:
+        members:
+          [
+            tx_unique_float32_cent_mortgage_41_44_passes,
+            tx_six_digit_decimal_share_0_703629_passes,
+          ]
+        state_code: {2026: TX}
   output:
-    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true]
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true, true]

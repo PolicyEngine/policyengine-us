@@ -61,16 +61,22 @@ class medicaid_ltss_gross_earned_income(Variable):
             pretax_offset = np.minimum(wages, pretax_premiums)
             raw_component_total = raw_component_total - pretax_offset
             in_component_total = np.maximum(in_component_total - pretax_offset, 0.0)
+        branch_name = getattr(person.simulation, "branch_name", "default")
         earned_holder = (
-            person.simulation.get_holder("ssi_earned_income")
+            person.get_holder("ssi_earned_income")
             if getattr(person, "simulation", None) is not None
             else None
         )
         ssi_overridden = (
-            earned_holder is not None and year in earned_holder.get_input_periods()
+            earned_holder is not None
+            and year in earned_holder.get_input_periods(branch_name=branch_name)
         )
+        # Always evaluate ssi_earned_income so PolicyEngine's dependency
+        # tracker invalidates cached results if a named branch sets an
+        # explicit override after initial calculation.
+        ssi_earned_value = _recover_cents(person("ssi_earned_income", year))
         if ssi_overridden:
-            annual_total = _recover_cents(person("ssi_earned_income", year))
+            annual_total = ssi_earned_value
         else:
             annual_total = np.where(is_indiana, in_component_total, raw_component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)

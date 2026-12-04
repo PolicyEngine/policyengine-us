@@ -3344,12 +3344,13 @@
         medicaid_ltss_applicant_separate_income: 2_970
         medicaid_ltss_community_spouse_countable_income: 5_600
       id_ssi_couple_a_no_cp_fails:
-        # IDAPA 16.03.05.762: non-FSI couple where spouse B gets SSI must use SSI method, not CP.
+        # IDAPA 16.03.05.762: post-separation non-FSI couple where spouse B gets SSI must use SSI method, not CP.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 5_000
         medicaid_ltss_community_spouse_countable_income: 30
       id_ssi_couple_b_gets_ssi_passes:
@@ -3358,6 +3359,7 @@
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 30
         medicaid_ltss_ssi_income: 30
         medicaid_ltss_community_spouse_countable_income: 5_000
@@ -3484,46 +3486,55 @@
         sstb_self_employment_income: {2026: -94_216.05}
         ssi_earned_income: {2025: 35_784.00}
       id_non_fsi_id_aabd_explicit_precludes_cp:
-        # IDAPA 16.03.05.762: explicit id_aabd > 0 on non-FSI couple precludes community-property split ($5,000 -> false).
+        # IDAPA 16.03.05.762: explicit id_aabd > 0 on post-separation non-FSI couple precludes community-property split ($5,000 vs $2,500 -> false).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
         id_aabd: 30
       id_non_fsi_id_aabd_spouse:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 0
       id_non_fsi_receives_ssi_precludes_cp:
-        # IDAPA 16.03.05.762: receives_ssi=true on non-FSI couple precludes community-property split ($5,000 -> false).
+        # IDAPA 16.03.05.762: receives_ssi=true on post-separation non-FSI couple precludes community-property split ($5,000 vs $2,500 -> false).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
         receives_ssi: {2026: true}
       id_non_fsi_receives_ssi_spouse:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 0
       id_non_fsi_approved_aabd_flag_precludes_cp:
-        # IDAPA 16.03.05.762: explicit approval flag precludes community-property split ($5,000 -> false).
+        # IDAPA 16.03.05.762: explicit approval flag precludes community-property split ($5,000 vs $2,500 -> false).
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
         id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd: true
       id_non_fsi_approved_aabd_flag_spouse:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
         medicaid_ltss_reported_gross_unearned_income: 0
     marital_units:
       m1: {members: [ga_2025_ssi_earned_does_not_leak_to_2026]}
