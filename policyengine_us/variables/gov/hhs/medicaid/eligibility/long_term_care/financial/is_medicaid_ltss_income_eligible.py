@@ -181,8 +181,8 @@ class is_medicaid_ltss_income_eligible(Variable):
             has_by_row = np.zeros_like(base_age, dtype=bool)
             if sim_a is not None and "birth_year" in sim_a.tax_benefit_system.variables:
                 by_h = person.get_holder("birth_year")
-                if by_h is not None and bool(
-                    by_h.get_input_periods(branch_name=branch_name)
+                if by_h is not None and (
+                    yr_t in set(by_h.get_input_periods(branch_name=branch_name))
                 ):
                     by_v = person("birth_year", yr_t)
                     has_by_row = by_v > 0
@@ -440,6 +440,18 @@ class is_medicaid_ltss_income_eligible(Variable):
                     stu_cap = float(stu_p.cap)
                     used_excl = np.zeros_like(mn_earned, dtype=np.float64)
                     cur_m = target_period.start.month
+                    sim_s = getattr(person, "simulation", None)
+                    ssi_h_s = (
+                        person.get_holder("ssi")
+                        if sim_s is not None
+                        and "ssi" in sim_s.tax_benefit_system.variables
+                        else None
+                    )
+                    ssi_input_yrs = (
+                        set(ssi_h_s.get_input_periods(branch_name=branch_name))
+                        if ssi_h_s is not None
+                        else set()
+                    )
                     for prev_m in range(1, cur_m):
                         prev_p = target_period.offset(prev_m - cur_m, "month")
                         prev_reg = np.asarray(
@@ -456,10 +468,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                             ),
                             dtype=bool,
                         )
-                        prev_set = person("medicaid_ltss_setting", prev_p)
-                        prev_in_elig = (
-                            prev_set == prev_set.possible_values.INSTITUTIONAL
+                        # Under SSA POMS SI 00820.510, only months in which the
+                        # applicant was actually eligible (inside the current
+                        # budget period, explicitly flagged as prior-month
+                        # student-exclusion eligible, or receiving explicitly
+                        # reported SSI) consume the annual $9,730 student cap.
+                        # Private-pay institutional residence alone does NOT
+                        # burn the annual cap.
+                        prev_in_elig = np.asarray(
+                            person(
+                                "medicaid_ltss_prior_month_student_exclusion_eligible",
+                                prev_p,
+                            ),
+                            dtype=bool,
                         )
+                        if prev_p.this_year in ssi_input_yrs:
+                            prev_in_elig = prev_in_elig | (
+                                person("ssi", prev_p.this_year) > 0
+                            )
                         if (
                             in_budget_mask is not None
                             and budget_start_period is not None
@@ -518,10 +544,16 @@ class is_medicaid_ltss_income_eligible(Variable):
                 - mn_irwe,
                 0.0,
             ) * (1.0 - float(ssi_ex.earned_share))
-            # 20 CFR § 416.1112(c)(8), 55 Pa. Code § 181.132, & DMAS S0820.535:
-            # Blind Work Expenses (BWE) are deducted AFTER the 1/2 earned-income
-            # reduction for blind applicants under age 65 (or age 65+ who
-            # received blindness-based SSI/state-plan payments before age 65).
+            # 20 CFR § 416.1112(c)(8), 55 Pa. Code § 181.132(5), & DMAS
+            # S0820.535: Blind Work Expenses (BWE) are deducted AFTER the 1/2
+            # earned-income reduction for blind applicants under age 65, OR at
+            # age 65+ under state-specific prior-blindness criteria:
+            # - VA (DMAS S0820.535): received Medicaid due to blindness or
+            #   former State plan aid to the blind for the month before age 65
+            #   (SSI-only payment history does NOT qualify).
+            # - PA (55 Pa. Code § 181.132(5)): received blind MA in >=1 of the
+            #   12 consecutive months before age 65, OR was erroneously denied
+            #   blind MA in >=1 of the 24 consecutive months before age 65.
             if np.any(stu_state_mask):
                 bwe_raw = _recover_cents(
                     max_(
@@ -532,15 +564,27 @@ class is_medicaid_ltss_income_eligible(Variable):
                 bwe_aged_thr = float(
                     parameters(target_period).gov.ssa.ssi.eligibility.aged_threshold
                 )
+                bwe_post65_va = (st_t == st_vals.VA) & person(
+                    "va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65",
+                    target_period,
+                )
+                bwe_post65_pa = (st_t == st_vals.PA) & (
+                    person(
+                        "pa_medicaid_ltss_prior_blind_ma_within_12m_before_age_65",
+                        target_period,
+                    )
+                    | person(
+                        "pa_medicaid_ltss_erroneously_denied_blind_ma_within_24m_before_age_65",
+                        target_period,
+                    )
+                )
                 bwe_elig = (
                     stu_state_mask
                     & person("is_blind", target_period.this_year)
                     & (
                         (_ssa_month_age(target_period) < bwe_aged_thr)
-                        | person(
-                            "medicaid_ltss_received_blind_payments_before_age_65",
-                            target_period,
-                        )
+                        | bwe_post65_va
+                        | bwe_post65_pa
                     )
                 )
                 mn_bwe = np.where(bwe_elig, bwe_raw, 0.0)
@@ -581,19 +625,23 @@ class is_medicaid_ltss_income_eligible(Variable):
                     period_obj=target_period,
                 )
             no_gross = (mn_earned == 0.0) & (mn_unearned_gross == 0.0)
-            if np.any(has_ov):
+            if ci_reformed_t:
+                raw_inc_t = person("medicaid_ltss_countable_income", target_period)
+                inc_t = (
+                    _with_residual64(raw_inc_t, ov_res_t)
+                    if direct_holder_override
+                    else _recover_cents(raw_inc_t)
+                )
+                abd_mn_ci = np.maximum(inc_t - float(ssi_ex.general), 0.0)
+            elif np.any(has_ov):
                 abd_mn_ci = np.where(
                     has_ov & no_gross,
                     np.maximum(ov64 - float(ssi_ex.general), 0.0),
                     abd_mn_ci,
                 )
-            elif direct_holder_override or ci_reformed_t:
+            elif direct_holder_override:
                 raw_inc_t = person("medicaid_ltss_countable_income", target_period)
-                inc_t = (
-                    _with_residual64(raw_inc_t, ov_res_t)
-                    if (direct_holder_override and not ci_reformed_t)
-                    else _recover_cents(raw_inc_t)
-                )
+                inc_t = _with_residual64(raw_inc_t, ov_res_t)
                 per_person_direct = no_gross & (inc_t > 0.0)
                 abd_mn_ci = np.where(
                     per_person_direct,

@@ -11,5 +11,8 @@ class medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker(Variable)
         "Internal marker set by LTSS input preprocessing when a person "
         "explicitly supplies medicaid_ltss_is_ssi_regularly_attending_student "
         "for a given month, so an explicit monthly False overrides the annual "
-        "is_full_time_student fallback."
+        "is_full_time_student fallback without leaking into unspecified months."
     )
+
+    def formula(person, period, parameters):
+        return False

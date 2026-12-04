@@ -88,8 +88,12 @@ INVALIDATION_TRIGGER_VARS = (
         "medicaid_ltss_impairment_related_work_expenses",
         "medicaid_ltss_excluded_impairment_related_work_expenses",
         "medicaid_ltss_is_ssi_regularly_attending_student",
+        "medicaid_ltss_prior_month_student_exclusion_eligible",
         "medicaid_ltss_blind_work_expenses",
         "medicaid_ltss_received_blind_payments_before_age_65",
+        "va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65",
+        "pa_medicaid_ltss_prior_blind_ma_within_12m_before_age_65",
+        "pa_medicaid_ltss_erroneously_denied_blind_ma_within_24m_before_age_65",
         "pa_medicaid_ltss_prior_disability_medicaid_before_age_65",
         "va_medicaid_ltss_is_qualifying_foster_care_18_to_20",
         "medicaid_ltss_home_market_value",
@@ -509,14 +513,17 @@ def preprocess_ltss_mn_situation(
 
     # 3. Redirect 2026+ per-person medicaid_ltss_countable_income inputs and
     #    direct gross inputs (including direct-gross axes!) into per-person
-    #    override variables unless the target variable is reformed, then
-    #    capture float64-minus-float32 precision residuals.
-    ci_reformed = _is_var_reformed(tax_benefit_system, COUNTABLE_INCOME_VAR)
-    reformed_gross_vars = {
-        gv
-        for gv in DIRECT_GROSS_OVERRIDE_MAP
-        if _is_var_reformed(tax_benefit_system, gv)
-    }
+    #    override variables unless the target variable is reformed AT THAT
+    #    PERIOD, then capture float64-minus-float32 precision residuals.
+    def _is_reformed_at(var_name, p_str):
+        p_obj = None
+        if p_str is not None:
+            try:
+                p_obj = pe_periods.period(_canon_period_str(p_str))
+            except Exception:
+                p_obj = None
+        return _is_var_reformed(tax_benefit_system, var_name, period_obj=p_obj)
+
     if axes_list is not None:
         axes_rewritten = False
         for dim in axes_list:
@@ -531,9 +538,9 @@ def preprocess_ltss_mn_situation(
                         ax["period"] = canon_p
                         axes_rewritten = True
                 ax_name = ax.get("name")
-                if (
-                    ax_name in DIRECT_GROSS_OVERRIDE_MAP
-                    and ax_name not in reformed_gross_vars
+                ax_p_str = ax.get("period") or default_period
+                if ax_name in DIRECT_GROSS_OVERRIDE_MAP and not _is_reformed_at(
+                    ax_name, ax_p_str
                 ):
                     ax["name"] = DIRECT_GROSS_OVERRIDE_MAP[ax_name]
                     axes_rewritten = True
@@ -543,46 +550,61 @@ def preprocess_ltss_mn_situation(
     for p_data in out_people.values():
         if not isinstance(p_data, dict):
             continue
-        if not ci_in_axes and not ci_reformed and COUNTABLE_INCOME_VAR in p_data:
+        if not ci_in_axes and COUNTABLE_INCOME_VAR in p_data:
             raw_val = p_data[COUNTABLE_INCOME_VAR]
             if isinstance(raw_val, dict):
-                pre_2026 = {}
-                ge_2026 = {}
+                kept = {}
+                redirected = {}
                 for k, v in raw_val.items():
-                    if _is_2026_or_later(k):
-                        ge_2026[_canon_period_str(k)] = v
+                    if _is_2026_or_later(k) and not _is_reformed_at(
+                        COUNTABLE_INCOME_VAR, k
+                    ):
+                        redirected[_canon_period_str(k)] = v
                     else:
-                        pre_2026[k] = v
-                if ge_2026:
-                    if pre_2026:
-                        p_data[COUNTABLE_INCOME_VAR] = pre_2026
+                        kept[k] = v
+                if redirected:
+                    if kept:
+                        p_data[COUNTABLE_INCOME_VAR] = kept
                     else:
                         p_data.pop(COUNTABLE_INCOME_VAR)
                     if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
-                        p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = ge_2026
+                        p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = redirected
                     elif isinstance(p_data[COUNTABLE_INCOME_OVERRIDE_VAR], dict):
-                        for k, v in ge_2026.items():
+                        for k, v in redirected.items():
                             p_data[COUNTABLE_INCOME_OVERRIDE_VAR].setdefault(k, v)
-            elif default_period is None or _is_2026_or_later(default_period):
+            elif (
+                default_period is None or _is_2026_or_later(default_period)
+            ) and not _is_reformed_at(COUNTABLE_INCOME_VAR, default_period):
                 p_data.pop(COUNTABLE_INCOME_VAR)
                 if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
                     p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
 
         for gross_var, gross_ov_var in DIRECT_GROSS_OVERRIDE_MAP.items():
-            if gross_var in reformed_gross_vars or gross_var not in p_data:
+            if gross_var not in p_data:
                 continue
-            raw_val = p_data.pop(gross_var)
+            raw_val = p_data[gross_var]
             if isinstance(raw_val, dict):
-                canon_d = {
-                    _canon_period_str(k): v for k, v in raw_val.items() if v is not None
-                }
-                if canon_d:
+                kept_g = {}
+                redir_g = {}
+                for k, v in raw_val.items():
+                    if v is None:
+                        continue
+                    if _is_reformed_at(gross_var, k):
+                        kept_g[k] = v
+                    else:
+                        redir_g[_canon_period_str(k)] = v
+                if redir_g:
+                    if kept_g:
+                        p_data[gross_var] = kept_g
+                    else:
+                        p_data.pop(gross_var)
                     if gross_ov_var not in p_data:
-                        p_data[gross_ov_var] = canon_d
+                        p_data[gross_ov_var] = redir_g
                     elif isinstance(p_data[gross_ov_var], dict):
-                        for k, v in canon_d.items():
+                        for k, v in redir_g.items():
                             p_data[gross_ov_var].setdefault(k, v)
-            elif raw_val is not None:
+            elif raw_val is not None and not _is_reformed_at(gross_var, default_period):
+                p_data.pop(gross_var)
                 if gross_ov_var not in p_data:
                     p_data[gross_ov_var] = raw_val
 
@@ -626,57 +648,94 @@ def _evict_fast_cache(sim, dep_name, period_obj=None):
         fc.pop(k, None)
 
 
+def _holder_known_periods(dep_h, branch_name="default"):
+    if hasattr(dep_h, "get_known_periods"):
+        try:
+            return list(dep_h.get_known_periods(branch_name=branch_name))
+        except TypeError:
+            try:
+                return list(dep_h.get_known_periods())
+            except Exception:
+                pass
+        except Exception:
+            pass
+    arrays_dict = getattr(dep_h, "_array_by_period", None)
+    if isinstance(arrays_dict, dict):
+        return list(arrays_dict.keys())
+    return []
+
+
 def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
     min_start = None
     explicit_periods = set()
-    if getattr(period_obj, "unit", None) == pe_periods.MONTH:
-        for rel in range(-5, 6):
-            explicit_periods.add(period_obj.offset(rel, "month"))
-        min_start = period_obj.offset(-5, "month").start
-    elif getattr(period_obj, "unit", None) == pe_periods.YEAR:
-        yr = period_obj.start.year
-        for m in range(1, 13):
-            explicit_periods.add(pe_periods.period(f"{yr}-{m:02d}"))
-        min_start = pe_periods.period(f"{yr - 1}-08").start
-    else:
-        explicit_periods.add(period_obj)
+    if period_obj is not None:
+        if getattr(period_obj, "unit", None) == pe_periods.MONTH:
+            for rel in range(-5, 6):
+                explicit_periods.add(period_obj.offset(rel, "month"))
+            min_start = period_obj.offset(-5, "month").start
+        elif getattr(period_obj, "unit", None) == pe_periods.YEAR:
+            yr = period_obj.start.year
+            for m in range(1, 13):
+                explicit_periods.add(pe_periods.period(f"{yr}-{m:02d}"))
+            min_start = pe_periods.period(f"{yr - 1}-08").start
+        else:
+            explicit_periods.add(period_obj)
 
-    for dep in INVALIDATED_DEPENDENT_VARS:
-        if dep not in sim.tax_benefit_system.variables:
-            continue
-        dep_h = sim.get_holder(dep)
-        if dep_h is None:
-            continue
-        dep_inputs = set(dep_h.get_input_periods(branch_name=branch_name))
-        # Collect all periods to delete: explicit window plus any cached/stored
-        # future periods that could carry forward or reference this update.
-        periods_to_clear = set(explicit_periods)
-        arrays_dict = getattr(dep_h, "_array_by_period", None)
-        if isinstance(arrays_dict, dict):
-            for stored_p in list(arrays_dict.keys()):
+    inv_tok = _IN_INVALIDATION.set(True)
+    try:
+        for dep in INVALIDATED_DEPENDENT_VARS:
+            if dep not in sim.tax_benefit_system.variables:
+                continue
+            dep_h = sim.get_holder(dep)
+            if dep_h is None:
+                continue
+            dep_inputs = set(dep_h.get_input_periods(branch_name=branch_name))
+            if period_obj is None:
+                if not dep_inputs:
+                    dep_h.delete_arrays(None, branch_name=branch_name)
+                    _evict_fast_cache(sim, dep)
+                    continue
+                periods_to_clear = set(_holder_known_periods(dep_h, branch_name))
+                fc = getattr(sim, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    for k in list(fc.keys()):
+                        if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
+                            if k[1] not in dep_inputs:
+                                fc.pop(k, None)
+                for p_del in periods_to_clear:
+                    if p_del not in dep_inputs:
+                        dep_h.delete_arrays(p_del, branch_name=branch_name)
+                        _evict_fast_cache(sim, dep, p_del)
+                continue
+            # Collect all periods to delete: explicit window plus any cached/stored
+            # future periods that could carry forward or reference this update.
+            periods_to_clear = set(explicit_periods)
+            for stored_p in _holder_known_periods(dep_h, branch_name):
                 if min_start is None or getattr(stored_p, "start", None) is None:
                     periods_to_clear.add(stored_p)
                 elif stored_p.start >= min_start:
                     periods_to_clear.add(stored_p)
-        fc = getattr(sim, "_fast_cache", None)
-        if isinstance(fc, dict):
-            for k in list(fc.keys()):
-                if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
-                    kp = k[1]
-                    if (
-                        kp in periods_to_clear
-                        or min_start is None
-                        or (
-                            getattr(kp, "start", None) is not None
-                            and kp.start >= min_start
-                        )
-                    ):
-                        if kp not in dep_inputs:
-                            fc.pop(k, None)
-        for p_del in periods_to_clear:
-            if p_del not in dep_inputs:
-                dep_h.delete_arrays(p_del)
-                _evict_fast_cache(sim, dep, p_del)
+            fc = getattr(sim, "_fast_cache", None)
+            if isinstance(fc, dict):
+                for k in list(fc.keys()):
+                    if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
+                        kp = k[1]
+                        if (
+                            kp in periods_to_clear
+                            or min_start is None
+                            or (
+                                getattr(kp, "start", None) is not None
+                                and kp.start >= min_start
+                            )
+                        ):
+                            if kp not in dep_inputs:
+                                fc.pop(k, None)
+            for p_del in periods_to_clear:
+                if p_del not in dep_inputs:
+                    dep_h.delete_arrays(p_del, branch_name=branch_name)
+                    _evict_fast_cache(sim, dep, p_del)
+    finally:
+        _IN_INVALIDATION.reset(inv_tok)
 
 
 def install_ltss_mn_input_hooks():
@@ -1077,14 +1136,48 @@ def install_ltss_mn_input_hooks():
                         or var_name == COUNTABLE_INCOME_VAR
                     ):
                         b_name = getattr(sim, "branch_name", "default")
-                        if p_obj is not None:
-                            _invalidate_ltss_dependents(sim, p_obj, branch_name=b_name)
-                        else:
-                            for dep in INVALIDATED_DEPENDENT_VARS:
-                                _evict_fast_cache(sim, dep)
+                        _invalidate_ltss_dependents(sim, p_obj, branch_name=b_name)
                 finally:
                     _IN_INVALIDATION.reset(inv_tok)
             return res
 
         delete_arrays_with_ltss_cleanup._cleans_ltss_mn_companion = True
         Holder.delete_arrays = delete_arrays_with_ltss_cleanup
+
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+
+    orig_get_branch = CoreSimulation.get_branch
+    if not getattr(orig_get_branch, "_snapshots_ltss_carry_metadata", False):
+
+        @wraps(orig_get_branch)
+        def get_branch_with_ltss_snapshot(self, *args, **kwargs):
+            branch = orig_get_branch(self, *args, **kwargs)
+            root_sim = _resolve_root_sim(self)
+            base_synth = getattr(root_sim, "_ltss_synthesized_carry_forward", None)
+            if base_synth and branch is not self:
+                by_branch = getattr(root_sim, "_ltss_synth_by_branch", None)
+                if by_branch is None:
+                    by_branch = {}
+                    root_sim._ltss_synth_by_branch = by_branch
+                child_key = (id(branch), getattr(branch, "branch_name", "default"))
+                if child_key not in by_branch:
+                    inherited = None
+                    cur_anc = self
+                    seen_anc = {id(branch)}
+                    while cur_anc is not None and id(cur_anc) not in seen_anc:
+                        seen_anc.add(id(cur_anc))
+                        anc_key = (
+                            id(cur_anc),
+                            getattr(cur_anc, "branch_name", "default"),
+                        )
+                        if anc_key in by_branch:
+                            inherited = list(by_branch[anc_key])
+                            break
+                        cur_anc = getattr(cur_anc, "parent_branch", None)
+                    by_branch[child_key] = (
+                        inherited if inherited is not None else list(base_synth)
+                    )
+            return branch
+
+        get_branch_with_ltss_snapshot._snapshots_ltss_carry_metadata = True
+        CoreSimulation.get_branch = get_branch_with_ltss_snapshot

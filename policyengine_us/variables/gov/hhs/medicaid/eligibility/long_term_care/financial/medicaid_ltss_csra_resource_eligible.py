@@ -178,12 +178,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             transfer_window_state & (state != states.MS) & (state != states.PA)
         )
         # Virginia Families & Children institutional group (DMAS M1460.200,
-        # M0330.501, & M0310.105): children under age 18 (including disabled
-        # children who qualify under the F&C under-18 covered group) have NO
-        # resource test; unmarried non-ABD individuals ages 18-20 in an
-        # ICF/IID or qualifying foster care have a $1,000 resource limit.
-        # Applies DMAS M0310.105 birthday-month rule per person (eligible
-        # through birthday month unless birthday falls on the 1st of the month).
+        # M1460.500, M0330.501, & M0310.105): children under age 18 (including
+        # disabled children who qualify under the F&C / Special Income under-18
+        # covered group) have NO resource test ONLY under SPECIAL_INCOME;
+        # disabled children who fail the 300% cap and enter ABD medically needy
+        # spenddown (INSTITUTIONAL_MEDICALLY_NEEDY) remain subject to the
+        # $2,000 ABD resource limit under DMAS M1460.500. Unmarried non-ABD
+        # individuals ages 18-20 in an ICF/IID or qualifying foster care have a
+        # $1,000 resource limit. Applies DMAS M0310.105 birthday-month rule per
+        # person (eligible through birthday month unless birthday falls on the
+        # 1st of the month).
         va_non_abd_under_18 = np.zeros_like(assistance_unit_size, dtype=bool)
         va_non_abd_18_to_20_unmarried = np.zeros_like(assistance_unit_size, dtype=bool)
         if np.any(state == states.VA):
@@ -194,13 +198,14 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             va_has_by_input = False
             if va_sim is not None:
                 age_h = person.get_holder("age")
-                va_has_age_input = age_h is not None and bool(
-                    age_h.get_input_periods(branch_name=va_bn)
+                va_has_age_input = age_h is not None and (
+                    period.this_year in set(age_h.get_input_periods(branch_name=va_bn))
                 )
                 if "birth_year" in va_sim.tax_benefit_system.variables:
                     by_h = person.get_holder("birth_year")
-                    va_has_by_input = by_h is not None and bool(
-                        by_h.get_input_periods(branch_name=va_bn)
+                    va_has_by_input = by_h is not None and (
+                        period.this_year
+                        in set(by_h.get_input_periods(branch_name=va_bn))
                     )
             va_age = person("age", period.this_year)
             va_has_by_row = np.zeros_like(assistance_unit_size, dtype=bool)
@@ -224,6 +229,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             )
             va_non_abd_under_18 = (
                 (state == states.VA)
+                & (pathway == pathways.SPECIAL_INCOME)
                 & va_valid_age
                 & (va_eff_age < 18)
                 & (assistance_unit_size == 1)

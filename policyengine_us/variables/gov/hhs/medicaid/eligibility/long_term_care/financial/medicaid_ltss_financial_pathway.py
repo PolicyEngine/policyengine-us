@@ -620,13 +620,14 @@ class medicaid_ltss_financial_pathway(Variable):
             va_has_by_input = False
             if va_sim is not None:
                 age_h = person.get_holder("age")
-                va_has_age_input = age_h is not None and bool(
-                    age_h.get_input_periods(branch_name=va_bn)
+                va_has_age_input = age_h is not None and (
+                    period.this_year in set(age_h.get_input_periods(branch_name=va_bn))
                 )
                 if "birth_year" in va_sim.tax_benefit_system.variables:
                     by_h = person.get_holder("birth_year")
-                    va_has_by_input = by_h is not None and bool(
-                        by_h.get_input_periods(branch_name=va_bn)
+                    va_has_by_input = by_h is not None and (
+                        period.this_year
+                        in set(by_h.get_input_periods(branch_name=va_bn))
                     )
             va_age = person("age", period.this_year)
             va_has_by_row = np.zeros_like(aged_blind_disabled, dtype=bool)

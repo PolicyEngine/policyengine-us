@@ -148,12 +148,15 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
                 "medicaid_ltss_gross_unearned_income",
                 period_obj=period,
             )
-        use_ov_res = (
-            (not gross_u_reformed)
-            & (ov_res != 0)
-            & (
-                ((ov_u >= 0) & (gross_f32 == np.asarray(ov_u, dtype=np.float32)))
-                | gross_u_direct
+        use_ov_res = (ov_res != 0) & (
+            (
+                (not gross_u_reformed)
+                & (ov_u >= 0)
+                & (gross_f32 == np.asarray(ov_u, dtype=np.float32))
+            )
+            | (
+                gross_u_direct
+                & (np.abs(ov_res) <= 0.51 * np.spacing(np.abs(gross_f32)))
             )
         )
         use_rep_res = (
