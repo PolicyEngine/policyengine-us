@@ -11,6 +11,8 @@ class section_22_income(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/22#c",
         "https://www.law.cornell.edu/uscode/text/26/22#e_1",
+        # 2026 Instructions for Schedule R, lines 13a and 13b.
+        "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf#page=4",
     )
 
     def formula(tax_unit, period, parameters):
@@ -18,16 +20,20 @@ class section_22_income(Variable):
         # Calculate initial amount
         filing_status = tax_unit("filing_status", period)
         person = tax_unit.members
+        # Section 22 looks only at the taxpayer and, on a joint return, the
+        # spouse: 22(c)(2)(A) counts the spouses who are qualified
+        # individuals, 22(c)(2)(B) uses their disability income, and
+        # 22(c)(3)(A) the amounts "received by the individual (or, in the
+        # case of a joint return, by either spouse)". A dependent's age,
+        # disability income and benefits do not enter.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         num_qualifying_individuals = tax_unit.sum(
-            person("qualifies_for_elderly_or_disabled_credit", period)
+            person("qualifies_for_elderly_or_disabled_credit", period) & head_or_spouse
         )
         separate = filing_status == filing_status.possible_values.SEPARATE
         # Section 22(c)(2)(A)(iii) sets a separate filer's initial amount,
         # so the separate-return condition comes first: select takes the
-        # first true condition. It tests n >= 1, not n == 1, because
-        # qualifies_for_elderly_or_disabled_credit is not limited to the
-        # head and spouse: a separate filer with a qualifying dependent
-        # counts two, and would otherwise fall through to $7,500.
+        # first true condition.
         initial_amount = select(
             [
                 separate & (num_qualifying_individuals >= 1),
@@ -45,10 +51,11 @@ class section_22_income(Variable):
         # Limitations on under-65s
 
         is_elderly = person("age", period) >= elderly_disabled.age
-        is_dependent = person("is_tax_unit_dependent", period)
-        num_elderly = tax_unit.sum(is_elderly & ~is_dependent)
+        num_elderly = tax_unit.sum(is_elderly & head_or_spouse)
         disability_income = person("total_disability_payments", period)
-        non_elderly_disability_income = tax_unit.sum(disability_income * ~is_elderly)
+        non_elderly_disability_income = tax_unit.sum(
+            disability_income * ~is_elderly * head_or_spouse
+        )
 
         cap = (
             num_elderly * elderly_disabled.amount.one_qualified
@@ -56,15 +63,24 @@ class section_22_income(Variable):
         )
 
         capped_amount = min_(initial_amount, cap)
-        total_pensions = add(tax_unit, period, ["pension_income"])
-        taxable_pensions = add(tax_unit, period, ["taxable_pension_income"])
-        non_taxable_pensions = total_pensions - taxable_pensions
-        total_social_security = tax_unit("tax_unit_social_security", period)
+        # Section 22(c)(3)(A) reduces the amount by nontaxable pensions,
+        # annuities and disability benefits payable under title II of the
+        # Social Security Act, the Railroad Retirement Act or a law the
+        # Department of Veterans Affairs administers, or excluded "under any
+        # provision of law not contained in this title". The tax-free part of
+        # an employer pension or annuity (tax_exempt_pension_income) is a
+        # return of the employee's cost, excluded by section 72 of this
+        # title, so it is not a reduction. Schedule R, line 13b: "Don't
+        # include amounts that are treated as a return of your cost of a
+        # pension or annuity."
+        # The head's and spouse's benefits, the same total whose taxable
+        # part section 86 sets.
+        total_social_security = tax_unit(
+            "tax_unit_social_security_for_taxability", period
+        )
         taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)
         non_taxable_social_security = total_social_security - taxable_social_security
-        capped_reduced_amount = (
-            capped_amount - non_taxable_pensions - non_taxable_social_security
-        )
+        capped_reduced_amount = capped_amount - non_taxable_social_security
         agi = tax_unit("adjusted_gross_income", period)
 
         amount_over_phase_out = max_(
