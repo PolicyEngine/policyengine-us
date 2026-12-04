@@ -5,7 +5,8 @@ class nh_fanf_resources_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "New Hampshire FANF resources eligible"
-    definition_period = YEAR
+    definition_period = MONTH
+    quantity_type = STOCK
     reference = (
         "https://gc.nh.gov/rsa/html/xii/167/167-79.htm",
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
@@ -16,14 +17,18 @@ class nh_fanf_resources_eligible(Variable):
     defined_for = StateCode.NH
 
     def formula(spm_unit, period, parameters):
-        # NOTE: One vehicle per adult is excluded regardless of value.
-        # Resource limits differ for applicants ($1,000) vs recipients ($5,000 as of 07/01/22)
-        p = parameters(period).gov.states.nh.dhhs.fanf.resources
-        resources = spm_unit("spm_unit_cash_assets", period)
-        # He-W 656.06(a)(1) also treats an applicant who received FANF in any
-        # one of the previous 6 months as a recipient. The inputs have no
-        # 6-month look-back, so current enrollment stands in for it.
-        is_enrolled = spm_unit("is_tanf_enrolled", period.first_month)
+        year = period.this_year
+        january = year.first_month
+        p = parameters(january).gov.states.nh.dhhs.fanf.resources
+        resources = spm_unit("spm_unit_cash_assets", year)
+        is_enrolled = spm_unit("is_tanf_enrolled", january)
         limit = where(is_enrolled, p.recipient_limit, p.applicant_limit)
-        # RSA 167:79 III(f): countable resources "shall be less than" the limit.
+        return resources < limit
+
+    def formula_2023_05_24(spm_unit, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.fanf.resources
+        resources = spm_unit("spm_unit_cash_assets", period.this_year)
+        is_recipient = spm_unit("nh_fanf_current_or_recent_recipient", period)
+        limit = where(is_recipient, p.recipient_limit, p.applicant_limit)
+        # RSA 167:79 III(f): countable resources must be below the limit.
         return resources < limit
