@@ -125,8 +125,8 @@
     az_dependent_tax_credit_potential: 200
     az_refundable_dependent_tax_credit: 200
 
-- name: The dependent credit takes liability before the charitable credit, so nothing is stranded.
-  period: 2026
+- name: The dependent credit takes tax before the charitable credit, so only its excess is refunded.
+  period: 2025
   absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.states.az.dependent_credit.az_refundable_dependent_credit_reform
   input:
@@ -135,28 +135,44 @@
       person1:
         age: 35
         is_tax_unit_head: true
+        employment_income: 30_000
       child1:
         age: 5
         is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
-        members: [person1, child1]
-        # AGI above the family and excise credit limits isolates the
-        # dependent and charitable credits.
-        filing_status: SINGLE
-        adjusted_gross_income: 50_000
-        az_income_tax_before_non_refundable_credits: 300
-        az_charitable_contributions_credit_potential: 300
+        members: [person1, child1, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        az_charitable_contributions_to_qualifying_charitable_organizations: 500
     households:
       household:
-        members: [person1, child1]
+        members: [person1, child1, child2]
         state_code: AZ
   output:
-    # Form 140 applies the $125 dependent credit (line 49) before the
-    # Form 301 credits (line 51), so it is used in full and the charitable
-    # credit takes the remaining $175. No dependent credit is stranded.
-    az_dependent_tax_credit_potential: 125
-    az_dependent_tax_credit: 125
-    az_charitable_contributions_credit: 175
-    az_refundable_dependent_tax_credit: 0
-    az_income_tax: 0
+    # A.R.S. 43-1011: $30,000 of wages less the $23,625 2025 head of
+    # household standard deduction (A.R.S. 43-1041) leaves $6,375 of taxable
+    # income; at 2.5% that is $159.375.
+    az_income_tax_before_non_refundable_credits: 159.375
+    # A.R.S. 43-1073.01(B)(1): $100 for each dependent under 17 in 2025.
+    az_dependent_tax_credit_potential: 200
+    # A.R.S. 43-1088(A) and (H): the $500 contribution is capped at the
+    # inflation-adjusted $495 for head of household filers in 2025.
+    az_charitable_contributions_credit_potential: 495
+    # $30,000 is above the $20,135 family credit limit for a head of household
+    # with two dependents (A.R.S. 43-1073) and the $25,000 excise credit limit
+    # (A.R.S. 43-1072).
+    az_family_tax_credit: 0
+    az_increased_excise_tax_credit: 0
+    # Form 140 applies the dependent credit (line 49) before the Form 301
+    # credits (line 51): it uses all $159.375 of tax, so the charitable credit
+    # gets nothing (Form 301, Part 2, line 33). The old order gave the
+    # charitable credit $159.375 and the dependent credit $0.
+    az_dependent_tax_credit: 159.375
+    az_charitable_contributions_credit: 0
+    # Refund of the unused dependent credit: $200 - $159.375 = $40.625 (the
+    # old order refunded all $200).
+    az_refundable_dependent_tax_credit: 40.625
+    az_income_tax: -40.625
