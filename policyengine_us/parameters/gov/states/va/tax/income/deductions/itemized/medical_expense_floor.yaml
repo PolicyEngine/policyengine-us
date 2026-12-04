@@ -1,6 +1,6 @@
 description: Virginia allows itemized medical expenses above this share of federal adjusted gross income.
 values:
-  2024-01-01: 0.10
+  2024-01-01: 0.1
 metadata:
   unit: /1
   period: year

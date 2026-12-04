@@ -8,7 +8,17 @@ class va_reduced_itemized_deductions(Variable):
     label = "Virginia reduced itemized deductions"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2021/schedule-2021.pdf"
+    reference = (
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2021/schedule-2021.pdf",
+        # 2024 Schedule A instructions, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf#page=1",
+        # 2024 Limited Itemized Deduction Worksheet.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2024/schedule-2024.pdf#page=2",
+        # 2025 Schedule A instructions, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1",
+        # 2025 Limited Itemized Deduction Worksheet.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-2025.pdf#page=2",
+    )
     defined_for = StateCode.VA
 
     def formula(tax_unit, period, parameters):
@@ -110,7 +120,8 @@ class va_reduced_itemized_deductions(Variable):
         )
         if p_va.worksheet_allows_sales_tax:
             elects_sales_tax = va_sales_tax_elected(tax_unit, period)
-            # Form 760 requires zero when income tax is the only itemized deduction.
+            # Under the Schedule A instructions, filers enter zero when they
+            # deduct only state and local income tax.
             return where(
                 elects_sales_tax,
                 reduced_selected_ded,

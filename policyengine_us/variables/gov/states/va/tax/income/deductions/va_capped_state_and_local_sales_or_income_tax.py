@@ -7,6 +7,16 @@ class va_capped_state_and_local_sales_or_income_tax(Variable):
     definition_period = YEAR
     label = "Capped state and local sales or income tax for Virginia itemized deductions purposes"
     unit = USD
+    reference = (
+        # 2024 Schedule A instructions, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf#page=1",
+        # 2024 Limited Itemized Deduction Worksheet.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2024/schedule-2024.pdf#page=2",
+        # 2025 Schedule A instructions, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1",
+        # 2025 Limited Itemized Deduction Worksheet.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-2025.pdf#page=2",
+    )
 
     def formula(tax_unit, period, parameters):
         uncapped_state_and_local_tax = tax_unit(
