@@ -246,7 +246,13 @@ def test_household_medicaid_cost_uses_state_enrollment_denominator():
 
     costs = simulation.calculate("medicaid_cost_if_enrolled", 2026)
 
-    assert costs[1] == pytest.approx(costs[0] * 2)
+    # Each singleton uses its own index: S*100/(E*100) = S*200/(E*200) = S/E.
+    totals = simulation.tax_benefit_system.parameters(
+        "2026-01-01"
+    ).calibration.gov.hhs.medicaid.totals
+    expected = totals.spending.CA / totals.enrollment.CA
+    np.testing.assert_allclose(costs, [expected, expected], rtol=1e-6)
+    assert costs[1] == pytest.approx(costs[0])
     assert costs[0] > 0
     assert costs[1] < 50_000
 
