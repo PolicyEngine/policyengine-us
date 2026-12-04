@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.ssp.mi_ssp_living_arrangement import (
+    MISSPLivingArrangement,
+)
 
 
 class mi_ssp_person(Variable):
@@ -9,10 +12,10 @@ class mi_ssp_person(Variable):
     definition_period = MONTH
     defined_for = "mi_ssp_eligible"
     reference = (
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=2",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=4",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=1",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/248.pdf#page=2",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mi.html",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502001010",
     )
 
     def formula(person, period, parameters):
@@ -22,14 +25,27 @@ class mi_ssp_person(Variable):
             person("mi_ssp_couple_amount", period),
             person("mi_ssp_individual_amount", period),
         )
-        # Per SSA 2011 baseline: countable income deducts from federal SSI
-        # first; any remaining countable income reduces the state
-        # supplement. uncapped_ssi = SSI amount if eligible − countable
-        # income; when countable exceeds the federal FBR, uncapped_ssi
-        # goes negative and that negative magnitude is the residual income
-        # to deduct from the SSP. uncapped_ssi has definition_period=YEAR
-        # but unit=USD, so the framework auto-divides by 12 when accessed
-        # from this MONTH formula via period.
+        # A negative monthly uncapped SSI is the excess countable income
+        # remaining after the federal benefit rate. It reduces the supplement.
         uncapped_ssi = person("uncapped_ssi", period)
         reduction = max_(0, -uncapped_ssi)
         return max_(0, base_amount - reduction)
+
+    def formula_2016(person, period, parameters):
+        payment = mi_ssp_person.formula(person, period, parameters)
+        category = person("mi_ssp_payment_category", period)
+        ssa_administered = (
+            (category == MISSPLivingArrangement.DOMICILIARY_CARE)
+            | (category == MISSPLivingArrangement.PERSONAL_CARE)
+            | (category == MISSPLivingArrangement.HOME_FOR_AGED)
+            | (category == MISSPLivingArrangement.INSTITUTION)
+        )
+
+        federal_amount = person("ssi_amount_if_eligible", period)
+        excess_income = max_(0, -person("uncapped_ssi", period))
+        # Allow half a float32 step at the income used in the subtraction.
+        # Keep the third decimal place before rounding up to cents.
+        income_spacing = np.spacing(federal_amount + excess_income)
+        mills = np.floor((payment.astype(np.float64) + income_spacing / 2) * 1_000)
+        rounded = np.ceil(mills / 10) / 100
+        return where(ssa_administered & (payment > 0), rounded, payment)
